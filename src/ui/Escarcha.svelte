@@ -221,7 +221,7 @@
   @keyframes entrar { from { opacity: 0; } }
   p { max-width: 40rem; margin: 0; color: var(--tenue); text-align: center; text-wrap: balance; }
   .total { color: var(--hielo); font-size: 1.125rem; font-weight: 600; }
-  .vista { display: grid; grid-template-columns: minmax(0, 1fr) 21rem; gap: 2rem; width: min(100%, 72rem); min-height: 0; }
+  .vista { display: grid; grid-template-columns: minmax(0, 1fr) 23rem; gap: 2rem; width: min(100%, 72rem); min-height: 0; }
   .escena { position: relative; min-height: 0; overflow: hidden; }
   /* la placa entra entera en su caja, del tamaño que sea (meet) */
   svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
@@ -255,9 +255,9 @@
   h2 { margin: 0; font-size: 1.5rem; font-weight: 300; }
   .esq { color: var(--escarcha); font-weight: 600; }
   /* La Suma lleva la cifra más larga (×2,32e135): su columna es la más ancha. */
-  dl { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 0.75fr); gap: 0.6rem; margin: 0; }
+  dl { display: grid; grid-template-columns: repeat(3, minmax(0, auto)); justify-content: space-between; gap: 0.6rem; margin: 0; } /* cada columna a lo que mide su número (con 1e300000 no entraba): la elipsis queda de último recurso */
   dt { font-size: 0.75rem; color: var(--tenue); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  dd { margin: 0.125rem 0 0; font-size: 1.25rem; font-weight: 600; letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  dd { margin: 0.125rem 0 0; font-size: 1.125rem; font-weight: 600; letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   dd.hielo { color: var(--hielo); }
   small { display: block; color: var(--apagado); font-size: 0.75rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .desglose { font-size: 0.75rem; color: var(--tenue); }
@@ -313,11 +313,11 @@
     .vista { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(5rem, 1fr) auto; gap: 0.4rem; }
     .ficha { gap: 0.45rem; padding: 0.5rem 0.8rem 0.75rem; }
     h2 { font-size: 1.125rem; }
-    dd { font-size: 1rem; }
+    dd { font-size: 0.9375rem; }
     dl small { font-size: 0.6875rem; }
     .formula { display: none; }
     .romper { min-height: 2.75rem; padding-block: 0.35rem; }
-    .mejora { padding-block: 0.4rem; row-gap: 0.1rem; }
+    .mejora { padding: 0.4rem 1.1rem; row-gap: 0.1rem; font-size: 0.875rem; } /* "Cristalización continua nv 6" entera en 360 px */
     .desglose { display: none; } /* los factores están en el tooltip del Espesor */
   }
 </style>

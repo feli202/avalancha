@@ -401,5 +401,11 @@
     .contadores > div:not(.principal) dd { font-size: 0.8125rem; }
     .contadores dt { font-size: 0.75rem; }
     .sistemas { margin-top: 0.4rem; }
+    /* La placa de la Capa 2 (con la Fundición en la beta) entera, sin cortar los botones: sin la miniatura ni el lema.
+       La de la Capa 3 es más corta y entra con los dos. */
+    .proxima:not(.plasma) .cierre { gap: 0.4rem; padding: 1.25rem 1rem; }
+    .proxima:not(.plasma) h1 { font-size: 2.25rem; }
+    .proxima:not(.plasma) :is(.lema, .resumen img) { display: none; }
+    .proxima:not(.plasma) .resumen { margin-top: 0; }
   }
 </style>

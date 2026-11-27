@@ -24,6 +24,7 @@ Tarjeta "Instalá Avalancha como app" (`Instalar.svelte`): una vez por dispositi
 - itch sirve los gzip con `Content-Encoding: gzip` (por eso `fotos.ts` detecta la firma).
 - `scripts/itch-falso.mjs dist 4180` imita itch (subcarpeta, iframe de otro origen, gzip). Config `itch-falso` en `.claude/launch.json`.
 - Diseño apaisado chico para el reproductor de 640×360. El juego no tiene botón propio de pantalla completa.
+- Capturas de la página: `scripts/capturas-itch.mjs` (1.0, `marketing/itch/`) y `scripts/capturas-capa2.mjs` (Capa 2 beta, Playwright + Edge, `marketing/itch/capa2/`). El de la Capa 2 necesita partidas beta reales del bot (`jugar2` de `tests/balance_capa2.test.ts` guardadas con `serializar` y la marca de beta); con `revisar` mide scroll y textos cortados en 390×844, 360×640, 1366×768 y 1920×1080.
 
 ## Comunidad y estadísticas
 

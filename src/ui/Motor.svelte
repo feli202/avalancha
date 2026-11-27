@@ -474,6 +474,8 @@
 
   @media (max-width: 1100px) { .motor { grid-template-columns: minmax(0, 1fr) 18rem; gap: 0.5rem 1.5rem; } }
   @media (orientation: landscape) and (max-height: 800px) { li { padding-block: 0.5rem; } }
+  /* 1280×720 y más bajo: filas más juntas, para que la explicación de abajo entre entera. */
+  @media (orientation: landscape) and (max-height: 740px) { li { padding-block: 0.3rem; } .reparto { gap: 0.5rem; } }
 
   /* Vertical (celular): medidor arriba, el círculo en el medio, el reparto abajo, compacto. */
   @media (orientation: portrait) and (max-width: 1100px) {

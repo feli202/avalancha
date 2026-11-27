@@ -193,7 +193,7 @@
   @keyframes entrar { from { opacity: 0; } }
   p { max-width: 38rem; margin: 0; color: var(--tenue); text-align: center; text-wrap: balance; }
   .total { color: var(--hielo); font-size: 1.25rem; font-weight: 600; }
-  .vista { display: grid; grid-template-columns: minmax(0, 1fr) 20rem; gap: 2rem; width: min(100%, 72rem); min-height: 0; }
+  .vista { display: grid; grid-template-columns: minmax(0, 1fr) 22rem; gap: 2rem; width: min(100%, 72rem); min-height: 0; }
   .escena { position: relative; min-height: 0; overflow: hidden; }
   canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; outline-offset: -2px; }
   small { display: block; color: var(--apagado); font-size: 0.8125rem; }
