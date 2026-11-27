@@ -7,7 +7,7 @@
     CFG1, MEJORAS_ESCARCHA, aporteEscarcha, autoActivo, brilloEscarcha, costoMejoraEscarcha, crecimientoEscarcha, densidad,
     escarchaActiva, escarchaEterna, esquirlasAlRomper, esquirlasPorSegundo, extraSector, factoresCrecimiento, faltaRuptura, mejorarEscarcha, puedeMejorarEscarcha, puntoRuptura,
     puedeRomperEscarcha, romperEscarcha, type MejoraEscarcha, type State,
-    CFG2, COMPRAS_ESQUIRLAS, comprarEsquirla, costoEsquirla, hayComprasEsquirlas, puedeComprarEsquirla, type CompraEsquirla,
+    CFG2, COMPRAS_ESQUIRLAS, comprarEsquirla, costoEsquirla, geodaX, hayComprasEsquirlas, puedeComprarEsquirla, type CompraEsquirla,
   } from '../core'
   import { txt } from '../strings'
   import { quieto } from './ajustes.svelte'
@@ -18,7 +18,7 @@
 
   const t = txt.cristal.escarcha
   const te = t.eterna
-  const M = CFG1.escarcha.mejoras
+  const M = CFG1.escarcha.mejoras, EE = CFG2.escarcha_eterna
   const s = $derived(juego.s)
   const n2 = (x: number, d = 2) => x.toLocaleString(txt.locale, { maximumFractionDigits: d })
   const esq = (n: number) => txt.cristal.cuantasEsquirlas(formato(n))
@@ -36,12 +36,12 @@
   const factores = $derived(Object.entries(factoresCrecimiento(s)).filter(([k, x]) => k !== 'base' && k !== 'templanza' && Math.abs(x - 1) > 1e-9))
   const tipAporte = (): Tip => ({ titulo: t.aporte, que: t.aporteQue, hielo: true, desglose: t.aporteCuenta(n2(brilloEscarcha(juego.s)), n2(juego.s.escarcha.logX), n2(densidad(juego.s)), vale) })
   const tipRuptura = (): Tip => ({
-    titulo: escarchaEterna(juego.s) ? te.ruptura : t.ruptura, que: escarchaEterna(juego.s) ? te.rupturaQue : t.rupturaQue, hielo: true,
+    titulo: escarchaEterna(juego.s) ? te.ruptura : t.ruptura, que: escarchaEterna(juego.s) ? te.rupturaQue(n2(EE.softcap_exp)) : t.rupturaQue, hielo: true,
     desglose: t.rupturaCuenta(n2(puntoRuptura(juego.s)), formatoMult(M.umbral.x_P ** juego.s.escarcha.mejoras.umbral)),
   })
   const tipEsquirlas = (): Tip => ({
     titulo: te.esquirlas, que: te.esquirlasQue, hielo: true, ahora: te.porSegundo(formato(esquirlasPorSegundo(juego.s))),
-    desglose: te.esquirlasCuenta(n2(juego.s.escarcha.logX), `×${formatoMult(extraSector(juego.s, 'escarcha'))}`),
+    desglose: te.esquirlasCuenta(n2(juego.s.escarcha.logX), n2(EE.esq_d), n2(EE.esq_exp), `×${formatoMult(geodaX(juego.s))}`, `×${formatoMult(extraSector(juego.s, 'escarcha'))}`),
   })
   const tipCrece = (): Tip => ({
     titulo: t.crecimiento, que: t.crecimientoQue, hielo: true, ahora: t.porMinuto(n2(crecimientoEscarcha(juego.s) * 60, 3)),
@@ -62,7 +62,7 @@
   const efectoCompra = (k: CompraEsquirla, L: number) => t.fuego[k][2](formatoMult(CFG2.esquirlas_fuego[k].x ** L))
   const tipCompra = (k: CompraEsquirla) => (): Tip => {
     const L = juego.s.fuego.compras[k]
-    return { titulo: t.fuego[k][0], que: t.fuego[k][1], hielo: true, ahora: t.ahora(efectoCompra(k, L)), prox: t.siguiente(efectoCompra(k, L + 1)) }
+    return { titulo: t.fuego[k][0], que: t.fuego[k][1](formatoMult(CFG2.esquirlas_fuego[k].x)), hielo: true, ahora: t.ahora(efectoCompra(k, L)), prox: t.siguiente(efectoCompra(k, L + 1)) }
   }
 
   function hacer(n: State) {
@@ -158,7 +158,7 @@
           {/if}
         </svg>
       </div>
-      <aside class="ficha placa grietas" class:compacta={hayComprasEsquirlas(s)} aria-live="polite">
+      <aside class="ficha placa grietas" class:compacta={hayComprasEsquirlas(s)} aria-live={eterna ? 'off' : 'polite'}><!-- la eterna cambia en cada cuadro, para siempre: no se anuncia -->
         <header>
           <h2>{txt.cristal.pantallas.escarcha}</h2>
           <span class="esq num">{esq(s.escarcha.esquirlas)}</span>
@@ -175,7 +175,7 @@
         {#if eterna}
           <!-- La Escarcha eterna no tiene barra ni Romper: en su lugar, las Esquirlas que da por segundo. -->
           {@const frena = factoresCrecimiento(s).templanza}
-          <div class="eterna num" role="status" use:ayuda={tipEsquirlas}>
+          <div class="eterna num" use:ayuda={tipEsquirlas}>
             <span>{te.esquirlas}</span>
             <b>{te.porSegundo(formato(esquirlasPorSegundo(s)))}</b>
             <small>{frena < 1 ? te.frena(formatoMult(1 / frena)) : te.sigue}</small>

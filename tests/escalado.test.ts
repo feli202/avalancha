@@ -124,6 +124,31 @@ describe('Cristales y Energía pasados 1e308: nada da Infinity ni NaN', () => {
   })
 })
 
+// Fase 11 (auditoría): pasada la Ignición el juego sigue (la Capa 3 es "próximamente"): Brasas, Temperatura, Vidrio, Esquirlas,
+// Fundiciones y compresiones de fuego mucho más allá de lo que llega la tabla, sin Infinity ni NaN.
+describe('pasada la Ignición: valores enormes de fuego', () => {
+  const real = importar(REAL).estado
+  for (const B of [1e9, 1e30, 1e60]) it(`Brasas totales ${B}`, () => {
+    const x = Decimal.pow10(2000)
+    let s: State = { ...real, cristales: x, cristalesTotales: x, energia: x, maxEnergia: x, escarcha: { ...real.escarcha, logX: 1e6, esquirlas: 1e30 },
+      fuego: { ...real.fuego, nodos: [...NODOS_FUEGO], brasas: B, brasasTotales: B, fundiciones: 1e5, vuelta: 1e8, cargas: DEF8.map(() => 5),
+        compras: { esquirla_fuego: 500, geoda: 200 }, compresiones: 1e7, vidrio: Decimal.pow10(1e5),
+        horno: { temperatura: 300, tiro: 300, crisol: 300, calor_latente: 300, templado: 300 } } }
+    expect(Number.isFinite(temperatura(s)) && Number.isFinite(brasasAlFundir(s)) && Number.isFinite(vidrioLog10(s)) && Number.isFinite(esquirlasPorSegundo(s))).toBe(true)
+    for (let k = 0; k < 50; k++) s = tick(s, 0.05)
+    expect(campoInvalido(s)).toBe('')
+    expect(campoInvalido(infinito(s))).toBe('')
+    let f = fundir(s)
+    for (let k = 0; k < 100; k++) f = tick(f, 0.05)
+    expect(campoInvalido(f)).toBe('')
+    for (const v of [...desglose(s).map((d) => d.log), ...desgloseV(s).map((d) => d.log)]) expect(Number.isFinite(v)).toBe(true)
+    const p = deserializar(serializar(partida(s))).estado
+    expect(p.fuego.brasasTotales).toBe(s.fuego.brasasTotales)
+    expect(p.fuego.vidrio.eq(s.fuego.vidrio)).toBe(true)
+    for (const nt of NOTACIONES) for (const d of [s.energia, s.fuego.vidrio]) expect(formato(d, false, nt)).not.toMatch(/Infinity|NaN|—/)
+  })
+})
+
 describe('los 25 nodos de fuego funcionan', () => {
   // Cada uno: un estado de prueba y lo que cambia al encenderlo.
   const base = conFuego({

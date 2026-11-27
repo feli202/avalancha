@@ -115,7 +115,7 @@
         <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
         <canvas bind:this={canvas} tabindex="0" aria-label={t.escena} onkeydown={tecla}></canvas>
       </div>
-      <aside class="ficha placa grietas" aria-live="polite">
+      <aside class="ficha placa grietas" aria-live={foco === FONDO ? 'off' : 'polite'}><!-- el Vidrio sube en cada cuadro: no se anuncia -->
         <header>
           <button class="paso" aria-label={t.arriba} title={t.arriba} disabled={foco === 0} onclick={() => ir(foco - 1)}>↑</button>
           <h2 class:brasa={foco === FONDO}>{foco === FONDO ? h.titulo : t.estrato(foco + 1)}</h2>

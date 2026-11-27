@@ -1,6 +1,6 @@
 // Capa 2, fase 1B: la marca de beta en el guardado, entrar y volver, y la verificación de códigos.
 import { describe, expect, it } from 'vitest'
-import { estadoInicial, tick } from '../src/core'
+import { campoInvalido, estadoInicial, tick } from '../src/core'
 import type { Almacen } from '../src/guardado/almacen'
 import { COPIA_ANTES_BETA, codigoValido, entrarBeta, hashCodigo, leerAntesDeBeta, normalizarCodigo, volverDeBeta } from '../src/guardado/beta'
 import { HASHES_BETA } from '../src/guardado/codigosBeta'
@@ -102,5 +102,45 @@ describe('códigos de beta (sin servidor)', () => {
 
   it('el hash es el mismo que el de scripts/codigos_beta.py (sha256 de "avalancha-beta:" + código)', async () => {
     expect(await hashCodigo('ABCD2345')).toBe('b31ffa27ba02c715219314c5155f21ea857e39d9149e24f3247de8c89466ce5e')
+  })
+})
+
+// Fase 11 (auditoría): una partida beta guardada por cada fase, de la 1B a la 9, se carga con el código de hoy en un solo paso
+// (cada test de fase prueba solo la anterior). Lo que no existía se completa en cero; lo que tenía se conserva.
+describe('partidas beta viejas de cada fase', () => {
+  // Lo que agregó cada fase al guardado (estado.fuego, interruptores y Automatización), de la más nueva a la más vieja.
+  const NUEVO: [string, (d: any) => void][] = [
+    ['9', (d) => { delete d.estado.fuego.compras; delete d.estado.fuego.compresiones; delete d.estado.auto.fundicion; delete d.estado.automat.fundicion }],
+    ['8', (d) => { delete d.estado.fuego.cargas }],
+    ['7', (d) => { delete d.estado.auto.escarcha_mejoras }],
+    ['6', (d) => { delete d.estado.fuego.vuelta }],
+    ['5', (d) => { delete d.estado.fuego.vidrio; delete d.estado.fuego.horno }],
+    ['4', (d) => { delete d.estado.fuego.repartos; delete d.estado.fuego.reparto }],
+    ['3', (d) => { delete d.estado.fuego }], // la 1B no tenía fuego
+  ]
+  const i0 = estadoInicial()
+  const hoy = (): Partida => partida({ beta: MARCA, estado: { ...tick(estadoInicial(), 30),
+    fuego: { ...i0.fuego, brasas: 4, brasasTotales: 9, fundiciones: 3, nodos: ['memoria', 'estratos'] } } })
+  NUEVO.forEach((_, k) => {
+    const de = k === NUEVO.length - 1 ? '1B' : NUEVO[k + 1][0]
+    it(`fase ${de}`, () => {
+      const d = JSON.parse(serializar(hoy()))
+      for (const [, quitar] of NUEVO.slice(0, k + 1)) quitar(d)
+      const p = deserializar(JSON.stringify(d))
+      expect(p.beta).toEqual(MARCA)
+      const f = p.estado.fuego
+      if (de === '1B') expect(f).toEqual(i0.fuego)
+      else expect(f).toMatchObject({ brasas: 4, brasasTotales: 9, fundiciones: 3, nodos: ['memoria', 'estratos'] })
+      expect(f.repartos).toEqual(i0.fuego.repartos) // las que no los tenían reciben los de config
+      expect(f.vidrio.eq(0) && f.vuelta === 0 && f.compresiones === 0).toBe(true)
+      expect(f.cargas).toEqual(i0.fuego.cargas)
+      expect(p.estado.auto.fundicion).toBe(false) // fundir reinicia dos capas: arranca apagada
+      expect(p.estado.automat.fundicion).toEqual(i0.automat.fundicion)
+      // se juega, se vuelve a guardar igual y no queda nada sin número
+      const s = tick(p.estado, 1)
+      expect(campoInvalido(s)).toBe('')
+      const otra = serializar({ ...p, estado: s })
+      expect(serializar(deserializar(otra))).toBe(otra)
+    })
   })
 })

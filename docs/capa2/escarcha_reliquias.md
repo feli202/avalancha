@@ -35,3 +35,8 @@
 - Interfaz: la Escarcha cambia en el mismo lugar (Cristalización continua, Fulgor, Templanza, con sus tooltips; en lugar de la barra y Romper, las Esquirlas/s y si pasó la Templanza; una fila más de factores para Hielo y fuego). Automatización: "Mejoras de la Escarcha" en lugar de "Romper la Escarcha" y la regla de reliquias reemplazada por una nota. Relicario: nota de fuego y "Todo automático".
 - Tests: `tests/escarcha_reliquias.test.ts` contra `tests/fixtures/capa2_escarcha.json` (escrito por `balance/ref_capa2.py`): g, P, m, Esquirlas/s, costos, espacios y reliquias; elección automática, migración sin perder poder, inventario lleno sin trabarse, guardado.
 - Balance: con fuego las mejoras encarecen mucho. En el simulador la Escarcha eterna arranca con las mejoras de esa vuelta (0/0/0 a las 3:52) y termina en 6/3/4; una vuelta que ya tenga niveles altos al encenderla queda con precios de 1e14 o más contra ~1e4 Esquirlas/s.
+
+### Fase 11 (auditoría)
+
+- La ayuda de las Esquirlas/s muestra la cuenta entera, con Geoda: (logX / `esq_d`)^`esq_exp` × Geoda × Motor (antes faltaba Geoda y no daba el número). El freno de la Templanza (`softcap_exp`) y los ×1,01 / ×2 de Esquirla de fuego y Geoda salen de config, no del texto.
+- La ficha de la Escarcha eterna no es región viva (`aria-live` apagado): cambia en cada cuadro y un lector de pantalla la leía sin parar. Lo mismo la ficha del Horno (Estratos).

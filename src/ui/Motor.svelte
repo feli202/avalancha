@@ -7,7 +7,7 @@
   import { Tween } from 'svelte/motion'
   import { cubicOut } from 'svelte/easing'
   import {
-    CFG2, SECTORES, abiertos, calor, elegirReparto, etapaMotor, moverBorde, partes, ponerParte, ponerReparto, temperatura, type Sector,
+    CFG2, SECTORES, abiertos, calor, densidadFuego, elegirReparto, etapaMotor, moverBorde, partes, ponerParte, ponerReparto, temperatura, type Sector,
   } from '../core'
   import { txt } from '../strings'
   import { ajustes, quieto } from './ajustes.svelte'
@@ -210,7 +210,7 @@
     <div class="temp">
       <span class="rot">{m.temperatura}</span>
       <span class="k num">{txt.fuego.kelvin(T)}</span>
-      <span class="dens num">{m.densidad(formatoMult((T - TP.inicial) * TP.densidad_por_K))}</span>
+      <span class="dens num">{m.densidad(formatoMult(densidadFuego(s)))}</span>
     </div>
     <div class="termo" role="meter" aria-valuemin={TP.inicial} aria-valuemax={TP.ignicion} aria-valuenow={Math.floor(T)} aria-label={m.ignicion(txt.fuego.kelvin(TP.ignicion))}>
       <i style:--p={t}></i><span class="num">{m.ignicion(txt.fuego.kelvin(TP.ignicion))}</span>
@@ -325,7 +325,7 @@
       {/if}{/each}
     </ul>
     <p class="iris">{proximo ? m.abreCon(txt.fuego.nombres[ABRE[proximo]!]) : m.abierto}</p>
-    <p class="que">{m.que}</p>
+    <p class="que">{m.que(txt.fuego.kelvin(TP.inicial))}</p>
   </section>
 </main>
 

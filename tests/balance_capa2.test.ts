@@ -4,7 +4,7 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 import REAL from '../docs/capa2/partidas/mi_partida_fin_capa1.txt?raw'
 import {
-  AUTOS, CARGAS, CFG, CFG1, COMPRAS_ESQUIRLAS, DEFECTOS, MEJORAS_HORNO, MUTACIONES, NODOS_FUEGO, SECTORES, abandonarDefecto, aporteEscarcha,
+  AUTOS, CARGAS, CFG, CFG1, campoInvalido, COMPRAS_ESQUIRLAS, DEFECTOS, MEJORAS_HORNO, MUTACIONES, NODOS_FUEGO, SECTORES, abandonarDefecto, aporteEscarcha,
   brasasAlFundir, cargaActual, cargaHecha, cargasAbiertas, cauceRel, colorSinEfecto, comprarConMargen, comprarEsquirla, comprarFuego, comprarTodo,
   comprimir, completo, costoEsquirlaLog10, costoHornoLog10, disponibles, ecoLog10, elegirSola, enDefecto, enElOptimo, enInfinito, entrarDefecto,
   equiparMejores, estadoInicial, extraSector, fundir, fusionAutomatica, fusionarTodo, fusionInfinito, cristalesAlInfinito, hayEstratos, hitoColor,
@@ -13,7 +13,7 @@ import {
   romperEscarcha, sectorAbierto, temperatura, tick, tieneFuego, topeCristales,
   type DefectoId, type ItemId, type State,
 } from '../src/core'
-import { importar } from '../src/guardado/guardado'
+import { deserializar, importar, serializar } from '../src/guardado/guardado'
 import L2 from '../balance/config_capa2.json'
 import { esquirlas, tienda } from './bot'
 
@@ -52,7 +52,7 @@ export interface Partida2 { eventos: Record<string, number>; sentidas: number[];
 /** Port de _simular de sim_capa2.py. El tiempo cuenta desde la primera Fundición (la partida real ya está en el tope). Los
  * autocompradores, la Compresión y el Infinito automáticos los hace tick() (el Infinito en el óptimo); el bot agrega la regla del
  * simulador (apenas da el tope o, pasado bot_infinito_s, apenas multiplica ×10 los Cristales totales). */
-export function jugar2(revisa = 15, tmax = 14 * H): Partida2 {
+export function jugar2(revisa = 15, tmax = 14 * H, antesDeFundir?: (s: State, t: number) => void): Partida2 {
   let s: State = importar(REAL).estado
   s = {
     ...s,
@@ -90,6 +90,7 @@ export function jugar2(revisa = 15, tmax = 14 * H): Partida2 {
 
   vuelta: while (t < tmax) {
     // ---- fundir
+    antesDeFundir?.(s, t)
     s = fundir(s)
     marca(`Fundicion ${s.fuego.fundiciones}`)
     if (calor()) break
@@ -231,8 +232,9 @@ const hm = (t: number) => { const m = Math.round(t / 60); return `${Math.floor(m
 
 describe.skipIf(lento)('balance de la Capa 2: núcleo real, revisa cada 15 s (lento)', () => {
   let p: Partida2, c: ReturnType<typeof chequear>
+  const alFundir: State[] = [] // la partida al llegar a cada Fundición, para el guardado
   beforeAll(() => {
-    p = jugar2(15)
+    p = jugar2(15, 14 * H, (s) => void alFundir.push(s))
     c = chequear(p)
     console.log([
       `Capa 2 en el núcleo: ${hm(p.t)} h, ${p.s.fuego.fundiciones} Fundiciones, T ${Math.round(temperatura(p.s))} K, Brasas totales ${p.s.fuego.brasasTotales}`,
@@ -258,5 +260,19 @@ describe.skipIf(lento)('balance de la Capa 2: núcleo real, revisa cada 15 s (le
   })
   it(`ninguna fuente pasa del ${100 * C2.fuente_max} % al fundir (desde la 2.ª vuelta)`, () => expect(c.peor.w).toBeLessThanOrEqual(C2.fuente_max))
   it(`nunca más de ${C2.hueco_max_min} min sin una compra que se sienta`, () => expect(c.hueco.d).toBeLessThan(C2.hueco_max_min * 60))
+  it('la partida de cada Fundición se guarda y se carga igual (beta), sin nada que no sea un número', () => {
+    expect(alFundir.length).toBeGreaterThan(100)
+    for (const s of alFundir) {
+      expect(campoInvalido(s)).toBe('')
+      const texto = serializar({ estado: s, guardadoEn: 1.7e12, vistos: {}, record: 0, logros: {}, beta: { codigo: 'ABCD2345', desde: 1 } })
+      const l = deserializar(texto)
+      expect(l.estado.fuego.nodos).toEqual(s.fuego.nodos)
+      expect(l.estado.fuego.cargas).toEqual(s.fuego.cargas)
+      expect([l.estado.fuego.brasas, l.estado.fuego.fundiciones, l.estado.escarcha.logX]).toEqual([s.fuego.brasas, s.fuego.fundiciones, s.escarcha.logX])
+      expect(l.estado.cristalesTotales.eq(s.cristalesTotales) && l.estado.fuego.vidrio.eq(s.fuego.vidrio)).toBe(true)
+      const otra = serializar(l)
+      expect(serializar(deserializar(otra))).toBe(otra)
+    }
+  })
   it('vueltas 2.ª a 4.ª de 20–30 min y ninguna de más de 20 min después de la 5.ª', () => expect(c.largas).toEqual([]))
 })

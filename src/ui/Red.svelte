@@ -4,7 +4,7 @@
   // (el viewBox se ajusta a los nodos) y la ficha del elegido va al costado (debajo en el celular).
   import {
     ABRE_RED, ANILLO3, NIVEL_MAX_RED, NODOS, abierto, anillo, comprarRed, costoRed, escarchaAbierta, nivelRed, puedeComprarRed, requisitoRed, vecinos,
-    CFG2, precioFuego, puedeComprarFuego, tieneFuego,
+    CFG, CFG2, precioFuego, puedeComprarFuego, tieneFuego,
   } from '../core'
   import { esBeta } from '../guardado/guardado'
   import { EMBLEMA, cara, rama, semilla } from '../render/redCaras'
@@ -41,7 +41,7 @@
   const RF = CFG2.red_fuego
   // El número que muestra el efecto de cada nivel de fuego ("Con fuego: …"); los que no llevan número reciben 0.
   const ARG_FUEGO: Record<string, number> = {
-    memoria: RF.memoria.autocompradores_x, cristalografia: RF.cristalografia.vidrio_s_por_infinito,
+    memoria: RF.memoria.autocompradores_x, sedimentacion: CFG.compresion.umbrales_log10.length, cristalografia: RF.cristalografia.vidrio_s_por_infinito,
     compactacion: RF.compactacion.densidad_x, presion: RF.presion.w_por_kK, germen: RF.germen.g_por_kK, engarces: RF.engarces.casilleros_x,
     capilaridad: RF.capilaridad.flujo_por_kK, sedimento2: RF.sedimento2.exp_s8_x, compactacion2: RF.compactacion2.K_por_compresion,
     eco2: RF.eco2.vidrio_log_por_eco, abismo: RF.abismo.lleno_x, ruptura2: RF.ruptura2.brasas_exp_x, cristalografia2: RF.cristalografia2.MB_por_carga,

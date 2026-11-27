@@ -41,3 +41,7 @@ La primera vuelta es larga y despareja a propósito; desde la segunda, las compr
 - **Test de balance** de punta a punta: `tests/balance_capa2.test.ts` (`npm run test:capa2`), el bot de `sim_capa2.py` portado al núcleo real (mismas decisiones: cargas, reparto del Motor, compras de fuego, cuándo fundir) contra la tabla de [ritmo_balance.md](ritmo_balance.md). Da 20/20 hitos, Ignición a las 9:55 (simulador 9:56) y la fuente más pesada en 39,5 %; falla el hueco máximo (34,4 min), como en el simulador (34,8). Tabla en `PROGRESO.md`.
 - **Primer Infinito de cada vuelta** (arreglo de la fase 10): da los Cristales normales (2 al empezar), como `sim_capa2.py`; `primer_infinito` (1) es solo el primero de la partida (`cristalesAlInfinito`, sin Fundiciones). Con 1 en cada vuelta el nodo Estratos llegaba un Infinito más tarde y la capa se atrasaba ~1 h (Ignición a las 11:03).
 - **Estratos llenos** (arreglo de la fase 10): desde la primera Fundición `puedeAbrir` es falso; los 8 los abre `abrirLlenos` en el tick. Antes, comprando el nodo Estratos y las aperturas en la misma pasada (el bot), quedaban abiertos sin llenar toda la vuelta.
+
+### Fase 11 (auditoría)
+
+- `tests/escalado.test.ts`: pasada la Ignición (Brasas totales 1e9, 1e30 y 1e60, 1e5 Fundiciones, Vidrio 1e100000, Esquirlas 1e30) nada da Infinity ni NaN y se guarda igual. `tests/beta.test.ts`: una partida beta de cada fase (1B a 9) carga en un paso. `test:capa2` además guarda y carga la partida real de cada Fundición (110+).

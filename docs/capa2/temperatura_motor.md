@@ -64,3 +64,7 @@ Bot del simulador: hasta el primer Infinito de cada vuelta, todo a Pila. Despué
 
 - **Escarcha** multiplica las Esquirlas/s (`esquirlasPorSegundo`) y **Relicario** el efecto de las engarzadas (`efectoTipo`), los dos por (1 + efecto × h). Con la 4 el iris queda abierto del todo.
 - Con los 5 sectores la columna del reparto no entraba en 1366×768 y, centrada, se subía sobre Vidrio/Brasas: ahora `align-content: safe center` (si no entra, scrollea su caja), los párrafos sin margen y, apaisado y bajo (≤ 800 px), filas un poco más juntas.
+
+### Fase 11 (auditoría)
+
+- El medidor del Motor muestra lo que la Temperatura suma de verdad a la Densidad (`densidadFuego`, con el ×1,5 de Densidad ígnea); antes mostraba (T − 300) × 0,001. El texto de "qué es el calor" lee los 300 K de `temperatura.inicial`.
