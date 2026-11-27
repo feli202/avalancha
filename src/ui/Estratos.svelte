@@ -7,7 +7,6 @@
     hornoEncendido, lleno, mejorarEstrato, mejorarHorno, presion, presionEstrato, puedeAbrir, puedeMejorar, puedeMejorarHorno, tieneFuego,
     vidrioPorSegundo, type MejoraEstrato, type MejoraHorno,
   } from '../core'
-  import { esBeta } from '../guardado/guardado'
   import { EstratosLienzo } from '../render/estratosLienzo'
   import { COLORES_DALTONISMO, PALETAS } from '../render/paletas'
   import { txt } from '../strings'
@@ -25,7 +24,7 @@
   const HM = CFG2.horno.mejoras
   /** Capa 2: el estrato 9 (el Horno) se elige como uno más, debajo del 8. */
   const FONDO = ESTRATOS
-  const conHorno = $derived(esBeta(juego) && tieneFuego(juego.s, 'estratos'))
+  const conHorno = $derived(tieneFuego(juego.s, 'estratos'))
   /** Lo que da cada mejora del Horno en el nivel L (para "×a → ×b"). */
   const valorHorno = (k: MejoraHorno, L: number) =>
     k === 'temperatura' ? HM.temperatura.x ** L : k === 'tiro' ? 1 + HM.tiro.suma * L : k === 'crisol' ? CFG2.fundicion.M_B + HM.crisol.suma * L

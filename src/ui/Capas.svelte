@@ -18,7 +18,7 @@
   import { entregar } from './foto.svelte'
   import Comunidad from './Comunidad.svelte'
   import Beta from './Beta.svelte'
-  import { esBeta } from '../guardado/guardado'
+  import Fundicion from './Fundicion.svelte'
   import { ICONOS } from './iconos'
   import Motor from './Motor.svelte'
   import { CFG2, etapaMotor } from '../core'
@@ -26,7 +26,7 @@
   const PANTALLAS = ['relicario', 'red', 'estratos', 'defectos', 'escarcha']
   const s = $derived(juego.s)
   // Capa 2 (beta): el Motor de Brasas, desde la primera Fundición. Con él, la barra queda aunque la vuelta no tenga Infinitos.
-  const motor = $derived(esBeta(juego) && etapaMotor(s) > 0)
+  const motor = $derived(etapaMotor(s) > 0)
   // La presentación de tres líneas, hasta que se toca Seguir (queda en el guardado).
   const visto = () => {
     juego.vistos = { ...juego.vistos, cristales: true }
@@ -114,12 +114,11 @@
         <div class="placa cierre">
           <h1>{txt.capas.capa2}</h1>
           <p class="lema">{txt.capas.finCapa1}</p>
-          {#if !esBeta(juego)}<p>{txt.capas.proximamente}</p>{/if}
-          <Beta />
+          <Fundicion />
           {@render cierre()}
         </div>
       </main>
-    {:else if juego.capa === 'capa3' && esBeta(juego)}
+    {:else if juego.capa === 'capa3'}
       <!-- Capa 2, fase 10: después de la Ignición. La Capa 3 todavía no existe: solo un círculo de plasma detrás de la placa. -->
       <main class="proxima plasma">
         <div class="circulo" aria-hidden="true"></div>
@@ -127,6 +126,7 @@
           <h1>{txt.capas.capa3}</h1>
           <p class="lema">{txt.capas.finCapa2(txt.fuego.kelvin(CFG2.temperatura.ignicion))}</p>
           <p>{txt.capas.proximamente}</p>
+          <Beta />
           {@render cierre()}
         </div>
       </main>
@@ -176,7 +176,7 @@
           <span>{txt.capas.motor}</span>
         </button>
       {/if}
-      {#if juego.vistos.capa3 && esBeta(juego)}
+      {#if juego.vistos.capa3}
         <!-- Capa 2, fase 10: la Capa 3 como silueta, un círculo oscuro con el borde apenas encendido de plasma. -->
         <button class="capa3" aria-current={juego.capa === 'capa3' ? 'page' : undefined} onclick={() => (juego.capa = 'capa3')}>
           <svg viewBox="-12 -12 24 24" aria-hidden="true">

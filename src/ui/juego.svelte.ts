@@ -1,7 +1,7 @@
 // Bucle del juego: lo único que conoce el tiempo real. La economía vive en src/core.
 import { CFG, CFG2, DEFECTOS, cargaActual, abandonarDefecto, anillos, enDefecto, entrarDefecto, metaLog10, type DefectoId, autoDisponible, comprimir, conFoto, cristalesAlInfinito, campoInvalido, enInfinito, estadoInicial, infinitoRoto, fueraDeLineaPasos, finCapa1, hayEstratos, infinito, mutacionesDisponibles, reliquiasPorInfinito, tick, topeCristales, ultimaCompresion, umbralLog10, fundir, encenderFuego, relicarioFuego, TIPOS, puedeFundir, ignicion, type Ausencia, type State } from '../core'
 import { almacenLocal, type Almacen } from '../guardado/almacen'
-import { cargar, esBeta, guardar, type MarcaBeta, type Partida } from '../guardado/guardado'
+import { cargar, guardar, type MarcaBeta, type Partida } from '../guardado/guardado'
 import { entrarBeta, volverDeBeta } from '../guardado/beta'
 import { historialVacio, registrar } from '../guardado/historial'
 import { instantanea } from '../render/instantanea'
@@ -387,7 +387,7 @@ function finDeCapa() {
 /** Capa 2 (beta): la pila se derrite (Pila.svelte) y al final se funde; si se cierra la página antes, no pasó nada. */
 export const FUNDICION_MS = 6000
 export function fundirYa() {
-  if (!esBeta(juego) || !puedeFundir(juego.s) || juego.cinematica) return
+  if (!puedeFundir(juego.s) || juego.cinematica) return
   juego.capa = 'arena'
   juego.cinematica = 'fundicion'
   setTimeout(() => {
@@ -414,7 +414,7 @@ function ignicionYa() {
 /** Capa 2 (beta): el nivel de fuego de un nodo, con Brasas. */
 export function comprarFuegoYa(id: string) {
   const s = encenderFuego(juego.s, id)
-  if (!esBeta(juego) || s === juego.s) return
+  if (s === juego.s) return
   previo = juego.s = s
   guardarYa()
   juego.palabra = id // las liberaciones tienen su palabra (txt.fuego.palabras); el resto no muestra nada
@@ -639,7 +639,7 @@ export function arrancar() {
     mirarStats(juego.s)
     if (s.infinitos === 0 && enInfinito(s) && !juego.cinematica && !hayPanel()) primerInfinito()
     if (finCapa1(s) && !juego.vistos.capa2 && !juego.cinematica && !hayCartel()) finDeCapa()
-    if (esBeta(juego) && ignicion(s) && !juego.vistos.capa3 && !juego.cinematica && !hayCartel()) ignicionYa()
+    if (ignicion(s) && !juego.vistos.capa3 && !juego.cinematica && !hayCartel()) ignicionYa()
     seguir()
   }
   seguir()

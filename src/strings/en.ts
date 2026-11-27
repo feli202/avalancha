@@ -100,7 +100,7 @@ export const en: typeof es = {
   infinito: '∞',
 
   // Layer 1: Crystallization
-  capas: { barra: 'Layers', arena: 'Sand', cristalizacion: 'Crystal­lization', automatizacion: 'Auto­mation', capa2: 'Layer 2', motor: 'Engine', capa3: 'Layer 3', proximamente: 'Coming soon', finCapa1: 'You gathered 1e308 Crystals. Beneath the ice, something burns.',
+  capas: { barra: 'Layers', arena: 'Sand', cristalizacion: 'Crystal­lization', automatizacion: 'Auto­mation', capa2: 'Smelting', motor: 'Engine', capa3: 'Layer 3', proximamente: 'Coming soon', finCapa1: 'You gathered 1e308 Crystals. Beneath the ice, something burns.',
     finCapa2: (k: string) => `You reached ${k}. The sand became plasma, and its edge, a circle.` },
   automat: {
     titulo: 'Automation',
@@ -623,7 +623,7 @@ export const en: typeof es = {
     },
     especial: { lluvia: 'Grain rain when you type “sand”' },
   },
-  version: { hay: 'A new version of Avalancha is available', actualizar: 'Update', rotulo: 'Version' },
+  version: { hay: 'Version 2.0: Layer 2, Fire is here. Update to play it', actualizar: 'Update', rotulo: 'Version' },
   opciones: {
     creditos: [['Made by', 'feli202'], ['Inspired by', 'Antimatter Dimensions and Revolution Idle'], ['AI', 'Code: AI-assisted · Graphics, assets and music: made by us']] as [string, string][],
     pestanas: { aspecto: 'Appearance', juego: 'Game', partida: 'Save', teclado: 'Controls', creditos: 'Credits' },

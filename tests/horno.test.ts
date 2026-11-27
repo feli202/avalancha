@@ -121,14 +121,15 @@ describe('guardado del Horno', () => {
     expect(f.horno).toEqual(estadoInicial().fuego.horno)
     expect(f.brasasTotales).toBe(REF[3].Btot)
   })
-  it('valores rotos se sanean y sin la marca de beta no hay Horno', () => {
+  it('valores rotos se sanean y sin la marca de beta se guarda igual', () => {
     const viejo = JSON.parse(serializar(partida(s)))
     viejo.estado.fuego.vidrio = [-2, 5]; viejo.estado.fuego.horno = { temperatura: -1, tiro: 2.6, crisol: 1, calor_latente: 0, templado: 0 }
     const f = deserializar(JSON.stringify(viejo)).estado.fuego
     expect(f.vidrio.eq(0)).toBe(true)
     expect(f.horno).toMatchObject({ temperatura: 0, tiro: 2 })
     const pub = deserializar(serializar(partida(s, false))).estado.fuego
-    expect(pub.vidrio.eq(0)).toBe(true)
-    expect(pub.horno).toEqual(estadoInicial().fuego.horno)
+    const marcada = deserializar(serializar(partida(s))).estado.fuego
+    expect(pub.vidrio.eq(marcada.vidrio)).toBe(true)
+    expect(pub.horno).toEqual(marcada.horno)
   })
 })

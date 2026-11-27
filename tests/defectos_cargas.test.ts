@@ -116,13 +116,13 @@ describe('recompensas', () => {
 
 describe('guardado', () => {
   const partida = (estado: State, b = true): Partida => ({ estado, guardadoEn: 1.7e12, vistos: {}, record: 0, logros: {}, ...(b && { beta: MARCA }) })
-  it('las cargas se guardan en la beta; una partida de la fase 7 (sin cargas) arranca en 0; la pública no tiene', () => {
+  it('las cargas se guardan en la beta; una partida de la fase 7 (sin cargas) arranca en 0; la marca de beta no cambia nada', () => {
     const s = beta({ macla: 4, vidrio: 2 })
     expect(deserializar(serializar(partida(s))).estado.fuego.cargas).toEqual(s.fuego.cargas)
     const vieja = JSON.parse(serializar(partida(s)))
     delete vieja.estado.fuego.cargas
     expect(deserializar(JSON.stringify(vieja)).estado.fuego.cargas).toEqual(conCargas({}))
-    expect(deserializar(serializar(partida(s, false))).estado.fuego.cargas).toEqual(conCargas({}))
+    expect(deserializar(serializar(partida(s, false))).estado.fuego.cargas).toEqual(s.fuego.cargas)
     vieja.estado.fuego.cargas = [9, -1, 2.5, 0, 0, 0, 0, 0] // editada a mano: a 0–5
     expect(deserializar(JSON.stringify(vieja)).estado.fuego.cargas).toEqual([5, 0, 2, 0, 0, 0, 0, 0])
   })

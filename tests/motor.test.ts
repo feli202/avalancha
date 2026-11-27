@@ -106,8 +106,8 @@ describe('guardado del reparto', () => {
     expect(f.repartos[0]).toEqual([0, 1, 0.5, 0, 0])
     expect(f.reparto).toBe(2)
   })
-  it('sin la marca de beta, los repartos de una partida nueva', () => {
-    const f = deserializar(serializar(partida(ponerReparto(vuelta([0, 1, 0, 0, 0]), [0, 1, 0, 0, 0]), false))).estado.fuego
-    expect(f).toEqual(estadoInicial().fuego)
+  it('sin la marca de beta, los repartos se guardan igual', () => {
+    const s = ponerReparto(vuelta([0, 1, 0, 0, 0]), [0, 1, 0, 0, 0])
+    expect(deserializar(serializar(partida(s, false))).estado.fuego).toEqual(deserializar(serializar(partida(s))).estado.fuego)
   })
 })

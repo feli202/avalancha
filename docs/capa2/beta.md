@@ -1,5 +1,7 @@
 # Puerta de la beta (fase 1B)
 
+> **2.0:** la Capa 2 es pública y ya no mira `esBeta`. La puerta queda armada pero apagada (`BETA_ABIERTA = false` en `src/guardado/beta.ts`), montada en la pantalla de la Capa 3 (post-Ignición, `Capas.svelte`) para la beta de la Capa 3: poner `true` y regenerar códigos. Las partidas con marca siguen igual (y pueden volver en Ajustes). La pantalla que era "Capa 2" ahora se llama Fundición y solo tiene el botón de fundir. Lo de abajo es el diseño original.
+
 - **Una sola pregunta:** `esBeta(p)` en `src/guardado/guardado.ts` (sirve con una `Partida` o con `juego`). Todo lo de la Capa 2 la usa; sin la marca el juego es el público.
 - **Marca:** `Partida.beta = { codigo, desde }` (opcional, sin subir `VERSION`: un guardado sin ella es una partida pública; una marca rota se descarta sin invalidar la partida). Viaja con exportar, importar y el pase.
 - **Dónde:** pantalla de la Capa 2 (fin de la Capa 1 y silueta de la barra), debajo de "Próximamente": `src/ui/Beta.svelte`. Botón "Jugar beta" → tarjeta (al `body`: la placa tiene clip-path) con código + Entrar y "¿No tenés código?": pedir por mail (`mailto:` a `MAIL` de `src/comunidad.ts`, con asunto y texto armados) o en Discord.

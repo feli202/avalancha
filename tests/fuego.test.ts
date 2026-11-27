@@ -136,10 +136,9 @@ describe('guardado del fuego', () => {
     expect(puedeFundir(p.estado)).toBe(true)
   })
 
-  it('sin la marca de beta el fuego no existe (el juego público no cambia)', () => {
+  it('sin la marca de beta el fuego se guarda igual (pública desde la 2.0)', () => {
     const p = deserializar(serializar(partida(lleno, false)))
-    expect(p.estado.fuego).toEqual(estadoInicial().fuego)
-    expect(p.estado.compresiones).toBe(N)
+    expect(p.estado.fuego).toEqual(deserializar(serializar(partida(lleno))).estado.fuego)
     expect(deserializar(MITAD_CAPA1).estado.fuego).toEqual(estadoInicial().fuego)
   })
 

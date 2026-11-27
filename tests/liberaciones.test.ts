@@ -84,10 +84,10 @@ describe('guardado de las liberaciones', () => {
     expect(e.mutaciones.colores).toBe(9)
     expect(e.fuego.vuelta).toBe(1234)
   })
-  it('sin la marca de beta (o sin el nodo) vuelven al máximo', () => {
-    const e = deserializar(serializar(partida(s, false))).estado
-    expect(e.cascada).toBe(CFG.cascada.nivel_max)
-    expect(e.mutaciones.colores).toBe(CFG.mutaciones.nivel_max)
+  it('sin el nodo vuelven al máximo; la marca de beta no cambia nada', () => {
+    const e = deserializar(serializar(partida(s, false))).estado, m = deserializar(serializar(partida(s))).estado
+    expect(e.cascada).toBe(m.cascada)
+    expect(e.mutaciones.colores).toBe(m.mutaciones.colores)
     const sin = deserializar(serializar(partida({ ...s, fuego: { ...s.fuego, nodos: [] } }))).estado
     expect(sin.cascada).toBe(CFG.cascada.nivel_max)
   })
