@@ -16,6 +16,8 @@ Antes, **Versión 1.0.0**: Capa 0 + Capa 1 completas. Publicada en https://feli2
 
 **Publicado 2026-11-28:** `main` da48dde = build de master 4bb2059 (2.0 + correcciones de la Capa 1 + brillo del estrato elegido).
 
+**2026-11-28, pestañas de la Arena:** Cascada y Mutaciones vuelven a aparecer solo después de haberse abierto una vez (`juego.vistos`), ya no desde la primera compresión; sin emoji de candado: cerradas se ven apagadas con su ícono y el requisito en texto. Reemplaza el punto (1) de los pedidos de la 2.0.
+
 ## Hecho
 
 - Capa 0 entera (Arena, Compresión, Mutaciones, Infinito), logros, secretos, cosméticos, sonido, accesibilidad.

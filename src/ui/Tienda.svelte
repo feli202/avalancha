@@ -22,8 +22,8 @@
     'caudal',
     ...CFG.colores.map((_, i): ItemId => `color${i}`).filter((id) => juego.vistos[id]),
   ])
-  // Cascada y Mutaciones se ven desde la barra de Compresión, con candado hasta que se abren (en cada corrida).
-  const pestanas = $derived(['tienda', 'cascada', 'mutaciones'].filter((p) => p === 'tienda' || juego.vistos[p] || juego.vistos.compresion))
+  // Cascada y Mutaciones aparecen solo después de haberse abierto una vez; en una corrida nueva vuelven a verse apagadas hasta reabrirse.
+  const pestanas = $derived(['tienda', 'cascada', 'mutaciones'].filter((p) => p === 'tienda' || juego.vistos[p]))
   const abierta = (p: string) =>
     p === 'tienda' || (p === 'cascada' ? juego.ver.compresiones >= CFG.cascada.compresiones_para_desbloquear : mutacionesDisponibles(juego.ver))
   let pestana = $state('tienda')
@@ -99,7 +99,7 @@
 {#if pestanas.length > 1}
   <div class="pestanas" role="tablist">
     {#each pestanas as p (p)}
-      <button role="tab" class="aparece" data-guia={p} aria-selected={pestana === p} class:cerrada={!abierta(p)} onclick={() => (pestana = p)}>{#if !abierta(p)}<span class="candado" aria-label={txt.bloqueada}>🔒</span>{:else if iconoDe(p) && p !== 'tienda'}<span class="ico"><IconoTipo tipo={iconoDe(p)!.tipo} /></span>{/if}{txt.pestanas[p]}</button>
+      <button role="tab" class="aparece" data-guia={p} aria-selected={pestana === p} class:cerrada={!abierta(p)} aria-label={abierta(p) ? undefined : `${txt.pestanas[p]} · ${txt.bloqueada}`} onclick={() => (pestana = p)}>{#if iconoDe(p) && p !== 'tienda'}<span class="ico"><IconoTipo tipo={iconoDe(p)!.tipo} /></span>{/if}{txt.pestanas[p]}</button>
     {/each}
   </div>
 {/if}
@@ -112,7 +112,7 @@
       {/each}
     </div>
   {:else}
-    <p class="explica">{txt.explicacion[pestana]}{#if cerrada}<span class="requisito">🔒 {pestana === 'cascada' ? txt.requisito.cascada(CFG.cascada.compresiones_para_desbloquear, juego.ver.compresiones) : txt.requisito.mutaciones(CFG.mutaciones.compresiones_para_desbloquear, juego.ver.compresiones, formato(Decimal.pow10(CFG.mutaciones.energia_para_desbloquear_log10)))}</span>{/if}</p>
+    <p class="explica">{txt.explicacion[pestana]}{#if cerrada}<span class="requisito">{pestana === 'cascada' ? txt.requisito.cascada(CFG.cascada.compresiones_para_desbloquear, juego.ver.compresiones) : txt.requisito.mutaciones(CFG.mutaciones.compresiones_para_desbloquear, juego.ver.compresiones, formato(Decimal.pow10(CFG.mutaciones.energia_para_desbloquear_log10)))}</span>{/if}</p>
   {/if}
 </div>
 
@@ -170,8 +170,7 @@
   .pestanas button:hover { color: var(--tenue); }
   .pestanas button[aria-selected='true'] { color: var(--tinta); border-bottom-color: var(--tinta); }
   .explica { min-height: 2.25rem; margin: 0; padding: 0.5rem 0; font-size: 0.8125rem; color: var(--tenue); text-wrap: pretty; }
-  .pestanas button.cerrada { opacity: 0.6; }
-  .candado { font-size: 0.75em; margin-right: 0.25rem; }
+  .pestanas button.cerrada { opacity: 0.5; filter: saturate(0.3); }
   .requisito { display: block; margin-top: 0.4rem; color: var(--ambar); }
   .aparece { animation: fundido 0.6s ease-out; }
 
