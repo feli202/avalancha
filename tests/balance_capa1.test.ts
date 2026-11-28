@@ -103,7 +103,7 @@ export function jugar1(revisa = 15, tmax = 17 * H, hasta: 'fin11' | 'fin' = 'fin
 // SPEC_CAPA1 §2 (revisa cada 15 s), en horas.
 const TABLA: [string, number][] = [
   ['segundo', 0.89], ['memoria', 2.56], ['romper', 1.39], ['estratos', 1.89], ['vacancia', 2.60],
-  ['dislocacion', 3.99], ['macla', 4.65], ['impureza', 5.92], ['fin11', 7.39],
+  ['dislocacion', 4.03], ['macla', 4.69], ['impureza', 5.81], ['fin11', 7.25],
   ['fatiga', 10.40], ['frontera', 12.66], ['inclusion', 13.33], ['vidrio', 13.94], ['fin', 14.94],
 ]
 
@@ -126,8 +126,9 @@ describe.skipIf(lento)('balance de la Capa 1: núcleo real, revisa cada 15 s (le
 
   for (const [k, h] of TABLA)
     it(`${k} a ±10 % de ${h} h`, () => expect(Math.abs(p.eventos[k] / H / h - 1)).toBeLessThanOrEqual(0.1))
-  it('fin de la capa (1e308 Cristales totales) entre 14 y 16 h', () => {
-    expect(p.eventos.fin / H).toBeGreaterThanOrEqual(14)
+  // 2026-11-28: Defectos nv2/nv3 más baratos adelantaron el fin ~15 min (13,74 h en el núcleo): el piso pasó de 14 a 13,5 h.
+  it('fin de la capa (1e308 Cristales totales) entre 13,5 y 16 h', () => {
+    expect(p.eventos.fin / H).toBeGreaterThanOrEqual(13.5)
     expect(p.eventos.fin / H).toBeLessThanOrEqual(16)
   })
   it('al final de la 1.2 ninguna fuente de log V pasa del 65 %', () =>

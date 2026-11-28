@@ -27,7 +27,7 @@ Costo del nivel L (0..3) = `base + paso × L` (por anillo, o por nodo con `costo
 |---|---|---|---|
 | Memoria | 0 | 1 | 1 / 10 / 100 / 1000 |
 | Anillo 1 (Eco, Sedimentación, Estratos) | 0 | 2 | 1 / 1e2 / 1e4 / 1e6 |
-| Defectos | — | — | 1 / 1e15 / 1e20 / 1e27 (`costos_log10`) |
+| Defectos | — | — | 1 / 1e14 / 1e19 / 1e27 (`costos_log10`; 2026-11-28 bajado de 1e15 / 1e20: cada nivel se compra con ~40 Infinitos de ahorro del jugador del simulador) |
 | Ruptura, Cristalografía | 0 | 2 | 1 / 1e2 / 1e4 / 1e6 |
 | Compactación, Engarces | 0 | 3 | 1 / 1e3 / 1e6 / 1e9 |
 | Resto anillo 2 (Presión, Cascada+, Mutación+, Inercia) | 1 | 3 | 10 / 1e4 / 1e7 / 1e10 |
