@@ -20,7 +20,7 @@ Compresión automática desde la Compresión 6 (al llegar al umbral o esperando 
 
 **Visual**: animación de 1,5 s, la pila implota al centro con estela de los cuatro colores, destello blanco y "Densidad ^1,60"; la pila arranca de cero. Con ahorro o Reducir movimiento, un destello simple. Debe sentirse recompensa, no pérdida.
 
-**Barra**: avanza en escala log del umbral anterior al siguiente, con tiempo estimado; aparece al llegar a 1e12 por primera vez. Después de Romper el Infinito, la Compresión queda en su propio panel arriba ("11/17 compresiones · Compresión 12 · 1e172 · 100 %") y el botón grande pasa a Infinito.
+**Barra**: avanza en escala log del umbral anterior al siguiente, con tiempo estimado (`src/ui/eta.ts`, 2026-11-28: tasa de log10 E por mínimos cuadrados en los últimos 45 s; texto como mucho una vez por segundo; la unidad s/min/h cambia solo si la nueva se sostiene 5 s; "calculando…" las primeras ~10 muestras de la corrida o si la tasa de una mitad de la ventana es más de ×4 la de la otra; "¡ya casi!" a menos de 5 s; test `tests/eta.test.ts`); aparece al llegar a 1e12 por primera vez. Después de Romper el Infinito, la Compresión queda en su propio panel arriba ("11/17 compresiones · Compresión 12 · 1e172 · 100 %") y el botón grande pasa a Infinito.
 
 **Camino al Infinito**: línea de 2 px en el margen izquierdo, log10(E) / `infinito_log10`, con marca en cada umbral, punta brillante y ∞ arriba. Aparece con la Compresión y se va al romper el Infinito (lo reemplaza el carámbano hacia la Capa 2, ver [../capa1/interfaz.md](../capa1/interfaz.md)).
 

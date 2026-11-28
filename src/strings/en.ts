@@ -72,7 +72,10 @@ export const en: typeof es = {
       mixta: 'Mixed', pila: 'Pile', arena: 'Earth sand', romanos: 'Roman', binario: 'Binary', banda: 'A lot', ciego: 'Blind' },
   },
   progreso: (p: number) => `${Math.floor(p * 100)}%`,
-  eta: (d: string) => `≈ ${d}`,
+  etaEn: (seg: number, u: 's' | 'min' | 'h') =>
+    u === 's' ? `≈ ${Math.ceil(seg)}s` : u === 'min' ? `≈ ${Math.max(1, Math.round(seg / 60))}m` : `≈ ${Math.max(1, Math.floor(seg / 3600))}h ${Math.floor((seg % 3600) / 60)}m`,
+  etaCalculando: 'estimating…',
+  etaYaCasi: 'almost there!',
   duracion: (seg: number) =>
     seg < 60 ? `${Math.ceil(seg)}s` : seg < 3600 ? `${Math.ceil(seg / 60)}m` : `${Math.floor(seg / 3600)}h ${Math.floor((seg % 3600) / 60)}m`,
   densidadNueva: (d: string) => `Density ^${d}`,

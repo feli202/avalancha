@@ -225,7 +225,7 @@
             <span class="meta num">
               {#if separada}{txt.meta(metaInf)} · <b>{txt.progreso(Math.min(1, Math.max(0, juego.s.energia.log10()) / metaInf))}</b>
               {:else}{#if !comp.final}{txt.compresion(s.compresiones + 1)}{' · '}{/if}{txt.meta(comp.meta)} · <b>{txt.progreso(comp.p)}</b>{/if}
-              {#if !lista && juego.eta !== null} · {txt.eta(txt.duracion(juego.eta))}{/if}
+              {#if !lista && juego.eta} · {juego.eta}{/if}
               {#if s.infinitos > 0 && alInf && infinitoRoto(s) && !def}
                 <!-- C6 (§4): con el Infinito roto, cuánto daría y a qué ritmo; brilla cuando el ritmo deja de subir. -->
                 {@const c = cristalesAlInfinito(s)}

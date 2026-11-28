@@ -12,6 +12,7 @@ import { avisoActivo, uiMs, type Aviso } from './ajustes.svelte'
 import { formato } from './formato'
 import { mirar as mirarStats } from './estadisticasAnonimas'
 import { nuevosLogros, primerDerrumbe } from './logros'
+import { Estimador } from './eta'
 import { Vigia, contadoresVacios, transicion, volviste } from './secretos'
 
 const PASO = 0.05 // s: paso fijo de la economía (SPEC 8)
@@ -40,8 +41,8 @@ class Juego {
   radioPila = $state(0)
   /** La frase de la última aparición. */
   aviso = $state.raw<{ id: number; texto: string } | null>(null)
-  /** Segundos de juego estimados hasta la meta de Compresión (null si no hay ritmo para medir). */
-  eta = $state<number | null>(null)
+  /** Texto del tiempo estimado hasta la meta de Compresión (eta.ts): "≈ 4 min", "calculando…" o "¡ya casi!". */
+  eta = $state('')
   /** La avalancha más grande de la pila visual, en derrumbes. */
   record = $state(0)
   /** Capa 2, fase 6: el nodo de fuego recién encendido cuya palabra se muestra (Palabra.svelte; '' = ninguna). */
@@ -145,19 +146,12 @@ export function caminoInfinito(s: State) {
   return { p: enInfinito(s) ? 1 : Math.min(1, log10E(s) / CFG.infinito_log10), marcas: CFG.compresion.umbrales_log10.map((u) => u / CFG.infinito_log10) }
 }
 
-// Tiempo estimado: ritmo de log10(Energía) en los últimos ~30 s de juego (crece exponencial, así que se mide en log).
-const VENTANA_ETA = 30
-const muestras: [number, number][] = [] // [tiempoTotal, log10 E], una por segundo de juego
-let compMuestras = -1
+// Tiempo estimado (eta.ts): ritmo suavizado de log10(Energía), con histéresis de unidad; corrida nueva = medir de cero.
+const estimador = new Estimador()
 function medirEta(s: State) {
-  if (s.compresiones !== compMuestras) { muestras.length = 0; compMuestras = s.compresiones } // corrida nueva
-  const ult = muestras.at(-1)
-  if (ult && s.tiempoTotal - ult[0] < 1) return
-  muestras.push([s.tiempoTotal, log10E(s)])
-  if (muestras.length > VENTANA_ETA) muestras.shift()
-  const [t0, e0] = muestras[0]
-  const ritmo = muestras.length >= 3 ? (log10E(s) - e0) / (s.tiempoTotal - t0) : 0
-  juego.eta = ritmo > 0 ? Math.max(0, (progresoCompresion(s).meta - log10E(s)) / ritmo) : null
+  if (!estimador.medir(s.tiempoTotal, log10E(s), progresoCompresion(s).meta, `${s.infinitos}:${s.fuego.fundiciones}:${s.compresiones}`) && juego.eta) return
+  const l = estimador.lectura
+  juego.eta = l.tipo === 'calculando' ? txt.etaCalculando : l.tipo === 'casi' ? txt.etaYaCasi : txt.etaEn(l.seg, l.unidad)
 }
 
 /** Guías de la Capa 1 que no se llaman como su pantalla. */
