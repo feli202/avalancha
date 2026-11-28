@@ -14,6 +14,8 @@ Historia completa hasta la 1.0: `docs/historial/progreso_hasta_1.0.md` (no leer 
 
 Antes, **Versión 1.0.0**: Capa 0 + Capa 1 completas. Publicada en https://feli202.github.io/avalancha/ (rama `main`, build de 2b31992, Escarcha recalibrada). Código en `master`.
 
+**Publicado 2026-11-28:** `main` da48dde = build de master 4bb2059 (2.0 + correcciones de la Capa 1 + brillo del estrato elegido).
+
 ## Hecho
 
 - Capa 0 entera (Arena, Compresión, Mutaciones, Infinito), logros, secretos, cosméticos, sonido, accesibilidad.
