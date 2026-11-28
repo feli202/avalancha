@@ -29,4 +29,4 @@ Tarjeta "Instalá Avalancha como app" (`Instalar.svelte`): una vez por dispositi
 ## Comunidad y estadísticas
 
 - `src/comunidad.ts`: Discord, itch.io, sitio. Pop-up de comunidad a los 600 s de juego activo, una vez por dispositivo.
-- GoatCounter (sin cookies, respeta Do Not Track, apagable): apagado mientras `GOATCOUNTER` esté vacío. Eventos puros en `estadisticasAnonimas.ts`. Política: `public/privacidad.html`.
+- GoatCounter (sin cookies, respeta Do Not Track, apagable): apagado mientras `GOATCOUNTER` esté vacío. Eventos puros en `estadisticasAnonimas.ts`. Política: `public/privacidad.html`. No se manda nada hasta que el jugador elige en la tarjeta del título (una vez; también los que venían: ajuste `estadisticasElegidas`); con Do Not Track no se pregunta y no se manda. Se cambia en Ajustes → Juego.

@@ -1,6 +1,6 @@
 // v1.0, bloque 8: estadísticas anónimas con GoatCounter (sin cookies ni datos personales). Solo hitos del juego con el
-// tiempo jugado; cada uno se manda una vez por dispositivo. Apagadas si no hay código de cuenta, con Do Not Track o si el
-// jugador las desactiva en Ajustes.
+// tiempo jugado; cada uno se manda una vez por dispositivo. Apagadas si no hay código de cuenta, con Do Not Track, hasta
+// que el jugador elige en la tarjeta del título, o si las desactiva (ahí o en Ajustes).
 import { DEFECTOS, finCapa1, type State } from '../core'
 import { GOATCOUNTER } from '../comunidad'
 import { ajustes } from './ajustes.svelte'
@@ -32,7 +32,7 @@ export function franja(seg: number): string {
 }
 
 export const sinRastreo = () => globalThis.navigator?.doNotTrack === '1' || (globalThis as any).doNotTrack === '1'
-export const activas = () => !!GOATCOUNTER && ajustes.estadisticas && !sinRastreo()
+export const activas = () => !!GOATCOUNTER && ajustes.estadisticasElegidas && ajustes.estadisticas && !sinRastreo()
 
 let previo: State | null = null
 /** Llamar en cada cuadro con el estado actual: manda los hitos nuevos. */

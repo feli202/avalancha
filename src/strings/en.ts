@@ -14,6 +14,10 @@ export const en: typeof es = {
   titulo: 'Avalancha',
   jugar: 'Play',
   continuar: 'Continue',
+  elegirStats: {
+    titulo: 'Before you start',
+    texto: 'Avalancha can send anonymous progress events (first compression, first Infinity, each Defect…) with your play time. No cookies, no personal data. Nothing is sent until you choose, and you can change it in Settings → Game.',
+  },
   energia: 'Energy',
   energiaPorSegundo: 'per second',
   densidad: 'Density',

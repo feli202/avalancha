@@ -14,6 +14,11 @@ export const es = {
   titulo: 'Avalancha',
   jugar: 'Jugar',
   continuar: 'Continuar',
+  /** Tarjeta del título, una sola vez: elegir las estadísticas antes de jugar (Titulo.svelte). */
+  elegirStats: {
+    titulo: 'Antes de empezar',
+    texto: 'Avalancha puede mandar eventos anónimos de progreso (primera compresión, primer Infinito, cada Defecto…) con el tiempo jugado. Sin cookies ni datos personales. No se manda nada hasta que elijas, y lo podés cambiar en Ajustes → Juego.',
+  },
   energia: 'Energía',
   energiaPorSegundo: 'por segundo',
   densidad: 'Densidad',

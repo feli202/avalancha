@@ -21,6 +21,8 @@ const base = {
   daltonismo: false,
   /** v1.0, bloque 8: "Enviar estadísticas anónimas" (estadisticasAnonimas.ts). Do Not Track gana siempre. */
   estadisticas: true,
+  /** Si ya eligió en la tarjeta del título (Titulo.svelte). Hasta entonces no se manda nada; los que venían la ven una vez. */
+  estadisticasElegidas: false,
   /** Modo ahorro de batería (Ajustes, Juego): prendido de entrada en celulares. Pila a 20 fps y a media resolución, sin
    * brillos ni partículas, la simulación de la pila al mínimo, interfaz a 4 Hz. Reemplaza al `ahorro` de I11. */
   bateria: esMovil(),
