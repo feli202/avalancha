@@ -7,7 +7,7 @@
   import { flip } from 'svelte/animate'
   import {
     TIPOS, desequipar, efectoNivel, elegir, equipar, escalon, espacios, fusionables,
-    fusionar, fusionarTodo, inventarioLleno, casilleros as capacidad, costoPulido, puedePulir, pulir, relicarioFuego, efectoTipo, type Pieza,
+    fusionar, fusionarTodo, inventarioLleno, casilleros as capacidad, costoPulido, puedePulir, pulir, disolver, esquirlasDisolver, relicarioFuego, efectoTipo, type Pieza,
   } from '../core'
   import { caraReliquia } from '../render/miniPilas'
   import { txt } from '../strings'
@@ -89,6 +89,14 @@
   }
   const fusionarGrupo = (g: number[]) => conAnimacion(() => (juego.s = fusionar(juego.s, g)))
   const fusionarTodas = () => conAnimacion(() => (juego.s = fusionarTodo(juego.s)))
+  // Disolver: el primer toque arma, el segundo (sobre la misma pieza) la disuelve.
+  let armada = $state<number | null>(null)
+  function disolverSel() {
+    if (!sel) return
+    if (armada !== sel.id) return void (armada = sel.id)
+    juego.s = disolver(juego.s, sel.id)
+    armada = elegida = null
+  }
   // Pulido (1.2): la pieza sube un color en su lugar; si con Engarces II completa tres iguales, se fusiona con animación.
   function pulirSel() {
     if (!sel || !puedePulir(juego.s, sel.id)) return
@@ -172,6 +180,9 @@
               {r.pulir(grado(sel.nivel + 1))} · <span class="num">{formato(costoPulido(s, sel.nivel))}</span>
             </button>
           {/if}
+          <button class="gema disolver" title={r.disolverQue} aria-label="{armada === sel.id ? r.disolverSeguro : r.disolver}. {r.disolverQue}" onclick={disolverSel}>
+            {armada === sel.id ? r.disolverSeguro : r.disolver}{#if esquirlasDisolver(s, sel.nivel)}{' · '}<span class="num">+{formato(esquirlasDisolver(s, sel.nivel))}</span>{/if}
+          </button>
         </div>
       </div>
     {:else if rel.pendiente}

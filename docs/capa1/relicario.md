@@ -15,7 +15,9 @@ Solo dan efecto las **engarzadas**; dos del mismo tipo se suman. 1 engarce al in
 ## Inventario
 
 - Cada Infinito da **una** reliquia (dos con Engarces nv4, `reliquias_por_infinito`) y el jugador **elige el tipo**. Nace Ámbar (n = 0).
-- Grilla fija de `relicario.casilleros` = 24 (`casilleros(s)` es el único lugar a tocar para agrandarla). Lleno: la nueva espera en `relicario.espera` (casillero aparte, con aviso) y entra sola cuando una fusión hace lugar (`acomodar`). Fusionando nunca se llena (test).
+- Grilla fija de `relicario.casilleros` = 42 (era 24 hasta 2026-11-28: se tapaba con los tres tipos en Coral+1; 42 = dos de cada nivel hasta Jade+1 en los tres tipos). `casilleros(s)` es el único lugar a tocar para agrandarla. Lleno: la nueva espera en `relicario.espera` (casillero aparte, con aviso) y entra sola cuando algo hace lugar (`acomodar`: al fusionar, al disolver y al cargar la partida, así los que tenían reliquias esperando con el inventario de 24 no pierden ninguna). Fusionando nunca se llena (test).
+- Lleno, si la nueva completa tres iguales se fusionan aunque no haya fusión automática (esperando aparte nunca se juntarían). La elección automática, con el inventario lleno, elige primero el tipo que tiene dos Ámbar (fusiona y hace lugar) y lo dice en el aviso juntado de reliquias.
+- **Disolver** (botón en la ficha de cada reliquia, dos toques para confirmar): la saca del inventario y de su engarce. Con la Escarcha abierta da Esquirlas: un décimo de lo que cuesta pulirla (`esquirlasDisolver`); antes, solo libera el casillero (así no se juntan Esquirlas escondidas antes de la Escarcha).
 - La cara de cada reliquia es la pila de ese Infinito: instantánea 32×32 a 2 bits (256 bytes) teñida con el color de su nivel.
 
 ## Fusión

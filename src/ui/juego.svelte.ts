@@ -1,5 +1,5 @@
 // Bucle del juego: lo único que conoce el tiempo real. La economía vive en src/core.
-import { CFG, CFG2, DEFECTOS, cargaActual, abandonarDefecto, anillos, enDefecto, entrarDefecto, metaLog10, type DefectoId, autoDisponible, comprimir, conFoto, cristalesAlInfinito, campoInvalido, enInfinito, estadoInicial, infinitoRoto, fueraDeLineaPasos, finCapa1, hayEstratos, infinito, mutacionesDisponibles, hitoCristales, reliquiasPorInfinito, tick, topeCristales, ultimaCompresion, umbralLog10, fundir, encenderFuego, relicarioFuego, TIPOS, puedeFundir, ignicion, type Ausencia, type State } from '../core'
+import { CFG, CFG2, DEFECTOS, cargaActual, abandonarDefecto, anillos, enDefecto, entrarDefecto, metaLog10, type DefectoId, autoDisponible, comprimir, conFoto, cristalesAlInfinito, campoInvalido, enInfinito, estadoInicial, infinitoRoto, fueraDeLineaPasos, finCapa1, hayEstratos, infinito, mutacionesDisponibles, hitoCristales, reliquiasPorInfinito, tick, topeCristales, ultimaCompresion, umbralLog10, fundir, encenderFuego, relicarioFuego, inventarioLleno, TIPOS, puedeFundir, ignicion, type Ausencia, type State } from '../core'
 import { almacenLocal, type Almacen } from '../guardado/almacen'
 import { cargar, guardar, type MarcaBeta, type Partida } from '../guardado/guardado'
 import { entrarBeta, volverDeBeta } from '../guardado/beta'
@@ -226,7 +226,7 @@ const avisar = (k: Aviso, texto: string) => { if (avisoActivo(k)) juego.aviso = 
 // Auditoría 1.1: el Infinito automático llega cada pocos segundos; sus Cristales (y sus reliquias) van juntos en un aviso
 // cada 30 s de juego. Cristales y reliquias se apagan por separado en Ajustes.
 const AVISO_AUTO_S = 30
-const auto = { n: 0, base: estadoInicial().cristalesTotales, desde: -Infinity, reliquias: {} as Record<string, number> }
+const auto = { n: 0, base: estadoInicial().cristalesTotales, desde: -Infinity, reliquias: {} as Record<string, number>, lleno: '' }
 export function avisoAutomatico(antes: State, s: State) {
   if (!auto.n) auto.base = antes.cristalesTotales
   auto.n += s.infinitos - antes.infinitos
@@ -238,22 +238,25 @@ export function avisoAutomatico(antes: State, s: State) {
     avisoActivo('auto') && s.cristalesTotales.gt(auto.base) ? (auto.n > 1 ? txt.cristal.ganadosVarios(x, auto.n) : txt.cristal.ganados(x)) : '',
     avisoActivo('reliquia') && Object.keys(auto.reliquias).length
       ? r.ganadas(Object.entries(auto.reliquias).map(([t, n]) => (n > 1 ? `${r.tipos[t][0]} ×${n}` : r.tipos[t][0])).join(', ')) : '',
+    auto.lleno && r.llenoAuto(r.tipos[auto.lleno][0]),
   ].filter(Boolean)
   if (partes.length) juego.aviso = { id: avisos++, texto: partes.join(' · ') }
   auto.n = 0
   auto.reliquias = {}
+  auto.lleno = ''
   auto.desde = s.tiempoTotal
 }
 /** La regla de reliquias tal como viene (state.ts): mientras siga así, la primera elección automática se explica. */
 const reglaPorDefecto = (s: State) => JSON.stringify(s.relicario.regla) === JSON.stringify(estadoInicial().relicario.regla)
 /** El Infinito automático eligió la reliquia con la regla de Automatización (sin pop-up). La primera vez, con la regla por
  * defecto, una nota que lo explica y lleva al panel; después va en el aviso juntado de avisoAutomatico. */
-function reliquiaAutomatica(s: State) {
+function reliquiaAutomatica(s: State, lleno: boolean) {
   // shortcut: toma el tipo de `ultimo`; con Engarces nv4 cuenta las dos como de ese tipo aunque la regla haya elegido dos distintos.
   // Relicario de fuego: una de cada tipo, sin regla ni nota; solo el aviso juntado (opcional en Ajustes).
   if (relicarioFuego(s)) { for (const k of TIPOS) auto.reliquias[k] = (auto.reliquias[k] ?? 0) + 1; return }
   const t = s.relicario.ultimo
   if (!t) return
+  if (lleno) auto.lleno = t // tipoAutomatico priorizó el que fusiona: va en el aviso juntado
   if (!juego.vistos.reliquia_auto && reglaPorDefecto(s)) {
     juego.vistos = { ...juego.vistos, reliquia_auto: true }
     juego.notaReliquia = { tipo: t }
@@ -625,7 +628,7 @@ export function arrancar() {
     if (k >= 0) avisar('defectos', txt.cristal.defectos.cargaGanada(txt.cristal.defectos.nombres[DEFECTOS[k]], s.fuego.cargas[k], CFG2.defectos.brasas_por_carga[s.fuego.cargas[k]]))
     else if (nuevoDef) avisar('defectos', txt.cristal.defectos.ganado(txt.cristal.defectos.nombres[nuevoDef], txt.cristal.ganados(formato(s.cristalesTotales.sub(previo.cristalesTotales)))))
     else if (s.infinitos > previo.infinitos) avisoAutomatico(previo, s)
-    if (s.infinitos > previo.infinitos && !s.relicario.pendiente) reliquiaAutomatica(s)
+    if (s.infinitos > previo.infinitos && !s.relicario.pendiente) reliquiaAutomatica(s, inventarioLleno(previo))
     const fundio = s.fuego.fundiciones > previo.fuego.fundiciones // Capa 2: la Fundición automática (la de a mano pasa por fundirYa)
     if (fundio) avisar('auto', txt.fuego.fundidaSola(formato(s.fuego.brasasTotales - previo.fuego.brasasTotales)))
     previo = s

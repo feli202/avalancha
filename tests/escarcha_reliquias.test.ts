@@ -106,7 +106,7 @@ describe('Relicario de fuego', () => {
   it('inventario doble; lo que no entra espera y vuelve, nunca se pierde ni se traba', () => {
     expect(casilleros(base())).toBe(CFG1.relicario.casilleros * CFG2.red_fuego.engarces.casilleros_x)
     // inventario lleno sin nada que fusionar: dos de cada (tipo, nivel)
-    const llenas = TIPOS.flatMap((t, i) => Array.from({ length: 16 }, (_, k) => pieza(i * 100 + k + 1, t, Math.floor(k / 2))))
+    const llenas = TIPOS.flatMap((t, i) => Array.from({ length: casilleros(base()) / TIPOS.length }, (_, k) => pieza(i * 100 + k + 1, t, Math.floor(k / 2))))
     let s = conRel(base(), { piezas: llenas })
     for (let k = 0; k < 30; k++) s = infinito({ ...s, energia: INFINITO })
     expect(s.relicario.piezas.length).toBeLessThanOrEqual(casilleros(s))

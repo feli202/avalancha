@@ -34,7 +34,7 @@ const pieza = (s: State, id: number) => s.relicario.piezas.find((p) => p.id === 
 const nuevoId = (s: State) => Math.max(0, ...s.relicario.piezas.map((p) => p.id), ...s.relicario.espera.map((p) => p.id)) + 1
 const conRel = (s: State, rel: Partial<State['relicario']>): State => ({ ...s, relicario: { ...s.relicario, ...rel } })
 /** Las que esperaban entran al inventario mientras haya lugar (las más viejas primero). */
-function acomodar(s: State): State {
+export function acomodar(s: State): State {
   const { piezas, espera } = s.relicario
   const n = Math.max(0, Math.min(espera.length, casilleros(s) - piezas.length))
   return n ? conRel(s, { piezas: [...piezas, ...espera.slice(0, n)], espera: espera.slice(n) }) : s
@@ -95,6 +95,19 @@ export function pulir(s: State, id: number): State {
   return s.relicario.regla.fusionar && fusionAutomatica(n) ? fusionarTodo(n) : n
 }
 
+// ---------- disolver: hacer lugar sin fusionar ----------
+
+/** Esquirlas que da disolver una pieza: un décimo de lo que cuesta pulirla. Sin la Escarcha abierta no da nada (solo libera
+ * el casillero), así no se juntan Esquirlas escondidas antes de tiempo. */
+export const esquirlasDisolver = (s: State, nivel: number) => (s.escarcha.abierta ? 10 ** (costoPulidoLog10(s, nivel) - 1) : 0)
+/** Saca la pieza del inventario (y de su engarce) por Esquirlas; la primera que esperaba lugar entra. */
+export function disolver(s: State, id: number): State {
+  const p = pieza(s, id)
+  if (!p) return s
+  const n = conRel(s, { piezas: s.relicario.piezas.filter((x) => x.id !== id), equipadas: s.relicario.equipadas.filter((x) => x !== id) })
+  return acomodar({ ...n, escarcha: { ...n.escarcha, esquirlas: n.escarcha.esquirlas + esquirlasDisolver(s, p.nivel) } })
+}
+
 // ---------- engarces ----------
 
 /** Pone la pieza en el espacio i (gratis). Si ya estaba engarzada, cambia de lugar con la del espacio. */
@@ -126,6 +139,9 @@ export function tipoAutomatico(s: State): string {
   const { regla, ultimo } = s.relicario
   const orden = [...regla.orden.filter((t) => TIPOS.includes(t)), ...TIPOS.filter((t) => !regla.orden.includes(t))]
   const menor = (f: (t: string) => number) => orden.reduce((a, b) => (f(b) < f(a) ? b : a))
+  // Inventario lleno: primero el tipo cuya Ámbar completa tres (se fusiona y hace lugar); si no hay, la regla.
+  const fusiona = inventarioLleno(s) ? orden.find((t) => ambar(s, t) % 3 === 2) : undefined
+  if (fusiona) return fusiona
   switch (regla.modo) {
     case 'fijo': return orden[0]
     case 'rotar': return TIPOS[(TIPOS.indexOf(ultimo) + 1) % TIPOS.length]
@@ -149,6 +165,9 @@ export function elegir(s: State, t: string): State {
   const sigue = faltan ? { faltan } : { pendiente: 0, faltan: 0, foto: '' }
   let n = conRel(s, { piezas: [...rel.piezas, p], ultimo: t, ...sigue })
   if (rel.regla.fusionar && fusionAutomatica(n)) n = fusionarTodo(n)
+  // Lleno y la nueva completa tres iguales: se fusionan (si esperara aparte, esas tres nunca se podrían juntar).
+  const g = n.relicario.piezas.length > casilleros(s) ? fusionables(n).find((x) => x.includes(p.id)) : undefined
+  if (g) n = fusionar(n, g)
   if (n.relicario.piezas.length > Math.max(casilleros(s), rel.piezas.length)) {
     const fuera = n.relicario.piezas.find((x) => x.id === p.id)
     n = fuera ? conRel(n, { piezas: n.relicario.piezas.filter((x) => x !== fuera), espera: [...rel.espera, fuera] }) : n

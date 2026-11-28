@@ -17,7 +17,7 @@
 
 ### Relicario de fuego (Engarces con fuego)
 
-- Inventario doble (el tamaño fijo de la Capa 1 × 2). Templado (Horno) y el sector Relicario multiplican el efecto de las engarzadas.
+- Inventario doble (el tamaño fijo de la Capa 1 × 2: 42 × 2 = 84 desde 2026-11-28; antes 24 × 2). Templado (Horno) y el sector Relicario multiplican el efecto de las engarzadas.
 
 - Todo automático: en cada Infinito se elige sola una reliquia de cada tipo (Cauce, Cascada, Mutaciones), se fusionan solas las de 3 iguales y se engarzan solas las mejores. El jugador puede mirar, pero no hay que tocar nada.
 

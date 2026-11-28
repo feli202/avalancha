@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import {
   CFG, CFG1, INFINITO, TIPOS, cascadaC, cauceRel, caudal, conFoto, desequipar, efectoNivel, elegir, elegirSola, equipar,
   equiparMejores, escalon, espacios, estadoInicial, fusionables, fusionar, fusionarTodo, infinito, mutacionesRel, tick,
-  tipoAutomatico, valor, type Pieza, type Regla, type State,
+  tipoAutomatico, valor, disolver, costoPulido, type Pieza, type Regla, type State,
 } from '../src/core'
 import { deserializar, serializar } from '../src/guardado/guardado'
 import { LADO } from '../src/render/pila'
@@ -39,20 +39,40 @@ describe('Relicario: elegir el tipo', () => {
   it('con el inventario lleno la reliquia espera aparte y entra al hacer lugar; la fusión automática le hace lugar', () => {
     const llenas = [pz('cauce'), pz('cauce'), ...Array.from({ length: R.casilleros - 2 }, (_, i) => pz(TIPOS[1], 1 + (i % 2) + 2 * Math.floor(i / 2)))]
     const s = con({ piezas: llenas, pendiente: 9, faltan: 1, regla: regla({ fusionar: true, equipar: false }) })
-    const espera = elegir(s, 'cauce')
+    const espera = elegir(s, 'mutaciones')
     expect(espera.relicario.piezas).toEqual(llenas)
-    expect(espera.relicario.espera.map((p) => [p.tipo, p.inf])).toEqual([['cauce', 9]])
+    expect(espera.relicario.espera.map((p) => [p.tipo, p.inf])).toEqual([['mutaciones', 9]])
     expect(espera.relicario.pendiente).toBe(0)
-    expect(elegirSola(s).relicario.espera).toHaveLength(1) // el Infinito automático tampoco la pierde
     // Con una tercera Cauce Ámbar en el inventario, Fusionar todo hace lugar.
     const tres = { ...espera, relicario: { ...espera.relicario, piezas: [...llenas.slice(0, -1), pz('cauce')] } }
     const f = fusionarTodo(tres)
     expect(f.relicario.espera).toHaveLength(0) // tres Cauce Ámbar se fusionaron: la que esperaba entró
     expect(f.relicario.piezas.some((p) => p.inf === 9)).toBe(true)
-    // Con Engarces II la nueva completa tres Cauce Ámbar: entra y se fusiona.
-    const fusiona = elegir({ ...s, red: { ...s.red, engarces2: 1 } }, 'cauce')
-    expect(fusiona.relicario.piezas.length).toBe(R.casilleros - 1)
-    expect(elegir({ ...s, red: { ...s.red, engarces2: 1 } }, 'mutaciones').relicario.piezas).toEqual(llenas)
+    // Lleno y la nueva completa tres Cauce Ámbar: se fusionan aunque no haya fusión automática (si no, se trabaría).
+    expect(elegir(s, 'cauce').relicario).toMatchObject({ espera: [] })
+    expect(elegir(s, 'cauce').relicario.piezas.length).toBe(R.casilleros - 1)
+    // La regla automática, con el inventario lleno, elige el tipo que fusiona (aunque diga otra cosa).
+    const fija = { ...s, relicario: { ...s.relicario, regla: regla({ modo: 'fijo', orden: ['mutaciones', 'cascada', 'cauce'] }) } }
+    expect(tipoAutomatico(fija)).toBe('cauce')
+    expect(elegirSola(fija).relicario.espera).toHaveLength(0)
+    expect(tipoAutomatico({ ...fija, relicario: { ...fija.relicario, piezas: llenas.slice(1) } })).toBe('mutaciones') // con lugar, la regla
+  })
+
+  it('el inventario base deja llegar a Jade+1 a los tres tipos sin taparse: dos de cada nivel hasta Jade+1', () => {
+    expect(R.casilleros).toBeGreaterThanOrEqual(TIPOS.length * 2 * 7)
+  })
+
+  it('Disolver: saca la pieza (y su engarce), deja entrar a la que esperaba y da Esquirlas solo con la Escarcha abierta', () => {
+    const llenas = Array.from({ length: R.casilleros }, (_, i) => pz(TIPOS[i % 3], 4))
+    const s = con({ piezas: llenas, equipadas: [llenas[0].id], espera: [pz('cauce')] })
+    const d = disolver(s, llenas[0].id)
+    expect(d.relicario.piezas).toHaveLength(R.casilleros)
+    expect(d.relicario.piezas.some((p) => p.id === llenas[0].id)).toBe(false)
+    expect(d.relicario).toMatchObject({ espera: [], equipadas: [] })
+    expect(d.escarcha.esquirlas).toBe(0)
+    expect(disolver(s, 99999)).toBe(s)
+    const abierta = { ...s, escarcha: { ...s.escarcha, abierta: true, esquirlas: 5 } }
+    expect(disolver(abierta, llenas[0].id).escarcha.esquirlas).toBeCloseTo(5 + costoPulido(abierta, 4) / 10)
   })
 
   it('Engarces nv4: cada Infinito deja dos reliquias; se eligen de a una (o las dos del mismo tipo) y la regla elige las dos', () => {
@@ -216,15 +236,25 @@ describe('Relicario: guardado y migración', () => {
   it('conserva el inventario y limpia lo imposible', () => {
     const ps = [pz('cauce', 2, 1, FOTO(4)), pz('cascada', 0, 2)]
     const s = con({ piezas: ps, equipadas: [ps[0].id], pendiente: 2, faltan: 1, espera: [pz('cauce', 0, 3)], foto: FOTO(1), ultimo: 'cauce', regla: regla({ modo: 'prioridad', orden: ['mutaciones', 'cauce', 'cascada'] }) }, { infinitos: 6, cristales: new Decimal(3) })
-    expect(ida(plano(s)).relicario).toEqual(s.relicario)
+    // Con lugar, la que esperaba entra al cargar (acomodar).
+    expect(ida(plano(s)).relicario).toEqual({ ...s.relicario, piezas: [...ps, ...s.relicario.espera], espera: [] })
     const p = plano(s)
     const roto = { ...p, relicario: { ...p.relicario, pendiente: 40, foto: 'x', regla: { modo: 'otro', orden: ['cauce', 'nada'] },
       piezas: [...p.relicario.piezas, { id: ps[0].id, tipo: 'cauce', nivel: 1 }, { id: 99, tipo: 'nada', nivel: 0 }, { id: 50, tipo: 'cauce', nivel: 1.5, foto: 'y', inf: 70 }],
       equipadas: [ps[0].id, ps[0].id, 7, 50, ps[1].id] } }
     const r = ida(roto).relicario
-    expect(r.piezas.map((x) => x.id)).toEqual([ps[0].id, ps[1].id, 50])
+    expect(r.piezas.map((x) => x.id)).toEqual([ps[0].id, ps[1].id, 50, s.relicario.espera[0].id])
     expect(r.piezas[2]).toEqual({ id: 50, tipo: 'cauce', nivel: 1, foto: '', inf: 6 })
     expect(r).toMatchObject({ equipadas: [ps[0].id], pendiente: 6, foto: '', regla: { modo: 'completar', orden: ['cauce', 'cascada', 'mutaciones'] } })
+  })
+
+  it('2026-11-28: una partida con el inventario viejo de 24 lleno y reliquias esperando las mete todas, sin perder ninguna', () => {
+    const ps = Array.from({ length: 24 }, (_, i) => pz(TIPOS[i % 3], 1 + Math.floor(i / 6)))
+    const espera = [pz('cauce'), pz('cascada'), pz('mutaciones')]
+    const r = ida(plano(con({ piezas: ps, equipadas: [ps[0].id], espera }, { infinitos: 40 }))).relicario
+    expect(r.espera).toEqual([])
+    expect(r.piezas.map((p) => p.id).sort((a, b) => a - b)).toEqual([...ps, ...espera].map((p) => p.id).sort((a, b) => a - b))
+    expect(r.equipadas).toEqual([ps[0].id])
   })
 
   it('un Relicario viejo (cantidad por tipo) pasa a piezas fusionadas sin perder poder', () => {
