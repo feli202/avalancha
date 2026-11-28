@@ -117,7 +117,7 @@
       <aside class="ficha placa grietas" aria-live={foco === FONDO ? 'off' : 'polite'}><!-- el Vidrio sube en cada cuadro: no se anuncia -->
         <header>
           <button class="paso" aria-label={t.arriba} title={t.arriba} disabled={foco === 0} onclick={() => ir(foco - 1)}>↑</button>
-          <h2 class:brasa={foco === FONDO}>{foco === FONDO ? h.titulo : t.estrato(foco + 1)}</h2>
+          {#key foco}<h2 class:brasa={foco === FONDO}>{foco === FONDO ? h.titulo : t.estrato(foco + 1)}</h2>{/key}
           <button class="paso" aria-label={t.abajo} title={t.abajo} disabled={foco >= ultimo} onclick={() => ir(foco + 1)}>↓</button>
         </header>
         {#if foco === FONDO && conHorno}
@@ -207,7 +207,9 @@
     display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
     background: linear-gradient(90deg, transparent, rgb(159 227 245 / 0.3), transparent) bottom / 100% 1px no-repeat;
   }
-  h2 { margin: 0; font-size: 1.5rem; font-weight: 300; }
+  /* El nombre y número del estrato elegido, con el color de su marco en la escena; al cambiar, aparece con un fundido corto. */
+  h2 { margin: 0; font-size: 1.5rem; font-weight: 500; color: var(--hielo); text-shadow: 0 0 14px rgb(159 227 245 / 0.45); animation: entrar 0.26s ease-out; }
+  :global(.reducir-movimiento) h2 { animation: none; }
   .paso { width: 2.75rem; height: 2.75rem; border: 0; background: none; color: var(--hielo); font: inherit; font-size: 1.25rem; cursor: pointer; }
   .paso:disabled { color: var(--apagado); opacity: 0.4; cursor: default; }
   dl { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 0; }
@@ -274,6 +276,7 @@
 
   /* Capa 2: la ficha del Horno, en brasa. Las 5 mejoras en una lista que scrollea sola si no entra. */
   h2.brasa, dd.brasa { color: #ffb070; }
+  h2.brasa { text-shadow: 0 0 14px rgb(255 140 50 / 0.5); }
   ul.horno { display: grid; gap: 0.4rem; margin: 0; padding: 0; list-style: none; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
   .hm { --b: 0.9rem; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 0.6rem; width: 100%; min-height: 2.75rem; padding-block: 0.4rem; font: inherit; font-size: 0.875rem; text-align: left; }
   .hm b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

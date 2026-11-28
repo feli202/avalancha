@@ -41,3 +41,4 @@ El término cúbico hace que se suban parejos.
 - Ficha de tamaño fijo: granos, ritmo (×N por minuto), aporte ×10^(aporte × D), desglose de velocidad y las dos mejoras (Permeabilidad: gema de hielo; Presión: placa de prensa). Se elige tocando o con flechas.
 - Celular: embudo centrado a todo el ancho, márgenes iguales, aporte adentro del estrato, ficha que se achica y scrollea adentro en 360×640.
 - Medido: 60 fps en 1366×768 (0,42 ms/cuadro), ~59 en 390×844 con CPU ÷4. Sin animaciones de fondo con ahorro.
+- Estrato elegido: marco de hielo con brillo que pulsa lento (naranja en el 9), los demás atenuados (×0,4 de noche), transición de 0,26 s al cambiar y nombre con brillo en la ficha. Con Reducir destellos / ahorro: borde fijo, sin pulso ni transición (`resaltar` en `estratosLienzo.ts`).

@@ -170,11 +170,8 @@ export class EstratosLienzo {
         ctx.textAlign = 'right'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgb(4 6 13 / 0.85)'; ctx.lineJoin = 'round'
         ctx.strokeText(d.derecha[k], x1 - cel * 2, (y0 + y1) / 2); ctx.fillStyle = '#9fe3f5'; ctx.fillText(d.derecha[k], x1 - cel * 2, (y0 + y1) / 2)
       } else if (k < d.abiertos) { ctx.textAlign = 'left'; ctx.fillStyle = '#9fe3f5'; ctx.fillText(d.derecha[k], x1 + cel * 2 + 6, (y0 + y1) / 2) }
-      if (k === d.foco) { // el elegido: un marco fino de hielo
-        ctx.strokeStyle = 'rgb(159 227 245 / 0.85)'; ctx.lineWidth = 1
-        ctx.strokeRect(Math.round(x0 - cel * 2.5) + 0.5, Math.round(y0 - cel * 1.5) + 0.5, Math.round(x1 - x0 + cel * 5), Math.round(y1 - y0 + cel * 3))
-      }
     }
+    animando = this.resaltar(ctx, d, t) || animando
     // pedazos de roca
     for (let i = this.trozos.length - 1; i >= 0; i--) {
       const p = this.trozos[i]
@@ -270,10 +267,35 @@ export class EstratosLienzo {
       ctx.lineWidth = 3; ctx.strokeStyle = 'rgb(4 6 13 / 0.85)'; ctx.lineJoin = 'round'
       ctx.strokeText(d.hornoTexto, x1 - c * 2, ym); ctx.fillStyle = '#ffb070'; ctx.fillText(d.hornoTexto, x1 - c * 2, ym)
     } else { ctx.textAlign = 'left'; ctx.fillStyle = '#ffb070'; ctx.fillText(d.hornoTexto, x1 + c * 2 + 6, ym) }
-    if (d.foco === FONDO) {
-      ctx.strokeStyle = 'rgb(255 160 90 / 0.85)'; ctx.lineWidth = 1
-      ctx.strokeRect(Math.round(x0 - c * 2.5) + 0.5, Math.round(y0 - c * 1.5) + 0.5, Math.round(x1 - x0 + c * 5), Math.round(y1 - y0 + c * 3))
+  }
+
+  private focoAct = -2; private focoPrev = -1; private focoT = 0
+  /**
+   * El estrato elegido: marco con brillo que pulsa lento y los demás atenuados; al cambiar, el brillo pasa al nuevo en 0,26 s.
+   * Con Reducir destellos: sin pulso ni transición, solo el borde marcado. Devuelve si hay que seguir animando.
+   */
+  private resaltar(ctx: CanvasRenderingContext2D, d: Datos, t: number): boolean {
+    if (d.foco !== this.focoAct) { this.focoPrev = d.quieta ? -1 : this.focoAct; this.focoAct = d.foco; this.focoT = t }
+    const x = d.quieta ? 1 : Math.min(1, (t - this.focoT) / 260), p = x * x * (3 - 2 * x), pulso = d.quieta ? 1 : 0.5 + 0.5 * Math.sin(t / 800)
+    const c = this.cel, ultimo = d.hornoTexto ? FONDO : FONDO - 1
+    const peso = (k: number) => (k === d.foco ? p : k === this.focoPrev ? 1 - p : 0)
+    const caja = (k: number) => { const b = banda(k); return [Math.round(this.ox + b.a * c - c * 2.5) + 0.5, Math.round(this.oy + b.y * c - c * 1.5) + 0.5, Math.round((b.b + 1 - b.a) * c + c * 5), Math.round((b.piso - b.y) * c + c * 3)] }
+    for (let k = 0; k <= ultimo; k++) { // los demás, apenas más apagados
+      const [, y, , h] = caja(k), a = 0.4 * (1 - peso(k))
+      if (a > 0.01 && k !== d.foco) { ctx.fillStyle = `rgb(4 6 13 / ${a})`; ctx.fillRect(0, y - 0.5, this.W, h + 1) }
     }
+    for (let k = 0; k <= ultimo; k++) {
+      const w = peso(k)
+      if (w < 0.01) continue
+      const [x, y, ancho, alto] = caja(k), col = k === FONDO ? '255 160 90' : '159 227 245'
+      ctx.save()
+      ctx.fillStyle = `rgb(${col} / ${0.06 * w * (0.6 + 0.4 * pulso)})`; ctx.fillRect(x, y, ancho, alto)
+      ctx.strokeStyle = `rgb(${col} / ${w * (d.quieta ? 1 : 0.7 + 0.3 * pulso)})`; ctx.lineWidth = 2
+      if (!d.quieta) { ctx.shadowColor = `rgb(${col})`; ctx.shadowBlur = (6 + 8 * pulso) * w }
+      ctx.strokeRect(x, y, ancho, alto)
+      ctx.restore()
+    }
+    return !d.quieta
   }
 
   /** La veta del estrato en su tope: una línea quebrada violeta que respira lento. */
