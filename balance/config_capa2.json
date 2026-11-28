@@ -130,7 +130,7 @@
   },
   "inercia": {
    "nombre": "Inercia eterna",
-   "precio": 15,
+   "precio": 10,
    "impulso_por_raiz_h": 1
   },
   "presion": {
@@ -140,7 +140,7 @@
   },
   "ruptura": {
    "nombre": "Fusion del Infinito",
-   "precio": 43
+   "precio": 32
   },
   "cristalografia": {
    "nombre": "Cristal fundido",
@@ -154,7 +154,7 @@
   },
   "engarces": {
    "nombre": "Relicario de fuego",
-   "precio": 63,
+   "precio": 52,
    "casilleros_x": 2,
    "_engarces": "inventario x casilleros_x; cada Infinito una reliquia de cada tipo, fusion y engarce solos"
   },
@@ -170,7 +170,7 @@
   },
   "defectos2": {
    "nombre": "Fallas profundas",
-   "precio": 123
+   "precio": 100
   },
   "compactacion2": {
    "nombre": "Compresion termica",
@@ -218,7 +218,7 @@
   "_lecho": "compresion 17+j pide 295 * lecho_umbral_x^j de Energia (log10) y suma lecho_densidad"
  },
  "escarcha_eterna": {
-  "M": 1,
+  "M": 8,
   "_esq": "Esquirlas/s = M * (logX / esq_d)^esq_exp * Geoda * sector Escarcha",
   "softcap_exp": 5.33,
   "paso_x": 3.86,
@@ -229,16 +229,21 @@
  },
  "esquirlas_fuego": {
   "esquirla_fuego": {
-   "c0": 1,
-   "paso": 1,
-   "x": 1.01
+   "costo0": 1,
+   "costo_x": 2,
+   "x": 1.02
   },
   "geoda": {
-   "c0": 1,
-   "paso": 1,
+   "costo0": 1,
+   "costo_x": 5,
    "x": 2
   },
-  "_costo": "10^(c0 + paso * nivel) Esquirlas"
+  "_costo": "el nivel L cuesta round(costo0 * costo_x^L) Brasas"
+ },
+ "cristales_por_segundo": {
+  "temperatura": 3000,
+  "x": 1,
+  "_doc": "hito de Temperatura: desde T >= temperatura (fuera de los Defectos, en linea) los Cristales crecen x * (los del ultimo Infinito) por segundo"
  },
  "defectos": {
   "_carga": "carga n: regla mas fuerte (Vacancia: n colores sin efecto; Dislocacion presion_x^n; Macla densidad_x^n; Impureza colores_x^n; Fatiga decada_s / n; Frontera, Inclusion y Vidrio igual) y meta_n = meta_1 + k * (n - 1)",

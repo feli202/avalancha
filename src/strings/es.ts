@@ -92,6 +92,11 @@ export const es = {
   compresionAuto: 'Comprimir sola al llegar a la meta',
 
   // Pestañas (SPEC 6.4)
+  bloqueada: 'Bloqueada',
+  requisito: {
+    cascada: (n: number, hay: number) => `Se abre con ${n} compresiones (llevás ${hay}).`,
+    mutaciones: (n: number, hay: number, e: string) => `Se abren con ${n} compresiones (llevás ${hay}) y llegar a ${e} de Energía.`,
+  },
   pestanas: { tienda: 'Tienda', cascada: 'Cascada', mutaciones: 'Mutaciones' } as Record<string, string>,
   explicacion: {
     cascada: 'Las avalanchas grandes rinden más que proporcionalmente: cuantos más granos tiene la pila, más multiplica.',
@@ -161,6 +166,8 @@ export const es = {
   },
   cristal: {
     cristales: 'Cristales',
+    porSegundo: (x: string) => `+${x} por segundo`,
+    porSegundoQue: 'Hito de Temperatura: cada segundo ganás los Cristales de tu último Infinito.',
     esquirlas: 'Esquirlas',
     cuantasEsquirlas: (n: string) => (n === '1' ? '1 Esquirla' : `${n} Esquirlas`),
     // SPEC_CAPA1 §9: la pantalla de la Escarcha.
@@ -202,7 +209,7 @@ export const es = {
         rupturaQue: (e: string) => `Pasado este espesor la Escarcha eterna sigue creciendo, pero cada vez más lento: × (P / espesor)^${e}.`,
         esquirlas: 'Esquirlas por segundo',
         esquirlasQue: 'La Escarcha eterna no se rompe: da Esquirlas todo el tiempo, más cuanto más gruesa está.',
-        esquirlasCuenta: (x: string, d: string, e: string, g: string, m: string) => `(${x} / ${d})^${e} × Geoda ${g} × Motor ${m}`,
+        esquirlasCuenta: (b: string, x: string, d: string, e: string, g: string, m: string) => `${b} × (${x} / ${d})^${e} × Geoda ${g} × Motor ${m}`,
         porSegundo: (x: string) => `+${x} por s`,
         sigue: 'No se rompe: sigue creciendo también entre Fundiciones.',
         frena: (x: string) => `Pasó la Templanza: crece ×${x} más lento`,
@@ -213,11 +220,12 @@ export const es = {
         } as Record<string, [string, string, (a: string) => string, (x: string) => string]>,
         que: 'La Escarcha eterna no se rompe: crece siempre (más lento pasada la Templanza), multiplica la producción y da Esquirlas por segundo. Sus mejoras son permanentes.',
       },
-      // Capa 2 (beta, fase 9): compras con Esquirlas, permanentes, desde la primera Fundición
+      // Capa 2: compras con Brasas, permanentes, desde la primera Fundición
       fuego: {
-        esquirla_fuego: ['Esquirla de fuego', (x: string) => `La Temperatura de las Brasas ×${x} por nivel. Es para siempre.`, (a: string) => `T de las Brasas ×${a}`],
-        geoda: ['Geoda', (x: string) => `Las Esquirlas por segundo de la Escarcha eterna ×${x} por nivel. Es para siempre.`, (a: string) => `Esquirlas/s ×${a}`],
+        esquirla_fuego: ['Esquirla de fuego', (x: string) => `La Temperatura de las Brasas ×${x} por nivel. Se paga con Brasas y es para siempre.`, (a: string) => `T de las Brasas ×${a}`],
+        geoda: ['Geoda', (x: string) => `Las Esquirlas por segundo de la Escarcha eterna ×${x} por nivel. Se paga con Brasas y es para siempre.`, (a: string) => `Esquirlas/s ×${a}`],
       } as Record<string, [string, (x: string) => string, (a: string) => string]>,
+      tenesBrasas: (b: string) => `Tenés ${b} Brasas.`,
     },
     totales: 'Cristales totales',
     sistemas: 'Sistemas de Cristalización',
@@ -807,6 +815,7 @@ Qué pasó: (contalo acá)`,
     compresion: 'Compresión: al llegar a la meta vas a poder comprimir la pila.',
     cascada: 'Cascada: las avalanchas grandes ahora rinden más que proporcionalmente.',
     mutaciones: 'Mutaciones: mejoras que sobreviven a la Compresión.',
+    cristales_s: 'Hito de Temperatura: cada segundo ganás los Cristales de tu último Infinito.',
     auto_compresion_auto: 'Compresión automática: la pila comprime sola al llegar a la meta.',
   } as Record<string, string>,
   /** Autocompradores que aparecen juntos, en una sola frase. */

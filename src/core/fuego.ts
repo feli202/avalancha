@@ -63,7 +63,7 @@ export function fundir(s: State): State {
     ...(tieneFuego(s, 'frio') && { escarcha: s.escarcha }),
     tiempoTotal: s.tiempoTotal, granosTotales: s.granosTotales, mejorCorrida: s.mejorCorrida, compresionesSinAmbar: s.compresionesSinAmbar,
     defectos: { ...i.defectos, completos: DEFECTOS.filter((_, k) => s.fuego.cargas[k] > 1) }, // con una carga 2–5 hecha, completo desde el inicio
-    fuego: { ...s.fuego, brasas: s.fuego.brasas + b, brasasTotales: s.fuego.brasasTotales + b, fundiciones: s.fuego.fundiciones + 1, vuelta: 0 },
+    fuego: { ...s.fuego, brasas: s.fuego.brasas + b, brasasTotales: s.fuego.brasasTotales + b, fundiciones: s.fuego.fundiciones + 1, vuelta: 0, ultimoInfinitoLog10: 0 },
   }
   if (!tieneFuego(t, 'memoria')) return t
   const m = { ...t, red: { ...t.red, memoria: NIVEL_MAX_RED } }
@@ -202,14 +202,14 @@ export const frenoCristales = (lc: number) =>
   lc > CFG.infinito_log10 + 1 ? CFG.infinito_log10 + (lc - CFG.infinito_log10) ** FU.cristales_soft_exp : lc
 
 export const COMPRAS_ESQUIRLAS = Object.keys(ESQ).filter((k) => !k.startsWith('_')) as CompraEsquirla[]
-/** Esquirla de fuego y Geoda: aparecen con la primera Fundición; el nivel L cuesta 10^(1 + L) Esquirlas, sin tope. */
+/** Esquirla de fuego y Geoda: aparecen con la primera Fundición; el nivel L cuesta round(costo0 × costo_x^L) Brasas, sin tope. */
 export const hayComprasEsquirlas = (s: State) => s.fuego.fundiciones > 0
-export const costoEsquirlaLog10 = (k: CompraEsquirla, L: number) => precioLog10(ESQ[k].c0 + ESQ[k].paso * L)
-export const costoEsquirla = (s: State, k: CompraEsquirla) => 10 ** costoEsquirlaLog10(k, s.fuego.compras[k])
-export const puedeComprarEsquirla = (s: State, k: CompraEsquirla) => hayComprasEsquirlas(s) && s.escarcha.esquirlas >= costoEsquirla(s, k)
+export const costoEsquirlaNivel = (k: CompraEsquirla, L: number) => Math.round(ESQ[k].costo0 * ESQ[k].costo_x ** L)
+export const costoEsquirla = (s: State, k: CompraEsquirla) => costoEsquirlaNivel(k, s.fuego.compras[k])
+export const puedeComprarEsquirla = (s: State, k: CompraEsquirla) => hayComprasEsquirlas(s) && s.fuego.brasas >= costoEsquirla(s, k)
 export const comprarEsquirla = (s: State, k: CompraEsquirla): State =>
   puedeComprarEsquirla(s, k)
-    ? { ...s, escarcha: { ...s.escarcha, esquirlas: s.escarcha.esquirlas - costoEsquirla(s, k) }, fuego: { ...s.fuego, compras: { ...s.fuego.compras, [k]: s.fuego.compras[k] + 1 } } }
+    ? { ...s, fuego: { ...s.fuego, brasas: s.fuego.brasas - costoEsquirla(s, k), compras: { ...s.fuego.compras, [k]: s.fuego.compras[k] + 1 } } }
     : s
 /** Geoda: Esquirlas/s ×2 por nivel. */
 export const geodaX = (s: State) => ESQ.geoda.x ** s.fuego.compras.geoda

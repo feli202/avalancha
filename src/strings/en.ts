@@ -81,6 +81,11 @@ export const en: typeof es = {
   autoDe: (nombre: string) => `${nombre} autobuyer`,
   compresionAuto: 'Compress automatically at the goal',
 
+  bloqueada: 'Locked',
+  requisito: {
+    cascada: (n: number, hay: number) => `Unlocks at ${n} compressions (you have ${hay}).`,
+    mutaciones: (n: number, hay: number, e: string) => `Unlock at ${n} compressions (you have ${hay}) and reaching ${e} Energy.`,
+  },
   pestanas: { tienda: 'Shop', cascada: 'Cascade', mutaciones: 'Mutations' },
   explicacion: {
     cascada: 'Big avalanches pay out more than their size: the more grains in the pile, the bigger the multiplier.',
@@ -146,6 +151,8 @@ export const en: typeof es = {
   },
   cristal: {
     cristales: 'Crystals',
+    porSegundo: (x: string) => `+${x} per second`,
+    porSegundoQue: 'Temperature milestone: every second you gain the Crystals of your last Infinity.',
     esquirlas: 'Shards',
     cuantasEsquirlas: (n: string) => (n === '1' ? '1 Shard' : `${n} Shards`),
     escarcha: {
@@ -185,7 +192,7 @@ export const en: typeof es = {
         rupturaQue: (e: string) => `Past this thickness Eternal Frost keeps growing, but slower and slower: × (P / thickness)^${e}.`,
         esquirlas: 'Shards per second',
         esquirlasQue: 'Eternal Frost never breaks: it gives Shards all the time, more the thicker it is.',
-        esquirlasCuenta: (x: string, d: string, e: string, g: string, m: string) => `(${x} / ${d})^${e} × Geode ${g} × Engine ${m}`,
+        esquirlasCuenta: (b: string, x: string, d: string, e: string, g: string, m: string) => `${b} × (${x} / ${d})^${e} × Geode ${g} × Engine ${m}`,
         porSegundo: (x: string) => `+${x} per s`,
         sigue: 'It never breaks: it keeps growing between Smeltings too.',
         frena: (x: string) => `Past Temper: grows ×${x} slower`,
@@ -197,9 +204,10 @@ export const en: typeof es = {
         que: 'Eternal Frost never breaks: it always grows (slower past Temper), multiplies production and gives Shards per second. Its upgrades are permanent.',
       },
       fuego: {
-        esquirla_fuego: ['Fire Shard', (x: string) => `Ember Temperature ×${x} per level. Forever.`, (a: string) => `Ember T ×${a}`],
-        geoda: ['Geode', (x: string) => `Eternal Frost Shards per second ×${x} per level. Forever.`, (a: string) => `Shards/s ×${a}`],
+        esquirla_fuego: ['Fire Shard', (x: string) => `Ember Temperature ×${x} per level. Paid with Embers, forever.`, (a: string) => `Ember T ×${a}`],
+        geoda: ['Geode', (x: string) => `Eternal Frost Shards per second ×${x} per level. Paid with Embers, forever.`, (a: string) => `Shards/s ×${a}`],
       },
+      tenesBrasas: (b: string) => `You have ${b} Embers.`,
     },
     totales: 'Total Crystals',
     sistemas: 'Crystallization systems',
@@ -747,6 +755,7 @@ What happened: (tell us here)`,
     compresion: "Compression: once you hit the goal, you'll be able to compress the pile.",
     cascada: 'Cascade: big avalanches now pay out more than their size.',
     mutaciones: 'Mutations: upgrades that survive Compression.',
+    cristales_s: 'Temperature milestone: every second you gain the Crystals of your last Infinity.',
     auto_compresion_auto: 'Auto-Compression: the pile compresses itself at the goal.',
   },
   autocompradores: (nombres: string[]) =>

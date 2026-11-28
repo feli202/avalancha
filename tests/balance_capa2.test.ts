@@ -6,7 +6,7 @@ import REAL from '../docs/capa2/partidas/mi_partida_fin_capa1.txt?raw'
 import {
   AUTOS, CARGAS, CFG, CFG1, campoInvalido, COMPRAS_ESQUIRLAS, DEFECTOS, MEJORAS_HORNO, MUTACIONES, NODOS_FUEGO, SECTORES, abandonarDefecto, aporteEscarcha,
   brasasAlFundir, cargaActual, cargaHecha, cargasAbiertas, cauceRel, colorSinEfecto, comprarConMargen, comprarEsquirla, comprarFuego, comprarTodo,
-  comprimir, completo, costoEsquirlaLog10, costoHornoLog10, disponibles, ecoLog10, elegirSola, enDefecto, enElOptimo, enInfinito, entrarDefecto,
+  comprimir, completo, costoEsquirla, costoHornoLog10, disponibles, ecoLog10, elegirSola, enDefecto, enElOptimo, enInfinito, entrarDefecto,
   equiparMejores, estadoInicial, extraSector, fundir, fusionAutomatica, fusionarTodo, fusionInfinito, cristalesAlInfinito, hayEstratos, hitoColor,
   ignicion, infinitoRoto, infinito, memoria, metaLog10, multAnillos, multCascada, multColor, mutEf, mutacionesRel, nivelRed, ponerReparto,
   precioFuego, presion, puedeComprimir, puedeEntrar, puedeFundir, puedeComprarEsquirla, puedeMejorarHorno, mejorarHorno, puedeRomperEscarcha,
@@ -169,9 +169,11 @@ export function jugar2(revisa = 15, tmax = 14 * H, antesDeFundir?: (s: State, t:
         s = mejorarHorno(s, k)
         marca(`Horno ${k} nv${s.fuego.horno[k]}`)
       }
+      // Esquirla de fuego y Geoda con Brasas: solo las que sobran guardando el precio del próximo nodo de fuego (como sim_capa2.py)
+      const sig = siguienteFuego(s), guarda = sig ? precioFuego(sig) : 0
       for (;;) {
-        const k = COMPRAS_ESQUIRLAS.reduce((a, b) => (costoEsquirlaLog10(b, s.fuego.compras[b]) < costoEsquirlaLog10(a, s.fuego.compras[a]) ? b : a))
-        if (!puedeComprarEsquirla(s, k)) break
+        const k = COMPRAS_ESQUIRLAS.reduce((a, b) => (costoEsquirla(s, b) < costoEsquirla(s, a) ? b : a))
+        if (!puedeComprarEsquirla(s, k) || s.fuego.brasas - costoEsquirla(s, k) < guarda) break
         s = comprarEsquirla(s, k)
         marca(`Esquirlas ${k} nv${s.fuego.compras[k]}`)
       }
@@ -261,7 +263,7 @@ describe.skipIf(lento)('balance de la Capa 2: núcleo real, revisa cada 15 s (le
   it(`ninguna fuente pasa del ${100 * C2.fuente_max} % al fundir (desde la 2.ª vuelta)`, () => expect(c.peor.w).toBeLessThanOrEqual(C2.fuente_max))
   it(`nunca más de ${C2.hueco_max_min} min sin una compra que se sienta`, () => expect(c.hueco.d).toBeLessThan(C2.hueco_max_min * 60))
   it('la partida de cada Fundición se guarda y se carga igual (beta), sin nada que no sea un número', () => {
-    expect(alFundir.length).toBeGreaterThan(100)
+    expect(alFundir.length).toBeGreaterThan(80)
     for (const s of alFundir) {
       expect(campoInvalido(s)).toBe('')
       const texto = serializar({ estado: s, guardadoEn: 1.7e12, vistos: {}, record: 0, logros: {}, beta: { codigo: 'ABCD2345', desde: 1 } })

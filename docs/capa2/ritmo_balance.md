@@ -66,6 +66,8 @@ Arranca en la partida real de fin de Capa 1 migrada a 1e308 y funde a las 0:00 (
 - **Antes de la Fusión** (4:00–5:26) las vueltas duran 1,5–2 min: sin Fusión cada Fundición da M_B Brasas, así que conviene fundir lo más seguido posible. Después de la Fusión vuelven a 6–8 min y bajan a 2–5 min al final.
 - **Cristales**: e450 a las 6:40, e520 a las 8:00, e700 a las 9:30 y ~e1.000 en la Ignición (no llegan a e1e6).
 
+**Recalibración 2026-11-27** (Esquirla de fuego y Geoda con Brasas, hito de Cristales/s a 3.000 K): `escarcha_eterna.M` 1 → 8; Esquirla de fuego ×1,02 y costo 2^L Brasas; Geoda costo 5^L Brasas; precios Inercia eterna 15 → 10, Relicario de fuego 63 → 52, Fallas profundas 123 → 100, Fusión del Infinito 43 → 32. Simulador (`--rapido`): 19/20, Ignición 9:45, Fusión del Infinito 5:01, 3.000 K 8:19; falla "Cargas 5" (el bot no termina 1–2 cargas antes de la Ignición). Núcleo real (`npm run test:capa2`): 18/20, Ignición 9:47; fuera por poco Inercia eterna 4:30 y 3.000 K 8:31. Siguen fuera, como antes, el hueco (55,7 / 53,4 min desde ~0:12: ya no hay Esquirla/Geoda en la primera hora) y la Presión (45,3 % sim, 42,2 % núcleo; antes 40,3 / 39,5 %).
+
 ### Reglas de balance
 
 - Simulador primero. Nada de esto se implementa sin que el simulador de la Capa 2 dé la tabla de arriba (±30 min por hito). Ajustar con `python balance/tune_capa2.py '{...}'` (cambia el config en memoria).

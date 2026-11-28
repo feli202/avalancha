@@ -13,8 +13,10 @@ export interface Config2 {
     }
   }
   escalado: { estratos_llenos_s8: number; estratos_por_fundicion: number; softcap_fundiciones: number }
-  /** Esquirla de fuego y Geoda: el nivel L cuesta 10^(c0 + paso × L) Esquirlas; cada nivel multiplica ×x. */
-  esquirlas_fuego: Record<'esquirla_fuego' | 'geoda', { c0: number; paso: number; x: number }>
+  /** Esquirla de fuego y Geoda: el nivel L cuesta round(costo0 × costo_x^L) Brasas; cada nivel multiplica ×x. */
+  esquirlas_fuego: Record<'esquirla_fuego' | 'geoda', { costo0: number; costo_x: number; x: number }>
+  /** Hito de Temperatura: desde T ≥ temperatura los Cristales crecen x × (los del último Infinito) por segundo. */
+  cristales_por_segundo: { temperatura: number; x: number }
   /** El nivel de fuego de cada nodo de la Red (las claves son las de NODOS). */
   red_fuego: Record<string, { precio: number }> & {
     memoria: { autocompradores_x: number }

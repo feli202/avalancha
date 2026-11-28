@@ -76,9 +76,9 @@ export interface State {
    * `repartos`: los 3 repartos del calor guardados (partes por sector, en el orden de SECTORES); `reparto`: el que se usa.
    * `vidrio`: el del Horno (fase 5); `horno`: nivel de cada mejora del Horno. `vuelta`: segundos de juego desde la última
    * Fundición (Inercia eterna, fase 6). `cargas`: la carga más alta hecha de cada Defecto, en el orden de DEFECTOS (0 o 2–5;
-   * fase 8, defectos_cargas.md). `compras`: niveles de Esquirla de fuego y Geoda (se pagan con Esquirlas, fase 9).
+   * fase 8, defectos_cargas.md). `compras`: niveles de Esquirla de fuego y Geoda (se pagan con Brasas).
    * `compresiones`: las hechas con Compresión térmica (cada una suma K a la Temperatura, fase 9). */
-  fuego: { brasas: number; brasasTotales: number; fundiciones: number; nodos: string[]; repartos: number[][]; reparto: number; vidrio: Decimal; horno: Record<MejoraHorno, number>; vuelta: number; cargas: number[]; compras: Record<CompraEsquirla, number>; compresiones: number }
+  fuego: { brasas: number; brasasTotales: number; fundiciones: number; nodos: string[]; repartos: number[][]; reparto: number; vidrio: Decimal; horno: Record<MejoraHorno, number>; vuelta: number; cargas: number[]; compras: Record<CompraEsquirla, number>; compresiones: number; ultimoInfinitoLog10: number }
   tiempoTotal: number
   /** Segundos de Arena desde el último Infinito (no se reinicia con la Compresión): el Impulso de Inercia. */
   tiempoInfinito: number
@@ -136,7 +136,7 @@ export const estadoInicial =(): State => ({
   escarcha: { abierta: false, logX: 0, esquirlas: 0, mejoras: { crecimiento: 0, brillo: 0, umbral: 0 }, reloj: 0 },
   fuego: { brasas: 0, brasasTotales: 0, fundiciones: 0, nodos: [], repartos: CFG2.motor.repartos_iniciales.map((r) => [...r]), reparto: 0,
     vidrio: new Decimal(0), horno: { temperatura: 0, tiro: 0, crisol: 0, calor_latente: 0, templado: 0 }, vuelta: 0, cargas: DEFECTOS.map(() => 0),
-    compras: { esquirla_fuego: 0, geoda: 0 }, compresiones: 0 },
+    compras: { esquirla_fuego: 0, geoda: 0 }, compresiones: 0, ultimoInfinitoLog10: 0 },
   tiempoTotal: 0,
   tiempoInfinito: 0,
   granosTotales: 0,

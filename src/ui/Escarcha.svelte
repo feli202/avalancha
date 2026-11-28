@@ -41,7 +41,7 @@
   })
   const tipEsquirlas = (): Tip => ({
     titulo: te.esquirlas, que: te.esquirlasQue, hielo: true, ahora: te.porSegundo(formato(esquirlasPorSegundo(juego.s))),
-    desglose: te.esquirlasCuenta(n2(juego.s.escarcha.logX), n2(EE.esq_d), n2(EE.esq_exp), `×${formatoMult(geodaX(juego.s))}`, `×${formatoMult(extraSector(juego.s, 'escarcha'))}`),
+    desglose: te.esquirlasCuenta(n2(EE.M), n2(juego.s.escarcha.logX), n2(EE.esq_d), n2(EE.esq_exp), `×${formatoMult(geodaX(juego.s))}`, `×${formatoMult(extraSector(juego.s, 'escarcha'))}`),
   })
   const tipCrece = (): Tip => ({
     titulo: t.crecimiento, que: t.crecimientoQue, hielo: true, ahora: t.porMinuto(n2(crecimientoEscarcha(juego.s) * 60, 3)),
@@ -58,11 +58,11 @@
     return { titulo: nombres()[k][0], que: nombres()[k][1], hielo: true, ahora: t.ahora(efectoEn(k, L)), prox: t.siguiente(efectoEn(k, L + 1)) }
   }
 
-  // Capa 2 (beta, fase 9): Esquirla de fuego y Geoda, compras permanentes con Esquirlas.
+  // Capa 2 (beta, fase 9): Esquirla de fuego y Geoda, compras permanentes con Brasas.
   const efectoCompra = (k: CompraEsquirla, L: number) => t.fuego[k][2](formatoMult(CFG2.esquirlas_fuego[k].x ** L))
   const tipCompra = (k: CompraEsquirla) => (): Tip => {
     const L = juego.s.fuego.compras[k]
-    return { titulo: t.fuego[k][0], que: t.fuego[k][1](formatoMult(CFG2.esquirlas_fuego[k].x)), hielo: true, ahora: t.ahora(efectoCompra(k, L)), prox: t.siguiente(efectoCompra(k, L + 1)) }
+    return { titulo: t.fuego[k][0], que: `${t.fuego[k][1](formatoMult(CFG2.esquirlas_fuego[k].x))} ${t.tenesBrasas(formato(juego.s.fuego.brasas))}`, hielo: true, ahora: t.ahora(efectoCompra(k, L)), prox: t.siguiente(efectoCompra(k, L + 1)) }
   }
 
   function hacer(n: State) {

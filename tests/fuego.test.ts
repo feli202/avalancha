@@ -72,9 +72,11 @@ describe('Fundición', () => {
     expect(cristalesAlInfinito({ ...s, energia: INFINITO }).toNumber()).toBe(Math.floor(10 ** CFG1.cristales.base_log10))
   })
 
-  it('el Infinito no toca el fuego', () => {
+  it('el Infinito no toca el fuego (solo anota sus Cristales para el hito de Cristales/s)', () => {
     const s = conFuego({ ...enTope(), energia: INFINITO.mul(10), cristalesTotales: Decimal.pow10(100) }, { brasas: 2, nodos: ['memoria'] })
-    expect(infinito(s).fuego).toEqual(s.fuego)
+    const { ultimoInfinitoLog10, ...resto } = infinito(s).fuego
+    expect({ ...resto, ultimoInfinitoLog10: s.fuego.ultimoInfinitoLog10 }).toEqual(s.fuego)
+    expect(ultimoInfinitoLog10).toBeGreaterThan(0)
   })
 })
 

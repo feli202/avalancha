@@ -1,6 +1,6 @@
 ### Escarcha eterna (Frío con fuego)
 
-- La Escarcha deja de romperse. La de la vuelta en que se compra queda eterna (logX, Esquirlas y mejoras) y el espesor sigue creciendo, también durante la Capa 0 de cada vuelta. Da Esquirlas por segundo: Esquirlas/s = (logX / 103,7)² × 2^Geoda × (1 + 0,5 × calor del sector Escarcha). Con 10^(logX/40) (el punto de partida) la partida real de fin de Capa 1 (logX 10.195) daba 10^255 por segundo y el bucle Esquirlas → mejoras → logX se disparaba.
+- La Escarcha deja de romperse. La de la vuelta en que se compra queda eterna (logX, Esquirlas y mejoras) y el espesor sigue creciendo, también durante la Capa 0 de cada vuelta. Da Esquirlas por segundo: Esquirlas/s = 8 × (logX / 103,7)² × 2^Geoda (M = 8 desde que la Geoda se paga con Brasas, 2026-11-27) × (1 + 0,5 × calor del sector Escarcha). Con 10^(logX/40) (el punto de partida) la partida real de fin de Capa 1 (logX 10.195) daba 10^255 por segundo y el bucle Esquirlas → mejoras → logX se disparaba.
 - Pasado el Punto de ruptura P (el de la Capa 1: 40 × 1,55^Umbral × Frío × Inclusión) crece g × (P / logX)^5,33.
 
 - Las mejoras se transforman (mismo lugar en el panel, nombre nuevo, compras repetibles):
@@ -38,5 +38,5 @@
 
 ### Fase 11 (auditoría)
 
-- La ayuda de las Esquirlas/s muestra la cuenta entera, con Geoda: (logX / `esq_d`)^`esq_exp` × Geoda × Motor (antes faltaba Geoda y no daba el número). El freno de la Templanza (`softcap_exp`) y los ×1,01 / ×2 de Esquirla de fuego y Geoda salen de config, no del texto.
+- La ayuda de las Esquirlas/s muestra la cuenta entera, con Geoda: `M` × (logX / `esq_d`)^`esq_exp` × Geoda × Motor (antes faltaba Geoda y no daba el número). El freno de la Templanza (`softcap_exp`) y los ×1,02 / ×2 de Esquirla de fuego y Geoda salen de config, no del texto.
 - La ficha de la Escarcha eterna no es región viva (`aria-live` apagado): cambia en cada cuadro y un lector de pantalla la leía sin parar. Lo mismo la ficha del Horno (Estratos).

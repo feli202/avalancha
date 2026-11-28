@@ -21,7 +21,7 @@
   import Fundicion from './Fundicion.svelte'
   import { ICONOS } from './iconos'
   import Motor from './Motor.svelte'
-  import { CFG2, etapaMotor } from '../core'
+  import { CFG2, cristalesPorSegundo, etapaMotor, hitoCristales } from '../core'
 
   const PANTALLAS = ['relicario', 'red', 'estratos', 'defectos', 'escarcha']
   const s = $derived(juego.s)
@@ -74,7 +74,7 @@
       <main class="cristalizacion" class:llega={!juego.vistos.cristales} class:fija={juego.vistos.cristales}>
         <Nevada />
         <dl class="contadores num">
-          <div class="principal" data-guia="c1_cristales">{@render cristal('emblema')}<div><dt>{txt.cristal.cristales}</dt><dd class="cristales">{formato(s.cristales)}</dd></div></div>
+          <div class="principal" data-guia="c1_cristales">{@render cristal('emblema')}<div><dt>{txt.cristal.cristales}</dt><dd class="cristales">{formato(s.cristales)}</dd>{#if hitoCristales(s)}<small class="porSeg" title={txt.cristal.porSegundoQue}>{txt.cristal.porSegundo(formato(cristalesPorSegundo(s)))}</small>{/if}</div></div>
           <div><dt>{txt.cristal.totales}</dt><dd>{formato(s.cristalesTotales)}</dd></div>
           <div><dt>{txt.energia} · {txt.capas.arena}</dt><dd>{formato(s.energia)}</dd></div>
           {#if s.escarcha.abierta}<div class="esquirlas"><dt>{txt.cristal.esquirlas}</dt><dd>{formato(s.escarcha.esquirlas)}</dd></div>{/if}
@@ -343,6 +343,7 @@
   .cristalizacion > :global(:not(.escarcha)) { position: relative; }
   .contadores { display: flex; flex-wrap: wrap; align-items: end; gap: 0.5rem 3rem; margin: 0; }
   .principal { display: flex; align-items: center; gap: 0.75rem; }
+  .porSeg { display: block; font-size: 0.8125rem; color: var(--tenue); }
   .emblema { width: 3.25rem; height: 3.25rem; flex: none; overflow: visible; filter: drop-shadow(0 0 0.3rem rgb(159 227 245 / 0.3)); }
   .emblema .destello { animation: destello 6s ease-in-out infinite; }
   :is(.quieto, .calma) .emblema .destello { animation: none; opacity: 0.6; }

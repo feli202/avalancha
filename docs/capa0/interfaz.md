@@ -13,8 +13,9 @@ Componentes: `src/ui/App.svelte`, `Tienda.svelte`, `Pila.svelte`, `Sismografo.sv
 | 1e4 / 1e9 / 1e16 | Coral / Jade / Violeta (animación de su color recorriendo la pila) |
 | Primer anillo | Indicador de anillos |
 | 1e12 por primera vez | Barra de Compresión (bloqueada, meta 1e17) |
-| Compresión 2 | Cascada |
-| Mutaciones disponibles | Mutaciones |
+| 1e12 por primera vez | Pestañas Cascada y Mutaciones con candado y su requisito ("Se abre con 2 compresiones (llevás N)") |
+| Compresión 2 | Cascada (sin candado; en cada corrida vuelve el candado si hay menos de 2) |
+| Mutaciones disponibles | Mutaciones (ídem, con 5 compresiones y 1e120 de Energía) |
 
 Cada aparición: una frase de una línea, sin modales.
 

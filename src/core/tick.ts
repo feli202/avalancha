@@ -4,7 +4,7 @@ import { CFG1 } from './config1'
 import { crecerEstratos } from './estratos'
 import { crecerEscarcha, escarchaActiva, escarchaEterna, mejorarEscarchaSola, puedeRomperEscarcha, romperEscarcha } from './escarcha'
 import { colorSinEfecto, enDefecto, metaAlcanzada } from './defectos'
-import { ganarDefecto, infinito, infinitoAutoListo } from './infinito'
+import { ganarDefecto, infinito, infinitoAutoListo, sumarCristales } from './infinito'
 import { elegirSola } from './relicario'
 import { fundicionAutoLista, fundir, fundirVidrio, hornoEncendido, ritmoAuto } from './fuego'
 import { autoActivo, comprimir, puedeComprimir } from './compress'
@@ -91,6 +91,7 @@ export function tick(s: State, dt: number, autoInfinito = true): State {
     n.maxEnergia.log10() >= CFG.colores[n.coloresDesbloqueados].desbloqueo_log10
   )
     n.coloresDesbloqueados++
+  if (autoInfinito) n = sumarCristales(n, dt) // hito de Temperatura (Capa 2); fuera de línea no, como los Infinitos
   if (autoActivo(n, 'escarcha') && puedeRomperEscarcha(n)) n = romperEscarcha(n) // Deshielo
   n = deshieloSolo(n)
   if (congelada(n)) return n

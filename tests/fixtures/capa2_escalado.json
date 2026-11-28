@@ -110,56 +110,56 @@
    "esquirla_fuego": 4,
    "compresiones": 0,
    "calor_latente": 1,
-   "T": 2470.203908690426
+   "T": 2555.42768860195
   },
   {
    "Btot": 5000,
    "esquirla_fuego": 20,
    "compresiones": 1200,
    "calor_latente": 3,
-   "T": 4464.801179631572
+   "T": 5326.156764184258
   },
   {
    "Btot": 100000,
    "esquirla_fuego": 60,
    "compresiones": 40000,
    "calor_latente": 6,
-   "T": 12252.71659898946
+   "T": 20033.212917535813
   }
  ],
  "esquirlas": [
   {
    "logX": 120.0,
    "geoda": 0,
-   "esq_log": 0.12680497931716767
+   "esq_log": 1.0298949663091113
   },
   {
    "logX": 400.0,
    "geoda": 3,
-   "esq_log": 2.0756524568697863
+   "esq_log": 2.97874244386173
   },
   {
    "logX": 10195.0,
    "geoda": 12,
-   "esq_log": 7.59757689541801
+   "esq_log": 8.500666882409954
   }
  ],
  "costos": {
   "esquirla_fuego": [
    1,
    2,
-   3,
    4,
-   5,
-   6
+   8,
+   16,
+   32
   ],
   "geoda": [
    1,
-   2,
-   3,
-   4,
    5,
-   6
+   25,
+   125,
+   625,
+   3125
   ]
  },
  "escalado": [

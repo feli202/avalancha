@@ -32,7 +32,7 @@ def efectivo(n, cap): return n if n <= cap else cap + (n - cap) * LIB['rinde']  
 class Fuego:
     """Lo permanente de la Capa 2: no se pierde al fundir."""
     def __init__(F):
-        F.brasas = 0; F.Btot = 0; F.nF = 0; F.fuego = set()
+        F.brasas = 0; F.Btot = 0; F.nF = 0; F.fuego = set(); F.ult_lc = NEG
         F.vidrio = NEG; F.horno = {k: 0 for k in HOR['mejoras']}
         F.esqf = {k: 0 for k in ESQ if not k.startswith('_')}
         F.cargas = {d: 1 for d in DEFS}; F.reintento = {}; F.carga_actual = 1
@@ -233,7 +233,7 @@ def soft_cristales(lc):
 
 # ------------------------------------------------------------------ bot
 def costo_horno(k, L): q = HOR['mejoras'][k]; return precio(q['c0'] + q['paso'] * L + q['cub'] * L ** 3 / 6)
-def costo_esqf(k, L): q = ESQ[k]; return precio(q['c0'] + q['paso'] * L)
+def costo_esqf(k, L): q = ESQ[k]; return round(q['costo0'] * q['costo_x'] ** L)  # en Brasas
 def siguiente_fuego(F):
     """el bot compra los nodos de fuego en orden de precio (empate: orden de la tabla de la doc)"""
     pend = [k for k in RF if k not in F.fuego]
@@ -253,12 +253,13 @@ def comprar(F, P, marca):
         F.vidrio = sublog(F.vidrio, c); F.horno[k] += 1; marca(f'Horno {k} nv{F.horno[k]}')
     comprar_esquirlas(F, P, marca)
 def comprar_esquirlas(F, P, marca):
-    """Esquirla de fuego y Geoda, con lo que sobra despues de las mejoras de la Escarcha"""
+    """Esquirla de fuego y Geoda con Brasas: solo las que sobran guardando el precio del proximo nodo de fuego"""
+    n = siguiente_fuego(F); guarda = RF[n]['precio'] if n else 0
     while True:
         k = min(F.esqf, key=lambda k: costo_esqf(k, F.esqf[k]))
         c = costo_esqf(k, F.esqf[k])
-        if c > P.esq: break
-        P.esq = sublog(P.esq, c); F.esqf[k] += 1; marca(f'Esquirlas {k} nv{F.esqf[k]}')
+        if F.brasas - c < guarda: break
+        F.brasas -= c; F.esqf[k] += 1; marca(f'Esquirlas {k} nv{F.esqf[k]}')
     if F.tiene('frio'): F.esq = P.esq
 def pendiente(F, P):
     """hay un nodo de fuego pagable esperando que su nodo llegue a nv4 en esta vuelta"""
@@ -358,7 +359,7 @@ def _simular(check, tmax, verbose, base):
     IGN = L2['temperatura']['ignicion']; REQ = L2['fundicion']['requisito_log10']
     while reloj[0] < tmax:
         # ---- fundir
-        b = brasas_al_fundir(F, P); F.brasas += b; F.Btot += b; F.nF += 1
+        b = brasas_al_fundir(F, P); F.brasas += b; F.Btot += b; F.nF += 1; F.ult_lc = NEG
         marca(f'Fundicion {F.nF}'); st['btot'].append((reloj[0], F.Btot))
         if F.T() >= 3000: marca('3000 K', False)
         if F.T() >= IGN: marca('Ignicion', False); break
@@ -392,6 +393,10 @@ def _simular(check, tmax, verbose, base):
             elif defect: P.retry_at[defect] = P.Ctot + DFX['reintento_cristales_totales_log10']
             lc = NEG if abandono else S.infinity_reward(P, A, defect, ok)
             if F.tiene('ruptura'): lc = soft_cristales(lc)
+            CPS = L2['cristales_por_segundo']
+            if lc > NEG:
+                ult, F.ult_lc = F.ult_lc, lc  # hito: Cristales/s = x * los del ultimo Infinito, durante esta corrida
+                if F.T() >= CPS['temperatura'] and ult > NEG and not defect: lc = addlog(lc, ult + l10(CPS['x'] * dur))
             if lc > NEG:
                 P.C = addlog(P.C, lc); P.Ctot = addlog(P.Ctot, lc)
                 if not F.tiene('ruptura'): P.C = min(P.C, INF); P.Ctot = min(P.Ctot, INF)  # tope hasta Fusion del Infinito

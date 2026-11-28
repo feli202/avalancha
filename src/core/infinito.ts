@@ -7,7 +7,7 @@ import { INFINITO, enInfinito, infinitoRoto, produccion } from './formulas'
 import { CFG2 } from './config2'
 import { DEFECTOS, cargaActual, conReintento, enDefecto, metaAlcanzada, puedeEntrar, type DefectoId } from './defectos'
 import { elegirSola, relicarioFuego, reliquiasDeFuego, reliquiasPorInfinito } from './relicario'
-import { frenoCristales, fusionInfinito, redLog10Motor, vidrioAlInfinito } from './fuego'
+import { frenoCristales, fusionInfinito, redLog10Motor, temperatura, vidrioAlInfinito } from './fuego'
 import { estadoInicial, type State } from './state'
 
 const C = CFG1.cristales
@@ -67,10 +67,23 @@ function cerrarInfinito(s: State): State {
     relicario: relicarioFuego(s) ? reliquiasDeFuego(s, s.infinitos + 1).relicario
       : { ...elegirSola(s).relicario, pendiente: s.infinitos + 1, faltan: reliquiasPorInfinito(s), foto: '' },
     infinitos: s.infinitos + 1,
-    fuego: vidrioAlInfinito(s), // Cristal fundido
+    fuego: { ...vidrioAlInfinito(s), ultimoInfinitoLog10: Math.max(0, c.log10()) }, // Cristal fundido; el último Infinito, para el hito de Cristales/s
     cristales: Decimal.min(topeCristales(s), s.cristales.add(c)),
     cristalesTotales: Decimal.min(topeCristales(s), s.cristalesTotales.add(c)),
   }
+}
+
+/** Hito de Temperatura (Capa 2): desde `cristales_por_segundo.temperatura`, fuera de los Defectos, los Cristales crecen
+ * x × los del último Infinito por segundo (`fuego.ultimoInfinitoLog10`; fundir lo pone en 0). No los del próximo: esos
+ * crecen a la par de lo que suman y el Infinito automático en "multiplicar ×N" no llegaba nunca. */
+export const hitoCristales = (s: State) => s.fuego.fundiciones > 0 && temperatura(s) >= CFG2.cristales_por_segundo.temperatura
+export const cristalesPorSegundo = (s: State): Decimal =>
+  hitoCristales(s) && !enDefecto(s) && s.infinitos > 0 ? Decimal.pow10(s.fuego.ultimoInfinitoLog10).mul(CFG2.cristales_por_segundo.x) : new Decimal(0)
+export function sumarCristales(s: State, dt: number): State {
+  const c = cristalesPorSegundo(s)
+  if (c.lte(0)) return s
+  const tope = topeCristales(s)
+  return { ...s, cristales: Decimal.min(tope, s.cristales.add(c.mul(dt))), cristalesTotales: Decimal.min(tope, s.cristalesTotales.add(c.mul(dt))) }
 }
 
 /** Cobra los Cristales y reinicia todo lo de la Arena; si la Energía no llegó al Infinito, o si hay un Defecto en curso
