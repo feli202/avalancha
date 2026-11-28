@@ -621,7 +621,6 @@ export const es = {
       anilloGrande: [(n) => `Anillo ${n}`, (n) => `Llegar a ${n} anillos en una corrida.`],
       record: [(n) => `Avalancha de ${n}`, (n) => `Una avalancha de ${n} derrumbes en la pila.`],
       infinito: ['Infinito', () => 'Llegar al Infinito.'],
-      infinitoRapido: ['Infinito veloz', (n) => `Llegar al Infinito en menos de ${n} horas de juego.`],
       llena: ['Hasta el borde', () => 'Llenar la pila hasta que toque el borde.'],
       alud: ['Alud', (n) => `Una avalancha de ${n} derrumbes.`],
       anilloMedio: [(n) => `Anillo ${n}`, (n) => `Llegar a ${n} anillos en una corrida.`],
@@ -645,6 +644,7 @@ export const es = {
     /** Logros secretos (CFG.secretos): nombre, descripción y la pista que se ve mientras están ocultos. */
     secretos: 'Secretos',
     secretosLista: {
+      infinitoRapido: ['Infinito veloz', 'Llegar al Infinito en menos de 2 horas de juego.', 'Al que madruga, el Infinito lo ayuda.'],
       galleta: ['Esto no es un clicker', 'Tocar la pila 50 veces en menos de 10 segundos.', 'Tanto va el dedo a la arena, que al final se hornea.'],
       paciencia: ['Paciencia geológica', 'Mirar la pila 10 minutos sin tocar nada.', 'Quien no mueve un dedo ve crecer la montaña.'],
       anio1987: ['1987', 'Una sola avalancha de 1.987 derrumbes o más.', 'Toda avalancha tiene su año.'],

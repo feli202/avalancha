@@ -44,9 +44,9 @@ Fila de íconos (foto, logros, estadísticas, ajustes, ayuda) en todas las capas
 
 ## Logros
 
-- **Capa 0**: 24 logros (grilla 6×4), umbrales en `config.json → logros`; cada uno da un cosmético (paleta, efecto de avalancha o marco, 8 de cada uno). Orden: primer derrumbe · 100 granos · avalancha de 1.000 · los cuatro colores · primer hito ×4 · anillo 10 · hasta el borde · alud (10.000) · primera Compresión · Compresión sin Ámbar · anillo 25 · mandala pleno (4 colores en 25) · Cascada al máximo · 10 Compresiones · corrida relámpago (< 8 min) · piloto automático · primera Mutación · Densidad ^2 · anillo 50 · avalancha de 1e6 · Mutaciones al máximo · Densidad ^3 · Infinito · Infinito en < 2 h.
+- **Capa 0**: 23 logros (grilla 6×4; el lugar 24 era Infinito en < 2 h, ahora secreto), umbrales en `config.json → logros`; cada uno da un cosmético (paleta, efecto de avalancha o marco, 8 de cada uno). Orden: primer derrumbe · 100 granos · avalancha de 1.000 · los cuatro colores · primer hito ×4 · anillo 10 · hasta el borde · alud (10.000) · primera Compresión · Compresión sin Ámbar · anillo 25 · mandala pleno (4 colores en 25) · Cascada al máximo · 10 Compresiones · corrida relámpago (< 8 min) · piloto automático · primera Mutación · Densidad ^2 · anillo 50 · avalancha de 1e6 · Mutaciones al máximo · Densidad ^3 · Infinito.
 - **Capa 1** (pestaña propia desde el primer Infinito, 9): Primer Cristal, Primera helada, Quebrar el hielo, Anillo de hielo, Sin aliento (Fatiga), Grano por grano (Frontera), Burbuja (Inclusión), Amorfo (Vidrio), Cristalización total (1e308). `src/ui/logros.ts`.
-- **Secretos**: 18 (`config.json → secretos`, `src/ui/secretos.ts`), entre ellos Témpano y Terco. Sin efecto en el balance; ids de Steam listos.
+- **Secretos**: 19 (`config.json → secretos`, `src/ui/secretos.ts`), entre ellos Témpano y Terco. Regla (2026-11-28): un logro que se puede perder para siempre va como secreto con pista tipo proverbio, con el mismo id (quien lo tenía lo conserva). Por eso **Infinito veloz** (Infinito en < 2 h de juego, paleta Oro viejo) es secreto; su condición vive en `SECRETOS_ESTADO` (`logros.ts`). Los demás visibles se pueden conseguir en cualquier corrida posterior (Corrida relámpago, Compresión sin Ámbar…). Sin efecto en el balance; ids de Steam listos.
 
 ## Debug (solo `import.meta.env.DEV`)
 

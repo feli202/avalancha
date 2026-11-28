@@ -571,7 +571,6 @@ export const en: typeof es = {
       anilloGrande: [(n) => `Ring ${n}`, (n) => `Reach ${n} rings in one run.`],
       record: [(n) => `Avalanche of ${n}`, (n) => `An avalanche of ${n} topples in the pile.`],
       infinito: ['Infinity', () => 'Reach Infinity.'],
-      infinitoRapido: ['Infinity speedrun', (n) => `Reach Infinity in under ${n} hours of play.`],
       llena: ['To the brim', () => 'Fill the pile until it touches the edge.'],
       alud: ['Landslide', (n) => `An avalanche of ${n} topples.`],
       anilloMedio: [(n) => `Ring ${n}`, (n) => `Reach ${n} rings in one run.`],
@@ -592,6 +591,7 @@ export const en: typeof es = {
     },
     secretos: 'Secrets',
     secretosLista: {
+      infinitoRapido: ['Infinity speedrun', 'Reach Infinity in under 2 hours of play.', 'The early bird catches Infinity.'],
       galleta: ['This is not a clicker', 'Tap the pile 50 times in under 10 seconds.', 'Poke the sand enough and it turns into a cookie.'],
       paciencia: ['Geological patience', 'Watch the pile for 10 minutes without touching anything.', 'Don’t lift a finger and watch the mountain grow.'],
       anio1987: ['1987', 'A single avalanche of 1,987 topples or more.', 'Every avalanche has its year.'],

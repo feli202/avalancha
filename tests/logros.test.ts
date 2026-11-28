@@ -12,8 +12,8 @@ import { FONDOS } from '../src/render/paletas'
 const claves = Object.keys(LOGROS)
 
 describe('logros', () => {
-  it('son 24, con textos, escena y recompensa', () => {
-    expect(claves).toHaveLength(24)
+  it('son 23 (Infinito veloz pasó a secreto), con textos, escena y recompensa', () => {
+    expect(claves).toHaveLength(23)
     for (const k of claves) {
       expect(es.logros.lista[k], k).toBeDefined()
       expect(ESCENAS[k], k).toBeDefined()
@@ -22,12 +22,13 @@ describe('logros', () => {
     expect(Object.keys(RECOMPENSA).sort()).toEqual([...claves, ...Object.keys(LOGROS_C1)].sort())
   })
 
-  it('las recompensas son 8 paletas, 8 efectos y 8 marcos, todas distintas y existentes', () => {
+  it('las recompensas son 7 paletas (la octava, la de Infinito veloz, ahora es de un secreto), 8 efectos y 8 marcos, todas distintas y existentes', () => {
     const todos = { paleta: Object.keys(PALETAS), efecto: EFECTOS, marco: MARCOS }
     for (const tipo of ['paleta', 'efecto', 'marco'] as const) {
       const ids = claves.map((k) => RECOMPENSA[k]).filter(([t]) => t === tipo).map(([, id]) => id)
-      expect(ids, tipo).toHaveLength(8)
-      expect(new Set(ids).size, tipo).toBe(8)
+      const n = tipo === 'paleta' ? 7 : 8
+      expect(ids, tipo).toHaveLength(n)
+      expect(new Set(ids).size, tipo).toBe(n)
       for (const id of ids) {
         expect(todos[tipo].slice(1), `${tipo} ${id}`).toContain(id) // el primero es el de siempre, no se gana
         expect(es.cosmeticos[tipo][id], `${tipo} ${id}`).toBeDefined()
@@ -89,6 +90,20 @@ describe('logros secretos (I10)', async () => {
   const { SISTEMA, secreto } = await import('../src/ui/logros')
   it('todo SISTEMA apunta a logros que existen', () => for_(Object.keys(SISTEMA)))
   const for_ = (ks: string[]) => ks.forEach((k) => expect(LOGROS[k] ?? LOGROS_C1[k], k).toBeDefined())
+  it('Infinito veloz (se perdía para siempre) es secreto con pista y mismo id: se gana igual y quien lo tenía lo conserva', async () => {
+    const { SECRETOS, premioSecreto } = await import('../src/ui/logros')
+    expect(SECRETOS).toContain('infinitoRapido')
+    expect(LOGROS.infinitoRapido).toBeUndefined()
+    expect(premioSecreto('infinitoRapido')).toEqual(['paleta', 'oroViejo'])
+    expect(es.logros.secretosLista.infinitoRapido).toHaveLength(3)
+    expect(en.logros.secretosLista.infinitoRapido).toHaveLength(3)
+    const s = estadoInicial()
+    expect(nuevosLogros({ ...s, infinitos: 1, tiempoTotal: 3600 }, 0, {})).toContain('infinitoRapido')
+    expect(nuevosLogros({ ...s, infinitos: 1, tiempoTotal: 3 * 3600 }, 0, {})).not.toContain('infinitoRapido')
+    expect(nuevosLogros({ ...s, infinitos: 1, tiempoTotal: 3600 }, 0, { infinitoRapido: true })).not.toContain('infinitoRapido')
+    expect(desbloqueados('paleta', Object.keys(PALETAS), { infinitoRapido: true })).toContain('oroViejo')
+  })
+
   it('sin el sistema visto y sin conseguir: secreto; conseguido o visto: no', () => {
     expect(secreto('cascada', {}, {})).toBe(true)
     expect(secreto('cascada', {}, { cascada: true })).toBe(false)

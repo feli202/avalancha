@@ -52,6 +52,7 @@
 
   "_secretos": "Logros secretos (cosméticos: sim.py no los lee). api: nombre del logro oculto en Steam. recompensa: [tipo, id] de paletas.ts o de fondos; 'especial' no se elige.",
   "secretos": {
+    "infinitoRapido": { "api": "SECRET_INFINITY_SPEEDRUN", "recompensa": ["paleta", "oroViejo"], "_": "era logro visible; se perdía para siempre al pasar 2 h sin Infinito (umbral: logros.infinito_rapido_horas)" },
     "galleta":     { "api": "SECRET_COOKIE", "icono": "galleta", "clics": 50, "segundos": 10, "recompensa": ["marco", "galleta"] },
     "paciencia":   { "api": "SECRET_PATIENCE", "minutos": 10, "recompensa": ["fondo", "desierto"] },
     "anio1987":    { "api": "SECRET_1987", "derrumbes": 1987, "recompensa": ["paleta", "papelViejo"] },

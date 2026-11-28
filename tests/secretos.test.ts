@@ -17,15 +17,15 @@ function vigia() {
 }
 
 describe('datos de los secretos', () => {
-  it('son 18, con nombre, descripción y pista en los dos idiomas, y nombre para Steam', () => {
-    expect(SECRETOS).toHaveLength(18)
+  it('son 19 (Infinito veloz incluido), con nombre, descripción y pista en los dos idiomas, y nombre para Steam', () => {
+    expect(SECRETOS).toHaveLength(19)
     for (const k of SECRETOS) {
       expect(es.logros.secretosLista[k], k).toHaveLength(3)
       expect(en.logros.secretosLista[k], k).toHaveLength(3)
       expect(CFG.secretos[k].api, k).toMatch(/^[A-Z0-9_]+$/)
       expect(LOGROS[k], `${k} no pisa un logro`).toBeUndefined()
     }
-    expect(new Set(SECRETOS.map((k) => CFG.secretos[k].api)).size).toBe(18)
+    expect(new Set(SECRETOS.map((k) => CFG.secretos[k].api)).size).toBe(19)
   })
 
   it('cada recompensa existe, tiene nombre y no la da otro logro', () => {

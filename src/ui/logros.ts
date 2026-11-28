@@ -1,4 +1,4 @@
-// SPEC 7: los 24 logros de la Capa 0, en el orden de la pantalla. Se miran en cada cuadro; una vez conseguido, queda en el guardado.
+// SPEC 7: los logros de la Capa 0 (23: Infinito veloz pasó a secreto), en el orden de la pantalla. Se miran en cada cuadro; una vez conseguido, queda en el guardado.
 import { ANILLO3, CFG, MUTACIONES, NIVEL_MAX_RED, anillos, autoActivo, completo, densidad, finCapa1, nivelRed, type State } from '../core'
 import FOTOS from '../assets/pilas.json'
 import { txt } from '../strings'
@@ -32,6 +32,11 @@ export const LOGROS: Record<string, (s: State, record: number) => boolean> = {
   mutaciones: (s) => MUTACIONES.every((m) => s.mutaciones[m] >= CFG.mutaciones.nivel_max),
   densidadAlta: (s) => densidad(s) >= L.densidad_alta,
   infinito: (s) => s.infinitos > 0,
+}
+
+/** 2026-11-28: logros que se pueden perder para siempre pasaron a secretos (con su pista); los mismos ids, así quien ya los
+ * tenía los conserva. Se miran acá (dependen solo del estado); su lugar y premio, en CFG.secretos. */
+export const SECRETOS_ESTADO: Record<string, (s: State) => boolean> = {
   infinitoRapido: (s) => s.infinitos > 0 && s.tiempoTotal < L.infinito_rapido_horas * 3600,
 }
 
@@ -48,7 +53,7 @@ export const LOGROS_C1: Record<string, (s: State) => boolean> = {
   vidrio: (s) => completo(s, 'vidrio'),
   finCapa: (s) => finCapa1(s),
 }
-const TODOS: Record<string, (s: State, record: number) => boolean> = { ...LOGROS, ...LOGROS_C1 }
+const TODOS: Record<string, (s: State, record: number) => boolean> = { ...LOGROS, ...LOGROS_C1, ...SECRETOS_ESTADO }
 
 /** Los que se cumplen ahora y todavía no están en `tiene`. */
 export const nuevosLogros = (s: State, record: number, tiene: Record<string, boolean>) =>
@@ -57,7 +62,7 @@ export const nuevosLogros = (s: State, record: number, tiene: Record<string, boo
 /** El número de cada logro que va en su nombre o descripción (los textos están en txt.logros). */
 export const UMBRAL: Record<string, number> = {
   granos: L.granos_pila, avalancha: L.avalancha, hito: CFG.hito_colores.cada, anillo: L.anillo, densidad: L.densidad,
-  anilloGrande: L.anillo_grande, record: L.avalancha_record, infinitoRapido: L.infinito_rapido_horas,
+  anilloGrande: L.anillo_grande, record: L.avalancha_record,
   alud: L.alud, anilloMedio: L.anillo_medio, mandala: CFG.hito_colores.cada, diez: L.compresiones,
   relampago: L.corrida_rapida_min, densidadAlta: L.densidad_alta,
 }
@@ -72,7 +77,7 @@ export const descLogro = (k: string) => txt.logros.secretosLista[k]?.[1] ?? conN
 export const SISTEMA: Record<string, string> = {
   colores: 'color3', hito: 'color0', mandala: 'color3', anillo: 'anillos', anilloMedio: 'anillos', anilloGrande: 'anillos',
   compresion: 'compresion', sinAmbar: 'compresion', diez: 'compresion', relampago: 'compresion', densidad: 'compresion',
-  densidadAlta: 'compresion', infinito: 'compresion', infinitoRapido: 'compresion', piloto: 'auto_caudal', cascada: 'cascada',
+  densidadAlta: 'compresion', infinito: 'compresion', piloto: 'auto_caudal', cascada: 'cascada',
   mutacion: 'mutaciones', mutaciones: 'mutaciones',
   // Los de la 1.2, con la Escarcha vista (llega junto con el anillo 3 y Defectos II).
   ...Object.fromEntries(Object.keys(LOGROS_C1).filter((k) => k !== 'cristal').map((k) => [k, 'c1_escarcha'])),
@@ -88,7 +93,7 @@ export const RECOMPENSA: Record<string, [Cosmetico, string]> = {
   compresion: ['marco', 'doble'], sinAmbar: ['paleta', 'ceniza'], anilloMedio: ['marco', 'orbitas'], mandala: ['paleta', 'musgo'],
   cascada: ['efecto', 'cascada'], diez: ['marco', 'muescas'], relampago: ['efecto', 'relampago'], piloto: ['paleta', 'tinta'],
   mutacion: ['efecto', 'mutante'], densidad: ['marco', 'denso'], anilloGrande: ['marco', 'rosa'], record: ['efecto', 'arcoiris'],
-  mutaciones: ['paleta', 'negativo'], densidadAlta: ['efecto', 'oro'], infinito: ['marco', 'infinito'], infinitoRapido: ['paleta', 'oroViejo'],
+  mutaciones: ['paleta', 'negativo'], densidadAlta: ['efecto', 'oro'], infinito: ['marco', 'infinito'],
   // Capa 1
   cristal: ['fondo', 'hielo'], escarcha: ['paleta', 'escarcha'], romper: ['efecto', 'hexagonos'], anillo3: ['marco', 'anilloHelado'],
   fatiga: ['efecto', 'latido'], frontera: ['marco', 'bordesGrano'], inclusion: ['efecto', 'burbujas'], vidrio: ['paleta', 'vidrio'],
