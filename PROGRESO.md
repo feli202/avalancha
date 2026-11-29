@@ -16,6 +16,8 @@ Antes, **Versión 1.0.0**: Capa 0 + Capa 1 completas. Publicada en https://feli2
 
 **Publicado 2026-11-28:** `main` da48dde = build de master 4bb2059 (2.0 + correcciones de la Capa 1 + brillo del estrato elegido).
 
+**2026-11-29, Fundir en la Arena (solo beta, rama `julian/fundir-pantalla-principal`):** sin el apartado Fundición en la barra de capas; "Fundir" pasa a la columna de la Arena, bloqueado con su requisito (1e308 Cristales en la vuelta) y con confirmación siempre; la tarjeta del resumen de la Capa 1 con "Descargar imagen" (sin Discord ni itch.io) sale en pop-up solo tras la primera Fundición de la partida. Sin cambio de guardado (se decide con `fuego.fundiciones === 0`), así que no lleva migración; test de que una partida guardada que ya fundió no lo ve. Ver `docs/capa2/fundicion.md`. `npm test` 594 en verde, tsc y svelte-check 0 errores, build ok. Mirado con la partida real de mitad de Capa 1 marcada beta en 1366×768, 390×844 y 360×640 (`scripts/capturas-fundir.mjs`, capturas en `capturas/fundir_arena/`), sin errores de consola. Fps no medidos; nunca en un celular real.
+
 **2026-11-28, pestañas de la Arena:** Cascada y Mutaciones vuelven a aparecer solo después de haberse abierto una vez (`juego.vistos`), ya no desde la primera compresión; sin emoji de candado: cerradas se ven apagadas con su ícono y el requisito en texto. Reemplaza el punto (1) de los pedidos de la 2.0.
 
 ## Hecho

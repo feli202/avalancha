@@ -1199,6 +1199,10 @@ Qué pasó: (contalo acá)`,
     requisito: 'Pide 1e308 Cristales totales en esta vuelta.',
     hechas: (n: number) => (n === 1 ? '1 Fundición' : `${n} Fundiciones`),
     confirmaTitulo: 'Antes de fundir',
+    // Beta, Fundir en la Arena: la confirmación de las siguientes Fundiciones (sin la tabla).
+    confirmaOtra: '¿Fundir ahora?',
+    requisitoCorto: 'Con 1e308 Cristales en la vuelta',
+    confirmaDa: (b: string) => `Se reinician la Arena y la Cristalización, y ${b === '1' ? 'ganás 1 Brasa' : `ganás ${b} Brasas`}.`,
     tabla: [
       ['Se reinicia', 'Toda la Arena (Energía, granos, compras, compresiones, Mutaciones) y toda la Cristalización (Cristales, niveles de la Red, reliquias, Estratos, Escarcha y Esquirlas, Defectos).'],
       ['Se conserva', 'La Automatización y su configuración.'],

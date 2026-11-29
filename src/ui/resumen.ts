@@ -38,12 +38,15 @@ const cargarImagen = (src: string) => new Promise<HTMLImageElement>((ok, mal) =>
 const PLASMA = [0xffe6a8, 0xffffff, 0x9cc8ff, 0x5a2ca0]
 
 /** La imagen del resumen, o null si no se puede sacar la foto de la pila (sin WebGL). */
-export async function imagenResumen(capa: 1 | 2 = 1): Promise<Blob | null> {
+/** `ultimaSiVacia`: con la pila casi vacía va la última buena (la Ignición; y en la beta, la primera Fundición, que llega justo
+ * después de un Infinito). */
+export async function imagenResumen(capa: 1 | 2 = 1, ultimaSiVacia = capa === 2): Promise<Blob | null> {
   const t = camara.foto?.()
   if (!t) return null
+  const filas = filasResumen(juego.s, juego.record, capa) // antes de esperar: la Fundición reinicia el estado mientras tanto
   // Capa 2: la Ignición llega casi siempre al fundir, con la pila vacía; entonces va la última pila buena (32×32, como las reliquias).
-  const vieja = capa === 2 && t.radio < RADIO_MIN ? ultimaFoto() : ''
-  const toma = capa === 2 ? { ...t, colores: PLASMA, ...(vieja && desdeFoto(vieja)) } : t
+  const vieja = ultimaSiVacia && t.radio < RADIO_MIN ? ultimaFoto() : ''
+  const toma = { ...t, ...(capa === 2 && { colores: PLASMA }), ...(vieja && desdeFoto(vieja)) }
   const fuente = getComputedStyle(document.body).fontFamily
   const foto = await sacarFoto(toma, elegido('marco', MARCOS, ajustes.marco, juego.logros), '', `${import.meta.env.BASE_URL}logo.svg`, fuente)
   if (!foto) return null
@@ -73,7 +76,6 @@ export async function imagenResumen(capa: 1 | 2 = 1): Promise<Blob | null> {
   g.fillStyle = capa === 2 ? '#ffe6a8' : '#9fe3f5'
   g.fillText(capa === 2 ? txt.resumen.capa2.subtitulo : txt.resumen.subtitulo, W / 2, 150)
   // Las filas, en dos columnas: rótulo a la izquierda, valor a la derecha.
-  const filas = filasResumen(juego.s, juego.record, capa)
   filas.forEach(([rot, val], i) => {
     const y = 1000 + i * 52
     g.textAlign = 'left'; g.font = `500 30px ${fuente}`; g.fillStyle = '#9a9db0'
