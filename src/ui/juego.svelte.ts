@@ -12,7 +12,6 @@ import { avisoActivo, uiMs, type Aviso } from './ajustes.svelte'
 import { formato } from './formato'
 import { mirar as mirarStats } from './estadisticasAnonimas'
 import { nuevosLogros, primerDerrumbe } from './logros'
-import { Estimador } from './eta'
 import { Vigia, contadoresVacios, transicion, volviste } from './secretos'
 
 const PASO = 0.05 // s: paso fijo de la economía (SPEC 8)
@@ -41,8 +40,6 @@ class Juego {
   radioPila = $state(0)
   /** La frase de la última aparición. */
   aviso = $state.raw<{ id: number; texto: string } | null>(null)
-  /** Texto del tiempo estimado hasta la meta de Compresión (eta.ts): "≈ 4 min", "calculando…" o "¡ya casi!". */
-  eta = $state('')
   /** La avalancha más grande de la pila visual, en derrumbes. */
   record = $state(0)
   /** Capa 2, fase 6: el nodo de fuego recién encendido cuya palabra se muestra (Palabra.svelte; '' = ninguna). */
@@ -144,14 +141,6 @@ export const caminoCapa2 = (s: State) => Math.min(1, Math.max(0, s.cristalesTota
 
 export function caminoInfinito(s: State) {
   return { p: enInfinito(s) ? 1 : Math.min(1, log10E(s) / CFG.infinito_log10), marcas: CFG.compresion.umbrales_log10.map((u) => u / CFG.infinito_log10) }
-}
-
-// Tiempo estimado (eta.ts): ritmo suavizado de log10(Energía), con histéresis de unidad; corrida nueva = medir de cero.
-const estimador = new Estimador()
-function medirEta(s: State) {
-  if (!estimador.medir(s.tiempoTotal, log10E(s), progresoCompresion(s).meta, `${s.infinitos}:${s.fuego.fundiciones}:${s.compresiones}`) && juego.eta) return
-  const l = estimador.lectura
-  juego.eta = l.tipo === 'calculando' ? txt.etaCalculando : l.tipo === 'casi' ? txt.etaYaCasi : txt.etaEn(l.seg, l.unidad)
 }
 
 /** Guías de la Capa 1 que no se llaman como su pantalla. */
@@ -633,7 +622,6 @@ export function arrancar() {
     revelar(s)
     revisarLogros(s)
     vigia.cuadro(ahora, s, !hayPanel(), new Date(ahora).getHours())
-    medirEta(s)
     mirarStats(juego.s)
     if (s.infinitos === 0 && enInfinito(s) && !juego.cinematica && !hayPanel()) primerInfinito()
     if (finCapa1(s) && !juego.vistos.capa2 && !juego.cinematica && !hayCartel()) finDeCapa()

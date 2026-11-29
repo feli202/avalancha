@@ -12,6 +12,8 @@ Historia completa hasta la 1.0: `docs/historial/progreso_hasta_1.0.md` (no leer 
 
 **2026-11-28, Estratos (para todos, sin publicar):** el estrato elegido se nota: marco de hielo con brillo y pulso lento (naranja el 9), los demás apenas más apagados, el brillo pasa al nuevo en 0,26 s, nombre del estrato con brillo y fundido en la ficha; con Reducir destellos o ahorro, sin pulso ni transición (borde fijo). Mirado en 1366×768, 390×844 y 360×640 (estratos 1, 3, 4, 8 y 9); capturas en `capturas/estrato_foco/` (`scripts/capturas-foco.mjs`). Fps no medidos.
 
+**2026-11-29, sin timer de Compresión (para todos, sin publicar; rama `julian/sacar-timer-compresion`):** se sacó el tiempo estimado ("≈ 4 min", "calculando…", "¡ya casi!") del botón de Compresión / Infinito: no se puede predecir y confundía. Borrados `src/ui/eta.ts`, su test y sus textos (no los usaba nada más). Test `tests/sin_timer.test.ts`. `npm test` 585 en verde, tsc y svelte-check 0 errores, build ok. Mirado en 1366×768 y 390×844 (sin hueco, sin errores de consola); nunca en un celular real.
+
 Antes, **Versión 1.0.0**: Capa 0 + Capa 1 completas. Publicada en https://feli202.github.io/avalancha/ (rama `main`, build de 2b31992, Escarcha recalibrada). Código en `master`.
 
 **Publicado 2026-11-28:** `main` da48dde = build de master 4bb2059 (2.0 + correcciones de la Capa 1 + brillo del estrato elegido).

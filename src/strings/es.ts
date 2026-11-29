@@ -79,11 +79,6 @@ export const es = {
       mixta: 'Mixta', pila: 'Pila', arena: 'Arena de la Tierra', romanos: 'Romanos', binario: 'Binario', banda: 'Una banda', ciego: 'Ciego' } as Record<string, string>,
   },
   progreso: (p: number) => `${Math.floor(p * 100)} %`,
-  /** El tiempo hasta la meta (eta.ts): en la unidad que se está mostrando, sin saltar de unidad. */
-  etaEn: (seg: number, u: 's' | 'min' | 'h') =>
-    u === 's' ? `≈ ${Math.ceil(seg)} s` : u === 'min' ? `≈ ${Math.max(1, Math.round(seg / 60))} min` : `≈ ${Math.max(1, Math.floor(seg / 3600))} h ${Math.floor((seg % 3600) / 60)} min`,
-  etaCalculando: 'calculando…',
-  etaYaCasi: '¡ya casi!',
   /** Duración: "12 s", "4 min", "1 h 5 min". */
   duracion: (seg: number) =>
     seg < 60 ? `${Math.ceil(seg)} s` : seg < 3600 ? `${Math.ceil(seg / 60)} min` : `${Math.floor(seg / 3600)} h ${Math.floor((seg % 3600) / 60)} min`,
