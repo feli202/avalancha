@@ -471,8 +471,8 @@ export const es = {
   comunidad: {
     discord: 'Discord', itch: 'itch.io',
     titulo: '¡Gracias por jugar!',
-    texto: 'Este es nuestro server de Discord y nuestra cuenta de itch.io. Nos ayuda muchísimo que apoyes el desarrollo siguiéndonos y sumándote al Discord.',
-    ahoraNo: 'Ahora no',
+    texto: 'Sumate al Discord y seguinos en itch.io: nos ayuda muchísimo a seguir haciendo el juego.',
+    cerrar: 'Cerrar',
   },
   ausencia: {
     calculando: 'Calculando lo que pasó mientras no estabas…',

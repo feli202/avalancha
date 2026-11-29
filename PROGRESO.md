@@ -18,6 +18,8 @@ Antes, **Versión 1.0.0**: Capa 0 + Capa 1 completas. Publicada en https://feli2
 
 **2026-11-28, pestañas de la Arena:** Cascada y Mutaciones vuelven a aparecer solo después de haberse abierto una vez (`juego.vistos`), ya no desde la primera compresión; sin emoji de candado: cerradas se ven apagadas con su ícono y el requisito en texto. Reemplaza el punto (1) de los pedidos de la 2.0.
 
+**2026-11-29, pop-up de comunidad (para todos, sin publicar; rama `julian/popup-comunidad`):** la tarjeta de Discord e itch.io sale a la 1 h y a las 2 h de juego activo, dos veces por partida y nunca más (antes: una vez por dispositivo a los 10 min, con fondo que tapaba todo). Cuenta y momentos en el guardado (`comunidad`, sin subir `VERSION`; las partidas de antes arrancan en cero). Ya no es modal: no tapa la tienda ni Comprimir, no toma el foco, el juego sigue; se cierra con un toque; con Reducir destellos sin animación. `npm test` 594 en verde (`tests/avisoComunidad.test.ts`: 1 h, 2 h, nunca una tercera, demora por otro cartel, recargar, migración, guardado roto), tsc/svelte-check 0 errores, build ok. Mirado con Playwright en 390×844, 360×640 y 1366×768 con la partida de mitad de Capa 1 (capturas en `capturas/popup_comunidad/`); fps no medidos, nunca en un celular real.
+
 ## Hecho
 
 - Capa 0 entera (Arena, Compresión, Mutaciones, Infinito), logros, secretos, cosméticos, sonido, accesibilidad.

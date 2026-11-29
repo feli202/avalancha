@@ -38,6 +38,8 @@ Fila: nombre, nivel, efecto, costo, botón. Modo de compra ×1 / ×10 / Máx glo
 
 Fila de íconos (foto, logros, estadísticas, ajustes, ayuda) en todas las capas. Paneles a pantalla completa con barra fija y cuerpo que scrollea solo. Ajustes: Juego (notaciones, tasa 15/30/60, Reducir destellos, Reducir movimiento, ahorro de batería, idioma, sonido), Aspecto (paletas, efectos, marcos, fondos), Partida (exportar/importar, respaldos, instalar), Avisos, Créditos (versión `1.0.0 · fecha · commit`, línea de IA, Discord, itch.io).
 
+Tarjeta de comunidad (`PopComunidad.svelte`, para todos): Discord e itch.io a la hora y a las dos horas de juego activo (pestaña visible, fuera del título), dos veces por partida y nunca más; la cuenta va en el guardado (`avisoComunidad.ts`). No tapa el juego ni toma el foco: abajo al centro en PC, arriba de la hoja en el celular; espera si hay otro cartel, cinemática o cálculo de ausencia; se cierra con un toque (× o un link); con Reducir destellos aparece sin animación.
+
 **Notaciones** (`formato.ts`, un solo formateador): científica, ingeniería, letras, en palabras, logarítmica, mixta y raras (pila en base 4, arena de la Tierra, romanos, binario, una banda, ciego). Por defecto hasta 999.999 con separador de miles y después `1,23e45`. NaN/Infinity → "—".
 
 **Foto del mandala**: guarda una imagen de la pila con el marco elegido. **Ayuda**: guías una sola vez por partida + "Cómo funciona" con la fórmula y los valores actuales.

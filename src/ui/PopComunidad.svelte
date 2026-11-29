@@ -1,57 +1,72 @@
 <script lang="ts">
-  // v1.0, bloque 7: la tarjeta de comunidad. Una sola vez por dispositivo, a los 10 minutos de juego activo (pestaña
-  // visible y fuera del título), para todos. Nunca encima de un pop-up de reliquias, de una cinemática o de otro cartel.
+  // La tarjeta de comunidad: a la hora y a las dos horas de juego activo (pestaña visible, fuera del título), dos veces por
+  // partida y nunca más (avisoComunidad.ts, en el guardado). No tapa el juego ni toma el foco: el juego y las teclas siguen.
+  // Nunca encima de un pop-up de reliquias, de una cinemática o de otro cartel: espera a que se cierren.
   import { onDestroy } from 'svelte'
   import { instalar } from '../instalar.svelte'
   import { txt } from '../strings'
+  import { VECES, contar, mostrado, toca } from './avisoComunidad'
   import Comunidad from './Comunidad.svelte'
   import { hayCartel, juego } from './juego.svelte'
 
-  const VISTO = 'avalancha.comunidad'
-  const ACTIVO = 'avalancha.comunidad.activo'
-  const ESPERA_S = 600
-  const leer = (k: string) => { try { return localStorage.getItem(k) } catch { return null } }
-  const escribir = (k: string, v: string) => { try { localStorage.setItem(k, v) } catch { /* sin almacenamiento */ } }
-
   let abierta = $state(false)
-  let activo = Number(leer(ACTIVO)) || 0
-  const reloj = leer(VISTO) ? undefined : setInterval(() => {
-    if (document.hidden || juego.titulo) return
-    activo++
-    if (activo % 10 === 0) escribir(ACTIVO, String(activo))
-    if (activo >= ESPERA_S && !abierta && !hayCartel() && !juego.cinematica && !instalar.abierta && juego.calculo === null) {
+  const reloj = setInterval(() => {
+    if (document.hidden || juego.titulo || juego.comunidad.vistas.length >= VECES) return
+    juego.comunidad = contar(juego.comunidad)
+    if (toca(juego.comunidad) && !abierta && !hayCartel() && !juego.cinematica && !instalar.abierta && juego.calculo === null) {
+      juego.comunidad = mostrado(juego.comunidad) // cuenta al salir: recargar con la tarjeta abierta no la repite
       abierta = true
-      escribir(VISTO, '1')
-      clearInterval(reloj)
     }
   }, 1000)
   onDestroy(() => clearInterval(reloj))
   const cerrar = () => (abierta = false)
-  const enfocar = (el: HTMLElement) => el.focus()
 </script>
 
-{#if abierta}
-  <div class="fondo" role="presentation" onclick={(e) => e.target === e.currentTarget && cerrar()}>
-    <div class="tarjeta placa grietas" role="dialog" aria-modal="true" aria-labelledby="comunidad-titulo" tabindex="-1" use:enfocar
-      onkeydown={(e) => e.key === 'Escape' && cerrar()}>
-      <img class="pila" src="{import.meta.env.BASE_URL}iconos/icono-192.png" alt="" width="64" height="64" />
-      <h2 id="comunidad-titulo">{txt.comunidad.titulo}</h2>
-      <p>{txt.comunidad.texto}</p>
-      <Comunidad onclick={cerrar} />
-      <button class="secundario" onclick={cerrar}>{txt.comunidad.ahoraNo}</button>
+{#if abierta && !juego.titulo}
+  <aside class="tarjeta placa grietas" aria-labelledby="comunidad-titulo">
+    <button class="cerrar" onclick={cerrar} aria-label={txt.comunidad.cerrar}>
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" /></svg>
+    </button>
+    <div class="cabeza">
+      <img class="pila" src="{import.meta.env.BASE_URL}iconos/icono-192.png" alt="" width="48" height="48" />
+      <div>
+        <h2 id="comunidad-titulo">{txt.comunidad.titulo}</h2>
+        <p>{txt.comunidad.texto}</p>
+      </div>
     </div>
-  </div>
+    <Comunidad onclick={cerrar} />
+  </aside>
 {/if}
 
 <style>
-  .fondo { position: fixed; inset: 0; z-index: 45; display: grid; place-items: center; padding: 1rem; background: rgb(4 6 13 / 0.6); animation: fundido 0.4s ease-out; }
+  /* Abajo al centro, debajo de la pila: lejos de la tienda, de Comprimir y del aviso de logros (abajo a la derecha). En el celular,
+     más chica y arriba de la hoja, como la nota de reliquias. Sin fondo que tape: lo de alrededor se sigue tocando. */
   .tarjeta {
-    box-sizing: border-box; width: min(26rem, 100%); max-height: calc(100dvh - 2rem); overflow-y: auto; padding: 1.4rem 1.4rem 1rem;
-    display: grid; justify-items: center; gap: 0.9rem; text-align: center; color: var(--escarcha); outline: none;
+    position: fixed; left: 50%; bottom: 1.5rem; translate: -50% 0; z-index: 4; box-sizing: border-box; width: min(22rem, calc(100% - 2rem));
+    padding: 0.95rem 1rem 1rem; display: grid; gap: 0.8rem; color: var(--escarcha);
+    --luz: radial-gradient(120% 90% at 0% 0%, rgb(159 227 245 / 0.12), transparent 60%);
+    animation: llegar 0.5s cubic-bezier(0.2, 0.8, 0.3, 1);
   }
-  .pila { width: 4rem; height: 4rem; border-radius: 0.9rem; box-shadow: 0 0 1.5rem rgb(159 227 245 / 0.18); }
-  h2 { margin: 0; font-size: 1.3rem; font-weight: 600; letter-spacing: -0.02em; }
-  p { margin: 0; font-size: 0.95rem; line-height: 1.45; color: var(--tenue); text-wrap: pretty; }
-  .secundario { min-height: 2.75rem; padding: 0.4rem 1rem; background: none; border: 0; color: var(--tenue); font: inherit; font-size: 0.9rem; cursor: pointer; }
-  @keyframes fundido { from { opacity: 0; } }
+  .cabeza { display: grid; grid-template-columns: auto 1fr; gap: 0.8rem; align-items: center; padding-right: 2rem; }
+  .pila { width: 3rem; height: 3rem; border-radius: 0.7rem; box-shadow: 0 0 1.2rem rgb(159 227 245 / 0.22); }
+  h2 { margin: 0 0 0.2rem; font-size: 1.05rem; font-weight: 600; letter-spacing: -0.01em; color: var(--tinta); }
+  p { margin: 0; font-size: 0.875rem; line-height: 1.4; color: var(--tenue); text-wrap: pretty; }
+  .tarjeta :global(.comunidad) { flex-wrap: nowrap; gap: 0.5rem; }
+  .tarjeta :global(.comunidad .link) { flex: 1; justify-content: center; }
+  .cerrar {
+    position: absolute; top: 0.25rem; right: 0.25rem; width: 2.75rem; height: 2.75rem; display: grid; place-items: center;
+    border: 0; background: none; color: var(--tenue); cursor: pointer;
+  }
+  .cerrar:hover, .cerrar:focus-visible { color: var(--tinta); }
+  .cerrar svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+  @keyframes llegar { from { opacity: 0; transform: translateY(1rem); } }
+  :global(.reducir-movimiento) .tarjeta { animation: none; }
+  @media (orientation: portrait) and (max-width: 1100px) {
+    .tarjeta { bottom: calc(45dvh + 0.5rem); padding: 0.7rem 0.8rem 0.8rem; gap: 0.6rem; }
+    .cabeza { gap: 0.65rem; }
+    .pila { width: 2.5rem; height: 2.5rem; border-radius: 0.55rem; }
+    h2 { font-size: 0.975rem; margin: 0 0 0.1rem; }
+    p { font-size: 0.8125rem; line-height: 1.35; }
+    .tarjeta :global(.comunidad .link) { min-height: 2.75rem; padding: 0 0.6rem; }
+  }
 </style>

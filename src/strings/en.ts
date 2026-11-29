@@ -434,8 +434,8 @@ export const en: typeof es = {
   comunidad: {
     discord: 'Discord', itch: 'itch.io',
     titulo: 'Thanks for playing!',
-    texto: 'Here’s our Discord server and our itch.io page. Following us and joining the Discord helps the game’s development a ton.',
-    ahoraNo: 'Not now',
+    texto: 'Join the Discord and follow us on itch.io: it helps us a ton to keep making the game.',
+    cerrar: 'Close',
   },
   ausencia: {
     calculando: 'Working out what happened while you were away…',

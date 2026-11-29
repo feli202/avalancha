@@ -4,6 +4,7 @@ import { CARGAS, CFG, DEFECTOS, campoInvalido, ESTRATOS, MODOS, MUTACIONES, NIVE
 import type { Almacen } from './almacen'
 import { limpiarHistorial, type Historial } from './historial'
 import type { Contadores } from '../ui/secretos'
+import { leerAviso, type AvisoComunidad } from '../ui/avisoComunidad'
 
 
 // 3 es el "v2" de SPEC_CAPA1 §13 (el 2 ya lo usó el hito 5b de la Capa 0).
@@ -36,6 +37,8 @@ export interface Partida {
   tope?: string[]
   /** Capa 2, fase 1B: la marca de beta, con el código con que se entró. Sin ella el juego es el público (`esBeta`). */
   beta?: MarcaBeta
+  /** El pop-up de comunidad: juego activo y cuándo salió (avisoComunidad.ts). Opcional: los de antes no lo tienen. */
+  comunidad?: AvisoComunidad
 }
 
 export interface MarcaBeta { codigo: string; desde: number }
@@ -156,6 +159,7 @@ export function deserializar(texto: string): Partida {
     zoom: positivo((d as any).zoom),
     zoomMaxS: positivo((d as any).zoomMaxS),
     secretos: contadores((d as any).secretos),
+    ...((d as any).comunidad !== undefined && { comunidad: leerAviso((d as any).comunidad) }), // los de antes no lo tienen: el juego arranca en cero
     ...(topada !== leida && { tope: devueltas }),
     ...(beta && { beta }),
     // Partidas de antes del historial: no viene, y el juego arranca uno con el comienzo estimado por el tiempo de juego.
