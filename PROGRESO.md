@@ -16,6 +16,8 @@ Antes, **Versión 1.0.0**: Capa 0 + Capa 1 completas. Publicada en https://feli2
 
 **Publicado 2026-11-28:** `main` da48dde = build de master 4bb2059 (2.0 + correcciones de la Capa 1 + brillo del estrato elegido).
 
+**2026-11-29, marco "exponente" (para todos, sin publicar):** sin el recuadro oscuro que tapaba la pila; el anillo es un arco abierto abajo con puntas redondeadas y el eˣ centrado en el hueco (el hueco se mide con el texto). En el celular la marca no baja de ~12 px. Sin brillo, así que Reducir destellos no cambia nada; con Reducir movimiento no gira. Test nuevo `tests/marcos.test.ts` (contexto 2D falso). `npm test` 591 en verde, tsc/svelte-check 0 errores, build ok. Mirado en 1366×768, 390×844 y 360×640 (capturas en `capturas/marco_exponente/`, a densidad 1); nunca en un celular real, fps no medidos.
+
 **2026-11-28, pestañas de la Arena:** Cascada y Mutaciones vuelven a aparecer solo después de haberse abierto una vez (`juego.vistos`), ya no desde la primera compresión; sin emoji de candado: cerradas se ven apagadas con su ícono y el requisito en texto. Reemplaza el punto (1) de los pedidos de la 2.0.
 
 ## Hecho

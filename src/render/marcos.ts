@@ -96,13 +96,19 @@ export function marco(g: Ctx, id: string, c: number, r: number, color: string, u
       }
       break
     }
-    case 'exponent': // firma del estudio: anillo fino y la marca "eˣ" abajo
+    case 'exponent': { // firma del estudio: anillo fino abierto abajo y la marca "eˣ" en el hueco
       // shortcut: marca de texto, no el logo real del estudio; cambiarla cuando haya archivo del logo.
-      circulo(g, c, R(1.06))
-      g.font = `600 ${Math.round(u * 0.13)}px system-ui, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'
-      g.fillStyle = '#07080f'; g.fillRect(c - u * 0.13, c + R(1.06) - u * 0.08, u * 0.26, u * 0.16)
-      g.fillStyle = color; g.fillText('eˣ', c, c + R(1.06))
+      const rr = R(1.06)
+      const px = Math.max(u * 0.13, Math.min(12, u * 0.2)) // en el celular la pila es chica: la marca no baja de ~12 px
+      g.font = `600 ${Math.round(px)}px system-ui, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'alphabetic'
+      const m = g.measureText('eˣ')
+      const h = Math.min(0.5, (m.width / 2 + px * 0.35) / rr) // medio hueco en radianes: el texto y un respiro a cada lado
+      g.lineCap = 'round'
+      g.beginPath(); g.arc(c, c, rr, Math.PI / 2 + h, Math.PI / 2 - h); g.stroke()
+      g.lineCap = 'butt'
+      g.fillText('eˣ', c, c + rr + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2) // centro visual de la tinta en la línea
       break
+    }
     // Capa 1 (C13).
     case 'anilloHelado': // anillo fino de hielo con agujas de escarcha hacia afuera, largas y cortas alternadas
       g.strokeStyle = '#bfeaf7'
