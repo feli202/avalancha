@@ -107,7 +107,7 @@ class Player:
     # -------------------------------------------------- modificadores para la Arena
     def mods(s, defect):
         R = L1['relicario']; noRed = False  # vidrio: sin Relicario, Eco ni Escarcha (la Red sigue)
-        m = dict(extraV=0.0, dAdd=0.0, cBonus=0.0, cascMax=0, mutMax=0, mutEff=0.0, keep=0, hito=4.0, ringBase=L0['anillos']['mult_por_anillo'],
+        m = dict(extraV=0.0, dAdd=0.0, cBonus=0.0, cascMax=0, mutMax=0, mutEff=0.0, keep=0, hito=4.0, ringBase=1.10,
                  colorS=1.0, presion=0.0, eco=0.0, cauce=0.0, cauceX=0.0)
         if 'vacancia' in s.done: m['hito'] = DFX['vacancia']['recompensa_hito_mult']
         if 'dislocacion' in s.done: m['ringBase'] = DFX['dislocacion']['recompensa_anillo_mult']
@@ -147,7 +147,6 @@ COLS = L0['colores']; CAU = L0['caudal']; CAS = L0['cascada']; MUT = L0['mutacio
 def quad(c0, g, s_, L): return c0 + g * L + s_ * L * L / 2
 
 class Arena:
-    embudo = 1; reson = 1  # galaxy.click: Segundo embudo y Resonancia, comprados en la Capa 0 (se conservan siempre)
     def __init__(s, P, defect):
         s.P = P; s.defect = defect; s.m = P.mods(defect)
         s.tier = min(s.m['keep'], len(COMP))
@@ -200,13 +199,8 @@ class Arena:
         if s.lG == NEG: return NEG
         lg = s.lG
         tpg = l10(L0['K_derrumbes_por_grano']) + lg
-        if s.embudo and lg >= l10(L0['embudo']['granos_toque']): tpg += l10(L0['embudo']['mult'])  # los mandalas se tocan
         if s.defect == 'impureza': tpg = min(tpg, DFX['impureza']['derrumbes_tope_log10'])
         r = s.lF() + tpg + s.D() * sum(s.logV_parts().values())
-        R = L0['resonancia']; comprados = [i for i in range(4) if s.Lc[i] >= 1]  # Resonancia: fuera de la Densidad
-        if s.reson and comprados and s.rt >= R['cada_s']:
-            n = int(s.rt // R['cada_s'])
-            if s.rt - n * R['cada_s'] < R['dura_s']: r += l10(R['mult'][comprados[(n - 1) % len(comprados)]])
         P = s.P
         if s.defect == 'fatiga': r -= s.rt / DFX['fatiga']['decada_s']
         return r

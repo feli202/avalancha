@@ -82,8 +82,6 @@ export class PilaVisual {
   pxAuto = PX_MAX
   /** Modo ahorro de batería: la simulación a pocos pasos por segundo y sin redibujar la respiración de la arena. */
   ahorro = false
-  /** Segundo embudo: celdas del centro a cada uno de los dos puntos de caída (0 = uno solo). Las fotos siguen siendo de uno. */
-  embudo = 0
   /** Ahorro y un minuto sin toques: la pila se queda quieta (ni worker ni dibujo; la economía sigue igual). */
   quieta = false
   /** px reales por px CSS del canvas: nunca más de 1 (la pila es pixel art; se agranda con "nearest"); 0,5 con ahorro. */
@@ -377,7 +375,7 @@ export class PilaVisual {
     this.pedidoEn = ahora
     const p: Pedido = {
       granos: Math.floor(this.pendientes), reiniciar: this.reiniciar, gen: this.gen, foto,
-      presupuesto: presupuesto * this.ritmo, embudo: this.embudo,
+      presupuesto: presupuesto * this.ritmo,
       ...(this.devolver && { devuelto: this.devolver }),
     }
     this.worker.postMessage(p, this.devolver ? [this.devolver.buffer] : [])

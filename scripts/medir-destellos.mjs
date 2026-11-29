@@ -3,7 +3,7 @@
 // celdas de 4 px CSS), y por cada rectángulo de 341×256 px CSS (el campo de 10° de WCAG) cuenta cuántas veces por segundo
 // cambia de luminancia relativa ≥ 0,1 (con la más oscura < 0,8) un área ≥ 25 % del rectángulo al mismo tiempo (50 ms).
 // Destello = dos cambios opuestos. Conservador: no separa cambios rojos (2.3.1 también los limita aparte).
-//   node scripts/medir-destellos.mjs http://localhost:5183 <carpeta-salida> <etiqueta> [ancho alto]   (SIN_CALMA=1: Reducir destellos apagado; CON_AC=1: con Segundo embudo y Resonancia)
+//   node scripts/medir-destellos.mjs http://localhost:5183 <carpeta-salida> <etiqueta> [ancho alto]   (SIN_CALMA=1: Reducir destellos apagado)
 import { spawn, execFileSync } from 'node:child_process'
 import { writeFileSync, mkdirSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
@@ -138,11 +138,8 @@ const ESCENARIOS = [['chica', 6000, 7], ['creciendo', 300000, 12], ['llena', 1e7
 const res = {}
 for (const [nombre, granos, caudal] of ESCENARIOS) {
   await ev(`window.__j.s = { ...window.__j.s, granos: ${granos}, caudal: ${caudal}, energia: window.__j.s.energia.mul(0).add('1e15') }`)
-  // CON_AC=1: con el Segundo embudo y la Resonancia (una resonancia cae dentro de la grabación).
-  if (process.env.CON_AC) await ev(`window.__j.s = { ...window.__j.s, embudo: 1, resonancia: 1, colores: [3, 2, 1, 1], coloresDesbloqueados: 4, compresiones: 1 }`)
   await espera(nombre === 'llena' ? 6000 : 3000)
   if (await tapada()) throw new Error('un cartel tapa la pila')
-  if (process.env.CON_AC) await ev(`window.__j.s = { ...window.__j.s, tiempoCorrida: 28 }`)
   await ev(`(__r.t = [], __r.lum = [], __r.grabar = true)`)
   cuadros.length = 0
   await cdp('Page.startScreencast', { format: 'jpeg', quality: 70, everyNthFrame: 1 })

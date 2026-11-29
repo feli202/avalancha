@@ -27,12 +27,6 @@ export const es = {
   pista: 'Tocá la pila',
   escala: (k: number) => `1 grano = 10${[...String(k)].map((d) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[+d]).join('')} granos`,
   avalancha: (n: number) => `Avalancha ×${n.toLocaleString('es-AR')}`,
-  // galaxy.click: Segundo embudo y Resonancia (docs/capa0/economia.md)
-  embudo: 'Segundo embudo',
-  resonancia: 'Resonancia',
-  efectoEmbudo: (m: string) => `×${m} derrumbes con los mandalas juntos`,
-  efectoResonancia: (a: string, b: string, cada: number) => `×${a} a ×${b}, un color cada ${cada} s`,
-  resonando: (color: string, m: string) => `Resonancia · ${color} ×${m}`,
   anillo: (n: number, mult: number) => `Anillo ${n} · ×${num(mult)}`,
   reducirDestellos: 'Reducir destellos',
   ajustes: 'Ajustes',
@@ -551,7 +545,6 @@ export const es = {
     factores: {
       caudal: 'Caudal', derrumbes: 'Derrumbes por grano', ambar: 'Ámbar', coral: 'Coral', jade: 'Jade', violeta: 'Violeta',
       anillos: 'Anillos', cascada: 'Cascada', mutaciones: 'Mutaciones', presion: 'Presión', densidad: 'Densidad', escarcha: 'Escarcha',
-      resonancia: 'Resonancia',
     } as Record<string, string>,
     /** Partes internas de cada factor; n ya viene con formato. */
     partes: {
@@ -560,7 +553,6 @@ export const es = {
       hitos: (n: string) => `${n} ${n === '1' ? 'hito' : 'hitos'} ×4`,
       k: () => 'Derrumbes por grano de la pila (K)',
       granos: () => 'Granos en la pila (G)',
-      embudo: () => 'Segundo embudo: los mandalas se tocan',
       cantidad: (n: string) => `${n} ${n === '1' ? 'anillo' : 'anillos'}`,
       expansion: (n: string) => `Mutación Expansión, nivel ${n}`,
       c: (n: string) => `Fuerza de la Cascada: c = ${n}`,
@@ -873,9 +865,6 @@ Qué pasó: (contalo acá)`,
     mutaciones: 'Mutaciones: mejoras que sobreviven a la Compresión.',
     cristales_s: 'Hito de Temperatura: cada segundo ganás los Cristales de tu último Infinito.',
     auto_compresion_auto: 'Compresión automática: la pila comprime sola al llegar a la meta.',
-    embudo: 'Segundo embudo: los granos van a caer en dos puntos.',
-    resonancia: 'Resonancia: las avalanchas grandes van a hacer resonar tus colores.',
-    mandalas: 'Los mandalas se tocaron: las avalanchas cruzan de uno al otro.',
   } as Record<string, string>,
   /** Autocompradores que aparecen juntos, en una sola frase. */
   autocompradores: (nombres: string[]) =>
@@ -895,8 +884,6 @@ Qué pasó: (contalo acá)`,
       cascada: 'Pestaña nueva: la Cascada.',
       mutaciones: 'Pestaña nueva: las Mutaciones, que no se pierden.',
       auto_compresion_auto: 'Prendelo y la pila comprime sola al llegar a la meta.',
-      embudo: 'Segundo embudo: dos puntos de caída, dos mandalas que crecen hasta tocarse.',
-      resonancia: 'Resonancia: por turno, cada color que compraste resuena y multiplica.',
       // Capa 1 (correcciones, bloque 12): salen la primera vez que mirás cada pantalla.
       c1_cristales: 'Tus Cristales: cada Infinito te da más. Se gastan en la Red y en los Estratos.',
       c1_relicario: 'Cada Infinito te deja una reliquia con la pila de esa corrida. Elegí qué hace: tres iguales se fusionan, y solo dan efecto las engarzadas.',
@@ -919,10 +906,6 @@ Qué pasó: (contalo acá)`,
     conCompresion: (d: string) => `Con la próxima Compresión: ^${d}`,
     proximoAnillo: (g: string, m: string) => `Próximo anillo con ${g} granos: ×${m} más`,
     produccion: 'Energía por segundo',
-    queEmbudo: (m: string, g: string) =>
-      `Los granos caen en dos puntos y crecen dos mandalas. Cuando se tocan (${g} granos), las avalanchas cruzan de uno al otro: ×${m} derrumbes por grano. Una sola compra, para siempre.`,
-    queResonancia: (cada: number, dura: number, mults: string) =>
-      `Cada ${cada} s, durante ${dura} s, una avalancha grande hace resonar uno de los colores que compraste, por turno, y multiplica la Energía: ${mults}. Una sola compra, para siempre.`,
     queColor: (altura: string, cada: number, hito: number) =>
       `Hace valer más cada derrumbe en las ${altura}. Cada ${cada} niveles, ×${hito} extra.`,
     que: {
@@ -952,7 +935,6 @@ Qué pasó: (contalo acá)`,
       mutaciones: 'Las Mutaciones de Caudal y Colores.',
       presion: 'La Presión de los Estratos: cuanto más llenos y más profundos, más vale cada derrumbe.',
       densidad: 'Lo que suma el exponente: el valor de cada derrumbe elevado a la Densidad.',
-      resonancia: 'Un color que resuena multiplica la Energía unos segundos. No pasa por la Densidad.',
     } as Record<string, string>,
     aporta: (m: string, p: number) => `Aporta ${m}: el ${p} % de la Energía/s, en órdenes de magnitud.`,
     /** Estadísticas: qué cuenta cada cifra (mismas claves que estadisticas.*). */

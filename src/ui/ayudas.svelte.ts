@@ -65,16 +65,12 @@ export const maximo = limite // Infinity con Desborde / Metamorfosis
 
 export function nombre(id: ItemId) {
   const m = mutDe(id)
-  if (id === 'embudo' || id === 'resonancia') return txt[id]
   return m ? txt.mutaciones[m] : id === 'cascada' ? txt.cascada : colorDe(id) >= 0 ? txt.colores[colorDe(id)] : txt.caudal
 }
 
 /** Bloque 7: el valor final, con reliquias, Red y Densidad (desglose.ts). Caudal en granos/s; el resto, ×Energía/s. */
 export function efecto(s: State, id: ItemId) {
   const m = mutDe(id)
-  const R = CFG.resonancia
-  if (id === 'embudo') return txt.efectoEmbudo(formatoMult(CFG.embudo.mult))
-  if (id === 'resonancia') return txt.efectoResonancia(formato(new Decimal(Math.min(...R.mult))), formato(new Decimal(Math.max(...R.mult))), R.cada_s)
   const n = m ? mutEf(s, m) : nivel(s, id) // pasado el máximo, con el softcap de Metamorfosis
   if (m === 'expansion') return txt.efectoMutacion[m](formatoMult(CFG.anillos.mult_por_anillo + CFG.mutaciones[m].por_nivel * n))
   if (m === 'cascada') return txt.efectoMutacion[m](formatoMult(CFG.mutaciones[m].por_nivel * n))
@@ -104,9 +100,7 @@ export function ayudaItem(s: State, id: ItemId): Tip {
   const t = aplicar(s, id)
   return {
     titulo: `${nombre(id)} · ${txt.nivel(nivel(s, id))}`,
-    que: id === 'embudo' ? g.queEmbudo(formatoMult(CFG.embudo.mult), formato(new Decimal(CFG.embudo.granos_toque)))
-      : id === 'resonancia' ? g.queResonancia(CFG.resonancia.cada_s, CFG.resonancia.dura_s, CFG.resonancia.mult.map((x, i) => `${txt.colores[i]} ×${formato(new Decimal(x))}`).join(', '))
-      : g.que[id],
+    que: g.que[id],
     ahora: g.ahora(efecto(s, id)),
     prox: nivel(s, id) >= maximo(s, id) ? txt.nivelMaximo : g.proximo(efecto(t, id), cambio(s, t)),
     desglose: cuenta(valorMejora(s, id), id === 'caudal' ? (d) => txt.efectoCaudal(formato(d)) : undefined),

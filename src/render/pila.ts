@@ -39,12 +39,12 @@ export class Pila {
     for (const b of this.sumidero) this.meta[b] = BORDE
   }
 
-  /** Suelta n granos (n ≤ LOTE) en la celda `en` (el centro; el Segundo embudo usa dos). Solo con la pila estable; después hay que estabilizar(). */
-  soltar(n: number, en = CENTRO) {
-    const v = this.h[en]
-    this.h[en] = v + n
+  /** Suelta n granos (n ≤ LOTE) en el centro. Solo con la pila estable; después hay que estabilizar(). */
+  soltar(n: number) {
+    const v = this.h[CENTRO]
+    this.h[CENTRO] = v + n
     if (v + n < 4) return
-    this.cola[this.fin] = en
+    this.cola[this.fin] = CENTRO
     this.fin = (this.fin + 1) & MASCARA
     this.estable = false
   }

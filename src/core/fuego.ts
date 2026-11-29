@@ -85,7 +85,6 @@ export function fundir(s: State): State {
     red: redConFuego(i.red, s.fuego.nodos), auto: s.auto, automat: { ...s.automat, espera: 0 }, relicario: { ...i.relicario, regla: s.relicario.regla },
     ...(tieneFuego(s, 'frio') && { escarcha: s.escarcha }),
     tiempoTotal: s.tiempoTotal, granosTotales: s.granosTotales, mejorCorrida: s.mejorCorrida, compresionesSinAmbar: s.compresionesSinAmbar,
-    embudo: s.embudo, resonancia: s.resonancia, // Segundo embudo y Resonancia: para siempre
     defectos: { ...i.defectos, completos: DEFECTOS.filter((_, k) => s.fuego.cargas[k] > 1) }, // con una carga 2–5 hecha, completo desde el inicio
     fuego: { ...s.fuego, brasas: s.fuego.brasas + b, brasasTotales: s.fuego.brasasTotales + b, fundiciones: s.fuego.fundiciones + 1, vuelta: 0, ultimoInfinitoLog10: 0,
       anterior: s.fuego.fundiciones ? s.fuego.vuelta : 0, compro: false, soloEscarcha: true, hechos: hechosAlFundir(s) },

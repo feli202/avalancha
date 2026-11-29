@@ -17,7 +17,7 @@ costo = 10^redondear(exp_normal(nivel) + max(0, nivel − nivel_1e308))
 ## Producción
 
 ```
-Energía/s = F × (0,035 × G × embudo) × V^D × resonancia
+Energía/s = F × (0,035 × G) × V^D
 ```
 
 - `F` = granos/s (Caudal). `0,035 × G` = derrumbes por grano. `V` = producto de multiplicadores (colores, anillos, Cascada, Mutaciones). `D` = Densidad (ver [compresion.md](compresion.md)), solo sobre V.
@@ -52,19 +52,8 @@ Un color aparecido queda desbloqueado para siempre (sus niveles no sobreviven a 
 
 ```
 anillos = G ≥ 64 ? floor(log2(G / 64)) + 1 : 0
-mult. = (1,094 + 0,02 × mutación Expansión)^anillos          (base ×1,12 con Dislocación)
+mult. = (1,10 + 0,02 × mutación Expansión)^anillos           (base ×1,12 con Dislocación)
 ```
-
-Base 1,10 → 1,094 el 2026-11-29: compensa el Segundo embudo y la Resonancia (el Infinito del jugador atento queda en 198 min).
-
-## Segundo embudo y Resonancia (galaxy.click, 2026-11-29: mejoras que cambian cómo funciona la pila)
-
-Una compra cada una, desde la Compresión 1; se conservan siempre (Compresión, Infinito, Defectos y Fundición). Constantes en `embudo` y `resonancia` de `config.json`.
-
-- **Segundo embudo** (1e5): los granos caen en dos puntos y crecen dos mandalas. Cuando se tocan (G ≥ 20.000 granos) las avalanchas cruzan de uno al otro: derrumbes por grano ×1,25. Antes de tocarse, ×1.
-- **Resonancia** (1e9): cada 30 s de la corrida, durante 3 s, una avalancha grande hace resonar un color comprado, por turno (Ámbar, Coral, Jade, Violeta, solo los de nivel ≥ 1): la Energía/s ×2 / ×3 / ×4 / ×6 según el color. Va fuera de la Densidad. Depende solo de `tiempoCorrida` y de los colores comprados (determinista, también fuera de línea).
-
-Por qué tan chicos: al final de cada corrida la Energía crece despacio (los colores cuestan cuadrático), así que cualquier factor permanente acorta todas las corridas (×1,5 en los derrumbes solo: 197 → 175 min). Se compensó con la base de los anillos, no con la Densidad (0,115 ya no llega al Infinito).
 
 ## Cascada (desde la Compresión 2)
 
@@ -104,14 +93,14 @@ Clic/toque sobre la pila o barra espaciadora: 5 granos (suman a G), máximo 8 po
 
 | Jugador | Primer Infinito | Compresiones |
 | --- | --- | --- |
-| Muy activo (5 s) | 3 h 11 min | 17 |
-| **Atento (15 s), referencia** | **3 h 18 min** | 17 |
-| Cada minuto | 3 h 48 min | 17 |
-| Casi idle (5 min) | 6 h 07 min | 17 |
+| Muy activo (5 s) | 3 h 10 min | 17 |
+| **Atento (15 s), referencia** | **3 h 17 min** | 17 |
+| Cada minuto | 3 h 47 min | 17 |
+| Casi idle (5 min) | 6 h 16 min | 17 |
 
-Línea de tiempo (`--timeline`): 0:15 Caudal y Ámbar · 1:25 Coral · 3:00 barra de Compresión · 4:20 Jade · 5:35 Compresión 1 (aparecen Segundo embudo y Resonancia) · 8:05 Segundo embudo · 10:05 Resonancia · 10:45 los mandalas se tocan · 14:05 Violeta · 21 C2 (Cascada, auto Caudal) · 34 C3 · 47 C4 · 70 C6 (Compresión automática) · 110 C10 y 1e120 → Mutaciones · 196 C17 · 198 **Infinito**. Primera corrida de 5,5 min; después corridas de 13–16 min bajando a ~10; ninguna > 16 min.
+Línea de tiempo (`--timeline`): 0:15 Caudal y Ámbar · 1:25 Coral · 3:00 barra de Compresión · 4:15 Jade · 5:20 Compresión 1 · 14:15 Violeta · 22 C2 (Cascada, auto Caudal) · 36 C3 · 51 C4 · 76 C6 (Compresión automática) · 117 C10 y 1e120 → Mutaciones · 196 C17 · 197 **Infinito**. Primera corrida de 5 min; después corridas de 15–17 min bajando a ~11; ninguna > 17 min.
 
-**Arranque (galaxy.click, 2026-11-29: "el arranque es lento")**: la primera Compresión bajó de 1e17 a 1e10 (16:05 → 5:20) y la barra aparece en 1e7 (antes 1e12). Las corridas 2 a 18 no cambian (misma Densidad y mismos umbrales; los colores desbloqueados no adelantan nada porque su primer nivel cuesta lo mismo que su desbloqueo): el Infinito llega 11 min antes solo por la primera corrida. `python balance/sim.py --arranque [min]` muestra cada compra, desbloqueo y logro visible de los primeros minutos y el hueco más largo sin nada nuevo (con el Segundo embudo y la Resonancia, en los primeros 20 min nunca más de 2,6 min).
+**Arranque (galaxy.click, 2026-11-29: "el arranque es lento")**: la primera Compresión bajó de 1e17 a 1e10 (16:05 → 5:20) y la barra aparece en 1e7 (antes 1e12). Las corridas 2 a 18 no cambian (misma Densidad y mismos umbrales; los colores desbloqueados no adelantan nada porque su primer nivel cuesta lo mismo que su desbloqueo): el Infinito llega 11 min antes solo por la primera corrida. `python balance/sim.py --arranque [min]` muestra cada compra, desbloqueo y logro visible de los primeros minutos y el hueco más largo sin nada nuevo (hoy 5,7 min, de la Compresión 1 al anillo 10, y 3,2 min hasta Violeta). El Segundo embudo y la Resonancia, que llenaban ese hueco, se probaron (build de de0ebe8) y se sacaron el 2026-11-29: no convencieron. La migración borra sus campos de las partidas guardadas.
 
 ## Test de balance (`tests/balance.test.ts`, núcleo real, jugador de 15 s)
 

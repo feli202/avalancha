@@ -2,7 +2,7 @@
 // Usa las fórmulas del núcleo; los factores con partes internas las traen en `partes`.
 import {
   CFG, CFG1, anillos, cascadaC, cascadaEf, mutEf, cascadaRel, caudal, cauceRel, densidad, efectoRed, empuje, factorCaudal, hayEstratos, impulso, multAnillos,
-  multCascada, multColor, mutacionesRel, presion, presionEstrato, valor, ecoLog10, aporteEscarcha, colorResonando, mandalasTocados, type State,
+  multCascada, multColor, mutacionesRel, presion, presionEstrato, valor, ecoLog10, aporteEscarcha, type State,
 } from '../core'
 
 export interface Factor {
@@ -26,16 +26,14 @@ export function desglose(s: State): Factor[] {
   }))
   const nAnillos = anillos(s.granos)
   const logV = valor(s).log10()
-  const embudoLog = mandalasTocados(s) ? lg(CFG.embudo.mult) : 0, c = colorResonando(s)
   return [
     { id: 'caudal', log: lg(F.granos_base) + s.caudal * lg(F.mult_por_nivel), partes: [
       { id: 'base', log: lg(F.granos_base) },
       { id: 'niveles', log: s.caudal * lg(F.mult_por_nivel), n: s.caudal },
     ] },
-    { id: 'derrumbes', log: s.granos > 0 ? lg(CFG.K_derrumbes_por_grano * s.granos) + embudoLog : 0, partes: [
+    { id: 'derrumbes', log: s.granos > 0 ? lg(CFG.K_derrumbes_por_grano * s.granos) : 0, partes: [
       { id: 'k', log: lg(CFG.K_derrumbes_por_grano) },
       { id: 'granos', log: s.granos > 0 ? lg(s.granos) : 0 },
-      { id: 'embudo', log: s.granos > 0 ? embudoLog : 0 },
     ] },
     ...colores,
     { id: 'anillos', log: multAnillos(s).log10(), partes: [
@@ -55,8 +53,6 @@ export function desglose(s: State): Factor[] {
     ...(s.escarcha.abierta
       ? [{ id: 'escarcha', log: aporteEscarcha(s), partes: [{ id: 'escarchaAporte', log: aporteEscarcha(s), n: s.escarcha.logX }] }]
       : []),
-    // galaxy.click: la Resonancia multiplica la Energía fuera de la Densidad.
-    ...(s.resonancia ? [{ id: 'resonancia', log: c >= 0 ? lg(CFG.resonancia.mult[c]) : 0 }] : []),
     // El exponente: V^D = V × V^(D−1). Lo que suma es (D − 1) × log10 V.
     { id: 'densidad', log: (densidad(s) - 1) * logV, partes: [{ id: 'exponente', log: (densidad(s) - 1) * logV, n: densidad(s) }] },
   ]

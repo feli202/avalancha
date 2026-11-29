@@ -9,10 +9,7 @@ import { colorSX, sinMutaciones } from './defectos'
 import type { State } from './state'
 
 /** `color0`…`color3` siguen el orden de CFG.colores. */
-/** `embudo` y `resonancia`: una compra cada una (nivel 0 o 1). */
-export type ItemId = 'caudal' | 'cascada' | 'embudo' | 'resonancia' | `color${number}` | `mut_${MutId}`
-const UNICAS = ['embudo', 'resonancia'] as const
-const unica = (id: ItemId): id is (typeof UNICAS)[number] => (UNICAS as readonly string[]).includes(id)
+export type ItemId = 'caudal' | 'cascada' | `color${number}` | `mut_${MutId}`
 
 const colorDe = (id: ItemId) => (id.startsWith('color') ? Number(id.slice(5)) : -1)
 const mutDe = (id: ItemId) => (id.startsWith('mut_') ? (id.slice(4) as MutId) : null)
@@ -22,21 +19,19 @@ export function nivel(s: State, id: ItemId): number {
   if (m) return s.mutaciones[m]
   if (id === 'caudal') return s.caudal
   if (id === 'cascada') return s.cascada
-  if (unica(id)) return s[id]
   return s.colores[colorDe(id)]
 }
 
 /** Exponente normal del costo de la mejora (sin redondeo ni softcap). */
 function expDe(s: State, id: ItemId) {
   const m = mutDe(id)
-  if (unica(id)) return () => CFG[id].costo_log10
   return m ? expMutacion(m) : id === 'caudal' ? expCaudal : id === 'cascada' ? expCascada : expColor(colorDe(id), colorSX(s))
 }
 
 /** Nivel máximo viejo de la mejora con Desborde / Metamorfosis (si no, Infinity): pasado él, el costo suma el del softcap. */
 const maxDe = (s: State, id: ItemId) => (id === 'cascada' && desborde(s) ? maxCascada(s) : mutDe(id) && metamorfosis(s) ? maxMutacion(s) : Infinity)
 /** Hasta dónde se puede comprar (Infinity con Desborde / Metamorfosis). */
-export const limite = (s: State, id: ItemId) => (id === 'cascada' ? limiteCascada(s) : mutDe(id) ? limiteMutacion(s) : unica(id) ? 1 : Infinity)
+export const limite = (s: State, id: ItemId) => (id === 'cascada' ? limiteCascada(s) : mutDe(id) ? limiteMutacion(s) : Infinity)
 
 export const costo = (s: State, id: ItemId): Decimal =>
   Decimal.pow10(precioArenaLog10(expDe(s, id), nivel(s, id)) + extraLiberado(nivel(s, id), maxDe(s, id)))
@@ -55,7 +50,6 @@ export function disponibles(s: State): ItemId[] {
   if (s.compresiones >= CFG.cascada.compresiones_para_desbloquear && s.cascada < limiteCascada(s)) o.push('cascada')
   if (mutacionesDisponibles(s))
     for (const m of MUTACIONES) if (s.mutaciones[m] < limiteMutacion(s)) o.push(`mut_${m}`)
-  for (const id of UNICAS) if (s.compresiones >= CFG[id].compresiones_para_desbloquear && !s[id]) o.push(id)
   return o
 }
 
@@ -65,7 +59,6 @@ export function aplicar(s: State, id: ItemId): State {
   if (m) return { ...s, mutaciones: { ...s.mutaciones, [m]: s.mutaciones[m] + 1 } }
   if (id === 'caudal') return { ...s, caudal: s.caudal + 1 }
   if (id === 'cascada') return { ...s, cascada: s.cascada + 1 }
-  if (unica(id)) return { ...s, [id]: 1 }
   const c = colorDe(id)
   return { ...s, colores: s.colores.map((n, i) => (i === c ? n + 1 : n)) }
 }

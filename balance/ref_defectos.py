@@ -21,7 +21,6 @@ def caso(nombre, defecto, hechos):
     P.red.update(RED); P.Ctot = CTOT; P.done = set(hechos)
     P.est_open = EST['abiertos']; P.s[:3] = EST['s']; P.pres[:3] = EST['pres']
     A = S.Arena(P, defecto)
-    A.embudo = A.reson = 0  # el estado del test no los tiene (tests/embudo_resonancia.test.ts los prueba aparte)
     A.tier = ARENA['compresiones']; A.Lf = ARENA['caudal']; A.Lc = list(ARENA['colores']); A.Lk = ARENA['cascada']
     A.mut = list(ARENA['mut']); A.lG = ARENA['log_granos']; A.rt = ARENA['tiempo_corrida']  # Fatiga
     color3 = S.costo_arena(lambda n: S.quad(S.COLS[3]['c0'], S.COLS[3]['g'], S.COLS[3]['s'] * A.m['colorS'], n), A.Lc[3])
