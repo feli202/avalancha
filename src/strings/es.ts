@@ -124,7 +124,7 @@ export const es = {
   infinito: '∞',
 
   // Capa 1: Cristalización (SPEC_CAPA1 §11)
-  capas: { barra: 'Capas', arena: 'Arena', cristalizacion: 'Crista­lización', automatizacion: 'Automati­zación', capa2: 'Fun­dición', motor: 'Motor', capa3: 'Capa 3', proximamente: 'Próximamente', finCapa1: 'Juntaste 1e308 Cristales. Debajo del hielo, algo arde.',
+  capas: { barra: 'Capas', arena: 'Arena', cristalizacion: 'Crista­lización', automatizacion: 'Automati­zación', capa2: 'Capa 2', motor: 'Motor', capa3: 'Capa 3', proximamente: 'Próximamente', finCapa1: 'Juntaste 1e308 Cristales. Debajo del hielo, algo arde.',
     finCapa2: (k: string) => `Llegaste a ${k}. La arena se volvió plasma, y su borde, un círculo.` }, // guion blando: en la barra angosta del móvil corta ahí
   // Correcciones Capa 1, bloque 10: el panel de Automatización
   automat: {
@@ -728,7 +728,7 @@ export const es = {
     especial: { lluvia: 'Lluvia de granos al escribir «arena»' },
   } as Record<string, Record<string, string>>,
   // Aviso de versión nueva (src/version.svelte.ts) y el número en Créditos.
-  version: { hay: 'Versión 2.0: llega la Capa 2, Fuego. Actualizá para jugarla', actualizar: 'Actualizar', rotulo: 'Versión' },
+  version: { hay: 'Versión 2.1: la Capa 2 vuelve a beta mientras la mejoramos. Actualizá', actualizar: 'Actualizar', rotulo: 'Versión' },
   opciones: {
     creditos: [['Hecho por', 'feli202'], ['Inspirado en', 'Antimatter Dimensions y Revolution Idle'], ['IA', 'Código: asistido por IA · Gráficos, recursos y música: hechos por nosotros']] as [string, string][],
     pestanas: { aspecto: 'Aspecto', juego: 'Juego', partida: 'Partida', teclado: 'Teclado', creditos: 'Créditos' } as Record<string, string>,
@@ -1223,6 +1223,7 @@ Qué pasó: (contalo acá)`,
     volverDesc: (desc: string) => `La que tenías al entrar a la beta (${desc}).`,
     volver: 'Volver',
     volverConfirma: 'Tu partida beta queda en los respaldos de arriba, así que podés volver a ella.',
+    vuelta: 'La Capa 2 vuelve a beta mientras la mejoramos mucho. Tu progreso se conserva.',
   },
   // Capa 2 (beta), fase 3: la Fundición, las Brasas, la Temperatura y el nivel de fuego de los nodos
   fuego: {

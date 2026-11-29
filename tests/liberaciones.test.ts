@@ -77,6 +77,7 @@ describe('las liberaciones en el juego', () => {
 
 describe('guardado de las liberaciones', () => {
   const partida = (estado: State, beta = true): Partida => ({ estado, guardadoEn: 1.7e12, vistos: {}, record: 0, logros: {}, ...(beta && { beta: MARCA }) })
+  const sinFundir = (s: State): State => ({ ...s, fuego: { ...s.fuego, fundiciones: 0 } }) // 2.1: una pública que ya fundió queda marcada sola
   const s = con(['cascada_plus', 'mutacion_plus'], { cascada: 14, mutaciones: { ...i0.mutaciones, colores: 9 }, fuego: { ...i0.fuego, vuelta: 1234 } })
   it('Cascada y Mutaciones pasado el máximo se conservan en la beta', () => {
     const e = deserializar(serializar(partida(s))).estado
@@ -84,10 +85,10 @@ describe('guardado de las liberaciones', () => {
     expect(e.mutaciones.colores).toBe(9)
     expect(e.fuego.vuelta).toBe(1234)
   })
-  it('sin el nodo vuelven al máximo; la marca de beta no cambia nada', () => {
-    const e = deserializar(serializar(partida(s, false))).estado, m = deserializar(serializar(partida(s))).estado
-    expect(e.cascada).toBe(m.cascada)
-    expect(e.mutaciones.colores).toBe(m.mutaciones.colores)
+  it('sin la marca de beta (o sin el nodo) vuelven al máximo', () => {
+    const e = deserializar(serializar(partida(sinFundir(s), false))).estado
+    expect(e.cascada).toBe(CFG.cascada.nivel_max)
+    expect(e.mutaciones.colores).toBe(CFG.mutaciones.nivel_max)
     const sin = deserializar(serializar(partida({ ...s, fuego: { ...s.fuego, nodos: [] } }))).estado
     expect(sin.cascada).toBe(CFG.cascada.nivel_max)
   })

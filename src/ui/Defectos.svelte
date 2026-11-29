@@ -4,6 +4,7 @@
   // elegido con regla, meta, requisito y recompensa, y el botón para entrar o abandonar.
   import Decimal from 'break_infinity.js'
   import { CARGAS, CFG1, CFG2, DEFECTOS, cargaHecha, completo, enDefecto, falta, metaLog10, puedeEntrar, volverCon, type DefectoId } from '../core'
+  import { esBeta } from '../guardado/guardado'
   import { txt } from '../strings'
   import { cambios, cargaVista, grupo, marca, nombre, recompensa, regla, requisito } from './defectos'
   import { formato } from './formato'
@@ -13,7 +14,7 @@
   const t = txt.cristal.defectos
   const s = $derived(juego.s)
   /** Capa 2: las 5 cargas se ven en la beta, desde la primera Fundición. */
-  const conCargas = $derived(s.fuego.fundiciones > 0)
+  const conCargas = $derived(esBeta(juego) && s.fuego.fundiciones > 0)
   /** El color de nivel de cada uno (el mismo que pinta su red cuando está superado). */
   const COLOR: Record<DefectoId, string> = {
     vacancia: 'var(--violeta)', dislocacion: 'var(--coral)', macla: 'var(--jade)', impureza: 'var(--ambar)',

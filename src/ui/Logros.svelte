@@ -6,6 +6,7 @@
   import { txt } from '../strings'
   import { ajustes, quieto } from './ajustes.svelte'
   import { juego } from './juego.svelte'
+  import { esBeta } from '../guardado/guardado'
   import { CAPAS, RECOMPENSA, RECOMPENSA_C2, SECRETOS, SECRETOS_C2, descLogro, nombreLogro, premioSecreto, secreto, type Cosmetico } from './logros'
   import IconoCapa from './IconoCapa.svelte'
   import Pantalla from './Pantalla.svelte'
@@ -17,7 +18,7 @@
   const nombre = nombreLogro
   const desc = descLogro
 
-  const beta = true // desde la 2.0 la Capa 2 es pública
+  const beta = $derived(esBeta(juego))
   /** Las capas y, al final, los logros secretos. */
   const pestanas = $derived([...pestanasDeCapas(juego.s, beta), { id: 'secretos' }])
   const activa = $derived(pestanaVisible(pestanas, ajustes.pestanaLogros))

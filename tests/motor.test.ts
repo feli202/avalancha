@@ -123,6 +123,7 @@ describe('efectos desde config_capa2.json', () => {
 
 describe('guardado del reparto', () => {
   const partida = (estado: State, beta = true): Partida => ({ estado, guardadoEn: 1.7e12, vistos: {}, record: 0, logros: {}, ...(beta && { beta: MARCA }) })
+  const sinFundir = (s: State): State => ({ ...s, fuego: { ...s.fuego, fundiciones: 0 } }) // 2.1: una pública que ya fundió queda marcada sola
   it('ida y vuelta en la beta', () => {
     const s = elegirReparto(vuelta([0.3, 0.7, 0, 0, 0]), 1)
     expect(deserializar(serializar(partida(s))).estado.fuego).toEqual(s.fuego)
@@ -142,8 +143,8 @@ describe('guardado del reparto', () => {
     expect(f.repartos[0]).toEqual([0, 1, 0.5, 0, 0])
     expect(f.reparto).toBe(2)
   })
-  it('sin la marca de beta, los repartos se guardan igual', () => {
-    const s = ponerReparto(vuelta([0, 1, 0, 0, 0]), [0, 1, 0, 0, 0])
-    expect(deserializar(serializar(partida(s, false))).estado.fuego).toEqual(deserializar(serializar(partida(s))).estado.fuego)
+  it('sin la marca de beta, los repartos de una partida nueva', () => {
+    const f = deserializar(serializar(partida(sinFundir(ponerReparto(vuelta([0, 1, 0, 0, 0]), [0, 1, 0, 0, 0])), false))).estado.fuego
+    expect(f).toEqual(estadoInicial().fuego)
   })
 })

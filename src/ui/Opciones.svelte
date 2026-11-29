@@ -49,7 +49,7 @@
   const nombreBloqueo = (k: string) => (SECRETOS.includes(k) && !juego.logros[k] ? txt.logros.secretoOculto : nombreLogro(k))
   const elegir = (tipo: Cosmetico, id: string) => libres[tipo].includes(id) && (ajustes[tipo] = id)
   // Una pestaña por capa: cada aspecto, en la de donde se consigue (capaDe). La de fuego, solo en la beta.
-  const capas = $derived(pestanasDeCapas(juego.s, true))
+  const capas = $derived(pestanasDeCapas(juego.s, esBeta(juego)))
   const capa = $derived(pestanaVisible(capas, ajustes.pestanaAspecto))
   const enCapa = $derived(Object.fromEntries(TIPOS.map((t) => [t, TODOS[t].filter((id) => capaDe(t, id) === capa)])) as Record<Cosmetico, string[]>)
   const coloresActuales = $derived(ajustes.daltonismo ? COLORES_DALTONISMO : PALETAS[actual.paleta])

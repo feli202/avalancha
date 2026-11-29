@@ -1,7 +1,7 @@
 // Bucle del juego: lo único que conoce el tiempo real. La economía vive en src/core.
 import { CFG, CFG2, DEFECTOS, cargaActual, abandonarDefecto, anillos, enDefecto, entrarDefecto, metaLog10, type DefectoId, autoDisponible, comprimir, conFoto, cristalesAlInfinito, campoInvalido, enInfinito, estadoInicial, infinitoRoto, fueraDeLineaPasos, finCapa1, hayEstratos, infinito, mutacionesDisponibles, hitoCristales, reliquiasPorInfinito, tick, topeCristales, ultimaCompresion, umbralLog10, fundir, encenderFuego, relicarioFuego, inventarioLleno, TIPOS, puedeFundir, ignicion, type Ausencia, type State } from '../core'
 import { almacenLocal, type Almacen } from '../guardado/almacen'
-import { cargar, guardar, type MarcaBeta, type Partida } from '../guardado/guardado'
+import { avisarVueltaBeta, cargar, esBeta, guardar, type MarcaBeta, type Partida } from '../guardado/guardado'
 import { entrarBeta, volverDeBeta } from '../guardado/beta'
 import { historialVacio, registrar } from '../guardado/historial'
 import { instantanea } from '../render/instantanea'
@@ -286,7 +286,7 @@ export const vigia = new Vigia(contadoresVacios(), ganarSecreto)
 /** Logro secreto «e»: el logo del estudio en Créditos. */
 export const tocarLogo = () => ganarSecreto('firma')
 /** Logro secreto de la Capa 2 «Leña al fuego»: la brasa del Motor (solo en la beta). */
-export const tocarBrasa = () => vigia.brasa()
+export const tocarBrasa = () => void (esBeta(juego) && vigia.brasa())
 let lluvias = 0
 let finLluvia: ReturnType<typeof setTimeout>
 function llover() {
@@ -295,7 +295,7 @@ function llover() {
   finLluvia = setTimeout(() => (juego.lluvia = null), (CFG.secretos.arena.lluvia_s as number) * 1000)
 }
 function revisarLogros(s: State) {
-  const nuevos = nuevosLogros(s, juego.record, juego.logros, true)
+  const nuevos = nuevosLogros(s, juego.record, juego.logros, esBeta(juego))
   if (!nuevos.length) return
   juego.logros = { ...juego.logros, ...Object.fromEntries(nuevos.map((k) => [k, true])) }
   juego.logro = { id: logrosAvisados++, claves: nuevos }
@@ -373,7 +373,7 @@ function finDeCapa() {
   juego.cinematica = 'fin'
   setTimeout(() => {
     juego.vistos = { ...juego.vistos, capa2: true }
-    juego.capa = 'arena' // no hay pantalla de la Fundición: el botón está en la Arena
+    juego.capa = esBeta(juego) ? 'arena' : 'capa2' // beta: no hay pantalla de la Fundición; el botón está en la Arena
     juego.cinematica = ''
     guardarYa()
   }, FIN_CAPA_MS)
@@ -382,9 +382,9 @@ function finDeCapa() {
 /** Capa 2 (beta): la pila se derrite (Pila.svelte) y al final se funde; si se cierra la página antes, no pasó nada. */
 export const FUNDICION_MS = 6000
 export function fundirYa() {
-  if (!puedeFundir(juego.s) || juego.cinematica) return
+  if (!esBeta(juego) || !puedeFundir(juego.s) || juego.cinematica) return
   // Beta: la primera Fundición de la partida (nunca más) muestra el resumen de la Capa 1, tomado antes de que se reinicie.
-  const primera = juego.s.fuego.fundiciones === 0
+  const primera = esBeta(juego) && juego.s.fuego.fundiciones === 0
   const filas = primera ? filasResumen(juego.s, juego.record) : []
   let imagen: Blob | null = null
   if (primera) imagenResumen(1, true).then((b) => {
@@ -418,7 +418,7 @@ function ignicionYa() {
 /** Capa 2 (beta): el nivel de fuego de un nodo, con Brasas. */
 export function comprarFuegoYa(id: string) {
   const s = encenderFuego(juego.s, id)
-  if (s === juego.s) return
+  if (!esBeta(juego) || s === juego.s) return
   previo = juego.s = s
   guardarYa()
   juego.palabra = id // las liberaciones tienen su palabra (txt.fuego.palabras); el resto no muestra nada
@@ -526,12 +526,14 @@ export function arrancar() {
   let reloj: ReturnType<typeof setTimeout> | undefined
   const seguir = (ms = uiMs()) => { clearTimeout(reloj); reloj = setTimeout(cuadro, Math.max(0, ms)) }
   let topada = false // Capa 2: el aviso del tope sale al dejar el título (en el título no se ve)
+  let vueltaBeta = false // 2.1: la partida quedó marcada sola en la beta (había fundido en la 2.0); se avisa una vez
   let cerrado = false // SPEC_CAPA1 §12: el primer salto tras cargar es tiempo con el juego cerrado (no una pestaña oculta)
   try { p = cargar(almacenLocal, Date.now()) } catch (e) { console.warn(e) } // sin almacenamiento: se juega sin guardar
   if (p === 'corrupto') juego.guardadoRoto = true
   else if (p) {
     juego.s = p.estado
     topada = !!p.tope
+    vueltaBeta = avisarVueltaBeta(p)
     // CORRECCIONES 4: un guardado de antes da por vistas las guías de lo que ya tiene (una sola vez).
     juego.vistos = p.vistos.guias ? p.vistos : yaVisto(p.estado, p.vistos)
     juego.record = p.record
@@ -571,6 +573,12 @@ export function arrancar() {
     }
     // (el aviso juntado del Infinito automático espera sus 30 s para no taparlo)
     if (topada) { topada = false; auto.desde = juego.s.tiempoTotal; juego.aviso = { id: avisos++, texto: txt.cristal.topada } }
+    else if (vueltaBeta) {
+      vueltaBeta = false
+      auto.desde = juego.s.tiempoTotal
+      juego.vistos = { ...juego.vistos, vueltaBeta: true }
+      juego.aviso = { id: avisos++, texto: txt.beta.vuelta }
+    }
     // La interfaz (todo lo que lee juego.s) se actualiza como mucho cada uiMs(): 10 veces por segundo, 4 con ahorro. La economía
     // avanza con pasos fijos, así que da lo mismo de a dos pasos que de a uno.
     if (!document.hidden && !calculo && ahora >= vuelta && ahora - vuelta < uiMs() - 4) return seguir(uiMs() - (ahora - vuelta))
@@ -643,7 +651,7 @@ export function arrancar() {
     mirarStats(juego.s)
     if (s.infinitos === 0 && enInfinito(s) && !juego.cinematica && !hayPanel()) primerInfinito()
     if (finCapa1(s) && !juego.vistos.capa2 && !juego.cinematica && !hayCartel()) finDeCapa()
-    if (ignicion(s) && !juego.vistos.capa3 && !juego.cinematica && !hayCartel()) ignicionYa()
+    if (esBeta(juego) && ignicion(s) && !juego.vistos.capa3 && !juego.cinematica && !hayCartel()) ignicionYa()
     seguir()
   }
   seguir()

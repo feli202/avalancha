@@ -44,7 +44,7 @@ Juego incremental web sobre una pila de arena abeliana. Versión 1.0: Capa 0 (Ar
 
 - La spec está en `docs/capa2/`; leé solo los archivos que nombra cada fase de `PROGRESO.md`.
 - Constantes de la Capa 2 solo en `balance/config_capa2.json`.
-- Desde la 2.0 la Capa 2 es pública: lo nuevo de la Capa 2 **no** va detrás de `esBeta`. La marca de beta queda solo para la beta de la Capa 3 (`docs/capa2/beta.md`).
+- Todo lo de la Capa 2 queda detrás de la marca de beta de la partida: sin la marca, el juego público no cambia.
 - Las partidas beta pueden estar más adelantadas que lo implementado: cada fase funciona con ellas, y si la partida llega más lejos que lo hecho, muestra "próximamente" sin romperse.
 - Cada cambio de guardado lleva migración y test, también para partidas beta.
 - Si toca el balance: primero `balance/sim_capa2.py`, después `docs/capa2`, después código.

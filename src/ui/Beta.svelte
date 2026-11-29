@@ -2,11 +2,12 @@
   // Capa 2, fase 1B: la puerta de la beta, debajo del mensaje de fin de la Capa 1. Un botón y una tarjeta: entrar con un código
   // (se verifica en el juego, sin servidor: guardado/beta.ts) o pedir uno por mail o Discord.
   import { DISCORD, MAIL } from '../comunidad'
-  import { BETA_ABIERTA, codigoValido, normalizarCodigo } from '../guardado/beta'
+  import { codigoValido, normalizarCodigo } from '../guardado/beta'
   import { HASHES_BETA } from '../guardado/codigosBeta'
   import { esBeta } from '../guardado/guardado'
   import { txt } from '../strings'
   import { entrarALaBeta, juego } from './juego.svelte'
+  import Fundicion from './Fundicion.svelte'
 
   let abierta = $state(false)
   let codigo = $state('')
@@ -29,12 +30,12 @@
 
 <svelte:window onkeydown={(e) => abierta && e.key === 'Escape' && cerrar()} />
 
-{#if BETA_ABIERTA && !esBeta(juego)}
-  {#if !HASHES_BETA.length}
-    <button class="gema" disabled>{txt.beta.cerrada}</button>
-  {:else}
-    <button class="gema" onclick={() => (abierta = true)}>{txt.beta.jugar}</button>
-  {/if}
+{#if esBeta(juego)}
+  <Fundicion />
+{:else if !HASHES_BETA.length}
+  <button class="gema" disabled>{txt.beta.cerrada}</button>
+{:else}
+  <button class="gema" onclick={() => (abierta = true)}>{txt.beta.jugar}</button>
 {/if}
 
 {#if abierta}
