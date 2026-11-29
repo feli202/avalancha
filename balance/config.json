@@ -15,10 +15,15 @@
   ],
   "hito_colores": { "cada": 25, "mult": 4 },
 
-  "anillos": { "granos_primer_anillo": 64, "mult_por_anillo": 1.10 },
+  "anillos": { "granos_primer_anillo": 64, "mult_por_anillo": 1.094 },
 
   "cascada": { "compresiones_para_desbloquear": 2, "c0": 40, "g": 6, "c_por_nivel": 0.04, "nivel_max": 10,
                "exp_G": 0.478, "exp_penal": 0.131 },
+
+  "_embudo": "galaxy.click: el segundo embudo (una compra, se conserva siempre). Los granos caen en dos puntos; cuando los dos mandalas se tocan (G >= granos_toque) los derrumbes por grano valen x mult.",
+  "embudo": { "compresiones_para_desbloquear": 1, "costo_log10": 5, "granos_toque": 20000, "mult": 1.25 },
+  "_resonancia": "galaxy.click: una compra, se conserva siempre. Cada cada_s de la corrida, durante dura_s, una avalancha grande hace resonar un color comprado (por turno): su multiplicador x mult[color].",
+  "resonancia": { "compresiones_para_desbloquear": 1, "costo_log10": 9, "cada_s": 30, "dura_s": 3, "mult": [2, 3, 4, 6] },
 
   "compresion": {
     "umbrales_log10": [10, 28, 36, 46, 56, 65, 80, 91, 102, 117, 148, 172, 205, 233, 253, 275, 295],

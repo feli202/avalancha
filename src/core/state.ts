@@ -82,6 +82,9 @@ export interface State {
    * nivel de fuego; `soloEscarcha`, si desde que empezó todo el calor estuvo en la Escarcha; `hechos`, los logros que ganó una
    * Fundición. Un guardado sin ellos arranca sin nada ganado (compro: true, soloEscarcha: false). */
   fuego: { brasas: number; brasasTotales: number; fundiciones: number; nodos: string[]; repartos: number[][]; reparto: number; vidrio: Decimal; horno: Record<MejoraHorno, number>; vuelta: number; cargas: number[]; compras: Record<CompraEsquirla, number>; compresiones: number; ultimoInfinitoLog10: number; anterior: number; compro: boolean; soloEscarcha: boolean; hechos: string[] }
+  /** galaxy.click: Segundo embudo y Resonancia, 0 o 1 (una compra cada una; se conservan siempre). */
+  embudo: number
+  resonancia: number
   tiempoTotal: number
   /** Segundos de Arena desde el último Infinito (no se reinicia con la Compresión): el Impulso de Inercia. */
   tiempoInfinito: number
@@ -143,6 +146,8 @@ export const estadoInicial =(): State => ({
   fuego: { brasas: 0, brasasTotales: 0, fundiciones: 0, nodos: [], repartos: CFG2.motor.repartos_iniciales.map((r) => [...r]), reparto: 0,
     vidrio: new Decimal(0), horno: { temperatura: 0, tiro: 0, crisol: 0, calor_latente: 0, templado: 0 }, vuelta: 0, cargas: DEFECTOS.map(() => 0),
     compras: { esquirla_fuego: 0, geoda: 0 }, compresiones: 0, ultimoInfinitoLog10: 0, anterior: 0, compro: true, soloEscarcha: false, hechos: [] },
+  embudo: 0,
+  resonancia: 0,
   tiempoTotal: 0,
   tiempoInfinito: 0,
   granosTotales: 0,

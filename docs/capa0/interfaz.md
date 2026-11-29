@@ -14,6 +14,7 @@ Componentes: `src/ui/App.svelte`, `Tienda.svelte`, `Pila.svelte`, `Sismografo.sv
 | Primer anillo | Indicador de anillos |
 | 1e7 por primera vez | Barra de Compresión (bloqueada, meta 1e10) |
 | 1e7 por primera vez | Pestañas Cascada y Mutaciones con candado y su requisito ("Se abre con 2 compresiones (llevás N)") |
+| Compresión 1 | Segundo embudo y Resonancia en la tienda (una compra cada una; la fila se va al comprarla) |
 | Compresión 2 | Cascada (sin candado; en cada corrida vuelve el candado si hay menos de 2) |
 | Mutaciones disponibles | Mutaciones (ídem, con 5 compresiones y 1e120 de Energía) |
 

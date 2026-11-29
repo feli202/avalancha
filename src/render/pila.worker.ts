@@ -1,5 +1,5 @@
 // Worker de la pila visual: recibe cuántos granos soltar y devuelve qué se derrumbó.
-import { LADO, LOTE, Pila } from './pila'
+import { CENTRO, LADO, LOTE, Pila } from './pila'
 import { leerFotos } from './fotos'
 import url from '../assets/pilas.bin?url'
 import FOTOS from '../assets/pilas.json'
@@ -11,6 +11,8 @@ export interface Pedido {
   presupuesto: number
   /** El arreglo de alturas de una respuesta anterior, ya usado: se reusa en vez de crear uno nuevo (I11). */
   devuelto?: Uint8Array
+  /** Segundo embudo: celdas del centro a cada punto de caída, en x (0 = uno solo, en el centro). */
+  embudo?: number
 }
 export interface Respuesta {
   gen: number
@@ -42,6 +44,7 @@ const TOPE = 50_000 // derrumbes entre dos miradas al reloj (~1 ms)
 let pila = new Pila()
 let midiendo = false // el grano de muestra todavía se está derrumbando (puede seguir en el próximo pedido)
 let muestra = 0
+let izq = 0, der = 0 // Segundo embudo: granos soltados en cada punto (la tanda va al que tiene menos)
 // null si fallan (I6): sin esto el pedido de foto no contesta nunca y la pila queda congelada.
 const fotos: Promise<Uint8Array | null> = leerFotos(url)
   .catch((e) => { console.warn(e); return null })
@@ -70,7 +73,7 @@ function copiaAlturas() {
 }
 
 onmessage = async (e: MessageEvent<Pedido>) => {
-  const { granos, reiniciar, gen, foto, presupuesto, devuelto } = e.data
+  const { granos, reiniciar, gen, foto, presupuesto, devuelto, embudo = 0 } = e.data
   if (devuelto?.length === pila.h.length) libres = [devuelto]
   if (foto >= 0) {
     const t0 = performance.now()
@@ -87,7 +90,7 @@ onmessage = async (e: MessageEvent<Pedido>) => {
     postMessage(r, { transfer: [celdas.buffer, alturas.buffer] })
     return
   }
-  if (reiniciar) (pila = new Pila()), (midiendo = false)
+  if (reiniciar) (pila = new Pila()), (midiendo = false), (izq = der = 0)
   const t0 = performance.now()
   let hechos = 0, tamano = 0, muestreado = false
   const muestras: number[] = []
@@ -98,7 +101,10 @@ onmessage = async (e: MessageEvent<Pedido>) => {
       // El primer grano de cada pedido va solo, para medir su avalancha.
       const n = muestreado ? Math.min(granos - hechos, LOTE) : 1
       if (!muestreado) (midiendo = muestreado = true), (muestra = 0)
-      pila.soltar(n)
+      const a = izq <= der // con dos embudos, la tanda va al punto que lleva menos granos
+      pila.soltar(n, embudo ? CENTRO + (a ? -embudo : embudo) : CENTRO)
+      if (a) izq += n
+      else der += n
       hechos += n
     }
     const d = pila.estabilizar(TOPE)

@@ -21,6 +21,8 @@
   const items = $derived<ItemId[]>([
     'caudal',
     ...CFG.colores.map((_, i): ItemId => `color${i}`).filter((id) => juego.vistos[id]),
+    // galaxy.click: una compra cada una; la fila se va al comprarla (el efecto se ve en la pila).
+    ...(['embudo', 'resonancia'] as const).filter((id) => juego.vistos[id] && !juego.ver[id]),
   ])
   // Cascada y Mutaciones aparecen solo después de haberse abierto una vez; en una corrida nueva vuelven a verse apagadas hasta reabrirse.
   const pestanas = $derived(['tienda', 'cascada', 'mutaciones'].filter((p) => p === 'tienda' || juego.vistos[p]))
@@ -129,7 +131,7 @@
       <button class="fila" class:puede={o.puede && !tope} class:sola disabled={!o.puede || tope} onclick={() => compra(id)}
         aria-label="{txt.comprar} {nombre(id)} · {tope ? txt.nivelMaximo : hablado(formato(o.c, true))}">
         {#if ic}<span class="muestra icono" style:color={ic.color}><IconoTipo tipo={ic.tipo} centro={ic.centro} /></span>{:else}<span class="muestra" class:caudal={i < 0} aria-hidden="true"></span>{/if}
-        <span class="nombre">{nombre(id)} <span class="nv num">{txt.nivel(nivel(juego.ver, id))}</span>{#if !tope && masAlla(juego.ver, id)}<span class="allende" title={txt.masAlla} aria-label={txt.masAlla}>∞</span>{/if}</span>
+        <span class="nombre">{nombre(id)} {#if id !== 'embudo' && id !== 'resonancia'}<span class="nv num">{txt.nivel(nivel(juego.ver, id))}</span>{/if}{#if !tope && masAlla(juego.ver, id)}<span class="allende" title={txt.masAlla} aria-label={txt.masAlla}>∞</span>{/if}</span>
         <span class="costo num">
           {#if tope}{txt.nivelMaximo}{:else}{#if o.n > 1}<span class="cuantos">{txt.comprarCuantos(o.n)}</span> {/if}{formato(o.c, true)}{/if}
         </span>

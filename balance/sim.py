@@ -45,6 +45,7 @@ class State:
         # permanente en la Capa 0
         s.tier = 0; s.mut = {k: 0 for k in ('caudal', 'colores', 'expansion', 'cascada')}
         s.max_ever = -math.inf; s.unlocked_colors = 1
+        s.embudo = 0; s.reson = 0  # galaxy.click: segundo embudo y resonancia (una compra cada una, para siempre)
         s.reset_run(); s.G = float(CFG['granos_iniciales'])  # solo la primera corrida
     def reset_run(s):
         s.E = -math.inf; s.G = 0.0; s.Lf = 0; s.Lc = [0, 0, 0, 0]; s.Lk = 0; s.run_t = 0.0
@@ -58,6 +59,13 @@ class State:
         return int(math.floor(math.log2(s.G / g0))) + 1 if s.G >= g0 else 0
     def casc_c(s):
         k = CFG['cascada']; return s.Lk * k['c_por_nivel'] + (CFG['mutaciones']['cascada']['por_nivel'] * s.mut['cascada'] if s.Lk > 0 else 0)
+    def toque(s): return s.embudo and s.G >= CFG['embudo']['granos_toque']  # los dos mandalas se tocan
+    def reson_color(s):
+        # Cada cada_s de la corrida, durante dura_s, resuena un color comprado (por turno, del mas comun al mas raro).
+        r = CFG['resonancia']; comprados = [i for i in range(4) if s.Lc[i] >= 1]
+        if not s.reson or not comprados or s.run_t < r['cada_s']: return -1
+        n = int(s.run_t // r['cada_s'])
+        return comprados[(n - 1) % len(comprados)] if s.run_t - n * r['cada_s'] < r['dura_s'] else -1
     def logV(s):
         t = 0.0; h = CFG['hito_colores']
         for i, col in enumerate(CFG['colores']):
@@ -68,7 +76,9 @@ class State:
         return t + s.mut['colores'] * l10(CFG['mutaciones']['colores']['por_nivel'])
     def lograte(s):
         if s.G <= 0: return -math.inf
-        return l10(s.flow()) + l10(CFG['K_derrumbes_por_grano'] * s.G) + s.D() * s.logV()
+        c = s.reson_color()  # la resonancia multiplica la Energia (fuera de la Densidad)
+        return (l10(s.flow()) + l10(CFG['K_derrumbes_por_grano'] * s.G * (CFG['embudo']['mult'] if s.toque() else 1)) + s.D() * s.logV()
+                + (l10(CFG['resonancia']['mult'][c]) if c >= 0 else 0))
 
     # ---------- tienda ----------
     def shop(s):
@@ -78,6 +88,8 @@ class State:
         k = CFG['cascada']
         if s.tier >= k['compresiones_para_desbloquear'] and s.Lk < k['nivel_max']:
             o.append(('cascada', soft(lambda n: k['c0'] + k['g'] * n, s.Lk)))
+        for k, flag in (('embudo', s.embudo), ('resonancia', s.reson)):
+            if s.tier >= CFG[k]['compresiones_para_desbloquear'] and not flag: o.append((k, CFG[k]['costo_log10']))
         m = CFG['mutaciones']
         if s.tier >= m['compresiones_para_desbloquear'] and s.max_ever >= m['energia_para_desbloquear_log10']:
             for name in s.mut:
@@ -86,6 +98,8 @@ class State:
     def apply(s, it):
         if it == 'caudal': s.Lf += 1
         elif it == 'cascada': s.Lk += 1
+        elif it == 'embudo': s.embudo = 1
+        elif it == 'resonancia': s.reson = 1
         elif it.startswith('color'): s.Lc[int(it[5])] += 1
         else: s.mut[it[4:]] += 1
     def next_threshold(s):
@@ -116,15 +130,20 @@ def play(check_every=15.0, use_auto=True, tmax=30 * 3600, timeline=False, cada_c
             for clave, ok in ((f'anillo {st.rings()}', st.rings() in (1, lg['anillo'], lg['anillo_medio'])),
                               ('logro: los cuatro colores', min(st.Lc) >= 1), ('logro: primer hito x4', max(st.Lc) >= CFG['hito_colores']['cada']),
                               ('logro: hasta el borde (pila llena)', st.G >= 463250),
+                              ('los dos mandalas se tocan', st.toque()), ('primera resonancia', st.reson_color() >= 0),
                               ('aparece la barra de Compresion', st.max_ever >= CFG['revelado']['compresion_log10'])):
                 if ok and clave not in seen: seen.add(clave); log(clave)
         human = t >= next_check
         if human: next_check = t + check_every
         auto = {it for it, key in AUTO.items() if use_auto and st.tier >= CFG['autocompradores'][key]}
+        if human:  # el segundo embudo y la resonancia: apenas alcanza (una compra, para siempre)
+            for it, cost in st.shop():
+                if it in ('embudo', 'resonancia') and cost <= st.E:
+                    st.E = sublog(st.E, cost); st.apply(it); log(f'primera compra: {it}')
         while True:
             best = None; r0 = st.lograte()
             for it, cost in st.shop():
-                if cost > st.E or not (human or it in auto): continue
+                if it in ('embudo', 'resonancia') or cost > st.E or not (human or it in auto): continue
                 trial = State.__new__(State); trial.__dict__ = {**st.__dict__, 'Lc': st.Lc[:], 'mut': dict(st.mut)}
                 trial.apply(it); dl = trial.lograte() - r0
                 if it == 'caudal': dl *= 2      # mas caudal tambien hace crecer la pila: vale ~doble

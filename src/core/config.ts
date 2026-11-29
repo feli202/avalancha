@@ -20,6 +20,10 @@ export interface Config {
     exp_G: number; exp_penal: number
   }
   compresion: { umbrales_log10: number[]; densidad_por_nivel: number }
+  /** galaxy.click: el Segundo embudo (una compra). Tocándose los dos mandalas, derrumbes por grano × mult. */
+  embudo: { compresiones_para_desbloquear: number; costo_log10: number; granos_toque: number; mult: number }
+  /** galaxy.click: la Resonancia (una compra). Cada cada_s de la corrida, durante dura_s, un color comprado (por turno) × mult[color]. */
+  resonancia: { compresiones_para_desbloquear: number; costo_log10: number; cada_s: number; dura_s: number; mult: number[] }
   mutaciones: {
     compresiones_para_desbloquear: number; energia_para_desbloquear_log10: number; nivel_max: number
   } & Record<MutId, Curva & { por_nivel: number }>

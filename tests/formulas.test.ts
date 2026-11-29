@@ -60,8 +60,8 @@ describe('producción', () => {
   })
   it('anillos: uno por cada duplicación desde 64', () => {
     expect([0, 63, 64, 127, 128, 1000, 64 * 2 ** 20].map(anillos)).toEqual([0, 0, 1, 1, 2, 4, 21])
-    cerca(multAnillos(con({ granos: 1000 })), 1.4641)
-    cerca(multAnillos(con({ granos: 128, mutaciones: { caudal: 0, colores: 0, expansion: 5, cascada: 0 } })), 1.44)
+    cerca(multAnillos(con({ granos: 1000 })), 1.094 ** 4)
+    cerca(multAnillos(con({ granos: 128, mutaciones: { caudal: 0, colores: 0, expansion: 5, cascada: 0 } })), 1.194 ** 2)
   })
   it('Cascada: G^(0,478c) / 10^(0,131c), mínimo ×1', () => {
     const muts = { caudal: 0, colores: 0, expansion: 0, cascada: 2 }
@@ -79,7 +79,7 @@ describe('producción', () => {
   it('Energía/s = F × 0,035 × G × V^D', () => {
     expect(produccion(con({ granos: 0 })).toNumber()).toBe(0)
     cerca(produccion(estadoInicial()), 0.035 * CFG.granos_iniciales) // la primera corrida arranca con granos
-    cerca(produccion(con({ granos: 100 })), 3.85) // 1 × 3,5 × 1,1 (un anillo)
+    cerca(produccion(con({ granos: 100 })), 3.829) // 1 × 3,5 × 1,094 (un anillo)
     // F = 4, G = 50 (sin anillos), V = 1,25² × 10 = 15,625, D = 1,24
     const s = con({ granos: 50, caudal: 2, colores: [2, 0, 0, 0], compresiones: 2, mutaciones: { caudal: 0, colores: 1, expansion: 0, cascada: 0 } })
     cerca(valor(s), 15.625)
@@ -103,11 +103,11 @@ describe('tienda', () => {
   it('ofrece cada cosa recién cuando corresponde', () => {
     expect(disponibles(estadoInicial())).toEqual(['caudal', 'color0'])
     expect(disponibles(con({ coloresDesbloqueados: 4, compresiones: 2 }))).toEqual(
-      ['caudal', 'color0', 'color1', 'color2', 'color3', 'cascada'])
+      ['caudal', 'color0', 'color1', 'color2', 'color3', 'cascada', 'embudo', 'resonancia'])
     expect(disponibles(con({ compresiones: 2, cascada: 10 }))).not.toContain('cascada')
     expect(disponibles(con({ compresiones: 5, maxEnergia: new Decimal('1e119') }))).not.toContain('mut_caudal')
     const conMuts = disponibles(con({ compresiones: 5, maxEnergia: new Decimal('1e120'), mutaciones: { caudal: 5, colores: 0, expansion: 0, cascada: 0 } }))
-    expect(conMuts).toEqual(['caudal', 'color0', 'cascada', 'mut_colores', 'mut_expansion', 'mut_cascada'])
+    expect(conMuts).toEqual(['caudal', 'color0', 'cascada', 'mut_colores', 'mut_expansion', 'mut_cascada', 'embudo', 'resonancia'])
   })
   it('no deja comprar lo que no está disponible', () => {
     const s = con({ energia: new Decimal('1e50') })
@@ -120,7 +120,7 @@ describe('tienda', () => {
 describe('tick', () => {
   it('suma Energía y granos (Euler) y es determinista', () => {
     const s = tick(con({ granos: 100 }), 2)
-    cerca(s.energia, 7.7)
+    cerca(s.energia, 7.658)
     expect(s.granos).toBe(102)
     expect(s.tiempoCorrida).toBe(2)
     expect(tick(con({ granos: 100 }), 2)).toEqual(s)
@@ -219,7 +219,7 @@ describe('Puñado', () => {
   it('suelta 5 granos, como mucho 8 veces por segundo', () => {
     const s = punado(con({ granos: 100 }))
     expect(s.granos).toBe(105)
-    cerca(s.energia, 5 * 3.85)
+    cerca(s.energia, 5 * 3.829)
     expect(punado(s)).toBe(s)
     expect(punado(tick(s, 0.1)).granos).toBeCloseTo(105.1) // 0,1 s < 1/8 s: todavía no
     expect(punado(tick(s, 0.2)).granos).toBeCloseTo(110.2)

@@ -55,7 +55,8 @@ export function jugar1(revisa = 15, tmax = 17 * H, hasta: 'fin11' | 'fin' = 'fin
     return x
   }
   s = entre(s)
-  const basicos = (x: State) => disponibles(x).filter((id) => (id === 'caudal' || id.startsWith('color')) && !colorSinEfecto(x, Number(id.slice(5))))
+  // El Segundo embudo y la Resonancia (una compra cada una) también, apenas alcanzan.
+  const basicos = (x: State) => disponibles(x).filter((id) => id === 'embudo' || id === 'resonancia' || ((id === 'caudal' || id.startsWith('color')) && !colorSinEfecto(x, Number(id.slice(5)))))
   const muts = MUTACIONES.map((m): ItemId => `mut_${m}`)
 
   while (t < tmax && !(hasta in eventos)) {

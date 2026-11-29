@@ -115,10 +115,24 @@ export const valor = (s: State) =>
     .mul(Decimal.pow(CFG.mutaciones.colores.por_nivel, sinMutaciones(s) ? 0 : mutEf(s, 'colores') * (1 + mutacionesRel(s)))) // Macla
     .mul(Decimal.pow10(ecoLog10(s) + presion(s) * presionX(s) + aporteEscarcha(s))) // Eco (§6.3), Presión (§7.2) y Escarcha (§9)
 
-/** Energía que da un grano que cae ahora: (K × G) × V^D. */
+/** Segundo embudo: los dos mandalas ya se tocan (los derrumbes por grano valen × embudo.mult). */
+export const mandalasTocados = (s: State) => s.embudo > 0 && s.granos >= CFG.embudo.granos_toque
+
+/** Resonancia: el color (índice de CFG.colores) que resuena ahora, o -1. Cada cada_s de la corrida, durante dura_s, uno de los
+ * colores comprados por turno. Solo depende de tiempoCorrida y los colores (determinista, igual que sim.py). */
+export function colorResonando(s: State): number {
+  const { cada_s, dura_s } = CFG.resonancia
+  if (!s.resonancia || s.tiempoCorrida < cada_s) return -1
+  const comprados = s.colores.flatMap((n, i) => (n >= 1 ? [i] : []))
+  const n = Math.floor(s.tiempoCorrida / cada_s)
+  return comprados.length && s.tiempoCorrida - n * cada_s < dura_s ? comprados[(n - 1) % comprados.length] : -1
+}
+
+/** Energía que da un grano que cae ahora: (K × G × embudo) × V^D × resonancia. */
 export const energiaPorGrano = (s: State) =>
-  valor(s).pow(densidad(s)).mul(Math.min(CFG.K_derrumbes_por_grano * s.granos, derrumbesTope(s))) // Impureza: tope
+  valor(s).pow(densidad(s)).mul(Math.min(CFG.K_derrumbes_por_grano * s.granos * (mandalasTocados(s) ? CFG.embudo.mult : 1), derrumbesTope(s))) // Impureza: tope
     .mul(Decimal.pow10(-fatigaLog10(s))) // SPEC_CAPA1 §10: la Fatiga, fuera de la Densidad
+    .mul(colorResonando(s) >= 0 ? CFG.resonancia.mult[colorResonando(s)] : 1) // fuera de la Densidad
 
 /** Energía/s = F × (K × G) × V^D. */
 export const produccion = (s: State) => energiaPorGrano(s).mul(caudal(s))

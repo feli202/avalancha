@@ -1,8 +1,9 @@
 <script lang="ts">
   // La pila ocupa toda la ventana, detrás de la interfaz. Clic, toque o barra espaciadora = Puñado.
   import { onMount } from 'svelte'
-  import { CFG, anillos, fatigaLog10, caudal, densidad, escarchaActiva, puntoRuptura, multAnillos, multColor, punado, type DefectoId } from '../core'
-  import { ALTURA_DE_COLOR, COLOR_CSS, PilaVisual, brillo } from '../render/pilaVisual'
+  import Decimal from 'break_infinity.js'
+  import { CFG, anillos, colorResonando, fatigaLog10, caudal, densidad, escarchaActiva, puntoRuptura, multAnillos, multColor, punado, type DefectoId } from '../core'
+  import { ALTURA_DE_COLOR, COLOR_CSS, PilaVisual, RITMO_MAX, brillo } from '../render/pilaVisual'
 import { SKIN_DEFECTO } from '../render/lienzo'
   import { txt } from '../strings'
   import { formato, formatoMult } from './formato'
@@ -58,6 +59,11 @@ import { SKIN_DEFECTO } from '../render/lienzo'
   const VAPOR = 9 // nubes de vapor de la Fundición
   const GRANOS_RAYO = 4 // granos por dirección en la Ignición (4 en cruz, 4 en diagonal)
   const GRANOS_LLUVIA = 80
+  /** Radio de la pila en celdas = 0,375 √G (docs/capa0/pila.md): ubica los dos puntos del Segundo embudo. */
+  const RADIO_POR_RAIZ = 0.375
+  /** Resonancia: cuánto sube el brillo del color que resuena (0..1) y en cuánto tiempo entra y sale. */
+  const RESON_BRILLO = 0.5
+  const RESON_FUNDIDO_S = 0.25
   const colorLluvia = $derived.by(() => {
     if (!juego.lluvia) return ''
     const p = ajustes.daltonismo ? COLORES_DALTONISMO : PALETAS[elegido('paleta', Object.keys(PALETAS), ajustes.paleta, juego.logros)]
@@ -203,6 +209,7 @@ import { SKIN_DEFECTO } from '../render/lienzo'
     // Tapada, con un temporizador lento en vez de pedir cuadros: el navegador no produce cuadros para nada.
     let espera: ReturnType<typeof setTimeout> | undefined
     const otra = () => (pila.tapada ? (espera = setTimeout(() => cuadro(performance.now()), 1000 / FPS_TAPADA)) : (raf = requestAnimationFrame(cuadro)))
+    let resonAntes = -1, resonColor = -1, resonBrillo = 0, resonEn = performance.now()
     let raf = requestAnimationFrame(cuadro)
     function cuadro(ahora: number) {
       // Modo grabación (debug): el guion maneja la pila; acá no pasa nada más.
@@ -266,10 +273,24 @@ import { SKIN_DEFECTO } from '../render/lienzo'
       else tapadaDesde ||= ahora
       pila.tapada = tapadaDesde > 0 && ahora - tapadaDesde > TAPAR_MS
       if (implotando && ahora >= implotaHasta) implotando = false
+      // Segundo embudo: cada punto de caída a un radio de mandala del centro (radio = 0,375 √G con G/2 granos cada uno), así los
+      // dos se tocan justo cuando la economía dice (embudo.granos_toque).
+      pila.embudo = s.embudo ? Math.round(RADIO_POR_RAIZ * Math.sqrt(CFG.embudo.granos_toque / 2)) : 0
+      // Resonancia: el color que resuena brilla más, con un fundido de ~0,25 s (una vez cada 30 s: nada de destellos), y su texto.
+      const rc = juego.titulo || juego.cinematica ? -1 : colorResonando(s)
+      if (rc >= 0 && rc !== resonAntes) {
+        efecto({ texto: txt.resonando(txt.colores[rc], formato(new Decimal(CFG.resonancia.mult[rc]))) })
+        pila.echar(RITMO_MAX) // con la pila llena, una avalancha grande (si no, la pila de pantalla sigue a la real y no cambia nada)
+      }
+      if (rc >= 0) resonColor = rc
+      resonAntes = rc
+      resonBrillo += ((rc >= 0 ? 1 : 0) - resonBrillo) * (1 - Math.exp(-Math.min(0.1, (ahora - resonEn) / 1000) / RESON_FUNDIDO_S))
+      resonEn = ahora
       if (implotando) pila.cuadro(ahora, granosAntes, 0, brillos)
       else {
         // juego.nivelColores: nivel simulado desde el panel de debug (0 = el real)
         s.colores.forEach((nivel, i) => (brillos[ALTURA_DE_COLOR[i]] = brillo(multColor(i, juego.nivelColores || nivel).log10())))
+        if (resonColor >= 0) brillos[ALTURA_DE_COLOR[resonColor]] = Math.min(1, brillos[ALTURA_DE_COLOR[resonColor]] + RESON_BRILLO * resonBrillo)
         pila.cuadro(ahora, granosExtra + s.granos, juego.titulo || juego.cinematica ? 0 : caudal(s), brillos)
         granosAntes = granosExtra + s.granos
       }

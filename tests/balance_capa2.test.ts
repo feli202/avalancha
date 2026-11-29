@@ -73,7 +73,8 @@ export function jugar2(revisa = 15, tmax = 14 * H, antesDeFundir?: (s: State, t:
   }
   const defCtot: Partial<Record<DefectoId, number>> = {} // Cristales totales con que ganó cada Defecto (carga 1) la vuelta anterior
   const reintentoT: Record<string, number> = {} // cargas 2–5 que fallaron: se reintentan con más Temperatura
-  const basicos = (x: State) => disponibles(x).filter((id) => (id === 'caudal' || id.startsWith('color')) && !colorSinEfecto(x, Number(id.slice(5))))
+  // El Segundo embudo y la Resonancia (una compra cada una) también, apenas alcanzan.
+  const basicos = (x: State) => disponibles(x).filter((id) => id === 'embudo' || id === 'resonancia' || ((id === 'caudal' || id.startsWith('color')) && !colorSinEfecto(x, Number(id.slice(5)))))
   const muts = MUTACIONES.map((m): ItemId => `mut_${m}`)
 
   /** elegir_defecto: la carga 1 (se rehace en cada vuelta) con las reglas de la Capa 1; las cargas 2–5 solo en el tope, antes de

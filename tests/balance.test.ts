@@ -33,10 +33,13 @@ function jugar(revisaCada: number, tmax = 30 * 3600): Partida {
     if (s.compresiones > antes) comps.push(t)
     if (t < proxima) continue
     proxima = t + revisaCada
+    // Segundo embudo y Resonancia: apenas alcanzan, como sim.py (una compra cada una).
+    for (const id of ['embudo', 'resonancia'] as const) if (disponibles(s).includes(id)) s = comprar(s, id)
     for (;;) {
       const r0 = produccion(s).log10()
       let mejor: { pago: number; id: ItemId } | null = null
       for (const id of disponibles(s)) {
+        if (id === 'embudo' || id === 'resonancia') continue
         const c = costo(s, id)
         if (c.gt(s.energia)) continue
         let dl = produccion(aplicar(s, id)).log10() - r0
