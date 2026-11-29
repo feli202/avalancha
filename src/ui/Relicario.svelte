@@ -263,9 +263,9 @@
   @keyframes entrar { from { opacity: 0; } }
   h2 { margin: 0; font-size: 1.0625rem; font-weight: 600; }
   small { color: var(--apagado); font-size: 0.8125rem; text-wrap: balance; }
-  button { font: inherit; color: var(--escarcha); cursor: pointer; }
+  button { font: inherit; color: var(--escarcha); cursor: var(--mano, pointer); }
 
-  .dos { display: flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; font-size: 0.875rem; cursor: pointer; }
+  .dos { display: flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; font-size: 0.875rem; cursor: var(--mano, pointer); }
   .dos input { width: 1.1rem; height: 1.1rem; accent-color: var(--ambar); }
   .sello { display: block; width: 1.1rem; height: 1.1rem; flex: none; color: var(--escarcha); }
   .cara { display: block; width: 100%; height: 100%; }
@@ -356,7 +356,7 @@
   @keyframes nacer { from { scale: 0.3; filter: brightness(4) saturate(0); } }
 
   /* La regla automática: un enlace a Automatización. */
-  .regla { min-height: 2.75rem; padding: 0; border: 0; background: none; cursor: pointer; color: var(--tenue); font: inherit; font-size: 0.875rem; }
+  .regla { min-height: 2.75rem; padding: 0; border: 0; background: none; cursor: var(--mano, pointer); color: var(--tenue); font: inherit; font-size: 0.875rem; }
   .regla:hover, .regla:focus-visible { color: var(--escarcha); }
   .regla b { color: var(--escarcha); font-weight: 600; }
 

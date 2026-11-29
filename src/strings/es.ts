@@ -696,6 +696,7 @@ export const es = {
       fractal: 'Fractal', hielo: 'Hielo', aurora: 'Aurora', vacio: 'Vacío',
       grietas: 'Grietas', tempano: 'Témpano',
     },
+    cursor: { sistema: 'Del sistema', arena: 'Arena', cristal: 'Cristal', brasa: 'Brasa' },
     especial: { lluvia: 'Lluvia de granos al escribir «arena»' },
   } as Record<string, Record<string, string>>,
   // Aviso de versión nueva (src/version.svelte.ts) y el número en Créditos.
@@ -712,6 +713,10 @@ export const es = {
     marcoDesc: 'El marco alrededor de la pila, en pantalla y en la foto del mandala.',
     fondo: 'Fondo',
     fondoDesc: 'Lo que se ve detrás de la pila.',
+    cursor: 'Cursor',
+    cursorDesc: 'El puntero del mouse. Se enciende al pasar sobre lo que se puede tocar.',
+    /** Qué pide cada cursor (el de cada capa, con todos sus logros; la Capa 2, con la Ignición). */
+    cursorPide: { arena: 'Todos los logros de la Capa 0', cristal: 'Todos los logros de la Capa 1', brasa: 'La Ignición' } as Record<string, string>,
     /** Créditos: el logo del estudio (logro secreto «e»). */
     estudio: 'Estudio',
     logoEstudio: 'Exponent',

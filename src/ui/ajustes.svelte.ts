@@ -34,6 +34,7 @@ const base = {
   efecto: 'normal',
   marco: 'ninguno',
   fondo: 'noche',
+  cursor: 'sistema', // CURSORES (logros.ts); el elegido se aplica en App.svelte
   /** Avisos de abajo, uno por uno (Ajustes, Juego, Avisos). Claves en AVISOS. */
   aviso_revelado: true,
   aviso_infinito: true,
@@ -77,5 +78,6 @@ $effect.root(() => {
   $effect(() => void document.documentElement.classList.toggle('daltonismo', ajustes.daltonismo))
   $effect(() => void document.documentElement.classList.toggle('reducir-movimiento', ajustes.reducirDestellos))
   $effect(() => void document.documentElement.classList.toggle('ahorro', ajustes.bateria))
+  $effect(() => void document.documentElement.classList.toggle('calma', ajustes.calma)) // cursor.css: sin brillo sobre lo clickeable
   $effect(() => void (document.documentElement.lang = ajustes.idioma))
 })

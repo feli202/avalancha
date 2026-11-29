@@ -157,7 +157,7 @@
   .modos { display: flex; }
   .modos button {
     min-width: 2.75rem; min-height: 2.75rem; padding: 0; text-align: left; border: 0; background: none;
-    color: var(--apagado); font: inherit; font-size: 0.875rem; cursor: pointer; transition: color 0.15s;
+    color: var(--apagado); font: inherit; font-size: 0.875rem; cursor: var(--mano, pointer); transition: color 0.15s;
   }
   .modos button:hover { color: var(--tenue); }
   .modos button[aria-checked='true'] { color: var(--tinta); font-weight: 600; }
@@ -165,7 +165,7 @@
   .pestanas { display: flex; gap: 1rem; padding: 0 0 0.25rem; }
   .pestanas button {
     min-height: 2.75rem; padding: 0; border: 0; border-bottom: 1px solid transparent; background: none;
-    color: var(--apagado); font: inherit; font-size: 0.9375rem; font-weight: 600; cursor: pointer; transition: color 0.15s;
+    color: var(--apagado); font: inherit; font-size: 0.9375rem; font-weight: 600; cursor: var(--mano, pointer); transition: color 0.15s;
   }
   .pestanas button:hover { color: var(--tenue); }
   .pestanas button[aria-selected='true'] { color: var(--tinta); border-bottom-color: var(--tinta); }
@@ -180,9 +180,9 @@
   .fila {
     display: grid; grid-template-columns: 1.375rem 1fr auto; grid-template-areas: 'm n c' '. e e';
     align-items: baseline; column-gap: 0.75rem; row-gap: 0.125rem; width: 100%; min-height: 3.5rem; padding: 0.625rem 0;
-    border: 0; background: none; color: var(--tinta); font: inherit; text-align: left; text-shadow: inherit; cursor: default;
+    border: 0; background: none; color: var(--tinta); font: inherit; text-align: left; text-shadow: inherit; cursor: var(--flecha, default);
   }
-  .fila.puede { cursor: pointer; }
+  .fila.puede { cursor: var(--mano, pointer); }
   .fila:disabled { pointer-events: none; } /* el tooltip (en el li) tiene que verse también sin poder comprar */
   .muestra { grid-area: m; align-self: center; justify-self: center; width: 0.5rem; height: 0.5rem; border-radius: 1px; background: var(--c); }
   .muestra.caudal { background: none; border: 1px solid var(--tinta); border-radius: 50%; }
@@ -214,7 +214,7 @@
     /* 44 px de alto (objetivo táctil); la fila crece para que no tape el costo. */
     position: absolute; right: 0; bottom: 0; min-height: 2.75rem; padding: 0 0 0.625rem 0.75rem; border: 0; background: none;
     display: flex; align-items: flex-end;
-    color: var(--apagado); font: inherit; font-size: 0.75rem; cursor: pointer; text-shadow: inherit;
+    color: var(--apagado); font: inherit; font-size: 0.75rem; cursor: var(--mano, pointer); text-shadow: inherit;
   }
   .auto::before { content: ''; display: inline-block; width: 0.375rem; height: 0.375rem; margin-right: 0.375rem;
     border: 1px solid currentColor; border-radius: 50%; vertical-align: 0.0625rem; }
@@ -225,7 +225,7 @@
 
   .todo {
     display: flex; align-items: baseline; justify-content: space-between; width: 100%; min-height: 2.75rem; padding: 0;
-    border: 0; background: none; color: var(--tenue); font: inherit; font-size: 0.875rem; text-shadow: inherit; cursor: pointer;
+    border: 0; background: none; color: var(--tenue); font: inherit; font-size: 0.875rem; text-shadow: inherit; cursor: var(--mano, pointer);
     transition: color 0.15s;
   }
   .todo:hover { color: var(--tinta); }

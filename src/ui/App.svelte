@@ -29,12 +29,20 @@
   import { PX_MAX } from '../render/pilaVisual'
   import { crearRefresco } from './limite'
   import { foto, guardarImagen } from './foto.svelte'
+  import { CURSORES, conIgnicion, elegido } from './logros'
+  import './cursor.css'
 
   const v = $derived(juego.vistos)
   // CORRECCIONES 1: los números se refrescan a 10 Hz como mucho (con "Reducir destellos"); la economía sigue en juego.s.
   const VER_MS = 100
   const refrescar = crearRefresco<typeof juego.s>(VER_MS, (e) => (juego.ver = e))
   $effect(() => refrescar(juego.s, ajustes.calma))
+  // Cursor de la capa elegido (cursor.css); 'sistema' saca el atributo.
+  $effect(() => {
+    const c = elegido('cursor', CURSORES, ajustes.cursor, conIgnicion(juego.logros, juego.vistos))
+    if (c === 'sistema') delete document.documentElement.dataset.cursor
+    else document.documentElement.dataset.cursor = c
+  })
   const s = $derived(juego.ver)
 
   // Compresión: el anillo alrededor de la pila (Pila.svelte) muestra el progreso; acá, el botón con meta y porcentaje.
@@ -381,7 +389,7 @@
   .defecto .linea b { color: var(--coral); font-weight: 600; }
   .defecto ul { display: flex; flex-wrap: wrap; gap: 0 0.8rem; margin: 0; padding: 0; list-style: none; font-size: 0.8125rem; color: var(--tenue); }
   .defecto ul b { color: var(--tinta); font-weight: 600; }
-  .abandonar { min-height: 2.75rem; padding: 0; border: 0; background: none; color: var(--apagado); font: inherit; font-size: 0.875rem; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
+  .abandonar { min-height: 2.75rem; padding: 0; border: 0; background: none; color: var(--apagado); font: inherit; font-size: 0.875rem; text-decoration: underline; text-underline-offset: 0.2em; cursor: var(--mano, pointer); }
   .abandonar:hover, .abandonar:focus-visible { color: var(--coral); }
 
   .aviso {
@@ -396,7 +404,7 @@
   .nota-reliquia p { margin: 0 0 0.6rem; font-size: 0.9375rem; line-height: 1.4; text-wrap: pretty; }
   .nota-reliquia .botones { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
   .nota-reliquia .gema { min-height: 2.75rem; padding: 0 1.5rem; font: inherit; font-weight: 600; }
-  .cerrar-nota { min-height: 2.75rem; padding: 0 0.5rem; border: 0; background: none; color: var(--tenue); font: inherit; cursor: pointer; }
+  .cerrar-nota { min-height: 2.75rem; padding: 0 0.5rem; border: 0; background: none; color: var(--tenue); font: inherit; cursor: var(--mano, pointer); }
   .cerrar-nota:hover, .cerrar-nota:focus-visible { color: var(--tinta); }
   .sin-guardar {
     position: fixed; left: 50%; bottom: var(--margen); translate: -50% 0; z-index: 3; width: max-content;
@@ -411,10 +419,10 @@
   /* Abajo a la derecha de la pila, pegada a la columna de la tienda. */
   .zoom {
     position: fixed; right: calc(var(--col) + 2 * var(--margen)); bottom: calc(var(--margen) - 0.875rem); z-index: 2;
-    width: 7rem; height: 2.75rem; margin: 0; accent-color: var(--tinta); cursor: pointer; opacity: 0.45; transition: opacity 0.15s;
+    width: 7rem; height: 2.75rem; margin: 0; accent-color: var(--tinta); cursor: var(--mano, pointer); opacity: 0.45; transition: opacity 0.15s;
   }
   .zoom:hover, .zoom:focus-visible { opacity: 1; }
-  .zoom:disabled { opacity: 0.2; cursor: default; }
+  .zoom:disabled { opacity: 0.2; cursor: var(--flecha, default); }
   /* El anillo recién ganado, junto al contador: aparece, se queda un momento y se va (1,6 s). */
   .anillo-nuevo { color: var(--tinta); white-space: nowrap; animation: anilloNuevo 1.6s ease-out forwards; }
   @keyframes anilloNuevo { 0% { opacity: 0; } 12%, 70% { opacity: 1; } 100% { opacity: 0; } }
@@ -430,11 +438,11 @@
 
   .comprimir {
     display: grid; gap: 0.125rem; width: 100%; margin-top: 1.5rem; padding: 0.75rem 0; border: 0; border-top: 1px solid var(--borde);
-    background: none; color: var(--tinta); font: inherit; text-align: left; cursor: pointer;
+    background: none; color: var(--tinta); font: inherit; text-align: left; cursor: var(--mano, pointer);
   }
   .comprimir .nombre { font-size: 1.25rem; font-weight: 600; }
   .comprimir .meta { font-size: 0.875rem; color: var(--tenue); }
-  .comprimir:disabled { cursor: default; }
+  .comprimir:disabled { cursor: var(--flecha, default); }
   .comprimir.aparte { margin-top: 1rem; padding: 0.5rem 0; }
   .comprimir.aparte .nombre { font-size: 1rem; }
   .comprimir.aparte + .comprimir { margin-top: 0; }
@@ -447,7 +455,7 @@
   .lista .comprimir .nombre { text-shadow: 0 0 0.75rem rgb(232 233 243 / 0.6), 0 0 0.25rem var(--fondo); }
   @keyframes latido { 50% { opacity: 0.7; } }
 
-  .autocomp { display: flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; font-size: 0.8125rem; color: var(--tenue); cursor: pointer; }
+  .autocomp { display: flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; font-size: 0.8125rem; color: var(--tenue); cursor: var(--mano, pointer); }
   .autocomp input { width: 1.25rem; height: 1.25rem; margin: 0; accent-color: var(--tinta); }
 
   /* SPEC_CAPA1 §11, cinemática del primer Infinito (Pila.svelte): el número ya es ∞ y el resto de la Arena se apaga. */
@@ -484,7 +492,7 @@
   .ajustes { position: fixed; top: var(--margen); right: calc(var(--margen) - 0.8125rem); z-index: 6; display: flex; } /* el trazo del ícono, al ras de la lista */
   .icono {
     display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; background: none;
-    color: var(--apagado); cursor: pointer; transition: color 0.15s;
+    color: var(--apagado); cursor: var(--mano, pointer); transition: color 0.15s;
   }
   .icono:hover { color: var(--tinta); }
   .icono svg { fill: var(--fondo); stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }

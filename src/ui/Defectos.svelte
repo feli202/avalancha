@@ -155,7 +155,7 @@
   .lado { display: grid; gap: 0.75rem; }
   .grupos { display: flex; gap: 0.25rem; }
   .grupos button {
-    flex: 1; padding: 0.35rem 0.5rem; border: 0; background: rgb(159 227 245 / 0.06); color: var(--tenue); font: inherit; font-size: 0.8125rem; cursor: pointer;
+    flex: 1; padding: 0.35rem 0.5rem; border: 0; background: rgb(159 227 245 / 0.06); color: var(--tenue); font: inherit; font-size: 0.8125rem; cursor: var(--mano, pointer);
     clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%);
   }
   .grupos button[aria-pressed='true'] { color: var(--escarcha); background: rgb(159 227 245 / 0.16); }
@@ -167,7 +167,7 @@
   .cadena::before { content: ''; position: absolute; left: 2.25rem; top: 2rem; bottom: 2rem; width: 1px; background: linear-gradient(var(--hielo-linea), rgb(159 227 245 / 0.35), var(--hielo-linea)); }
   .emblema {
     position: relative; display: grid; grid-template-columns: 4.5rem 1fr; grid-template-rows: auto auto; align-items: center; column-gap: 0.75rem;
-    width: 100%; min-height: 4.5rem; padding: 0; border: 0; background: none; color: var(--apagado); font: inherit; text-align: left; cursor: pointer;
+    width: 100%; min-height: 4.5rem; padding: 0; border: 0; background: none; color: var(--apagado); font: inherit; text-align: left; cursor: var(--mano, pointer);
   }
   .emblema .red { grid-row: 1 / span 3; width: 4.5rem; height: 4.5rem; background: var(--fondo); }
   .emblema .nombre { align-self: end; font-size: 1.0625rem; font-weight: 600; transition: color 0.3s; }

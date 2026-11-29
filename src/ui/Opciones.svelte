@@ -9,7 +9,7 @@
   import { txt } from '../strings'
   import { AVISOS, ajustes, avisoActivo, quieto } from './ajustes.svelte'
   import { borrarPartida, guardarYa, juego, volverDeLaBeta, partidaActual, reemplazarPartida, tocarLogo } from './juego.svelte'
-  import { SECRETOS, desbloqueados, elegido, logroDe, nombreLogro, type Cosmetico } from './logros'
+  import { CURSORES, SECRETOS, conIgnicion, desbloqueados, elegido, logroDe, nombreLogro, type Cosmetico } from './logros'
   import Pantalla from './Pantalla.svelte'
   import { VERSION } from '../version.svelte'
   import { guardarImagen } from './foto.svelte'
@@ -36,10 +36,14 @@
   const enfocar = (el: HTMLElement) => el.focus()
 
   // ---------- Aspecto ----------
-  const TODOS: Record<Cosmetico, string[]> = { paleta: Object.keys(PALETAS), efecto: EFECTOS, marco: MARCOS, fondo: FONDOS }
+  const TODOS: Record<Cosmetico, string[]> = { paleta: Object.keys(PALETAS), efecto: EFECTOS, marco: MARCOS, fondo: FONDOS, cursor: CURSORES }
   const TIPOS = Object.keys(TODOS) as Cosmetico[]
-  const libres = $derived(Object.fromEntries(TIPOS.map((t) => [t, desbloqueados(t, TODOS[t], juego.logros)])) as Record<Cosmetico, string[]>)
-  const actual = $derived(Object.fromEntries(TIPOS.map((t) => [t, elegido(t, TODOS[t], ajustes[t], juego.logros)])) as Record<Cosmetico, string>)
+  /** Dibujos de los cursores para su tarjeta (normal y sobre algo clickeable). */
+  const DIBUJOS = import.meta.glob<string>('../assets/cursor/*@2x.png', { eager: true, import: 'default' })
+  const dibujo = (n: string) => DIBUJOS[`../assets/cursor/${n}@2x.png`]
+  const tiene = $derived(conIgnicion(juego.logros, juego.vistos))
+  const libres = $derived(Object.fromEntries(TIPOS.map((t) => [t, desbloqueados(t, TODOS[t], tiene)])) as Record<Cosmetico, string[]>)
+  const actual = $derived(Object.fromEntries(TIPOS.map((t) => [t, elegido(t, TODOS[t], ajustes[t], tiene)])) as Record<Cosmetico, string>)
   /** El logro que da un cosmético, como se lee en la tarjeta bloqueada: un secreto sin conseguir no dice su nombre. */
   const nombreBloqueo = (k: string) => (SECRETOS.includes(k) && !juego.logros[k] ? txt.logros.secretoOculto : nombreLogro(k))
   const elegir = (tipo: Cosmetico, id: string) => libres[tipo].includes(id) && (ajustes[tipo] = id)
@@ -124,7 +128,7 @@
 </script>
 
 {#snippet cosmeticos(tipo: Cosmetico, titulo: string, desc: string)}
-  <section class="grupo">
+  <section class="grupo" class:cursores={tipo === 'cursor'}>
     <header class="cabeza-grupo">
       <h3>{titulo}</h3>
       <span class="num cuenta">{txt.opciones.cuantos(libres[tipo].length, TODOS[tipo].length)}</span>
@@ -138,7 +142,12 @@
           class="tarjeta" class:libre data-tarjeta role="radio" aria-checked={actual[tipo] === id} aria-disabled={!libre}
           style:--i={i} onclick={() => elegir(tipo, id)}
         >
-          {#if tipo === 'marco'}
+          {#if tipo === 'cursor'}
+            <span class="vista cursor" aria-hidden="true">
+              {#if id === 'sistema'}<svg viewBox="-1 -1 14 21"><path d="M0 0v17l4.4-4 3.2 7.2 2.8-1.2-3.1-6.6h5.9Z" /></svg>
+              {:else}<img src={dibujo(id)} alt="" /><img src={dibujo(`${id}-mano`)} alt="" />{/if}
+            </span>
+          {:else if tipo === 'marco'}
             <canvas class="vista cuadrada" use:vistaMarco={{ id, paleta: actual.paleta, colores: coloresActuales }} aria-hidden="true"></canvas>
           {:else}
             <canvas class="vista" use:miniPila={{ clave: `${tipo}:${id}`, quieta: quieto() || tipo === 'paleta' || tipo === 'fondo' }} aria-hidden="true"></canvas>
@@ -149,10 +158,10 @@
               {txt.cosmeticos[tipo][id]}
             </span>
             {#if actual[tipo] === id}<span class="en-uso">{txt.opciones.enUso}</span>
-            {:else if !libre && logro}
+            {:else if !libre && (logro || tipo === 'cursor')}
               <span class="bloqueo">
                 <svg width="10" height="12" viewBox="0 0 12 14" aria-hidden="true"><rect x="1.5" y="6" width="9" height="7" rx="1" /><path d="M3.5 6V4a2.5 2.5 0 0 1 5 0v2" /></svg>
-                {txt.opciones.bloqueadoPor(nombreBloqueo(logro))}
+                {tipo === 'cursor' ? txt.opciones.cursorPide[id] : txt.opciones.bloqueadoPor(nombreBloqueo(logro!))}
               </span>
             {/if}
           </span>
@@ -171,6 +180,7 @@
         {@render cosmeticos('efecto', txt.opciones.efecto, txt.opciones.efectoDesc)}
         {@render cosmeticos('marco', txt.opciones.marco, txt.opciones.marcoDesc)}
         {@render cosmeticos('fondo', txt.opciones.fondo, txt.opciones.fondoDesc)}
+        {@render cosmeticos('cursor', txt.opciones.cursor, txt.opciones.cursorDesc)}
         <div class="foto">
           <button class="accion" onclick={guardarImagen}>{txt.opciones.foto}</button>
           <p class="desc">{txt.opciones.fotoDesc}</p>
@@ -420,7 +430,7 @@
   .rotulo { margin: 0 0 0.25rem; font-size: 0.875rem; color: var(--tenue); }
   .logo-estudio {
     display: inline-flex; align-items: baseline; gap: 0.5rem; min-height: 44px; padding: 0; border: 0; background: none;
-    color: var(--tinta); font: inherit; font-size: 1.25rem; font-weight: 600; letter-spacing: -0.01em; cursor: pointer;
+    color: var(--tinta); font: inherit; font-size: 1.25rem; font-weight: 600; letter-spacing: -0.01em; cursor: var(--mano, pointer);
   }
   .logo-estudio span { font-size: 1.5rem; color: var(--ambar); font-style: italic; }
 
@@ -436,13 +446,19 @@
     display: flex; flex-direction: column; padding: 0; border: 0; background: none; color: var(--tinta); font: inherit;
     text-align: left; cursor: not-allowed; animation: subir 0.45s calc(var(--i) * 0.03s) ease-out backwards;
   }
-  .tarjeta.libre { cursor: pointer; }
+  .tarjeta.libre { cursor: var(--mano, pointer); }
   .tarjeta .nombre { color: var(--tenue); font-weight: 500; transition: color 0.15s; }
   .tarjeta.libre:hover .nombre { color: var(--tinta); }
   .tarjeta[aria-checked='true'] .nombre { color: var(--ambar); font-weight: 600; }
   .tarjeta:not(.libre) .vista { filter: grayscale(1) brightness(0.45); }
   .vista { display: block; width: 100%; aspect-ratio: 3 / 2; height: auto; mask: radial-gradient(closest-side, #000 75%, transparent); } /* sin recuadro */
   .vista.cuadrada { aspect-ratio: 1; }
+  /* Cursores: el normal y el de sobre algo clickeable, a 2x (dibujos de 64 px a 48), nítidos. */
+  .vista.cursor { display: flex; align-items: center; justify-content: center; gap: 0.75rem; mask: none; }
+  .vista.cursor img { width: 3rem; height: 3rem; }
+  .vista.cursor svg { width: 1.5rem; fill: var(--fondo); stroke: var(--tinta); stroke-width: 1.2; stroke-linejoin: round; }
+  /* En touch no hay cursor: el grupo no se muestra. */
+  @media (hover: none), (pointer: coarse) { .cursores { display: none; } }
   .pie { display: grid; gap: 0.25rem; padding: 0.5rem 0 0; }
   .nombre { display: flex; align-items: center; gap: 0.5rem; font-size: 0.9375rem; font-weight: 600; }
   .tarjeta:not(.libre) .nombre { color: var(--apagado); }
@@ -458,13 +474,13 @@
   .lista { max-width: 44rem; }
   .fila {
     display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; min-height: 4.5rem; padding: 0.75rem 0;
-    border-top: 1px solid var(--borde); font-size: 1.0625rem; cursor: pointer;
+    border-top: 1px solid var(--borde); font-size: 1.0625rem; cursor: var(--mano, pointer);
   }
   .fila.sin-borde { border-top: 0; }
   .texto { display: grid; gap: 0.25rem; }
   .texto small { font-size: 0.8125rem; color: var(--tenue); }
-  .fila input[type='checkbox'] { flex: none; width: 1.25rem; height: 1.25rem; margin: 0; accent-color: var(--ambar); cursor: pointer; }
-  .fila input[type='range'] { flex: none; width: 12rem; height: 2.75rem; margin: 0; accent-color: var(--ambar); cursor: pointer; }
+  .fila input[type='checkbox'] { flex: none; width: 1.25rem; height: 1.25rem; margin: 0; accent-color: var(--ambar); cursor: var(--mano, pointer); }
+  .fila input[type='range'] { flex: none; width: 12rem; height: 2.75rem; margin: 0; accent-color: var(--ambar); cursor: var(--mano, pointer); }
   .fila.sub { padding-left: 1.25rem; }
   .avisos summary { list-style: none; }
   .avisos summary::-webkit-details-marker { display: none; }
@@ -476,7 +492,7 @@
   .notacion option { background: #0e101e; }
   .segmentos button {
     display: grid; gap: 0.125rem; justify-items: start; min-height: 3rem; padding: 0.375rem 0; border: 0; border-bottom: 1px solid transparent;
-    background: none; color: var(--apagado); font: inherit; font-size: 0.9375rem; cursor: pointer; transition: color 0.15s;
+    background: none; color: var(--apagado); font: inherit; font-size: 0.9375rem; cursor: var(--mano, pointer); transition: color 0.15s;
   }
   .segmentos button:hover { color: var(--tenue); }
   .segmentos button[aria-checked='true'] { color: var(--tinta); font-weight: 600; border-bottom-color: var(--tinta); }
@@ -488,13 +504,13 @@
 
   .accion {
     flex: none; min-height: 2.75rem; padding: 0 1.25rem; border: 1px solid var(--borde); background: none;
-    color: var(--tinta); font: inherit; font-size: 0.9375rem; font-weight: 600; cursor: pointer; transition: border-color 0.15s, background 0.15s;
+    color: var(--tinta); font: inherit; font-size: 0.9375rem; font-weight: 600; cursor: var(--mano, pointer); transition: border-color 0.15s, background 0.15s;
   }
   .accion:hover, .accion:focus-visible { border-color: var(--tinta); background: rgb(232 233 243 / 0.04); }
-  .accion:disabled { color: var(--apagado); border-color: var(--borde); background: none; cursor: default; }
+  .accion:disabled { color: var(--apagado); border-color: var(--borde); background: none; cursor: var(--flecha, default); }
   .accion.peligro { color: var(--coral); }
   .accion.peligro:hover, .accion.peligro:focus-visible { border-color: var(--coral); }
-  .secundario { min-height: 2.5rem; padding: 0; border: 0; background: none; color: var(--tenue); font: inherit; font-size: 0.9375rem; cursor: pointer; }
+  .secundario { min-height: 2.5rem; padding: 0; border: 0; background: none; color: var(--tenue); font: inherit; font-size: 0.9375rem; cursor: var(--mano, pointer); }
   .secundario:hover { color: var(--tinta); }
   .acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; margin: 0.5rem 0; }
   .nota { margin: 0.25rem 0; font-size: 0.875rem; color: var(--tenue); }

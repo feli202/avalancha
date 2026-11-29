@@ -16,6 +16,7 @@
 - Arena seca: grano de 3 px CSS contrastado con granos sueltos de 7 px más claros (`lienzo.ts`).
 - Tipografía Space Grotesk (`@fontsource/space-grotesk`), cifras tabulares.
 - Arena: una sola familia de controles (la de la tienda: pestañas de texto con línea, sin tarjetas, píldoras ni vidrio). Capa 1: placas de hielo y gemas ([../capa1/interfaz.md](../capa1/interfaz.md)).
+- **Cursor**: cosmético de logros (uno por capa, ver `docs/capa0/interfaz.md`). Punta facetada en SVG con los materiales de los íconos de la barra de capas (arena ámbar, gema de hielo, roca con grietas de lava), pasada a PNG 1x/2x con `node scripts/cursores.mjs` (Edge). Sobre lo clickeable se enciende con brillo y destello; con Reducir destellos, encendido sin brillo. En los componentes: `cursor: var(--mano, pointer)` y `var(--flecha, default)`, nunca `pointer`/`default` a secas.
 - Animaciones CSS continuas solo con `transform`/`opacity` (nada de animar `text-shadow`, `filter`, `box-shadow`).
 
 ## Sonido (`src/ui/sonido.ts`, todo Web Audio, sin archivos)

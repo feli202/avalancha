@@ -17,7 +17,7 @@
     display: flex; align-items: center; gap: 1rem; width: max-content; max-width: calc(100% - 2rem); padding: 0.5rem 0.6rem 0.5rem 1.1rem;
     font-size: 0.875rem; color: var(--escarcha); animation: fundido 0.5s ease-out;
   }
-  .version button { min-height: 2.75rem; padding: 0.4rem 1.1rem; font: inherit; font-weight: 600; color: var(--escarcha); cursor: pointer; white-space: nowrap; }
+  .version button { min-height: 2.75rem; padding: 0.4rem 1.1rem; font: inherit; font-weight: 600; color: var(--escarcha); cursor: var(--mano, pointer); white-space: nowrap; }
   @keyframes fundido { from { opacity: 0; } }
   /* Celular y tablet en vertical: abajo, sobre la barra de capas (arriba tapaba la Energía). */
   @media (orientation: portrait) and (max-width: 1100px) {

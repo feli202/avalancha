@@ -52,6 +52,6 @@
   .pila { width: 4rem; height: 4rem; border-radius: 0.9rem; box-shadow: 0 0 1.5rem rgb(159 227 245 / 0.18); }
   h2 { margin: 0; font-size: 1.3rem; font-weight: 600; letter-spacing: -0.02em; }
   p { margin: 0; font-size: 0.95rem; line-height: 1.45; color: var(--tenue); text-wrap: pretty; }
-  .secundario { min-height: 2.75rem; padding: 0.4rem 1rem; background: none; border: 0; color: var(--tenue); font: inherit; font-size: 0.9rem; cursor: pointer; }
+  .secundario { min-height: 2.75rem; padding: 0.4rem 1rem; background: none; border: 0; color: var(--tenue); font: inherit; font-size: 0.9rem; cursor: var(--mano, pointer); }
   @keyframes fundido { from { opacity: 0; } }
 </style>

@@ -105,8 +105,8 @@
   .discord { color: #a5b0ff; }
   .mal { color: #ff9a8a; }
   .acciones { display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; }
-  .secundario { min-height: 2.75rem; padding: 0 1rem; border: 1px solid var(--borde); background: none; color: var(--tenue); font: inherit; cursor: pointer; }
-  .cruz { position: absolute; top: 0.5rem; right: 0.5rem; width: 2.75rem; height: 2.75rem; display: grid; place-items: center; border: 0; background: none; color: var(--tenue); cursor: pointer; }
+  .secundario { min-height: 2.75rem; padding: 0 1rem; border: 1px solid var(--borde); background: none; color: var(--tenue); font: inherit; cursor: var(--mano, pointer); }
+  .cruz { position: absolute; top: 0.5rem; right: 0.5rem; width: 2.75rem; height: 2.75rem; display: grid; place-items: center; border: 0; background: none; color: var(--tenue); cursor: var(--mano, pointer); }
   .cruz svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.5; }
   @keyframes entrar { from { opacity: 0; } }
 </style>

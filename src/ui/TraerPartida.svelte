@@ -58,7 +58,7 @@
   .codigo { width: 100%; box-sizing: border-box; resize: none; font: 16px ui-monospace, monospace; color: var(--tenue); background: rgb(0 0 0 / 0.3);
     border: 1px solid var(--hielo-linea); border-radius: 0.4rem; padding: 0.5rem; } /* 16 px: Safari no hace zoom al enfocar */
   .acciones { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; }
-  .gema { min-height: 2.75rem; padding: 0.5rem 1.6rem; font: inherit; font-weight: 600; color: var(--escarcha); cursor: pointer; }
-  .gema:disabled { opacity: 0.6; cursor: default; }
-  .secundario { min-height: 2.75rem; padding: 0.4rem 1rem; background: none; border: 0; color: var(--tenue); font: inherit; font-size: 0.9rem; cursor: pointer; }
+  .gema { min-height: 2.75rem; padding: 0.5rem 1.6rem; font: inherit; font-weight: 600; color: var(--escarcha); cursor: var(--mano, pointer); }
+  .gema:disabled { opacity: 0.6; cursor: var(--flecha, default); }
+  .secundario { min-height: 2.75rem; padding: 0.4rem 1rem; background: none; border: 0; color: var(--tenue); font: inherit; font-size: 0.9rem; cursor: var(--mano, pointer); }
 </style>

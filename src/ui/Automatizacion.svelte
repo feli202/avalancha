@@ -223,7 +223,7 @@
   .todos { display: flex; gap: 0.6rem; }
   .todos button {
     min-height: 2.75rem; padding: 0 1.25rem; border: 1px solid var(--borde); background: none; color: var(--tenue);
-    font: inherit; font-size: 0.875rem; cursor: pointer; transition: color 0.15s, border-color 0.15s;
+    font: inherit; font-size: 0.875rem; cursor: var(--mano, pointer); transition: color 0.15s, border-color 0.15s;
   }
   .todos button:hover, .todos button:focus-visible { color: var(--tinta); border-color: var(--tenue); }
 
@@ -257,14 +257,14 @@
   input[type='radio'], input[type='checkbox'] { accent-color: var(--c); }
 
   .cantidad { display: flex; border: 1px solid var(--borde); }
-  .cantidad button { min-width: 2.6rem; min-height: 2rem; padding: 0 0.5rem; border: 0; background: none; color: var(--tenue); font: inherit; font-size: 0.8125rem; cursor: pointer; }
+  .cantidad button { min-width: 2.6rem; min-height: 2rem; padding: 0 0.5rem; border: 0; background: none; color: var(--tenue); font: inherit; font-size: 0.8125rem; cursor: var(--mano, pointer); }
   .cantidad button + button { border-left: 1px solid var(--borde); }
   .cantidad [aria-checked='true'] { background: color-mix(in srgb, var(--c) 16%, transparent); color: var(--tinta); font-weight: 600; }
 
   /* El interruptor: un riel con su punto y "auto" / "manual"; encendido, del color de lo que automatiza. */
   .interruptor {
     display: flex; align-items: center; gap: 0.45rem; min-width: 5.5rem; min-height: 2.75rem; padding: 0 0.25rem; border: 0; background: none;
-    color: var(--apagado); font: inherit; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; cursor: pointer;
+    color: var(--apagado); font: inherit; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; cursor: var(--mano, pointer);
   }
   .interruptor::before {
     content: ''; width: 1.9rem; height: 1rem; flex: none; border: 1px solid currentColor; border-radius: 1rem;
@@ -281,7 +281,7 @@
   .nota { font-size: 0.75rem; color: var(--apagado); }
   .orden { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; margin: 0; padding-left: 1.2rem; font-size: 0.875rem; }
   .orden li { display: flex; gap: 0.35rem; align-items: center; }
-  .orden button { min-width: 2rem; min-height: 2rem; padding: 0 0.4rem; background: none; border: 1px solid var(--borde); color: var(--tinta); cursor: pointer; }
+  .orden button { min-width: 2rem; min-height: 2rem; padding: 0 0.4rem; background: none; border: 1px solid var(--borde); color: var(--tinta); cursor: var(--mano, pointer); }
 
   /* El Infinito y sus reliquias, el detalle de la Cristalización: cristal de hielo, una luz fría arriba y líneas frías. */
   .cristal { width: 1.15rem; height: 1.15rem; flex: none; fill: rgb(159 227 245 / 0.18); stroke: var(--hielo); stroke-width: 1.3; stroke-linejoin: round; }
@@ -299,7 +299,7 @@
     .vistas { display: flex; border-bottom: 1px solid var(--borde); }
     .vistas button {
       flex: 1; min-height: 2.75rem; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; background: none;
-      color: var(--apagado); font: inherit; font-size: 0.9375rem; font-weight: 600; cursor: pointer;
+      color: var(--apagado); font: inherit; font-size: 0.9375rem; font-weight: 600; cursor: var(--mano, pointer);
     }
     .vistas [aria-selected='true'] { color: var(--tinta); border-bottom-color: var(--tinta); }
     .columnas { grid-template-columns: 1fr; }

@@ -85,7 +85,7 @@ export const SISTEMA: Record<string, string> = {
 export const secreto = (k: string, logros: Record<string, boolean>, vistos: Record<string, boolean>) =>
   !logros[k] && !!SISTEMA[k] && !vistos[SISTEMA[k]]
 
-export type Cosmetico = 'paleta' | 'efecto' | 'marco' | 'fondo'
+export type Cosmetico = 'paleta' | 'efecto' | 'marco' | 'fondo' | 'cursor'
 /** Recompensa de cada logro: solo cosmética (paletas.ts), sin efecto en el balance. */
 export const RECOMPENSA: Record<string, [Cosmetico, string]> = {
   derrumbe: ['efecto', 'blanco'], granos: ['paleta', 'brasa'], avalancha: ['efecto', 'estela'], colores: ['paleta', 'aurora'],
@@ -112,9 +112,16 @@ const PREMIOS: [string, string, string][] = [
   ...Object.entries(CFG.fondos).flatMap(([id, k]): [string, string, string][] => (k ? [[k, 'fondo', id]] : [])),
 ]
 
+/** Cursores (cursor.css): el del sistema y el de cada capa, con todos sus logros. La Capa 2 no tiene logros: el suyo llega
+ * con la Ignición (`ignicion` en `tiene`, de juego.vistos.capa3: ver `conIgnicion`). */
+export const CURSORES = ['sistema', 'arena', 'cristal', 'brasa']
+export const CURSOR_CAPA: Record<string, string[]> = { arena: Object.keys(LOGROS), cristal: Object.keys(LOGROS_C1), brasa: ['ignicion'] }
+export const conIgnicion = (logros: Record<string, boolean>, vistos: Record<string, boolean>) => ({ ...logros, ignicion: !!vistos.capa3 })
+
 /** Los cosméticos de un tipo que ya se pueden usar: el de siempre (el primero de la lista) y los de los logros conseguidos. */
 export const desbloqueados = (tipo: Cosmetico, todos: string[], tiene: Record<string, boolean>) =>
-  todos.filter((id, i) => i === 0 || PREMIOS.some(([k, t, r]) => t === tipo && r === id && tiene[k]))
+  todos.filter((id, i) => i === 0 || PREMIOS.some(([k, t, r]) => t === tipo && r === id && tiene[k]) ||
+    (tipo === 'cursor' && !!CURSOR_CAPA[id]?.every((k) => tiene[k])))
 
 /** El logro que da un cosmético (undefined para el de siempre). */
 export const logroDe = (tipo: Cosmetico, id: string) => PREMIOS.find(([, t, r]) => t === tipo && r === id)?.[0]

@@ -138,7 +138,7 @@
   .rotulo {
     max-width: min(17rem, calc(100vw - 1.5rem)); padding: 0.375rem 0.75rem; border: 0; border-left: 2px solid var(--c);
     background: rgb(7 8 15 / 0.82); color: var(--tinta); font: inherit; font-size: 0.875rem; line-height: 1.4;
-    text-align: left; text-wrap: pretty; cursor: pointer; animation: fundido 0.4s ease-out;
+    text-align: left; text-wrap: pretty; cursor: var(--mano, pointer); animation: fundido 0.4s ease-out;
   }
   @keyframes respirar { 50% { opacity: 0.35; } }
   @keyframes fundido { from { opacity: 0; } }

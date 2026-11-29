@@ -54,6 +54,6 @@
   dt { font-weight: 600; color: #ffb27a; }
   dd { margin: 0.1rem 0 0; color: var(--tenue); font-size: 0.9375rem; }
   .acciones { display: flex; gap: 0.75rem; flex-wrap: wrap; }
-  .secundario { min-height: 2.75rem; padding: 0 1rem; border: 1px solid var(--borde); background: none; color: var(--tenue); font: inherit; cursor: pointer; }
+  .secundario { min-height: 2.75rem; padding: 0 1rem; border: 1px solid var(--borde); background: none; color: var(--tenue); font: inherit; cursor: var(--mano, pointer); }
   @keyframes entrar { from { opacity: 0; } }
 </style>

@@ -1,0 +1,30 @@
+/* Cursor de cada capa (cosmético "cursor", logros.ts; dibujos de scripts/cursores.mjs). Solo con mouse: en touch no hay
+   --flecha ni --mano y todo queda como antes. Los componentes usan var(--mano, pointer) y var(--flecha, default).
+   Con "Reducir destellos" (.calma), sobre lo clickeable se enciende sin brillo ni destello. Punta en 3 3. */
+@media (hover: hover) and (pointer: fine) {
+  :root[data-cursor='arena'] {
+    --flecha: image-set(url('../assets/cursor/arena.png') 1x, url('../assets/cursor/arena@2x.png') 2x) 3 3, default;
+    --mano: image-set(url('../assets/cursor/arena-mano.png') 1x, url('../assets/cursor/arena-mano@2x.png') 2x) 3 3, pointer;
+  }
+  :root[data-cursor='arena'].calma {
+    --mano: image-set(url('../assets/cursor/arena-mano-calma.png') 1x, url('../assets/cursor/arena-mano-calma@2x.png') 2x) 3 3, pointer;
+  }
+  :root[data-cursor='cristal'] {
+    --flecha: image-set(url('../assets/cursor/cristal.png') 1x, url('../assets/cursor/cristal@2x.png') 2x) 3 3, default;
+    --mano: image-set(url('../assets/cursor/cristal-mano.png') 1x, url('../assets/cursor/cristal-mano@2x.png') 2x) 3 3, pointer;
+  }
+  :root[data-cursor='cristal'].calma {
+    --mano: image-set(url('../assets/cursor/cristal-mano-calma.png') 1x, url('../assets/cursor/cristal-mano-calma@2x.png') 2x) 3 3, pointer;
+  }
+  :root[data-cursor='brasa'] {
+    --flecha: image-set(url('../assets/cursor/brasa.png') 1x, url('../assets/cursor/brasa@2x.png') 2x) 3 3, default;
+    --mano: image-set(url('../assets/cursor/brasa-mano.png') 1x, url('../assets/cursor/brasa-mano@2x.png') 2x) 3 3, pointer;
+  }
+  :root[data-cursor='brasa'].calma {
+    --mano: image-set(url('../assets/cursor/brasa-mano-calma.png') 1x, url('../assets/cursor/brasa-mano-calma@2x.png') 2x) 3 3, pointer;
+  }
+  :root[data-cursor] { cursor: var(--flecha, auto); }
+  /* Los campos de texto y los enlaces, como siempre en el navegador. */
+  :root[data-cursor] :is(input:not([type='range'], [type='checkbox'], [type='radio']), textarea) { cursor: text; }
+  :root[data-cursor] a[href] { cursor: var(--mano, pointer); }
+}

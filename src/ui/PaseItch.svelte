@@ -90,6 +90,6 @@
   td { text-align: center; }
   .itch { color: var(--hielo); }
   .acciones { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; }
-  .gema { min-height: 2.75rem; padding: 0.5rem 1.4rem; font: inherit; font-weight: 600; color: var(--escarcha); cursor: pointer; }
-  .secundario { min-height: 2.75rem; padding: 0.4rem 1rem; background: none; border: 0; color: var(--tenue); font: inherit; font-size: 0.9rem; cursor: pointer; }
+  .gema { min-height: 2.75rem; padding: 0.5rem 1.4rem; font: inherit; font-weight: 600; color: var(--escarcha); cursor: var(--mano, pointer); }
+  .secundario { min-height: 2.75rem; padding: 0.4rem 1rem; background: none; border: 0; color: var(--tenue); font: inherit; font-size: 0.9rem; cursor: var(--mano, pointer); }
 </style>

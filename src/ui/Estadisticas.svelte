@@ -260,7 +260,7 @@
   .ayuda { margin: 0.5rem 0 0; font-size: 0.8125rem; color: var(--apagado); }
   .desglose { display: grid; grid-template-columns: 3rem 1fr; gap: 2rem; align-items: stretch; }
   .barra { display: flex; flex-direction: column; gap: 2px; min-height: 26rem; position: sticky; top: 1rem; max-height: calc(100dvh - 8rem); }
-  .segmento { flex-basis: 0; min-height: 2px; border-radius: 2px; transition: flex-grow 0.6s ease-out, opacity 0.2s; cursor: default; }
+  .segmento { flex-basis: 0; min-height: 2px; border-radius: 2px; transition: flex-grow 0.6s ease-out, opacity 0.2s; cursor: var(--flecha, default); }
   .segmento.apagado { opacity: 0.25; }
   .factores, .partes { list-style: none; margin: 0; padding: 0; }
   .factores > li { border-top: 1px solid var(--borde); transition: background 0.2s; }
@@ -268,7 +268,7 @@
   .fila {
     display: grid; grid-template-columns: 0.625rem 1fr auto 9rem 0.75rem; align-items: center; gap: 0.875rem; width: 100%;
     min-height: 3rem; padding: 0 0.5rem; border: 0; background: none; color: var(--tinta); font: inherit; font-size: 1rem;
-    text-align: left; cursor: pointer;
+    text-align: left; cursor: var(--mano, pointer);
   }
   .punto { width: 0.625rem; height: 0.625rem; border-radius: 50%; }
   .nombre { font-weight: 600; }
@@ -285,7 +285,7 @@
   .barra-v { display: flex; gap: 2px; height: 1.75rem; padding: 0.375rem; }
   .barra-v .segmento { min-width: 2px; min-height: 0; }
   .fuentes > li { border-top-color: var(--hielo-linea, var(--borde)); }
-  .fila.quieta { cursor: default; grid-template-columns: 0.625rem 1fr auto 9rem; min-height: 2.5rem; }
+  .fila.quieta { cursor: var(--flecha, default); grid-template-columns: 0.625rem 1fr auto 9rem; min-height: 2.5rem; }
   .fuentes .nula { opacity: 0.45; }
 
   /* Corridas */

@@ -235,7 +235,7 @@
   .indice { position: sticky; top: 1rem; align-self: start; display: grid; }
   .indice button {
     display: flex; align-items: center; gap: 0.625rem; min-height: 2.25rem; padding: 0; border: 0; background: none;
-    color: var(--tenue); font: inherit; font-size: 0.9375rem; text-align: left; cursor: pointer; transition: color 0.15s;
+    color: var(--tenue); font: inherit; font-size: 0.9375rem; text-align: left; cursor: var(--mano, pointer); transition: color 0.15s;
   }
   .indice button:hover { color: var(--tinta); }
   .indice .bloqueada { color: var(--apagado); }
@@ -259,7 +259,7 @@
   .curiosos { margin: 1rem 0 0; }
   .curiosos summary {
     display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; color: var(--c); font-size: 0.9375rem;
-    font-weight: 600; cursor: pointer; list-style: none;
+    font-weight: 600; cursor: var(--mano, pointer); list-style: none;
   }
   .curiosos summary::-webkit-details-marker { display: none; }
   .curiosos summary::before { content: ''; width: 0.375rem; height: 0.375rem; border: solid currentColor; border-width: 0 1.5px 1.5px 0; rotate: -45deg; transition: rotate 0.2s; }

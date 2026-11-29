@@ -640,6 +640,7 @@ export const en: typeof es = {
       fractal: 'Fractal', hielo: 'Ice', aurora: 'Aurora', vacio: 'Void',
       grietas: 'Cracks', tempano: 'Iceberg',
     },
+    cursor: { sistema: 'System', arena: 'Sand', cristal: 'Crystal', brasa: 'Ember' },
     especial: { lluvia: 'Grain rain when you type “sand”' },
   },
   version: { hay: 'Version 2.0: Layer 2, Fire is here. Update to play it', actualizar: 'Update', rotulo: 'Version' },
@@ -654,6 +655,9 @@ export const en: typeof es = {
     marcoDesc: 'The frame around the pile, on screen and in the mandala snapshot.',
     fondo: 'Background',
     fondoDesc: 'What shows behind the pile.',
+    cursor: 'Cursor',
+    cursorDesc: 'The mouse pointer. It lights up over anything you can click.',
+    cursorPide: { arena: 'Every Layer 0 achievement', cristal: 'Every Layer 1 achievement', brasa: 'Ignition' } as Record<string, string>,
     estudio: 'Studio',
     logoEstudio: 'Exponent',
 

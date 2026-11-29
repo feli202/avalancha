@@ -5,7 +5,7 @@ import { EFECTOS, MARCOS, PALETAS } from '../src/render/paletas'
 import { ESCENAS } from '../src/render/miniPilas'
 import { en } from '../src/strings/en'
 import { es } from '../src/strings/es'
-import { CAPAS, LOGROS, LOGROS_C1, RECOMPENSA, desbloqueados, elegido, nuevosLogros } from '../src/ui/logros'
+import { CAPAS, CURSORES, LOGROS, LOGROS_C1, RECOMPENSA, conIgnicion, desbloqueados, elegido, nuevosLogros } from '../src/ui/logros'
 import { ANILLO3, INFINITO, NIVEL_MAX_RED } from '../src/core'
 import { FONDOS } from '../src/render/paletas'
 
@@ -76,6 +76,16 @@ describe('logros', () => {
     expect(desbloqueados('paleta', Object.keys(PALETAS), {})).toEqual(['arena'])
     expect(desbloqueados('paleta', Object.keys(PALETAS), { granos: true })).toEqual(['arena', 'brasa'])
     expect(elegido('paleta', Object.keys(PALETAS), 'brasa', {})).toBe('arena') // elegida pero no ganada
+  })
+
+  it('el cursor de cada capa llega con todos sus logros; el de la Capa 2, con la Ignición', () => {
+    const todos = (ks: string[]) => Object.fromEntries(ks.map((k) => [k, true]))
+    const capa0 = todos(Object.keys(LOGROS)), capa1 = todos(Object.keys(LOGROS_C1))
+    expect(desbloqueados('cursor', CURSORES, { ...capa0, derrumbe: false })).toEqual(['sistema'])
+    expect(desbloqueados('cursor', CURSORES, capa0)).toEqual(['sistema', 'arena'])
+    expect(desbloqueados('cursor', CURSORES, capa1)).toEqual(['sistema', 'cristal'])
+    expect(desbloqueados('cursor', CURSORES, conIgnicion({}, { capa3: true }))).toEqual(['sistema', 'brasa'])
+    expect(elegido('cursor', CURSORES, 'cristal', capa0)).toBe('sistema')
   })
 })
 
