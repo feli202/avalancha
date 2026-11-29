@@ -169,6 +169,7 @@ Tabla (22/25):
 
 Lo que queda fuera y por qué:
 1. **Fuente al final:** de las 8:40 a la Ignición, colores (sector Pila × T actual, que sube de golpe tras el hito de 3.000 K) y la escarcha (Escarcha eterna desde la 1:00, 3 h antes que antes) se turnan arriba del 40 %; el bot corrige una vuelta tarde. Bajar el sector Pila (1,2 → 0,8) lo arregla al final pero alarga la 2.ª vuelta a 1,5 h. Propuesta: que el sector Pila escale con la T máxima (permanente, sube despacio) y no con la actual, o un tope al reparto de un sector.
+Probado (no adoptado): sector Pila con la T máxima → 23/25 (entran las vueltas cortas) pero la fuente sigue en 40–51 % (40 vueltas): tarde, calentar es casi instantáneo y la T máxima salta igual que la actual; además contradice `limpieza.md` (el reparto cambia con el ciclo). Bot con objetivo 30 % y sin subir Crecimiento: 33–38 vueltas sobre el 40 %, igual. Lo que sobra al final es estructural: sin el peso de la Presión de antes, al final solo quedan colores y escarcha para repartirse la producción.
 2. **Cargas 5 y vueltas cortas:** las cargas 5 van de 8:15 a 10:08; mientras quedan, cada vuelta suma un intento de ~2 min y no baja de 5 min. Leyendo la fila como "las 8 cargas 5 terminadas" y bajando sus metas, una deja de completarse; es de números (metas por Defecto, no un k_x común).
 3. **Espejo** +0:44: el Vidrio crece poco entre 3:30 y 5:00 (10^9,8 → 10^10,4); se puede abrir con la Fusión del Infinito como la Lupa con Temple 5.
 4. Las rondas son sensibles (±1–3 filas entre corridas casi iguales).
