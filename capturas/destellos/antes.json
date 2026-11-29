@@ -1,0 +1,41 @@
+{
+  "chica": {
+    "cuadros": 164,
+    "segundos": 6,
+    "dibujosPorSeg": 27.2,
+    "destellosPorSeg": 4.5,
+    "rectangulo": [
+      504,
+      256,
+      340,
+      256
+    ],
+    "peorAreaSimultanea": 0.894
+  },
+  "creciendo": {
+    "cuadros": 211,
+    "segundos": 6.4,
+    "dibujosPorSeg": 33,
+    "destellosPorSeg": 8.5,
+    "rectangulo": [
+      640,
+      168,
+      256,
+      340
+    ],
+    "peorAreaSimultanea": 0.664
+  },
+  "llena": {
+    "cuadros": 193,
+    "segundos": 6,
+    "dibujosPorSeg": 31.8,
+    "destellosPorSeg": 8.5,
+    "rectangulo": [
+      504,
+      0,
+      340,
+      256
+    ],
+    "peorAreaSimultanea": 0.874
+  }
+}

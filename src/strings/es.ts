@@ -756,7 +756,7 @@ export const es = {
     /** El mismo número, 1,23 × 10^46, en cada notación. */
     reducirDesc: 'Baja las animaciones y los destellos de la pila y de la interfaz: sin destellos de derrumbe, mica ni zoom de cámara, y nada que se mueva solo.',
     movimiento: 'Reducir movimiento',
-    calmaDesc: 'Las compras automáticas no encienden su fila y los números se actualizan más despacio. La pila no cambia.',
+    calmaDesc: 'Las compras automáticas no encienden su fila y los números se actualizan más despacio. La pila cambia de color más despacio y sus destellos son más tenues.',
     avisos: 'Avisos',
     avisosDesc: 'Los mensajes de abajo de la pantalla. Apagá los que no quieras ver.',
     tiposAviso: {

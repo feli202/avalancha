@@ -692,7 +692,7 @@ export const en: typeof es = {
     notacionDesc: 'How big numbers are written.',
     reducirDesc: 'Tones down animations and flashes on the pile and the interface: no topple flashes, mica sparkle or camera zoom, and nothing moves on its own.',
     movimiento: 'Reduce motion',
-    calmaDesc: 'Automatic purchases don’t light up their row and numbers update more slowly. The pile is unchanged.',
+    calmaDesc: 'Automatic purchases don’t light up their row and numbers update more slowly. The pile changes color more slowly and its flashes are dimmer.',
     avisos: 'Notices',
     avisosDesc: 'The messages at the bottom of the screen. Turn off the ones you don’t want.',
     tiposAviso: {

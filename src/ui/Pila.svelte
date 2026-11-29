@@ -162,6 +162,7 @@ import { SKIN_DEFECTO } from '../render/lienzo'
       if (sismo.length > 1000) sismo.shift() // nadie lo vacía hasta que aparece el sismógrafo
     }
     $effect(() => void (pila.destellos = ajustes.reducirDestellos))
+    $effect(() => void (pila.calma = ajustes.calma))
     $effect(() => void (pila.ahorro = ajustes.bateria))
     $effect(() => void (pila.resolucion = ajustes.bateria ? 0.5 : 1))
     let tocadoEn = performance.now()

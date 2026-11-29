@@ -1,0 +1,26 @@
+{
+  "chica": {
+    "cuadros": 163,
+    "segundos": 6,
+    "dibujosPorSeg": 27.1,
+    "destellosPorSeg": 0,
+    "rectangulo": null,
+    "peorAreaSimultanea": 0.06
+  },
+  "creciendo": {
+    "cuadros": 323,
+    "segundos": 6.1,
+    "dibujosPorSeg": 52.8,
+    "destellosPorSeg": 0,
+    "rectangulo": null,
+    "peorAreaSimultanea": 0.054
+  },
+  "llena": {
+    "cuadros": 255,
+    "segundos": 6.1,
+    "dibujosPorSeg": 41.8,
+    "destellosPorSeg": 0,
+    "rectangulo": null,
+    "peorAreaSimultanea": 0.036
+  }
+}

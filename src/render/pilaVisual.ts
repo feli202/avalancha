@@ -31,6 +31,15 @@ const PEDIDOS_AHORRO = 5
 const DESTELLO_MAX_S = 0.9 // el destello de derrumbe más largo (lienzo.ts: Estela, 3 × 0,3 s)
 const AMBIENTE_S = 1 / 15 // sin ahorro, la respiración de la arena (lenta) se redibuja a 15 fps aunque no caiga nada
 const APAGANDO_S = 1 / 31 // sin granos nuevos, los destellos que se apagan se redibujan a 30 fps (a ojo, igual que a 60)
+// WCAG 2.3.1, nunca más de 3 destellos por segundo (scripts/medir-destellos.mjs): cada celda se funde hacia su color nuevo
+// con esta constante de tiempo (lienzo.ts, fundir), más lenta con "Reducir destellos"; el destello de derrumbe, más tenue.
+const FUNDIDO_CELDA_S = 0.12
+const FUNDIDO_CELDA_CALMA_S = 0.25
+const FUERZA_CALMA = 0.5
+// Con mucha actividad (más de estas celdas derrumbadas desde la última subida) la grilla se sube como mucho así de seguido:
+// el parpadeo de una celda no depende de los fps.
+const ACTIVA_CELDAS = 2000
+const SUBIDAS_ACTIVA_S = 1 / 15
 
 /** Altura de celda de cada color, en el orden de CFG.colores (Ámbar, Coral, Jade, Violeta). */
 export const ALTURA_DE_COLOR = [3, 2, 0, 1]
@@ -87,6 +96,11 @@ export class PilaVisual {
   private redibujar = true
   private dibujadoEn = -Infinity
   private derrumboEn = -Infinity
+  private cambioEn = -Infinity
+  private dibujadoAhora = -Infinity
+  private subidoEn = -Infinity
+  private activas = 0
+  private tau = FUNDIDO_CELDA_S
   private pxDibujado = 0
   private brillosDibujados = ''
   private pedidoEn = -Infinity
@@ -236,6 +250,13 @@ export class PilaVisual {
   set destellos(reducir: boolean) {
     this.destello = reducir ? 0 : 1
     this.lz.destello = this.destello
+    this.redibujar = true
+  }
+
+  /** "Reducir destellos" de Ajustes: las celdas se funden más lento y el destello de derrumbe es más tenue. */
+  set calma(si: boolean) {
+    this.tau = si ? FUNDIDO_CELDA_CALMA_S : FUNDIDO_CELDA_S
+    this.lz.fuerza = si ? FUERZA_CALMA : 1
     this.redibujar = true
   }
 
@@ -393,6 +414,8 @@ export class PilaVisual {
       this.radio = r.radio
       for (const i of r.celdas) this.tDerrumbe[i] = this.ahora
       if (r.celdas.length) this.derrumboEn = this.ahora
+      if (r.hechos) this.cambioEn = this.ahora
+      this.activas += r.celdas.length
       this.guardarAlturas(r.alturas)
       this.contarAvalancha(r)
       for (const m of r.muestras) this.alMuestra?.(m)
@@ -440,22 +463,31 @@ export class PilaVisual {
     const igual = !this.sucio && !this.fundir && this.fundidoDesde < 0 && !this.redibujar
     if (igual && this.quieta) return // quieta: ni el brillo ni la cámara
     if (igual && px === this.pxDibujado && b === this.brillosDibujados) {
-      const espera = this.ahora - this.derrumboEn <= DESTELLO_MAX_S ? APAGANDO_S : this.ahorro ? Infinity : AMBIENTE_S
+      // Hasta que se apague el último destello y cada celda llegue a su color (6 constantes de tiempo: < 0,3 %).
+      const apagando = this.ahora - this.derrumboEn <= DESTELLO_MAX_S || this.ahora - this.cambioEn <= 6 * this.tau
+      const espera = apagando ? APAGANDO_S : this.ahorro ? Infinity : AMBIENTE_S
       if (hace < espera) return
     }
     this.redibujar = false
     this.pxDibujado = px
     this.brillosDibujados = b
     this.dibujadoEn = ahoraMs
+    // Fundido de cada celda (lienzo.ts): cuánto se acerca a lo nuevo según el tiempo de la pila desde el dibujo anterior.
+    let suave = Math.min(1, 1 - Math.exp(-(this.ahora - this.dibujadoAhora) / this.tau))
+    this.dibujadoAhora = this.ahora
     if (this.fundir) {
       // Lo que se veía hasta ahora (texturas y escala viejas) queda en u_viejo y se funde con la foto nueva.
       this.fundir = false
-      lz.pintar(pxAntes || px, brillos, 0, this.ahora, this.dpr, this.focoDe(pxAntes || px))
+      lz.pintar(pxAntes || px, brillos, 0, this.ahora, this.dpr, this.focoDe(pxAntes || px), suave)
       lz.guardarViejo()
       this.fundidoDesde = this.ahora
+      suave = 1 // la foto nueva entra de golpe: el fundido de 0,2 s ya la funde con lo de antes
     }
-    if (this.sucio) {
+    // Con mucha actividad, la grilla nueva espera a SUBIDAS_ACTIVA_S de la anterior (mientras tanto se sigue fundiendo).
+    if (this.sucio && (this.activas < ACTIVA_CELDAS || this.ahora - this.subidoEn >= SUBIDAS_ACTIVA_S || suave === 1)) {
       this.sucio = false
+      this.activas = 0
+      this.subidoEn = this.ahora
       lz.subir(this.alturas, this.tDerrumbe)
       this.alturas = null
     }
@@ -465,7 +497,7 @@ export class PilaVisual {
       if (f <= 0) (this.fundidoDesde = -1), (f = 0)
     }
     this.ultimosBrillos = brillos
-    lz.pintar(px, brillos, f, this.ahora, this.dpr, this.focoDe(px))
+    lz.pintar(px, brillos, f, this.ahora, this.dpr, this.focoDe(px), suave)
   }
 
   /** El foco para el shader, solo si la pila se sale de él: encuadrada entra entera y no hay nada que desenfocar. */

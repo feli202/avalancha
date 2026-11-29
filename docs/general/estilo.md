@@ -12,7 +12,7 @@
 
 - Fondo azul noche casi negro `#07080F` con viñeteado suave.
 - Colores de interfaz: Ámbar `#FFB547`, Coral `#FF6B6B`, Jade `#2DD4A7`, Violeta `#9B7BFF`.
-- En la pila el brillo va al revés de la frecuencia: Ámbar (3 granos, ~59 %) arena al atardecer `#8A5320` sin luz propia, Coral `#A4574F`, Jade `#3FE0B4` y Violeta `#C2A8FF` con luz propia. Paletas alternativas (logros, daltonismo) en `src/render/paletas.ts`.
+- En la pila el brillo va al revés de la frecuencia: Ámbar (3 granos, ~59 %) arena al atardecer `#8A5320` sin luz propia, Coral `#A4574F`, Jade `#4AC1A1` y Violeta `#AD9ADA` con luz propia (antes `#3FE0B4` y `#C2A8FF`; bajados para los ojos). Paletas alternativas (logros, daltonismo) en `src/render/paletas.ts`.
 - Arena seca: grano de 3 px CSS contrastado con granos sueltos de 7 px más claros (`lienzo.ts`).
 - Tipografía Space Grotesk (`@fontsource/space-grotesk`), cifras tabulares.
 - Arena: una sola familia de controles (la de la tienda: pestañas de texto con línea, sin tarjetas, píldoras ni vidrio). Capa 1: placas de hielo y gemas ([../capa1/interfaz.md](../capa1/interfaz.md)).
@@ -29,7 +29,8 @@
 
 ## Accesibilidad
 
-- **Reducir destellos** (Ajustes → Juego, prendido por defecto): compras automáticas sin destello ni sonido, nada cambia de brillo más de 3 veces por segundo. La pila no se toca.
+- **Destellos de la pila**: con cualquier ajuste, nunca más de 3 por segundo en un área grande (WCAG 2.3.1; ver [../capa0/pila.md](../capa0/pila.md), Ojos).
+- **Reducir destellos** (Ajustes → Juego, prendido por defecto): compras automáticas sin destello ni sonido, nada cambia de brillo más de 3 veces por segundo; en la pila, las celdas se funden más lento y el destello de derrumbe es la mitad.
 - **Reducir movimiento** (aparte; por defecto sigue `prefers-reduced-motion`): apaga destellos de la pila, escarcha, reflejos, rotación del marco; en `<html>` deja los bucles CSS en una vuelta y transiciones instantáneas.
 - Paleta para daltonismo (las alturas también se distinguen por brillo).
 - Todo jugable con teclado. Botones táctiles de 44 px en el celular.
