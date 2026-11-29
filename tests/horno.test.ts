@@ -71,7 +71,7 @@ describe('el Horno', () => {
   it('Crisol sube las Brasas al fundir; Calor latente, la Temperatura', () => {
     const s = { ...desde(c), cristalesTotales: INFINITO }
     expect(brasasAlFundir(s)).toBe(1 + c.horno.crisol)
-    expect(temperatura(s) - temperatura({ ...s, fuego: { ...s.fuego, horno: { ...s.fuego.horno, calor_latente: 0 } } })).toBeCloseTo(c.horno.calor_latente * 50, 9)
+    expect(temperatura(s) - temperatura({ ...s, fuego: { ...s.fuego, horno: { ...s.fuego.horno, calor_latente: 0 } } })).toBeCloseTo(c.horno.calor_latente * CFG2.horno.mejoras.calor_latente.K, 9)
   })
   it('Motor etapa 2 con El Horno', () => expect(etapaMotor(desde(c))).toBe(2))
 })

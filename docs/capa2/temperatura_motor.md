@@ -6,7 +6,7 @@ Se mide en Kelvin, arranca en 300 K (temperatura ambiente) y la Ignición es a 5
 
 - Sube con: las Brasas totales (la fuente principal), Compactación II de fuego (cada compresión suma un poco) y una mejora del Horno:
 
-$$ T = 300 + 815 \cdot B_{\text{tot}}^{0{,}165} \cdot 1{,}02^{\text{Esquirla de fuego}} + 0{,}05 \cdot \text{compresiones (con Compresión térmica)} + 50 \cdot \text{Calor latente} $$
+$$ T = 300 + 815 \cdot B_{\text{tot}}^{0{,}165} \cdot 1{,}02^{\text{Esquirla de fuego}} + 0{,}05 \cdot \text{compresiones (con Compresión térmica)} + 90 \cdot \text{Calor latente} $$
 
 La primera Brasa ya da ~1.100 K (por eso la primera vuelta tarda ~70 min y no 17 h); 3.000 K llega con ~600 Brasas totales (8:28 en el simulador) y la Ignición con ~10^5.
 
