@@ -4,7 +4,7 @@ import { CFG2 } from './config2'
 import { congelada, infinitoRoto } from './formulas'
 import { lechoInfinito, tieneFuego } from './fuego'
 import { conserva, efectoRed, memoria } from './red'
-import { AUTOS, estadoInicial, type State } from './state'
+import { AUTOS, AUTOS_BETA, estadoInicial, type State } from './state'
 
 const U = CFG.compresion.umbrales_log10
 /** log10 del umbral de la próxima Compresión (Infinity si ya no quedan). Con Lecho infinito, la 17 + j pide 295 × 1,25^j. */
@@ -42,10 +42,11 @@ export const autoDisponible = (s: State, clave: string) =>
   clave === 'escarcha' ? efectoRed(s, 'deshielo', 'auto_ruptura') > 0 && !tieneFuego(s, 'frio') : // Romper la Escarcha: con Deshielo (§9); la eterna no se rompe
   clave === 'escarcha_mejoras' ? tieneFuego(s, 'deshielo') && tieneFuego(s, 'frio') : // Deshielo automático (fuego)
   clave === 'fundicion' ? tieneFuego(s, 'memoria') : // Fundición automática (Capa 2): con Memoria eterna
+  AUTOS_BETA.includes(clave) ? s.fuego.fundiciones >= CFG2.fundicion.auto_estratos_fundiciones : // Permeabilidad / Presión (beta): desde la 2.ª Fundición
   clave in POR_MEMORIA ? memoria(s) >= POR_MEMORIA[clave] : memoria(s) >= 1 || s.compresiones >= CFG.autocompradores[clave]
 /** Lo tiene y está prendido: compra solo. */
 export const autoActivo = (s: State, clave: string) => autoDisponible(s, clave) && s.auto[clave]
 
-/** Bloque 10, "Encender todo" / "Apagar todo": todos los autocompradores que el jugador tiene. */
-export const encenderTodo = (s: State, si: boolean): State =>
-  ({ ...s, auto: { ...s.auto, ...Object.fromEntries(AUTOS.filter((k) => autoDisponible(s, k)).map((k) => [k, si])) } })
+/** Bloque 10, "Encender todo" / "Apagar todo": todos los autocompradores que el jugador tiene (los de la beta, solo con `beta`). */
+export const encenderTodo = (s: State, si: boolean, beta = false): State =>
+  ({ ...s, auto: { ...s.auto, ...Object.fromEntries(AUTOS.filter((k) => autoDisponible(s, k) && (beta || !AUTOS_BETA.includes(k))).map((k) => [k, si])) } })

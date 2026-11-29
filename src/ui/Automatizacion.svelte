@@ -6,7 +6,7 @@
   // Aparecen los que el jugador tiene, más el siguiente como silueta. Pantalla fija: solo scrollea cada lista.
   import { flip } from 'svelte/animate'
   import {
-    AUTOS, CFG, COMPRAS_AUTO, MODOS, autoDisponible, brasasAlFundir, esquirlasAlRomper, cristalesAlInfinito, encenderTodo, escarchaEterna, fusionAutomatica, fusionInfinito, infinitoRoto, relicarioFuego,
+    AUTOS, AUTOS_BETA, CFG, CFG2, COMPRAS_AUTO, MODOS, autoDisponible, brasasAlFundir, esquirlasAlRomper, cristalesAlInfinito, encenderTodo, escarchaEterna, fusionAutomatica, fusionInfinito, infinitoRoto, relicarioFuego,
     type Automat, type Cantidad, type Regla,
   } from '../core'
   import { txt } from '../strings'
@@ -15,6 +15,7 @@
   import { leerLog10 } from './numeroTexto'
   import Decimal from 'break_infinity.js'
   import { juego, nombreAuto } from './juego.svelte'
+  import { esBeta } from '../guardado/guardado'
 
   const a = txt.automat
   const rr = txt.cristal.relicario
@@ -25,19 +26,22 @@
     caudal: 'var(--tinta)', ambar: 'var(--ambar)', coral: 'var(--coral)', jade: 'var(--jade)', violeta: 'var(--violeta)',
     cascada: 'var(--ambar)', mutaciones: 'var(--ambar)', compresion_auto: 'var(--tinta)', infinito: 'var(--hielo)', escarcha: 'var(--hielo)', escarcha_mejoras: 'var(--hielo)',
     fundicion: '#ff8a3d', // la brasa de la llama de la Red
+    estratos_perm: 'var(--hielo)', estratos_pres: 'var(--ambar)', // la gema de hielo y la placa de prensa de la ficha
   }
 
   /** Lo que se ve: lo que tiene y el primero que todavía no (silueta). */
-  const tiene = $derived(new Set(AUTOS.filter((k) => autoDisponible(s, k))))
-  const sig = $derived(AUTOS.find((k) => !tiene.has(k)))
-  const compras = $derived(COMPRAS_AUTO.filter((k) => tiene.has(k) || k === sig))
+  // Capa 2 (beta): Permeabilidad y Presión de los estratos, solo con la marca; se ven siempre, cerrados hasta la 2.ª Fundición.
+  const beta = $derived(esBeta(juego))
+  const tiene = $derived(new Set(AUTOS.filter((k) => autoDisponible(s, k) && (beta || !AUTOS_BETA.includes(k)))))
+  const sig = $derived(AUTOS.find((k) => !tiene.has(k) && !AUTOS_BETA.includes(k)))
+  const compras = $derived([...COMPRAS_AUTO.filter((k) => tiene.has(k) || k === sig), ...(beta ? AUTOS_BETA : [])])
   // Romper la Escarcha (SPEC_CAPA1 §9): se ve desde que se abre la Escarcha; se activa con Deshielo.
   // Con la Escarcha eterna (beta) no se rompe: en su lugar, Deshielo automático compra sus mejoras.
   // Capa 2 (beta): la Fundición automática se ve desde la primera Fundición; se activa con Memoria eterna.
   const reinicios = $derived(['compresion_auto', 'infinito', 'escarcha', 'escarcha_mejoras', 'fundicion'].filter((k) => tiene.has(k) ||
     (k === 'escarcha' ? s.escarcha.abierta && !escarchaEterna(s) : k === 'escarcha_mejoras' ? escarchaEterna(s) : k === 'fundicion' ? s.fuego.fundiciones > 0 : k === sig)))
   const POR_MEMORIA: Record<string, number> = { cascada: 2, mutaciones: 3, infinito: 4 }
-  const desbloqueo = (k: string) => (k === 'fundicion' ? a.memoriaEterna : k === 'escarcha' ? a.deshielo : k === 'escarcha_mejoras' ? a.deshieloFuego : k in POR_MEMORIA ? a.memoria(POR_MEMORIA[k]) : a.bloqueado(CFG.autocompradores[k]))
+  const desbloqueo = (k: string) => (AUTOS_BETA.includes(k) ? a.fundiciones(CFG2.fundicion.auto_estratos_fundiciones) : k === 'fundicion' ? a.memoriaEterna : k === 'escarcha' ? a.deshielo : k === 'escarcha_mejoras' ? a.deshieloFuego : k in POR_MEMORIA ? a.memoria(POR_MEMORIA[k]) : a.bloqueado(CFG.autocompradores[k]))
 
   const alternar = (k: string) => (juego.s = { ...juego.s, auto: { ...juego.s.auto, [k]: !juego.s.auto[k] } })
   const automat = (cambio: Partial<Automat>) => (juego.s = { ...juego.s, automat: { ...juego.s.automat, ...cambio } })
@@ -78,8 +82,8 @@
   <header class="cabeza">
     <h1 id="automat-titulo">{a.titulo}</h1>
     <div class="todos">
-      <button onclick={() => (juego.s = encenderTodo(juego.s, true))}>{a.encender}</button>
-      <button onclick={() => (juego.s = encenderTodo(juego.s, false))}>{a.apagar}</button>
+      <button onclick={() => (juego.s = encenderTodo(juego.s, true, beta))}>{a.encender}</button>
+      <button onclick={() => (juego.s = encenderTodo(juego.s, false, beta))}>{a.apagar}</button>
     </div>
   </header>
 
@@ -100,7 +104,9 @@
               {@render marca(k)}
               <div><b>{nombreAuto(k)}</b>{#if !si}<small>{desbloqueo(k)}</small>{:else if a.que[k]}<small>{a.que[k]}</small>{/if}</div>
             </div>
-            {#if si}
+            {#if si && AUTOS_BETA.includes(k)}
+              {@render interruptor(k)}
+            {:else if si}
               <label class="campo">{a.cada}
                 <input type="number" inputmode="numeric" min={CFG.automatizacion.intervalo_s} max={MAX_S} value={s.automat.intervalo[k]}
                   onchange={(e) => automat({ intervalo: { ...juego.s.automat.intervalo, [k]: num(e, CFG.automatizacion.intervalo_s) } })} />{a.seg}

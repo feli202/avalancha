@@ -33,6 +33,7 @@ lleno_k = Abismo.lleno_x si está en su tope (el 1 siempre), si no 1
 El término cúbico hace que se suban parejos.
 
 Los botones de Permeabilidad y Presión compran manteniendo apretado (`src/ui/mantener.ts`): una al apretar, pausa de 0,3 s y después cada vez más rápido hasta 20 por segundo; se corta al soltar, al salir del botón o sin Cristales.
+Capa 2 (beta): desde la 2.ª Fundición, autocompradores de Permeabilidad y Presión ([automatizacion.md](automatizacion.md)); la ficha muestra debajo de las dos mejoras sus interruptores (los mismos del panel).
 
 ## Vista: el embudo 2D
 

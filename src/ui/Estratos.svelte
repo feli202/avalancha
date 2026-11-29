@@ -3,7 +3,7 @@
   // física en un worker que solo vive mientras esta pantalla está abierta) y al costado la ficha del estrato elegido.
   import Decimal from 'break_infinity.js'
   import {
-    CFG1, CFG2, ESTRATOS, MEJORAS_HORNO, abrirEstrato, costoAbrir, costoHorno, costoMejora, cristalesDe, densidad, hayEstratos,
+    AUTOS_BETA, CFG1, CFG2, ESTRATOS, autoDisponible, MEJORAS_HORNO, abrirEstrato, costoAbrir, costoHorno, costoMejora, cristalesDe, densidad, hayEstratos,
     hornoEncendido, lleno, mejorarEstrato, mejorarHorno, presion, presionEstrato, puedeAbrir, puedeMejorar, puedeMejorarHorno, tieneFuego,
     vidrioPorSegundo, type MejoraEstrato, type MejoraHorno,
   } from '../core'
@@ -14,7 +14,8 @@
   import { ayuda, type Tip } from './ayudas.svelte'
   import { velocidadEstrato } from './desglose'
   import { formato, formatoMult } from './formato'
-  import { juego } from './juego.svelte'
+  import { esBeta } from '../guardado/guardado'
+  import { juego, nombreAuto } from './juego.svelte'
   import { mantener } from './mantener'
   import { elegido } from './logros'
   import * as sonido from './sonido'
@@ -35,6 +36,7 @@
     return h.efectos[k](f(valorHorno(k, L)), f(valorHorno(k, L + 1)))
   }
   const s = $derived(juego.s)
+  const alternarAuto = (k: string) => (juego.s = { ...juego.s, auto: { ...juego.s.auto, [k]: !juego.s.auto[k] } })
   const cuesta = (c: Decimal) => txt.cristal.red.costo(formato(c, true))
   const SUMA: Record<MejoraEstrato, number> = { perm: E.permeabilidad.suma_gamma, pres: E.presion.suma_w }
   function hacer(n: typeof juego.s) {
@@ -182,6 +184,15 @@
               <small class="num">{efecto('pres', s.estratos.pres[foco])}</small><small class="num">{t.presQue(formatoMult(SUMA.pres))}</small></span>
             <span class="costo num">{formato(costoMejora(s, 'pres', foco), true)}</span>
           </button>
+          {#if esBeta(juego) && autoDisponible(s, AUTOS_BETA[0])}
+            <!-- Capa 2 (beta): acceso a los autocompradores de la Automatización (el mismo interruptor) -->
+            <div class="autos">
+              {#each AUTOS_BETA as k, i (k)}
+                <button class="auto" style:--c={i ? 'var(--ambar)' : 'var(--hielo)'} role="switch" aria-checked={s.auto[k]} aria-label={txt.autoDe(nombreAuto(k))}
+                  onclick={() => alternarAuto(k)}>{i ? t.pres : t.perm} · {s.auto[k] ? txt.auto : txt.manual}</button>
+              {/each}
+            </div>
+          {/if}
         {:else if foco === s.estratos.abiertos}
           <button class="compra gema abrir" aria-disabled={!puedeAbrir(s)} onclick={() => hacer(abrirEstrato(juego.s))}>
             <span><b>{t.abrir}</b></span><small class="num">{cuesta(costoAbrir(s))}</small>
@@ -278,6 +289,14 @@
   .prensa:not([aria-disabled='true']):active { translate: 0 2px; }
   .prensa[aria-disabled='true'] { cursor: default; filter: saturate(0.4) brightness(0.8); }
 
+  /* Interruptores de los autocompradores de los estratos (como el "auto" de la tienda). */
+  .autos { display: flex; justify-content: space-between; gap: 0.5rem; }
+  .auto { min-height: 2rem; padding: 0 0.25rem; border: 0; background: none; color: var(--apagado); font: inherit; font-size: 0.75rem; cursor: pointer; }
+  .auto::before { content: ''; display: inline-block; width: 0.375rem; height: 0.375rem; margin-right: 0.375rem; border: 1px solid currentColor; border-radius: 50%; vertical-align: 0.0625rem; }
+  .auto[aria-checked='true'] { color: var(--c); }
+  .auto[aria-checked='true']::before { background: currentColor; }
+  .ficha:has(.autos) .mejora small + small { display: none; } /* lugar para los interruptores; la fórmula está en "Cómo funciona" */
+
   .compra { --b: 1.1rem; display: grid; gap: 0.15rem; min-height: 2.75rem; padding-block: 0.7rem; font-size: 0.9375rem; }
   .compra .num:last-child { color: var(--hielo); }
   .compra[aria-disabled='true'] .num:last-child { color: var(--apagado); }
@@ -320,6 +339,7 @@
     .mejora { column-gap: 0.5rem; }
     .ic { width: 1.5rem; height: 1.5rem; }
     .prensa { padding: 0.5rem 0.9rem 0.7rem; }
+    .auto { min-height: 2.75rem; }
     .que { display: none; }
   }
   /* Celulares bajos: la Presión total se ve en la Arena y en "Cómo funciona"; acá el lugar es para la escena. */

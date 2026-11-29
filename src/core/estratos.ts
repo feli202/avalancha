@@ -102,6 +102,17 @@ export function abrirEstrato(s: State): State {
   return { ...s, cristales: s.cristales.sub(costoAbrir(s)), estratos: { ...s.estratos, abiertos: k + 1, s: n } }
 }
 
+/** Autocomprador de Permeabilidad o Presión (Capa 2, beta): sube el estrato más barato mientras cueste a lo sumo
+ * Cristales / 10^autocompradores_umbral_log10, para dejar Cristales para la Red (como la Cascada deja Energía). */
+export function mejorarEstratosSolo(s: State, que: MejoraEstrato): State {
+  for (;;) {
+    let k = 0
+    for (let i = 1; i < s.estratos.abiertos; i++) if (costoMejoraLog10(que, i, s.estratos[que][i]) < costoMejoraLog10(que, k, s.estratos[que][k])) k = i
+    if (!puedeMejorar(s, que, k) || s.cristales.log10() < costoMejoraLog10(que, k, s.estratos[que][k]) + CFG1.autocompradores_umbral_log10) return s
+    s = mejorarEstrato(s, que, k)
+  }
+}
+
 /** Sube un nivel de Permeabilidad o Presión del estrato k; si no se puede, devuelve el mismo estado. */
 export function mejorarEstrato(s: State, que: MejoraEstrato, k: number): State {
   if (!puedeMejorar(s, que, k)) return s

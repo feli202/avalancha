@@ -138,8 +138,8 @@ export const es = {
     apagar: 'Apagar todo',
     compras: 'Compras',
     reinicios: 'Reinicios',
-    nombres: { caudal: 'Caudal', cascada: 'Cascada', mutaciones: 'Mutaciones', compresion_auto: 'Compresión', infinito: 'Infinito', escarcha: 'Romper la Escarcha', escarcha_mejoras: 'Mejoras de la Escarcha', fundicion: 'Fundición' } as Record<string, string>,
-    que: { cascada: 'Lo más barato primero, dejando Energía para los colores', mutaciones: 'Las cuatro, lo más barato primero' } as Record<string, string>,
+    nombres: { caudal: 'Caudal', cascada: 'Cascada', mutaciones: 'Mutaciones', compresion_auto: 'Compresión', infinito: 'Infinito', escarcha: 'Romper la Escarcha', escarcha_mejoras: 'Mejoras de la Escarcha', fundicion: 'Fundición', estratos_perm: 'Permeabilidad de los estratos', estratos_pres: 'Presión de los estratos' } as Record<string, string>,
+    que: { cascada: 'Lo más barato primero, dejando Energía para los colores', mutaciones: 'Las cuatro, lo más barato primero', estratos_perm: 'El estrato más barato primero, dejando Cristales para la Red', estratos_pres: 'El estrato más barato primero, dejando Cristales para la Red' } as Record<string, string>,
     interruptor: (n: string) => `Autocomprador de ${n}`,
     cada: 'Cada',
     seg: 's',
@@ -175,6 +175,8 @@ export const es = {
     fundicionApenas: 'Funde apenas llegás a 1e308 Cristales totales (fuera de un Defecto).',
     fundicionMejora: 'Con Fusión del Infinito puede esperar a multiplicar tus Brasas totales.',
     fundicionNota: (x: string) => `Funde cuando tus Brasas totales quedarían ×${x}.`,
+    // Capa 2 (beta): Permeabilidad y Presión de los estratos
+    fundiciones: (n: number) => `Fundí ${n} veces`,
   },
   cristal: {
     cristales: 'Cristales',
