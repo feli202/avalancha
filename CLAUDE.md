@@ -71,3 +71,5 @@ python balance/sim_capa2.py              # Capa 2: tabla de hitos, fuentes y hue
 - `balance` — correr simuladores, probe y tests de balance; orden para cambiar números.
 - `publicar-pages` — publicar la build en GitHub Pages (rama `main`).
 - `zip-itch` — zip para itch.io y galaxy.click y prueba con `itch-falso`.
+
+Somos dos trabajando: hacé git pull al empezar, trabajá en una rama propia y no hagas push a main.

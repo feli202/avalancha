@@ -27,3 +27,9 @@ privado/
 
 # Tráiler: finales en 4K (400 MB)
 marketing/trailer/final/
+
+# Colaboración: nunca al repo
+.env
+.env.*
+.claude/settings.local.json
+CLAUDE.local.md
