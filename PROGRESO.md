@@ -12,6 +12,8 @@ Historia completa hasta la 1.0: `docs/historial/progreso_hasta_1.0.md` (no leer 
 
 **2026-11-28, Estratos (para todos, sin publicar):** el estrato elegido se nota: marco de hielo con brillo y pulso lento (naranja el 9), los demás apenas más apagados, el brillo pasa al nuevo en 0,26 s, nombre del estrato con brillo y fundido en la ficha; con Reducir destellos o ahorro, sin pulso ni transición (borde fijo). Mirado en 1366×768, 390×844 y 360×640 (estratos 1, 3, 4, 8 y 9); capturas en `capturas/estrato_foco/` (`scripts/capturas-foco.mjs`). Fps no medidos.
 
+**2026-11-28, fusión automática de reliquias (para todos, sin publicar; rama `julian/fix-autofusion-reliquias`):** "Fusionar solas" (Engarces II) solo corría dentro de `elegir`/`pulir`, nunca en el bucle: prender el interruptor, comprar Engarces II o cargar la partida con tres iguales no fusionaba nada hasta la próxima reliquia. Ahora `tick` llama a `fusionarSolas` (mismas condiciones que "Fusionar" a mano; también offline). El interruptor ya se guardaba y se conserva al hacer un Infinito y al fundir: sin cambio de guardado ni migración. Tests nuevos en `tests/relicario.test.ts` (prendida, apagada, sin Engarces II, tras recargar, tras Infinito y fundir). `npm test` 592 en verde, `test:lento` 20/20, tsc y svelte-check 0 errores, build ok. Mirado en 1366×768 (prender el interruptor en Automatización fusiona en el acto; recargando sigue prendido y fusiona) y 375×812 sin scroll; fps no medidos.
+
 Antes, **Versión 1.0.0**: Capa 0 + Capa 1 completas. Publicada en https://feli202.github.io/avalancha/ (rama `main`, build de 2b31992, Escarcha recalibrada). Código en `master`.
 
 **Publicado 2026-11-28:** `main` da48dde = build de master 4bb2059 (2.0 + correcciones de la Capa 1 + brillo del estrato elegido).

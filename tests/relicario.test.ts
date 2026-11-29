@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import {
   CFG, CFG1, INFINITO, TIPOS, cascadaC, cauceRel, caudal, conFoto, desequipar, efectoNivel, elegir, elegirSola, equipar,
   equiparMejores, escalon, espacios, estadoInicial, fusionables, fusionar, fusionarTodo, infinito, mutacionesRel, tick,
-  tipoAutomatico, valor, disolver, costoPulido, type Pieza, type Regla, type State,
+  tipoAutomatico, valor, disolver, costoPulido, fundir, NODOS, type Pieza, type Regla, type State,
 } from '../src/core'
 import { deserializar, serializar } from '../src/guardado/guardado'
 import { LADO } from '../src/render/pila'
@@ -226,6 +226,54 @@ describe('Relicario: regla automática', () => {
     expect(elegirSola(s).relicario.piezas[0].tipo).toBe(TIPOS[(TIPOS.indexOf('cauce') + 1) % 3])
     const auto = tick(con({ regla: regla({ modo: 'fijo', orden: ['mutaciones', 'cauce', 'cascada'] }) }, { ...lleno, infinitos: 1, red: { ...estadoInicial().red, memoria: 4 } }), 0.05)
     expect(auto.relicario.piezas[0].tipo).toBe('mutaciones')
+  })
+})
+
+describe('Relicario: fusión automática en el bucle', () => {
+  const ida = (e: unknown) => deserializar(JSON.stringify({ version: 3, estado: e, guardadoEn: 0, vistos: {}, record: 0, logros: {} })).estado
+  const plano = (s: State) => JSON.parse(serializar({ estado: s, guardadoEn: 0, vistos: {}, record: 0, logros: {} })).estado
+  // Tres Ámbar que ya estaban antes de comprar Engarces II o de prender el interruptor (sin elegir ninguna reliquia nueva).
+  const tres = (fusionar: boolean, engarces2 = 1) => {
+    const ps = [pz('cauce'), pz('cauce'), pz('cauce'), pz('cascada')]
+    return con({ piezas: ps, equipadas: [ps[0].id], regla: regla({ fusionar }) }, { infinitos: 4, red: { ...estadoInicial().red, engarces2 } })
+  }
+  const niveles = (s: State) => s.relicario.piezas.map((p) => `${p.tipo}${p.nivel}`).sort()
+
+  it('prendida: el tick fusiona lo que ya estaba, igual que "Fusionar" a mano, y la nueva queda en el engarce', () => {
+    const s = tres(true)
+    const n = tick(s, 0.05)
+    expect(niveles(n)).toEqual(niveles(fusionarTodo(s)))
+    expect(niveles(n)).toEqual(['cascada0', 'cauce1'])
+    expect(n.relicario.equipadas).toEqual([n.relicario.piezas.find((p) => p.tipo === 'cauce')!.id])
+  })
+
+  it('apagada, o sin Engarces II: el tick no fusiona', () => {
+    expect(niveles(tick(tres(false), 0.05))).toEqual(['cascada0', 'cauce0', 'cauce0', 'cauce0'])
+    expect(niveles(tick(tres(true, 0), 0.05))).toEqual(['cascada0', 'cauce0', 'cauce0', 'cauce0'])
+  })
+
+  it('tras recargar la partida el interruptor sigue como estaba y la fusión sigue andando', () => {
+    for (const f of [true, false]) {
+      const r = ida(plano(tres(f)))
+      expect(r.relicario.regla.fusionar).toBe(f)
+      expect(niveles(tick(r, 0.05))).toEqual(f ? ['cascada0', 'cauce1'] : ['cascada0', 'cauce0', 'cauce0', 'cauce0'])
+    }
+  })
+
+  it('sigue activa después de un Infinito (vuelta nueva) y de fundir con Engarces II comprado otra vez', () => {
+    const inf = infinito({ ...tres(false), ...lleno })
+    expect(inf.relicario.regla.fusionar).toBe(false)
+    const s = infinito({ ...tres(true), ...lleno })
+    expect(s.relicario.regla.fusionar).toBe(true)
+    // Fundir (fin de vuelta) conserva el interruptor; con Engarces II comprado otra vez, el bucle fusiona.
+    const tope: State = { ...tres(true), infinitos: 40, compresiones: CFG.compresion.umbrales_log10.length, cristales: INFINITO, cristalesTotales: INFINITO,
+      red: Object.fromEntries(Object.keys(NODOS).map((k) => [k, 4])) }
+    const f = fundir(tope)
+    expect(f).not.toBe(tope)
+    expect(f.relicario.regla.fusionar).toBe(true)
+    const t = tres(true)
+    const vuelta = { ...f, red: { ...f.red, engarces2: 1 }, relicario: { ...f.relicario, piezas: t.relicario.piezas } }
+    expect(niveles(tick(vuelta, 0.05))).toEqual(['cascada0', 'cauce1'])
   })
 })
 
