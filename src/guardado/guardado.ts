@@ -1,6 +1,6 @@
 // Guardado (SPEC 8): la partida como JSON con versión. Puro: el almacenamiento entra como Almacen.
 import Decimal from 'break_infinity.js'
-import { CARGAS, CFG, DEFECTOS, campoInvalido, ESTRATOS, MODOS, MUTACIONES, NIVEL_MAX_RED, NODOS_FUEGO, TIPOS, espacios, estadoInicial, infinito, maxCascada, maxMutacion, migrarRelicario, acomodar, ordenarDeFuego, relicarioFuego, toparCristales, MEJORAS_HORNO, COMPRAS_ESQUIRLAS, type Pieza, type State } from '../core'
+import { CARGAS, CFG, DEFECTOS, campoInvalido, ESTRATOS, MODOS, MUTACIONES, NIVEL_MAX_RED, NODOS_FUEGO, redConFuego, TIPOS, espacios, estadoInicial, infinito, maxCascada, maxMutacion, migrarRelicario, acomodar, ordenarDeFuego, relicarioFuego, toparCristales, MEJORAS_HORNO, COMPRAS_ESQUIRLAS, type Pieza, type State } from '../core'
 import type { Almacen } from './almacen'
 import { limpiarHistorial, type Historial } from './historial'
 import type { Contadores } from '../ui/secretos'
@@ -127,7 +127,7 @@ export function deserializar(texto: string): Partida {
     estratos: { abiertos: ent(e.estratos.abiertos, ESTRATOS), s: e.estratos.s.map(pos), perm: e.estratos.perm.map((n) => ent(n)), pres: e.estratos.pres.map((n) => ent(n)) },
   }
   const { estado: topada, devueltas } = toparCristales(leida)
-  const red = topada.red
+  const red = redConFuego(topada.red, fuego.nodos) // después del tope: subir a nv4 no devuelve Cristales
   const conRed = { ...estadoInicial(), red, fuego } // los topes de Cascada y Mutaciones dependen de la Red; los Engarces, también del Engaste de lava
   const infinitos = ent(e.infinitos)
   const relicario = leerRelicario(e.relicario, infinitos, espacios(conRed))

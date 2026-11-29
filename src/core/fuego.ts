@@ -50,8 +50,12 @@ export function brasasAlFundir(s: State) {
   return Math.floor(10 ** x + 1e-9)
 }
 
+/** Un nodo con fuego queda en nv4 (Violeta) para siempre: al fundir y al cargar (también partidas de antes de este arreglo). */
+export const redConFuego = (red: State['red'], nodos: string[]): State['red'] =>
+  ({ ...red, ...Object.fromEntries(nodos.filter((id) => id in red).map((id) => [id, NIVEL_MAX_RED])) })
+
 /** Funde las Capas 0 y 1: se conservan la Automatización (interruptores, su configuración y la regla de las reliquias), las
- * estadísticas y todo el fuego. Memoria eterna: la vuelta arranca con Memoria nv4 y sus compresiones. Escarcha eterna: la
+ * estadísticas y todo el fuego. Los nodos con fuego arrancan en nv4. Memoria eterna: también sus compresiones. Escarcha eterna: la
  * Escarcha (espesor, Esquirlas y mejoras) sigue entera. */
 export function fundir(s: State): State {
   if (!puedeFundir(s)) return s
@@ -59,15 +63,14 @@ export function fundir(s: State): State {
   const i = estadoInicial()
   const t: State = {
     ...i, granos: 0, // granos_iniciales es solo para la primera partida
-    auto: s.auto, automat: { ...s.automat, espera: 0 }, relicario: { ...i.relicario, regla: s.relicario.regla },
+    red: redConFuego(i.red, s.fuego.nodos), auto: s.auto, automat: { ...s.automat, espera: 0 }, relicario: { ...i.relicario, regla: s.relicario.regla },
     ...(tieneFuego(s, 'frio') && { escarcha: s.escarcha }),
     tiempoTotal: s.tiempoTotal, granosTotales: s.granosTotales, mejorCorrida: s.mejorCorrida, compresionesSinAmbar: s.compresionesSinAmbar,
     defectos: { ...i.defectos, completos: DEFECTOS.filter((_, k) => s.fuego.cargas[k] > 1) }, // con una carga 2–5 hecha, completo desde el inicio
     fuego: { ...s.fuego, brasas: s.fuego.brasas + b, brasasTotales: s.fuego.brasasTotales + b, fundiciones: s.fuego.fundiciones + 1, vuelta: 0, ultimoInfinitoLog10: 0 },
   }
   if (!tieneFuego(t, 'memoria')) return t
-  const m = { ...t, red: { ...t.red, memoria: NIVEL_MAX_RED } }
-  return { ...m, compresiones: Math.min(compresionesConservadas(m), CFG.compresion.umbrales_log10.length) }
+  return { ...t, compresiones: Math.min(compresionesConservadas(t), CFG.compresion.umbrales_log10.length) }
 }
 
 /** El nivel de fuego se compra con Brasas, con el nodo en nv4 en esta vuelta; es permanente. */

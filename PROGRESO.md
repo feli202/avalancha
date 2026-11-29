@@ -12,6 +12,8 @@ Historia completa hasta la 1.0: `docs/historial/progreso_hasta_1.0.md` (no leer 
 
 **2026-11-28, Estratos (para todos, sin publicar):** el estrato elegido se nota: marco de hielo con brillo y pulso lento (naranja el 9), los demás apenas más apagados, el brillo pasa al nuevo en 0,26 s, nombre del estrato con brillo y fundido en la ficha; con Reducir destellos o ahorro, sin pulso ni transición (borde fijo). Mirado en 1366×768, 390×844 y 360×640 (estratos 1, 3, 4, 8 y 9); capturas en `capturas/estrato_foco/` (`scripts/capturas-foco.mjs`). Fps no medidos.
 
+**2026-11-28, nodos con fuego en nv4 permanente (para todos, sin publicar; rama `julian/brasa-nivel4-permanente`):** un nodo con fuego queda en nv4 (Violeta) siempre: al fundir arranca cada vuelta en nv4 (antes solo Memoria eterna; Lecho infinito quedaba en Ámbar) y al cargar, las partidas con nodos de fuego en nivel bajo suben a nv4 sin cobrar ni devolver Cristales (`redConFuego` en `src/core/fuego.ts`, usada en `fundir` y en `deserializar`). Sin `esBeta`, como todo el fuego desde la 2.0. Tests nuevos en `tests/fuego.test.ts` (3 vueltas seguidas y migración con y sin marca). `npm test` 590 en verde, tsc/svelte-check 0 errores, build ok. `test:capa2` (medido aislado, contra master): Ignición 9:47 → 10:53, Inercia eterna vuelve a su ventana, 3.000 K sale (9:19), Presión 42,2 % → 47,2 %, hueco igual (53 min): falta recalibrar (simulador primero). No mirado en el navegador.
+
 Antes, **Versión 1.0.0**: Capa 0 + Capa 1 completas. Publicada en https://feli202.github.io/avalancha/ (rama `main`, build de 2b31992, Escarcha recalibrada). Código en `master`.
 
 **Publicado 2026-11-28:** `main` da48dde = build de master 4bb2059 (2.0 + correcciones de la Capa 1 + brillo del estrato elegido).
