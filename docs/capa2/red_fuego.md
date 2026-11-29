@@ -20,16 +20,16 @@ En el orden en que los compra el bot (por precio; empate: el orden de esta tabla
 | Eco | Resonancia | El Eco también cuenta las Brasas totales: Eco += p × 300 × B_tot^0,2 | 2 | 2:58 |
 | Compactación | Densidad ígnea | La Temperatura suma ×1,5 a la Densidad | 3 | 3:06 |
 | Defectos | Fallas | Abre las cargas 2–5 de los Defectos 1–4 | 5 | 3:22 |
-| Frío | Escarcha eterna | La Escarcha no se rompe y da Esquirlas por segundo | 9 | 3:52 |
+| Frío | Escarcha eterna | La Escarcha no se rompe y da Esquirlas por segundo | 12 | 3:52 |
 | Inercia | Inercia eterna | El impulso de los estratos ×(1 + √(horas de la vuelta)) | 10 | 4:20 |
 | Presión | Magma | El peso de los Estratos ×(1 + 0,2 × (T − 300)/1000) | 26 | 4:31 |
 | Cristalografía | Cristal fundido | Cada Infinito suma 10 s de Vidrio | 32 | 4:55 |
-| Ruptura | Fusión del Infinito | Los Cristales pasan de 1e308 (las Brasas empiezan a escalar) | 32 | 5:05 |
+| Ruptura | Fusión del Infinito | Los Cristales pasan de 1e308 (las Brasas empiezan a escalar) | 45 | 4:54 |
 | Germen | Hielo y fuego | La Escarcha crece ×(1 + 0,5 × (T − 300)/1000) | 45 | 6:02 |
-| Engarces | Relicario de fuego | Inventario doble; una reliquia de cada tipo por Infinito, fusión y engarce solos | 74 | 6:38 |
+| Engarces | Relicario de fuego | Inventario doble; una reliquia de cada tipo por Infinito, fusión y engarce solos | 100 | 6:30 |
 | Capilaridad | Convección | Flujo de los 8 estratos ×(1 + 0,5 × (T − 300)/1000) | 88 | 7:05 |
 | Sedimento II | Sedimento fundido | El exponente del Vidrio (0,01 × s_8) ×1,5 | 122 | 7:40 |
-| Defectos II | Fallas profundas | Abre las cargas 2–5 de los Defectos 5–8 | 170 | 8:16 |
+| Defectos II | Fallas profundas | Abre las cargas 2–5 de los Defectos 5–8 | 220 | 7:39 |
 | Compactación II | Compresión térmica | Cada compresión suma 0,05 K | 241 | 8:28 |
 | Eco II | Eco del Horno | Vidrio ×10^(0,001 × p × log10 C) | 337 | 8:53 |
 | Deshielo | Deshielo automático | Autocompradores para las mejoras de la Escarcha | 472 | 9:18 |

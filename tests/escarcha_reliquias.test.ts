@@ -114,7 +114,7 @@ describe('Relicario de fuego', () => {
     for (const t of TIPOS) expect(ambares(s, t)).toBe(llenas.filter((p) => p.tipo === t).reduce((a, p) => a + 3 ** p.nivel, 0) + 30)
   })
   it('al encenderlo migra la configuración sin perder poder: elige la pendiente, trae la espera y solo cambia por mejores', () => {
-    const antes = conRel({ ...base([]), fuego: { ...base([]).fuego, brasas: 99 }, red: { ...i0.red, engarces: 4 } }, {
+    const antes = conRel({ ...base([]), fuego: { ...base([]).fuego, brasas: CFG2.red_fuego.engarces.precio }, red: { ...i0.red, engarces: 4 } }, {
       piezas: [pieza(1, 'cauce', 2), pieza(2, 'cascada', 1), pieza(3, 'mutaciones', 3), pieza(4, 'mutaciones', 0), pieza(5, 'mutaciones', 0)],
       equipadas: [1, 2], pendiente: 5, faltan: 1, espera: [pieza(6, 'mutaciones', 0)],
       regla: { ...i0.relicario.regla, modo: 'fijo', orden: ['mutaciones', 'cauce', 'cascada'] },

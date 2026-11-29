@@ -15,7 +15,6 @@ import { SKIN_DEFECTO } from '../render/lienzo'
   import * as sonido from './sonido'
   import { grabacion } from './grabacion'
   import { GRIETAS } from './grietas'
-  import { esBeta } from '../guardado/guardado'
   import { Rafaga } from './rafaga'
 
   const ANILLO_SEP = 8 // px CSS entre la pila y el anillo de Compresión
@@ -81,7 +80,7 @@ import { SKIN_DEFECTO } from '../render/lienzo'
   let implotando = $state(false)
   // Con un reloj y no con animationend: la estela puede no animar (Reducir destellos) o salir de `efectos` antes de terminar.
   let implotaHasta = 0
-  // Lecho infinito (beta): compresiones seguidas no reinician la animación; se cuentan (×N).
+  // Compresiones seguidas (Lecho infinito, entrada a un Defecto): compresiones seguidas no reinician la animación; se cuentan (×N).
   const rafaga = new Rafaga()
   let seguidas = $state(0)
   // En las ligeras la pila de pantalla no se vacía: sigue con lo que tenía más lo de la corrida nueva (la completa sí la vacía).
@@ -238,7 +237,7 @@ import { SKIN_DEFECTO } from '../render/lienzo'
       manoAntes = juego.aMano
       // Comprimir (a mano o la automática): implosión. La pila de pantalla se congela con lo que tenía.
       if (s.compresiones > compAntes) {
-        const vista = rafaga.comprimir(s.compresiones - compAntes, ahora, esBeta(juego))
+        const vista = rafaga.comprimir(s.compresiones - compAntes, ahora)
         seguidas = rafaga.n
         granosExtra = vista === 'completa' || implotando ? 0 : granosAntes
         if (vista === 'completa') {
@@ -531,7 +530,7 @@ import { SKIN_DEFECTO } from '../render/lienzo'
     25%, 70% { opacity: 1; transform: scale(1); }
     100% { opacity: 0; transform: translateY(-2rem); }
   }
-  /* Compresión ligera (seguidas, beta): la pila no implota; la estela gira encima, un brillo chico en vez del destello que
+  /* Compresión ligera (seguidas): la pila no implota; la estela gira encima, un brillo chico en vez del destello que
      tapa la pantalla y la Densidad más corta, para que entre una cada CICLO_MS (rafaga.ts). */
   .estela.ligera { opacity: 0.6; }
   .destello.ligera {

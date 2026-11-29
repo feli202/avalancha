@@ -297,13 +297,13 @@ def play_arena(P, defect, check, t_now, stats):
             if which: A.buy_basic(which)
             if human or mem >= 2: A.buy_casc()
             if human or mem >= 3: A.buy_mut()
+        # metas (antes que la compresion: con la meta alcanzada se gana, no se comprime; como puedeComprimir del juego)
+        if defect and A.E >= meta:
+            return t, A, True
         # compresion
         if A.tier < len(COMP) and A.E >= COMP[A.tier] and (human or auto_all or A.tier >= au['compresion_auto']):
             A.tier += 1; A.reset_run(); A.m = P.mods(defect)
             continue
-        # metas
-        if defect and A.E >= meta:
-            return t, A, True
         if CURVA is not None: CURVA.append((t, A.E))
         if defect:  # el Infinito (a mano o automatico) no saca de un Defecto: solo la meta o abandonar
             if not broken: A.E = min(A.E, INF)

@@ -1,6 +1,7 @@
 import Decimal from 'break_infinity.js'
 import { CFG } from './config'
 import { CFG2 } from './config2'
+import { metaAlcanzada } from './defectos'
 import { congelada, infinitoRoto } from './formulas'
 import { lechoInfinito, tieneFuego } from './fuego'
 import { conserva, efectoRed, memoria } from './red'
@@ -14,7 +15,10 @@ export const umbralLog10 = (s: State) =>
 export const ultimaCompresion = (s: State) => umbralLog10(s) === Infinity || (!infinitoRoto(s) && umbralLog10(s) > CFG.infinito_log10)
 
 // Contra la Energía y no su log10 (M4): la misma regla que las compras, sin el redondeo del logaritmo.
-export const puedeComprimir = (s: State) => !congelada(s) && umbralLog10(s) < Infinity && s.energia.gte(Decimal.pow10(umbralLog10(s)))
+// Con la meta del Defecto alcanzada no se comprime: se gana en el tick siguiente. Si no, con un umbral más bajo que la meta
+// (siempre lo hay con Lecho infinito) la Compresión dejaba la Energía en 0 antes de mirar la meta y el Defecto no terminaba.
+export const puedeComprimir = (s: State) =>
+  !congelada(s) && !metaAlcanzada(s) && umbralLog10(s) < Infinity && s.energia.gte(Decimal.pow10(umbralLog10(s)))
 
 /** SPEC 4.7: reinicia la corrida y sube la Densidad; si no se llegó al umbral, devuelve el mismo estado. */
 export function comprimir(s: State): State {

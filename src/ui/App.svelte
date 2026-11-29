@@ -221,6 +221,15 @@
       <div class="contenido">
         <Tienda />
         {#if v.compresion}
+          <!-- La casilla va junto a la meta que usa: la del umbral de Compresión (separada, debajo de su panel; si no, del botón grande),
+               nunca debajo de la meta del Defecto, que no comprime. -->
+          {#snippet casillaAuto()}
+            {#if autoDisponible(s, 'compresion_auto') && !comp.final}
+              <label class="autocomp aparece" data-guia="auto_compresion_auto" use:ayuda={() => ayudaSimple(txt.compresionAuto, txt.guia.que.auto)}>
+                <input type="checkbox" checked={s.auto.compresion_auto} onchange={alternarAutoComp} /> {txt.compresionAuto}
+              </label>
+            {/if}
+          {/snippet}
           {#if separada}
             <button class="comprimir aparte aparece" class:encendida={puedeComprimir(s)} disabled={!puedeComprimir(s)} onclick={comprimirYa} aria-keyshortcuts="C">
               <span class="nombre">{txt.comprimir}</span>
@@ -229,6 +238,7 @@
                 {#if !comp.final}{' · '}{txt.compresion(s.compresiones + 1)} · {txt.meta(comp.meta)} · <b>{txt.progreso(comp.p)}</b>{:else}{' · '}{txt.compresionesTodas}{/if}
               </span>
             </button>
+            {@render casillaAuto()}
           {/if}
           <!-- Después de la última Compresión la meta es el Infinito: el primero llega solo; los siguientes, con este botón. -->
           <button class="comprimir aparece" data-guia="compresion" use:ayuda={() => ayudaComprimir(juego.s)} disabled={!lista} onclick={accion} aria-keyshortcuts="C">
@@ -243,11 +253,7 @@
               {:else if s.infinitos > 0 && (comp.final || alInf)} · <b class="hielo">{txt.cristal.ganados(formato(cristalesAlInfinito(s)))}</b>{/if}
             </span>
           </button>
-          {#if autoDisponible(s, 'compresion_auto') && !comp.final}
-            <label class="autocomp aparece" data-guia="auto_compresion_auto" use:ayuda={() => ayudaSimple(txt.compresionAuto, txt.guia.que.auto)}>
-              <input type="checkbox" checked={s.auto.compresion_auto} onchange={alternarAutoComp} /> {txt.compresionAuto}
-            </label>
-          {/if}
+          {#if !separada}{@render casillaAuto()}{/if}
         {/if}
       </div>
       <!-- Beta: Fundir, debajo del Infinito y fuera de lo que scrollea (sin pantalla propia); bloqueado con su requisito hasta poder usarse. -->
@@ -449,7 +455,7 @@
   .comprimir:disabled { cursor: var(--flecha, default); }
   .comprimir.aparte { margin-top: 1rem; padding: 0.5rem 0; }
   .comprimir.aparte .nombre { font-size: 1rem; }
-  .comprimir.aparte + .comprimir { margin-top: 0; }
+  .comprimir.aparte + .comprimir, .comprimir.aparte + .autocomp + .comprimir { margin-top: 0; }
   .comprimir.aparte.encendida .nombre { color: var(--tinta); }
   .comprimir .nombre { color: var(--apagado); transition: color 0.6s; }
   /* Se puede comprimir: el texto se enciende y late, a la vez que el anillo (Pila.svelte). */
