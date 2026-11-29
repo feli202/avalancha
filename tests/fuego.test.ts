@@ -3,7 +3,7 @@
 import Decimal from 'break_infinity.js'
 import { describe, expect, it } from 'vitest'
 import {
-  CFG, CFG1, CFG2, INFINITO, NODOS, brasasAlFundir, cristalesAlInfinito, comprarFuego, comprimir, densidad, ecoLog10, estadoInicial, fundir, infinito,
+  CFG, CFG1, CFG2, INFINITO, NIVEL_MAX_RED, NODOS, NODOS_FUEGO, brasasAlFundir, efectoRed, nivelRed, cristalesAlInfinito, comprarFuego, comprimir, densidad, ecoLog10, estadoInicial, fundir, infinito,
   puedeFundir, temperatura, tick, umbralLog10, type State,
 } from '../src/core'
 import { deserializar, serializar, type Partida } from '../src/guardado/guardado'
@@ -56,7 +56,7 @@ describe('Fundición', () => {
     expect(s.fuego).toMatchObject({ brasas: 4, brasasTotales: 11, fundiciones: 3, nodos: ['eco'] })
     expect(s.cristales.eq(0) && s.cristalesTotales.eq(0) && s.energia.eq(0)).toBe(true)
     expect([s.infinitos, s.compresiones, s.estratos.abiertos, s.escarcha.logX, s.defectos.completos.length]).toEqual([0, 0, 0, 0, 0])
-    expect(Object.values(s.red).every((n) => n === 0)).toBe(true)
+    expect(Object.entries(s.red).every(([k, n]) => n === (k === 'eco' ? 4 : 0))).toBe(true) // el nodo con fuego queda en nv4
     expect(s.escarcha.abierta).toBe(false)
     expect(s.auto.caudal).toBe(false)
     expect(s.automat.intervalo.caudal).toBe(7)
@@ -98,6 +98,26 @@ describe('nivel de fuego de los nodos', () => {
     const medio = CFG.automatizacion.intervalo_s / 2
     expect(tick(s, medio).automat.segundos).toBe(1)
     expect(tick(fundir(enTope()), medio).automat.segundos).toBe(0)
+  })
+
+  it('un nodo con fuego queda en nv4 tras fundir, en cada vuelta (Lecho infinito igual que Memoria eterna)', () => {
+    const nodos = ['memoria', 'sedimentacion', 'eco']
+    let s = fundir(conFuego(enTope(), { nodos }))
+    for (let v = 0; v < 3; v++) {
+      expect([s.red.memoria, s.red.sedimentacion, s.red.eco, s.red.cascada_plus]).toEqual([4, 4, 4, 0])
+      s = fundir({ ...s, cristales: INFINITO, cristalesTotales: INFINITO })
+    }
+  })
+
+  // Antes solo Memoria eterna se ponía en nv4 al fundir (Desborde y Lecho infinito quedaban con la llama y los 4 cuadros vacíos).
+  it.each(NODOS_FUEGO)('%s encendido con brasa: tras fundir arranca la vuelta en nv4 con el efecto de nv4 activo', (id) => {
+    const s = comprarFuego(conFuego(enTope(), { brasas: 1e9 }), id)
+    expect(s.fuego.nodos).toEqual([id])
+    const t = fundir(s)
+    expect(nivelRed(t, id)).toBe(NIVEL_MAX_RED)
+    const efectos = Object.entries(NODOS[id]).filter(([, v]) => Array.isArray(v) && v.length === NIVEL_MAX_RED) as [string, number[]][]
+    expect(efectos.length).toBeGreaterThan(0)
+    for (const [k, v] of efectos) expect(efectoRed(t, id, k)).toBe(v[NIVEL_MAX_RED - 1])
   })
 
   it('Lecho infinito: compresiones pasadas las 17, la 17 + j pide 295 × 1,25^j y suma 0,03 de Densidad', () => {
@@ -142,6 +162,25 @@ describe('guardado del fuego', () => {
     const p = deserializar(serializar(partida(lleno, false)))
     expect(p.estado.fuego).toEqual(deserializar(serializar(partida(lleno))).estado.fuego)
     expect(deserializar(MITAD_CAPA1).estado.fuego).toEqual(estadoInicial().fuego)
+  })
+
+  it('migración: una partida con nodos de fuego en nivel bajo carga con esos nodos en nv4, sin tocar el resto', () => {
+    const vieja = conRed(conFuego(enTope(), { nodos: ['memoria', 'sedimentacion'] }), { sedimentacion: 1, memoria: 4, eco: 2 })
+    for (const beta of [true, false]) {
+      const p = deserializar(serializar(partida(vieja, beta)))
+      expect([p.estado.red.memoria, p.estado.red.sedimentacion, p.estado.red.eco]).toEqual([4, 4, 2])
+      expect(p.estado.cristales.eq(vieja.cristales)).toBe(true) // subir a nv4 no devuelve ni cobra Cristales
+      expect(p.estado.fuego).toEqual(vieja.fuego)
+    }
+  })
+
+  it('migración: con los 25 nodos encendidos y la Red en cualquier nivel, todos cargan en nv4', () => {
+    const vieja = conFuego({ ...enTope(), red: Object.fromEntries(Object.keys(NODOS).map((k, j) => [k, j % 4])) }, { nodos: NODOS_FUEGO })
+    for (const beta of [true, false]) {
+      const p = deserializar(serializar(partida(vieja, beta)))
+      expect(NODOS_FUEGO.filter((id) => p.estado.red[id] !== NIVEL_MAX_RED)).toEqual([])
+      expect(p.estado.fuego.nodos).toEqual(NODOS_FUEGO)
+    }
   })
 
   it('valores rotos se sanean: enteros no negativos, nodos que existen y sin repetir', () => {

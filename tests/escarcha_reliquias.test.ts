@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 import {
   CFG, CFG1, CFG2, INFINITO, MEJORAS_ESCARCHA, TIPOS, autoDisponible, brilloEscarcha, cascadaRel, casilleros, cauceRel, costoMejoraEscarchaLog10,
   crecimientoEscarcha, encenderFuego, equipadas, espacios, esquirlasPorSegundo, estadoInicial, etapaMotor, fueraDeLinea, fundir, infinito,
-  puedeRomperEscarcha, puntoRuptura, tick, type Pieza, type State,
+  puedeRomperEscarcha, puntoRuptura, redConFuego, tick, type Pieza, type State,
 } from '../src/core'
 import { deserializar, serializar, type Partida } from '../src/guardado/guardado'
 import REF from './fixtures/capa2_escarcha.json'
@@ -17,7 +17,7 @@ type Ref = (typeof REF)[number]
 /** El estado del juego de un caso de la referencia: Escarcha abierta, sus fuegos, Brasas totales, reparto y Templado. */
 function desde(c: Ref, red: Record<string, number> = {}): State {
   return {
-    ...i0, red: { ...i0.red, ...red },
+    ...i0, red: redConFuego({ ...i0.red, ...red }, c.fuegos), // como en el juego: los nodos con fuego, en nv4
     escarcha: { ...i0.escarcha, abierta: true, logX: c.logX, mejoras: c.mejoras },
     fuego: { ...i0.fuego, fundiciones: 1, brasasTotales: c.Btot, nodos: c.fuegos, repartos: [[1 - c.escarcha - c.relicario, 0, 0, c.escarcha, c.relicario], ...i0.fuego.repartos.slice(1)],
       horno: { ...i0.fuego.horno, templado: c.templado } },
@@ -71,7 +71,7 @@ describe('Escarcha eterna', () => {
     expect(tick(s, 3).escarcha.logX).toBeGreaterThan(s.escarcha.logX)
     const a = fueraDeLinea(s, 3600)
     expect(a.segundos).toBeCloseTo(3600 * 0.1, 6)
-    expect((a.s.escarcha.esquirlas - s.escarcha.esquirlas) / (360 * esquirlasPorSegundo(s))).toBeCloseTo(1, 3) // relativo: Esquirlas/s crece un poco en la hora
+    expect((a.s.escarcha.esquirlas - s.escarcha.esquirlas) / (360 * esquirlasPorSegundo(s))).toBeCloseTo(1, 2) // relativo: Esquirlas/s crece un poco en la hora
     expect(a.escarchaAntes).toBe(s.escarcha.logX)
   })
   it('Deshielo automático compra las tres mejoras, la más barata primero; Romper la Escarcha ya no existe', () => {

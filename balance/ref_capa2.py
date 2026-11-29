@@ -81,7 +81,7 @@ for c in lib['nodos']: print(f"  Btot {c['Btot']:6d} red {c['red']} {c['horas']}
 # el paso x3,86 y el efecto de las reliquias engarzadas con Templado, el sector Relicario y Engaste de lava
 ESC = [  # nombre, logX, mejoras, Brasas totales, parte de Escarcha, parte de Relicario, fuegos, Templado
     ('recien eterna', 120.0, {'crecimiento': 8, 'brillo': 6, 'umbral': 2}, 9, 0.0, 0.0, {'frio'}, 0),
-    ('pasado P', 400.0, {'crecimiento': 12, 'brillo': 9, 'umbral': 3}, 60, 0.1, 0.0, {'frio', 'germen'}, 1),
+    ('pasado P', 1200.0, {'crecimiento': 12, 'brillo': 9, 'umbral': 3}, 60, 0.1, 0.0, {'frio', 'germen'}, 1),
     ('partida real', 10195.0, {'crecimiento': 30, 'brillo': 20, 'umbral': 10}, 300, 0.2, 0.1, {'frio', 'germen', 'engarces'}, 3),
     ('tarde', 25000.0, {'crecimiento': 40, 'brillo': 30, 'umbral': 14}, 40000, 0.05, 0.3, {'frio', 'germen', 'engarces', 'engarces2'}, 6),
 ]
