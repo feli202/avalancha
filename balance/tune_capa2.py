@@ -1,8 +1,10 @@
-"""Ajuste de la Capa 2: aplica cambios a las configs en memoria (no toca los archivos) y corre sim_capa2 (~15 s).
+"""Ajuste de la Capa 2: aplica cambios a las configs en memoria (no toca los archivos) y corre sim_capa2 (~10 s; con --control ~40 s).
 
     python tune_capa2.py '{"temperatura.por_brasa": 800, "red_fuego.estratos.precio": 2}'          (--vueltas: una linea por vuelta)
+    python tune_capa2.py prueba.json '{"pulido.temple.M": 2}' --control                            (archivos .json primero, en orden)
 
 Claves con puntos: config_capa2.json; con 'L1.' config_capa1.json; con 'L0.' config.json.
+--control: ademas los bots de control (nunca enfria, siempre fuego) y las reglas de docs/capa2/pulido/ritmo.md.
 """
 import json, sys, sim_capa2 as C
 def setp(path, v):
@@ -13,10 +15,14 @@ def setp(path, v):
     for k in ks[:-1]: d = d[int(k)] if isinstance(d, list) else d[k]
     if isinstance(d, list): d[int(ks[-1])] = v
     else: d[ks[-1]] = v
-def run(over, show=True, vueltas=False, check=15.0):
+def run(over, show=True, vueltas=False, check=15.0, control=False):
     for k, v in over.items(): setp(k, v)
-    st = C.simular(check=check)
+    st = C.completo(check) if control else C.simular(check=check)
     if show: C.reporte(st, vueltas)
     return st
 if __name__ == '__main__':
-    run(json.loads(sys.argv[1]) if len(sys.argv) > 1 else {}, vueltas='--vueltas' in sys.argv)
+    over = {}
+    for a in sys.argv[1:]:
+        if a.endswith('.json'): over.update(json.load(open(a, encoding='utf-8')))
+        elif not a.startswith('--'): over.update(json.loads(a))
+    run(over, vueltas='--vueltas' in sys.argv, control='--control' in sys.argv)

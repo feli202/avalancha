@@ -248,6 +248,7 @@ CURVA = None      # probe.py: lista donde anotar (t, logE) de la corrida
 ABANDONA = True   # probe.py lo apaga para medir la curva entera
 FIN_INF = None    # sim_capa2.py: regla extra para hacer el Infinito, fin(t, lc) -> bool
 LC_F = None       # sim_capa2.py: softcap de los Cristales pasado el tope (Fusion del Infinito)
+TICK = None       # sim_capa2.py: tick(A, dt, human, t) en cada paso de la corrida (Temperatura actual y Temple)
 
 def play_arena(P, defect, check, t_now, stats):
     """Una corrida de la Arena (de Infinito a Infinito). Devuelve (duracion_s, logE_final, cumplio_meta)."""
@@ -281,6 +282,7 @@ def play_arena(P, defect, check, t_now, stats):
         if human: next_check = t + check
         autos = t >= next_auto
         if autos: next_auto = t + 1.0
+        if TICK: TICK(A, dt, human, t)
         # escarcha (persiste)
         if P.esc_on and defect != 'vidrio':
             g, H, m = P.esc_params(); P.logX = min(H, P.logX + g * dt)  # crece hasta el Punto de ruptura H y ahi se queda

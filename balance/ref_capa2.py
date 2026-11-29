@@ -8,7 +8,9 @@ capa2_horno.json y capa2_liberaciones.json.
 
 Volver a correrlo si cambian las formulas o las constantes de las Brasas, la Temperatura, el Horno o las liberaciones.
 """
-import json, os
+import json, os, sys
+if '--pulido' not in sys.argv:  # sim_capa2.py ya modela el pulido: regenerar ahora romperia los fixtures del juego actual
+    sys.exit('ref_capa2: sim_capa2.py tiene las formulas del pulido; correr con --pulido recien en la fase 4 del pulido (PROGRESO.md)')
 import sim_capa2 as S2
 
 class P:  # lo unico que brasas_al_fundir lee del jugador: log10 de los Cristales totales
