@@ -2,7 +2,9 @@
 
 Historia completa hasta la 1.0: `docs/historial/progreso_hasta_1.0.md` (no leer salvo pedido).
 
-## Estado (2026-11-27)
+## Estado (2026-11-29)
+
+**2026-11-29, publicada:** build de `605d5e5` en https://feli202.github.io/avalancha/ (`main` 29b2e0e). Entraron a `master` las 16 ramas `julian/*` del 28–29 (las notas de abajo que dicen "sin publicar" ya están publicadas), incluida `logros-capa2` a medias (detrás de `esBeta`). `npm test` 671 en verde, tsc/svelte-check 0 errores. `test:capa2` sigue con sus 3 fallas conocidas (3.000 K 8:50, Presión 48 %, hueco 55,6 min), las mismas que la rama de Brasa nv4.
 
 **Versión 2.0.0 (lista, sin publicar: falta OK y push a `main`)**: Capa 2 pública para todos (sin `esBeta`; `fuego` se lee en toda partida), pantalla "Capa 2" renombrada Fundición, puerta de la beta apagada (`BETA_ABIERTA`) en la pantalla de la Capa 3, aviso de versión anuncia la Capa 2, `release/itch/changelog_2.0.md`, `marketing/itch/avalancha-web.zip` probado en `itch-falso`. `npm test` 579 en verde, tsc/svelte-check 0 errores, build sin errores. Tests viejos de "sin marca no hay fuego" cambiados a "se guarda igual". Pantallas de fuego no vueltas a mirar a mano tras sacar la marca.
 
