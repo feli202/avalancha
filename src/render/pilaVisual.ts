@@ -198,7 +198,7 @@ export class PilaVisual {
     this.redibujar = true
   }
 
-  /** SPEC_CAPA1 §8: la deformación del Defecto en curso (0 ninguno, 1..4 en el orden de DEFECTOS). */
+  /** La skin del Defecto en curso (SKIN_DEFECTO de lienzo.ts; 0 ninguno). */
   set defecto(n: number) {
     if (n === this.defectoN) return // el efecto de Pila.svelte corre con cada estado nuevo
     this.defectoN = n
@@ -206,6 +206,15 @@ export class PilaVisual {
     this.redibujar = true
   }
   private defectoN = -1
+
+  /** Fatiga: hasta dónde llegan las grietas, 0..1. */
+  set desgaste(x: number) {
+    if (x === this.desgasteX) return
+    this.desgasteX = x
+    this.lz.desgaste = x
+    this.redibujar = true
+  }
+  private desgasteX = -1
 
   /** SPEC_CAPA1 §9: la escarcha del borde, 0..1. */
   set escarcha(x: number) {

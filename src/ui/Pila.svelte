@@ -1,8 +1,9 @@
 <script lang="ts">
   // La pila ocupa toda la ventana, detrás de la interfaz. Clic, toque o barra espaciadora = Puñado.
   import { onMount } from 'svelte'
-  import { CFG, DEFECTOS, anillos, caudal, densidad, escarchaActiva, puntoRuptura, multAnillos, multColor, punado, type DefectoId } from '../core'
+  import { CFG, anillos, fatigaLog10, caudal, densidad, escarchaActiva, puntoRuptura, multAnillos, multColor, punado, type DefectoId } from '../core'
   import { ALTURA_DE_COLOR, COLOR_CSS, PilaVisual, brillo } from '../render/pilaVisual'
+import { SKIN_DEFECTO } from '../render/lienzo'
   import { txt } from '../strings'
   import { formato, formatoMult } from './formato'
   import { ajustes, fpsTope, quieto } from './ajustes.svelte'
@@ -170,7 +171,9 @@
     $effect(() => void (pila.paleta = paleta))
     $effect(() => void (pila.efecto = EFECTOS.indexOf(elegido('efecto', EFECTOS, ajustes.efecto, juego.logros))))
     $effect(() => void (pila.fondo = elegido('fondo', FONDOS, ajustes.fondo, juego.logros)))
-    $effect(() => void (pila.defecto = DEFECTOS.indexOf(juego.s.defectos.actual as DefectoId) + 1))
+    $effect(() => void (pila.defecto = SKIN_DEFECTO[juego.s.defectos.actual as DefectoId] ?? 0))
+    // Fatiga: las grietas llegan más lejos con cada ÷10 perdido (0 → 1, se cierran con la Compresión).
+    $effect(() => { pila.desgaste = juego.s.defectos.actual === 'fatiga' ? Math.round(200 * (1 - Math.exp(-0.6 * fatigaLog10(juego.s)))) / 200 : 0 })
     // SPEC_CAPA1 §9: la escarcha del borde crece con la barra al Punto de ruptura (logX / P).
     $effect(() => { pila.escarcha = escarchaActiva(juego.s) ? Math.round((1000 * juego.s.escarcha.logX) / puntoRuptura(juego.s)) / 1000 : 0 })
     $effect(() => void (pila.radioMax = radioMax || Infinity))
