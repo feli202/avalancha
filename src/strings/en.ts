@@ -120,8 +120,8 @@ export const en: typeof es = {
     apagar: 'Turn all off',
     compras: 'Purchases',
     reinicios: 'Resets',
-    nombres: { caudal: 'Flow', cascada: 'Cascade', mutaciones: 'Mutations', compresion_auto: 'Compression', infinito: 'Infinity', escarcha: 'Break the Frost', escarcha_mejoras: 'Frost upgrades', fundicion: 'Smelting' },
-    que: { cascada: 'Cheapest first, leaving Energy for the colors', mutaciones: 'All four, cheapest first' },
+    nombres: { caudal: 'Flow', cascada: 'Cascade', mutaciones: 'Mutations', compresion_auto: 'Compression', infinito: 'Infinity', escarcha: 'Break the Frost', escarcha_mejoras: 'Frost upgrades', fundicion: 'Smelting', estratos_perm: 'Strata Permeability', estratos_pres: 'Strata Pressure' },
+    que: { cascada: 'Cheapest first, leaving Energy for the colors', mutaciones: 'All four, cheapest first', estratos_perm: 'Cheapest stratum first, leaving Crystals for the Lattice', estratos_pres: 'Cheapest stratum first, leaving Crystals for the Lattice' },
     interruptor: (n: string) => `${n} autobuyer`,
     cada: 'Every',
     seg: 's',
@@ -155,6 +155,7 @@ export const en: typeof es = {
     fundicionApenas: 'Smelts as soon as you reach 1e308 total Crystals (outside a Defect).',
     fundicionMejora: 'With Infinity Fusion it can wait to multiply your total Embers.',
     fundicionNota: (x: string) => `Smelts when your total Embers would become ×${x}.`,
+    fundiciones: (n: number) => `Smelt ${n} times`,
   },
   cristal: {
     cristales: 'Crystals',

@@ -1,7 +1,7 @@
 import Decimal from 'break_infinity.js'
 import { CFG, MUTACIONES } from './config'
 import { CFG1 } from './config1'
-import { crecerEstratos } from './estratos'
+import { crecerEstratos, mejorarEstratosSolo } from './estratos'
 import { crecerEscarcha, escarchaActiva, escarchaEterna, mejorarEscarchaSola, puedeRomperEscarcha, romperEscarcha } from './escarcha'
 import { colorSinEfecto, enDefecto, metaAlcanzada } from './defectos'
 import { ganarDefecto, infinito, infinitoAutoListo, sumarCristales } from './infinito'
@@ -27,6 +27,9 @@ export function autocomprar(s: State): State {
   const n = (k: string) => cantidad[k] || Infinity
   if (toca('cascada')) s = comprarConMargen(s, ['cascada'], n('cascada'))
   if (toca('mutaciones')) s = comprarConMargen(s, MUTACIONES.map((m): ItemId => `mut_${m}`), n('mutaciones'))
+  // Capa 2 (beta): Permeabilidad y Presión de los estratos, en cada paso (sin intervalo ni cantidad)
+  if (autoActivo(s, 'estratos_perm')) s = mejorarEstratosSolo(s, 'perm')
+  if (autoActivo(s, 'estratos_pres')) s = mejorarEstratosSolo(s, 'pres')
   return s
 }
 

@@ -96,9 +96,11 @@ export interface State {
 
 /** Autocompradores que compran ítems de la tienda (tienen intervalo y cantidad). */
 export const COMPRAS_AUTO = ['caudal', ...CFG.colores.map((c) => c.id), 'cascada', 'mutaciones']
+/** Autocompradores de Permeabilidad y Presión de los estratos (Capa 2): solo en partidas beta (la interfaz no los muestra sin la marca). */
+export const AUTOS_BETA = ['estratos_perm', 'estratos_pres']
 /** Todos los interruptores, en el orden del panel. `escarcha`: romperla (Deshielo); `escarcha_mejoras`: Deshielo automático (fuego);
  * `fundicion`: la Fundición automática (Memoria eterna). */
-export const AUTOS = [...COMPRAS_AUTO, 'compresion_auto', 'infinito', 'escarcha', 'escarcha_mejoras', 'fundicion']
+export const AUTOS = [...COMPRAS_AUTO, 'compresion_auto', 'infinito', 'escarcha', 'escarcha_mejoras', 'fundicion', ...AUTOS_BETA]
 export type MejoraEscarcha = 'crecimiento' | 'brillo' | 'umbral'
 export type MejoraHorno = keyof typeof CFG2.horno.mejoras
 export type CompraEsquirla = 'esquirla_fuego' | 'geoda'
@@ -116,7 +118,8 @@ export const estadoInicial =(): State => ({
   mutaciones: { caudal: 0, colores: 0, expansion: 0, cascada: 0 },
   maxEnergia: new Decimal(0),
   coloresDesbloqueados: CFG.colores.filter((c) => c.desbloqueo_log10 <= 0).length,
-  auto: Object.fromEntries(AUTOS.map((k) => [k, k !== 'fundicion'])), // fundir reinicia dos capas: solo si el jugador la prende
+  // fundir reinicia dos capas: solo si el jugador la prende; los de los estratos son de la beta: arrancan apagados y sin la marca nadie los prende
+  auto: Object.fromEntries(AUTOS.map((k) => [k, k !== 'fundicion' && !AUTOS_BETA.includes(k)])),
   automat: {
     intervalo: Object.fromEntries(COMPRAS_AUTO.map((k) => [k, CFG.automatizacion.intervalo_s])),
     cantidad: Object.fromEntries(COMPRAS_AUTO.map((k): [string, Cantidad] => [k, 0])),

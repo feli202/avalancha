@@ -32,6 +32,8 @@ lleno_k = Abismo.lleno_x si está en su tope (el 1 siempre), si no 1
 
 El término cúbico hace que se suban parejos.
 
+Capa 2 (beta): desde la 2.ª Fundición, autocompradores de Permeabilidad y Presión ([automatizacion.md](automatizacion.md)); la ficha muestra debajo de las dos mejoras sus interruptores (los mismos del panel).
+
 ## Vista: el embudo 2D
 
 - Pixel art (elegido entre maquetas en `archivo/mockups/estratos/`). Arriba el casquete de la pila principal; debajo ocho bandejas cada vez más angostas unidas por paredes en diagonal, y un noveno estrato vacío como fondo cerrado (`FONDO`/`HORNO`: en la Capa 2 será el Horno).
