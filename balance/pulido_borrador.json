@@ -55,7 +55,8 @@
     150,
     250
    ],
-   "recocido": 0.5
+   "recocido": 0.5,
+   "reliquias": 3
   },
   "refrigerante": {
    "c0": 1,
@@ -357,6 +358,7 @@
   ],
   "horno": {
    "vidrio_por_kK": 3
-  }
+  },
+  "bot_margen_fuente": 0.0
  }
 }

@@ -145,6 +145,7 @@ Cambios de diseño probados en el borrador (pendientes de OK para pasarlos a `do
 - **El Horno funde más con T actual alta** (ya lo decía `calor_temple.md`; faltaba en el modelo): Vidrio/s × 10^(3 · (T − 300)/1000). Sin eso el Vidrio quedaba plano de 2:30 a 5:00.
 - **La Lupa se abre con Temple 5** (junto con la 1.ª bifurcación, como en `ritmo.md`): por precio en Vidrio caía a las 0:48 o a las 2:20 según detalles.
 - **Umbrales de Temple 5 / 40 / 80 / 150 / 250** (antes 5 / 25 / 100 / 400 / 1.500): la T de equilibrio crece pareja hasta las 8:00 y el Temple con ella; filas de `ritmo.md` "Temple 25 ~4:00" → "Temple 40", "Temple 400 ~7:30" → "Temple 150".
+- **El Temple refuerza las reliquias engarzadas directo** (+3 · log10(1 + Temple) al multiplicador de reliquias, además del Recocido): da una tercera fuente al final (Cauce/Cascada) y saca a colores y escarcha de 40–53 % en las últimas 3 h.
 - Lupa con rendimiento decreciente (1 + 0,3·√nivel); el bot no la pone sobre un sector cuya fuente pasa el objetivo, corrige el reparto en proporción, no sube Fulgor si la escarcha pesa de más, elige Magma o Glaciar comparando T actual contra tiempo enfriando.
 - Números: k del calor 0,5; `exp_brasas` 0,12; freno de Cristales pasado el tope 0,55 (0,757); V hasta ×3 y ×1 antes de la Fusión; Temple 0,45 · (salto/1000)²; escarcha ×1 al enfriar; Convección en Tiro 0,25, Corriente térmica 0,05, Glaciar 0,3, Magma 0,1; Prisma 0,01; bot espera 2 min en el tope (con Fusión); precios de nodos, cuentas de hitos y Óptica en el borrador.
 
@@ -161,14 +162,14 @@ Tabla (22/25):
 | Cargas 4 | 6:00 | 5:42 |
 | Temple 150 / Lente / Fallas profundas | 7:30 | 7:34 / 7:24 / 7:32 |
 | **Cargas 5** (la primera) / **vueltas ≤ 5 min** | 9:00 | **8:15** / **10:08** |
-| Ignición | 10–12 h | 11:51 |
-| **Fuente más pesada** (≤ 40 %) | | **escarcha 53 %** (las vueltas de 8:40 en adelante oscilan entre colores y escarcha, 40–50 %) |
+| Ignición | 10–12 h | 11:20 |
+| **Fuente más pesada** (≤ 40 %) | | **Presión 47,5 % solo en la 2.ª vuelta** (y escarcha 40 % en la 3.ª); el resto, todo bajo el 40 % |
 | Hueco máximo (≤ 30 min) | | 26,8 min ok |
 | Nunca enfría ≥ ×1,4 / siempre fuego más tarde | | ×1,44 ok / ×1,13 ok |
 | Las 5 bifurcaciones ganan los dos lados | | 5/5 ok |
 
 Lo que queda fuera y por qué:
-1. **Fuente al final:** de las 8:40 a la Ignición, colores (sector Pila × T actual, que sube de golpe tras el hito de 3.000 K) y la escarcha (Escarcha eterna desde la 1:00, 3 h antes que antes) se turnan arriba del 40 %; el bot corrige una vuelta tarde. Bajar el sector Pila (1,2 → 0,8) lo arregla al final pero alarga la 2.ª vuelta a 1,5 h. Propuesta: que el sector Pila escale con la T máxima (permanente, sube despacio) y no con la actual, o un tope al reparto de un sector.
+1. ~~**Fuente al final:**~~ (resuelto con el Temple que refuerza las reliquias) **Queda la 2.ª vuelta:** Presión 47,5 %. La Escarcha eterna se compra a la 1:02 y queda con el espesor de ese momento (bajo), así que deja de equilibrar a la Presión heredada de la Capa 1. Probado sin éxito: el bot sin comprar Presión (traba todo 4 h), Escarcha eterna con el espesor máximo de la partida (la escarcha domina todo, 295 vueltas sobre el 40 %), menos Convección, más cara la Escarcha eterna. Antes: de las 8:40 a la Ignición, colores (sector Pila × T actual, que sube de golpe tras el hito de 3.000 K) y la escarcha (Escarcha eterna desde la 1:00, 3 h antes que antes) se turnan arriba del 40 %; el bot corrige una vuelta tarde. Bajar el sector Pila (1,2 → 0,8) lo arregla al final pero alarga la 2.ª vuelta a 1,5 h. Propuesta: que el sector Pila escale con la T máxima (permanente, sube despacio) y no con la actual, o un tope al reparto de un sector.
 Probado (no adoptado): sector Pila con la T máxima → 23/25 (entran las vueltas cortas) pero la fuente sigue en 40–51 % (40 vueltas): tarde, calentar es casi instantáneo y la T máxima salta igual que la actual; además contradice `limpieza.md` (el reparto cambia con el ciclo). Bot con objetivo 30 % y sin subir Crecimiento: 33–38 vueltas sobre el 40 %, igual. Lo que sobra al final es estructural: sin el peso de la Presión de antes, al final solo quedan colores y escarcha para repartirse la producción.
 2. **Cargas 5 y vueltas cortas:** las cargas 5 van de 8:15 a 10:08; mientras quedan, cada vuelta suma un intento de ~2 min y no baja de 5 min. Leyendo la fila como "las 8 cargas 5 terminadas" y bajando sus metas, una deja de completarse; es de números (metas por Defecto, no un k_x común).
 3. **Espejo** +0:44: el Vidrio crece poco entre 3:30 y 5:00 (10^9,8 → 10^10,4); se puede abrir con la Fusión del Infinito como la Lupa con Temple 5.

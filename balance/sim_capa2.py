@@ -122,7 +122,7 @@ class Fuego:
         return x
     def relic_x(F):
         rec = HOR['mejoras']['templado']['suma'] * F.horno['templado'] * (1 + PU['temple']['recocido'] * l10(1 + F.temple))  # Recocido
-        return (1 + rec) * (1 + MOT['efecto']['relicario'] * F.calor('relicario'))
+        return (1 + rec + PU['temple']['reliquias'] * l10(1 + F.temple)) * (1 + MOT['efecto']['relicario'] * F.calor('relicario'))  # el Temple refuerza las reliquias engarzadas
     def refrig_x(F):
         n = F.refrig + F.bon['refrig'] + (PU['nodos']['deshielo']['refrigerante_gratis'] if F.tiene('deshielo') else 0)
         return 1 + PU['refrigerante']['suma'] * n
@@ -469,8 +469,8 @@ def ajustar_reparto(F, parts):
     otra = max((v, k) for k, v in w.items() if k not in ('colores', 'cauce'))
     if col > obj: F.w_pila *= min(0.85, obj / col)  # cuanto mas se pasa, mas corrige
     elif otra[0] > obj: F.w_pila = min(1.0, F.w_pila / 0.85 + 0.05)
-    F.sin_estratos = otra[1] == 'presion' and otra[0] > obj
-    F.sin_escarcha = otra[1] == 'escarcha' and otra[0] > obj
+    F.sin_estratos = w['presion'] > obj - PU['bot_margen_fuente']  # cerca del objetivo, sin calor a su sector
+    F.sin_escarcha = w['escarcha'] > obj - PU['bot_margen_fuente']
 def elegir_lados(F, P, parts):
     """al fundir (gratis), el bot elige el lado de cada bifurcacion abierta comparando lo que da cada uno ahora"""
     B = PU['bifurcaciones']; w = pesos(parts)
