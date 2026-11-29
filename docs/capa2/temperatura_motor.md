@@ -1,3 +1,5 @@
+> Reemplazado en parte por docs/capa2/pulido/calor_temple.md y docs/capa2/pulido/motor.md.
+
 ## Temperatura, Motor de Brasas y reparto del calor
 
 ### La Temperatura

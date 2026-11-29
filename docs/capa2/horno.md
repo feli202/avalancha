@@ -1,3 +1,5 @@
+> Reemplazado en parte por docs/capa2/pulido/optica.md y docs/capa2/pulido/limpieza.md.
+
 ## El Horno y el Vidrio
 
 El fondo vacío del embudo de los Estratos (el estrato 9) se enciende con el fuego del nodo Estratos y funde en Vidrio la arena que baja. El Vidrio es permanente (no se pierde al fundir); el Horno produce más cuanto más llenos están los estratos de esa vuelta, así que cada vuelta arranca lento y acelera.

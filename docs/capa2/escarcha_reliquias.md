@@ -1,3 +1,5 @@
+> Reemplazado en parte por docs/capa2/pulido/limpieza.md y docs/capa2/pulido/calor_temple.md.
+
 ### Escarcha eterna (Frío con fuego)
 
 - La Escarcha deja de romperse. La de la vuelta en que se compra queda eterna (logX, Esquirlas y mejoras) y el espesor sigue creciendo, también durante la Capa 0 de cada vuelta. Da Esquirlas por segundo: Esquirlas/s = 8 × (logX / 103,7)² × 2^Geoda (M = 8 desde que la Geoda se paga con Brasas, 2026-11-27) × (1 + 0,5 × calor del sector Escarcha). Con 10^(logX/40) (el punto de partida) la partida real de fin de Capa 1 (logX 10.195) daba 10^255 por segundo y el bucle Esquirlas → mejoras → logX se disparaba.

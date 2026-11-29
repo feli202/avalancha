@@ -1,3 +1,5 @@
+> Reemplazado en parte por docs/capa2/pulido/bifurcaciones.md y docs/capa2/pulido/hitos_autocompradores.md.
+
 ## La Red de fuego
 
 Cada nodo tiene un quinto nivel, el de fuego, que se compra con Brasas, es permanente y transforma el nodo: nombre nuevo, efecto nuevo y aspecto nuevo. Para comprarlo, el nodo tiene que estar en nivel 4 en la vuelta actual; una vez comprado, su efecto de fuego está activo desde el inicio de cada vuelta y el nodo queda en nivel 4 (Violeta) para siempre: arranca cada vuelta en nv4 y una partida cargada con un nodo de fuego en nivel bajo sube a nv4 (`redConFuego`, 2026-11-28).

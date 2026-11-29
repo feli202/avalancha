@@ -1,3 +1,5 @@
+> Reemplazado en parte por docs/capa2/pulido/hitos_autocompradores.md y docs/capa2/pulido/limpieza.md.
+
 ## Escalado e Ignición
 
 ### Escalado después de la primera Fundición

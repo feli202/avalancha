@@ -1,0 +1,28 @@
+# Pulido · Ritmo nuevo (10–12 h activas)
+
+Reemplaza en parte la tabla de [../ritmo_balance.md](../ritmo_balance.md). El cambio grande: **la Escarcha eterna llega temprano** (es la mitad fría del Temple; hoy llega a las ~3:52, se adelanta bajando el precio de Frío) y cada 30–45 minutos aparece algo nuevo durante las primeras 6 horas.
+
+| Hora | Qué pasa |
+|---|---|
+| 0:00 | Primera Fundición (≥ 3 Brasas), hito 1: autocomprador de la Red. Memoria eterna |
+| ~0:45 | Fundiciones 2–3 (autocomprador de Estratos). El Horno: aparece la Temperatura actual y el primer Vidrio. La pila incandescente |
+| ~1:15 | Escarcha eterna: empieza el Temple a mano (Calentar / Enfriar) |
+| ~1:45 | Temple 5: primera bifurcación. Lupa |
+| ~2:30 | DESBORDE. Prisma. Hito: cada vuelta arranca con 1e50 |
+| ~3:30 | METAMORFOSIS. Fallas: cargas 2–3 de los Defectos 1–4 |
+| ~4:00 | Termostato. Temple 25 |
+| ~5:00 | Fusión del Infinito (pasar 1e308). Espejo. INERCIA ETERNA |
+| ~6:00 | Fundición automática. Cargas 4 combinadas |
+| ~7:30 | Temple 400. Lente de hielo. Fallas profundas |
+| ~9:00 | Cargas 5 fundidas; vueltas de 3–5 min |
+| 10–12 h | Ignición a 5.778 K de Temperatura máxima |
+
+## Reglas del simulador
+
+- ±30 min por hito.
+- Ninguna fuente pesa más del 40 % (hoy en el núcleo la Presión llega a 48,7 %).
+- Nunca más de 30 min activos sin algo nuevo (hoy el hueco de la 1.ª vuelta es de ~56 min; los hitos 1–3 y el Horno temprano lo tienen que cerrar).
+- **El Temple tiene que valer la pena:** un bot que nunca enfría llega a la Ignición al menos un 40 % más tarde que uno que cicla bien.
+- **Bifurcaciones:** en cada una, los dos lados ganan en algún momento de la capa (bot de control que siempre elige fuego).
+- Las cantidades de Fundiciones de los hitos se calibran acá (ver [hitos_autocompradores.md](hitos_autocompradores.md)).
+- Calibrar con `python balance/tune_capa2.py` sin tocar el config; recién cuando entra, escribir el config y reemplazar los puntos de partida de estos docs. Si no entra, frenar y proponer cambios de diseño.

@@ -1,3 +1,5 @@
+> Reemplazado en parte por docs/capa2/pulido/defectos_giro.md.
+
 ### Defectos con 5 cargas
 
 - Los 8 Defectos ganan las cargas 2 a 5. La carga 1 es la de la Capa 1 (se conserva hecha). Fallas abre las cargas 2–5 de los Defectos 1–4; Fallas profundas, las de los 5–8.

@@ -118,6 +118,24 @@ Spec en `docs/capa2/`. Orden de fases:
 - [x] 10 Ignición (2026-11-27, solo en la beta): a 5.778 K (`ignicion` en `fuego.ts`) la cinemática de plasma (`Pila.svelte`: el Horno blanco, la pila iluminada desde adentro, granos en cruz y un instante en diagonal, el rombo que se curva en círculo, π un segundo), corte a negro "Capa 3 · Próximamente" (`App.svelte`), una vez por partida (`vistos.capa3`); pantalla del resumen como la de la Capa 1 (tiempo, Fundiciones, Temperatura máxima, Vidrio, imagen descargable con la pila en plasma, Discord e itch.io) y la silueta de la Capa 3 (un círculo) en la barra de capas. `tests/balance_capa2.test.ts` (`npm run test:capa2`): el bot de `sim_capa2.py` en el núcleo real. Arreglos: después de fundir, los estratos ya no se pueden abrir de a uno (`puedeAbrir`), los abre llenos el tick; el primer Infinito de cada vuelta da los Cristales normales (`primer_infinito` solo para el primero de la partida). Ver `docs/capa2/escalado_ignicion.md`.
 - [ ] 11 auditoría y publicación (2.0 armada, ver Estado): auditoría hecha (2026-11-27), sin fallas graves. Arreglado: la ayuda de Esquirlas/s no contaba Geoda (en la partida del bot, ×128 de diferencia); el Motor mostraba la Densidad de la Temperatura sin Densidad ígnea (3,39 en lugar de 5,09); la tabla de la primera Fundición decía que solo las Brasas, la Temperatura y los nodos son para siempre; la Escarcha eterna y la ficha del Horno se anunciaban sin parar en lectores de pantalla; números de balance escritos en los textos (5,33, 103,7, ×1,01, ×2, 17, 300 K) ahora salen de config; en inglés "charges" → "tiers" y "melting" → "Smelting". Falta: publicar (con OK).
 
+## Pulido Capa 2
+
+Spec en `docs/capa2/pulido/` (adaptada a lo que ya existía el 2026-11-29; el original sin adaptar en `archivo/PULIDO_CAPA2.md`). Todo detrás de `esBeta()`. Cada prompt arranca leyendo `docs/capa2/pulido/principios.md`; una conversación por prompt.
+
+- [x] 0 volver a cerrar la Capa 2 detrás de la beta (2.1, a168e14, publicada): ver `docs/capa2/beta.md`.
+- [x] 1 adaptar el pulido y pasarlo al repo (2026-11-29): 11 archivos en `docs/capa2/pulido/`, líneas en `docs/INDICE.md`, "Reemplazado en parte" arriba de los docs viejos. Acordado: hitos en una sección del Motor (+ barrita bajo Fundir), Fundición automática al hito 12 (las beta que la tienen prendida la conservan), autocompradores de la Escarcha al hito 3 y Deshielo pasa a "Enfriar más rápido", Geoda sigue con Brasas, Templado → Recocido, cargas 4/5 = regla n más pareja / calor (las hechas quedan), Brasas con la fórmula de potencia actual × √(1+Temple) × V.
+- [ ] 2 simulador recalibrado (`ritmo.md`, todo `pulido/`; bots de control que nunca enfría y siempre fuego).
+- [ ] 3 hitos de Fundición y autocompradores (`hitos_autocompradores.md`).
+- [ ] 4 calor de la pila, dos temperaturas y Brasas nuevas (`calor_temple.md` 1–2, `brasas.md`).
+- [ ] 5 el Temple (`calor_temple.md` 3).
+- [ ] 5B el Motor como corazón de la capa (`motor.md`).
+- [ ] 6 la Óptica (`optica.md`).
+- [ ] 7 bifurcaciones fuego o hielo (`bifurcaciones.md`).
+- [ ] 8 Defectos con giro (`defectos_giro.md`).
+- [ ] 9 limpieza y pasada visual (`limpieza.md`).
+- [ ] 10 auditoría y balance completo (`principios.md`, `ritmo.md`).
+- [ ] 11 reabrir la Capa 2 para todos (sin `esBeta`, puerta apagada para la Capa 3, changelog, zip itch).
+
 ### Fase 2: tabla calibrada (`python balance/sim_capa2.py`, revisando cada 15 s; ~30 s con la columna de 60 s, `--rapido` ~15 s)
 
 | Hito | Objetivo | Sim |

@@ -40,6 +40,19 @@ Leé solo el archivo del sistema que vas a tocar. Lo vigente HOY (versión 1.0 +
 - [capa2/escalado_ignicion.md](capa2/escalado_ignicion.md) — escalado tras la 1.ª Fundición e Ignición (5.778 K).
 - [capa2/ritmo_balance.md](capa2/ritmo_balance.md) — resumen, ritmo objetivo, tabla calibrada con `balance/sim_capa2.py`, reglas de balance, plan de implementación.
 
+## Capa 2 · Pulido (manda sobre los docs de arriba donde choquen; leé siempre `principios.md` primero)
+- [capa2/pulido/principios.md](capa2/pulido/principios.md) — los 7 principios, reglas al implementar, nombres (Temple / Recocido / Templanza).
+- [capa2/pulido/mapa.md](capa2/pulido/mapa.md) — el ciclo de una vuelta y de dónde sale y a dónde va cada moneda.
+- [capa2/pulido/calor_temple.md](capa2/pulido/calor_temple.md) — calor de la pila, Temperatura actual / de equilibrio / máxima, Temple, Refrigerante, Termostato.
+- [capa2/pulido/brasas.md](capa2/pulido/brasas.md) — Brasas al fundir con Temple y vuelta rápida, mínimo 3.
+- [capa2/pulido/optica.md](capa2/pulido/optica.md) — Lupa, Prisma, Espejo y Lente de hielo (gastos del Vidrio).
+- [capa2/pulido/bifurcaciones.md](capa2/pulido/bifurcaciones.md) — 5 nodos con lado fuego o hielo por Temple; Corriente térmica, Colada, Eco del temple.
+- [capa2/pulido/defectos_giro.md](capa2/pulido/defectos_giro.md) — carga 4 combinada, carga 5 fundida, recompensas a Óptica y ciclo.
+- [capa2/pulido/hitos_autocompradores.md](capa2/pulido/hitos_autocompradores.md) — escalera de hitos de Fundición, autocompradores de la Capa 1, Deshielo nuevo.
+- [capa2/pulido/limpieza.md](capa2/pulido/limpieza.md) — sin Pulido de reliquias ni Esquirla de fuego, Relicario resumen, Templado → Recocido.
+- [capa2/pulido/motor.md](capa2/pulido/motor.md) — el Motor como página de la capa: secciones en PC y celular.
+- [capa2/pulido/ritmo.md](capa2/pulido/ritmo.md) — tabla de ritmo nueva y reglas del simulador (bots de control).
+
 ## No leer salvo pedido
 - `historial/` — PROGRESO viejo completo hasta la 1.0.
-- `../archivo/` — `DISENO_CAPA2.md` (diseño original entero de la Capa 2), SPEC originales, guías, correcciones y actualizaciones ya aplicadas.
+- `../archivo/` — `DISENO_CAPA2.md` (diseño original entero de la Capa 2), `PULIDO_CAPA2.md` (pulido original sin adaptar), SPEC originales, guías, correcciones y actualizaciones ya aplicadas.
