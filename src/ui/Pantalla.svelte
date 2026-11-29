@@ -7,8 +7,8 @@
   import { juego } from './juego.svelte'
 
   interface Pestana { id: string; texto: string; bloqueada?: string }
-  let { titulo, pestanas, activa = $bindable(0), extra, children }: {
-    titulo: string; pestanas: Pestana[]; activa?: number; extra?: Snippet; children: Snippet
+  let { titulo, pestanas = [], activa = $bindable(0), cabecera, extra, children }: {
+    titulo: string; pestanas?: Pestana[]; activa?: number; cabecera?: Snippet; extra?: Snippet; children: Snippet
   } = $props()
 
   const enfocar = (el: HTMLElement, si: boolean) => void (si && el.focus())
@@ -26,6 +26,7 @@
 
 <div class="pantalla" class:quieto={quieto()} role="dialog" aria-modal="true" aria-label={titulo}>
   <header class="barra">
+    {#if cabecera}<div class="cabecera">{@render cabecera()}</div>{:else}
     <div class="pestanas" role="tablist" aria-label={titulo} tabindex="-1" onkeydown={flechas}>
       {#each pestanas as p, i (p.id)}
         <button
@@ -40,6 +41,7 @@
         </button>
       {/each}
     </div>
+    {/if}
     {@render extra?.()}
     <button class="cerrar" aria-label={txt.logros.volver} onclick={() => (juego.panel = null)}>
       <svg width="16" height="16" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12" /></svg>
@@ -70,6 +72,7 @@
     flex: none; z-index: 1; display: flex; align-items: center; gap: 1.5rem;
     padding: 1.25rem 2rem; background: linear-gradient(var(--fondo) 70%, transparent);
   }
+  .cabecera { flex: 1; min-width: 0; }
   /* Pestañas como las de la tienda: texto, la elegida con una línea de 1 px debajo. */
   .pestanas { display: flex; gap: 1.5rem; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; }
   .pestanas button {
@@ -91,6 +94,7 @@
 
   @media (max-width: 767px) {
     .barra { flex-wrap: wrap; gap: 0.75rem 1rem; padding: 0.75rem 1rem; }
+    .cabecera { order: 3; flex-basis: 100%; }
     .pestanas { order: 3; flex-basis: 100%; flex-wrap: wrap; gap: 0 1.25rem; }
     .pestanas button { min-width: 2.75rem; justify-content: center; }
   }

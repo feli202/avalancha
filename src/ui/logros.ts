@@ -1,5 +1,6 @@
 // SPEC 7: los logros de la Capa 0 (23: Infinito veloz pasó a secreto), en el orden de la pantalla. Se miran en cada cuadro; una vez conseguido, queda en el guardado.
-import { ANILLO3, CFG, MUTACIONES, NIVEL_MAX_RED, anillos, autoActivo, completo, densidad, finCapa1, nivelRed, type State } from '../core'
+import { ANILLO3, CARGAS, CFG, CFG2, INFINITO, MUTACIONES, NIVEL_MAX_RED, anillos, autoActivo, completo, densidad, finCapa1, ignicion,
+  nivelRed, temperatura, tieneFuego, type State } from '../core'
 import FOTOS from '../assets/pilas.json'
 import { txt } from '../strings'
 
@@ -55,9 +56,45 @@ export const LOGROS_C1: Record<string, (s: State) => boolean> = {
 }
 const TODOS: Record<string, (s: State, record: number) => boolean> = { ...LOGROS, ...LOGROS_C1, ...SECRETOS_ESTADO }
 
-/** Los que se cumplen ahora y todavía no están en `tiene`. */
-export const nuevosLogros = (s: State, record: number, tiene: Record<string, boolean>) =>
-  Object.keys(TODOS).filter((k) => !tiene[k] && TODOS[k](s, record))
+// --- Capa 2 (docs/capa2/logros.md): solo en la beta ---
+const L2 = CFG2.logros.normales as Record<string, number>
+const LIBERACIONES = ['sedimentacion', 'cascada_plus', 'mutacion_plus', 'inercia']
+const hecho = (k: string) => (s: State) => s.fuego.hechos.includes(k)
+/** Las condiciones. lenaAlFuego no sale del estado (secretos.ts, Vigia.brasa). */
+const FUEGO: Record<string, (s: State) => boolean> = {
+  chispa: (s) => s.fuego.fundiciones >= L2.chispa,
+  puntoFusion: (s) => s.fuego.fundiciones >= L2.puntoFusion,
+  fragua: (s) => s.fuego.fundiciones >= L2.fragua,
+  rojoVivo: (s) => temperatura(s) >= L2.rojoVivo,
+  rojoBlanco: (s) => temperatura(s) >= L2.rojoBlanco,
+  brasero: (s) => s.fuego.brasasTotales >= L2.brasero,
+  primerVidrio: (s) => s.fuego.vidrio.gt(0),
+  soplador: (s) => s.fuego.vidrio.gte(L2.soplador),
+  lava: (s) => s.fuego.nodos.length >= L2.lava,
+  redArdiente: (s) => s.fuego.nodos.length >= L2.redArdiente,
+  sinLimites: (s) => LIBERACIONES.filter((id) => tieneFuego(s, id)).length >= L2.sinLimites,
+  inviernoEterno: (s) => tieneFuego(s, 'frio'),
+  manosLibres: (s) => tieneFuego(s, 'engarces'),
+  aFondo: (s) => s.fuego.cargas.some((c) => c >= Math.min(L2.aFondo, CARGAS)),
+  todoFalla: (s) => s.fuego.cargas.reduce((a, c) => a + c, 0) >= L2.todoFalla,
+  // Estricto: sin Fusión del Infinito los Cristales quedan clavados en INFINITO.
+  masAlla: (s) => s.cristalesTotales.gt(INFINITO),
+  e1000: (s) => s.cristalesTotales.log10() >= L2.e1000,
+  relampagoFuego: hecho('relampagoFuego'),
+  ignicion: (s) => ignicion(s),
+  aFuegoLento: hecho('aFuegoLento'),
+  jugarConFuego: hecho('jugarConFuego'),
+  fenix: hecho('fenix'),
+  hieloYFuego: hecho('hieloYFuego'),
+}
+export const LOGROS_C2 = Object.keys(CFG2.logros.normales)
+export const SECRETOS_C2 = Object.keys(CFG2.logros.secretos)
+
+/** Los que se cumplen ahora y todavía no están en `tiene`. `beta` (esBeta): los de la Capa 2 solo se dan ahí. */
+export const nuevosLogros = (s: State, record: number, tiene: Record<string, boolean>, beta = false) => [
+  ...Object.keys(TODOS).filter((k) => !tiene[k] && TODOS[k](s, record)),
+  ...(beta ? Object.keys(FUEGO).filter((k) => !tiene[k] && FUEGO[k](s)) : []),
+]
 
 /** El número de cada logro que va en su nombre o descripción (los textos están en txt.logros). */
 export const UMBRAL: Record<string, number> = {
@@ -65,6 +102,7 @@ export const UMBRAL: Record<string, number> = {
   anilloGrande: L.anillo_grande, record: L.avalancha_record,
   alud: L.alud, anilloMedio: L.anillo_medio, mandala: CFG.hito_colores.cada, diez: L.compresiones,
   relampago: L.corrida_rapida_min, densidadAlta: L.densidad_alta,
+  ...Object.fromEntries(Object.entries(CFG2.logros.normales).filter((e): e is [string, number] => e[1] !== null)),
 }
 
 const conNumero = (t: string | ((n: string) => string), k: string) =>
@@ -85,7 +123,7 @@ export const SISTEMA: Record<string, string> = {
 export const secreto = (k: string, logros: Record<string, boolean>, vistos: Record<string, boolean>) =>
   !logros[k] && !!SISTEMA[k] && !vistos[SISTEMA[k]]
 
-export type Cosmetico = 'paleta' | 'efecto' | 'marco' | 'fondo' | 'cursor'
+export type Cosmetico = 'paleta' | 'efecto' | 'marco' | 'fondo' | 'cursor' | 'red'
 /** Recompensa de cada logro: solo cosmética (paletas.ts), sin efecto en el balance. */
 export const RECOMPENSA: Record<string, [Cosmetico, string]> = {
   derrumbe: ['efecto', 'blanco'], granos: ['paleta', 'brasa'], avalancha: ['efecto', 'estela'], colores: ['paleta', 'aurora'],
@@ -100,6 +138,11 @@ export const RECOMPENSA: Record<string, [Cosmetico, string]> = {
   finCapa: ['fondo', 'grietas'],
 }
 
+/** Los de fuego que dan un aspecto; los demás no dan nada. */
+export const RECOMPENSA_C2: Record<string, [Cosmetico, string]> = {
+  rojoVivo: ['fondo', 'brasas'], redArdiente: ['red', 'lava'], ignicion: ['paleta', 'plasma'],
+}
+
 /** Logros secretos, en el orden de la pantalla (las condiciones, en secretos.ts). */
 export const SECRETOS = Object.keys(CFG.secretos)
 /** Recompensa de un logro secreto: [tipo, id]; 'especial' no se elige en Ajustes. */
@@ -107,7 +150,7 @@ export const premioSecreto = (k: string) => CFG.secretos[k].recompensa as [Cosme
 
 /** [logro, tipo, id]: lo que da cada logro, de los 24, de los secretos y de los fondos (CFG.fondos). */
 const PREMIOS: [string, string, string][] = [
-  ...Object.entries(RECOMPENSA).map(([k, [t, id]]): [string, string, string] => [k, t, id]),
+  ...Object.entries({ ...RECOMPENSA, ...RECOMPENSA_C2 }).map(([k, [t, id]]): [string, string, string] => [k, t, id]),
   ...SECRETOS.map((k): [string, string, string] => [k, ...premioSecreto(k)]),
   ...Object.entries(CFG.fondos).flatMap(([id, k]): [string, string, string][] => (k ? [[k, 'fondo', id]] : [])),
 ]
@@ -131,8 +174,24 @@ export const logroDe = (tipo: Cosmetico, id: string) => PREMIOS.find(([, t, r]) 
 export const elegido = (tipo: Cosmetico, todos: string[], id: string, tiene: Record<string, boolean>) =>
   desbloqueados(tipo, todos, tiene).includes(id) ? id : todos[0]
 
-/** Capas de la pantalla de logros; la de Cristalización aparece bloqueada hasta el primer Infinito. */
-export const CAPAS: { id: string; logros: string[]; abierta: (s: State) => boolean }[] = [
+/** Las pestañas por capa de Logros y Aspectos (PestanasCapa.svelte). La de fuego solo existe en la beta. */
+export type CapaId = 'pila' | 'cristalizacion' | 'fuego'
+export const CAPAS: { id: CapaId; logros: string[]; abierta: (s: State) => boolean; beta?: boolean }[] = [
   { id: 'pila', logros: Object.keys(LOGROS), abierta: () => true },
-  { id: 'cristalizacion', logros: Object.keys(LOGROS_C1), abierta: (s) => s.infinitos > 0 },
+  // La Fundición pone los Infinitos en 0: quien fundió ya pasó por la Capa 1.
+  { id: 'cristalizacion', logros: Object.keys(LOGROS_C1), abierta: (s) => s.infinitos > 0 || s.fuego.fundiciones > 0 },
+  { id: 'fuego', logros: LOGROS_C2, abierta: (s) => s.fuego.fundiciones > 0, beta: true },
 ]
+export const capasVisibles = (beta: boolean) => CAPAS.filter((c) => beta || !c.beta)
+
+/** Secretos que salen de la Capa 1 (los demás de CFG.secretos son de la Arena). */
+const SECRETOS_DE_C1 = ['tempano', 'terco']
+/** La capa donde se consigue un cosmético: la de su logro (el de siempre, en la Arena; la Red entera, en la de fuego). */
+export function capaDe(tipo: Cosmetico, id: string): CapaId {
+  if (tipo === 'red') return 'fuego' // con el de Hielo al lado, para poder volver
+  if (tipo === 'cursor') return ({ cristal: 'cristalizacion', brasa: 'fuego' } as Record<string, CapaId>)[id] ?? 'pila'
+  const k = logroDe(tipo, id)
+  if (!k) return 'pila'
+  if (k in RECOMPENSA_C2) return 'fuego'
+  return k in LOGROS_C1 || SECRETOS_DE_C1.includes(k) ? 'cristalizacion' : 'pila'
+}

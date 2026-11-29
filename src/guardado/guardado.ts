@@ -121,7 +121,8 @@ export function deserializar(texto: string): Partida {
         repartos: MODELO.estado.fuego.repartos.map((m: number[], k: number) => m.map((x, i) => Math.min(1, pos(f.repartos[k]?.[i] ?? x)))), reparto: ent(f.reparto, MODELO.estado.fuego.repartos.length - 1), // fase 3: completar() los pone
         vidrio: deDec(f.vidrio), horno: Object.fromEntries(MEJORAS_HORNO.map((k) => [k, ent(f.horno[k])])) as State['fuego']['horno'], vuelta: pos(f.vuelta), // fases 4–5: completar() los pone en 0
         cargas: DEFECTOS.map((_, i) => ent(f.cargas[i] ?? 0, CARGAS)), // fase 8
-        compras: Object.fromEntries(COMPRAS_ESQUIRLAS.map((k) => [k, ent(f.compras[k])])) as State['fuego']['compras'], compresiones: ent(f.compresiones), ultimoInfinitoLog10: pos(f.ultimoInfinitoLog10) } // fase 9 y el hito de Cristales/s: completar() los pone en 0
+        compras: Object.fromEntries(COMPRAS_ESQUIRLAS.map((k) => [k, ent(f.compras[k])])) as State['fuego']['compras'], compresiones: ent(f.compresiones), ultimoInfinitoLog10: pos(f.ultimoInfinitoLog10), // fase 9 y el hito de Cristales/s: completar() los pone en 0
+        anterior: pos(f.anterior), compro: f.compro, soloEscarcha: f.soloEscarcha, hechos: [...new Set(f.hechos.filter((k) => typeof k === 'string'))] } // logros de fuego
   // Capa 2: una partida que pasó el tope de Cristales vuelve a él, con las compras que no entran devueltas (core/tope.ts).
   // Con el fuego ya leído: Fusión del Infinito levanta el tope.
   const leida: State = {
@@ -239,7 +240,7 @@ function contadores(x: any): Contadores | undefined {
   const ent = (v: unknown, max: number) => (Number.isInteger(v) && (v as number) >= 0 && (v as number) <= max ? (v as number) : 0)
   const ab = typeof x.abandonos === 'object' && x.abandonos !== null ? x.abandonos : {}
   const abandonos = Object.fromEntries(Object.entries(ab).map(([k, v]) => [k, ent(v, Number.MAX_SAFE_INTEGER)]).filter(([, v]) => v))
-  return { capturas: ent(x.capturas, Number.MAX_SAFE_INTEGER), horas: ent(x.horas, 2 ** 24 - 1), abandonos }
+  return { capturas: ent(x.capturas, Number.MAX_SAFE_INTEGER), brasa: ent(x.brasa, Number.MAX_SAFE_INTEGER), horas: ent(x.horas, 2 ** 24 - 1), abandonos }
 }
 
 /** Opcionales (guardados de antes, o editados a mano): un número finito mayor que 0, o nada. */

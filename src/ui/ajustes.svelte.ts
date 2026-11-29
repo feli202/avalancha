@@ -35,6 +35,10 @@ const base = {
   marco: 'ninguno',
   fondo: 'noche',
   cursor: 'sistema', // CURSORES (logros.ts); el elegido se aplica en App.svelte
+  red: 'hielo',
+  /** La última pestaña de capa mirada en Logros y en Aspectos (PestanasCapa.svelte). */
+  pestanaLogros: 'pila',
+  pestanaAspecto: 'pila',
   /** Avisos de abajo, uno por uno (Ajustes, Juego, Avisos). Claves en AVISOS. */
   aviso_revelado: true,
   aviso_infinito: true,
