@@ -18,6 +18,8 @@ Antes, **Versión 1.0.0**: Capa 0 + Capa 1 completas. Publicada en https://feli2
 
 **2026-11-28, pestañas de la Arena:** Cascada y Mutaciones vuelven a aparecer solo después de haberse abierto una vez (`juego.vistos`), ya no desde la primera compresión; sin emoji de candado: cerradas se ven apagadas con su ícono y el requisito en texto. Reemplaza el punto (1) de los pedidos de la 2.0.
 
+**2026-11-29, Motor: ficha de los íconos cerrados (beta, rama `julian/motor-tooltip-bloqueados`):** al pasar el mouse, tocar o enfocar el ícono de un sector cerrado del anillo (Estratos, Escarcha, Relicario) sale una ficha con el fuego que lo abre y el progreso (nodo nv n / 4 y Brasas a / b, con barrita), con la placa de la ficha de la Red. Sin la marca de beta no cambia nada. `npm test` 593 en verde (nuevo `tests/motor_requisito.test.ts`), tsc y svelte-check 0 errores, build ok. Mirado en 1366×768, 390×844 y 360×640 con toque y mouse (capturas en `capturas/motor_ficha/`, `scripts/capturas-motor-ficha.mjs`): sin scroll, la ficha entra en la ventana, un toque afuera la cierra, sin fundido con Reducir destellos, consola sin errores. Fps no medidos (panel del navegador oculto); nunca en un celular real.
+
 ## Hecho
 
 - Capa 0 entera (Arena, Compresión, Mutaciones, Infinito), logros, secretos, cosméticos, sonido, accesibilidad.
