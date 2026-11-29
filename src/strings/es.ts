@@ -11,6 +11,7 @@ export const es = {
   locale: 'es-AR',
   decimal: ',',
   potencia: (m: string, e: string) => `${m} por diez a la ${e}`,
+  diezALa: 'diez a la ',
   titulo: 'Avalancha',
   jugar: 'Jugar',
   continuar: 'Continuar',

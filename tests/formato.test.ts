@@ -22,9 +22,37 @@ describe('formato', () => {
   })
 })
 
+describe('exponentes largos (estilo Revolution Idle)', async () => {
+  const Decimal = (await import('break_infinity.js')).default
+  const { exponente } = await import('../src/ui/formato')
+  const tabla: [InstanceType<typeof Decimal>, string][] = [
+    [new Decimal('1.5e870'), '1,50e870'],
+    [new Decimal('1e9999'), '1,00e9999'],
+    [new Decimal('1e10000'), 'e1e4'],
+    [new Decimal('1e87000'), 'e8,7e4'],
+    [new Decimal('1e800000'), 'e8e5'],
+    [Decimal.fromMantissaExponent(1, 1e15), 'e1e15'],
+  ]
+  it.each(tabla)('%s → %s', (d, texto) => {
+    ajustes.notacion = 'cientifica'
+    expect(formato(d)).toBe(texto)
+  })
+  it('ingeniería y logarítmica también abrevian el exponente', () => {
+    expect(formato(new Decimal('1e87000'), false, 'ingenieria')).toBe('e8,7e4')
+    expect(formato(new Decimal('1e87000'), false, 'logaritmica')).toBe('e8,7e4')
+  })
+  it('el exponente redondea y se apila', () => {
+    expect(exponente(123456)).toBe('1,23e5')
+    expect(exponente(99999)).toBe('1e5')
+    expect(exponente(9999)).toBe('9999')
+  })
+})
+
 describe('hablado', () => {
   it('lee la notación científica para lectores de pantalla', () => {
     expect(hablado('1,23e45')).toBe('1,23 por diez a la 45')
+    expect(hablado('e8,7e4')).toBe('diez a la 8,7 por diez a la 4')
+    expect(hablado('ee1,2e5')).toBe('diez a la diez a la 1,2 por diez a la 5')
     expect(hablado('12.345')).toBe('12.345')
   })
 })

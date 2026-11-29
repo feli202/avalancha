@@ -38,7 +38,7 @@ Fila: nombre, nivel, efecto, costo, botón. Modo de compra ×1 / ×10 / Máx glo
 
 Fila de íconos (foto, logros, estadísticas, ajustes, ayuda) en todas las capas. Paneles a pantalla completa con barra fija y cuerpo que scrollea solo. Ajustes: Juego (notaciones, tasa 15/30/60, Reducir destellos, Reducir movimiento, ahorro de batería, idioma, sonido), Aspecto (paletas, efectos, marcos, fondos), Partida (exportar/importar, respaldos, instalar), Avisos, Créditos (versión `1.0.0 · fecha · commit`, línea de IA, Discord, itch.io).
 
-**Notaciones** (`formato.ts`, un solo formateador): científica, ingeniería, letras, en palabras, logarítmica, mixta y raras (pila en base 4, arena de la Tierra, romanos, binario, una banda, ciego). Por defecto hasta 999.999 con separador de miles y después `1,23e45`. NaN/Infinity → "—".
+**Notaciones** (`formato.ts`, un solo formateador): científica, ingeniería, letras, en palabras, logarítmica, mixta y raras (pila en base 4, arena de la Tierra, romanos, binario, una banda, ciego). Por defecto hasta 999.999 con separador de miles y después `1,23e45`. NaN/Infinity → "—" Exponente ≥ 10.000 (estilo Revolution Idle, todas las que usan `cientifica` y la logarítmica): solo el exponente abreviado, `1e87000` → `e8,7e4`, `1e800000` → `e8e5`, `1e1e15` → `e1e15`; si el exponente del exponente pasa de 9.999 se apila otra e (`ee1,2e5`, inalcanzable con break_infinity). Pila: `e` + el exponente en cuadraditos. Lectores de pantalla: `e8,7e4` → "diez a la 8,7 por diez a la 4".
 
 **Foto del mandala**: guarda una imagen de la pila con el marco elegido. **Ayuda**: guías una sola vez por partida + "Cómo funciona" con la fórmula y los valores actuales.
 

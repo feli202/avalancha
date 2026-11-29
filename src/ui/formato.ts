@@ -20,8 +20,22 @@ const dec = (s: string) => s.replace('.', txt.decimal)
 /** log10 exacto también pasado 1e308 (Decimal guarda mantisa y exponente). */
 const log10 = (d: Decimal) => d.exponent + Math.log10(d.mantissa)
 
-/** m,mmeE con exponente múltiplo de `paso` (1: científica, 3: ingeniería). */
+/** Desde qué exponente se abrevia el exponente (1e10000 → e1e4). */
+const EXP_LARGO = 1e4
+
+/** Un exponente: entero hasta 9.999; después en científica sin ceros de más (87000 → 8,7e4), y si el suyo
+ * también pasa de 9.999, se apila otra e (estilo Revolution Idle: e1,2e5 de exponente → ee1,2e5). */
+export function exponente(x: number): string {
+  if (x < EXP_LARGO) return String(x)
+  let e = Math.floor(Math.log10(x)), m = Number((x / 10 ** e).toFixed(2))
+  if (m >= 10) { m /= 10; e++ } // 99.999 → 10,00e4 → 1e5
+  return e < EXP_LARGO ? `${dec(String(m))}e${e}` : `e${exponente(e)}`
+}
+
+/** m,mmeE con exponente múltiplo de `paso` (1: científica, 3: ingeniería). Con exponente ≥ 10.000 la mantisa ya no
+ * cambia nada y se muestra solo el exponente abreviado: 1e87000 → e8,7e4. */
 function cientifica(d: Decimal, paso: number): string {
+  if (d.exponent >= EXP_LARGO) return `e${exponente(d.exponent)}`
   const r = ((d.exponent % paso) + paso) % paso
   let e = d.exponent - r
   let m = (d.mantissa * 10 ** r).toFixed(2)
@@ -98,8 +112,9 @@ export function formato(x: Decimal | number, arriba = false, n: Notacion = ajust
     case 'letras': { const [m, k] = grupo(d); return `${m}${sufijo(k)}` }
     case 'mixta': { if (d.exponent >= 33) return cientifica(d, 1); const [m, k] = grupo(d); return `${m}${sufijo(k)}` }
     case 'palabras': return palabras(d)
-    case 'logaritmica': return `e${dec(log10(d).toFixed(2))}`
+    case 'logaritmica': { const l = log10(d); return l >= EXP_LARGO ? `e${exponente(l)}` : `e${dec(l.toFixed(2))}` }
     case 'pila': {
+      if (d.exponent >= EXP_LARGO) return `e${d.exponent.toString(4).split('').map((c) => CUADROS[+c]).join('')}`
       const [m, e] = cientifica(d, 1).split('e')
       return `${m}e${Number(e).toString(4).split('').map((c) => CUADROS[+c]).join('')}`
     }
@@ -115,5 +130,9 @@ export function formatoMult(x: Decimal | number): string {
   return d.lt(1000) ? d.toNumber().toLocaleString(txt.locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : formato(d)
 }
 
-/** Para lectores de pantalla: "1,23e45" se lee "1,23 por diez a la 45". */
-export const hablado = (texto: string) => texto.replace(/(\d+(?:[.,]\d+)?)e(\d+)/g, (_, m, e) => txt.potencia(m, e))
+/** Para lectores de pantalla: "1,23e45" se lee "1,23 por diez a la 45" y "e8,7e4", "diez a la 8,7 por diez a la 4". */
+export function hablado(texto: string): string {
+  let t = texto.replace(/(\d+(?:[.,]\d+)?)e(\d+)/g, (_, m, e) => txt.potencia(m, e)), antes = ''
+  while (t !== antes) { antes = t; t = t.replace(/(^|[^\p{L}\d])e(?=\d|e)/u, `$1${txt.diezALa}`) }
+  return t
+}
