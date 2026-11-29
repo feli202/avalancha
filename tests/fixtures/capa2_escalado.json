@@ -103,28 +103,28 @@
    "esquirla_fuego": 0,
    "compresiones": 0,
    "calor_latente": 0,
-   "T": 1095.0
+   "T": 1115.0
   },
   {
    "Btot": 300,
    "esquirla_fuego": 4,
    "compresiones": 0,
    "calor_latente": 1,
-   "T": 2555.42768860195
+   "T": 2610.9101461768414
   },
   {
    "Btot": 5000,
    "esquirla_fuego": 20,
    "compresiones": 1200,
    "calor_latente": 3,
-   "T": 5326.156764184258
+   "T": 5447.317940641723
   },
   {
    "Btot": 100000,
    "esquirla_fuego": 60,
    "compresiones": 40000,
    "calor_latente": 6,
-   "T": 20033.212917535813
+   "T": 20471.784311687687
   }
  ],
  "esquirlas": [
@@ -273,14 +273,14 @@
   {
    "nombre": "los tres",
    "s": [
-    1514.0,
-    1512.0,
-    1510.0,
-    1508.0,
+    1507.0,
     1506.0,
+    1505.0,
     1504.0,
-    1496.0,
-    1494.0
+    1503.0,
+    1502.0,
+    1498.0,
+    1497.0
    ],
    "eco": 4,
    "Ctot": 1000.0,
@@ -293,8 +293,8 @@
     "sedimento2"
    ],
    "llenos": 7,
-   "vidrio_log": 26.51720996964787,
-   "flujo_x": 3.2838997215354233
+   "vidrio_log": 26.56220996964787,
+   "flujo_x": 3.34135631830361
   }
  ]
 }

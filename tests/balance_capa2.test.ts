@@ -96,7 +96,7 @@ export function jugar2(revisa = 15, tmax = 14 * H, antesDeFundir?: (s: State, t:
     if (calor()) break
     // ---- vuelta nueva: hasta el primer Infinito, todo el calor a Pila
     s = ponerReparto(s, [1, 0, 0, 0, 0])
-    s = { ...s, defectos: { ...s.defectos, reintento: Object.fromEntries(Object.entries(defCtot).map(([d, c]) => [d, c - CFG1.defectos.reintento_cristales_totales_log10])) } }
+    s = { ...s, defectos: { ...s.defectos, reintento: Object.fromEntries(Object.entries(defCtot).map(([d, c]) => [d, Math.min(c - CFG1.defectos.reintento_cristales_totales_log10, FU.requisito_log10)])) } }
     const t0 = t, nF = s.fuego.fundiciones
     let tv = 0, listoT: number | null = null, primero = true, intentos = 0, quiereFundir = false, proxima = t
     let ultima: State | null = null, ultimaDefecto = false, antes = s

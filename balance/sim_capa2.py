@@ -66,10 +66,12 @@ class Jugador(S.Player):
     """Las Capas 0 y 1 de una vuelta, con los efectos de fuego."""
     def __init__(s, F):
         super().__init__(); s.F = F; s.last_mut_raw = [0] * 4
-        if F.tiene('memoria'): s.red['memoria'] = 4  # Memoria eterna: cada vuelta arranca con Memoria al maximo
+        for k in F.fuego:  # un nodo con fuego arranca cada vuelta en nv4 (Memoria eterna incluida), como redConFuego del juego
+            if k in s.red: s.red[k] = 4
         s.done = {d for d in DEFS if F.cargas[d] >= 2}  # las cargas 2-5 son permanentes
         if F.tiene('frio'): s.esc_on = True; s.logX = F.logX; s.esq = F.esq; s.escup = F.escup
-        s.retry_at = {d: c - DFX['reintento_cristales_totales_log10'] for d, c in F.def_ctot.items()}  # no lo intenta mucho antes que la vez pasada
+        # no lo intenta mucho antes que la vez pasada; a mas tardar en el tope (con Fusion los Cristales de la vuelta anterior pueden no volver)
+        s.retry_at = {d: min(c - DFX['reintento_cristales_totales_log10'], L2['fundicion']['requisito_log10']) for d, c in F.def_ctot.items()}
     def v(s, node, key, default=0):
         x = super().v(node, key, default); F = s.F
         if key == 'flujo_x' and x: x *= F.flujo_x()
@@ -409,8 +411,8 @@ def _simular(check, tmax, verbose, base):
             if F.tiene('frio'): F.logX = P.logX; P.esq = addlog(P.esq, esq_log(F, P) + l10(dur))
             for k, p in base[2].items():  # con fuego, las mejoras de la Escarcha encarecen distinto
                 L1['escarcha']['mejoras'][k]['paso'] = p * (EE['paso_x'] if F.tiene('frio') else 1)
+            estratos_llenos(P)  # antes de la tienda: como en el juego, tras fundir no se abren de a uno (vacios)
             S.do_shop(P, tv, log, stats)
-            estratos_llenos(P)
             if P.s[7] >= L1['estratos']['meta_1_1_estrato8_log10'] and 'impureza' in P.done and not P.esc_on: P.esc_on = True
             if primero: F.reparto = reparto_bot(F); primero = False
             comprar(F, P, marca)

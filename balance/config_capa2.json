@@ -16,7 +16,7 @@
  "temperatura": {
   "inicial": 300,
   "ignicion": 5778,
-  "por_brasa": 795,
+  "por_brasa": 815,
   "exp_brasas": 0.165,
   "_T": "T = 300 + por_brasa * Brasas_totales^exp_brasas * Esquirla_de_fuego + Compresion termica + Calor latente",
   "densidad_por_K": 0.001
@@ -154,7 +154,7 @@
   },
   "engarces": {
    "nombre": "Relicario de fuego",
-   "precio": 52,
+   "precio": 74,
    "casilleros_x": 2,
    "_engarces": "inventario x casilleros_x; cada Infinito una reliquia de cada tipo, fusion y engarce solos"
   },
@@ -170,7 +170,7 @@
   },
   "defectos2": {
    "nombre": "Fallas profundas",
-   "precio": 100
+   "precio": 170
   },
   "compactacion2": {
    "nombre": "Compresion termica",
