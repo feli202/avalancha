@@ -7,8 +7,10 @@
   import { Tween } from 'svelte/motion'
   import { cubicOut } from 'svelte/easing'
   import {
-    CFG2, SECTORES, abiertos, calor, densidadFuego, elegirReparto, etapaMotor, moverBorde, partes, ponerParte, ponerReparto, temperatura, type Sector,
+    CFG2, SECTORES, abiertos, calor, densidadFuego, desenrollar, elegirReparto, etapaMotor, fraccionAngulo, moverBorde, partes, ponerBorde, ponerParte,
+    ponerReparto, posBorde, temperatura, type Sector,
   } from '../core'
+  import { esBeta } from '../guardado/guardado'
   import { txt } from '../strings'
   import { ajustes, quieto } from './ajustes.svelte'
   import { formato, formatoMult } from './formato'
@@ -27,7 +29,10 @@
   const t = $derived(Math.min(1, (T - TP.inicial) / (TP.ignicion - TP.inicial)))
   const etapa = $derived(etapaMotor(s))
   const ab = $derived(abiertos(s))
-  const rep = $derived(partes(s.fuego.repartos[s.fuego.reparto], ab))
+  // Beta: el reparto se lee del estado real y no de `ver` (10 Hz), para que la manija siga al puntero sin retraso. Es el
+  // mismo arreglo mientras no cambia, así que no redibuja en cada tick.
+  const elegido = $derived(esBeta(juego) ? juego.s.fuego.repartos[juego.s.fuego.reparto] : s.fuego.repartos[s.fuego.reparto])
+  const rep = $derived(partes(elegido, ab))
   // Orden de los sectores abiertos alrededor del canal, desde arriba en el sentido del reloj.
   const orden = $derived(SECTORES.map((_, i) => i).filter((i) => ab[i]))
   const cum = $derived(orden.reduce<number[]>((a, i) => [...a, (a.at(-1) ?? 0) + rep[i]], []))
@@ -164,15 +169,23 @@
     const q = svg!.createSVGPoint()
     q.x = e.clientX; q.y = e.clientY
     const { x, y } = q.matrixTransform(svg!.getScreenCTM()!.inverse())
-    return ((Math.atan2(y, x) + Math.PI / 2) / (2 * Math.PI) + 1) % 1
+    return fraccionAngulo(x, y) // el centro del motor es el 0 0 del viewBox
   }
+  let antes = 0 // beta: dónde va el puntero, desenrollado (puede salir de 0–1 si da la vuelta; los topes lo frenan)
   function agarrar(e: PointerEvent, n: number) {
     arrastrando = n
+    antes = posBorde(actual(), bordes[n].i, abiertos(juego.s))
     try { (e.currentTarget as Element).setPointerCapture(e.pointerId) } catch { /* puntero ya suelto */ }
   }
   function arrastrar(e: PointerEvent) {
     if (arrastrando === null) return
     const b = bordes[arrastrando]
+    if (esBeta(juego)) {
+      // Posición absoluta sobre el estado real: `bordes` sale de `ver` (10 Hz) y sumarle deltas lo hacía pasarse de largo.
+      antes = desenrollar(fraccion(e), antes)
+      guardar(ponerBorde(actual(), b.i, b.j, antes, abiertos(juego.s)))
+      return
+    }
     let f = fraccion(e)
     if (f - b.f > 0.5) f -= 1 // del otro lado de arriba: que no salte de punta a punta
     if (b.f - f > 0.5) f += 1

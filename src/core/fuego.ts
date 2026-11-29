@@ -147,6 +147,16 @@ export function moverBorde(rep: number[], i: number, j: number, d: number, ab: b
   return p.map((b, k) => (k === i ? b + x : k === j ? b - x : b))
 }
 
+/** Fracción del círculo (0 arriba, en el sentido del reloj, 0–1) del punto (x, y) medido desde el centro (y hacia abajo). */
+export const fraccionAngulo = (x: number, y: number) => ((Math.atan2(y, x) + Math.PI / 2) / (2 * Math.PI) + 1) % 1
+/** Sigue al puntero sin saltar de 1 a 0 al pasar por arriba: la vuelta de `f` más cercana a `antes` (que puede salir de 0–1). */
+export const desenrollar = (f: number, antes: number) => f - Math.round(f - antes)
+/** Dónde está el borde entre `i` y el siguiente sector abierto: la suma de las partes hasta `i` (fracción del círculo). */
+export const posBorde = (rep: number[], i: number, ab: boolean[]) => partes(rep, ab).slice(0, i + 1).reduce((a, b) => a + b, 0)
+/** Pone el borde entre `i` y `j` (vecinos abiertos) en la fracción `f` del círculo. Topes: no pasa de los bordes de al lado
+ * (ni de arriba, 0 o 1), así que dar la vuelta no salta de 100 a 0. */
+export const ponerBorde = (rep: number[], i: number, j: number, f: number, ab: boolean[]) => moverBorde(rep, i, j, f - posBorde(rep, i, ab), ab)
+
 /** Guarda el reparto en el lugar que se está usando. */
 export const ponerReparto = (s: State, rep: number[]): State =>
   ({ ...s, fuego: { ...s.fuego, repartos: s.fuego.repartos.map((r, k) => (k === s.fuego.reparto ? rep : r)) } })

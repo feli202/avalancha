@@ -3,7 +3,7 @@ import Decimal from 'break_infinity.js'
 import { describe, expect, it } from 'vitest'
 import {
   CFG2, INFINITO, SECTORES, abiertos, calor, cristalesAlInfinito, elegirReparto, estadoInicial, etapaMotor, extraSector, moverBorde,
-  partes, ponerParte, ponerReparto, redLog10Motor, temperatura, valor, type State,
+  desenrollar, fraccionAngulo, partes, ponerBorde, ponerParte, posBorde, ponerReparto, redLog10Motor, temperatura, valor, type State,
 } from '../src/core'
 import { deserializar, serializar, type Partida } from '../src/guardado/guardado'
 
@@ -35,6 +35,42 @@ describe('reparto del calor', () => {
     expect(p[0]).toBeCloseTo(0.5, 12); expect(p[1]).toBeCloseTo(0.5, 12)
     expect(moverBorde([0.6, 0.4, 0, 0, 0], 1, 0, 5, PILA_RED)).toEqual([0, 1, 0, 0, 0])
     expect(moverBorde([0.6, 0.4, 0, 0, 0], 1, 0, -5, PILA_RED)).toEqual([1, 0, 0, 0, 0])
+  })
+  it('control circular: el ángulo del puntero (atan2 desde el centro) da la fracción, 0 arriba y en el sentido del reloj', () => {
+    expect(fraccionAngulo(0, -10)).toBeCloseTo(0, 12) // arriba
+    expect(fraccionAngulo(10, 0)).toBeCloseTo(0.25, 12) // derecha
+    expect(fraccionAngulo(0, 10)).toBeCloseTo(0.5, 12) // abajo
+    expect(fraccionAngulo(-10, 0)).toBeCloseTo(0.75, 12) // izquierda
+    expect(fraccionAngulo(-0.001, -10)).toBeGreaterThan(0.99) // apenas a la izquierda de arriba: casi 1, nunca negativo
+    // El % sale del ángulo: con Pila y Red, el borde en 3/8 de vuelta deja 38 % a Pila (y no depende de dónde estaba).
+    const p = ponerBorde([0.9, 0.1, 0, 0, 0], 0, 1, fraccionAngulo(Math.SQRT1_2, Math.SQRT1_2), PILA_RED)
+    expect(p[0]).toBeCloseTo(0.375, 12); expect(p[1]).toBeCloseTo(0.625, 12)
+    expect(ponerBorde(p, 0, 1, 0.375, PILA_RED)).toEqual(p) // el mismo puntero dos veces no suma nada (el error de antes)
+    // Con tres abiertos el borde del medio se mide desde arriba: Pila 0,2 + Red 0,3 ⇒ en 0,5; moverlo a 0,6 pasa 0,1 de Estratos a Red.
+    const ab3 = [true, true, true, false, false]
+    expect(posBorde([0.2, 0.3, 0.5, 0, 0], 1, ab3)).toBeCloseTo(0.5, 12)
+    expect(ponerBorde([0.2, 0.3, 0.5, 0, 0], 1, 2, 0.6, ab3).map((x) => +x.toFixed(9))).toEqual([0.2, 0.4, 0.4, 0, 0])
+  })
+  it('control circular: topes, dar la vuelta no salta de 100 % a 0 % ni de 0 % a 100 %', () => {
+    expect(desenrollar(0.98, 0.02)).toBeCloseTo(-0.02, 12) // pasar por arriba hacia la izquierda sigue siendo "antes de 0"
+    expect(desenrollar(0.02, 0.97)).toBeCloseTo(1.02, 12)
+    expect(desenrollar(0.4, 0.35)).toBeCloseTo(0.4, 12)
+    // Arrastrar Pila hasta casi 100 % y seguir de largo por arriba: queda en 100 % y no vuelve a 0.
+    let rep = [0.5, 0.5, 0, 0, 0], antes = posBorde(rep, 0, PILA_RED)
+    for (const f of [0.7, 0.9, 0.99, 0.02, 0.1, 0.3, 0.45]) { antes = desenrollar(f, antes); rep = ponerBorde(rep, 0, 1, antes, PILA_RED) }
+    expect(rep).toEqual([1, 0, 0, 0, 0])
+    // Volviendo por el mismo camino, recién al cruzar arriba de nuevo empieza a bajar.
+    for (const f of [0.3, 0.1, 0.02]) { antes = desenrollar(f, antes); rep = ponerBorde(rep, 0, 1, antes, PILA_RED) }
+    expect(rep).toEqual([1, 0, 0, 0, 0])
+    for (const f of [0.95, 0.8]) { antes = desenrollar(f, antes); rep = ponerBorde(rep, 0, 1, antes, PILA_RED) }
+    expect(rep[0]).toBeCloseTo(0.8, 12)
+    // Lo mismo hacia 0 %: pasar de largo por arriba hacia la izquierda deja 0 %.
+    for (const f of [0.4, 0.1, 0.98, 0.8, 0.6]) { antes = desenrollar(f, antes); rep = ponerBorde(rep, 0, 1, antes, PILA_RED) }
+    expect(rep).toEqual([0, 1, 0, 0, 0])
+    // Un borde del medio no pasa a sus vecinos: Red no puede quedar negativa ni comerse a Pila.
+    const ab3 = [true, true, true, false, false]
+    expect(ponerBorde([0.2, 0.3, 0.5, 0, 0], 1, 2, 0.1, ab3)).toEqual(partes([0.2, 0, 0.8, 0, 0], ab3))
+    expect(ponerBorde([0.2, 0.3, 0.5, 0, 0], 1, 2, 1.3, ab3).map((x) => +x.toFixed(9))).toEqual([0.2, 0.8, 0, 0, 0])
   })
   it('3 repartos guardados: editar cambia solo el activo, cambiar es un toque', () => {
     let s = vuelta([1, 0, 0, 0, 0])

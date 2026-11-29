@@ -18,6 +18,8 @@ Antes, **Versión 1.0.0**: Capa 0 + Capa 1 completas. Publicada en https://feli2
 
 **2026-11-28, pestañas de la Arena:** Cascada y Mutaciones vuelven a aparecer solo después de haberse abierto una vez (`juego.vistos`), ya no desde la primera compresión; sin emoji de candado: cerradas se ven apagadas con su ícono y el requisito en texto. Reemplaza el punto (1) de los pedidos de la 2.0.
 
+**2026-11-28, control circular del Motor (detrás de `esBeta`, sin publicar):** arrastrar una manija alrededor del Motor hacía cualquier cosa con Reducir destellos: el borde se medía en `juego.ver` (10 Hz con esa opción) y a cada movimiento se le volvía a sumar el mismo delta, así que se pasaba de largo (en la prueba, ir de Pila 40 % a 25 % terminaba en 70 % o 46 %). Ahora (solo en partidas beta) el % sale del ángulo del puntero (atan2 desde el centro, `fraccionAngulo`) y se pone en posición absoluta sobre el estado real (`ponerBorde`); el puntero se desenrolla al pasar por arriba (`desenrollar`) y los topes son los bordes vecinos, así que dar la vuelta no salta de 100 % a 0 %; pointer capture como antes; la manija se dibuja desde `juego.s` (sin el retraso de 10 Hz). Sin la marca queda el código viejo. Tests nuevos en `tests/motor.test.ts` (ángulo → %, topes). `npm test` 590 en verde, tsc/svelte-check 0 errores, build ok. Probado con Playwright + Edge (mouse en 1366×768, touch por CDP en 390×844 y 360×640, también con Reducir destellos y saliendo un poco del canal); capturas en `capturas/motor_control/`, sin scroll de página. Nunca en un celular real; fps no medidos.
+
 ## Hecho
 
 - Capa 0 entera (Arena, Compresión, Mutaciones, Infinito), logros, secretos, cosméticos, sonido, accesibilidad.
