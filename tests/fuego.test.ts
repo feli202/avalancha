@@ -3,7 +3,7 @@
 import Decimal from 'break_infinity.js'
 import { describe, expect, it } from 'vitest'
 import {
-  CFG, CFG1, CFG2, INFINITO, NODOS, brasasAlFundir, cristalesAlInfinito, comprarFuego, comprimir, densidad, ecoLog10, estadoInicial, fundir, infinito,
+  CFG, CFG1, CFG2, INFINITO, NIVEL_MAX_RED, NODOS, NODOS_FUEGO, brasasAlFundir, efectoRed, nivelRed, cristalesAlInfinito, comprarFuego, comprimir, densidad, ecoLog10, estadoInicial, fundir, infinito,
   puedeFundir, temperatura, tick, umbralLog10, type State,
 } from '../src/core'
 import { deserializar, serializar, type Partida } from '../src/guardado/guardado'
@@ -109,6 +109,17 @@ describe('nivel de fuego de los nodos', () => {
     }
   })
 
+  // Antes solo Memoria eterna se ponía en nv4 al fundir (Desborde y Lecho infinito quedaban con la llama y los 4 cuadros vacíos).
+  it.each(NODOS_FUEGO)('%s encendido con brasa: tras fundir arranca la vuelta en nv4 con el efecto de nv4 activo', (id) => {
+    const s = comprarFuego(conFuego(enTope(), { brasas: 1e9 }), id)
+    expect(s.fuego.nodos).toEqual([id])
+    const t = fundir(s)
+    expect(nivelRed(t, id)).toBe(NIVEL_MAX_RED)
+    const efectos = Object.entries(NODOS[id]).filter(([, v]) => Array.isArray(v) && v.length === NIVEL_MAX_RED) as [string, number[]][]
+    expect(efectos.length).toBeGreaterThan(0)
+    for (const [k, v] of efectos) expect(efectoRed(t, id, k)).toBe(v[NIVEL_MAX_RED - 1])
+  })
+
   it('Lecho infinito: compresiones pasadas las 17, la 17 + j pide 295 × 1,25^j y suma 0,03 de Densidad', () => {
     const u = CFG.compresion.umbrales_log10, L = CFG2.liberaciones
     const s = { ...estadoInicial(), compresiones: N }
@@ -160,6 +171,15 @@ describe('guardado del fuego', () => {
       expect([p.estado.red.memoria, p.estado.red.sedimentacion, p.estado.red.eco]).toEqual([4, 4, 2])
       expect(p.estado.cristales.eq(vieja.cristales)).toBe(true) // subir a nv4 no devuelve ni cobra Cristales
       expect(p.estado.fuego).toEqual(vieja.fuego)
+    }
+  })
+
+  it('migración: con los 25 nodos encendidos y la Red en cualquier nivel, todos cargan en nv4', () => {
+    const vieja = conFuego({ ...enTope(), red: Object.fromEntries(Object.keys(NODOS).map((k, j) => [k, j % 4])) }, { nodos: NODOS_FUEGO })
+    for (const beta of [true, false]) {
+      const p = deserializar(serializar(partida(vieja, beta)))
+      expect(NODOS_FUEGO.filter((id) => p.estado.red[id] !== NIVEL_MAX_RED)).toEqual([])
+      expect(p.estado.fuego.nodos).toEqual(NODOS_FUEGO)
     }
   })
 
