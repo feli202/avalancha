@@ -12,7 +12,7 @@ Medición: `scripts/medir-rendimiento.mjs` (build de producción, Edge headless 
 - **Interfaz ≤ 10 Hz** (4 con ahorro): el bucle de `juego.svelte.ts` corre cada `uiMs()`; mismos pasos de 0,05 s. Guías y tooltips siguen su objetivo a 10 Hz. `crearRefresco` siempre muestra el último valor.
 - **Sismógrafo** a 20 fps, densidad ≤ 2, tamaño por ResizeObserver, sin sombra con ahorro, quieto tapado.
 - CSS continuo solo con `transform`/`opacity`; sin `backdrop-filter`. El marco gira con animación CSS y solo si hay marco.
-- Red (SVG) y Estratos (canvas 2D + worker) a demanda; **se crean al entrar y se destruyen al salir**. Única escena WebGL: la pila. three.js ya no está en el juego.
+- Red (SVG) y Estratos (canvas 2D + worker) a demanda; **se crean al entrar y se destruyen al salir**. Escenas WebGL: la pila y, con la marca de beta, el centro del Motor (≤ 30 fps, se crea al entrar y se libera al salir). three.js ya no está en el juego.
 - Audio suspendido cuando no suena nada.
 
 ## Modo ahorro de batería (Ajustes → Juego, `ajustes.bateria`)
