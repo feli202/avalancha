@@ -18,6 +18,8 @@ Antes, **Versión 1.0.0**: Capa 0 + Capa 1 completas. Publicada en https://feli2
 
 **2026-11-28, pestañas de la Arena:** Cascada y Mutaciones vuelven a aparecer solo después de haberse abierto una vez (`juego.vistos`), ya no desde la primera compresión; sin emoji de candado: cerradas se ven apagadas con su ícono y el requisito en texto. Reemplaza el punto (1) de los pedidos de la 2.0.
 
+**2026-11-29, Motor visual (solo beta, rama `julian/motor-visual-fuego`):** con `esBeta` el centro del Motor es una escena WebGL2 en pixel art (`src/render/motorFuego.ts`): fuego animado (lenguas, parpadeo, brasas), diafragma de 8 placas de acero que se cierra de golpe cada 4,5–7,5 s (más seguido con más Temperatura) con chispas que saltan del centro, y el círculo entero vibra (0,45 px siempre, ~3 px al golpe). Reducir destellos: sin chispas ni sacudón; Reducir movimiento o ahorro: cuadro quieto. Sin beta o sin WebGL2, el Motor de antes. `npm test` 590 en verde, tsc/svelte-check 0 errores, build ok. Mirado en 1366×768, 390×844 y 360×640 (Edge headless, `scripts/capturas-motor.mjs`, capturas en `capturas/motor_fuego/`), etapa 1 a 1.420 K y etapa 4 a 2.957 y 5.610 K, sin scroll ni errores de consola. No medido: fps reales y batería en un celular (el modo ahorro, prendido de entrada en el celular, lo deja quieto).
+
 ## Hecho
 
 - Capa 0 entera (Arena, Compresión, Mutaciones, Infinito), logros, secretos, cosméticos, sonido, accesibilidad.

@@ -4,13 +4,16 @@
   // Render a demanda: la piedra y el iris son un SVG quieto que cambia solo con el estado; lo que se mueve (llamas, halo,
   // órbita) son capas HTML animadas con transform y opacidad, que se componen sin repintar. Se crea al entrar a la pantalla
   // y se destruye al salir (Capas.svelte).
+  import { untrack } from 'svelte'
   import { Tween } from 'svelte/motion'
   import { cubicOut } from 'svelte/easing'
   import {
     CFG2, SECTORES, abiertos, calor, densidadFuego, elegirReparto, etapaMotor, moverBorde, partes, ponerParte, ponerReparto, temperatura, type Sector,
   } from '../core'
   import { txt } from '../strings'
-  import { ajustes, quieto } from './ajustes.svelte'
+  import { ajustes, fpsTope, quieto } from './ajustes.svelte'
+  import { esBeta } from '../guardado/guardado'
+  import { AMIN, VIDA_CHISPAS, ciclo, crearFuegoGL, periodo, vibracion } from '../render/motorFuego'
   import { formato, formatoMult } from './formato'
   import { ICONOS } from './iconos'
   import { juego } from './juego.svelte'
@@ -152,6 +155,65 @@
     return () => { clearInterval(id); ro.disconnect() }
   })
 
+  // Beta: el fuego, las placas de metal y las chispas en WebGL2 (render/motorFuego.ts), encima de la piedra; el círculo entero
+  // vibra. Las placas se cierran de golpe cada pocos segundos (más seguido cuanto más caliente) y se abren hasta la apertura
+  // de la etapa. Hasta 30 cuadros por segundo con requestAnimationFrame (que se frena solo con la pestaña oculta); el fuego
+  // cambia a 12 por segundo, como el pixel art. Reducir destellos: sin chispas ni sacudón. Reducir movimiento o ahorro: un
+  // cuadro quieto con las placas abiertas. Sin WebGL2, el fuego de canvas 2D de arriba.
+  let sinGL = $state(false)
+  const usarGL = $derived(esBeta(juego) && !sinGL)
+  let lienzoGL = $state<HTMLCanvasElement>()
+  let circulo = $state<HTMLDivElement>()
+  let escenaGL = $state.raw<ReturnType<typeof crearFuegoGL>>(null)
+  $effect(() => {
+    const c = lienzoGL
+    if (!c) return
+    let e: ReturnType<typeof crearFuegoGL> = null
+    try { e = crearFuegoGL(c) } catch (err) { console.error(err) }
+    if (!e) { sinGL = true; return }
+    escenaGL = e
+    return () => { escenaGL = null; e.destruir() }
+  })
+  let redibujar = () => {}
+  $effect(() => {
+    const e = escenaGL, c = lienzoGL, caja = circulo
+    if (!e || !c || !caja) return
+    const fijo = quieto(), calma = ajustes.calma, cada = 1000 / Math.min(30, fpsTope())
+    let id = 0, antes = 0, enCiclo = untrack(() => periodo(t) * 0.7), golpes = 0
+    const cuadro = (ahora: number) => {
+      const dt = Math.min(0.1, (ahora - antes) / 1000)
+      antes = ahora
+      enCiclo += dt
+      if (enCiclo >= periodo(t)) { enCiclo -= periodo(t); golpes++ }
+      const { cierre, desdeGolpe } = ciclo(enCiclo)
+      const seg = ahora / 1000, amp = vibracion(cierre, desdeGolpe, calma)
+      caja.style.transform = `translate(${(amp * (0.7 * Math.sin(seg * 71) + 0.3 * Math.sin(seg * 112 + 1))).toFixed(2)}px, ${(amp * (0.6 * Math.sin(seg * 82 + 2) + 0.4 * Math.sin(seg * 48))).toFixed(2)}px)`
+      e.dibujar({
+        fuego: Math.floor(seg * 12) / 12, apertura: iris.current - (iris.current - AMIN) * cierre, t,
+        chispa: calma || desdeGolpe > VIDA_CHISPAS ? -1 : desdeGolpe, semilla: golpes % 64, golpe: desdeGolpe < 0 ? 0 : Math.exp(-desdeGolpe * 6),
+      })
+    }
+    const medir = () => {
+      const k = Math.max(64, Math.min(240, Math.round(c.clientWidth / 3)))
+      if (k !== c.width) { c.width = c.height = k }
+      redibujar()
+    }
+    redibujar = () => fijo && e.dibujar({ fuego: 0, apertura: iris.current, t, chispa: -1, semilla: 0, golpe: 0 })
+    const ro = new ResizeObserver(medir)
+    ro.observe(c)
+    untrack(medir)
+    if (!fijo) {
+      const bucle = (ahora: number) => {
+        id = requestAnimationFrame(bucle)
+        if (ahora - antes >= cada - 2) cuadro(ahora)
+      }
+      id = requestAnimationFrame((ahora) => { antes = ahora; bucle(ahora) })
+    }
+    return () => { cancelAnimationFrame(id); ro.disconnect(); caja.style.transform = ''; redibujar = () => {} }
+  })
+  // Quieto: el cuadro se rehace cuando sube la Temperatura o se abre el iris.
+  $effect(() => { void t; void iris.current; redibujar() })
+
   // --- interacción ---
   function guardar(r: number[]) { juego.s = ponerReparto(juego.s, r) }
   const actual = () => partes(juego.s.fuego.repartos[juego.s.fuego.reparto], abiertos(juego.s))
@@ -222,9 +284,9 @@
   </header>
 
   <div class="escena">
-    <div class="circulo" style:--a={a / 104} style:--borde={fuego.borde} style:--medio={fuego.medio} style:--nucleo={fuego.nucleo}>
+    <div class="circulo" class:gl={usarGL} bind:this={circulo} style:--a={a / 104} style:--borde={fuego.borde} style:--medio={fuego.medio} style:--nucleo={fuego.nucleo}>
       <div class="halo" aria-hidden="true"></div>
-      <div class="fuego" aria-hidden="true"><canvas bind:this={lienzo}></canvas></div>
+      {#if !usarGL}<div class="fuego" aria-hidden="true"><canvas bind:this={lienzo}></canvas></div>{/if}
       <svg bind:this={svg} viewBox="-104 -104 208 208" role="group" aria-label={m.escena} onpointermove={arrastrar}
         onpointerup={() => (arrastrando = null)} onpointercancel={() => (arrastrando = null)}>
         <defs>
@@ -271,11 +333,13 @@
         {/each}
 
         <!-- El iris: las hojas de piedra, abiertas según la etapa. -->
-        <g clip-path="url(#mot-dentro)">
-          {#each hojas as h}<path class="hoja" d={h.d} /><path class="filo" d={h.filo} pathLength="1" />{/each}
-          <circle r={RI} fill="url(#mot-luz-iris)" class="luz" />
-          <circle r={a * 1.06} class="resplandor" stroke={fuego.nucleo} filter="url(#mot-brillo)" />
-        </g>
+        {#if !usarGL}
+          <g clip-path="url(#mot-dentro)">
+            {#each hojas as h}<path class="hoja" d={h.d} /><path class="filo" d={h.filo} pathLength="1" />{/each}
+            <circle r={RI} fill="url(#mot-luz-iris)" class="luz" />
+            <circle r={a * 1.06} class="resplandor" stroke={fuego.nucleo} filter="url(#mot-brillo)" />
+          </g>
+        {/if}
         <circle r={RI} class="aro-iris" />
 
         <!-- Manijas: los bordes entre sectores, para arrastrar (o con las flechas). -->
@@ -291,6 +355,7 @@
           </g>
         {/each}
       </svg>
+      {#if usarGL}<canvas class="gl" bind:this={lienzoGL} aria-hidden="true"></canvas>{/if}
       <div class="orbita" aria-hidden="true">
         {#each { length: brasasOrbita } as _, k}<i style:--g="{(k / brasasOrbita) * 360 + ((k * 47) % 13)}deg" style:--r={0.9 + ((k * 31) % 7) / 100} style:--z={0.6 + ((k * 13) % 5) / 10}></i>{/each}
         {#each { length: vidrioOrbita } as _, k}<i class="gota" style:--g="{(k / vidrioOrbita) * 360 + 11 + ((k * 29) % 17)}deg" style:--r={0.86 + ((k * 23) % 5) / 100} style:--z={0.5 + ((k * 7) % 4) / 10}></i>{/each}
@@ -377,6 +442,9 @@
     inset: auto; left: calc(50% - var(--d) / 2 - 1%); top: calc(50% - var(--d) / 2 - 1%); width: calc(var(--d) + 2%); aspect-ratio: 1;
     border-radius: 50%; overflow: hidden; background: radial-gradient(circle at 50% 75%, #3a0a04, #120302 70%);
   }
+  /* Beta: la escena WebGL2 encima de la piedra (las chispas salen sobre ella); el círculo entero vibra con transform. */
+  .circulo.gl { will-change: transform; }
+  canvas.gl { width: 100%; height: 100%; image-rendering: pixelated; pointer-events: none; }
   .fuego canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
   /* El calor que se escapa de la piedra: un halo que respira despacio (cambia en segundos, nunca titila). */
   .halo {

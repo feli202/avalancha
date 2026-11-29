@@ -68,3 +68,12 @@ Bot del simulador: hasta el primer Infinito de cada vuelta, todo a Pila. Despué
 ### Fase 11 (auditoría)
 
 - El medidor del Motor muestra lo que la Temperatura suma de verdad a la Densidad (`densidadFuego`, con el ×1,5 de Densidad ígnea); antes mostraba (T − 300) × 0,001. El texto de "qué es el calor" lee los 300 K de `temperatura.inicial`.
+
+### Fuego, placas y vibración en WebGL2 (2026-11-29, solo con la marca de beta)
+
+- Con `esBeta(juego)` el centro del Motor es una escena WebGL2 en pixel art (`src/render/motorFuego.ts`, un shader de pantalla completa sin texturas; un píxel del lienzo ≈ 3 px de pantalla, lado 64–240). Sin la marca, o sin WebGL2, queda el fuego de canvas 2D y el iris de piedra de arriba.
+- **Fuego**: lenguas que suben y se tuercen (ruido estirado hacia arriba), 5 bandas de color con tramado Bayer, parpadeo y brasas sueltas; colores de las mismas paradas de la Temperatura. Se anima a 12 cuadros por segundo.
+- **Placas**: diafragma de 8 placas de acero (agujero octogonal, uniones en espiral que se tuercen más al cerrarse, filo encendido por el fuego, sombra donde una placa entra debajo de la otra, remaches en los ejes). Se abren hasta la apertura de la etapa (`APERTURA`) y cada `periodo(t)` (7,5 s a 300 K, 4,5 s en la Ignición) se cierran de golpe (0,32 s), quedan cerradas 0,45 s y se abren en 1,3 s (`ciclo`). Al golpe saltan 28 chispas del centro (1,3 s, con gravedad) y el filo y el fuego destellan.
+- **Vibración**: el círculo entero (`.circulo`) se mueve con `transform`: 0,45 px siempre, más al cerrarse y un sacudón de ~3 px al golpe (`vibracion`).
+- **Reducir destellos** (`ajustes.calma`): sin chispas, sin destello ni sacudón (queda el zumbido de 0,45 px). **Reducir movimiento o ahorro** (`quieto()`): un cuadro quieto con las placas abiertas, sin vibrar; se rehace al cambiar la Temperatura o la etapa.
+- Rendimiento: requestAnimationFrame con tope de 30 cuadros por segundo (o el de `fpsTope()` si es menor), se frena solo con la pestaña oculta; el contexto se crea al entrar a la pantalla y se libera (`loseContext`) al salir. Tests del ciclo en `tests/motorFuego.test.ts`; capturas con `scripts/capturas-motor.mjs` (en `capturas/motor_fuego/`).
