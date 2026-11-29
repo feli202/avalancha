@@ -1,6 +1,6 @@
 // Worker de la pantalla de los Estratos: corre el embudo (embudo.ts) a 20 pasos por segundo y manda las celdas.
 // Vive solo mientras la pantalla está abierta (Estratos.svelte lo crea al entrar y lo termina al salir).
-import { BANDAS, Embudo, capacidad } from './embudo'
+import { BANDAS, Embudo, banda, capacidad } from './embudo'
 
 export interface Entrada {
   abiertos: number
@@ -20,9 +20,13 @@ const color = () => { let r = Math.random(); for (let k = 3; k > 0; k--) { if ((
 
 const e = new Embudo()
 let chorro = 0, primero = true
+/** La lluvia del estrato elegido: granos que faltan caer, de a pocos por paso. */
+let lluvia = 0, kLluvia = 0
 
-self.onmessage = (m: MessageEvent<Entrada | { pesos: number[] }>) => {
+self.onmessage = (m: MessageEvent<Entrada | { pesos: number[] } | { caer: number }>) => {
   if ('pesos' in m.data) { PESOS = m.data.pesos; return }
+  // un poco de arena, como el chorro de la pila pero menos y solo un momento
+  if ('caer' in m.data) { kLluvia = m.data.caer; const b = banda(kLluvia); lluvia = Math.round((b.b - b.a + 1) * 0.3); return }
   const d = m.data
   const antes = e.abiertos
   e.objetivo = d.objetivo.map((f) => Math.min(0.95, f))
@@ -40,6 +44,7 @@ self.onmessage = (m: MessageEvent<Entrada | { pesos: number[] }>) => {
 setInterval(() => {
   if (!e.abiertos) return
   e.echar(Math.floor(chorro) + (Math.random() < chorro % 1 ? 1 : 0), color)
+  if (lluvia > 0) { const n = Math.min(lluvia, 5); e.rociar(kLluvia, n, color); lluvia -= n }
   e.paso()
   const s: Salida = { celdas: e.celdas.slice(), cuentas: [...e.cuentas], poros: [...e.poros] }
   ;(self as unknown as Worker).postMessage(s, [s.celdas.buffer])

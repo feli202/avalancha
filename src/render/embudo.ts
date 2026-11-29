@@ -103,6 +103,15 @@ export class Embudo {
     }
   }
 
+  /** Rocía `n` granos sobre la bandeja k, en las filas libres de arriba (al elegir el estrato cae un poco de arena). */
+  rociar(k: number, n: number, color: () => number) {
+    const b = banda(k)
+    for (let j = 0; j < n; j++) {
+      const i = (b.y - 1 - Math.floor(this.azar() * CAIDA)) * ANCHO + b.a + Math.floor(this.azar() * (b.b - b.a + 1))
+      if (!this.celdas[i] && !this.muro[i]) this.celdas[i] = color() + 1
+    }
+  }
+
   /** Un paso de la física. Devuelve cuántos granos se perdieron sobre la roca. */
   paso(): number {
     const { celdas: c, muro: m } = this
