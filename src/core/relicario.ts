@@ -75,6 +75,11 @@ export function fusionarTodo(s: State): State {
   return s
 }
 
+/** "Fusionar solas" en el bucle (cada tick): no solo al elegir, así fusiona también lo que ya estaba al prender el
+ * interruptor, al comprar Engarces II o al cargar la partida. Mismas condiciones que "Fusionar" a mano (fusionables). */
+export const fusionarSolas = (s: State): State =>
+  s.relicario.regla.fusionar && fusionAutomatica(s) && fusionables(s).length ? fusionarTodo(s) : s
+
 // ---------- Pulido (SPEC_CAPA1 §5, 1.2): Esquirlas por un color, sin fusionar ----------
 
 /** log10 del costo de pulir una pieza de nivel n: `c0 + paso × n × pulido_x` (Engarces II lo abarata), entero como todo precio. */

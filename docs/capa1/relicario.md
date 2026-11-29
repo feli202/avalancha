@@ -22,7 +22,7 @@ Solo dan efecto las **engarzadas**; dos del mismo tipo se suman. 1 engarce al in
 
 ## Fusión
 
-3 del mismo tipo y nivel → 1 del nivel siguiente (arrastrando, con "Fusionar" o sola con Engarces II). Conserva la pila de la más vieja. Nivel n = 3^n Ámbar. Colores: Ámbar, Coral, Jade, Violeta, después Ámbar +1… Animación: las tres vuelan al casillero nuevo y se cristalizan.
+3 del mismo tipo y nivel → 1 del nivel siguiente (arrastrando, con "Fusionar" o sola con Engarces II). Sola: con Engarces II y "fusionar solas" prendido, corre en cada tick (`fusionarSolas`, también offline), con las mismas condiciones que "Fusionar": fusiona lo que ya estaba al prender el interruptor, al comprar Engarces II o al cargar la partida (hasta 2026-11-28 solo fusionaba al elegir una reliquia nueva). Conserva la pila de la más vieja. Nivel n = 3^n Ámbar. Colores: Ámbar, Coral, Jade, Violeta, después Ámbar +1… Animación: las tres vuelan al casillero nuevo y se cristalizan.
 
 ## Elección
 
