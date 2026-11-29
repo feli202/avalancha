@@ -20,11 +20,10 @@
   import { ICONOS } from './iconos'
   import { juego, tocarBrasa } from './juego.svelte'
   import { fichaSector } from './motorRequisito'
+  import { coloresSector } from './sectores'
 
   const m = txt.fuego.motor
   const TP = CFG2.temperatura
-  // Color de cada sector: el de su sistema, calentado (Pila conserva el ámbar de la arena).
-  const COLOR: Record<Sector, string> = { pila: '#ffb547', red: '#ff6a3d', estratos: '#d9572b', escarcha: '#ffe1b0', relicario: '#ff9e8a' }
   // Qué fuego abre cada sector que no viene con la primera Fundición (para "el iris se abre más con…").
   const ABRE: Partial<Record<Sector, string>> = { estratos: 'estratos', escarcha: 'frio', relicario: 'engarces' }
 
@@ -265,6 +264,7 @@
   // Beta: la ficha de un sector cerrado, con lo que falta para abrirlo. Al pasar el mouse por su ícono, al tocarlo (otro toque
   // afuera, Escape o girar la pantalla la cierran) o con el foco del teclado.
   const beta = $derived(esBeta(juego))
+  const COLOR = $derived(coloresSector(beta))
   let ficha = $state<{ k: Sector; el: Element } | null>(null)
   const datos = $derived(ficha ? fichaSector(s, ficha.k) : null)
   let caja = $state<HTMLElement>()
@@ -300,7 +300,7 @@
   const vidrioOrbita = $derived(etapa < 2 ? 0 : Math.min(12, 2 + Math.floor(Math.max(0, s.fuego.vidrio.log10()) / 2)))
 </script>
 
-<main class="motor" class:quieto={quieto()} class:calma={ajustes.calma} style:--t={t}>
+<main class="motor" class:beta class:quieto={quieto()} class:calma={ajustes.calma} style:--t={t}>
   <header class="medidor">
     <div class="temp">
       <span class="rot">{m.temperatura}</span>
@@ -612,6 +612,7 @@
   li:last-child { border-bottom: 1px solid rgb(255 220 190 / 0.09); }
   li svg { grid-area: i; width: 1.25rem; height: 1.25rem; fill: none; stroke: var(--c); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
   .nombre { grid-area: n; font-weight: 600; }
+  .beta .nombre { color: var(--c); }
   .efecto { grid-area: e; font-size: 0.8125rem; color: var(--c); }
   .ctl { grid-area: c; display: flex; align-items: center; }
   .paso {

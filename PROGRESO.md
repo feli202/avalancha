@@ -4,6 +4,8 @@ Historia completa hasta la 1.0: `docs/historial/progreso_hasta_1.0.md` (no leer 
 
 ## Estado (2026-11-29)
 
+**2026-11-29, colores de los sectores del Motor (beta, rama `julian/motor-colores-sectores`, sin publicar):** cada sector del Reparto del calor con su color (Red y Estratos eran casi iguales): Pila ámbar, Red naranja, Estratos carmesí, Escarcha blanco caliente, Relicario oro pálido, en `src/ui/sectores.ts`. Sin la marca, los de antes. Probado con deuteranopía simulada (ΔE ≥ 21 entre todos). `npm test` 674 en verde, tsc/svelte-check 0 errores, build ok. Mirado en 1366×768, 390×844 y 360×640 (`capturas/motor_colores/`); no cambia animaciones, así que Reducir destellos no aplica. Fps no medidos.
+
 **2026-11-29, balance de la Capa 2 contra el núcleo (publicada: build de `4776307`, `main` d3274f0):** Calor latente 50 → 90 K por nivel. `test:capa2` 20/20 (3.000 K 8:18, Ignición 10:08); siguen fuera la Presión (45,2 %, pico de una vuelta larga) y el hueco de la 1.ª vuelta (aceptado, `it.fails`). El simulador queda ~35 min adelantado (15/20): el bot del núcleo es más lento por vuelta, misma economía. `npm test` 671 en verde; fixtures de `ref_capa2.py` regenerados. Detalle en `docs/capa2/ritmo_balance.md`.
 
 **2026-11-29, publicada:** build de `605d5e5` en https://feli202.github.io/avalancha/ (`main` 29b2e0e). Entraron a `master` las 16 ramas `julian/*` del 28–29 (las notas de abajo que dicen "sin publicar" ya están publicadas), incluida `logros-capa2` a medias (detrás de `esBeta`). `npm test` 671 en verde, tsc/svelte-check 0 errores. `test:capa2` sigue con sus 3 fallas conocidas (3.000 K 8:50, Presión 48 %, hueco 55,6 min), las mismas que la rama de Brasa nv4.
