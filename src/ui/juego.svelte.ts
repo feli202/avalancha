@@ -1,7 +1,7 @@
 // Bucle del juego: lo único que conoce el tiempo real. La economía vive en src/core.
 import { CFG, CFG2, DEFECTOS, cargaActual, abandonarDefecto, anillos, enDefecto, entrarDefecto, metaLog10, type DefectoId, autoDisponible, comprimir, conFoto, cristalesAlInfinito, campoInvalido, enInfinito, estadoInicial, infinitoRoto, fueraDeLineaPasos, finCapa1, hayEstratos, infinito, mutacionesDisponibles, hitoCristales, reliquiasPorInfinito, tick, topeCristales, ultimaCompresion, umbralLog10, fundir, encenderFuego, relicarioFuego, inventarioLleno, TIPOS, puedeFundir, ignicion, type Ausencia, type State } from '../core'
 import { almacenLocal, type Almacen } from '../guardado/almacen'
-import { cargar, guardar, type MarcaBeta, type Partida } from '../guardado/guardado'
+import { cargar, esBeta, guardar, type MarcaBeta, type Partida } from '../guardado/guardado'
 import { entrarBeta, volverDeBeta } from '../guardado/beta'
 import { historialVacio, registrar } from '../guardado/historial'
 import { instantanea } from '../render/instantanea'
@@ -15,6 +15,7 @@ import { nuevosLogros, primerDerrumbe } from './logros'
 import { Estimador } from './eta'
 import { Vigia, contadoresVacios, transicion, volviste } from './secretos'
 import { avisoVacio, type AvisoComunidad } from './avisoComunidad'
+import { filasResumen, imagenResumen } from './resumen'
 
 const PASO = 0.05 // s: paso fijo de la economía (SPEC 8)
 const MAX_PASOS = 200 // por cuadro; con más tiempo acumulado (pestaña oculta, carga) va la simulación fuera de línea
@@ -102,6 +103,8 @@ class Juego {
   notaReliquia = $state.raw<{ tipo: string } | null>(null)
   /** "Configurar" de esa nota: Automatización abre en la regla de las reliquias. */
   irReliquia = $state(false)
+  /** Beta: el resumen de la Capa 1 (filas e imagen con la pila de antes de derretirse), en pop-up tras la primera Fundición. */
+  resumenFundicion = $state.raw<{ filas: [string, string][]; imagen: Blob | null } | null>(null)
 }
 export const juego = new Juego()
 if (import.meta.env.DEV) Object.assign(globalThis, { juego }) // para probar desde la consola
@@ -379,7 +382,7 @@ function finDeCapa() {
   juego.cinematica = 'fin'
   setTimeout(() => {
     juego.vistos = { ...juego.vistos, capa2: true }
-    juego.capa = 'capa2'
+    juego.capa = esBeta(juego) ? 'arena' : 'capa2' // beta: no hay pantalla de la Fundición; el botón está en la Arena
     juego.cinematica = ''
     guardarYa()
   }, FIN_CAPA_MS)
@@ -389,11 +392,20 @@ function finDeCapa() {
 export const FUNDICION_MS = 6000
 export function fundirYa() {
   if (!puedeFundir(juego.s) || juego.cinematica) return
+  // Beta: la primera Fundición de la partida (nunca más) muestra el resumen de la Capa 1, tomado antes de que se reinicie.
+  const primera = esBeta(juego) && juego.s.fuego.fundiciones === 0
+  const filas = primera ? filasResumen(juego.s, juego.record) : []
+  let imagen: Blob | null = null
+  if (primera) imagenResumen(1, true).then((b) => {
+    imagen = b
+    if (juego.resumenFundicion) juego.resumenFundicion = { ...juego.resumenFundicion, imagen: b }
+  }).catch((e) => console.warn(e))
   juego.capa = 'arena'
   juego.cinematica = 'fundicion'
   setTimeout(() => {
     previo = juego.s = fundir(juego.s)
     juego.cinematica = ''
+    if (primera) juego.resumenFundicion = { filas, imagen }
     guardarYa()
   }, FUNDICION_MS)
 }
@@ -428,7 +440,7 @@ export const PALABRA_MS = 2800
 export const invitaTocar = () => !juego.vistos.punado && !juego.vistos.tienda
 
 /** Hay un cartel o panel encima de todo (también de la barra de capas). */
-export const hayCartel = (): boolean => juego.titulo || juego.panel !== null || juego.ausencia !== null || juego.guardadoRoto || juego.otraPestana || hayEleccion()
+export const hayCartel = (): boolean => juego.titulo || juego.panel !== null || juego.ausencia !== null || juego.guardadoRoto || juego.otraPestana || hayEleccion() || !!juego.resumenFundicion
 /** La Arena no está al frente: las teclas del juego (Espacio, M, C) no hacen nada. */
 export const hayPanel = (): boolean => hayCartel() || juego.capa !== 'arena'
 

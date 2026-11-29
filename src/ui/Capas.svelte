@@ -22,6 +22,7 @@
   import { ICONOS } from './iconos'
   import Motor from './Motor.svelte'
   import { CFG2, cristalesPorSegundo, etapaMotor, hitoCristales } from '../core'
+  import { esBeta } from '../guardado/guardado'
 
   const PANTALLAS = ['relicario', 'red', 'estratos', 'defectos', 'escarcha']
   const s = $derived(juego.s)
@@ -155,8 +156,8 @@
         <span>{txt.capas.cristalizacion}</span>
         {#if hayOferta}<i class="punto" title={txt.cristal.relicario.hay}></i>{/if}
       </button>
-      {#if juego.vistos.capa2}
-        <!-- C13: la Capa 2 como silueta oscura, con un brillo de brasa en sus grietas que late lento. -->
+      {#if juego.vistos.capa2 && !esBeta(juego)}
+        <!-- Beta: sin este apartado; Fundir está en la Arena (Fundicion.svelte). C13: la Capa 2 como silueta oscura, con un brillo de brasa en sus grietas que late lento. -->
         <button class="capa2" aria-current={juego.capa === 'capa2' ? 'page' : undefined} onclick={() => (juego.capa = 'capa2')}>
           <svg viewBox="-12 -12 24 24" aria-hidden="true">
             <path d="M-2-11 5-9.5 10-3 9.5 5 3 10.5-5 10-10 4-9.5-4.5Z" fill="#141016" stroke="#2a2329" stroke-width="0.8" stroke-linejoin="round" />

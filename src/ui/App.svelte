@@ -25,6 +25,8 @@
   import PaseItch from './PaseItch.svelte'
   import TraerPartida from './TraerPartida.svelte'
   import Palabra from './Palabra.svelte'
+  import Fundicion from './Fundicion.svelte'
+  import { esBeta } from '../guardado/guardado'
   import { abandonarDefectoYa, caminoCapa2, caminoInfinito, comprimirYa, hayCartel, hayPanel, infinitoYa, invitaTocar, juego, ponerZoomT, progresoCompresion, zoomT } from './juego.svelte'
   import { PX_MAX } from '../render/pilaVisual'
   import { crearRefresco } from './limite'
@@ -51,6 +53,7 @@
   const accion = () => (infinitoListo ? infinitoYa() : comprimirYa())
   const metaInf = $derived(def ? metaLog10(def, cargaActual(s)) : CFG.infinito_log10)
   const fin = $derived(juego.cinematica)
+  const conFundir = $derived(esBeta(juego) && (s.infinitos > 0 || s.fuego.fundiciones > 0))
   const alternarAutoComp = () =>
     (juego.s = { ...juego.s, auto: { ...juego.s.auto, compresion_auto: !juego.s.auto.compresion_auto } })
 
@@ -194,6 +197,7 @@
     <section
       class="der aparece"
       class:alta
+      class:con-fundir={conFundir}
       class:arrastrando={arrastre !== null}
       style:--arrastre="{arrastre ?? 0}px"
       aria-label={txt.tienda}
@@ -240,6 +244,8 @@
           {/if}
         {/if}
       </div>
+      <!-- Beta: Fundir, debajo del Infinito y fuera de lo que scrollea (sin pantalla propia); bloqueado con su requisito hasta poder usarse. -->
+      {#if conFundir}<Fundicion arena />{/if}
     </section>
   {/if}
 </div>
@@ -539,6 +545,9 @@
     .manija::before { content: ''; display: block; width: 2.5rem; height: 3px; margin: 0 auto; border-radius: 2px; background: var(--apagado); }
     .contenido { flex: 1; }
     .der:not(.alta) .contenido { flex: none; max-height: calc(45dvh - 3.75rem); }
+    /* Beta: Fundir va debajo de lo que scrollea; con la hoja baja también se ve, así que la lista le deja su lugar. */
+    .der.con-fundir:not(.alta) .contenido { max-height: calc(45dvh - 3.75rem - 3.5rem); }
+    .con-capas .der.con-fundir:not(.alta) .contenido { max-height: calc(45dvh - 3.75rem - 3.5rem - var(--nav)); }
   }
   @media (prefers-reduced-motion: reduce) { .der { transition: none; } }
   /* El corte es seco (6,6 s); con Reducir destellos, un fundido de 1 s. Las letras aparecen después, sobre el negro. */
