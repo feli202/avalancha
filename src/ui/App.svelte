@@ -26,7 +26,6 @@
   import TraerPartida from './TraerPartida.svelte'
   import Palabra from './Palabra.svelte'
   import Fundicion from './Fundicion.svelte'
-  import { esBeta } from '../guardado/guardado'
   import { abandonarDefectoYa, caminoCapa2, caminoInfinito, comprimirYa, hayCartel, hayPanel, infinitoYa, invitaTocar, juego, ponerZoomT, progresoCompresion, zoomT } from './juego.svelte'
   import { PX_MAX } from '../render/pilaVisual'
   import { crearRefresco } from './limite'
@@ -61,7 +60,7 @@
   const accion = () => (infinitoListo ? infinitoYa() : comprimirYa())
   const metaInf = $derived(def ? metaLog10(def, cargaActual(s)) : CFG.infinito_log10)
   const fin = $derived(juego.cinematica)
-  const conFundir = $derived(esBeta(juego) && (s.infinitos > 0 || s.fuego.fundiciones > 0))
+  const conFundir = $derived((s.infinitos > 0 || s.fuego.fundiciones > 0))
   const alternarAutoComp = () =>
     (juego.s = { ...juego.s, auto: { ...juego.s.auto, compresion_auto: !juego.s.auto.compresion_auto } })
 

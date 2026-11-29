@@ -15,7 +15,6 @@
   import { leerLog10 } from './numeroTexto'
   import Decimal from 'break_infinity.js'
   import { juego, nombreAuto } from './juego.svelte'
-  import { esBeta } from '../guardado/guardado'
 
   const a = txt.automat
   const rr = txt.cristal.relicario
@@ -31,7 +30,7 @@
 
   /** Lo que se ve: lo que tiene y el primero que todavía no (silueta). */
   // Capa 2 (beta): Permeabilidad y Presión de los estratos, solo con la marca; se ven siempre, cerrados hasta la 2.ª Fundición.
-  const beta = $derived(esBeta(juego))
+  const beta = true // desde la 2.0 la Capa 2 es pública
   const tiene = $derived(new Set(AUTOS.filter((k) => autoDisponible(s, k) && (beta || !AUTOS_BETA.includes(k)))))
   const sig = $derived(AUTOS.find((k) => !tiene.has(k) && !AUTOS_BETA.includes(k)))
   const compras = $derived([...COMPRAS_AUTO.filter((k) => tiene.has(k) || k === sig), ...(beta ? AUTOS_BETA : [])])

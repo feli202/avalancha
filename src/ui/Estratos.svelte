@@ -14,7 +14,6 @@
   import { ayuda, type Tip } from './ayudas.svelte'
   import { velocidadEstrato } from './desglose'
   import { formato, formatoMult } from './formato'
-  import { esBeta } from '../guardado/guardado'
   import { juego, nombreAuto } from './juego.svelte'
   import { mantener } from './mantener'
   import { elegido } from './logros'
@@ -184,7 +183,7 @@
               <small class="num">{efecto('pres', s.estratos.pres[foco])}</small><small class="num">{t.presQue(formatoMult(SUMA.pres))}</small></span>
             <span class="costo num">{formato(costoMejora(s, 'pres', foco), true)}</span>
           </button>
-          {#if esBeta(juego) && autoDisponible(s, AUTOS_BETA[0])}
+          {#if autoDisponible(s, AUTOS_BETA[0])}
             <!-- Capa 2 (beta): acceso a los autocompradores de la Automatización (el mismo interruptor) -->
             <div class="autos">
               {#each AUTOS_BETA as k, i (k)}

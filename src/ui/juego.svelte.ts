@@ -1,7 +1,7 @@
 // Bucle del juego: lo único que conoce el tiempo real. La economía vive en src/core.
 import { CFG, CFG2, DEFECTOS, cargaActual, abandonarDefecto, anillos, enDefecto, entrarDefecto, metaLog10, type DefectoId, autoDisponible, comprimir, conFoto, cristalesAlInfinito, campoInvalido, enInfinito, estadoInicial, infinitoRoto, fueraDeLineaPasos, finCapa1, hayEstratos, infinito, mutacionesDisponibles, hitoCristales, reliquiasPorInfinito, tick, topeCristales, ultimaCompresion, umbralLog10, fundir, encenderFuego, relicarioFuego, inventarioLleno, TIPOS, puedeFundir, ignicion, type Ausencia, type State } from '../core'
 import { almacenLocal, type Almacen } from '../guardado/almacen'
-import { cargar, esBeta, guardar, type MarcaBeta, type Partida } from '../guardado/guardado'
+import { cargar, guardar, type MarcaBeta, type Partida } from '../guardado/guardado'
 import { entrarBeta, volverDeBeta } from '../guardado/beta'
 import { historialVacio, registrar } from '../guardado/historial'
 import { instantanea } from '../render/instantanea'
@@ -286,7 +286,7 @@ export const vigia = new Vigia(contadoresVacios(), ganarSecreto)
 /** Logro secreto «e»: el logo del estudio en Créditos. */
 export const tocarLogo = () => ganarSecreto('firma')
 /** Logro secreto de la Capa 2 «Leña al fuego»: la brasa del Motor (solo en la beta). */
-export const tocarBrasa = () => void (esBeta(juego) && vigia.brasa())
+export const tocarBrasa = () => vigia.brasa()
 let lluvias = 0
 let finLluvia: ReturnType<typeof setTimeout>
 function llover() {
@@ -295,7 +295,7 @@ function llover() {
   finLluvia = setTimeout(() => (juego.lluvia = null), (CFG.secretos.arena.lluvia_s as number) * 1000)
 }
 function revisarLogros(s: State) {
-  const nuevos = nuevosLogros(s, juego.record, juego.logros, esBeta(juego))
+  const nuevos = nuevosLogros(s, juego.record, juego.logros, true)
   if (!nuevos.length) return
   juego.logros = { ...juego.logros, ...Object.fromEntries(nuevos.map((k) => [k, true])) }
   juego.logro = { id: logrosAvisados++, claves: nuevos }
@@ -373,7 +373,7 @@ function finDeCapa() {
   juego.cinematica = 'fin'
   setTimeout(() => {
     juego.vistos = { ...juego.vistos, capa2: true }
-    juego.capa = esBeta(juego) ? 'arena' : 'capa2' // beta: no hay pantalla de la Fundición; el botón está en la Arena
+    juego.capa = 'arena' // no hay pantalla de la Fundición: el botón está en la Arena
     juego.cinematica = ''
     guardarYa()
   }, FIN_CAPA_MS)
@@ -384,7 +384,7 @@ export const FUNDICION_MS = 6000
 export function fundirYa() {
   if (!puedeFundir(juego.s) || juego.cinematica) return
   // Beta: la primera Fundición de la partida (nunca más) muestra el resumen de la Capa 1, tomado antes de que se reinicie.
-  const primera = esBeta(juego) && juego.s.fuego.fundiciones === 0
+  const primera = juego.s.fuego.fundiciones === 0
   const filas = primera ? filasResumen(juego.s, juego.record) : []
   let imagen: Blob | null = null
   if (primera) imagenResumen(1, true).then((b) => {

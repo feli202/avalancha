@@ -22,7 +22,6 @@
   import { ICONOS } from './iconos'
   import Motor from './Motor.svelte'
   import { CFG2, cristalesPorSegundo, etapaMotor, hitoCristales } from '../core'
-  import { esBeta } from '../guardado/guardado'
 
   const PANTALLAS = ['relicario', 'red', 'estratos', 'defectos', 'escarcha']
   const s = $derived(juego.s)
@@ -156,16 +155,6 @@
         <span>{txt.capas.cristalizacion}</span>
         {#if hayOferta}<i class="punto" title={txt.cristal.relicario.hay}></i>{/if}
       </button>
-      {#if juego.vistos.capa2 && !esBeta(juego)}
-        <!-- Beta: sin este apartado; Fundir está en la Arena (Fundicion.svelte). C13: la Capa 2 como silueta oscura, con un brillo de brasa en sus grietas que late lento. -->
-        <button class="capa2" aria-current={juego.capa === 'capa2' ? 'page' : undefined} onclick={() => (juego.capa = 'capa2')}>
-          <svg viewBox="-12 -12 24 24" aria-hidden="true">
-            <path d="M-2-11 5-9.5 10-3 9.5 5 3 10.5-5 10-10 4-9.5-4.5Z" fill="#141016" stroke="#2a2329" stroke-width="0.8" stroke-linejoin="round" />
-            <path class="brasa" d="M-1.5-3.5 1 0-2 3.5M1 0 5.5 1.5M-2 3.5 0.5 8M-1.5-3.5-5.5-5" fill="none" stroke="#ff7a2e" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" />
-          </svg>
-          <span>{txt.capas.capa2}</span>
-        </button>
-      {/if}
       {#if motor}
         <!-- Capa 2, fase 4: el Motor de Brasas. Una brasa: carbón con el núcleo encendido y vetas oscuras. -->
         <button class="motor" aria-current={juego.capa === 'motor' ? 'page' : undefined} onclick={() => (juego.capa = 'motor')}>
@@ -220,11 +209,8 @@
   }
   .capas .cristal { --c: var(--hielo); }
   .capas .auto { --c: var(--tinta); }
-  .capas .capa2 { --c: #ff8a3d; }
   .capas .motor { --c: #ff8a3d; }
   .capas .capa3 { --c: #d8ccff; }
-  /* La silueta no se desatura como las otras: ya es oscura; lo que se ve es la brasa. */
-  .capas .capa2 svg { filter: none; opacity: 1; }
   .capas .brasa { filter: drop-shadow(0 0 1.5px #ff5a1f); animation: brasa 4.5s ease-in-out infinite alternate; }
   @keyframes brasa { from { opacity: 0.35; } to { opacity: 0.95; } }
   .quieto .capas .brasa { animation: none; opacity: 0.7; }
