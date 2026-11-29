@@ -428,5 +428,378 @@
   30
  ],
  "dt_compresion_s": 0.1,
- "_dt_compresion": "simulador: paso de tiempo despues de una compresion (con Lecho infinito hay decenas por Infinito y en el juego son instantaneas)"
+ "_dt_compresion": "simulador: paso de tiempo despues de una compresion (con Lecho infinito hay decenas por Infinito y en el juego son instantaneas)",
+ "pulido": {
+  "_doc": "Pulido de la Capa 2 (docs/capa2/pulido/), calibrado con sim_capa2.py el 2026-11-29 contra pulido/ritmo.md (22/25; fuera: Espejo, 1.a carga 5, vueltas <= 5 min; la 2.a vuelta con Presion 47,5 %, aceptada). El juego todavia NO lee esta seccion: cada fase del pulido pasa lo suyo. 'sobre' pisa claves viejas de este config solo en el simulador (cada fase las mueve a su clave y las borra de aca).",
+  "sobre": {
+   "temperatura.exp_brasas": 0.12,
+   "red_fuego.memoria.precio": 1,
+   "red_fuego.sedimentacion.precio": 2,
+   "red_fuego.estratos.precio": 1,
+   "red_fuego.frio.precio": 2,
+   "red_fuego.compactacion.precio": 3,
+   "red_fuego.eco.precio": 5,
+   "red_fuego.cascada_plus.precio": 118,
+   "red_fuego.mutacion_plus.precio": 1184,
+   "red_fuego.defectos.precio": 1184,
+   "red_fuego.presion.precio": 1184,
+   "red_fuego.inercia.precio": 1545,
+   "red_fuego.ruptura.precio": 1545,
+   "red_fuego.cristalografia.precio": 1545,
+   "red_fuego.germen.precio": 1545,
+   "red_fuego.eco2.precio": 1545,
+   "red_fuego.capilaridad.precio": 1545,
+   "red_fuego.engarces.precio": 1704,
+   "red_fuego.sedimento2.precio": 1704,
+   "red_fuego.defectos2.precio": 2568,
+   "red_fuego.compactacion2.precio": 2976,
+   "red_fuego.deshielo.precio": 2976,
+   "red_fuego.cristalografia2.precio": 3501,
+   "red_fuego.engarces2.precio": 6726,
+   "red_fuego.abismo.precio": 2188,
+   "red_fuego.ruptura2.precio": 40826,
+   "fundicion.cristales_soft_exp": 0.55,
+   "temperatura.por_brasa": 700,
+   "red_fuego.presion.w_por_kK": 0.1,
+   "fundicion.bot_espera_fusion_min": 2
+  },
+  "calor": {
+   "k": 0.5
+  },
+  "temperatura": {
+   "prod_exp": 0.5,
+   "alto": 0.7,
+   "bajo": 0.3,
+   "enfriar_k": 0.004,
+   "escarcha_enfriar_x": 1.0,
+   "frac_enf_s": 300,
+   "bot_tmax": 0.95
+  },
+  "temple": {
+   "exp": 2,
+   "M": 0.45,
+   "umbrales": [
+    5,
+    40,
+    80,
+    150,
+    250
+   ],
+   "recocido": 0.5,
+   "reliquias": 3
+  },
+  "refrigerante": {
+   "c0": 1,
+   "paso": 1.5,
+   "suma": 0.3
+  },
+  "tiro": {
+   "calor": 0.15,
+   "flujo_por_kK": 0.25
+  },
+  "brasas": {
+   "primera_min": 3,
+   "V_max": 3,
+   "V_max_sin_fusion": 1
+  },
+  "optica": {
+   "lupa": {
+    "c0": 7.4,
+    "paso": 1.5,
+    "cub": 0.2,
+    "x": 0.3,
+    "otros": 0.1
+   },
+   "prisma": {
+    "c0": 7.7,
+    "paso": 2,
+    "cub": 0.3,
+    "x": 0.01
+   },
+   "espejo": {
+    "c0": 10.3,
+    "paso": 3,
+    "cub": 0.4,
+    "brasas0": 20,
+    "brasas_x": 2,
+    "brasas_max_frac": 0.25,
+    "base": 0.5,
+    "fuerza_paso": 0.1
+   },
+   "lente": {
+    "c0": 17.0,
+    "paso": 3,
+    "cub": 0.4,
+    "esq0": 6,
+    "esq_paso": 2,
+    "q": 0.8
+   }
+  },
+  "bifurcaciones": {
+   "compactacion": {
+    "densidad_por_logX": 0.0003
+   },
+   "presion": {
+    "glaciar_x": 0.3
+   },
+   "eco": {
+    "fr_x": 300,
+    "fr_exp": 1
+   },
+   "cristalografia": {
+    "temple_por_infinito": 1
+   },
+   "abismo": {
+    "lleno_x": 2
+   }
+  },
+  "nodos": {
+   "capilaridad": {
+    "flujo_por_logQ": 0.05
+   },
+   "eco2": {
+    "temple_eco": 0.1
+   },
+   "sedimento2": {
+    "vidrio_log_por_eco": 0.001
+   },
+   "deshielo": {
+    "refrigerante_gratis": 5
+   }
+  },
+  "defectos": {
+   "k_x": {
+    "4": 0.6,
+    "5": 2
+   },
+   "calor5": {
+    "vacancia": "sin_enfriar",
+    "dislocacion": "siempre_frio",
+    "macla": "sin_calor_pila",
+    "impureza": "horno_apagado",
+    "fatiga": "sin_enfriar",
+    "frontera": "siempre_frio",
+    "inclusion": "sin_calor_pila",
+    "vidrio": "horno_apagado"
+   },
+   "optica4": {
+    "vacancia": "lupa",
+    "dislocacion": "prisma",
+    "macla": "espejo",
+    "impureza": "lente",
+    "fatiga": "lupa",
+    "frontera": "prisma",
+    "inclusion": "espejo",
+    "vidrio": "lente"
+   },
+   "ciclo5": {
+    "vacancia": {
+     "temple_x": 1.25
+    },
+    "dislocacion": {
+     "teq_K": 100
+    },
+    "macla": {
+     "refrig": 3
+    },
+    "impureza": {
+     "calor_x": 1.5
+    },
+    "fatiga": {
+     "temple_x": 1.25
+    },
+    "frontera": {
+     "teq_K": 100
+    },
+    "inclusion": {
+     "refrig": 3
+    },
+    "vidrio": {
+     "calor_x": 1.5
+    }
+   }
+  },
+  "hitos": {
+   "red_auto": 1,
+   "estratos_auto": 2,
+   "escarcha_auto": 3,
+   "fundicion_auto": 4,
+   "compresiones": 5,
+   "cristales_1e50": 16,
+   "termostato": 164,
+   "lupa_auto": 321,
+   "bifurcaciones_auto": 370
+  },
+  "hitos_cristales_log10": 50,
+  "control": {
+   "nunca_enfria_x": 1.4
+  },
+  "objetivos": [
+   [
+    "Primera Fundicion",
+    0,
+    0,
+    "Fundicion 1"
+   ],
+   [
+    "Memoria eterna",
+    0,
+    0,
+    "fuego memoria"
+   ],
+   [
+    "Fundicion 2 (autocomprador de Estratos)",
+    0.75,
+    0.75,
+    "Fundicion 2"
+   ],
+   [
+    "El Horno (Vidrio, T actual)",
+    0.75,
+    0.75,
+    "fuego estratos"
+   ],
+   [
+    "Escarcha eterna (Temple a mano)",
+    1.25,
+    1.25,
+    "fuego frio"
+   ],
+   [
+    "Temple 5 (primera bifurcacion)",
+    1.75,
+    1.75,
+    "Temple 5"
+   ],
+   [
+    "Lupa",
+    1.75,
+    1.75,
+    "optica lupa"
+   ],
+   [
+    "Fundicion automatica (hito 4)",
+    2,
+    2,
+    "hito fundicion_auto"
+   ],
+   [
+    "DESBORDE",
+    2.5,
+    2.5,
+    "fuego cascada_plus"
+   ],
+   [
+    "Prisma",
+    2.5,
+    2.5,
+    "optica prisma"
+   ],
+   [
+    "Hito: cada vuelta arranca con 1e50",
+    2.5,
+    2.5,
+    "hito cristales_1e50"
+   ],
+   [
+    "METAMORFOSIS",
+    3.5,
+    3.5,
+    "fuego mutacion_plus"
+   ],
+   [
+    "Fallas",
+    3.5,
+    3.5,
+    "fuego defectos"
+   ],
+   [
+    "Termostato",
+    4,
+    4,
+    "hito termostato"
+   ],
+   [
+    "Temple 40",
+    4,
+    4,
+    "Temple 40"
+   ],
+   [
+    "Fusion del Infinito",
+    5,
+    5,
+    "fuego ruptura"
+   ],
+   [
+    "Espejo",
+    5,
+    5,
+    "optica espejo"
+   ],
+   [
+    "INERCIA ETERNA",
+    5,
+    5,
+    "fuego inercia"
+   ],
+   [
+    "Cargas 4 combinadas",
+    6,
+    6,
+    "carga 4"
+   ],
+   [
+    "Temple 150",
+    7.5,
+    7.5,
+    "Temple 150"
+   ],
+   [
+    "Lente de hielo",
+    7.5,
+    7.5,
+    "optica lente"
+   ],
+   [
+    "Fallas profundas",
+    7.5,
+    7.5,
+    "fuego defectos2"
+   ],
+   [
+    "Cargas 5 fundidas",
+    9,
+    9,
+    "carga 5"
+   ],
+   [
+    "Vueltas de 3-5 min",
+    9,
+    9,
+    "vuelta <= 5 min"
+   ],
+   [
+    "Ignicion 5.778 K",
+    10,
+    12,
+    "Ignicion"
+   ]
+  ],
+  "horno": {
+   "vidrio_por_kK": 3
+  },
+  "bot_margen_fuente": 0.0,
+  "_calor": "Calor/s = k * L^2 * calor_x; L = log10 del tamano medio de avalancha (derrumbes por grano, x (1 + c de Cascada))",
+  "_temperatura": "T actual sube hacia T_eq a Calor/s * Tiro / (T_eq - 300) por s y baja hacia 300 K a enfriar_k * Refrigerante por s; ciclo: pasar alto * T_eq y bajar de bajo * T_eq; produccion x 10^(prod_exp * (T - 300) / 1000); enfriando, la Escarcha crece x (1 + escarcha_enfriar_x * (T - 300) / 1000). frac_enf_s y bot_tmax: solo el bot",
+  "_temple": "Temple += M * (salto / 1000)^exp por ciclo; umbrales: lados de hielo (orden de pulido/bifurcaciones.md) y Lupa (el primero); reliquias: + reliquias * log10(1 + Temple) al multiplicador de las reliquias engarzadas; recocido: refuerzo del Recocido",
+  "_refrigerante": "nivel L cuesta 10^round(c0 + paso * L) Esquirlas; enfriar x (1 + suma * niveles)",
+  "_tiro": "calor: Calentar x (1 + calor * nivel de Tiro); flujo_por_kK: Conveccion (desde Tiro nv1, flujo x (1 + flujo_por_kK * (T - 300) / 1000))",
+  "_brasas": "Brasas x raiz(1 + Temple) x V; V = 60 / minutos de la vuelta, entre 1 y V_max (V_max_sin_fusion antes de la Fusion del Infinito); la 1.a Fundicion da al menos primera_min",
+  "_horno": "Vidrio/s x 10^(vidrio_por_kK * (T actual - 300) / 1000)",
+  "_optica": "costo (log10 de Vidrio) del nivel L = c0 + paso * L + cub * L^3 / 6; Espejo ademas round(brasas0 * brasas_x^L) Brasas, Lente 10^round(esq0 + esq_paso * L) Esquirlas. Lupa: sector x (1 + x * raiz(nivel)), los otros x (1 - otros); Prisma: colores x (1 + x * nivel * (1 + (T - 300) / 1000)); Espejo: base + fuerza_paso * (nivel - 1) del fuego copiado; Lente: guarda 1 - q^nivel del pico al enfriar",
+  "_hitos": "hito -> cantidad de Fundiciones (en este orden); hitos_cristales_log10: con cristales_1e50, cada vuelta arranca con 10^esto Cristales",
+  "_defectos": "carga n (4 y 5): meta + k * (n - 1) * k_x[n]; carga 4 suma la regla de carga 1 de la pareja (+4 en el orden de DEFECTOS); calor5: regla de calor de la carga 5; optica4 y ciclo5: premios",
+  "_bot": "control, bot_margen_fuente y objetivos: solo el simulador (objetivos = filas de pulido/ritmo.md: [hito, desde h, hasta h, evento])"
+ }
 }

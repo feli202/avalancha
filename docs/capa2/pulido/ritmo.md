@@ -8,12 +8,13 @@ Reemplaza en parte la tabla de [../ritmo_balance.md](../ritmo_balance.md). El ca
 | ~0:45 | Fundiciones 2–3 (autocomprador de Estratos). El Horno: aparece la Temperatura actual y el primer Vidrio. La pila incandescente |
 | ~1:15 | Escarcha eterna: empieza el Temple a mano (Calentar / Enfriar) |
 | ~1:45 | Temple 5: primera bifurcación. Lupa |
+| ~2:00 | Fundición automática (hito 4) |
 | ~2:30 | DESBORDE. Prisma. Hito: cada vuelta arranca con 1e50 |
 | ~3:30 | METAMORFOSIS. Fallas: cargas 2–3 de los Defectos 1–4 |
-| ~4:00 | Termostato. Temple 25 |
+| ~4:00 | Termostato. Temple 40 |
 | ~5:00 | Fusión del Infinito (pasar 1e308). Espejo. INERCIA ETERNA |
-| ~6:00 | Fundición automática. Cargas 4 combinadas |
-| ~7:30 | Temple 400. Lente de hielo. Fallas profundas |
+| ~6:00 | Cargas 4 combinadas |
+| ~7:30 | Temple 150. Lente de hielo. Fallas profundas |
 | ~9:00 | Cargas 5 fundidas; vueltas de 3–5 min |
 | 10–12 h | Ignición a 5.778 K de Temperatura máxima |
 
@@ -26,3 +27,8 @@ Reemplaza en parte la tabla de [../ritmo_balance.md](../ritmo_balance.md). El ca
 - **Bifurcaciones:** en cada una, los dos lados ganan en algún momento de la capa (bot de control que siempre elige fuego).
 - Las cantidades de Fundiciones de los hitos se calibran acá (ver [hitos_autocompradores.md](hitos_autocompradores.md)).
 - Calibrar con `python balance/tune_capa2.py` sin tocar el config; recién cuando entra, escribir el config y reemplazar los puntos de partida de estos docs. Si no entra, frenar y proponer cambios de diseño.
+- **Excepción aceptada (2026-11-29):** la 2.ª vuelta (la de transición desde la Capa 1) queda fuera de la regla del 40 %: Presión 47,5 %, heredada de la partida de fin de Capa 1 (la Escarcha eterna arranca con el espesor bajo del momento de la compra).
+
+## Calibración (2026-11-29, `python balance/sim_capa2.py`)
+
+22/25 hitos en rango; Ignición 11:20; hueco máximo 26 min; fuente más pesada bajo el 40 % salvo la 2.ª vuelta; el bot que nunca enfría llega ×1,44 más tarde (> 16:22) y el de siempre fuego ×1,08 (12:14); las 5 bifurcaciones ganan los dos lados. Fuera: Espejo 5:41 (+0:41), primera carga 5 8:04 (−0:56) y vueltas ≤ 5 min 10:56 (+1:56; mientras quedan cargas 5 cada vuelta suma un intento). Tabla completa en `PROGRESO.md`.

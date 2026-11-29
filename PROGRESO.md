@@ -124,7 +124,7 @@ Spec en `docs/capa2/pulido/` (adaptada a lo que ya existía el 2026-11-29; el or
 
 - [x] 0 volver a cerrar la Capa 2 detrás de la beta (2.1, a168e14, publicada): ver `docs/capa2/beta.md`.
 - [x] 1 adaptar el pulido y pasarlo al repo (2026-11-29): 11 archivos en `docs/capa2/pulido/`, líneas en `docs/INDICE.md`, "Reemplazado en parte" arriba de los docs viejos. Acordado: hitos en una sección del Motor (+ barrita bajo Fundir), Fundición automática al hito 12 (las beta que la tienen prendida la conservan), autocompradores de la Escarcha al hito 3 y Deshielo pasa a "Enfriar más rápido", Geoda sigue con Brasas, Templado → Recocido, cargas 4/5 = regla n más pareja / calor (las hechas quedan), Brasas con la fórmula de potencia actual × √(1+Temple) × V.
-- [ ] 2 simulador recalibrado (`ritmo.md`, todo `pulido/`; bots de control que nunca enfría y siempre fuego). **2026-11-29: simulador hecho; con cambios de diseño queda en 22/25, controles y bifurcaciones ok, falla la fuente al final** (ver "Fase 2 del pulido" abajo). El config y los docs del pulido no se tocaron.
+- [x] 2 simulador recalibrado (2026-11-29): `balance/sim_capa2.py` con todo el pulido y los bots de control; calibrado en `config_capa2.json → pulido` (el juego todavía no lo lee) y docs de `pulido/` con los números. 22/25, con la 2.ª vuelta aceptada como excepción a la regla del 40 %. Ver "Fase 2 del pulido" abajo.
 - [ ] 3 hitos de Fundición y autocompradores (`hitos_autocompradores.md`).
 - [ ] 4 calor de la pila, dos temperaturas y Brasas nuevas (`calor_temple.md` 1–2, `brasas.md`).
 - [ ] 5 el Temple (`calor_temple.md` 3).
@@ -136,36 +136,36 @@ Spec en `docs/capa2/pulido/` (adaptada a lo que ya existía el 2026-11-29; el or
 - [ ] 10 auditoría y balance completo (`principios.md`, `ritmo.md`).
 - [ ] 11 reabrir la Capa 2 para todos (sin `esBeta`, puerta apagada para la Capa 3, changelog, zip itch).
 
-### Fase 2 del pulido: simulador (2026-11-29, segunda vuelta: casi entra, frenado)
+### Fase 2 del pulido: simulador (2026-11-29, calibrado)
 
-`balance/sim_capa2.py` modela el pulido entero: calor de la pila (k·L², L = log10 de derrumbes por grano × (1 + c de Cascada)), T actual / máxima / de equilibrio por paso de corrida (gancho `TICK` en `sim_capa1.play_arena`), Calentar/Enfriar con ciclos de Temple, Refrigerante, Tiro (+ Convección), Brasas × √(1+Temple) × V, Horno que funde más con T actual alta, Óptica (Lupa, Prisma, Espejo apuntado a Densidad ígnea, Lente), las 5 bifurcaciones, Corriente térmica / Colada / Eco del temple / Deshielo nuevo, cargas 4 (regla de la pareja) y 5 (regla de calor), hitos de Fundición, Escarcha eterna temprana, sin Esquirla de fuego ni Pulido de reliquias. Bots de control `nunca_enfria` y `siempre_fuego`. `python balance/sim_capa2.py` (~2 min con controles; `--rapido` ~25 s); `tune_capa2.py` acepta `.json` y `--control`. Puntos de partida en **`balance/pulido_borrador.json`** (no en el config: no entró). `ref_capa2.py` trabado hasta la fase 4 (regeneraría los fixtures del juego actual).
+`balance/sim_capa2.py` modela el pulido entero: calor de la pila (k·L², L = log10 de derrumbes por grano × (1 + c de Cascada)), T actual / máxima / de equilibrio por paso de corrida (gancho `TICK` en `sim_capa1.play_arena`), Calentar/Enfriar con ciclos de Temple, Refrigerante, Tiro (+ Convección), Brasas × √(1+Temple) × V, Horno que funde más con T actual alta, Óptica (Lupa, Prisma, Espejo apuntado a Densidad ígnea, Lente), las 5 bifurcaciones, Corriente térmica / Colada / Eco del temple / Deshielo nuevo, cargas 4 (regla de la pareja) y 5 (regla de calor), hitos de Fundición, Escarcha eterna temprana, sin Esquirla de fuego ni Pulido de reliquias. Bots de control `nunca_enfria` y `siempre_fuego`. `python balance/sim_capa2.py` (~2 min con controles; `--rapido` ~25 s); `tune_capa2.py` acepta `.json` y `--control`. Valores en **`config_capa2.json → pulido`**: el juego todavía no los lee (cada fase pasa lo suyo); `pulido.sobre` pisa claves viejas del config solo en el simulador, y cada fase las mueve a su clave. `ref_capa2.py` trabado hasta la fase 4 (regeneraría los fixtures del juego actual).
 
-Cambios de diseño probados en el borrador (pendientes de OK para pasarlos a `docs/capa2/pulido/`):
+Cambios de diseño (aceptados, ya escritos en `docs/capa2/pulido/`):
 - **Fundición automática al hito 4** (antes del 12): desde ahí las vueltas duran ~40 s y si no habría ~300 Fundiciones a mano. Orden nuevo: Red, Estratos, Escarcha, **Fundición automática**, compresiones, 1e50, Termostato, Lupa sola, bifurcaciones solas.
 - **El Horno funde más con T actual alta** (ya lo decía `calor_temple.md`; faltaba en el modelo): Vidrio/s × 10^(3 · (T − 300)/1000). Sin eso el Vidrio quedaba plano de 2:30 a 5:00.
 - **La Lupa se abre con Temple 5** (junto con la 1.ª bifurcación, como en `ritmo.md`): por precio en Vidrio caía a las 0:48 o a las 2:20 según detalles.
 - **Umbrales de Temple 5 / 40 / 80 / 150 / 250** (antes 5 / 25 / 100 / 400 / 1.500): la T de equilibrio crece pareja hasta las 8:00 y el Temple con ella; filas de `ritmo.md` "Temple 25 ~4:00" → "Temple 40", "Temple 400 ~7:30" → "Temple 150".
 - **El Temple refuerza las reliquias engarzadas directo** (+3 · log10(1 + Temple) al multiplicador de reliquias, además del Recocido): da una tercera fuente al final (Cauce/Cascada) y saca a colores y escarcha de 40–53 % en las últimas 3 h.
 - Lupa con rendimiento decreciente (1 + 0,3·√nivel); el bot no la pone sobre un sector cuya fuente pasa el objetivo, corrige el reparto en proporción, no sube Fulgor si la escarcha pesa de más, elige Magma o Glaciar comparando T actual contra tiempo enfriando.
-- Números: k del calor 0,5; `exp_brasas` 0,12; freno de Cristales pasado el tope 0,55 (0,757); V hasta ×3 y ×1 antes de la Fusión; Temple 0,45 · (salto/1000)²; escarcha ×1 al enfriar; Convección en Tiro 0,25, Corriente térmica 0,05, Glaciar 0,3, Magma 0,1; Prisma 0,01; bot espera 2 min en el tope (con Fusión); precios de nodos, cuentas de hitos y Óptica en el borrador.
+- Números: k del calor 0,5; `exp_brasas` 0,12; freno de Cristales pasado el tope 0,55 (0,757); V hasta ×3 y ×1 antes de la Fusión; Temple 0,45 · (salto/1000)²; escarcha ×1 al enfriar; Convección en Tiro 0,25, Corriente térmica 0,05, Glaciar 0,3, Magma 0,1; Prisma 0,01; bot espera 2 min en el tope (con Fusión); precios de nodos, cuentas de hitos y Óptica en el config.
 
-Tabla (22/25):
+Tabla final (22/25, `python balance/sim_capa2.py`):
 
 | Hito | Objetivo | Sim |
 |---|---|---|
 | 1.ª Fundición / Memoria / Fundición 2 / Horno | 0:00 / 0:00 / 0:45 / 0:45 | 0:00 / 0:16 / 0:59 / 0:16 |
-| Escarcha eterna / Temple 5 / Lupa / Fundición automática | 1:15 / 1:45 / 1:45 / 2:00 | 1:02 / 2:07 / 2:08 / 2:18 |
-| DESBORDE / Prisma / hito 1e50 | 2:30 | 2:29 / 2:46 / 2:30 |
-| METAMORFOSIS / Fallas | 3:30 | 3:17 / 3:52 |
-| Termostato / Temple 40 | 4:00 | 3:58 / 4:10 |
-| Fusión / **Espejo** / INERCIA | 5:00 | 5:26 / **5:44** / 4:56 |
-| Cargas 4 | 6:00 | 5:42 |
-| Temple 150 / Lente / Fallas profundas | 7:30 | 7:34 / 7:24 / 7:32 |
-| **Cargas 5** (la primera) / **vueltas ≤ 5 min** | 9:00 | **8:15** / **10:08** |
+| Escarcha eterna / Temple 5 / Lupa / Fundición automática | 1:15 / 1:45 / 1:45 / 2:00 | 1:02 / 2:07 / 2:07 / 2:09 |
+| DESBORDE / Prisma / hito 1e50 | 2:30 | 2:21 / 2:43 / 2:21 |
+| METAMORFOSIS / Fallas | 3:30 | 3:10 / 3:45 |
+| Termostato / Temple 40 | 4:00 | 3:49 / 4:05 |
+| Fusión / **Espejo** / INERCIA | 5:00 | 5:19 / **5:41** / 4:50 |
+| Cargas 4 | 6:00 | 5:35 |
+| Temple 150 / Lente / Fallas profundas | 7:30 | 7:25 / 7:10 / 7:20 |
+| **Cargas 5** (la primera) / **vueltas ≤ 5 min** | 9:00 | **8:04** / **10:56** |
 | Ignición | 10–12 h | 11:20 |
-| **Fuente más pesada** (≤ 40 %) | | **Presión 47,5 % solo en la 2.ª vuelta** (y escarcha 40 % en la 3.ª); el resto, todo bajo el 40 % |
-| Hueco máximo (≤ 30 min) | | 26,8 min ok |
-| Nunca enfría ≥ ×1,4 / siempre fuego más tarde | | ×1,44 ok / ×1,13 ok |
+| Fuente más pesada (≤ 40 %) | | Presión 47,5 % en la 2.ª vuelta (excepción aceptada); el resto bajo el 40 % |
+| Hueco máximo (≤ 30 min) | | 26,1 min ok |
+| Nunca enfría ≥ ×1,4 / siempre fuego más tarde | | > 16:22 (×1,44) ok / 12:14 (×1,08) ok |
 | Las 5 bifurcaciones ganan los dos lados | | 5/5 ok |
 
 Lo que queda fuera y por qué:

@@ -17,7 +17,7 @@
 |---|---|---|
 | **Temperatura actual** (sube y baja) | Avalanchas de la pila; Calor latente; la Lupa la concentra | Hace producir al Horno; multiplica la producción; reparto del calor; al enfriar se descarga en la Escarcha |
 | **Temperatura máxima** (permanente) | El pico de cada ciclo, con techo en la Temperatura de equilibrio (Brasas totales, Calor latente, Compresión térmica) | Suma a la Densidad (×1,5 con Densidad ígnea); hito de Cristales/s a 3.000 K; Ignición a 5.778 K |
-| **Temple** (permanente) | Ciclos caliente → frío, según el salto; Cristal templado; Eco del temple | Multiplica las Brasas; abre los lados de hielo; refuerza el Recocido de reliquias |
+| **Temple** (permanente) | Ciclos caliente → frío, según el salto; Cristal templado; Eco del temple | Multiplica las Brasas; abre la Lupa y los lados de hielo; refuerza las reliquias (Recocido y engarzadas) |
 | **Brasas** | Fundición (× Temple × vuelta rápida); cargas de Defectos (una vez) | Nodos de fuego; Geoda; cambiar una bifurcación a mitad de vuelta; el Espejo |
 | **Vidrio** | Horno (con calor); Cristal fundido (Infinitos); Colada | Mejoras del Horno (Tiro, Crisol, Recocido…); Óptica |
 | **Esquirlas** | Escarcha eterna (sobre todo al enfriar); Abismo helado; Defectos de hielo | Mejoras de la Escarcha eterna; Refrigerante; Lente de hielo |

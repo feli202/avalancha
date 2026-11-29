@@ -10,8 +10,7 @@ Refrigerante, Brasas con Temple y vuelta rapida, Optica, bifurcaciones fuego o h
 
 Arranca en la partida real de fin de Capa 1 migrada a 1e308 (docs/capa2/partidas/mi_partida_fin_capa1.txt) y funde a
 las 0:00. El tiempo cuenta desde ahi. Constantes: config_capa2.json; lo del pulido en su seccion "pulido" ("sobre" pisa
-claves viejas del config solo en el simulador, hasta que cada fase del pulido las pase al juego; mientras config_capa2.json no la
-tenga, se lee de pulido_borrador.json). Todo numero grande en log10. ref_capa2.py llama a estas funciones: no volver a correrlo
+claves viejas del config solo en el simulador, hasta que cada fase del pulido las pase al juego). Todo numero grande en log10. ref_capa2.py llama a estas funciones: no volver a correrlo
 (regeneraria los fixtures del juego actual con las formulas del pulido) hasta la fase 4 del pulido.
 """
 import base64, json, math, os, sys
@@ -35,10 +34,8 @@ def setp(d, path, v):
     ks = path.split('.')
     for k in ks[:-1]: d = d[k]
     d[ks[-1]] = v
-BORRADOR = os.path.join(HERE, 'pulido_borrador.json')  # puntos de partida sin calibrar, hasta que entren y pasen a config_capa2.json
 def cargar_pulido():
     global PU
-    if 'pulido' not in L2: L2['pulido'] = json.load(open(BORRADOR, encoding='utf-8'))['pulido']
     PU = L2['pulido']
     for k, v in PU['sobre'].items(): setp(L2, k, v)
 

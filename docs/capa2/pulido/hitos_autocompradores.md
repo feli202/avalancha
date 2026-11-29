@@ -10,19 +10,19 @@ Se ganan por cantidad de Fundiciones y no se pierden nunca. Partidas que ya tien
 
 ## La escalera
 
-Las cantidades de Fundiciones son del pulido original y **las fija el simulador**: hoy una partida hace ~110 Fundiciones con vueltas de 1,5–2 min antes de la Fusión, así que con estas cantidades los hitos 8–30 llegarían todos antes de las 4:30. Se mantiene el orden; el prompt 2 pone los números para que sigan [ritmo.md](ritmo.md).
+Cantidades **calibradas con el simulador** (2026-11-29). La Fundición automática se adelantó al 4.º hito: desde ahí (hitos 4–5) las vueltas de antes de la Fusión duran ~40 s y, si no, habría ~300 Fundiciones a mano. Por eso los hitos siguientes piden cientos de Fundiciones (llegan solos, con la Fundición automática).
 
-| Fundiciones (inicial) | Qué se gana | Qué ya existe |
-|---|---|---|
-| 1 | Autocomprador de la Red (sube los nodos hasta nv4 en buen orden); Infinito automático desde el inicio de la vuelta | Memoria eterna ya da Memoria al máximo (confirmar si cubre el Infinito automático); los nodos con fuego ya arrancan en nv4 (`redConFuego`) |
-| 2 | Autocompradores de Estratos, Permeabilidad y Presión; los estratos arrancan abiertos | **Hecho**: autocomprador de Estratos (`fundicion.auto_estratos_fundiciones` = 2) y `abrirLlenos` desde la 1.ª Fundición |
-| 3 | Autocompradores de las mejoras de la Escarcha | Hoy los da Deshielo automático (nodo de fuego); pasan a este hito |
-| 4 | Compresiones conservadas siempre; Cascada y Mutaciones arrancan en su máximo de la Capa 1 | Memoria eterna ya conserva 11 compresiones |
-| 5 | Cada vuelta arranca con 1e50 Cristales | — |
-| 8 | **Termostato**: el ciclo caliente/frío se alterna solo | — |
-| 12 | Fundición automática | Hoy se activa con Memoria eterna; pasa a este hito. Las partidas beta que ya la tienen prendida la conservan |
-| 20 | La Lupa se reubica sola según la etapa de la vuelta | — |
-| 30 | Las bifurcaciones cambian solas según el modo | — |
+| Fundiciones | Qué se gana | Qué ya existe | Hora en el simulador |
+|---|---|---|---|
+| 1 | Autocomprador de la Red (sube los nodos hasta nv4 en buen orden); Infinito automático desde el inicio de la vuelta | Memoria eterna ya da Memoria al máximo (confirmar si cubre el Infinito automático); los nodos con fuego ya arrancan en nv4 (`redConFuego`) | 0:00 |
+| 2 | Autocompradores de Estratos, Permeabilidad y Presión; los estratos arrancan abiertos | **Hecho**: autocomprador de Estratos (`fundicion.auto_estratos_fundiciones` = 2) y `abrirLlenos` desde la 1.ª Fundición | 0:59 |
+| 3 | Autocompradores de las mejoras de la Escarcha | Hoy los da Deshielo automático (nodo de fuego); pasan a este hito | 2:08 |
+| 4 | **Fundición automática** | Hoy se activa con Memoria eterna; pasa a este hito. Las partidas beta que ya la tienen prendida la conservan | 2:09 |
+| 5 | Compresiones conservadas siempre; Cascada y Mutaciones arrancan en su máximo de la Capa 1 | Memoria eterna ya conserva 11 compresiones | 2:10 |
+| 16 | Cada vuelta arranca con 1e50 Cristales | — | 2:21 |
+| 164 | **Termostato**: el ciclo caliente/frío se alterna solo | — | 3:49 |
+| 321 | La Lupa se reubica sola según la etapa de la vuelta | — | 6:10 |
+| 370 | Las bifurcaciones cambian solas según el modo | — | 9:39 |
 
 ## Deshielo, nodo de fuego nuevo
 
