@@ -76,7 +76,7 @@
     "c0": 3,
     "paso": 2,
     "cub": 0.2,
-    "K": 90
+    "K": 50
    },
    "templado": {
     "c0": 4,
@@ -128,7 +128,7 @@
   },
   "frio": {
    "nombre": "Escarcha eterna",
-   "precio": 9
+   "precio": 12
   },
   "inercia": {
    "nombre": "Inercia eterna",
@@ -142,7 +142,7 @@
   },
   "ruptura": {
    "nombre": "Fusion del Infinito",
-   "precio": 32
+   "precio": 45
   },
   "cristalografia": {
    "nombre": "Cristal fundido",
@@ -156,7 +156,7 @@
   },
   "engarces": {
    "nombre": "Relicario de fuego",
-   "precio": 74,
+   "precio": 100,
    "casilleros_x": 2,
    "_engarces": "inventario x casilleros_x; cada Infinito una reliquia de cada tipo, fusion y engarce solos"
   },
@@ -172,7 +172,7 @@
   },
   "defectos2": {
    "nombre": "Fallas profundas",
-   "precio": 170
+   "precio": 220
   },
   "compactacion2": {
    "nombre": "Compresion termica",

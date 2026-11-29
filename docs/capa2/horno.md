@@ -13,7 +13,7 @@ El fondo vacío del embudo de los Estratos (el estrato 9) se enciende con el fue
 | Temperatura del Horno | Vidrio/s ×2 por nivel | 1 | 1 | 0,1 |
 | Tiro | Flujo de los 8 estratos +0,1 por nivel (se suma a Convección) | 2 | 1,5 | 0,2 |
 | Crisol | M_B +1 por nivel (más Brasas al fundir) | 3 | 2 | 0,3 |
-| Calor latente | +90 K por nivel | 3 | 2 | 0,2 |
+| Calor latente | +50 K por nivel | 3 | 2 | 0,2 |
 | Templado | Reliquias engarzadas ×(1 + 0,1 por nivel) (automático) | 4 | 2 | 0,2 |
 
 El bot compra la más barata primero. El Crisol llega a nv1 a las ~2:20 y a nv4 a las ~9:00: las Brasas por Fundición suben de a una ("1, 2, 3…"). Con el Vidrio del punto de partida (v0 = 1, Crisol c0 1) el Crisol llegaba a nv4 enseguida y las vueltas caían a 2 min a las 3 h.

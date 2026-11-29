@@ -110,21 +110,21 @@
    "esquirla_fuego": 4,
    "compresiones": 0,
    "calor_latente": 1,
-   "T": 2650.9101461768414
+   "T": 2610.9101461768414
   },
   {
    "Btot": 5000,
    "esquirla_fuego": 20,
    "compresiones": 1200,
    "calor_latente": 3,
-   "T": 5567.317940641723
+   "T": 5447.317940641723
   },
   {
    "Btot": 100000,
    "esquirla_fuego": 60,
    "compresiones": 40000,
    "calor_latente": 6,
-   "T": 20711.784311687687
+   "T": 20471.784311687687
   }
  ],
  "esquirlas": [
