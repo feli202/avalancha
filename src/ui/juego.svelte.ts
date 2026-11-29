@@ -14,6 +14,7 @@ import { mirar as mirarStats } from './estadisticasAnonimas'
 import { nuevosLogros, primerDerrumbe } from './logros'
 import { Estimador } from './eta'
 import { Vigia, contadoresVacios, transicion, volviste } from './secretos'
+import { avisoVacio, type AvisoComunidad } from './avisoComunidad'
 
 const PASO = 0.05 // s: paso fijo de la economía (SPEC 8)
 const MAX_PASOS = 200 // por cuadro; con más tiempo acumulado (pestaña oculta, carga) va la simulación fuera de línea
@@ -49,6 +50,8 @@ class Juego {
   palabra = $state('')
   /** Capa 2, fase 1B: la marca de beta de la partida (preguntar con `esBeta(juego)`). */
   beta = $state.raw<MarcaBeta | undefined>(undefined)
+  /** El pop-up de comunidad (avisoComunidad.ts, PopComunidad.svelte). Va al guardado. */
+  comunidad = $state.raw<AvisoComunidad>(avisoVacio())
   /** C8: fracción hecha del cálculo de la ausencia (null = no hay cálculo en curso). */
   calculo = $state<number | null>(null)
   /** "Mientras no estabas": lo que pasó en la última ausencia, hasta que se cierra. */
@@ -435,7 +438,7 @@ let simuladoHasta = Date.now()
 
 export const partidaActual = (): Partida =>
   ({ estado: juego.s, guardadoEn: simuladoHasta, vistos: juego.vistos, record: juego.record, logros: juego.logros, historial,
-    zoom: juego.zoom, zoomMaxS: juego.zoomMaxS, secretos: vigia.c, beta: juego.beta })
+    zoom: juego.zoom, zoomMaxS: juego.zoomMaxS, secretos: vigia.c, beta: juego.beta, comunidad: juego.comunidad })
 
 let reemplazando = false
 let fallos = 0
@@ -533,6 +536,7 @@ export function arrancar() {
     juego.zoom = p.zoom ?? 0
     juego.zoomMaxS = p.zoomMaxS ?? 0
     juego.beta = p.beta
+    juego.comunidad = p.comunidad ?? avisoVacio()
     vigia.c = { ...contadoresVacios(), ...p.secretos }
     if (volviste(Date.now(), p.guardadoEn)) ganarSecreto('volviste')
     historial = p.historial ?? historialVacio(p.guardadoEn - p.estado.tiempoTotal * 1000)
