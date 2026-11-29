@@ -4,7 +4,9 @@ Historia completa hasta la 1.0: `docs/historial/progreso_hasta_1.0.md` (no leer 
 
 ## Estado (2026-11-29)
 
-**2026-11-29, se sacan el Segundo embudo y la Resonancia (para todos, rama `julian/galaxy-ojos-arranque`, sin publicar):** no convencieron. Revert de e5f7c61 (también la base de los anillos vuelve a ×1,10 y `sim_capa1.py`/fixtures a como estaban). Queda el ritmo del punto 2 (Compresión 1 a los 5:18, Infinito 190/197/227/376 min) y los destellos ≤ 3/s. Migración: una partida de la build de0ebe8 con `embudo`/`resonancia` los pierde al cargar (`tests/sin_embudo_resonancia.test.ts`). `npm test` 706 en verde, svelte-check 0, `test:lento` 20/20; mirado en 1366×768 y 390×844 (destellos 0,5/0/0 y 0). La build publicada (de0ebe8) todavía los tiene.
+**2026-11-29, publicada:** build de `003e0b9` en https://feli202.github.io/avalancha/ (`main` a9ea5fa): sin Segundo embudo ni Resonancia; quedan la Compresión 1 a los 5 min y los destellos ≤ 3/s. `version.json` y el sitio verificados, consola sin errores; una partida de la build de0ebe8 carga bien.
+
+**2026-11-29, se sacan el Segundo embudo y la Resonancia (para todos, rama `julian/galaxy-ojos-arranque`, publicada en `003e0b9`):** no convencieron. Revert de e5f7c61 (también la base de los anillos vuelve a ×1,10 y `sim_capa1.py`/fixtures a como estaban). Queda el ritmo del punto 2 (Compresión 1 a los 5:18, Infinito 190/197/227/376 min) y los destellos ≤ 3/s. Migración: una partida de la build de0ebe8 con `embudo`/`resonancia` los pierde al cargar (`tests/sin_embudo_resonancia.test.ts`). `npm test` 706 en verde, svelte-check 0, `test:lento` 20/20; mirado en 1366×768 y 390×844 (destellos 0,5/0/0 y 0).
 
 **2026-11-29, publicada:** build de `de0ebe8` en https://feli202.github.io/avalancha/ (`main` 39d9457). Entró `julian/galaxy-ojos-arranque` a `master` (fast-forward): destellos ≤ 3/s, Compresión 1 a los 5 min, Segundo embudo y Resonancia. `npm test` 714 en verde, svelte-check 0, `test:lento` 20/20; `version.json` y el sitio verificados, consola sin errores.
 
