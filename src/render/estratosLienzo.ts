@@ -5,6 +5,7 @@
 import { ALTO, ANCHO, BANDAS, FONDO, HORNO, PARED, PORO, ROCA, VIDRIO, armarMuro, banda, type Banda } from './embudo'
 import type { Entrada, Salida } from './estratos.worker'
 import { celdasLlena } from './miniPilas'
+import { Seleccion } from './seleccion'
 
 export interface Datos extends Entrada {
   /** El estrato elegido (la ficha del costado). */
@@ -50,6 +51,7 @@ export class EstratosLienzo {
   private cuadro = 0
   private sucio = false
   private abiertos = -1
+  private sel = new Seleccion()
   private cel = 1; private ox = 0; private oy = 0; private W = 0; private H = 0; private angosto = false
 
   constructor(private canvas: HTMLCanvasElement, colores: number[]) {
@@ -85,6 +87,8 @@ export class EstratosLienzo {
   poner(d: Datos) {
     if (this.abiertos >= 0 && d.abiertos > this.abiertos && !d.quieta) for (let k = this.abiertos; k < d.abiertos; k++) this.romper(k)
     this.abiertos = d.abiertos
+    // Elegir otro estrato: sus granos saltan una vez (en pintarGrilla) y le cae un poco de arena encima.
+    if (this.sel.elegir(d.foco, performance.now()) && (d.foco < d.abiertos || (d.foco === FONDO && d.horno))) this.worker.postMessage({ caer: d.foco })
     this.d = d
     // Los estratos cerrados son roca también en el worker; el muro de acá es para dibujar.
     armarMuro(this.muro, d.abiertos)
@@ -224,12 +228,16 @@ export class EstratosLienzo {
       piso[k] = [...mezcla(mezcla(HIELO, SED, ll), NOCHE, 0.25 + ll * 0.3), 255]
       espesor[k] = 1 + Math.round(ll * 2)
     }
+    // El estrato elegido: los granos saltan una vez al elegirlo y después brillan suave (fijo con Reducir destellos).
+    const sb = banda(d.foco), salta = !d.quieta && this.sel.saltando(t), luz = d.quieta ? 0.16 : 0.13 + 0.07 * Math.sin(t / 800)
     const bandaDe = new Int8Array(ALTO).fill(-1)
     for (let k = 0; k < BANDAS; k++) { const b = banda(k); for (let y = b.y; y <= b.piso + espesor[k]; y++) bandaDe[y] = k }
     for (let y = 0; y < ALTO; y++) {
       const k = bandaDe[y], b = k >= 0 ? banda(k) : null
       for (let x = 0; x < ANCHO; x++) {
-        const i = y * ANCHO + x, o = i * 4, v = cel[i]
+        const i = y * ANCHO + x, o = i * 4, foco = y >= sb.y && y < sb.piso && x >= sb.a && x <= sb.b
+        const sube = foco && salta ? this.sel.salto(x, sb.a, sb.b, t) : 0
+        const v = sube ? (y + sube < sb.piso ? cel[i + sube * ANCHO] : 0) : cel[i]
         let c: number[] | null = null
         if (v === VIDRIO) c = gota(x, y, t)
         else if (v && m[i] === HORNO) c = [...mezcla(this.colores[v - 1], ASCUA, 0.55), 255] // la arena que cae al Horno ya se calienta
@@ -241,6 +249,7 @@ export class EstratosLienzo {
         else if (m[i] === PARED || m[i] === PORO) c = b && y === b.piso ? piso[k] : MURO
         else if (b && k < d.abiertos && x >= b.a && x <= b.b) c = y < b.piso ? fondo[k] : piso[k] // espesor del piso
         if (!c) { px[o + 3] = 0; continue }
+        if (foco && v && m[i] !== ROCA) c = [...mezcla(c.slice(0, 3), BLANCO, luz + 0.12 * sube), 255]
         px[o] = c[0]; px[o + 1] = c[1]; px[o + 2] = c[2]; px[o + 3] = c[3]
       }
     }
@@ -328,7 +337,7 @@ export class EstratosLienzo {
   }
 }
 
-const MURO = [58, 92, 118, 255]
+const MURO = [58, 92, 118, 255], BLANCO = [255, 255, 255]
 const HORNO_C = [7, 9, 15, 255], HORNO_BRASA = [26, 14, 12, 255], ASCUA = [255, 120, 40]
 /** Una gota de vidrio fundido: ámbar claro con brillos que titilan (fijos con Reducir destellos). */
 const gota = (x: number, y: number, t: number) => {
