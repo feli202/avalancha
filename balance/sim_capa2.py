@@ -65,7 +65,7 @@ class Fuego:
         F.Ta = F.Tmax = F.pico = L2['temperatura']['inicial']; F.modo = 'cal'; F.alto = False
         F.temple = 0.0; F.ciclos = 0; F.Q = F.Qm = 0.0; F.frac_enf = 0.0; F.t_temple = []  # (t, Temple) para el ritmo de Temple
         F.refrig = 0; F.optica = {p: 0 for p in OPT}; F.opt_extra = {p: 0 for p in OPT}; F.lupa = 'pila'
-        F.lado = {}; F.usados = {k: set() for k in BIF}
+        F.pesos = {}; F.lado = {}; F.usados = {k: set() for k in BIF}
         F.pareja = F.regla5 = None
         F.bon = dict(temple_x=1.0, teq_K=0.0, refrig=0, calor_x=1.0)
         F.eventos = []; F.t0 = 0.0  # eventos de dentro de una corrida (Temple), con su hora
@@ -106,7 +106,7 @@ class Fuego:
     def calor(F, sec):
         if not F.abierto(sec): return 0.0
         x = F.reparto.get(sec, 0.0) * F.dk(); n = F.nopt('lupa'); L = PU['optica']['lupa']
-        if n: x *= 1 + L['x'] * n if sec == F.lupa else 1 - L['otros']
+        if n: x *= 1 + L['x'] * math.sqrt(n) if sec == F.lupa else 1 - L['otros']  # cada nivel rinde menos
         return x
     def cargas_hechas(F): return sum(n - 1 for n in F.cargas.values())
     def rec_exp(F, d): return 1 + (DF2['recompensa_exp_carga5'] - 1) * (F.cargas[d] - 1) / 4
@@ -347,7 +347,7 @@ class Arena(S.Arena):
 S.Arena = Arena  # play_arena arma esta Arena
 S.TICK = tick
 _esq_items = S.esq_items
-S.esq_items = lambda P: [x for x in _esq_items(P) if x[0] == 'esc']  # se va el Pulido de reliquias (limpieza.md)
+S.esq_items = lambda P: [x for x in _esq_items(P) if x[0] == 'esc' and not (x[1] == 'brillo' and getattr(P, 'F', None) and P.F.pesos.get('escarcha', 0) > MOT['bot_objetivo_fuente'])]  # sin Pulido de reliquias (limpieza.md); el bot no sube Fulgor si la escarcha ya pesa de mas
 
 # ------------------------------------------------------------------ Horno, Escarcha eterna, Brasas
 def llenos(P):
@@ -359,7 +359,7 @@ def vidrio_log(F, P):
     x += F.horno['temperatura'] * l10(HOR['mejoras']['temperatura']['x']) + l10(1 + MOT['efecto']['estratos_vidrio'] * F.calor('estratos'))
     if F.lado_ef('abismo') == 'f': x += llenos(P) * l10(RF['abismo']['lleno_x'])  # Abismo ardiente
     if F.tiene('sedimento2'): x += PU['nodos']['sedimento2']['vidrio_log_por_eco'] * P.v('eco', 'p') * max(0.0, P.Ctot)  # Colada (ex Eco del Horno)
-    return x
+    return x + PU['horno']['vidrio_por_kK'] * max(0.0, F.dk())  # con calor alto, el Horno funde mas (calor_temple.md)
 def esq_log(F, P):
     """Escarcha eterna: Esquirlas/s = M * (logX / d)^q * Geoda * sector Escarcha * Abismo helado"""
     if P.logX <= 0: return NEG
@@ -391,7 +391,7 @@ def costo_optica(p, L):
     q = PU['optica'][p]
     return costo_cub(q, L), round(q.get('brasas0', 0) * q.get('brasas_x', 1) ** L), precio(q['esq0'] + q['esq_paso'] * L) if 'esq0' in q else NEG
 def optica_abierta(F, p):
-    return F.tiene('estratos') and (p != 'espejo' or F.nF >= 1) and (p != 'lente' or F.tiene('frio'))
+    return F.tiene('estratos') and (p != 'lupa' or F.temple >= PU['temple']['umbrales'][0]) and (p != 'espejo' or F.nF >= 1) and (p != 'lente' or F.tiene('frio'))  # la Lupa se abre con Temple 5
 def siguiente_fuego(F):
     """el bot compra los nodos de fuego en orden de precio (empate: orden de la tabla de la doc)"""
     pend = [k for k in RF if k not in F.fuego]
@@ -467,7 +467,7 @@ def reparto_bot(F):
 def ajustar_reparto(F, parts):
     w = pesos(parts); obj = MOT['bot_objetivo_fuente']; col = max(w['colores'], w['cauce'])
     otra = max((v, k) for k, v in w.items() if k not in ('colores', 'cauce'))
-    if col > obj: F.w_pila *= 0.85
+    if col > obj: F.w_pila *= min(0.85, obj / col)  # cuanto mas se pasa, mas corrige
     elif otra[0] > obj: F.w_pila = min(1.0, F.w_pila / 0.85 + 0.05)
     F.sin_estratos = otra[1] == 'presion' and otra[0] > obj
     F.sin_escarcha = otra[1] == 'escarcha' and otra[0] > obj
@@ -480,18 +480,23 @@ def elegir_lados(F, P, parts):
     ce = min(costo_refrig(F.refrig), min((x[2] for x in S.esq_items(P)), default=math.inf))
     valor = {
         'compactacion': ((RF['compactacion']['densidad_x'] - 1) * (F.Tmax - 300) * L2['temperatura']['densidad_por_K'], B['compactacion']['densidad_por_logX'] * F.logX),
-        'presion': (MOT['bot_objetivo_fuente'], w.get('presion', 0)),
+        'presion': (RF['presion']['w_por_kK'] * F.dk() * (w.get('presion', 0) <= MOT['bot_objetivo_fuente']), B['presion']['glaciar_x'] * F.frac_enf),  # Magma (x T actual; nada si la Presion ya pasa el objetivo) contra Glaciar (x tiempo enfriando)
         'eco': (RF['eco']['res_x'] * F.Btot ** RF['eco']['res_exp'], B['eco']['fr_x'] * max(0.0, F.esq_tot) ** B['eco']['fr_exp']),
         'cristalografia': (RF['cristalografia']['vidrio_s_por_infinito'], B['cristalografia']['temple_por_infinito'] / max(1e-9, F.ritmo_temple())),
         'abismo': (espera(cv, F.vidrio, vl - l10(1)), espera(ce, F.esq, el)),
     }
+    F.valores = valor
     for k in BIF:
         if not F.tiene(k) or not F.hielo_abierto(k) or F.bot == 'siempre_fuego': continue
         f, h = valor[k]; F.lado[k] = 'h' if h > f else 'f'
         if not F.hito('bifurcaciones_auto'): F.usados[k].add(F.lado[k])
 def poner_lupa(F, primero):
-    """antes del primer Infinito de la vuelta todo el calor va a Pila; despues, la Lupa sobre el sector con mas reparto"""
-    F.lupa = 'pila' if primero else max(F.reparto, key=F.reparto.get)
+    """antes del primer Infinito de la vuelta todo el calor va a Pila; despues, la Lupa sobre el sector con mas reparto
+    cuya fuente no pasa el objetivo (Pila: colores y cauce; Estratos: Presion; Escarcha: escarcha)"""
+    obj = MOT['bot_objetivo_fuente']; w = F.pesos
+    pasa = {'pila': max(w.get('colores', 0), w.get('cauce', 0)) > obj, 'estratos': w.get('presion', 0) > obj, 'escarcha': w.get('escarcha', 0) > obj}
+    ok = [k for k in F.reparto if not pasa.get(k)] or list(F.reparto)
+    F.lupa = 'pila' if primero else max(ok, key=F.reparto.get)
 def reliquias(F, P, A):
     if not F.tiene('engarces'):
         for _ in range(P.v('engarces', 'reliquias_por_infinito', 1)): S.pick_relic(P, A)
@@ -630,7 +635,7 @@ def _simular(check, tmax, verbose, base, bot):
         if 'Ignicion' in st['eventos']: break
         A = ultima; A.defect = None; A.m = P.mods(None)
         st['fuentes'].append((reloj[0], F.nF, A.logV_parts(), A.D(), F.dens()))
-        ajustar_reparto(F, st['fuentes'][-1][2]); elegir_lados(F, P, st['fuentes'][-1][2])
+        ajustar_reparto(F, st['fuentes'][-1][2]); elegir_lados(F, P, st['fuentes'][-1][2]); F.pesos = pesos(st['fuentes'][-1][2])
     st['T'] = reloj[0]
     return st
 

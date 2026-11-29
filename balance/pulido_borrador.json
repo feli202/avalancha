@@ -4,32 +4,34 @@
   "sobre": {
    "temperatura.exp_brasas": 0.12,
    "red_fuego.memoria.precio": 1,
-   "red_fuego.sedimentacion.precio": 1,
-   "red_fuego.estratos.precio": 2,
+   "red_fuego.sedimentacion.precio": 2,
+   "red_fuego.estratos.precio": 1,
    "red_fuego.frio.precio": 2,
    "red_fuego.compactacion.precio": 3,
-   "red_fuego.eco.precio": 3,
-   "red_fuego.cascada_plus.precio": 76,
-   "red_fuego.mutacion_plus.precio": 429,
-   "red_fuego.defectos.precio": 429,
-   "red_fuego.presion.precio": 429,
-   "red_fuego.inercia.precio": 685,
-   "red_fuego.ruptura.precio": 685,
-   "red_fuego.cristalografia.precio": 685,
-   "red_fuego.germen.precio": 685,
-   "red_fuego.eco2.precio": 685,
-   "red_fuego.capilaridad.precio": 685,
-   "red_fuego.engarces.precio": 685,
-   "red_fuego.sedimento2.precio": 685,
-   "red_fuego.defectos2.precio": 685,
-   "red_fuego.compactacion2.precio": 992,
-   "red_fuego.deshielo.precio": 1405,
-   "red_fuego.cristalografia2.precio": 4622,
-   "red_fuego.engarces2.precio": 25391,
-   "red_fuego.abismo.precio": 134181,
-   "red_fuego.ruptura2.precio": 618734,
-   "fundicion.cristales_soft_exp": 0.5,
-   "temperatura.por_brasa": 700
+   "red_fuego.eco.precio": 5,
+   "red_fuego.cascada_plus.precio": 118,
+   "red_fuego.mutacion_plus.precio": 1184,
+   "red_fuego.defectos.precio": 1184,
+   "red_fuego.presion.precio": 1184,
+   "red_fuego.inercia.precio": 1545,
+   "red_fuego.ruptura.precio": 1545,
+   "red_fuego.cristalografia.precio": 1545,
+   "red_fuego.germen.precio": 1545,
+   "red_fuego.eco2.precio": 1545,
+   "red_fuego.capilaridad.precio": 1545,
+   "red_fuego.engarces.precio": 1704,
+   "red_fuego.sedimento2.precio": 1704,
+   "red_fuego.defectos2.precio": 2568,
+   "red_fuego.compactacion2.precio": 2976,
+   "red_fuego.deshielo.precio": 2976,
+   "red_fuego.cristalografia2.precio": 3501,
+   "red_fuego.engarces2.precio": 6726,
+   "red_fuego.abismo.precio": 2188,
+   "red_fuego.ruptura2.precio": 40826,
+   "fundicion.cristales_soft_exp": 0.55,
+   "temperatura.por_brasa": 700,
+   "red_fuego.presion.w_por_kK": 0.1,
+   "fundicion.bot_espera_fusion_min": 2
   },
   "calor": {
    "k": 0.5
@@ -39,19 +41,19 @@
    "alto": 0.7,
    "bajo": 0.3,
    "enfriar_k": 0.004,
-   "escarcha_enfriar_x": 4,
+   "escarcha_enfriar_x": 1.0,
    "frac_enf_s": 300,
    "bot_tmax": 0.95
   },
   "temple": {
    "exp": 2,
-   "M": 0.5,
+   "M": 0.45,
    "umbrales": [
     5,
-    25,
-    100,
-    400,
-    1500
+    40,
+    80,
+    150,
+    250
    ],
    "recocido": 0.5
   },
@@ -62,7 +64,7 @@
   },
   "tiro": {
    "calor": 0.15,
-   "flujo_por_kK": 0.5
+   "flujo_por_kK": 0.25
   },
   "brasas": {
    "primera_min": 3,
@@ -71,20 +73,20 @@
   },
   "optica": {
    "lupa": {
-    "c0": 3.5,
+    "c0": 7.4,
     "paso": 1.5,
     "cub": 0.2,
-    "x": 0.5,
+    "x": 0.3,
     "otros": 0.1
    },
    "prisma": {
-    "c0": 4.7,
+    "c0": 7.7,
     "paso": 2,
     "cub": 0.3,
-    "x": 0.05
+    "x": 0.01
    },
    "espejo": {
-    "c0": 4.4,
+    "c0": 10.3,
     "paso": 3,
     "cub": 0.4,
     "brasas0": 20,
@@ -94,7 +96,7 @@
     "fuerza_paso": 0.1
    },
    "lente": {
-    "c0": 8.9,
+    "c0": 17.0,
     "paso": 3,
     "cub": 0.4,
     "esq0": 6,
@@ -107,7 +109,7 @@
     "densidad_por_logX": 0.0003
    },
    "presion": {
-    "glaciar_x": 1
+    "glaciar_x": 0.3
    },
    "eco": {
     "fr_x": 300,
@@ -122,7 +124,7 @@
   },
   "nodos": {
    "capilaridad": {
-    "flujo_por_logQ": 0.3
+    "flujo_por_logQ": 0.05
    },
    "eco2": {
     "temple_eco": 0.1
@@ -136,7 +138,7 @@
   },
   "defectos": {
    "k_x": {
-    "4": 0.7,
+    "4": 0.6,
     "5": 2
    },
    "calor5": {
@@ -190,12 +192,12 @@
    "red_auto": 1,
    "estratos_auto": 2,
    "escarcha_auto": 3,
-   "compresiones": 4,
-   "cristales_1e50": 26,
-   "termostato": 169,
-   "fundicion_auto": 300,
-   "lupa_auto": 310,
-   "bifurcaciones_auto": 325
+   "fundicion_auto": 4,
+   "compresiones": 5,
+   "cristales_1e50": 16,
+   "termostato": 164,
+   "lupa_auto": 321,
+   "bifurcaciones_auto": 370
   },
   "hitos_cristales_log10": 50,
   "control": {
@@ -245,6 +247,12 @@
     "optica lupa"
    ],
    [
+    "Fundicion automatica (hito 4)",
+    2,
+    2,
+    "hito fundicion_auto"
+   ],
+   [
     "DESBORDE",
     2.5,
     2.5,
@@ -281,10 +289,10 @@
     "hito termostato"
    ],
    [
-    "Temple 25",
+    "Temple 40",
     4,
     4,
-    "Temple 25"
+    "Temple 40"
    ],
    [
     "Fusion del Infinito",
@@ -305,22 +313,16 @@
     "fuego inercia"
    ],
    [
-    "Fundicion automatica",
-    6,
-    6,
-    "hito fundicion_auto"
-   ],
-   [
     "Cargas 4 combinadas",
     6,
     6,
     "carga 4"
    ],
    [
-    "Temple 400",
+    "Temple 150",
     7.5,
     7.5,
-    "Temple 400"
+    "Temple 150"
    ],
    [
     "Lente de hielo",
@@ -352,6 +354,9 @@
     12,
     "Ignicion"
    ]
-  ]
+  ],
+  "horno": {
+   "vidrio_por_kK": 3
+  }
  }
 }
