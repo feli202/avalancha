@@ -18,6 +18,8 @@ Antes, **Versión 1.0.0**: Capa 0 + Capa 1 completas. Publicada en https://feli2
 
 **2026-11-28, pestañas de la Arena:** Cascada y Mutaciones vuelven a aparecer solo después de haberse abierto una vez (`juego.vistos`), ya no desde la primera compresión; sin emoji de candado: cerradas se ven apagadas con su ícono y el requisito en texto. Reemplaza el punto (1) de los pedidos de la 2.0.
 
+**2026-11-29, skins de los Defectos (rama `julian/skins-defectos`, para todos, sin publicar):** cada uno de los 8 Defectos (Defectos y Defectos II; las cargas de la Capa 2 usan la misma) tiene su skin sobre la pila con una animación leve, quieta con Reducir destellos: Vacancia huecos que parpadean, Dislocación franja corrida, Macla espejo con costura de luz, Impureza granos de otro color, Fatiga grietas que se extienden con el desgaste (`u_desgaste`), Frontera zonas con patrones y bordes duros, Inclusión burbujas que suben, Vidrio vidrio con reflejo. Ver `docs/capa1/defectos.md`. `tests/skins_defectos.test.ts` (cada Defecto con su skin y su rama en el shader, quietas con Reducir destellos); `npm test` 591 en verde, tsc y svelte-check 0 errores, build ok. Mirado en 1366×768, 390×844 y 360×640, con y sin Reducir destellos (Edge headless, `scripts/capturas-defectos.mjs`, mosaicos en `capturas/skins_defectos/`). Fps no medidos; nunca en un celular real.
+
 ## Hecho
 
 - Capa 0 entera (Arena, Compresión, Mutaciones, Infinito), logros, secretos, cosméticos, sonido, accesibilidad.

@@ -2,10 +2,16 @@
 // de los logros (miniPilas.ts). Dos pasadas: la grilla de 513×513 (color y luz por celda) y la pantalla.
 import { LADO } from './pila'
 import { COLORES_PILA } from './paletas'
+import type { DefectoId } from '../core/defectos'
 
 const DESTELLO_S = 0.3
 /** El número de cada fondo en el shader (fondoEn). Un fondo que no está acá se dibuja como Noche. */
 const FONDO: Record<string, number> = { noche: 0, arenaSeca: 1, milimetrado: 2, desierto: 3, fractal: 4, hielo: 5, aurora: 6, vacio: 7, grietas: 8, tempano: 9 }
+
+/** La skin de cada Defecto sobre la pila (u_defecto en marcaDefecto y deforma): 1 huecos que parpadean (Vacancia), 2 franja
+ * corrida (Dislocación), 3 espejo con costura de luz (Macla), 4 granos de otro color (Impureza), 5 grietas que se extienden
+ * (Fatiga), 6 zonas con patrones y bordes duros (Frontera), 7 burbujas que suben (Inclusión), 8 vidrio con reflejo (Vidrio). */
+export const SKIN_DEFECTO: Record<DefectoId, number> = { vacancia: 1, dislocacion: 2, macla: 3, impureza: 4, fatiga: 5, frontera: 6, inclusion: 7, vidrio: 8 }
 
 const NIVELES = Math.floor(Math.log2(LADO)) + 1 // mipmaps de la grilla (el bloom)
 
@@ -77,7 +83,7 @@ void main() {
 }`
 
 // Pasada 2, a pantalla: arena con relieve por celda (bordes nítidos), luz rasante, grano fino y bloom.
-const FRAG_PANTALLA = COMUN + `
+export const FRAG_PANTALLA = COMUN + `
 out vec4 o;
 uniform sampler2D u_celdas;
 uniform sampler2D u_luz;
@@ -93,9 +99,9 @@ uniform float u_foco;      // zoom: radio en px del círculo que se ve nítido; 
 uniform int u_fondo;       // FONDO en lienzo.ts
 uniform sampler2D u_fondoPila; // R8: la pila llena (altura + 1, 0 = afuera) para el fondo Fractal
 uniform vec3 u_colorP[4];  // los colores de la arena (lineales), para el fondo Fractal
-uniform int u_defecto;     // SPEC_CAPA1 §8: 0 ninguno, 1 grieta (Vacancia), 2 corrimiento (Dislocación), 3 espejo (Macla), 4 manchas (Impureza),
-                           // 5 pulso que se apaga (Fatiga), 6 bordes duros (Frontera), 7 burbujas (Inclusión), 8 vidrio sin color (Vidrio)
+uniform int u_defecto;     // la skin del Defecto en curso (SKIN_DEFECTO); 0 ninguno
 uniform float u_escarcha;  // SPEC_CAPA1 §9: 0 sin Escarcha → 1 gruesa
+uniform float u_desgaste;  // Fatiga: 0 al empezar la corrida → 1 (hasta dónde llegan las grietas)
 const float L = ${LADO}.0;
 const vec3 LUZ = vec3(-0.5, 0.55, 0.67); // arriba a la izquierda (sin normalizar)
 
@@ -169,74 +175,153 @@ float ruido(vec2 x) {
   f = f * f * (3.0 - 2.0 * f);
   return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
 }
-// Vacancia: distancia con signo (en celdas) a una grieta quebrada que cruza la pila.
-float grieta(vec2 d) { return d.y - (0.32 * d.x + 5.0 * sin(d.x * 0.045) + 2.5 * sin(d.x * 0.17 + 1.0) + 1.2 * sin(d.x * 0.6)); }
-// Dislocación: el plano de deslizamiento; Macla: el plano de macla (inclinado: la pila ya es simétrica en los ejes).
+// Bordes de Voronoi (celdas de 1 en q): 1 sobre la grieta, 0 lejos. ancho: medio ancho en unidades de q.
+float grietaEn(vec2 q, float ancho) {
+  vec2 i = floor(q), f = fract(q);
+  float d1 = 8.0, d2 = 8.0;
+  for (int y = -1; y <= 1; y++)
+    for (int x = -1; x <= 1; x++) {
+      vec2 o = vec2(x, y), pt = o + vec2(hash(i + o), hash(i + o + 17.0)) - f;
+      float d = dot(pt, pt);
+      if (d < d1) { d2 = d1; d1 = d; } else if (d < d2) d2 = d;
+    }
+  return 1.0 - smoothstep(0.0, ancho, sqrt(d2) - sqrt(d1));
+}
+
+// Las skins se mueven con t = u_ahora × u_destello: con "Reducir destellos" quedan quietas (y con ahorro no se redibujan).
+// Dislocación: el plano de deslizamiento (y su dirección); Macla: el plano de macla (inclinado: la pila ya es simétrica en los ejes).
 float planoDesliz(vec2 d) { return d.y - 0.18 * d.x; }
+const vec2 DESLIZ_T = vec2(0.9842, 0.1771);
 const vec2 MACLA_N = vec2(0.9397, -0.342); // normal del plano de macla (70°)
 float planoMacla(vec2 d) { return dot(d - vec2(L * 0.06, 0.0), MACLA_N); }
-// Frontera e Inclusión: distancias (F1, F2) a los puntos de una grilla de Voronoi de paso s celdas.
-vec2 voro(vec2 x, float s) {
+// Medio ancho de la franja corrida de la Dislocación, en celdas: al menos ~14 px CSS.
+float franja() { return max(10.0, 14.0 * u_dpr / u_escala); }
+// Frontera e Inclusión: distancias (F1, F2) a los puntos de una grilla de Voronoi de paso s celdas; id: la celda del más cercano.
+vec2 voro(vec2 x, float s, out vec2 id) {
   vec2 i = floor(x / s), f = x / s - i, r = vec2(8.0);
+  id = i;
   for (int y = -1; y <= 1; y++)
     for (int z = -1; z <= 1; z++) {
       vec2 o = vec2(z, y), pt = o + vec2(hash(i + o), hash(i + o + 31.0)) - f;
       float e = length(pt);
-      if (e < r.x) r = vec2(e, r.x); else if (e < r.y) r.y = e;
+      if (e < r.x) { r = vec2(e, r.x); id = i + o; } else if (e < r.y) r.y = e;
     }
   return r * s;
 }
 vec2 deforma(vec2 q) {
   vec2 d = q - L * 0.5;
-  if (u_defecto == 1) return q + vec2(0.0, grieta(d) > 0.0 ? -1.5 : 1.5); // las dos mitades se separan
-  if (u_defecto == 2 && planoDesliz(d) > 0.0) return q - vec2(14.0, 0.0);  // la mitad de arriba se corre 14 celdas
+  float t = u_ahora * u_destello;
+  if (u_defecto == 2) { // una franja de granos corrida a lo largo del plano, que se mece apenas
+    float B = franja();
+    if (abs(planoDesliz(d)) < B) return q - DESLIZ_T * (B * 1.3 + 1.5 * sin(t * 0.7));
+  }
   if (u_defecto == 3) { float k = planoMacla(d); if (k > 0.0) return q - 2.0 * k * MACLA_N; } // espejo
+  if (u_defecto == 8) // vidrio: los granos se ven refractados, con una onda lenta
+    return q + (vec2(ruido(q * 0.045), ruido(q * 0.045 + 17.0)) - 0.5) * 5.0 + vec2(0.8 * sin(t * 0.6 + q.y * 0.05), 0.0);
   return q;
 }
-// Lo que se pinta encima: el borde de la grieta, la línea del plano o las manchas. a: la arena del píxel.
+// Lo que se pinta encima de la arena. a: la arena del píxel.
 vec3 marcaDefecto(vec3 col, vec3 fondo, vec4 a, vec2 q) {
   vec2 d = q - L * 0.5;
+  float t = u_ahora * u_destello;
   // Las marcas se leen con cualquier paleta y zoom: un núcleo oscuro con un borde claro (contraste en los dos sentidos), de
   // al menos ~2,5 px CSS y nunca más finas que media celda.
   float px = u_dpr / u_escala; // celdas por px CSS
   float w = max(0.5, 2.5 * px);
   vec3 luz = vec3(0.85, 0.95, 1.0);
-  if (u_defecto == 1) { // Vacancia: grieta oscura con bordes de luz y el violeta que asoma desde adentro
-    float g = abs(grieta(d));
-    float nucleo = 1.0 - smoothstep(w * 0.5, w, g);
-    float borde = exp(-max(0.0, g - w) / (1.2 * px + 0.15)) * (1.0 - nucleo);
-    col = mix(col, fondo * 0.15, nucleo * a.a);
-    col = mix(col, luz, 0.7 * borde * a.a);
-    col += u_colorP[1] * 0.6 * exp(-g / (w * 3.0)) * a.a;
-  } else if (u_defecto == 2 || u_defecto == 3) { // Dislocación y Macla: el plano, una línea clara con sombra a los lados
-    float k = abs(u_defecto == 2 ? planoDesliz(d) : planoMacla(d));
+  float lum = dot(col, vec3(0.3, 0.55, 0.15));
+  if (u_defecto == 1) { // Vacancia: huecos sueltos entre los granos (de hasta ~12 px CSS) que se abren y cierran; el violeta asoma del fondo
+    float g = max(4.0, 14.0 * px);
+    vec2 id = floor(q / g);
+    float h = hash(id + 3.7);
+    if (h < 0.12) {
+      vec2 c = (id + 0.5 + (vec2(hash(id + 11.0), hash(id + 23.0)) - 0.5) * 0.3) * g;
+      float r = length(q - c) / g;
+      float R = (0.25 + 0.2 * hash(id + 7.0)) * smoothstep(-0.4, 0.7, sin(t * (0.5 + 0.7 * hash(id + 5.0)) + h * 70.0));
+      float wr = max(0.07, px / g);
+      float hueco = (1.0 - smoothstep(R - wr, R, r)) * step(0.04, R);
+      float borde = exp(-abs(r - R) / wr) * step(0.04, R) * (1.0 - hueco);
+      col = mix(col, fondo * 0.1 + u_colorP[1] * 0.35 * (1.0 - r / max(R, 0.01)), hueco * a.a);
+      col = mix(col, luz, 0.55 * borde * a.a);
+    }
+  } else if (u_defecto == 2) { // Dislocación: los filos de la franja corrida, claros con sombra afuera, y un brillo que la recorre
+    float B = franja(), k = abs(planoDesliz(d)) - B;
+    float linea = 1.0 - smoothstep(w * 0.35, w * 0.7, abs(k));
+    float sombra = (1.0 - smoothstep(0.0, w * 2.0, k)) * step(0.0, k) * (1.0 - linea);
+    float s = dot(d, DESLIZ_T), paso = mod(t * 25.0, L * 1.6) - L * 0.8;
+    float dentro = step(k, 0.0) * a.a;
+    col = mix(col, col * vec3(0.6, 0.75, 0.95), 0.6 * dentro);
+    col = mix(col, fondo * 0.2, 0.8 * sombra * a.a);
+    col = mix(col, vec3(0.75, 0.9, 1.0) * (0.4 + lum), 0.55 * linea * a.a);
+    col += vec3(0.55, 0.85, 1.0) * 0.35 * exp(-pow((s - paso) / 30.0, 2.0)) * dentro;
+  } else if (u_defecto == 3) { // Macla: la mitad espejada un poco más fría, una costura de luz que late y una chispa que la recorre
+    float ks = planoMacla(d), k = abs(ks);
+    if (ks > 0.0) col = mix(col, dot(col, vec3(0.3, 0.55, 0.15)) * vec3(0.75, 1.0, 1.35), 0.55 * a.a);
     float linea = 1.0 - smoothstep(w * 0.35, w * 0.7, k);
-    float sombra = (1.0 - smoothstep(w * 0.7, w * 1.6, k)) * (1.0 - linea);
-    col = mix(col, fondo * 0.2, 0.75 * sombra * a.a);
-    col = mix(col, luz, 0.85 * linea * a.a);
-    col += vec3(0.55, 0.85, 1.0) * 0.3 * exp(-k / (w * 3.0)) * a.a;
-  } else if (u_defecto == 4) { // Impureza: manchas pardas y apagadas, con borde oscuro
-    float n = 0.65 * ruido(q * 0.035) + 0.35 * ruido(q * 0.11 + 7.0);
-    float m = smoothstep(0.56, 0.6, n) * a.a;
-    float orilla = (smoothstep(0.54, 0.57, n) - smoothstep(0.58, 0.62, n)) * a.a;
-    col = mix(col, dot(col, vec3(0.3, 0.55, 0.15)) * vec3(0.55, 0.42, 0.26), 0.9 * m) * (1.0 - 0.45 * m);
-    col = mix(col, fondo * 0.15, 0.8 * orilla);
-  } else if (u_defecto == 5) { // un latido que sale del centro y se apaga hacia el borde
-    float r = length(d) / (L * 0.5);
-    float pulso = 0.5 + 0.5 * sin(u_ahora * 1.6 - r * 6.0);
-    col *= mix(1.0, 0.35 + 0.35 * pulso, smoothstep(0.1, 0.95, r) * a.a);
-  } else if (u_defecto == 6) { // granos de bordes duros: líneas oscuras entre granos de ~45 celdas
-    vec2 v = voro(q, 45.0);
-    col = mix(col, fondo * 0.25, (1.0 - smoothstep(w * 0.5, w * 1.3, v.y - v.x)) * a.a);
-  } else if (u_defecto == 7) { // burbujas atrapadas: huecos redondos con un borde de luz
-    vec2 v = voro(q + 13.0, 50.0);
-    float b = v.x - 8.0;
-    col = mix(col, fondo * 0.6, (1.0 - smoothstep(-w, 0.0, b)) * a.a);
+    float pulso = 0.7 + 0.3 * sin(t * 1.4);
+    float s = dot(d, vec2(0.342, 0.9397)), chispa = exp(-pow((s - (fract(t * 0.07) * 2.0 - 1.0) * L * 0.6) / 14.0, 2.0)) * step(0.001, t);
+    col = mix(col, luz, 0.3 * linea * a.a);
+    col += vec3(0.6, 0.85, 1.0) * (0.3 * pulso + 0.8 * chispa) * exp(-k / (w * 12.0)) * a.a;
+  } else if (u_defecto == 4) { // Impureza: granos sueltos de otro color (óxido, musgo, pizarra), más en grumos, que titilan apenas
+    float g = max(2.0, 5.0 * px);
+    vec2 id = floor(q / g);
+    float p = 0.06 + 0.35 * smoothstep(0.6, 0.75, ruido(q * 0.04 + 3.0));
+    float h = hash(id + 9.1);
+    if (h < p) {
+      float k = floor(hash(id + 2.3) * 3.0);
+      vec3 c = k < 1.0 ? vec3(0.03, 0.08, 0.45) : k < 2.0 ? vec3(0.02, 0.02, 0.025) : vec3(0.02, 0.3, 0.26); // cobalto, carbón, turquesa
+      float grano = 1.0 - smoothstep(0.36, 0.48, length(fract(q / g) - 0.5));
+      float brillo = 1.0 + 0.25 * sin(t * (0.8 + hash(id + 4.0)) + h * 50.0);
+      col = mix(col, c * (0.6 + 1.5 * lum) * brillo, grano * a.a);
+    }
+  } else if (u_defecto == 5) { // Fatiga: grietas finas que salen del centro y llegan más lejos con el desgaste; las puntas laten
+    float r = length(d), ang = atan(d.y, d.x), n = 10.0, ext = 0.12 + 0.88 * u_desgaste;
+    float wf = max(0.5, 1.8 * px), grieta = 0.0, punta = 0.0;
+    float s0 = floor(ang / 6.2832 * n);
+    for (int i = -1; i <= 1; i++) {
+      float s = s0 + float(i);
+      float th = (s + 0.5 + 0.5 * (hash(vec2(s, 1.0)) - 0.5)) * 6.2832 / n + 0.12 * sin(r * 0.04 + s) + 0.05 * sin(r * 0.13 + s * 2.0);
+      float len = L * 0.5 * ext * (0.55 + 0.45 * hash(vec2(s, 2.0))) * (1.0 + 0.03 * sin(t * 0.5 + s));
+      float dist = r * abs(sin(ang - th)) + step(cos(ang - th), 0.0) * 1e4;
+      float ww = wf * (1.0 - 0.6 * min(r / len, 1.0));
+      grieta = max(grieta, (1.0 - smoothstep(ww * 0.5, ww, dist)) * (1.0 - smoothstep(len * 0.85, len, r)));
+      punta = max(punta, exp(-length(vec2(dist, r - len)) / 5.0) * (0.6 + 0.4 * sin(t * 2.0 + s)));
+    }
+    grieta = max(grieta, 0.6 * grietaEn(q / 22.0, max(0.04, px / 22.0)) * (1.0 - smoothstep(0.55, 0.7, r / (L * 0.5 * ext))));
+    col = mix(col, fondo * 0.08, grieta * a.a);
+    col += vec3(0.9, 0.35, 0.25) * (0.25 * grieta + 0.5 * punta) * a.a;
+  } else if (u_defecto == 6) { // Frontera: zonas con su patrón (rayas, puntos, cuadrícula) que se corre lento, y bordes duros que brillan
+    vec2 id;
+    vec2 v = voro(q, 60.0, id);
+    float k = floor(hash(id + 5.0) * 4.0), per = max(3.0, 6.0 * px), an = hash(id + 8.0) * 3.1416;
+    vec2 dir = vec2(cos(an), sin(an)), qq = q + dir * t * 1.5;
+    float s;
+    if (k < 1.0) s = 0.5 + 0.5 * sin(dot(qq, dir) * 6.2832 / per);
+    else if (k < 2.0) s = 1.0 - smoothstep(0.2, 0.3, length(fract(qq / per) - 0.5));
+    else if (k < 3.0) { vec2 f = abs(fract(qq / per) - 0.5); s = step(0.35, max(f.x, f.y)); }
+    else s = 0.5 + 0.5 * sin(dot(qq, vec2(-dir.y, dir.x)) * 6.2832 / (per * 2.0));
+    col *= mix(vec3(1.0), (0.72 + 0.45 * s) * mix(vec3(1.1, 0.95, 0.85), vec3(0.9, 1.0, 1.12), hash(id + 1.0)), a.a);
+    float e = v.y - v.x;
+    col = mix(col, fondo * 0.2, (1.0 - smoothstep(w * 0.6, w * 1.4, e)) * a.a);
+    col += luz * 0.35 * exp(-max(0.0, e - w * 1.4) / w) * step(w * 0.6, e) * (0.6 + 0.4 * sin(t * 1.1 + hash(id) * 6.3)) * a.a;
+  } else if (u_defecto == 7) { // Inclusión: burbujas atrapadas que suben lento, con reflejo arriba y sombra abajo
+    float s = 46.0;
+    vec2 qq = q + 13.0 - vec2(0.0, t * 3.0), id;
+    voro(qq, s, id);
+    vec2 o = qq - (id + vec2(hash(id), hash(id + 31.0))) * s;
+    float h = hash(id + 4.0), rb = s * (0.08 + 0.17 * h) * (1.0 + 0.05 * sin(t * 2.0 + h * 30.0));
+    float b = length(o) - rb, dentro = 1.0 - smoothstep(-w, 0.0, b);
+    float sombra = exp(-max(0.0, b) / (rb * 0.4)) * smoothstep(0.0, -0.6, o.y / rb) * (1.0 - dentro);
+    col *= 1.0 - 0.35 * sombra * a.a;
+    col = mix(col, fondo * 0.5 + col * 0.25, dentro * a.a);
+    col += vec3(0.8, 0.95, 1.0) * 0.6 * exp(-dot(o / rb - vec2(-0.35, 0.4), o / rb - vec2(-0.35, 0.4)) * 18.0) * dentro * a.a;
     col += vec3(0.55, 0.85, 1.0) * 0.45 * exp(-abs(b) / w) * a.a;
-  } else if (u_defecto == 8) { // vidrio: sin color, frío y con un reflejo en diagonal
-    float g = dot(col, vec3(0.3, 0.55, 0.15));
-    col = mix(col, g * vec3(0.8, 0.95, 1.1), 0.9 * a.a);
-    col += vec3(0.6, 0.8, 1.0) * 0.12 * smoothstep(0.85, 1.0, sin((d.x + d.y) * 0.02)) * a.a;
+  } else if (u_defecto == 8) { // Vidrio: sin color y medio transparente, borde frío y un reflejo que barre en diagonal
+    col = mix(col, mix(lum * vec3(0.8, 0.95, 1.1), fondo * 1.5, 0.3), 0.9 * a.a);
+    float f = textureLod(u_luz, q / L, 2.0).a * redondo(q, 2.0);
+    col += vec3(0.6, 0.8, 1.0) * 0.25 * smoothstep(0.0, 0.6, 1.0 - f) * a.a;
+    float x = (d.x + d.y) / (L * 0.7071), c = u_destello > 0.0 ? mix(-1.6, 1.6, fract(t / 9.0)) : 0.35;
+    col += vec3(0.7, 0.85, 1.0) * 0.35 * (exp(-pow((x - c) / 0.06, 2.0)) + 0.5 * exp(-pow((x - c - 0.12) / 0.025, 2.0))) * a.a;
   }
   return col;
 }
@@ -252,19 +337,6 @@ vec3 escarchaEn(vec3 col, vec4 a, vec2 q) {
   vec3 hielo = vec3(0.62, 0.85, 1.0);
   col = mix(col, hielo * 0.9, 0.45 * u_escarcha * smoothstep(0.0, 0.6, adentro));
   return col + hielo * 0.16 * u_escarcha * smoothstep(0.05, 0.5, afuera) * (0.5 + brillo);
-}
-
-// Bordes de Voronoi (celdas de 1 en q): 1 sobre la grieta, 0 lejos. ancho: medio ancho en unidades de q.
-float grietaEn(vec2 q, float ancho) {
-  vec2 i = floor(q), f = fract(q);
-  float d1 = 8.0, d2 = 8.0;
-  for (int y = -1; y <= 1; y++)
-    for (int x = -1; x <= 1; x++) {
-      vec2 o = vec2(x, y), pt = o + vec2(hash(i + o), hash(i + o + 17.0)) - f;
-      float d = dot(pt, pt);
-      if (d < d1) { d2 = d1; d1 = d; } else if (d < d2) d2 = d;
-    }
-  return 1.0 - smoothstep(0.0, ancho, sqrt(d2) - sqrt(d1));
 }
 
 // Los fondos (Ajustes > Aspecto): oscuros y quietos o casi, para no competir con la pila. p: px desde el centro.
@@ -374,7 +446,7 @@ export class Lienzo {
 
   /** I7: el contexto volvió después de perderse; lo dibujado se sube de nuevo (PilaVisual). */
   alRestaurar?: () => void
-  private valores = { colores: COLORES_PILA, destello: 1, efecto: 0, fondo: 'noche', fondoPila: null as Uint8Array | null, defecto: 0, escarcha: 0 }
+  private valores = { colores: COLORES_PILA, destello: 1, efecto: 0, fondo: 'noche', fondoPila: null as Uint8Array | null, defecto: 0, desgaste: 0, escarcha: 0 }
 
   constructor(readonly canvas: HTMLCanvasElement | OffscreenCanvas) {
     this.gl = canvas.getContext('webgl2', { alpha: false, antialias: false }) as WebGL2RenderingContext | null
@@ -408,7 +480,7 @@ export class Lienzo {
       return prog
     }
     this.progCeldas = programa(FRAG_CELDAS, ['u_alturas', 'u_derrumbe', 'u_ahora', 'u_destello', 'u_brillo', 'u_color', 'u_efecto'], this.uniC)
-    this.progPantalla = programa(FRAG_PANTALLA, ['u_celdas', 'u_luz', 'u_tam', 'u_escala', 'u_ahora', 'u_destello', 'u_dpr', 'u_brillo', 'u_ss', 'u_viejo', 'u_fundido', 'u_foco', 'u_fondo', 'u_fondoPila', 'u_colorP', 'u_defecto', 'u_escarcha', 'u_centroY'], this.uniP)
+    this.progPantalla = programa(FRAG_PANTALLA, ['u_celdas', 'u_luz', 'u_tam', 'u_escala', 'u_ahora', 'u_destello', 'u_dpr', 'u_brillo', 'u_ss', 'u_viejo', 'u_fundido', 'u_foco', 'u_fondo', 'u_fondoPila', 'u_colorP', 'u_defecto', 'u_desgaste', 'u_escarcha', 'u_centroY'], this.uniP)
     gl.bindVertexArray(gl.createVertexArray())
     gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1) // 513 no es múltiplo de 4
     const textura = (unidad: number, interno: number, niveles = 1) => {
@@ -453,6 +525,7 @@ export class Lienzo {
     this.fondo = this.valores.fondo
     this.defecto = this.valores.defecto
     this.escarcha = this.valores.escarcha
+    this.desgaste = this.valores.desgaste
     if (this.valores.fondoPila) this.fondoPila(this.valores.fondoPila)
   }
 
@@ -497,13 +570,22 @@ export class Lienzo {
     gl.uniform1f(this.uniP.u_destello, v)
   }
 
-  /** SPEC_CAPA1 §8: cómo deforma la pila el Defecto en curso (0 ninguno, 1..4 en el orden de DEFECTOS). */
+  /** La skin del Defecto en curso (SKIN_DEFECTO; 0 ninguno). */
   set defecto(n: number) {
     this.valores.defecto = n
     const { gl } = this
     if (!gl) return
     gl.useProgram(this.progPantalla)
     gl.uniform1i(this.uniP.u_defecto, n)
+  }
+
+  /** Fatiga: hasta dónde llegan las grietas, 0..1. */
+  set desgaste(x: number) {
+    this.valores.desgaste = x
+    const { gl } = this
+    if (!gl) return
+    gl.useProgram(this.progPantalla)
+    gl.uniform1f(this.uniP.u_desgaste, x)
   }
 
   /** SPEC_CAPA1 §9: espesor visual de la escarcha del borde, 0..1. */
