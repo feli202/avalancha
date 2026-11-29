@@ -88,6 +88,8 @@ export const es = {
   duracion: (seg: number) =>
     seg < 60 ? `${Math.ceil(seg)} s` : seg < 3600 ? `${Math.ceil(seg / 60)} min` : `${Math.floor(seg / 3600)} h ${Math.floor((seg % 3600) / 60)} min`,
   densidadNueva: (d: string) => `Densidad ^${d}`,
+  /** Compresiones seguidas (Lecho infinito): el contador sobre la pila. */
+  compresionesSeguidas: (n: string) => `×${n}`,
   haciaInfinito: 'Infinito',
   /** La barra fina de la izquierda: log10(Energía) sobre el del Infinito. */
   caminoInfinito: (p: string) => `Camino al Infinito: ${p}`,

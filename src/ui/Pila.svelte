@@ -14,6 +14,8 @@
   import * as sonido from './sonido'
   import { grabacion } from './grabacion'
   import { GRIETAS } from './grietas'
+  import { esBeta } from '../guardado/guardado'
+  import { Rafaga } from './rafaga'
 
   const ANILLO_SEP = 8 // px CSS entre la pila y el anillo de Compresión
   const LEJOS = 0.5 // cámara de la pantalla de título
@@ -70,7 +72,7 @@
   type Efecto = {
     id: number; texto?: string; anillo?: { r: number; color: string }; ola?: { r: number; color: string }
     /** SPEC 6.5: la pila implota con una estela de los cuatro colores, destello blanco y la Densidad nueva. */
-    compresion?: { r: number; densidad: string }
+    compresion?: { r: number; densidad: string; ligera?: boolean }
     /** La primera avalancha después del primer toque: un destello que sale de la pila. */
     chispa?: { r: number }
   }
@@ -78,6 +80,11 @@
   let implotando = $state(false)
   // Con un reloj y no con animationend: la estela puede no animar (Reducir destellos) o salir de `efectos` antes de terminar.
   let implotaHasta = 0
+  // Lecho infinito (beta): compresiones seguidas no reinician la animación; se cuentan (×N).
+  const rafaga = new Rafaga()
+  let seguidas = $state(0)
+  // En las ligeras la pila de pantalla no se vacía: sigue con lo que tenía más lo de la corrida nueva (la completa sí la vacía).
+  let granosExtra = 0
   const ESTELA = `conic-gradient(${[...COLOR_CSS, COLOR_CSS[0]].join(', ')})`
   let efectos = $state<Efecto[]>([])
   let siguiente = 0
@@ -217,6 +224,8 @@
       if (juego.saltos !== saltosAntes) {
         saltosAntes = juego.saltos
         compAntes = s.compresiones
+        rafaga.olvidar()
+        granosExtra = 0
         infAntes = s.infinitos
         anillosAntes = anillos(s.granos)
         coloresAntes = coloresVistos()
@@ -226,12 +235,19 @@
       manoAntes = juego.aMano
       // Comprimir (a mano o la automática): implosión. La pila de pantalla se congela con lo que tenía.
       if (s.compresiones > compAntes) {
-        implotando = true
-        implotaHasta = ahora + IMPLOSION_MS
-        if (aMano) sonido.compresion(IMPLOSION_MS)
-        efecto({ compresion: { r: Math.max(pila.radioCss, 48), densidad: formatoMult(densidad(s)) } })
+        const vista = rafaga.comprimir(s.compresiones - compAntes, ahora, esBeta(juego))
+        seguidas = rafaga.n
+        granosExtra = vista === 'completa' || implotando ? 0 : granosAntes
+        if (vista === 'completa') {
+          implotando = true
+          implotaHasta = ahora + IMPLOSION_MS
+        }
+        if (vista && aMano) sonido.compresion(IMPLOSION_MS)
+        // Ligera: sin implotar ni congelar la pila; la estela y la Densidad pasan por encima de la pila que sigue.
+        if (vista) efecto({ compresion: { r: Math.max(pila.radioCss, 48), densidad: formatoMult(densidad(s)), ligera: vista === 'ligera' } })
       }
       compAntes = s.compresiones
+      if (rafaga.vencer(ahora)) seguidas = 0
       // SPEC_CAPA1 §11: el primer Infinito es la cinemática (CSS de abajo); los siguientes, los Cristales sobre la pila.
       if (juego.cinematica && !cineAntes) juego.cinematica === 'fin' || juego.cinematica === 'ignicion' ? sonido.infinito(2.4, 1) : sonido.infinito(1.8, 0.6)
       cineAntes = !!juego.cinematica
@@ -251,8 +267,8 @@
       else {
         // juego.nivelColores: nivel simulado desde el panel de debug (0 = el real)
         s.colores.forEach((nivel, i) => (brillos[ALTURA_DE_COLOR[i]] = brillo(multColor(i, juego.nivelColores || nivel).log10())))
-        pila.cuadro(ahora, s.granos, juego.titulo || juego.cinematica ? 0 : caudal(s), brillos)
-        granosAntes = s.granos
+        pila.cuadro(ahora, granosExtra + s.granos, juego.titulo || juego.cinematica ? 0 : caudal(s), brillos)
+        granosAntes = granosExtra + s.granos
       }
       juego.escalaK = pila.escalaK
       const zm = Math.round(pila.pxAuto * 100) / 100
@@ -371,11 +387,15 @@
       <!-- La pista "Tocá la pila": dos ondas que salen del centro, hasta el primer toque. -->
       <div class="toque"></div><div class="toque segunda"></div>
     {/if}
+    {#if seguidas > 1}
+      <!-- Compresiones seguidas: cuántas lleva la ráfaga. Cambia el número, nada se reinicia. -->
+      <p class="seguidas">{txt.compresionesSeguidas(formato(seguidas))}</p>
+    {/if}
     {#each efectos as e (e.id)}
       {#if e.compresion}
-        <div class="estela" style:--r="{e.compresion.r}px" style:background={ESTELA}></div>
-        <div class="destello"></div>
-        <p class="flota densidad" onanimationend={() => quitar(e.id)}>{txt.densidadNueva(e.compresion.densidad)}</p>
+        <div class="estela" class:ligera={e.compresion.ligera} style:--r="{e.compresion.r}px" style:background={ESTELA}></div>
+        <div class="destello" class:ligera={e.compresion.ligera} style:--r="{e.compresion.r}px"></div>
+        <p class="flota densidad" class:ligera={e.compresion.ligera} onanimationend={() => quitar(e.id)}>{txt.densidadNueva(e.compresion.densidad)}</p>
       {:else if e.chispa}
         <div class="chispa" style:--r="{e.chispa.r}px" onanimationend={() => quitar(e.id)}></div>
       {:else if e.ola}
@@ -508,11 +528,28 @@
     25%, 70% { opacity: 1; transform: scale(1); }
     100% { opacity: 0; transform: translateY(-2rem); }
   }
+  /* Compresión ligera (seguidas, beta): la pila no implota; la estela gira encima, un brillo chico en vez del destello que
+     tapa la pantalla y la Densidad más corta, para que entre una cada CICLO_MS (rafaga.ts). */
+  .estela.ligera { opacity: 0.6; }
+  .destello.ligera {
+    position: absolute; width: calc(3 * var(--r)); height: calc(3 * var(--r));
+    background: radial-gradient(circle, rgb(255 255 255 / 0.45) 0, rgb(255 255 255 / 0.12) 22%, transparent 60%);
+    animation: destellar 0.55s 0.8s ease-out forwards;
+  }
+  .flota.densidad.ligera { font-size: 1.75rem; animation: densidad 1.3s 0.75s ease-out forwards; }
+  /* El contador ×N debajo del centro: blanco con halo oscuro (se lee sobre cualquier pila) y el × en ámbar. */
+  .seguidas {
+    position: absolute; translate: -50% 1.9rem; font-size: 1.625rem; font-weight: 700; letter-spacing: 0.02em; color: #fff;
+    text-shadow: 0 0 0.2rem #07080f, 0 0 0.6rem #07080f, 0 0 1.4rem rgb(7 8 15 / 0.8);
+    animation: desvanecer 0.3s reverse;
+  }
+  .seguidas::first-letter { font-size: 0.75em; color: #ffb347; }
   /* Reducir destellos: sin giro ni zoom; la pila se apaga, un destello suave y la Densidad aparece y se va. */
   .implota.quieto > canvas { animation: apagar 0.9s ease-in forwards; }
   .quieto .estela { display: none; }
   .quieto .destello { animation-name: destellarSuave; }
-  .quieto .flota.densidad { animation-name: densidadQuieta; }
+  .quieto .flota.densidad, .quieto .flota.densidad.ligera { animation-name: densidadQuieta; }
+  .quieto .destello.ligera { display: none; }
   @keyframes apagar { to { opacity: 0; } }
   @keyframes destellarSuave { 20% { opacity: 0.35; } 100% { opacity: 0; } }
   @keyframes densidadQuieta { 15%, 70% { opacity: 1; } 100% { opacity: 0; } }

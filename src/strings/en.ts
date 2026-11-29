@@ -79,6 +79,7 @@ export const en: typeof es = {
   duracion: (seg: number) =>
     seg < 60 ? `${Math.ceil(seg)}s` : seg < 3600 ? `${Math.ceil(seg / 60)}m` : `${Math.floor(seg / 3600)}h ${Math.floor((seg % 3600) / 60)}m`,
   densidadNueva: (d: string) => `Density ^${d}`,
+  compresionesSeguidas: (n: string) => `×${n}`,
   haciaInfinito: 'Infinity',
   caminoInfinito: (p: string) => `Road to Infinity: ${p}`,
   carambano: { nombre: 'Toward Layer 2', valor: (n: string) => `Total Crystals ${n} / 1e308` },
