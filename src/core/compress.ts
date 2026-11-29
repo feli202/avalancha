@@ -30,7 +30,8 @@ export function comprimir(s: State): State {
     caudal: conserva(s, 'caudal') ? s.caudal : caudal, colores: conserva(s, 'colores') ? s.colores : colores,
     cascada: conserva(s, 'cascada') ? s.cascada : cascada, tiempoCorrida,
     compresiones: s.compresiones + 1,
-    mejorCorrida: s.mejorCorrida > 0 ? Math.min(s.mejorCorrida, s.tiempoCorrida) : s.tiempoCorrida,
+    // La corrida hasta la Compresión 1 (umbral bajo, ~5 min) no cuenta: si no, "Corrida relámpago" saldría sola.
+    mejorCorrida: s.compresiones === 0 ? s.mejorCorrida : s.mejorCorrida > 0 ? Math.min(s.mejorCorrida, s.tiempoCorrida) : s.tiempoCorrida,
     compresionesSinAmbar: s.compresionesSinAmbar + (s.colores[0] === 0 ? 1 : 0),
     automat: { ...s.automat, espera: 0 },
     ...(tieneFuego(s, 'compactacion2') && { fuego: { ...s.fuego, compresiones: s.fuego.compresiones + 1 } }), // Compresión térmica

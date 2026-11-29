@@ -93,21 +93,23 @@ Clic/toque sobre la pila o barra espaciadora: 5 granos (suman a G), máximo 8 po
 
 | Jugador | Primer Infinito | Compresiones |
 | --- | --- | --- |
-| Muy activo (5 s) | 3 h 20 min | 17 |
-| **Atento (15 s), referencia** | **3 h 28 min** | 17 |
-| Cada minuto | 4 h 00 min | 17 |
-| Casi idle (5 min) | 6 h 41 min | 17 |
+| Muy activo (5 s) | 3 h 10 min | 17 |
+| **Atento (15 s), referencia** | **3 h 17 min** | 17 |
+| Cada minuto | 3 h 47 min | 17 |
+| Casi idle (5 min) | 6 h 16 min | 17 |
 
-Línea de tiempo (`--timeline`): 0:20 Caudal y Ámbar · 1:25 Coral · 4:20 Jade · 12:55 Violeta · 16:05 Compresión 1 · 33 C2 (Cascada, auto Caudal) · 47 C3 · 62 C4 · 87 C6 (Compresión automática) · 128 C10 y 1e120 → Mutaciones · 206 C17 · 208 **Infinito**. Corridas de 15–17 min bajando a ~11; ninguna > 17 min.
+Línea de tiempo (`--timeline`): 0:15 Caudal y Ámbar · 1:25 Coral · 3:00 barra de Compresión · 4:15 Jade · 5:20 Compresión 1 · 14:15 Violeta · 22 C2 (Cascada, auto Caudal) · 36 C3 · 51 C4 · 76 C6 (Compresión automática) · 117 C10 y 1e120 → Mutaciones · 196 C17 · 197 **Infinito**. Primera corrida de 5 min; después corridas de 15–17 min bajando a ~11; ninguna > 17 min.
+
+**Arranque (galaxy.click, 2026-11-29: "el arranque es lento")**: la primera Compresión bajó de 1e17 a 1e10 (16:05 → 5:20) y la barra aparece en 1e7 (antes 1e12). Las corridas 2 a 18 no cambian (misma Densidad y mismos umbrales; los colores desbloqueados no adelantan nada porque su primer nivel cuesta lo mismo que su desbloqueo): el Infinito llega 11 min antes solo por la primera corrida. `python balance/sim.py --arranque [min]` muestra cada compra, desbloqueo y logro visible de los primeros minutos y el hueco más largo sin nada nuevo (hoy 5,7 min, de la Compresión 1 al anillo 10, y 3,2 min hasta Violeta: el lugar para las mejoras que cambian la pila).
 
 ## Test de balance (`tests/balance.test.ts`, núcleo real, jugador de 15 s)
 
 | Medida | Rango |
 | --- | --- |
-| Primera Compresión | 13–17 min |
+| Primera Compresión | 4–7 min |
 | Compresiones totales | 17 |
-| Primera Mutación | 120–140 min |
-| Infinito | 195–225 min |
+| Primera Mutación | 110–130 min |
+| Infinito | 185–215 min |
 | Ninguna corrida | > 17 min |
 
 Decisiones del núcleo: estado inmutable (cada acción devuelve un estado nuevo, o el mismo si no se puede); `Decimal` para Energía/producción/costos/V, `number` para G y niveles; Euler explícito como `sim.py`; ítems con id de texto (`caudal`, `color0..3`, `cascada`, `mut_*`).

@@ -12,8 +12,8 @@ Componentes: `src/ui/App.svelte`, `Tienda.svelte`, `Pila.svelte`, `Sismografo.sv
 | 8 de Energía | Ámbar |
 | 1e4 / 1e9 / 1e16 | Coral / Jade / Violeta (animación de su color recorriendo la pila) |
 | Primer anillo | Indicador de anillos |
-| 1e12 por primera vez | Barra de Compresión (bloqueada, meta 1e17) |
-| 1e12 por primera vez | Pestañas Cascada y Mutaciones con candado y su requisito ("Se abre con 2 compresiones (llevás N)") |
+| 1e7 por primera vez | Barra de Compresión (bloqueada, meta 1e10) |
+| 1e7 por primera vez | Pestañas Cascada y Mutaciones con candado y su requisito ("Se abre con 2 compresiones (llevás N)") |
 | Compresión 2 | Cascada (sin candado; en cada corrida vuelve el candado si hay menos de 2) |
 | Mutaciones disponibles | Mutaciones (ídem, con 5 compresiones y 1e120 de Energía) |
 
@@ -48,7 +48,7 @@ Tarjeta de comunidad (`PopComunidad.svelte`, para todos): Discord e itch.io a la
 ## Logros
 
 - **Cursor** (Aspecto, solo con mouse; en touch el grupo no aparece): del sistema · Arena con todos los logros de la Capa 0 · Cristal con todos los de la Capa 1 · Brasa con la Ignición (la Capa 2 no tiene logros; `vistos.capa3`). `CURSORES` y `CURSOR_CAPA` en `src/ui/logros.ts`, dibujos de `scripts/cursores.mjs`, CSS en `src/ui/cursor.css`.
-- **Capa 0**: 23 logros (grilla 6×4; el lugar 24 era Infinito en < 2 h, ahora secreto), umbrales en `config.json → logros`; cada uno da un cosmético (paleta, efecto de avalancha o marco, 8 de cada uno). Orden: primer derrumbe · 100 granos · avalancha de 1.000 · los cuatro colores · primer hito ×4 · anillo 10 · hasta el borde · alud (10.000) · primera Compresión · Compresión sin Ámbar · anillo 25 · mandala pleno (4 colores en 25) · Cascada al máximo · 10 Compresiones · corrida relámpago (< 8 min) · piloto automático · primera Mutación · Densidad ^2 · anillo 50 · avalancha de 1e6 · Mutaciones al máximo · Densidad ^3 · Infinito.
+- **Capa 0**: 23 logros (grilla 6×4; el lugar 24 era Infinito en < 2 h, ahora secreto), umbrales en `config.json → logros`; cada uno da un cosmético (paleta, efecto de avalancha o marco, 8 de cada uno). Orden: primer derrumbe · 100 granos · avalancha de 1.000 · los cuatro colores · primer hito ×4 · anillo 10 · hasta el borde · alud (10.000) · primera Compresión · Compresión sin Ámbar · anillo 25 · mandala pleno (4 colores en 25) · Cascada al máximo · 10 Compresiones · corrida relámpago (< 8 min, sin contar la que termina en la Compresión 1) · piloto automático · primera Mutación · Densidad ^2 · anillo 50 · avalancha de 1e6 · Mutaciones al máximo · Densidad ^3 · Infinito.
 - **Capa 1** (pestaña propia desde el primer Infinito, 9): Primer Cristal, Primera helada, Quebrar el hielo, Anillo de hielo, Sin aliento (Fatiga), Grano por grano (Frontera), Burbuja (Inclusión), Amorfo (Vidrio), Cristalización total (1e308). `src/ui/logros.ts`.
 - **Secretos**: 19 (`config.json → secretos`, `src/ui/secretos.ts`), entre ellos Témpano y Terco. Regla (2026-11-28): un logro que se puede perder para siempre va como secreto con pista tipo proverbio, con el mismo id (quien lo tenía lo conserva). Por eso **Infinito veloz** (Infinito en < 2 h de juego, paleta Oro viejo) es secreto; su condición vive en `SECRETOS_ESTADO` (`logros.ts`). Los demás visibles se pueden conseguir en cualquier corrida posterior (Corrida relámpago, Compresión sin Ámbar…). Sin efecto en el balance; ids de Steam listos.
 
