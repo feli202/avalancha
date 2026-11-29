@@ -59,7 +59,7 @@
   --b: 0.85rem;                       /* punta de los costados */
   position: relative; isolation: isolate; overflow: hidden;
   padding: 0.6rem calc(var(--b) + 0.6rem);
-  border: 0; font: inherit; color: var(--apagado); cursor: default; text-align: center;
+  border: 0; font: inherit; color: var(--apagado); cursor: var(--flecha, default); text-align: center;
   clip-path: polygon(var(--b) 0, calc(100% - var(--b)) 0, 100% 50%, calc(100% - var(--b)) 100%, var(--b) 100%, 0 50%);
   /* La arista: luz blanca arriba que se vuelve del color de la gema, y un rebote abajo. */
   background: linear-gradient(165deg,
@@ -89,7 +89,7 @@
   background: linear-gradient(105deg, transparent 32%, rgb(255 255 255 / 0.13) 47%, rgb(255 255 255 / 0.04) 53%, transparent 66%);
   transform: translateX(-100%); animation: reflejo 11s ease-in-out infinite;
 }
-.gema:not([aria-disabled='true'], :disabled) { --encendido: 1; color: var(--escarcha); cursor: pointer; }
+.gema:not([aria-disabled='true'], :disabled) { --encendido: 1; color: var(--escarcha); cursor: var(--mano, pointer); }
 .gema:not([aria-disabled='true'], :disabled):is(:hover, :focus-visible) { --encendido: 1.4; }
 .gema:not([aria-disabled='true'], :disabled):active { translate: 0 1px; }
 @keyframes reflejo { 0%, 55% { transform: translateX(-100%); } 100% { transform: translateX(150%); } }
@@ -101,7 +101,7 @@
 }
 .pestanas-hielo button {
   position: relative; display: flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding: 0; border: 0; background: none;
-  color: var(--apagado); font: inherit; font-size: 1rem; cursor: pointer; transition: color 0.3s;
+  color: var(--apagado); font: inherit; font-size: 1rem; cursor: var(--mano, pointer); transition: color 0.3s;
 }
 .pestanas-hielo svg { width: 1rem; height: 1rem; flex: none; fill: none; stroke: currentColor; stroke-width: 1.2; stroke-linejoin: round; stroke-linecap: round; }
 .pestanas-hielo button:hover, .pestanas-hielo button:focus-visible { color: var(--tenue); }

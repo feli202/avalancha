@@ -135,7 +135,7 @@
   dd { margin: 0.1rem 0 0; color: var(--tenue); font-size: 0.9375rem; }
   .acciones { display: flex; gap: 0.75rem; flex-wrap: wrap; }
   .acciones .gema { min-height: 2.75rem; padding: 0 1.25rem; font-weight: 600; --c: #ff8a3d; }
-  .secundario { min-height: 2.75rem; padding: 0 1rem; border: 1px solid var(--borde); background: none; color: var(--tenue); font: inherit; cursor: pointer; }
+  .secundario { min-height: 2.75rem; padding: 0 1rem; border: 1px solid var(--borde); background: none; color: var(--tenue); font: inherit; cursor: var(--mano, pointer); }
   /* El resumen de la Capa 1 (el mismo de la pantalla pública de la Capa 2): la foto a la izquierda, las filas a la derecha. */
   .resumen-pop { width: min(100%, 30rem); }
   .resumen { display: flex; gap: 1rem; align-items: center; }

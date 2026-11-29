@@ -89,7 +89,7 @@
   .mini { display: flex; flex-wrap: wrap; align-items: end; gap: 1.25rem 2rem; }
   .grilla {
     display: grid; grid-template-columns: repeat(15, 1fr); gap: 2px; width: min(100%, 24rem); aspect-ratio: 1;
-    padding: 2px; border-radius: 4px; background: rgb(255 255 255 / 0.03); cursor: pointer; touch-action: manipulation;
+    padding: 2px; border-radius: 4px; background: rgb(255 255 255 / 0.03); cursor: var(--mano, pointer); touch-action: manipulation;
     user-select: none;
   }
   .grilla:focus-visible { outline: 1px solid var(--tinta); outline-offset: 4px; }
@@ -109,7 +109,7 @@
   .cuenta b { font-weight: 600; color: var(--tinta); }
   .reiniciar {
     justify-self: start; min-height: 2.75rem; margin-top: 0.5rem; padding: 0; border: 0; border-bottom: 1px solid var(--borde);
-    background: none; color: var(--tenue); font: inherit; font-size: 0.875rem; cursor: pointer; transition: color 0.15s, border-color 0.15s;
+    background: none; color: var(--tenue); font: inherit; font-size: 0.875rem; cursor: var(--mano, pointer); transition: color 0.15s, border-color 0.15s;
   }
   .reiniciar:hover { color: var(--tinta); border-color: var(--tinta); }
 </style>

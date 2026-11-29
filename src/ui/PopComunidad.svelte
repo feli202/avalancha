@@ -55,7 +55,7 @@
   .tarjeta :global(.comunidad .link) { flex: 1; justify-content: center; }
   .cerrar {
     position: absolute; top: 0.25rem; right: 0.25rem; width: 2.75rem; height: 2.75rem; display: grid; place-items: center;
-    border: 0; background: none; color: var(--tenue); cursor: pointer;
+    border: 0; background: none; color: var(--tenue); cursor: var(--mano, pointer);
   }
   .cerrar:hover, .cerrar:focus-visible { color: var(--tinta); }
   .cerrar svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }

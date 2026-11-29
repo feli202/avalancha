@@ -213,7 +213,7 @@
   .total { color: var(--hielo); font-size: 1.25rem; font-weight: 600; }
   .vista { display: grid; grid-template-columns: minmax(0, 1fr) 22rem; gap: 2rem; width: min(100%, 72rem); min-height: 0; }
   .escena { position: relative; min-height: 0; overflow: hidden; }
-  canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; outline-offset: -2px; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: var(--mano, pointer); outline-offset: -2px; }
   small { display: block; color: var(--apagado); font-size: 0.8125rem; }
 
   /* Tamaño fijo: lo de adentro cambia con cada Infinito (factores, renglones, cifras) y el panel no tiene que latir. */
@@ -231,8 +231,8 @@
   /* El nombre y número del estrato elegido, con el color de su marco en la escena; al cambiar, aparece con un fundido corto. */
   h2 { margin: 0; font-size: 1.5rem; font-weight: 500; color: var(--hielo); text-shadow: 0 0 14px rgb(159 227 245 / 0.45); animation: entrar 0.26s ease-out; }
   :global(.reducir-movimiento) h2 { animation: none; }
-  .paso { width: 2.75rem; height: 2.75rem; border: 0; background: none; color: var(--hielo); font: inherit; font-size: 1.25rem; cursor: pointer; }
-  .paso:disabled { color: var(--apagado); opacity: 0.4; cursor: default; }
+  .paso { width: 2.75rem; height: 2.75rem; border: 0; background: none; color: var(--hielo); font: inherit; font-size: 1.25rem; cursor: var(--mano, pointer); }
+  .paso:disabled { color: var(--apagado); opacity: 0.4; cursor: var(--flecha, default); }
   dl { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 0; }
   dt { font-size: 0.8125rem; color: var(--tenue); }
   dd { margin: 0.125rem 0 0; font-size: 1.5rem; font-weight: 600; letter-spacing: -0.02em; }
@@ -270,7 +270,7 @@
 
   /* Presión: placa de prensa de metal, pesada, con remaches y borde de abajo grueso. */
   .prensa {
-    position: relative; padding: 0.7rem 1rem 0.9rem; border: 0; color: var(--tinta); cursor: pointer;
+    position: relative; padding: 0.7rem 1rem 0.9rem; border: 0; color: var(--tinta); cursor: var(--mano, pointer);
     clip-path: polygon(0 7px, 7px 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 0 100%);
     background:
       radial-gradient(circle at 9px 13px, #d8b98a 0 1.6px, #4a3a28 2.2px, transparent 2.8px),
@@ -287,7 +287,7 @@
   .prensa .costo { color: var(--ambar); }
   .prensa:not([aria-disabled='true']):is(:hover, :focus-visible) { box-shadow: inset 0 3px 0 rgb(255 181 71 / 0.85), inset 0 4px 14px -4px rgb(255 181 71 / 0.5), inset 0 -6px 0 #070504, inset 0 0 0 1px rgb(255 181 71 / 0.22); }
   .prensa:not([aria-disabled='true']):active { translate: 0 2px; }
-  .prensa[aria-disabled='true'] { cursor: default; filter: saturate(0.4) brightness(0.8); }
+  .prensa[aria-disabled='true'] { cursor: var(--flecha, default); filter: saturate(0.4) brightness(0.8); }
 
   /* Interruptores de los autocompradores de los estratos (como el "auto" de la tienda). */
   .autos { display: flex; justify-content: space-between; gap: 0.5rem; }

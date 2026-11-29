@@ -135,10 +135,10 @@
   h2 { margin: 0; font-size: 1.3rem; font-weight: 600; letter-spacing: -0.02em; }
   p { margin: 0; font-size: 0.9rem; line-height: 1.45; color: var(--tenue); }
   .acciones { display: flex; justify-content: center; }
-  .gema { min-height: 2.75rem; padding: 0.5rem 1.6rem; font: inherit; font-weight: 600; color: var(--escarcha); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
+  .gema { min-height: 2.75rem; padding: 0.5rem 1.6rem; font: inherit; font-weight: 600; color: var(--escarcha); cursor: var(--mano, pointer); text-decoration: none; display: inline-flex; align-items: center; }
   .gema.chico { min-height: 2.5rem; padding: 0.3rem 1rem; font-size: 0.85rem; white-space: nowrap; }
   .gema:disabled { opacity: 0.6; cursor: wait; }
-  .secundario { min-height: 2.75rem; padding: 0.4rem 1rem; background: none; border: 0; color: var(--tenue); font: inherit; font-size: 0.9rem; cursor: pointer; }
+  .secundario { min-height: 2.75rem; padding: 0.4rem 1rem; background: none; border: 0; color: var(--tenue); font: inherit; font-size: 0.9rem; cursor: var(--mano, pointer); }
   .pasos { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.6rem; width: 100%; text-align: left; counter-reset: paso; }
   .pasos li { counter-increment: paso; display: flex; align-items: center; gap: 0.75rem; font-size: 0.9rem; line-height: 1.35; }
   .pasos li::before { content: counter(paso); flex: none; display: grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; border: 1px solid var(--hielo-linea); color: var(--hielo); font-size: 0.8rem; }

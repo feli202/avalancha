@@ -207,10 +207,10 @@
   /* Botones: texto con una línea de 1 px, como el resto de la interfaz. */
   .accion {
     min-height: 2.75rem; min-width: 11rem; padding: 0 1.5rem; border: 1px solid var(--borde); background: none;
-    color: var(--tinta); font: inherit; font-size: 1.0625rem; font-weight: 600; cursor: pointer; transition: border-color 0.15s, background 0.15s;
+    color: var(--tinta); font: inherit; font-size: 1.0625rem; font-weight: 600; cursor: var(--mano, pointer); transition: border-color 0.15s, background 0.15s;
   }
   .accion:hover, .accion:focus-visible { border-color: var(--tinta); background: rgb(232 233 243 / 0.04); }
-  .accion:disabled { color: var(--apagado); border-color: var(--borde); background: none; cursor: default; }
+  .accion:disabled { color: var(--apagado); border-color: var(--borde); background: none; cursor: var(--flecha, default); }
 
   @keyframes fundido { from { opacity: 0; } }
 
@@ -238,7 +238,7 @@
   .eleccion { gap: 0; }
   .eleccion .cara { width: 4.5rem; height: 4.5rem; margin-bottom: 0.75rem; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); background: var(--hielo-hondo); }
   .eleccion .texto { margin-bottom: 1.25rem; font-size: 0.9375rem; }
-  .eleccion .dos { display: flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; margin: -0.5rem 0 0.25rem; font-size: 0.9375rem; cursor: pointer; }
+  .eleccion .dos { display: flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; margin: -0.5rem 0 0.25rem; font-size: 0.9375rem; cursor: var(--mano, pointer); }
   .eleccion .dos input { width: 1.1rem; height: 1.1rem; accent-color: var(--ambar); }
   .eleccion .dosde { margin: 0 0 0.5rem; font-size: 0.875rem; }
   .eleccion .fusionar { margin: -0.5rem 0 1rem; padding: 0.5rem 1.5rem; }

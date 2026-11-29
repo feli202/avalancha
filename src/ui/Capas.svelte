@@ -215,7 +215,7 @@
   .capas button {
     --c: var(--ambar);
     position: relative; display: grid; justify-items: center; align-content: center; gap: 0.3rem; width: 5rem; min-height: 4.5rem; padding: 0.5rem 0.25rem;
-    border: 0; background: none; color: var(--apagado); font: inherit; font-size: 0.6875rem; line-height: 1.1; text-align: center; cursor: pointer;
+    border: 0; background: none; color: var(--apagado); font: inherit; font-size: 0.6875rem; line-height: 1.1; text-align: center; cursor: var(--mano, pointer);
     transition: color 0.3s;
   }
   .capas .cristal { --c: var(--hielo); }

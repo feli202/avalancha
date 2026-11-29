@@ -75,7 +75,7 @@
   .pestanas button {
     display: flex; align-items: center; gap: 0.5rem; flex: none; min-height: 2.75rem; padding: 0;
     border: 0; border-bottom: 1px solid transparent; background: none; color: var(--apagado);
-    font: inherit; font-size: 1rem; font-weight: 600; cursor: pointer; transition: color 0.15s;
+    font: inherit; font-size: 1rem; font-weight: 600; cursor: var(--mano, pointer); transition: color 0.15s;
   }
   .pestanas button:hover { color: var(--tenue); }
   .pestanas button[aria-selected='true'] { color: var(--tinta); border-bottom-color: var(--tinta); }
@@ -85,7 +85,7 @@
 
   .cerrar {
     display: grid; place-items: center; flex: none; width: 2.75rem; height: 2.75rem; margin-left: auto; padding: 0; border: 0;
-    background: none; color: var(--tenue); cursor: pointer;
+    background: none; color: var(--tenue); cursor: var(--mano, pointer);
   }
   .cerrar:hover { color: var(--tinta); }
 

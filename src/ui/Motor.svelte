@@ -593,7 +593,7 @@
   .guardados { display: flex; gap: 0.25rem; }
   .guardados button {
     display: grid; justify-items: center; gap: 0.2rem; min-width: 2.75rem; min-height: 2.75rem; padding: 0.3rem; border: 1px solid transparent;
-    background: none; color: var(--ceniza); font: inherit; font-size: 0.6875rem; cursor: pointer;
+    background: none; color: var(--ceniza); font: inherit; font-size: 0.6875rem; cursor: var(--mano, pointer);
   }
   .guardados i { display: block; width: 1.25rem; height: 1.25rem; border-radius: 50%; -webkit-mask: radial-gradient(circle, transparent 42%, #000 45%); mask: radial-gradient(circle, transparent 42%, #000 45%); opacity: 0.55; }
   .guardados [aria-checked='true'] { border-color: rgb(255 138 61 / 0.45); color: #ffd9b0; background: rgb(255 120 40 / 0.07); }
@@ -610,10 +610,10 @@
   .efecto { grid-area: e; font-size: 0.8125rem; color: var(--c); }
   .ctl { grid-area: c; display: flex; align-items: center; }
   .paso {
-    width: 2.75rem; height: 2.75rem; border: 0; background: none; color: var(--ceniza); font: inherit; font-size: 1.25rem; cursor: pointer;
+    width: 2.75rem; height: 2.75rem; border: 0; background: none; color: var(--ceniza); font: inherit; font-size: 1.25rem; cursor: var(--mano, pointer);
   }
   .paso:hover:not(:disabled) { color: #fff; }
-  .paso:disabled { opacity: 0.3; cursor: default; }
+  .paso:disabled { opacity: 0.3; cursor: var(--flecha, default); }
   .paso:focus-visible { outline: 2px solid #ffd9b0; outline-offset: -4px; }
   label { display: flex; align-items: baseline; gap: 0.1rem; border-bottom: 1px solid rgb(255 220 190 / 0.25); }
   label span { color: var(--ceniza); font-size: 0.8125rem; }
