@@ -4,6 +4,7 @@
   // Render a demanda: la piedra y el iris son un SVG quieto que cambia solo con el estado; lo que se mueve (llamas, halo,
   // órbita) son capas HTML animadas con transform y opacidad, que se componen sin repintar. Se crea al entrar a la pantalla
   // y se destruye al salir (Capas.svelte).
+  import { esBeta } from '../guardado/guardado'
   import { Tween } from 'svelte/motion'
   import { cubicOut } from 'svelte/easing'
   import {
@@ -13,7 +14,7 @@
   import { ajustes, quieto } from './ajustes.svelte'
   import { formato, formatoMult } from './formato'
   import { ICONOS } from './iconos'
-  import { juego } from './juego.svelte'
+  import { juego, tocarBrasa } from './juego.svelte'
 
   const m = txt.fuego.motor
   const TP = CFG2.temperatura
@@ -277,6 +278,11 @@
           <circle r={a * 1.06} class="resplandor" stroke={fuego.nucleo} filter="url(#mot-brillo)" />
         </g>
         <circle r={RI} class="aro-iris" />
+        {#if esBeta(juego)}
+          <!-- Logro secreto «Leña al fuego»: la brasa del centro se puede tocar. -->
+          <circle class="tocar-brasa" r={RI * 0.5} role="button" tabindex="0" aria-label={m.brasa} onclick={tocarBrasa}
+            onkeydown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), tocarBrasa())} />
+        {/if}
 
         <!-- Manijas: los bordes entre sectores, para arrastrar (o con las flechas). -->
         {#each bordes as b (b.n)}
@@ -330,6 +336,8 @@
 </main>
 
 <style>
+  .tocar-brasa { fill: transparent; cursor: pointer; outline: none; }
+  .tocar-brasa:focus-visible { stroke: var(--brasa); stroke-width: 1; stroke-dasharray: 3 3; }
   /* Basalto y brasa: casi negro con un calor rojizo que sube desde el centro. Nada de hielo ni de tarjetas: piedra tallada,
      líneas de 1 px y el fuego como única fuente de luz. */
   .motor {

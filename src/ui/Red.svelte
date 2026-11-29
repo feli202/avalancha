@@ -11,6 +11,8 @@
   import { ajustes, quieto } from './ajustes.svelte'
   import { formato } from './formato'
   import { comprarFuegoYa, juego } from './juego.svelte'
+  import { elegido as elegido_ } from './logros'
+  import { REDES } from '../render/paletas'
   import * as sonido from './sonido'
 
   const COLORES = ['--ambar', '--coral', '--jade', '--violeta']
@@ -261,7 +263,7 @@
   }
 </script>
 
-<section class="red" aria-label={txt.cristal.pantallas.red}>
+<section class="red" class:aspecto-lava={elegido_('red', REDES, ajustes.red, juego.logros) === 'lava'} aria-label={txt.cristal.pantallas.red}>
   <div class="vista">
     <div class="escena" bind:clientWidth={ancho}>
       <svg bind:this={svg} viewBox={vb} preserveAspectRatio="xMidYMid meet" role="group" aria-label={r.escena} class:movida={arrastro}
@@ -571,4 +573,10 @@
   @keyframes fresco { from { color: var(--escarcha); text-shadow: 0 0 0.6rem var(--hielo); } }
   /* Celulares bajos: el siguiente nivel se ve al comprar; la red no puede quedar diminuta. */
   @media (max-width: 760px) and (max-height: 740px) { .sig { display: none; } }
+
+  /* Aspecto «Red de lava» (logro Red ardiente): ramas, caminos y aros de brasa, en cualquier capa. */
+  .aspecto-lava { --hielo: #ff8a3d; --escarcha: #ffd3a8; }
+  .aspecto-lava .halo path { stroke: #ff5a1f; opacity: 0.7; }
+  .aspecto-lava .ramas path { stroke: #ffb067; }
+  .aspecto-lava .nodo image { filter: sepia(1) saturate(4) hue-rotate(-25deg); }
 </style>

@@ -1,6 +1,6 @@
 // Logros secretos (CFG.secretos): las condiciones. Sin DOM ni reloj propio: el tiempo (ms) entra como argumento.
 // juego.svelte.ts las conecta con el bucle, la pila, la tienda, el teclado y la cámara.
-import { CFG, type State , enInfinito } from '../core'
+import { CFG, CFG2, type State , enInfinito } from '../core'
 
 const S = CFG.secretos
 const num = (k: string, campo: string) => S[k][campo] as number
@@ -8,8 +8,8 @@ const MIN = 60_000
 
 /** Lo que tiene que sobrevivir a una recarga (va en el guardado). horas: el bit h prendido = se jugó a la hora local h.
  * abandonos: cuántas veces se abandonó cada Defecto (Terco). */
-export interface Contadores { capturas: number; horas: number; abandonos: Record<string, number> }
-export const contadoresVacios = (): Contadores => ({ capturas: 0, horas: 0, abandonos: {} })
+export interface Contadores { capturas: number; horas: number; abandonos: Record<string, number>; brasa: number }
+export const contadoresVacios = (): Contadores => ({ capturas: 0, horas: 0, abandonos: {}, brasa: 0 })
 const TODAS_LAS_HORAS = 2 ** 24 - 1
 
 /** Capicúa: Caudal, Ámbar, Coral, Jade y Violeta, en ese orden, se leen igual al revés, con al menos N niveles distintos de cero. */
@@ -90,6 +90,9 @@ export class Vigia {
     // Témpano: el reloj de la Escarcha corre desde la última ruptura (solo con ella activa).
     if (s.escarcha.reloj >= num('tempano', 'horas') * 3600) this.ganar('tempano')
   }
+
+  /** Leña al fuego (Capa 2): un toque a la brasa del Motor. */
+  brasa() { if (++this.c.brasa >= CFG2.logros.secretos.lenaAlFuego!) this.ganar('lenaAlFuego') }
 
   /** Terco: se abandonó un Defecto (a mano: es la única forma) y, más tarde, se lo superó. */
   abandono(id: string) { this.c.abandonos[id] = (this.c.abandonos[id] ?? 0) + 1 }

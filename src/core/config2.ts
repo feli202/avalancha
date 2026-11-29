@@ -38,6 +38,8 @@ export interface Config2 {
   }
   defectos: { k: Record<string, number>; recompensa_exp_carga5: number; brasas_por_carga: number[]; MB_x_por_carga: number }
   escarcha_eterna: { M: number; esq_d: number; esq_exp: number; softcap_exp: number; paso_x: number }
+  /** Umbral de cada logro de fuego, en el orden de la pantalla. */
+  logros: { normales: Record<string, number | null>; secretos: Record<string, number | null>; fenix_fundiciones: number }
   liberaciones: { rinde: number; paso_extra: number; lecho_densidad: number; lecho_umbral_x: number }
 }
 

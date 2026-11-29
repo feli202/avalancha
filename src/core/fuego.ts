@@ -50,6 +50,26 @@ export function brasasAlFundir(s: State) {
   return Math.floor(10 ** x + 1e-9)
 }
 
+const LG = CFG2.logros
+const todoEnEscarcha = (s: State) => repartoActivo(s)[SECTORES.indexOf('escarcha')] > 1 - 1e-6
+/** Los logros que se ganan al fundir (por cómo fue la vuelta). La primera Fundición no cierra una vuelta: no cuenta. */
+function hechosAlFundir(s: State) {
+  const { vuelta, anterior, compro, soloEscarcha, fundiciones, hechos } = s.fuego
+  if (!fundiciones) return hechos
+  const ganados = [
+    vuelta < LG.normales.relampagoFuego! * 60 && 'relampagoFuego',
+    vuelta > LG.secretos.aFuegoLento! * 3600 && 'aFuegoLento',
+    !compro && 'jugarConFuego',
+    // Tres Fundiciones en la ventana: de la primera a la tercera van las dos últimas vueltas (fenix_fundiciones = 3).
+    anterior > 0 && anterior + vuelta <= LG.secretos.fenix! * 60 && 'fenix',
+    soloEscarcha && todoEnEscarcha(s) && 'hieloYFuego',
+  ]
+  return [...new Set([...hechos, ...ganados.filter((k): k is string => !!k)])]
+}
+/** El reloj de la vuelta (tick). */
+export const avanzarVuelta = (s: State, dt: number) =>
+  ({ vuelta: s.fuego.vuelta + dt, soloEscarcha: s.fuego.soloEscarcha && todoEnEscarcha(s) })
+
 /** Funde las Capas 0 y 1: se conservan la Automatización (interruptores, su configuración y la regla de las reliquias), las
  * estadísticas y todo el fuego. Memoria eterna: la vuelta arranca con Memoria nv4 y sus compresiones. Escarcha eterna: la
  * Escarcha (espesor, Esquirlas y mejoras) sigue entera. */
@@ -63,7 +83,8 @@ export function fundir(s: State): State {
     ...(tieneFuego(s, 'frio') && { escarcha: s.escarcha }),
     tiempoTotal: s.tiempoTotal, granosTotales: s.granosTotales, mejorCorrida: s.mejorCorrida, compresionesSinAmbar: s.compresionesSinAmbar,
     defectos: { ...i.defectos, completos: DEFECTOS.filter((_, k) => s.fuego.cargas[k] > 1) }, // con una carga 2–5 hecha, completo desde el inicio
-    fuego: { ...s.fuego, brasas: s.fuego.brasas + b, brasasTotales: s.fuego.brasasTotales + b, fundiciones: s.fuego.fundiciones + 1, vuelta: 0, ultimoInfinitoLog10: 0 },
+    fuego: { ...s.fuego, brasas: s.fuego.brasas + b, brasasTotales: s.fuego.brasasTotales + b, fundiciones: s.fuego.fundiciones + 1, vuelta: 0, ultimoInfinitoLog10: 0,
+      anterior: s.fuego.fundiciones ? s.fuego.vuelta : 0, compro: false, soloEscarcha: true, hechos: hechosAlFundir(s) },
   }
   if (!tieneFuego(t, 'memoria')) return t
   const m = { ...t, red: { ...t.red, memoria: NIVEL_MAX_RED } }
@@ -75,7 +96,7 @@ export const puedeComprarFuego = (s: State, id: string) =>
   id in RF && !tieneFuego(s, id) && nivelRed(s, id) >= NIVEL_MAX_RED && s.fuego.brasas >= precioFuego(id)
 
 export const comprarFuego = (s: State, id: string): State =>
-  puedeComprarFuego(s, id) ? { ...s, fuego: { ...s.fuego, brasas: s.fuego.brasas - precioFuego(id), nodos: [...s.fuego.nodos, id] } } : s
+  puedeComprarFuego(s, id) ? { ...s, fuego: { ...s.fuego, brasas: s.fuego.brasas - precioFuego(id), nodos: [...s.fuego.nodos, id], compro: true } } : s
 
 /** Lecho infinito (Sedimentación de fuego): compresiones sin el tope de 17. */
 export const lechoInfinito = (s: State) => tieneFuego(s, 'sedimentacion')

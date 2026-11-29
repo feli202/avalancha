@@ -245,6 +245,16 @@
   "x": 1,
   "_doc": "hito de Temperatura: desde T >= temperatura (fuera de los Defectos, en linea) los Cristales crecen x * (los del ultimo Infinito) por segundo"
  },
+ "_logros": "Logros de la Capa 2 (solo beta; docs/capa2/logros.md), en el orden de la pantalla. El numero es el umbral (null: no tiene). relampagoFuego y fenix en minutos; aFuegoLento en horas",
+ "logros": {
+  "normales": {
+   "chispa": 1, "puntoFusion": 10, "fragua": 100, "rojoVivo": 1000, "rojoBlanco": 4000, "brasero": 100,
+   "primerVidrio": null, "soplador": 1000000, "lava": 1, "redArdiente": 25, "sinLimites": 4, "inviernoEterno": null,
+   "manosLibres": null, "aFondo": 5, "todoFalla": 40, "masAlla": null, "e1000": 1000, "relampagoFuego": 5, "ignicion": 5778
+  },
+  "secretos": { "aFuegoLento": 3, "jugarConFuego": null, "lenaAlFuego": 100, "fenix": 10, "hieloYFuego": null },
+  "fenix_fundiciones": 3
+ },
  "defectos": {
   "_carga": "carga n: regla mas fuerte (Vacancia: n colores sin efecto; Dislocacion presion_x^n; Macla densidad_x^n; Impureza colores_x^n; Fatiga decada_s / n; Frontera, Inclusion y Vidrio igual) y meta_n = meta_1 + k * (n - 1)",
   "k": {

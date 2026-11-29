@@ -1,7 +1,7 @@
 // Bucle del juego: lo único que conoce el tiempo real. La economía vive en src/core.
 import { CFG, CFG2, DEFECTOS, cargaActual, abandonarDefecto, anillos, enDefecto, entrarDefecto, metaLog10, type DefectoId, autoDisponible, comprimir, conFoto, cristalesAlInfinito, campoInvalido, enInfinito, estadoInicial, infinitoRoto, fueraDeLineaPasos, finCapa1, hayEstratos, infinito, mutacionesDisponibles, hitoCristales, reliquiasPorInfinito, tick, topeCristales, ultimaCompresion, umbralLog10, fundir, encenderFuego, relicarioFuego, inventarioLleno, TIPOS, puedeFundir, ignicion, type Ausencia, type State } from '../core'
 import { almacenLocal, type Almacen } from '../guardado/almacen'
-import { cargar, guardar, type MarcaBeta, type Partida } from '../guardado/guardado'
+import { cargar, esBeta, guardar, type MarcaBeta, type Partida } from '../guardado/guardado'
 import { entrarBeta, volverDeBeta } from '../guardado/beta'
 import { historialVacio, registrar } from '../guardado/historial'
 import { instantanea } from '../render/instantanea'
@@ -290,6 +290,8 @@ function ganarSecreto(k: string) {
 export const vigia = new Vigia(contadoresVacios(), ganarSecreto)
 /** Logro secreto «e»: el logo del estudio en Créditos. */
 export const tocarLogo = () => ganarSecreto('firma')
+/** Logro secreto de la Capa 2 «Leña al fuego»: la brasa del Motor (solo en la beta). */
+export const tocarBrasa = () => void (esBeta(juego) && vigia.brasa())
 let lluvias = 0
 let finLluvia: ReturnType<typeof setTimeout>
 function llover() {
@@ -298,7 +300,7 @@ function llover() {
   finLluvia = setTimeout(() => (juego.lluvia = null), (CFG.secretos.arena.lluvia_s as number) * 1000)
 }
 function revisarLogros(s: State) {
-  const nuevos = nuevosLogros(s, juego.record, juego.logros)
+  const nuevos = nuevosLogros(s, juego.record, juego.logros, esBeta(juego))
   if (!nuevos.length) return
   juego.logros = { ...juego.logros, ...Object.fromEntries(nuevos.map((k) => [k, true])) }
   juego.logro = { id: logrosAvisados++, claves: nuevos }

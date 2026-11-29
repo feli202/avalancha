@@ -32,6 +32,8 @@ export const PALETAS: Record<string, number[]> = {
   // Capa 1 (C13).
   escarcha: [0x9fe3f5, 0xf4fbff, 0x4f8fb8, 0x16324a],
   vidrio: [0xa9c4cf, 0xe9f2f5, 0x6f8792, 0x26333b],
+  // Capa 2 (Ignición): blanco caliente y violeta eléctrico, como la pila del resumen.
+  plasma: [0xd8ccff, 0xfffaf0, 0x8a5cff, 0x3a1670],
 }
 
 /** Efectos de avalancha: el índice es el u_efecto del shader (lienzo.ts). */
@@ -43,6 +45,9 @@ export const MARCOS = ['ninguno', 'fino', 'doble', 'anillos', 'orbitas', 'muesca
   'galleta', 'polaroid', 'arenaDorada', 'exponent', 'anilloHelado', 'bordesGrano', 'terco']
 
 /** Fondos detrás de la pila, en el orden de CFG.fondos (el primero, de inicio). lienzo.ts los dibuja en el shader. */
-export const FONDOS = Object.keys(CFG.fondos)
+export const FONDOS = [...Object.keys(CFG.fondos), 'brasas'] // 'brasas': Capa 2 (logros.ts, RECOMPENSA_C2)
+
+/** El aspecto de la Red (Capa 2): el de siempre y la lava. */
+export const REDES = ['hielo', 'lava']
 
 export const css = (c: number) => `#${c.toString(16).padStart(6, '0')}`

@@ -34,6 +34,10 @@ const base = {
   efecto: 'normal',
   marco: 'ninguno',
   fondo: 'noche',
+  red: 'hielo',
+  /** La última pestaña de capa mirada en Logros y en Aspectos (PestanasCapa.svelte). */
+  pestanaLogros: 'pila',
+  pestanaAspecto: 'pila',
   /** Avisos de abajo, uno por uno (Ajustes, Juego, Avisos). Claves en AVISOS. */
   aviso_revelado: true,
   aviso_infinito: true,

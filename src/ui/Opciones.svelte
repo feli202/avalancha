@@ -5,11 +5,12 @@
   import { leerAntesDeBeta } from '../guardado/beta'
   import { marco } from '../render/marcos'
   import { ALTO, ANCHO, RADIO_ENTERA, imagen, miniPila } from '../render/miniPilas'
-  import { COLORES_DALTONISMO, EFECTOS, FONDOS, MARCOS, PALETAS, css } from '../render/paletas'
+  import { COLORES_DALTONISMO, EFECTOS, FONDOS, MARCOS, PALETAS, REDES, css } from '../render/paletas'
   import { txt } from '../strings'
   import { AVISOS, ajustes, avisoActivo, quieto } from './ajustes.svelte'
   import { borrarPartida, guardarYa, juego, volverDeLaBeta, partidaActual, reemplazarPartida, tocarLogo } from './juego.svelte'
-  import { SECRETOS, desbloqueados, elegido, logroDe, nombreLogro, type Cosmetico } from './logros'
+  import { SECRETOS, capaDe, desbloqueados, elegido, logroDe, nombreLogro, type Cosmetico } from './logros'
+  import PestanasCapa, { pestanaVisible, pestanasDeCapas } from './PestanasCapa.svelte'
   import Pantalla from './Pantalla.svelte'
   import { VERSION } from '../version.svelte'
   import { guardarImagen } from './foto.svelte'
@@ -36,13 +37,17 @@
   const enfocar = (el: HTMLElement) => el.focus()
 
   // ---------- Aspecto ----------
-  const TODOS: Record<Cosmetico, string[]> = { paleta: Object.keys(PALETAS), efecto: EFECTOS, marco: MARCOS, fondo: FONDOS }
+  const TODOS: Record<Cosmetico, string[]> = { paleta: Object.keys(PALETAS), efecto: EFECTOS, marco: MARCOS, fondo: FONDOS, red: REDES }
   const TIPOS = Object.keys(TODOS) as Cosmetico[]
   const libres = $derived(Object.fromEntries(TIPOS.map((t) => [t, desbloqueados(t, TODOS[t], juego.logros)])) as Record<Cosmetico, string[]>)
   const actual = $derived(Object.fromEntries(TIPOS.map((t) => [t, elegido(t, TODOS[t], ajustes[t], juego.logros)])) as Record<Cosmetico, string>)
   /** El logro que da un cosmético, como se lee en la tarjeta bloqueada: un secreto sin conseguir no dice su nombre. */
   const nombreBloqueo = (k: string) => (SECRETOS.includes(k) && !juego.logros[k] ? txt.logros.secretoOculto : nombreLogro(k))
   const elegir = (tipo: Cosmetico, id: string) => libres[tipo].includes(id) && (ajustes[tipo] = id)
+  // Una pestaña por capa: cada aspecto, en la de donde se consigue (capaDe). La de fuego, solo en la beta.
+  const capas = $derived(pestanasDeCapas(juego.s, esBeta(juego)))
+  const capa = $derived(pestanaVisible(capas, ajustes.pestanaAspecto))
+  const enCapa = $derived(Object.fromEntries(TIPOS.map((t) => [t, TODOS[t].filter((id) => capaDe(t, id) === capa)])) as Record<Cosmetico, string[]>)
   const coloresActuales = $derived(ajustes.daltonismo ? COLORES_DALTONISMO : PALETAS[actual.paleta])
 
   /** Vista previa de un marco: la pila llena con la paleta en uso y el marco alrededor. */
@@ -124,21 +129,27 @@
 </script>
 
 {#snippet cosmeticos(tipo: Cosmetico, titulo: string, desc: string)}
+  {#if enCapa[tipo].length}
   <section class="grupo">
     <header class="cabeza-grupo">
       <h3>{titulo}</h3>
-      <span class="num cuenta">{txt.opciones.cuantos(libres[tipo].length, TODOS[tipo].length)}</span>
+      <span class="num cuenta">{txt.opciones.cuantos(enCapa[tipo].filter((id) => libres[tipo].includes(id)).length, enCapa[tipo].length)}</span>
     </header>
     <p class="desc">{desc}</p>
     <div class="tarjetas" role="radiogroup" aria-label={titulo}>
-      {#each TODOS[tipo] as id, i (id)}
+      {#each enCapa[tipo] as id, i (id)}
         {@const libre = libres[tipo].includes(id)}
         {@const logro = logroDe(tipo, id)}
         <button
           class="tarjeta" class:libre data-tarjeta role="radio" aria-checked={actual[tipo] === id} aria-disabled={!libre}
           style:--i={i} onclick={() => elegir(tipo, id)}
         >
-          {#if tipo === 'marco'}
+          {#if tipo === 'red'}
+            <svg class="vista red-muestra {id}" viewBox="-60 -40 120 80" aria-hidden="true">
+              <path d="M-40 0 0-26 40 0 0 26ZM-40 0H40M0-26V26" />
+              {#each [[-40, 0], [0, -26], [40, 0], [0, 26], [0, 0]] as [x, y]}<circle cx={x} cy={y} r="7" />{/each}
+            </svg>
+          {:else if tipo === 'marco'}
             <canvas class="vista cuadrada" use:vistaMarco={{ id, paleta: actual.paleta, colores: coloresActuales }} aria-hidden="true"></canvas>
           {:else}
             <canvas class="vista" use:miniPila={{ clave: `${tipo}:${id}`, quieta: quieto() || tipo === 'paleta' || tipo === 'fondo' }} aria-hidden="true"></canvas>
@@ -160,17 +171,20 @@
       {/each}
     </div>
   </section>
+  {/if}
 {/snippet}
 
 {#if juego.panel === 'ajustes'}
   <Pantalla titulo={txt.menu.abrir} bind:activa pestanas={PESTANAS.map((id) => ({ id, texto: txt.opciones.pestanas[id] }))}>
     <div class="contenido">
       {#if PESTANAS[activa] === 'aspecto'}
+        <div class="capas-aspecto"><PestanasCapa pestanas={capas} activa={capa} elegir={(id) => (ajustes.pestanaAspecto = id)} /></div>
         {#if ajustes.daltonismo}<p class="aviso">{txt.opciones.daltonismoManda}</p>{/if}
         {@render cosmeticos('paleta', txt.opciones.paleta, txt.opciones.paletaDesc)}
         {@render cosmeticos('efecto', txt.opciones.efecto, txt.opciones.efectoDesc)}
         {@render cosmeticos('marco', txt.opciones.marco, txt.opciones.marcoDesc)}
         {@render cosmeticos('fondo', txt.opciones.fondo, txt.opciones.fondoDesc)}
+        {@render cosmeticos('red', txt.opciones.red, txt.opciones.redDesc)}
         <div class="foto">
           <button class="accion" onclick={guardarImagen}>{txt.opciones.foto}</button>
           <p class="desc">{txt.opciones.fotoDesc}</p>
@@ -427,6 +441,9 @@
 
   /* Aspecto: una grilla de tarjetas por tipo, con la vista previa hecha con el motor de la pila. */
   .grupo { margin-bottom: 2.5rem; }
+  .capas-aspecto { margin-bottom: 1.5rem; }
+  .red-muestra { fill: #0f3a4d; stroke: var(--hielo); stroke-width: 1.5; }
+  .red-muestra.lava { fill: #e2461a; stroke: #ffb067; filter: drop-shadow(0 0 0.35rem rgb(255 90 31 / 0.6)); }
   .cabeza-grupo { display: flex; align-items: baseline; gap: 0.75rem; }
   h3 { margin: 0 0 0.25rem; font-size: 1.25rem; font-weight: 600; letter-spacing: -0.01em; }
   .cuenta { font-size: 0.875rem; color: var(--apagado); }

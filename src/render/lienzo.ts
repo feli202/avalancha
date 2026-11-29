@@ -5,7 +5,7 @@ import { COLORES_PILA } from './paletas'
 
 const DESTELLO_S = 0.3
 /** El número de cada fondo en el shader (fondoEn). Un fondo que no está acá se dibuja como Noche. */
-const FONDO: Record<string, number> = { noche: 0, arenaSeca: 1, milimetrado: 2, desierto: 3, fractal: 4, hielo: 5, aurora: 6, vacio: 7, grietas: 8, tempano: 9 }
+const FONDO: Record<string, number> = { noche: 0, arenaSeca: 1, milimetrado: 2, desierto: 3, fractal: 4, hielo: 5, aurora: 6, vacio: 7, grietas: 8, tempano: 9, brasas: 10 }
 
 const NIVELES = Math.floor(Math.log2(LADO)) + 1 // mipmaps de la grilla (el bloom)
 
@@ -314,6 +314,19 @@ vec3 fondoEn(vec2 p) {
     float w = 0.08 * sin(uv.x * 2.3 + t * 0.07) + 0.03 * sin(uv.x * 5.1 - t * 0.05);
     float b1 = exp(-pow((uv.y - 0.74 - w) / 0.08, 2.0)), b2 = exp(-pow((uv.y - 0.6 + 0.7 * w) / 0.06, 2.0));
     col += (vec3(0.003, 0.026, 0.014) * b1 + vec3(0.018, 0.005, 0.032) * b2) * (0.8 + 0.2 * sin(uv.x * 9.0 + t * 0.1));
+  } else if (u_fondo == 10) { // Brasas: calor desde abajo y partículas que suben despacio (quietas con Reducir destellos)
+    col += vec3(0.022, 0.0045, 0.0008) * exp(-uv.y / 0.28);
+    float t = u_ahora * u_destello;
+    for (int i = 0; i < 2; i++) {
+      float lado = i == 0 ? 22.0 : 37.0; // dos capas: celdas en px CSS y velocidad distintas
+      vec2 q = vec2(css.x + 4.0 * sin(css.y * 0.03 + t * 0.4 + float(i) * 2.0), css.y - t * (i == 0 ? 6.0 : 11.0)) / lado;
+      vec2 g = floor(q);
+      float r = hash(g + float(i) * 31.0);
+      if (r > 0.86) {
+        vec2 d = (fract(q) - 0.5 - 0.5 * (vec2(hash(g + 3.0), hash(g + 7.0)) - 0.5)) * lado;
+        col += vec3(0.42, 0.11, 0.012) * (r - 0.86) * 7.0 * smoothstep(1.7, 0.4, length(d)) * (1.0 - 0.6 * smoothstep(0.1, 0.95, uv.y));
+      }
+    }
   }
   return col;
 }
