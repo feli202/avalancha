@@ -35,12 +35,12 @@ describe('ficha de los sectores cerrados del Motor', () => {
     expect(f.filas).toEqual([{ texto: 'Frío nv 4 / 4', p: 1 }, { texto: '3 / 9 Brasas', p: 3 / 9 }])
   })
 
-  it('Relicario (Relicario de fuego): nodo Engarces en 0, 3 / 52 Brasas; en inglés también', () => {
-    expect(fichaSector(vuelta(), 'relicario', es)!.filas.map((x) => x.texto)).toEqual(['Engarces nv 0 / 4', '3 / 52 Brasas'])
+  it('Relicario (Relicario de fuego): nodo Engarces en 0, 3 / 74 Brasas; en inglés también', () => {
+    expect(fichaSector(vuelta(), 'relicario', es)!.filas.map((x) => x.texto)).toEqual(['Engarces nv 0 / 4', '3 / 74 Brasas'])
     const f = fichaSector(vuelta(), 'relicario', en)!
     expect(f.titulo).toBe('Reliquary')
     expect(f.que).toContain('Fire Reliquary: the flame of the Sockets node')
-    expect(f.filas.map((x) => x.texto)).toEqual(['Sockets lv 0 / 4', '3 / 52 Embers'])
+    expect(f.filas.map((x) => x.texto)).toEqual(['Sockets lv 0 / 4', '3 / 74 Embers'])
   })
 
   it('con el fuego encendido el sector abre y la ficha desaparece', () => {
