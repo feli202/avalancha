@@ -11,6 +11,7 @@ export const en: typeof es = {
   locale: 'en-US',
   decimal: '.',
   potencia: (m: string, e: string) => `${m} times ten to the ${e}`,
+  diezALa: 'ten to the ',
   titulo: 'Avalancha',
   jugar: 'Play',
   continuar: 'Continue',
