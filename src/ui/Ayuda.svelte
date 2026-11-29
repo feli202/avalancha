@@ -1,18 +1,9 @@
-<script lang="ts">
-  // Ayuda integrada: el tooltip de use:ayuda y el indicador que señala cada sistema nuevo (juego.guias).
-  // Mismo lenguaje que la interfaz: texto sobre velo oscuro, una raya del color del sistema, sin globos ni flechas.
-  import { txt } from '../strings'
-  import { quieto } from './ajustes.svelte'
-  import { tip } from './ayudas.svelte'
-  import { esGuiaCapa1, guiaEnSuLugar, hayCartel, juego } from './juego.svelte'
-
+<script lang="ts" module>
   const MARGEN = 12 // px entre el texto y lo que señala, y contra el borde de la ventana
-  const DURA = 9000 // ms que dura el indicador si nadie lo toca
-  const BUSCAR = 60 // vueltas que espera a que aparezca lo que tiene que señalar
-  const SEGUIR_MS = 100 // sigue a lo que señala 10 veces por segundo, no en cada cuadro (cada lectura fuerza un layout)
 
-  /** Ubica `nodo` al lado de `r`: a la izquierda si `r` está en la mitad derecha; en pantallas angostas, arriba o abajo. */
-  function ubicar(nodo: HTMLElement, r: DOMRect) {
+  /** Ubica `nodo` al lado de `r`: a la izquierda si `r` está en la mitad derecha; en pantallas angostas, arriba o abajo.
+   * También la usa la ficha de los sectores cerrados del Motor. */
+  export function ubicar(nodo: HTMLElement, r: DOMRect) {
     const W = innerWidth, H = innerHeight, w = nodo.offsetWidth, h = nodo.offsetHeight
     let x: number, y: number
     if (W < 768) {
@@ -25,6 +16,19 @@
     }
     nodo.style.translate = `${Math.round(Math.min(Math.max(x, MARGEN), W - w - MARGEN))}px ${Math.round(Math.min(Math.max(y, MARGEN), H - h - MARGEN))}px`
   }
+</script>
+
+<script lang="ts">
+  // Ayuda integrada: el tooltip de use:ayuda y el indicador que señala cada sistema nuevo (juego.guias).
+  // Mismo lenguaje que la interfaz: texto sobre velo oscuro, una raya del color del sistema, sin globos ni flechas.
+  import { txt } from '../strings'
+  import { quieto } from './ajustes.svelte'
+  import { tip } from './ayudas.svelte'
+  import { esGuiaCapa1, guiaEnSuLugar, hayCartel, juego } from './juego.svelte'
+
+  const DURA = 9000 // ms que dura el indicador si nadie lo toca
+  const BUSCAR = 60 // vueltas que espera a que aparezca lo que tiene que señalar
+  const SEGUIR_MS = 100 // sigue a lo que señala 10 veces por segundo, no en cada cuadro (cada lectura fuerza un layout)
 
   // ---------- tooltip ----------
   const a = $derived(tip.actual)

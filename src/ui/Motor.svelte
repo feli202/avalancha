@@ -14,8 +14,11 @@
   import { txt } from '../strings'
   import { ajustes, quieto } from './ajustes.svelte'
   import { formato, formatoMult } from './formato'
+  import { esBeta } from '../guardado/guardado'
+  import { ubicar } from './Ayuda.svelte'
   import { ICONOS } from './iconos'
   import { juego } from './juego.svelte'
+  import { fichaSector } from './motorRequisito'
 
   const m = txt.fuego.motor
   const TP = CFG2.temperatura
@@ -199,6 +202,25 @@
     guardar(moverBorde(actual(), b.i, b.j, d, abiertos(juego.s)))
   }
 
+  // Beta: la ficha de un sector cerrado, con lo que falta para abrirlo. Al pasar el mouse por su ícono, al tocarlo (otro toque
+  // afuera, Escape o girar la pantalla la cierran) o con el foco del teclado.
+  const beta = $derived(esBeta(juego))
+  let ficha = $state<{ k: Sector; el: Element } | null>(null)
+  const datos = $derived(ficha ? fichaSector(s, ficha.k) : null)
+  let caja = $state<HTMLElement>()
+  $effect(() => { if (caja && ficha) ubicar(caja, ficha.el.getBoundingClientRect()) })
+  $effect(() => {
+    if (!ficha) return
+    const el = ficha.el, cerrar = () => (ficha = null)
+    const fuera = (e: PointerEvent) => !el.contains(e.target as Node) && cerrar()
+    const tecla = (e: KeyboardEvent) => e.key === 'Escape' && cerrar()
+    addEventListener('pointerdown', fuera, true); addEventListener('keydown', tecla); addEventListener('resize', cerrar)
+    return () => { removeEventListener('pointerdown', fuera, true); removeEventListener('keydown', tecla); removeEventListener('resize', cerrar) }
+  })
+  const verFicha = (k: Sector, el: Element) => (ficha = { k, el })
+  const alternarFicha = (k: Sector, el: Element) => (ficha = ficha?.k === k ? null : { k, el })
+  const soltarFicha = (k: Sector) => { if (ficha?.k === k) ficha = null }
+
   // Lo que da cada sector ahora (en notación matemática, nunca porcentajes).
   function efecto(k: Sector) {
     const h = calor(s, k), e = CFG2.motor.efecto[k]
@@ -277,7 +299,18 @@
         <circle r={RO} fill="url(#mot-luz)" class="luz" />
         <circle r={RO - 0.8} class="arista" />
         {#each enchufes as e (e.k)}
-          <g class="enchufe" class:abierto={ab[e.i]} transform="translate({e.x} {e.y})" style:--c={COLOR[e.k]}>
+          {@const cerrado = beta && !ab[e.i]}
+          <!-- svelte-ignore a11y_no_static_element_interactions, a11y_no_noninteractive_tabindex (es role="button" con tabindex solo si está cerrado) -->
+          <g class="enchufe" class:abierto={ab[e.i]} class:cerrado class:mirado={ficha?.k === e.k} transform="translate({e.x} {e.y})" style:--c={COLOR[e.k]}
+            role={cerrado ? 'button' : undefined} tabindex={cerrado ? 0 : undefined} aria-label={cerrado ? m.verRequisito(m.sectores[e.k]) : undefined}
+            aria-expanded={cerrado ? ficha?.k === e.k : undefined} aria-describedby={ficha?.k === e.k ? 'mot-ficha' : undefined}
+            onpointerenter={(v) => cerrado && v.pointerType === 'mouse' && verFicha(e.k, v.currentTarget)}
+            onpointerleave={(v) => v.pointerType === 'mouse' && soltarFicha(e.k)}
+            onpointerdown={(v) => cerrado && v.pointerType !== 'mouse' && alternarFicha(e.k, v.currentTarget)}
+            onkeydown={(v) => cerrado && (v.key === 'Enter' || v.key === ' ') && (v.preventDefault(), alternarFicha(e.k, v.currentTarget))}
+            onfocus={(v) => cerrado && v.currentTarget.matches(':focus-visible') && verFicha(e.k, v.currentTarget)}
+            onblur={() => soltarFicha(e.k)}>
+            {#if cerrado}<circle class="toque" r="11" />{/if}
             <circle r="6.5" />
             <path d={ICONOS[e.k]} transform="scale(0.5)" />
           </g>
@@ -340,6 +373,19 @@
     <p class="iris">{proximo ? m.abreCon(txt.fuego.nombres[ABRE[proximo]!]) : m.abierto}</p>
     <p class="que">{m.que(txt.fuego.kelvin(TP.inicial))}</p>
   </section>
+
+  {#if ficha && datos}
+    <div class="ficha placa grietas" id="mot-ficha" role="tooltip" bind:this={caja} style:--c={COLOR[ficha.k]}>
+      <header>
+        <svg class="cara" viewBox="-13 -13 26 26" aria-hidden="true"><circle r="12" /><path d={ICONOS[ficha.k]} /></svg>
+        <div><h3>{datos.titulo}</h3><p class="estado">{m.cerrado}</p></div>
+      </header>
+      <p class="hace">{datos.que}</p>
+      <div class="filas">
+        {#each datos.filas as f}<div class="fila" class:listo={f.p >= 1}><span class="num">{f.texto}</span><i style:--p={f.p}></i></div>{/each}
+      </div>
+    </div>
+  {/if}
 </main>
 
 <style>
@@ -417,6 +463,34 @@
   .enchufe path { fill: none; stroke: #4a3e36; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .enchufe.abierto circle { stroke: var(--c); stroke-opacity: 0.6; }
   .enchufe.abierto path { stroke: var(--c); }
+  /* Beta: el ícono cerrado se puede mirar; al mirarlo, la talla toma un poco del color de su sector (sin destellos). */
+  .enchufe.cerrado { cursor: help; outline: none; }
+  .enchufe .toque { fill: transparent; stroke: none; }
+  .enchufe.cerrado:hover circle:not(.toque), .enchufe.mirado circle:not(.toque) { stroke: var(--c); stroke-opacity: 0.45; }
+  .enchufe.cerrado:hover path, .enchufe.mirado path { stroke: color-mix(in srgb, var(--c) 45%, #4a3e36); }
+  .enchufe.cerrado:focus-visible .toque { stroke: #ffd9b0; stroke-width: 0.8; stroke-dasharray: 2 2; }
+
+  /* La ficha del sector cerrado: la misma placa que la ficha de un nodo en la Red, con la brasa asomando desde abajo. */
+  .ficha {
+    position: fixed; left: 0; top: 0; z-index: 30; pointer-events: none;
+    background: var(--hielo-arista), #060d1a; /* opaca: flota sobre el anillo y el reparto, que no se vean a través */
+    --f: 0.9rem; --luz: radial-gradient(90% 70% at 50% 120%, rgb(255 110 40 / 0.2), transparent 70%);
+    display: grid; gap: 0.7rem; width: min(18rem, calc(100vw - 1.5rem)); padding: 0.95rem 1.1rem 1.05rem;
+    animation: entrar 0.15s ease-out;
+  }
+  .calma .ficha, .quieto .ficha { animation: none; }
+  .ficha header { display: flex; align-items: center; gap: 0.75rem; }
+  .cara { width: 2.6rem; height: 2.6rem; flex: none; }
+  .cara circle { fill: #120e0c; stroke: var(--c); stroke-opacity: 0.35; stroke-width: 0.8; }
+  .cara path { fill: none; stroke: color-mix(in srgb, var(--c) 55%, #4a3e36); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+  .ficha h3 { margin: 0; font-size: 1.125rem; font-weight: 600; line-height: 1.2; color: #ffb27a; }
+  .ficha p { margin: 0; }
+  .ficha .estado { margin-top: 0.2rem; font-size: 0.8125rem; color: var(--tenue); }
+  .ficha .hace { font-size: 0.875rem; line-height: 1.4; color: var(--escarcha); text-wrap: pretty; }
+  .filas { display: grid; gap: 0.55rem; }
+  .fila { display: grid; gap: 0.3rem; font-size: 0.875rem; color: var(--tinta); }
+  .fila i { height: 2px; background: linear-gradient(to right, var(--c) calc(var(--p) * 100%), rgb(255 255 255 / 0.1) 0); }
+  .fila.listo { color: var(--c); }
   .hoja { fill: url(#mot-hoja); stroke: #0b0807; stroke-width: 1.2; }
   /* El filo de cada hoja recibe la luz del fuego: una línea nítida, la espiral del diafragma. */
   .filo { fill: none; stroke: #ff9d5c; stroke-width: 0.7; stroke-opacity: calc(0.45 + var(--t) * 0.4); stroke-dasharray: 0.32 1; } /* solo cerca del fuego */

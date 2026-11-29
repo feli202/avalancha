@@ -111,6 +111,13 @@ const ABRE: Record<Sector, string> = { pila: '', red: '', estratos: 'estratos', 
 
 export const sectorAbierto = (s: State, k: Sector) => s.fuego.fundiciones > 0 && (!ABRE[k] || tieneFuego(s, ABRE[k]))
 export const abiertos = (s: State) => SECTORES.map((k) => sectorAbierto(s, k))
+/** Lo que falta para abrir un sector cerrado: su nodo en nv4 en esta vuelta y las Brasas de su fuego (null si ya está abierto
+ * o si abre con la Fundición). Para la ficha del ícono cerrado en el Motor. */
+export function requisitoSector(s: State, k: Sector) {
+  const id = ABRE[k]
+  if (!id || sectorAbierto(s, k)) return null
+  return { id, nivel: Math.min(nivelRed(s, id), NIVEL_MAX_RED), nivelMax: NIVEL_MAX_RED, brasas: s.fuego.brasas, precio: precioFuego(id) }
+}
 /** Etapa del iris: 0 cerrado; 1 Pila y Red; 2 el Horno (Estratos); 3 Escarcha eterna; 4 Relicario de fuego, abierto del todo. */
 export const etapaMotor = (s: State) => abiertos(s).filter(Boolean).length - (s.fuego.fundiciones > 0 ? 1 : 0)
 
