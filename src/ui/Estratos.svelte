@@ -15,6 +15,7 @@
   import { velocidadEstrato } from './desglose'
   import { formato, formatoMult } from './formato'
   import { juego } from './juego.svelte'
+  import { mantener } from './mantener'
   import { elegido } from './logros'
   import * as sonido from './sonido'
 
@@ -40,6 +41,13 @@
     if (n === juego.s) return
     juego.s = n
     sonido.compra('other')
+  }
+  /** Para comprar manteniendo apretado: false si no compró (sin Cristales), así se corta. */
+  const mejorar = (que: MejoraEstrato) => () => {
+    const n = mejorarEstrato(juego.s, que, foco)
+    if (n === juego.s) return false
+    hacer(n)
+    return true
   }
   /** El estrato no puede pasar al de arriba menos la separación: está al tope. */
   const frenado = (k: number) => k > 0 && lleno(s, k) // con la separación de Capilaridad
@@ -154,7 +162,7 @@
             <ul>{#each factores(foco) as f}<li>{txt.factor[f.id]} <b>×{formatoMult(f.x)}</b></li>{/each}</ul>
           </div>
           <!-- Las dos mejoras no se ven iguales: Permeabilidad es una gema de hielo con gotas; Presión, una placa de prensa. -->
-          <button class="mejora gema perm" aria-disabled={!puedeMejorar(s, 'perm', foco)} onclick={() => hacer(mejorarEstrato(juego.s, 'perm', foco))}>
+          <button class="mejora gema perm" aria-disabled={!puedeMejorar(s, 'perm', foco)} use:mantener={mejorar('perm')}>
             <svg class="ic" viewBox="-12 -12 24 24" aria-hidden="true">
               <path d="M-4-10c-2.6 3.6-4 5.8-4 7.6a4 4 0 0 0 8 0c0-1.8-1.4-4-4-7.6Z" class="g1"/>
               <path d="M5-3c-1.8 2.5-2.8 4-2.8 5.3a2.8 2.8 0 0 0 5.6 0C7.8 1 6.8-.5 5-3Z" class="g2"/>
@@ -165,7 +173,7 @@
               <small class="num">{efecto('perm', s.estratos.perm[foco])}</small><small class="num">{t.permQue(formatoMult(SUMA.perm))}</small></span>
             <span class="costo num">{formato(costoMejora(s, 'perm', foco), true)}</span>
           </button>
-          <button class="mejora prensa" aria-disabled={!puedeMejorar(s, 'pres', foco)} onclick={() => hacer(mejorarEstrato(juego.s, 'pres', foco))}>
+          <button class="mejora prensa" aria-disabled={!puedeMejorar(s, 'pres', foco)} use:mantener={mejorar('pres')}>
             <svg class="ic" viewBox="-12 -12 24 24" aria-hidden="true">
               <path d="M-9-10H9M0-10v6M-3-8h6"/><rect x="-7" y="-4" width="14" height="3" class="placa-ic"/>
               <path d="M-9 2h18M-9 5.5h18M-9 9h18" class="capas-ic"/><path d="M-10-10v20M10-10v20" class="columnas"/>
@@ -202,6 +210,8 @@
   dd, small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .costo { white-space: nowrap; } /* el costo entero siempre; si falta lugar se corta el nombre */
   .mejora small { min-height: 1lh; }
+  /* se compra manteniendo apretado: sin selección de texto ni menú del celu, sin zoom por doble toque */
+  .mejora { touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
   .mejora small + small { white-space: normal; min-height: 2lh; } /* la fórmula: hasta dos renglones, siempre reservados */
   header {
     display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;

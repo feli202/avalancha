@@ -12,6 +12,8 @@ Historia completa hasta la 1.0: `docs/historial/progreso_hasta_1.0.md` (no leer 
 
 **2026-11-28, Estratos (para todos, sin publicar):** el estrato elegido se nota: marco de hielo con brillo y pulso lento (naranja el 9), los demás apenas más apagados, el brillo pasa al nuevo en 0,26 s, nombre del estrato con brillo y fundido en la ficha; con Reducir destellos o ahorro, sin pulso ni transición (borde fijo). Mirado en 1366×768, 390×844 y 360×640 (estratos 1, 3, 4, 8 y 9); capturas en `capturas/estrato_foco/` (`scripts/capturas-foco.mjs`). Fps no medidos.
 
+**2026-11-29, Estratos: comprar manteniendo apretado (para todos, sin publicar):** Permeabilidad y Presión compran mientras se mantienen apretadas (`src/ui/mantener.ts`): una compra al apretar, pausa de 0,3 s, después cada vez más rápido (150 ms ×0,85 por paso) hasta 20 por segundo; se corta al soltar, al salir del botón (en táctil, al sacar el dedo de la caja) o sin Cristales. Mouse y touch, sin menú contextual ni selección; el teclado sigue comprando de a una. Tests en `tests/mantener.test.ts`. `npm test` 600 en verde, tsc y svelte-check 0 errores, build ok. Probado en el juego con eventos de puntero en 1366×768 (mouse y touch: pausa, aceleración, corte al soltar, al salir y sin Cristales) y mirado en 390×844; nunca en un celular real, fps no medidos.
+
 Antes, **Versión 1.0.0**: Capa 0 + Capa 1 completas. Publicada en https://feli202.github.io/avalancha/ (rama `main`, build de 2b31992, Escarcha recalibrada). Código en `master`.
 
 **Publicado 2026-11-28:** `main` da48dde = build de master 4bb2059 (2.0 + correcciones de la Capa 1 + brillo del estrato elegido).

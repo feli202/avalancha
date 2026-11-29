@@ -32,6 +32,8 @@ lleno_k = Abismo.lleno_x si está en su tope (el 1 siempre), si no 1
 
 El término cúbico hace que se suban parejos.
 
+Los botones de Permeabilidad y Presión compran manteniendo apretado (`src/ui/mantener.ts`): una al apretar, pausa de 0,3 s y después cada vez más rápido hasta 20 por segundo; se corta al soltar, al salir del botón o sin Cristales.
+
 ## Vista: el embudo 2D
 
 - Pixel art (elegido entre maquetas en `archivo/mockups/estratos/`). Arriba el casquete de la pila principal; debajo ocho bandejas cada vez más angostas unidas por paredes en diagonal, y un noveno estrato vacío como fondo cerrado (`FONDO`/`HORNO`: en la Capa 2 será el Horno).
