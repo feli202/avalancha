@@ -3,7 +3,7 @@
 import crudo from '../../balance/config_capa2.json'
 
 export interface Config2 {
-  fundicion: { requisito_log10: number; brasas_desde_log10: number; M_B: number; brasas_exp: number; cristales_soft_exp: number; bot_multiplicar_x: number; auto_estratos_fundiciones: number }
+  fundicion: { requisito_log10: number; brasas_desde_log10: number; M_B: number; brasas_exp: number; cristales_soft_exp: number; bot_multiplicar_x: number }
   temperatura: { inicial: number; ignicion: number; por_brasa: number; exp_brasas: number; densidad_por_K: number }
   motor: { efecto: Record<'pila' | 'red' | 'estratos' | 'escarcha' | 'relicario' | 'estratos_vidrio', number>; repartos_iniciales: number[][] }
   horno: {
@@ -41,6 +41,8 @@ export interface Config2 {
   /** Umbral de cada logro de fuego, en el orden de la pantalla. */
   logros: { normales: Record<string, number | null>; secretos: Record<string, number | null>; fenix_fundiciones: number }
   liberaciones: { rinde: number; paso_extra: number; lecho_densidad: number; lecho_umbral_x: number }
+  /** Pulido (docs/capa2/pulido/): se tipa lo que el juego ya usa. Hitos de Fundición: Fundiciones que pide cada uno. */
+  pulido: { hitos: Record<import('./hitos').Hito, number>; hitos_cristales_log10: number }
 }
 
 export const CFG2: Config2 = crudo

@@ -2,11 +2,12 @@
 // mejora, deja Cristales para la Red y las partidas de antes lo reciben al cargar sin perder nada.
 import Decimal from 'break_infinity.js'
 import { describe, expect, it } from 'vitest'
-import { AUTOS_BETA, CFG1, CFG2, autoActivo, autoDisponible, autocomprar, costoMejoraLog10, encenderTodo, estadoInicial, type State } from '../src/core'
+import { CFG1, HITOS, autoActivo, autoDisponible, autocomprar, costoMejoraLog10, encenderTodo, estadoInicial, type State } from '../src/core'
 import { deserializar, serializar, type Partida } from '../src/guardado/guardado'
 
 const MARCA = { codigo: 'ABCD2345', desde: 1.71e12 }
-const N = CFG2.fundicion.auto_estratos_fundiciones
+const N = HITOS.estratos_auto
+const AUTOS_BETA = ['estratos_perm', 'estratos_pres']
 /** Una vuelta con los 8 estratos abiertos, Cristales de sobra y `fundiciones` Fundiciones hechas. */
 const vuelta = (fundiciones: number, cristales = '1e60'): State => {
   const s = estadoInicial()

@@ -224,7 +224,8 @@ describe('el escalado', () => {
     expect(cristalesPorSegundo(u).toNumber()).toBe(0)
     let b = 1
     while (temperatura(conFuego(u, { brasasTotales: b })) < CFG2.cristales_por_segundo.temperatura) b *= 2
-    const h = conFuego(u, { brasasTotales: b })
+    const h0 = conFuego(u, { brasasTotales: b })
+    const h = { ...h0, auto: { ...h0.auto, infinito: false } } // con el hito 1 de Fundición el Infinito automático haría el Infinito
     expect(hitoCristales(h)).toBe(true)
     expect(cristalesPorSegundo(h).toNumber() / 1e20).toBeCloseTo(CFG2.cristales_por_segundo.x, 9)
     expect(tick(h, 1).cristales.sub(h.cristales).toNumber() / 1e20).toBeCloseTo(CFG2.cristales_por_segundo.x, 6)

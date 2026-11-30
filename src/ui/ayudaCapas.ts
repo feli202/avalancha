@@ -1,7 +1,7 @@
 // La Ayuda por capas (ComoFunciona.svelte): una entrada por mecánica, con su desbloqueo. Los textos están en
 // strings (txt.ayuda.m) y los números salen de config y del núcleo (`valores`): nada de balance escrito acá.
 import {
-  AUTOS_BETA, CFG, CFG1, CFG2, CARGAS, COMPRAS_ESQUIRLAS, DEFECTOS, DEFECTOS_11, ESTRATOS, MEJORAS_HORNO, MUTACIONES, NIVEL_MAX_RED,
+  AUTOS_BETA, CFG, CFG1, CFG2, CARGAS, COMPRAS_ESQUIRLAS, HITOS, DEFECTOS, DEFECTOS_11, ESTRATOS, MEJORAS_HORNO, MUTACIONES, NIVEL_MAX_RED,
   NODOS, NODOS_FUEGO, POR_MEMORIA, SECTORES, TIPOS, baseAnillo, hayEstratos, hitoColor, hitoCristales, ignicion,
   infinitoRoto, metaLog10, puedeFundir, temperatura, tieneFuego, type State,
 } from '../core'
@@ -126,7 +126,7 @@ export function valores(s: State): Record<string, string> {
     xCrec: d(R1.escarcha.mejoras.crecimiento.x), xBrillo: d(R1.escarcha.mejoras.brillo.x_m),
     pulC0: d(R1.escarcha.pulido.c0), pulPaso: d(R1.escarcha.pulido.paso),
     // Capa 2
-    autosBeta: lista(AUTOS_BETA.map((k) => txt.automat.nombres[k])), autosBetaF: d(F.fundicion.auto_estratos_fundiciones),
+    autosBeta: lista(AUTOS_BETA.map((k) => txt.automat.nombres[k])), autosBetaF: d(HITOS.red_auto),
     fundReq: e(F.fundicion.requisito_log10), brD: d(F.fundicion.brasas_desde_log10), brQ: d(F.fundicion.brasas_exp), mb: d(F.fundicion.M_B),
     t0: d(F.temperatura.inicial), porBrasa: d(F.temperatura.por_brasa), expBrasas: d(F.temperatura.exp_brasas), densK: d(F.temperatura.densidad_por_K),
     repartos: d(F.motor.repartos_iniciales.length),

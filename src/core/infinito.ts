@@ -9,6 +9,7 @@ import { DEFECTOS, cargaActual, conReintento, enDefecto, metaAlcanzada, puedeEnt
 import { elegirSola, relicarioFuego, reliquiasDeFuego, reliquiasPorInfinito } from './relicario'
 import { frenoCristales, fusionInfinito, redLog10Motor, temperatura, vidrioAlInfinito } from './fuego'
 import { estadoInicial, type State } from './state'
+import { arranqueHitos } from './hitos'
 
 const C = CFG1.cristales
 /** SPEC_CAPA1 §1: el fin de la Capa 1, 1e308 Cristales totales (`infinito_log10`, como el simulador). */
@@ -47,13 +48,13 @@ export function enElOptimo(s: State): boolean {
 function reiniciarArena(s: State): State {
   const { auto, automat, tiempoTotal, granosTotales, mejorCorrida, compresionesSinAmbar, red, estratos, relicario, cristales,
     cristalesTotales, infinitos, defectos, escarcha, fuego } = s
-  return {
+  return arranqueHitos({
     ...estadoInicial(), granos: 0, // granos_iniciales es solo para la primera corrida
     auto, automat, tiempoTotal, granosTotales, mejorCorrida, compresionesSinAmbar, red, estratos, relicario, cristales,
     cristalesTotales, infinitos, defectos, escarcha, fuego,
     ...(conserva(s, 'mutaciones') ? { mutaciones: s.mutaciones } : {}), // Sedimentación nv4
     compresiones: Math.min(compresionesConservadas(s), CFG.compresion.umbrales_log10.length),
-  }
+  })
 }
 
 /** Cobra los Cristales, trae la reliquia y reinicia la Arena. */

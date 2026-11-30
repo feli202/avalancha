@@ -1,0 +1,34 @@
+// Pulido de la Capa 2: los hitos de Fundición (docs/capa2/pulido/hitos_autocompradores.md). Se ganan por cantidad de
+// Fundiciones y no se pierden nunca: salen de `fuego.fundiciones`, que solo sube, así que una partida que ya tiene
+// Fundiciones los tiene al cargar. Sin la marca de beta `fuego` queda en cero y no hay ninguno.
+import Decimal from 'break_infinity.js'
+import { CFG } from './config'
+import { CFG2 } from './config2'
+import { maxCascada, maxMutacion } from './formulas'
+import type { State } from './state'
+
+export type Hito = 'red_auto' | 'estratos_auto' | 'escarcha_auto' | 'fundicion_auto' | 'compresiones' | 'cristales_1e50' | 'termostato' | 'lupa_auto' | 'bifurcaciones_auto'
+/** Fundiciones que pide cada hito, en el orden de la escalera. */
+export const HITOS = CFG2.pulido.hitos
+export const LISTA_HITOS = Object.keys(HITOS) as Hito[]
+/** Los que el juego ya hace; los otros se muestran como "próximamente" (Termostato, Lupa y bifurcaciones no existen todavía). */
+export const HITOS_HECHOS: Hito[] = ['red_auto', 'estratos_auto', 'escarcha_auto', 'fundicion_auto', 'compresiones', 'cristales_1e50']
+
+export const tieneHito = (s: State, h: Hito) => s.fuego.fundiciones >= HITOS[h]
+/** El próximo hito que falta (undefined con todos). */
+export const proximoHito = (s: State) => LISTA_HITOS.find((h) => !tieneHito(s, h))
+
+/** Hito 5: las compresiones de la Capa 1 conservadas y Cascada y Mutaciones en su máximo, al empezar cada Infinito y cada
+ * vuelta (como Arena.__init__ de sim_capa2.py). */
+export function arranqueHitos(s: State): State {
+  if (!tieneHito(s, 'compresiones')) return s
+  const c = maxCascada(s), m = maxMutacion(s)
+  return {
+    ...s, compresiones: Math.max(s.compresiones, CFG.compresion.umbrales_log10.length), cascada: Math.max(s.cascada, c),
+    mutaciones: Object.fromEntries(Object.entries(s.mutaciones).map(([k, n]) => [k, Math.max(n, m)])) as State['mutaciones'],
+  }
+}
+
+/** Hito 16: cada vuelta arranca con 1e50 Cristales (también cuentan como totales de la vuelta, como en el simulador). */
+export const cristalesHito = (s: State): Partial<State> =>
+  tieneHito(s, 'cristales_1e50') ? { cristales: Decimal.pow10(CFG2.pulido.hitos_cristales_log10), cristalesTotales: Decimal.pow10(CFG2.pulido.hitos_cristales_log10) } : {}

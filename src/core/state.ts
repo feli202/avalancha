@@ -99,8 +99,9 @@ export interface State {
 
 /** Autocompradores que compran ítems de la tienda (tienen intervalo y cantidad). */
 export const COMPRAS_AUTO = ['caudal', ...CFG.colores.map((c) => c.id), 'cascada', 'mutaciones']
-/** Autocompradores de Permeabilidad y Presión de los estratos (Capa 2): solo en partidas beta (la interfaz no los muestra sin la marca). */
-export const AUTOS_BETA = ['estratos_perm', 'estratos_pres']
+/** Autocompradores de la Capa 2 (hitos de Fundición): la Red hasta nv4, Permeabilidad y Presión de los estratos. Solo en partidas
+ * beta (la interfaz no los muestra sin la marca); solo un interruptor, sin intervalo ni cantidad. */
+export const AUTOS_BETA = ['red', 'estratos_perm', 'estratos_pres']
 /** Todos los interruptores, en el orden del panel. `escarcha`: romperla (Deshielo); `escarcha_mejoras`: Deshielo automático (fuego);
  * `fundicion`: la Fundición automática (Memoria eterna). */
 export const AUTOS = [...COMPRAS_AUTO, 'compresion_auto', 'infinito', 'escarcha', 'escarcha_mejoras', 'fundicion', ...AUTOS_BETA]

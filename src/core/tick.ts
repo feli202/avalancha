@@ -6,6 +6,7 @@ import { crecerEscarcha, escarchaActiva, escarchaEterna, mejorarEscarchaSola, pu
 import { cargas1, colorSinEfecto, enDefecto, metaAlcanzada } from './defectos'
 import { ganarDefecto, infinito, infinitoAutoListo, sumarCristales } from './infinito'
 import { elegirSola, fusionarSolas } from './relicario'
+import { comprarRedSolo } from './red'
 import { avanzarVuelta, fundicionAutoLista, fundir, fundirVidrio, hornoEncendido, ritmoAuto } from './fuego'
 import { autoActivo, comprimir, puedeComprimir } from './compress'
 import { GRANOS_MAX, INFINITO, caudal, congelada, enInfinito, energiaPorGrano, infinitoRoto, produccion } from './formulas'
@@ -27,7 +28,8 @@ export function autocomprar(s: State): State {
   const n = (k: string) => cantidad[k] || Infinity
   if (toca('cascada')) s = comprarConMargen(s, ['cascada'], n('cascada'))
   if (toca('mutaciones')) s = comprarConMargen(s, MUTACIONES.map((m): ItemId => `mut_${m}`), n('mutaciones'))
-  // Capa 2 (beta): Permeabilidad y Presión de los estratos, en cada paso (sin intervalo ni cantidad)
+  // Capa 2 (beta, hitos de Fundición): la Red hasta nv4 y después Permeabilidad y Presión, en cada paso (sin intervalo ni cantidad)
+  if (autoActivo(s, 'red')) s = comprarRedSolo(s)
   if (autoActivo(s, 'estratos_perm')) s = mejorarEstratosSolo(s, 'perm')
   if (autoActivo(s, 'estratos_pres')) s = mejorarEstratosSolo(s, 'pres')
   return s

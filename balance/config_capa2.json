@@ -11,8 +11,6 @@
   "cristales_soft_exp": 0.757,
   "_soft": "con Fusion del Infinito, los Cristales de un Infinito pasado el tope (log10 1,8e308) cuentan tope + (lc - tope)^cristales_soft_exp",
   "bot_multiplicar_x": 0.223,
-  "auto_estratos_fundiciones": 2,
-  "_auto_estratos": "autocomprador de Permeabilidad y Presion de los estratos (beta): desde la Fundicion numero auto_estratos_fundiciones; el bot del simulador ya compra todo desde el principio",
   "bot_espera_fusion_min": 5
  },
  "temperatura": {

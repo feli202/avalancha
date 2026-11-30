@@ -135,9 +135,9 @@ export const es = {
     encender: 'Encender todo',
     apagar: 'Apagar todo',
     /** Los grupos de cada pestaña de capa (automatCapas.ts). */
-    grupos: { arena: 'Arena', compresion: 'Compresión', cristalizacion: 'Cristalización', reliquias: 'Reliquias', escarcha: 'Escarcha', fundicion: 'Fundición', estratos: 'Estratos' } as Record<string, string>,
-    nombres: { caudal: 'Caudal', cascada: 'Cascada', mutaciones: 'Mutaciones', compresion_auto: 'Compresión', infinito: 'Infinito', escarcha: 'Romper la Escarcha', escarcha_mejoras: 'Mejoras de la Escarcha', fundicion: 'Fundición', estratos_perm: 'Permeabilidad de los estratos', estratos_pres: 'Presión de los estratos' } as Record<string, string>,
-    que: { cascada: 'Lo más barato primero, dejando Energía para los colores', mutaciones: 'Las cuatro, lo más barato primero', estratos_perm: 'El estrato más barato primero, dejando Cristales para la Red', estratos_pres: 'El estrato más barato primero, dejando Cristales para la Red' } as Record<string, string>,
+    grupos: { arena: 'Arena', compresion: 'Compresión', cristalizacion: 'Cristalización', reliquias: 'Reliquias', escarcha: 'Escarcha', fundicion: 'Fundición', red: 'Red', estratos: 'Estratos' } as Record<string, string>,
+    nombres: { caudal: 'Caudal', cascada: 'Cascada', mutaciones: 'Mutaciones', compresion_auto: 'Compresión', infinito: 'Infinito', escarcha: 'Romper la Escarcha', escarcha_mejoras: 'Mejoras de la Escarcha', fundicion: 'Fundición', red: 'Nodos de la Red', estratos_perm: 'Permeabilidad de los estratos', estratos_pres: 'Presión de los estratos' } as Record<string, string>,
+    que: { red: 'Hasta nv4, lo más barato primero', cascada: 'Lo más barato primero, dejando Energía para los colores', mutaciones: 'Las cuatro, lo más barato primero', estratos_perm: 'El estrato más barato primero, dejando Cristales para la Red', estratos_pres: 'El estrato más barato primero, dejando Cristales para la Red' } as Record<string, string>,
     interruptor: (n: string) => `Autocomprador de ${n}`,
     cada: 'Cada',
     seg: 's',
@@ -174,7 +174,7 @@ export const es = {
     fundicionMejora: 'Con Fusión del Infinito puede esperar a multiplicar tus Brasas totales.',
     fundicionNota: (x: string) => `Funde cuando tus Brasas totales quedarían ×${x}.`,
     // Capa 2 (beta): Permeabilidad y Presión de los estratos
-    fundiciones: (n: number) => `Fundí ${n} veces`,
+    fundiciones: (n: number) => (n === 1 ? 'Fundí 1 vez' : `Fundí ${n} veces`),
   },
   cristal: {
     cristales: 'Cristales',
@@ -1049,7 +1049,7 @@ Qué pasó: (contalo acá)`,
         req: (n) => `Juntá ${n.fundReq} Cristales en la vuelta`,
         que: () => 'Fundir la Arena y la Cristalización enteras a cambio de Brasas.',
         como: () => 'Se reinicia todo menos la Automatización. Las Brasas, la Temperatura y todo lo de fuego quedan para siempre.',
-        numeros: (n) => [`Pide ${n.fundReq} Cristales totales en la vuelta`, `Brasas: ⌊M_B × (log₁₀ C / ${n.brD})^${n.brQ}⌋`, `Con los Cristales en el tope: M_B (${n.mb} al empezar)`, `Desde la Fundición ${n.autosBetaF}, autocompradores: ${n.autosBeta}`],
+        numeros: (n) => [`Pide ${n.fundReq} Cristales totales en la vuelta`, `Brasas: ⌊M_B × (log₁₀ C / ${n.brD})^${n.brQ}⌋`, `Con los Cristales en el tope: M_B (${n.mb} al empezar)`, `Desde la Fundición ${n.autosBetaF}, hitos de Fundición (en el Motor) con autocompradores: ${n.autosBeta}`],
         consejo: () => 'Al principio, fundí apenas puedas: cada Brasa sube la Temperatura para siempre.',
       },
       temperatura: {
@@ -1528,6 +1528,26 @@ Qué pasó: (contalo acá)`,
     } as Record<string, string>,
     ahora: 'Ahora:',
     // Fase 4: el Motor de Brasas y el reparto del calor
+    // Pulido: los hitos de Fundición (escalera en el Motor)
+    hitos: {
+      titulo: 'Hitos de Fundición',
+      vista: 'Hitos',
+      progreso: (n: string, m: string) => `${n} / ${m} Fundiciones`,
+      todos: 'Todos los hitos ganados',
+      proximo: 'Próximo',
+      proximamente: 'Próximamente',
+      nombres: {
+        red_auto: 'Autocomprador de la Red (hasta nv4) e Infinito automático desde el inicio',
+        estratos_auto: 'Autocompradores de Permeabilidad y Presión; los estratos arrancan abiertos',
+        escarcha_auto: 'Autocomprador de las mejoras de la Escarcha',
+        fundicion_auto: 'Fundición automática',
+        compresiones: 'Compresiones conservadas; Cascada y Mutaciones arrancan en su máximo',
+        cristales_1e50: 'Cada vuelta arranca con 1e50 Cristales',
+        termostato: 'Termostato: el ciclo caliente y frío se alterna solo',
+        lupa_auto: 'La Lupa se mueve sola según la etapa de la vuelta',
+        bifurcaciones_auto: 'Las bifurcaciones cambian solas según el modo',
+      } as Record<string, string>,
+    },
     motor: {
       titulo: 'Motor de Brasas',
       temperatura: 'Temperatura',

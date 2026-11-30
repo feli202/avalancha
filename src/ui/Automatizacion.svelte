@@ -7,8 +7,8 @@
   // Aparecen los que el jugador tiene, más el siguiente de la capa como silueta. Pantalla fija: solo scrollea cada lista.
   import { flip } from 'svelte/animate'
   import {
-    AUTOS_BETA, CFG, CFG2, COMPRAS_AUTO, MODOS, brasasAlFundir, esquirlasAlRomper, cristalesAlInfinito, encenderTodo, fusionAutomatica, fusionInfinito, infinitoRoto, relicarioFuego,
-    type Automat, type Cantidad, type Regla,
+    AUTOS_BETA, CFG, COMPRAS_AUTO, HITOS, MODOS, brasasAlFundir, esquirlasAlRomper, cristalesAlInfinito, encenderTodo, fusionAutomatica, fusionInfinito, infinitoRoto, relicarioFuego,
+    type Automat, type Cantidad, type Hito, type Regla,
   } from '../core'
   import { txt } from '../strings'
   import IconoTipo from './IconoTipo.svelte'
@@ -42,7 +42,9 @@
   const columnas = $derived(gruposVisibles(s, beta, activa))
   const tiene = (k: string) => tieneAuto(s, beta, k)
   const POR_MEMORIA: Record<string, number> = { cascada: 2, mutaciones: 3, infinito: 4 }
-  const desbloqueo = (k: string) => (AUTOS_BETA.includes(k) ? a.fundiciones(CFG2.fundicion.auto_estratos_fundiciones) : k === 'fundicion' ? a.memoriaEterna : k === 'escarcha' ? a.deshielo : k === 'escarcha_mejoras' ? a.deshieloFuego : k in POR_MEMORIA ? a.memoria(POR_MEMORIA[k]) : a.bloqueado(CFG.autocompradores[k]))
+  // Los de la Capa 2 se abren con su hito de Fundición (core/hitos.ts).
+  const HITO_DE: Record<string, Hito> = { red: 'red_auto', estratos_perm: 'estratos_auto', estratos_pres: 'estratos_auto', escarcha_mejoras: 'escarcha_auto', fundicion: 'fundicion_auto' }
+  const desbloqueo = (k: string) => (beta && k in HITO_DE ? a.fundiciones(HITOS[HITO_DE[k]]) : k === 'fundicion' ? a.memoriaEterna : k === 'escarcha' ? a.deshielo : k === 'escarcha_mejoras' ? a.deshieloFuego : k in POR_MEMORIA ? a.memoria(POR_MEMORIA[k]) : a.bloqueado(CFG.autocompradores[k]))
 
   const alternar = (k: string) => (juego.s = { ...juego.s, auto: { ...juego.s.auto, [k]: !juego.s.auto[k] } })
   const automat = (cambio: Partial<Automat>) => (juego.s = { ...juego.s, automat: { ...juego.s.automat, ...cambio } })

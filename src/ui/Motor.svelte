@@ -21,6 +21,7 @@
   import { juego, tocarBrasa } from './juego.svelte'
   import { fichaSector } from './motorRequisito'
   import { coloresSector } from './sectores'
+  import HitosFundicion from './HitosFundicion.svelte'
 
   const m = txt.fuego.motor
   const TP = CFG2.temperatura
@@ -28,6 +29,7 @@
   const ABRE: Partial<Record<Sector, string>> = { estratos: 'estratos', escarcha: 'frio', relicario: 'engarces' }
 
   const s = $derived(juego.ver)
+  let vista = $state<'reparto' | 'hitos'>('reparto')
   const T = $derived(temperatura(s))
   const t = $derived(Math.min(1, (T - TP.inicial) / (TP.ignicion - TP.inicial)))
   const etapa = $derived(etapaMotor(s))
@@ -412,6 +414,17 @@
     </div>
   </div>
 
+  <div class="columna">
+  {#if esBeta(juego)}
+    <!-- Pulido: la columna de la derecha muestra el Reparto o la escalera de los hitos de Fundición. -->
+    <div class="vistas" role="tablist" aria-label={m.titulo}>
+      <button role="tab" aria-selected={vista === 'reparto'} onclick={() => (vista = 'reparto')}>{m.reparto}</button>
+      <button role="tab" aria-selected={vista === 'hitos'} onclick={() => (vista = 'hitos')}>{txt.fuego.hitos.vista}</button>
+    </div>
+  {/if}
+  {#if vista === 'hitos'}
+    <HitosFundicion />
+  {:else}
   <section class="reparto" aria-labelledby="mot-reparto">
     <header>
       <h2 id="mot-reparto">{m.reparto}</h2>
@@ -441,6 +454,8 @@
     <p class="iris">{proximo ? m.abreCon(txt.fuego.nombres[ABRE[proximo]!]) : m.abierto}</p>
     <p class="que">{m.que(txt.fuego.kelvin(TP.inicial))}</p>
   </section>
+  {/if}
+  </div>
 
   {#if ficha && datos}
     <div class="ficha placa grietas" id="mot-ficha" role="tooltip" bind:this={caja} style:--c={COLOR[ficha.k]}>
@@ -589,6 +604,17 @@
   .orbita { inset: 0; }
   @keyframes gira { to { transform: rotate(360deg); } }
 
+  /* La columna de la derecha: las pestañas (beta) y el Reparto o los Hitos. */
+  .columna { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 0.75rem; min-height: 0; }
+  .columna > :only-child { grid-row: 1 / -1; }
+  .vistas { display: flex; border-bottom: 1px solid rgb(255 220 190 / 0.12); }
+  .vistas button {
+    flex: 1; min-height: 2.75rem; padding: 0 0.5rem; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px;
+    background: none; color: var(--ceniza); font: inherit; font-size: 0.875rem; cursor: var(--mano, pointer);
+  }
+  .vistas [aria-selected='true'] { color: #ffd9b0; border-bottom-color: var(--brasa); }
+  .vistas button:focus-visible { outline: 2px solid #ffd9b0; outline-offset: -2px; }
+
   /* El reparto: sin tarjeta. Una columna de piedra a la derecha, filas separadas por una línea fina. */
   /* safe: con los 5 sectores (etapa 4) no se sale hacia arriba sobre las monedas; si no entra, scrollea su caja */
   .reparto { display: grid; align-content: safe center; gap: 0.75rem; min-height: 0; overflow-y: auto; }
@@ -643,6 +669,8 @@
     .brasas .num { font-size: 1.25rem; }
     .monedas { gap: 0.9rem; }
     .reparto { gap: 0.25rem; }
+    .columna { gap: 0.25rem; }
+    .vistas button { min-height: 2.25rem; font-size: 0.8125rem; }
     h2 { font-size: 0.9375rem; }
     li { padding: 0.15rem 0; gap: 0 0.6rem; grid-template-columns: 1.1rem minmax(0, 1fr) auto; }
     .efecto { font-size: 0.75rem; margin-top: -0.4rem; padding-bottom: 0.25rem; }

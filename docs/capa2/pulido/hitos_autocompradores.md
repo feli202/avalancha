@@ -8,6 +8,14 @@ En la beta no hay pantalla de la Fundición (Fundir es una fila de la Arena). Lo
 
 Se ganan por cantidad de Fundiciones y no se pierden nunca. Partidas que ya tienen Fundiciones reciben los hitos al cargar.
 
+## Hecho (2026-11-30, rama `julian/hitos-fundicion`)
+
+- Núcleo: `src/core/hitos.ts` (`tieneHito` sale de `fuego.fundiciones`: no se guarda nada; las partidas con Fundiciones los tienen al cargar). Cantidades en `pulido.hitos` de `config_capa2.json` (se fue `fundicion.auto_estratos_fundiciones`).
+- Hitos 1–5 y 16 funcionan (tabla de abajo). Hito 5 en `fundir` y al empezar cada Infinito (`arranqueHitos`, como `Arena.__init__` del simulador). Hito 16 en `fundir` (Cristales y Cristales totales = 1e50).
+- Fundición automática y mejoras de la Escarcha: el hito se **suma** a lo de antes (Memoria eterna, Deshielo automático), no lo reemplaza. Deshielo sigue siendo Deshielo automático (falta pasarlo a "Enfriar descarga más rápido": depende del Refrigerante).
+- Interfaz: pestaña **Hitos** en la columna derecha del Motor (al lado del Reparto, solo beta), `src/ui/HitosFundicion.svelte`. Termostato, Lupa y bifurcaciones dicen "Próximamente". Falta la barrita del próximo hito debajo de Fundir en la Arena.
+- Tests: `tests/hitos_fundicion.test.ts` (uno por hito, guardado y una vuelta entera solo con los automáticos).
+
 ## La escalera
 
 Cantidades **calibradas con el simulador** (2026-11-29). La Fundición automática se adelantó al 4.º hito: desde ahí (hitos 4–5) las vueltas de antes de la Fusión duran ~40 s y, si no, habría ~300 Fundiciones a mano. Por eso los hitos siguientes piden cientos de Fundiciones (llegan solos, con la Fundición automática).

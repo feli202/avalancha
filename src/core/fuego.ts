@@ -8,6 +8,7 @@ import { CFG2 } from './config2'
 import { DEFECTOS, cargasCompletas } from './defectos'
 import { NIVEL_MAX_RED, compresionesConservadas, efectoRed, nivelRed } from './red'
 import { lleno } from './estratos'
+import { arranqueHitos, cristalesHito } from './hitos'
 import { estadoInicial, type CompraEsquirla, type MejoraHorno, type State } from './state'
 
 const FU = CFG2.fundicion
@@ -89,8 +90,10 @@ export function fundir(s: State): State {
     fuego: { ...s.fuego, brasas: s.fuego.brasas + b, brasasTotales: s.fuego.brasasTotales + b, fundiciones: s.fuego.fundiciones + 1, vuelta: 0, ultimoInfinitoLog10: 0,
       anterior: s.fuego.fundiciones ? s.fuego.vuelta : 0, compro: false, soloEscarcha: true, hechos: hechosAlFundir(s) },
   }
-  if (!tieneFuego(t, 'memoria')) return t
-  return { ...t, compresiones: Math.min(compresionesConservadas(t), CFG.compresion.umbrales_log10.length) }
+  // Hitos de Fundición (con las Fundiciones de después de esta): 1e50 Cristales; compresiones, Cascada y Mutaciones al máximo.
+  const h = arranqueHitos({ ...t, ...cristalesHito(t) })
+  if (!tieneFuego(h, 'memoria')) return h
+  return { ...h, compresiones: Math.max(h.compresiones, Math.min(compresionesConservadas(h), CFG.compresion.umbrales_log10.length)) }
 }
 
 /** El nivel de fuego se compra con Brasas, con el nodo en nv4 en esta vuelta; es permanente. */

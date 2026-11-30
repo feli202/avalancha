@@ -69,6 +69,18 @@ export function comprarRed(s: State, id: string): State {
   return tope > t.compresiones ? { ...t, compresiones: tope } : t
 }
 
+/** Autocomprador de la Red (hito 1 de Fundición): sube los nodos hasta nv4, lo más barato primero con la prioridad del bot
+ * (do_shop de sim_capa1.py), mientras alcancen los Cristales. */
+export function comprarRedSolo(s: State): State {
+  const pr = CFG1.red.prioridad_bot
+  const c = (x: State, id: string) => costoRedLog10(id, nivelRed(x, id)) - (pr[id] ?? 0)
+  for (;;) {
+    const ids = Object.keys(NODOS).filter((id) => puedeComprarRed(s, id))
+    if (!ids.length) return s
+    s = comprarRed(s, ids.reduce((a, b) => (c(s, b) < c(s, a) ? b : a)))
+  }
+}
+
 /** Una compra que cambia mucho la partida: abre a los vecinos (ABRE_RED) o Memoria salta la corrida. Comprar manteniendo
  *  apretado frena ahí y no sigue de largo. */
 export const compraGrande = (antes: State, nuevo: State, id: string) =>
