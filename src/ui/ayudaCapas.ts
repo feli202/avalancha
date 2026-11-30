@@ -1,0 +1,176 @@
+// La Ayuda por capas (ComoFunciona.svelte): una entrada por mecánica, con su desbloqueo. Los textos están en
+// strings (txt.ayuda.m) y los números salen de config y del núcleo (`valores`): nada de balance escrito acá.
+import {
+  AUTOS_BETA, CFG, CFG1, CFG2, CARGAS, COMPRAS_ESQUIRLAS, DEFECTOS, DEFECTOS_11, ESTRATOS, MEJORAS_HORNO, MUTACIONES, NIVEL_MAX_RED,
+  NODOS, NODOS_FUEGO, POR_MEMORIA, SECTORES, TIPOS, baseAnillo, hayEstratos, hitoColor, hitoCristales, ignicion,
+  infinitoRoto, metaLog10, puedeFundir, temperatura, tieneFuego, type State,
+} from '../core'
+import { txt } from '../strings'
+import { capasVisibles, type CapaId } from './logros'
+
+export type CapaAyuda = CapaId
+type Vistos = Record<string, boolean>
+export interface Mecanica {
+  id: string
+  capa: CapaAyuda
+  abierta: (s: State, v: Vistos) => boolean
+  /** Lo del juego que explica (claves de tienda, autocompradores, pantallas, nodos de fuego…): el test exige que no falte nada. */
+  cubre: string[]
+  /** Color del punto en el índice (por defecto, el de la capa). */
+  color?: string
+}
+
+const fuego = (id: string) => `fuego:${id}`
+/** La Capa 1 queda abierta para siempre después de verla o de fundir (la Fundición reinicia la Red). */
+const c1 = (s: State, v: Vistos, k: string, ya: boolean) => ya || !!v[k] || s.fuego.fundiciones > 0
+const algunAuto = (v: Vistos) => !!v.auto || Object.keys(v).some((k) => k.startsWith('auto_'))
+
+export const MECANICAS: Mecanica[] = [
+  // ---- Capa 0 · Arena ----
+  { id: 'pila', capa: 'pila', abierta: () => true, cubre: ['pila', 'punado', 'derrumbes'], color: 'var(--ambar)' },
+  { id: 'caudal', capa: 'pila', abierta: (_, v) => !!v.tienda, cubre: ['caudal'], color: 'var(--tinta)' },
+  { id: 'colores', capa: 'pila', abierta: (_, v) => !!v.color0, cubre: CFG.colores.map((_, i) => `color${i}`), color: '#ffb547' },
+  { id: 'anillos', capa: 'pila', abierta: (_, v) => !!v.anillos, cubre: ['anillos'], color: '#e8e9f3' },
+  { id: 'compresion', capa: 'pila', abierta: (_, v) => !!v.compresion, cubre: ['compresion', 'densidad'], color: 'var(--tinta)' },
+  { id: 'cascada', capa: 'pila', abierta: (_, v) => !!v.cascada, cubre: ['cascada'], color: '#3cc8e8' },
+  { id: 'mutaciones', capa: 'pila', abierta: (_, v) => !!v.mutaciones, cubre: MUTACIONES.map((m) => `mut_${m}`), color: '#ff7ad9' },
+  { id: 'auto', capa: 'pila', abierta: (_, v) => algunAuto(v), cubre: Object.keys(CFG.autocompradores).map((k) => `auto:${k}`), color: 'var(--tenue)' },
+  { id: 'infinito', capa: 'pila', abierta: (s, v) => !!v.compresion || s.infinitos > 0, cubre: ['infinito'], color: 'var(--tinta)' },
+  { id: 'offline', capa: 'pila', abierta: () => true, cubre: ['fuera_de_linea'], color: 'var(--tenue)' },
+
+  // ---- Capa 1 · Cristalización ----
+  { id: 'cristales', capa: 'cristalizacion', abierta: () => true, cubre: ['cristales'] },
+  { id: 'red', capa: 'cristalizacion', abierta: () => true, cubre: ['pantalla:red'] },
+  { id: 'relicario', capa: 'cristalizacion', abierta: () => true, cubre: ['pantalla:relicario'] },
+  { id: 'automat', capa: 'cristalizacion', abierta: () => true,
+    cubre: ['automatizacion', 'memoria', ...Object.keys(POR_MEMORIA).map((k) => `auto:${k}`)] },
+  { id: 'estratos', capa: 'cristalizacion', abierta: (s, v) => c1(s, v, 'c1_estratos', hayEstratos(s) || s.estratos.abiertos > 0),
+    cubre: ['pantalla:estratos'] },
+  { id: 'romper', capa: 'cristalizacion', abierta: (s, v) => c1(s, v, 'c1_romper', infinitoRoto(s)), cubre: ['romper'] },
+  { id: 'defectos', capa: 'cristalizacion', abierta: (s, v) => c1(s, v, 'c1_defectos', (s.red.defectos ?? 0) >= 1),
+    cubre: ['pantalla:defectos'] },
+  { id: 'escarcha', capa: 'cristalizacion', abierta: (s, v) => c1(s, v, 'c1_escarcha', s.escarcha.abierta),
+    cubre: ['pantalla:escarcha', 'auto:escarcha'] },
+  { id: 'pulido', capa: 'cristalizacion', abierta: (s, v) => c1(s, v, 'c1_pulido', s.escarcha.abierta), cubre: ['pulido'] },
+
+  // ---- Capa 2 · Fuego (beta) ----
+  { id: 'fundicion', capa: 'fuego', abierta: () => true, cubre: ['fundicion', ...AUTOS_BETA.map((k) => `auto:${k}`)] },
+  { id: 'temperatura', capa: 'fuego', abierta: () => true, cubre: ['temperatura'] },
+  { id: 'motor', capa: 'fuego', abierta: (s) => s.fuego.fundiciones > 0, cubre: SECTORES.map((k) => `sector:${k}`) },
+  { id: 'red_fuego', capa: 'fuego', abierta: (s) => s.fuego.fundiciones > 0,
+    cubre: ['eco', 'compactacion', 'inercia', 'presion', 'capilaridad', 'compactacion2'].map(fuego) },
+  { id: 'esquirlas_fuego', capa: 'fuego', abierta: (s) => s.fuego.fundiciones > 0, cubre: COMPRAS_ESQUIRLAS.map((k) => `esq:${k}`) },
+  { id: 'horno', capa: 'fuego', abierta: (s) => tieneFuego(s, 'estratos'),
+    cubre: [...['estratos', 'cristalografia', 'sedimento2', 'eco2', 'abismo'].map(fuego), ...MEJORAS_HORNO.map((k) => `horno:${k}`)] },
+  { id: 'lecho', capa: 'fuego', abierta: (s) => tieneFuego(s, 'sedimentacion'), cubre: [fuego('sedimentacion')] },
+  { id: 'desborde', capa: 'fuego', abierta: (s) => tieneFuego(s, 'cascada_plus') || tieneFuego(s, 'mutacion_plus'),
+    cubre: [fuego('cascada_plus'), fuego('mutacion_plus')] },
+  { id: 'escarcha_eterna', capa: 'fuego', abierta: (s) => tieneFuego(s, 'frio'),
+    cubre: [fuego('frio'), fuego('germen'), fuego('deshielo'), 'auto:escarcha_mejoras'] },
+  { id: 'relicario_fuego', capa: 'fuego', abierta: (s) => tieneFuego(s, 'engarces'), cubre: [fuego('engarces'), fuego('engarces2')] },
+  { id: 'cargas', capa: 'fuego', abierta: (s) => tieneFuego(s, 'defectos') || tieneFuego(s, 'defectos2'),
+    cubre: [fuego('defectos'), fuego('defectos2'), fuego('cristalografia2')] },
+  { id: 'fusion', capa: 'fuego', abierta: (s) => tieneFuego(s, 'ruptura'), cubre: [fuego('ruptura'), fuego('ruptura2')] },
+  { id: 'fundicion_auto', capa: 'fuego', abierta: (s) => tieneFuego(s, 'memoria'), cubre: [fuego('memoria'), 'auto:fundicion'] },
+  { id: 'cristales_s', capa: 'fuego', abierta: (s, v) => !!v.cristales_s || hitoCristales(s), cubre: ['cristales_s'] },
+  { id: 'ignicion', capa: 'fuego', abierta: (s, v) => !!v.capa3 || ignicion(s), cubre: ['ignicion'] },
+]
+
+/** Las pestañas: solo las capas alcanzadas; la de fuego, en la beta, desde que se puede fundir. */
+export const capasAyuda = (s: State, beta: boolean): CapaAyuda[] =>
+  capasVisibles(beta)
+    .filter((c) => c.abierta(s) || (c.id === 'fuego' && puedeFundir(s)))
+    .map((c) => c.id)
+
+const d = (x: number, dec = 4) => x.toLocaleString(txt.locale, { maximumFractionDigits: dec })
+const e = (log10: number) => `1e${Math.floor(log10 + 1e-9)}`
+const nombreNodo = (id: string) => txt.cristal.red.nodos[id][0].replace(/­/g, '')
+const lista = (xs: string[]) => xs.join(' · ')
+
+/** Los números de los textos, ya escritos: todos de config o del núcleo. */
+export function valores(s: State): Record<string, string> {
+  const C = CFG, R1 = CFG1, F = CFG2, M = C.mutaciones, U = C.compresion.umbrales_log10
+  const precios = NODOS_FUEGO.map((id) => F.red_fuego[id].precio)
+  const metas = DEFECTOS.map((id) => metaLog10(id))
+  const autos = Object.values(C.autocompradores)
+  const brasasCarga = F.defectos.brasas_por_carga.slice(2)
+  return {
+    // Capa 0
+    k: d(C.K_derrumbes_por_grano), punado: d(C.punado.granos), punadoS: d(C.punado.max_por_segundo),
+    tienda: d(C.revelado.tienda), caudalX: d(C.caudal.mult_por_nivel), caudalBase: d(C.caudal.granos_base),
+    ambarE: d(C.revelado.ambar), hitoCada: d(C.hito_colores.cada), hitoX: d(hitoColor(s)),
+    colores: lista(C.colores.slice(0, Math.max(1, s.coloresDesbloqueados)).map((c, i) => `${txt.colores[i]} ×${d(c.mult_por_nivel)}`)),
+    anilloG: d(C.anillos.granos_primer_anillo), anilloX: d(baseAnillo(s)),
+    compE: e(C.revelado.compresion_log10), densComp: d(C.compresion.densidad_por_nivel), metas: d(U.length),
+    meta0: e(U[0]), metaN: e(U[U.length - 1]),
+    cascComp: d(C.cascada.compresiones_para_desbloquear), cascC: d(C.cascada.c_por_nivel), cascMax: d(C.cascada.nivel_max),
+    cascEG: d(C.cascada.exp_G), cascEP: d(C.cascada.exp_penal),
+    mutComp: d(M.compresiones_para_desbloquear), mutE: e(M.energia_para_desbloquear_log10), mutMax: d(M.nivel_max),
+    mutNombres: lista(MUTACIONES.map((m) => txt.mutaciones[m])), mutCaudal: d(M.caudal.por_nivel), mutColores: d(M.colores.por_nivel),
+    mutExp: d(M.expansion.por_nivel), mutCasc: d(M.cascada.por_nivel),
+    autoPrimero: d(Math.min(...autos)), autoComp: d(C.autocompradores.compresion_auto), autoS: d(C.automatizacion.intervalo_s),
+    inf: e(C.infinito_log10),
+    offH: d(C.fuera_de_linea.tope_horas), offX: d(C.fuera_de_linea.eficiencia), offMin: d(C.fuera_de_linea.tope_horas * 60 * C.fuera_de_linea.eficiencia),
+    // Capa 1
+    crisPrimero: d(R1.cristales.primer_infinito), crisBase: d(R1.cristales.base_log10), tope: e(C.infinito_log10),
+    nodosRed: d(Object.keys(NODOS).length), nvRed: d(NIVEL_MAX_RED), pasoRed: d(10 ** Math.min(...R1.red.paso_nivel_log10)),
+    tipos: lista(TIPOS.map((t) => txt.cristal.relicario.tipos[t][0])), color0: txt.colores[0], casilleros: d(R1.relicario.casilleros),
+    cauce: d(R1.relicario.cauce_colores_pct_por_nivel), cascRel: d(R1.relicario.cascada_c_por_nivel), mutRel: d(R1.relicario.mutaciones_efecto_por_nivel),
+    nodoMemoria: nombreNodo('memoria'), memCasc: d(POR_MEMORIA.cascada), memMut: d(POR_MEMORIA.mutaciones), memInf: d(POR_MEMORIA.infinito),
+    infX: d(R1.infinito_auto.multiplicar_x),
+    estratosN: d(ESTRATOS), nodoEstratos: nombreNodo('estratos'), sumaGamma: d(R1.estratos.permeabilidad.suma_gamma), sumaW: d(R1.estratos.presion.suma_w),
+    nodoRuptura: nombreNodo('ruptura'), Q: d(R1.cristales.Q_ordenes_por_x10), blando: e(R1.cristales.blando_desde_log10), blandoX: d(R1.cristales.blando_factor),
+    nodoDefectos: nombreNodo('defectos'), defectosN: d(DEFECTOS.length), defMin: e(Math.min(...metas)), defMax: e(Math.max(...metas)),
+    escMeta: e(R1.estratos.meta_1_1_estrato8_log10), defectos11: d(DEFECTOS_11.length),
+    P0: d(R1.escarcha.punto_ruptura), xP: d(R1.escarcha.mejoras.umbral.x_P), div: d(R1.escarcha.esquirlas_por_ruptura_div),
+    xCrec: d(R1.escarcha.mejoras.crecimiento.x), xBrillo: d(R1.escarcha.mejoras.brillo.x_m),
+    pulC0: d(R1.escarcha.pulido.c0), pulPaso: d(R1.escarcha.pulido.paso),
+    // Capa 2
+    autosBeta: lista(AUTOS_BETA.map((k) => txt.automat.nombres[k])), autosBetaF: d(F.fundicion.auto_estratos_fundiciones),
+    fundReq: e(F.fundicion.requisito_log10), brD: d(F.fundicion.brasas_desde_log10), brQ: d(F.fundicion.brasas_exp), mb: d(F.fundicion.M_B),
+    t0: d(F.temperatura.inicial), porBrasa: d(F.temperatura.por_brasa), expBrasas: d(F.temperatura.exp_brasas), densK: d(F.temperatura.densidad_por_K),
+    repartos: d(F.motor.repartos_iniciales.length),
+    efMotor: lista(SECTORES.map((k) => `${txt.fuego.motor.sectores[k]} ${d(F.motor.efecto[k])}`)),
+    nodosFuego: d(NODOS_FUEGO.length), precioMin: d(Math.min(...precios)), precioMax: d(Math.max(...precios)),
+    esqNombre: txt.cristal.escarcha.fuego.esquirla_fuego[0], geoNombre: txt.cristal.escarcha.fuego.geoda[0],
+    esqX: d(F.esquirlas_fuego.esquirla_fuego.x), esqCx: d(F.esquirlas_fuego.esquirla_fuego.costo_x),
+    geoX: d(F.esquirlas_fuego.geoda.x), geoCx: d(F.esquirlas_fuego.geoda.costo_x),
+    hornoNombre: txt.fuego.nombres.estratos.replace(/^(El|The) /, (_, a: string) => `${a.toLowerCase()} `), hornoMejoras: lista(MEJORAS_HORNO.map((k) => txt.fuego.horno.nombres[k])),
+    v0: d(F.horno.v0), expS8: d(F.horno.exp_s8), hornoTx: d(F.horno.mejoras.temperatura.x), calorK: d(F.horno.mejoras.calor_latente.K),
+    lechoNombre: txt.fuego.nombres.sedimentacion, nLecho: d(U.length), lechoUx: d(F.liberaciones.lecho_umbral_x), lechoD: d(F.liberaciones.lecho_densidad),
+    desbNombre: txt.fuego.nombres.cascada_plus, metaNombre: txt.fuego.nombres.mutacion_plus,
+    rinde: d(F.liberaciones.rinde), pasoExtra: d(F.liberaciones.paso_extra),
+    friaNombre: txt.fuego.nombres.frio, escM: d(F.escarcha_eterna.M), escD: d(F.escarcha_eterna.esq_d), escE: d(F.escarcha_eterna.esq_exp),
+    escPaso: d(F.escarcha_eterna.paso_x),
+    escMejoras: lista(['crecimiento', 'brillo', 'umbral'].map((k) => txt.cristal.escarcha.eterna.mejoras[k][0])),
+    relNombre: txt.fuego.nombres.engarces, relX: d(F.red_fuego.engarces.casilleros_x), casillerosFuego: d(R1.relicario.casilleros * F.red_fuego.engarces.casilleros_x),
+    tiposN: d(TIPOS.length),
+    fallas: txt.fuego.nombres.defectos, fallas2: txt.fuego.nombres.defectos2, cargas: d(CARGAS),
+    recCarga: d((F.defectos.recompensa_exp_carga5 - 1) / (CARGAS - 1)), brasasCargas: lista(brasasCarga.map((b) => d(b))),
+    mbCarga: d(F.defectos.MB_x_por_carga),
+    fusionNombre: txt.fuego.nombres.ruptura, fusion2Nombre: txt.fuego.nombres.ruptura2,
+    topeL: d(Math.floor(C.infinito_log10)), softExp: d(F.fundicion.cristales_soft_exp), fusionX: d(F.red_fuego.ruptura2.brasas_exp_x),
+    memEterna: txt.fuego.nombres.memoria, autoX: d(F.red_fuego.memoria.autocompradores_x),
+    cpsT: d(F.cristales_por_segundo.temperatura), cpsX: d(F.cristales_por_segundo.x),
+    ign: d(F.temperatura.ignicion), falta: d(Math.max(0, Math.ceil(F.temperatura.ignicion - temperatura(s)))),
+  }
+}
+
+export interface Entrada {
+  id: string
+  abierta: boolean
+  titulo: string
+  req: string
+  que: string
+  como: string
+  numeros: string[]
+  consejo: string
+}
+
+/** Una entrada lista para mostrar. Bloqueada: "???" y su requisito, nada más (sin spoilers). */
+export function entrada(m: Mecanica, s: State, v: Vistos, n = valores(s)): Entrada {
+  const t = txt.ayuda.m[m.id]
+  const req = t.req(n)
+  if (!m.abierta(s, v)) return { id: m.id, abierta: false, titulo: txt.secreto, req, que: '', como: '', numeros: [], consejo: '' }
+  return { id: m.id, abierta: true, titulo: t.titulo, req, que: t.que(n), como: t.como(n), numeros: t.numeros(n), consejo: t.consejo(n) }
+}

@@ -2,7 +2,11 @@
 
 Historia completa hasta la 1.0: `docs/historial/progreso_hasta_1.0.md` (no leer salvo pedido).
 
-## Estado (2026-11-29)
+## Estado (2026-11-30)
+
+**2026-11-30, Ayuda por capas (rama `julian/ayuda-por-capas`, sin publicar):** la pantalla Ayuda (antes "Cómo funciona") tiene una pestaña por capa alcanzada, con las de Logros (`PestanasCapa`); la de Fuego, solo en la beta y desde que se puede fundir. Una ficha por mecánica (10 de la Arena, 9 de la Cristalización, 15 del Fuego): qué es, cómo se desbloquea, cómo funciona, números que importan (de config, `valores` en `src/ui/ayudaCapas.ts`), consejo y "Para curiosos" con las fórmulas de antes. Lo no descubierto sale "???" con su requisito. Celular: lista o ficha, una a la vez. Se sacaron los textos viejos (`guia.secciones`, con números escritos a mano). `tests/ayuda.test.ts`: cada mecánica del código (tienda, autocompradores, pantallas, sectores, nodos de fuego, Horno, compras con Brasas) tiene ficha y lo bloqueado sale "???". `npm test` 713 en verde (7 nuevos), build, typecheck y svelte-check 0. Mirado en 1366×768 y 390×844 (360×640 por medición: el panel recorta la captura), Reducir destellos sin animación. Pendiente: Docs vs. código, en el PR (Calor latente 90 K en `temperatura_motor.md` y 50 K en config/`horno.md`; el nodo de fuego Resonancia sigue existiendo).
+
+### Antes del 2026-11-30
 
 **2026-11-29, publicada:** build de `003e0b9` en https://feli202.github.io/avalancha/ (`main` a9ea5fa): sin Segundo embudo ni Resonancia; quedan la Compresión 1 a los 5 min y los destellos ≤ 3/s. `version.json` y el sitio verificados, consola sin errores; una partida de la build de0ebe8 carga bien.
 
