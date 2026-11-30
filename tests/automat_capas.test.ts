@@ -1,0 +1,79 @@
+// Automatización en pestañas por capa: cada automático va en la pestaña de su capa, se ve donde tiene que verse y conserva
+// su interruptor (el estado sigue en `s.auto` / `s.automat`; la pestaña elegida va en los ajustes, no en la partida).
+import { describe, expect, it } from 'vitest'
+import { AUTOS, AUTOS_BETA, CFG2, COMPRAS_AUTO, estadoInicial, type State } from '../src/core'
+import { deserializar, serializar, type Partida } from '../src/guardado/guardado'
+import { GRUPOS_AUTO, gruposVisibles, tieneAuto } from '../src/ui/automatCapas'
+import { capasVisibles, type CapaId } from '../src/ui/logros'
+import MITAD_CAPA1 from './fixtures/mitad_capa1.json?raw'
+
+const CAPAS: CapaId[] = ['pila', 'cristalizacion', 'fuego']
+const deCapa = (c: CapaId) => GRUPOS_AUTO[c].flat().flatMap((g) => g.autos)
+const visibles = (s: State, beta: boolean, c: CapaId) => gruposVisibles(s, beta, c).flat().flatMap((g) => g.autos)
+const MARCA = { codigo: 'ABCD2345', desde: 1.71e12 }
+const partida = (estado: State, beta = false): Partida => ({ estado, guardadoEn: 1.7e12, vistos: {}, record: 0, logros: {}, ...(beta ? { beta: MARCA } : {}) })
+
+describe('Automatización: cada automático en la pestaña de su capa', () => {
+  it('cada interruptor está en una sola pestaña', () => {
+    const todos = CAPAS.flatMap(deCapa).filter((k) => k !== 'regla')
+    expect([...todos].sort()).toEqual([...AUTOS].sort())
+    expect(new Set(todos).size).toBe(todos.length)
+  })
+  it('Capa 0: Arena (Caudal, colores, Cascada, Mutaciones) y Compresión', () => {
+    expect(GRUPOS_AUTO.pila.flat().map((g) => [g.id, g.autos])).toEqual([['arena', COMPRAS_AUTO], ['compresion', ['compresion_auto']]])
+  })
+  it('Capa 1: Infinito, Escarcha y la regla de reliquias', () => {
+    expect(deCapa('cristalizacion').sort()).toEqual(['escarcha', 'escarcha_mejoras', 'infinito', 'regla'])
+  })
+  it('Capa 2: Fundición y los Estratos (Permeabilidad y Presión)', () => {
+    expect(GRUPOS_AUTO.fuego.flat().map((g) => [g.id, g.autos])).toEqual([['fundicion', ['fundicion']], ['estratos', AUTOS_BETA]])
+  })
+  it('la pestaña de la Capa 2 existe solo con la marca de beta', () => {
+    expect(capasVisibles(false).map((c) => c.id)).toEqual(['pila', 'cristalizacion'])
+    expect(capasVisibles(true).map((c) => c.id)).toEqual(CAPAS)
+  })
+})
+
+describe('Automatización: qué se ve en cada pestaña', () => {
+  it('partida nueva: la siguiente de cada capa como silueta, nada más', () => {
+    const s = estadoInicial()
+    expect(visibles(s, false, 'pila')).toEqual(['caudal'])
+    expect(visibles(s, false, 'cristalizacion')).toEqual(['infinito'])
+  })
+  it('a mitad de la Capa 1: todo lo que tiene aparece en su pestaña y en ninguna otra', () => {
+    const s = deserializar(MITAD_CAPA1).estado
+    const tiene = AUTOS.filter((k) => tieneAuto(s, false, k))
+    expect(tiene.length).toBeGreaterThan(5)
+    for (const k of tiene) {
+      const en = CAPAS.filter((c) => c !== 'fuego' && visibles(s, false, c).includes(k))
+      expect(en, k).toEqual([CAPAS.find((c) => deCapa(c).includes(k))])
+    }
+  })
+  it('Estratos: en la pestaña de fuego solo con la marca; cerrados antes de la 2.ª Fundición', () => {
+    const s = { ...estadoInicial(), fuego: { ...estadoInicial().fuego, fundiciones: 1 } }
+    expect(visibles(s, true, 'fuego')).toEqual(['fundicion', ...AUTOS_BETA])
+    for (const k of AUTOS_BETA) expect(visibles(s, false, 'fuego')).not.toContain(k)
+    for (const k of AUTOS_BETA) expect(tieneAuto(s, true, k)).toBe(false)
+    const n = { ...s, fuego: { ...s.fuego, fundiciones: CFG2.fundicion.auto_estratos_fundiciones } }
+    for (const k of AUTOS_BETA) expect(tieneAuto(n, true, k)).toBe(true)
+  })
+})
+
+describe('Automatización: los interruptores quedan como estaban', () => {
+  it('guardar y cargar conserva cada interruptor y cada ajuste, también en la beta', () => {
+    for (const beta of [false, true]) {
+      const base = deserializar(MITAD_CAPA1).estado
+      const auto = Object.fromEntries(AUTOS.map((k, i) => [k, i % 3 !== 0]))
+      const automat = { ...base.automat, intervalo: { ...base.automat.intervalo, caudal: 7 }, cantidad: { ...base.automat.cantidad, jade: 10 as const } }
+      const s = deserializar(serializar(partida({ ...base, auto, automat }, beta))).estado
+      expect(s.auto).toEqual(auto)
+      expect(s.automat).toEqual(automat)
+    }
+  })
+  it('una partida guardada antes de las pestañas carga con los mismos interruptores', () => {
+    const texto = MITAD_CAPA1
+    const guardados = JSON.parse(texto).estado.auto as Record<string, boolean>
+    const s = deserializar(texto).estado
+    for (const [k, v] of Object.entries(guardados)) expect(s.auto[k], k).toBe(v)
+  })
+})

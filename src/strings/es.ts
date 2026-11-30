@@ -131,8 +131,8 @@ export const es = {
     titulo: 'Automatización',
     encender: 'Encender todo',
     apagar: 'Apagar todo',
-    compras: 'Compras',
-    reinicios: 'Reinicios',
+    /** Los grupos de cada pestaña de capa (automatCapas.ts). */
+    grupos: { arena: 'Arena', compresion: 'Compresión', cristalizacion: 'Cristalización', reliquias: 'Reliquias', escarcha: 'Escarcha', fundicion: 'Fundición', estratos: 'Estratos' } as Record<string, string>,
     nombres: { caudal: 'Caudal', cascada: 'Cascada', mutaciones: 'Mutaciones', compresion_auto: 'Compresión', infinito: 'Infinito', escarcha: 'Romper la Escarcha', escarcha_mejoras: 'Mejoras de la Escarcha', fundicion: 'Fundición', estratos_perm: 'Permeabilidad de los estratos', estratos_pres: 'Presión de los estratos' } as Record<string, string>,
     que: { cascada: 'Lo más barato primero, dejando Energía para los colores', mutaciones: 'Las cuatro, lo más barato primero', estratos_perm: 'El estrato más barato primero, dejando Cristales para la Red', estratos_pres: 'El estrato más barato primero, dejando Cristales para la Red' } as Record<string, string>,
     interruptor: (n: string) => `Autocomprador de ${n}`,
