@@ -48,7 +48,7 @@
 {:else}
   <div class="fundicion">
     <p>{f.que}</p>
-    <button class="gema" disabled={!puede || !!juego.cinematica} onclick={fundir}>
+    <button class="gema fuego" disabled={!puede || !!juego.cinematica} onclick={fundir}>
       {f.fundir}<span class="num">{f.daria(formato(brasasAlFundir(s)))}</span>
     </button>
     <p class="chico num">{puede ? f.hechas(s.fuego.fundiciones) : f.requisito}</p>
@@ -62,7 +62,7 @@
       {#if primera}<dl>{#each f.tabla as [rot, que]}<div><dt>{rot}</dt><dd>{que}</dd></div>{/each}</dl>
       {:else}<p class="num">{f.confirmaDa(formato(brasasAlFundir(s)))}</p>{/if}
       <div class="acciones">
-        <button class="gema" use:enfocar onclick={confirmar}>{f.confirmar}</button>
+        <button class="gema fuego" use:enfocar onclick={confirmar}>{f.confirmar}</button>
         <button class="secundario" onclick={() => (preguntar = false)}>{f.cancelar}</button>
       </div>
     </div>
@@ -79,7 +79,7 @@
         <dl class="num">{#each resumen.filas as [rot, val]}<div><dt>{rot}</dt><dd>{val}</dd></div>{/each}</dl>
       </div>
       <div class="acciones">
-        <button class="gema" disabled={!url} onclick={descargar}>{txt.resumen.descargar}</button>
+        <button class="gema fuego" disabled={!url} onclick={descargar}>{txt.resumen.descargar}</button>
         <button class="secundario" use:enfocar onclick={cerrarResumen}>{txt.cristal.seguir}</button>
       </div>
     </div>
@@ -90,7 +90,7 @@
   .fundicion { display: grid; gap: 0.5rem; justify-items: center; }
   p { margin: 0; color: var(--tenue); font-size: 0.9375rem; text-wrap: balance; }
   .chico { font-size: 0.8125rem; }
-  .fundicion .gema { display: inline-flex; gap: 0.6rem; align-items: baseline; min-height: 2.75rem; padding: 0 1.25rem; font-weight: 600; --c: #ff8a3d; }
+  .fundicion .gema { display: inline-flex; gap: 0.6rem; align-items: baseline; min-height: 2.75rem; padding: 0 1.25rem; font-weight: 600; }
   .fundicion .gema span { font-weight: 400; font-size: 0.875rem; opacity: 0.85; }
 
   /* Beta, en la Arena: la misma fila sin caja que Comprimir e Infinito, pero de brasa. La raya de arriba es una veta de lava
@@ -134,7 +134,7 @@
   dt { font-weight: 600; color: #ffb27a; }
   dd { margin: 0.1rem 0 0; color: var(--tenue); font-size: 0.9375rem; }
   .acciones { display: flex; gap: 0.75rem; flex-wrap: wrap; }
-  .acciones .gema { min-height: 2.75rem; padding: 0 1.25rem; font-weight: 600; --c: #ff8a3d; }
+  .acciones .gema { min-height: 2.75rem; padding: 0 1.25rem; font-weight: 600; }
   .secundario { min-height: 2.75rem; padding: 0 1rem; border: 1px solid var(--borde); background: none; color: var(--tenue); font: inherit; cursor: var(--mano, pointer); }
   /* El resumen de la Capa 1 (el mismo de la pantalla pública de la Capa 2): la foto a la izquierda, las filas a la derecha. */
   .resumen-pop { width: min(100%, 30rem); }

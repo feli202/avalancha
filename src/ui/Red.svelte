@@ -451,7 +451,7 @@
         {#if tieneFuego(s, elegido)}<p class="estado fuego">{f.encendido}</p>
         {:else}
           {#if n < NIVEL_MAX_RED}<p class="estado fuego">{f.pideNv4}</p>{/if}
-          <button class="compra gema" style:--c="#ff8a3d" aria-disabled={!puedeComprarFuego(s, elegido)} onclick={encender}
+          <button class="compra gema fuego" aria-disabled={!puedeComprarFuego(s, elegido)} onclick={encender}
             aria-label="{f.encender} {f.nombres[elegido]}. {f.precio(precioFuego(elegido))}">
             <span>{f.encender}</span><span class="num costo">{f.precio(precioFuego(elegido))}</span>
           </button>
