@@ -3,7 +3,7 @@
   // de arena teñida con el color de su nivel; los completos se unen a sus vecinos con escarcha. La red llena su caja
   // (el viewBox se ajusta a los nodos) y la ficha del elegido va al costado (debajo en el celular).
   import {
-    ABRE_RED, ANILLO3, NIVEL_MAX_RED, NODOS, abierto, anillo, comprarRed, costoRed, escarchaAbierta, nivelRed, puedeComprarRed, requisitoRed, vecinos,
+    ABRE_RED, ANILLO3, NIVEL_MAX_RED, NODOS, abierto, anillo, comprarRed, compraGrande, costoRed, escarchaAbierta, nivelRed, puedeComprarRed, requisitoRed, vecinos,
     CFG, CFG2, precioFuego, puedeComprarFuego, tieneFuego,
   } from '../core'
   import { esBeta } from '../guardado/guardado'
@@ -11,6 +11,7 @@
   import { txt } from '../strings'
   import { ajustes, quieto } from './ajustes.svelte'
   import { formato } from './formato'
+  import { apretarNodo, mantener } from './mantener'
   import { comprarFuegoYa, juego } from './juego.svelte'
   import { elegido as elegido_ } from './logros'
   import { REDES } from '../render/paletas'
@@ -240,10 +241,13 @@
   let derrumbe = $state<{ id: string; k: number } | null>(null)
   let k = 0
 
-  function comprar() {
-    const id = elegido, antes = juego.s
+  /** Compra un nivel del nodo (botón de la ficha, doble toque o mantener sobre el nodo). Devuelve si mantener apretado
+   *  puede seguir: no en el nivel máximo, sin Cristales ni después de una compra que cambia mucho la partida. */
+  function comprar(id = elegido): boolean {
+    elegido = id
+    const antes = juego.s
     const nuevo = comprarRed(antes, id)
-    if (nuevo === antes) return
+    if (nuevo === antes) return false
     sonido.compra('other')
     if (nivelRed(nuevo, id) === ABRE_RED && !quieto()) {
       const esta = { id, k: ++k }
@@ -256,6 +260,23 @@
     }
     juego.s = nuevo
     ver = null // la ficha vuelve a "Ahora · Siguiente" con el nivel nuevo
+    pulso(id)
+    return !compraGrande(antes, nuevo, id)
+  }
+
+  // Cada compra: un aro del color del nivel que se abre desde el nodo. El brillo del nodo, a lo sumo 3 veces por segundo
+  // (WCAG 2.3.1); con Reducir destellos, sin brillo y el aro también a lo sumo 3 por segundo.
+  const PULSO_MS = 340
+  let ultimoPulso = -Infinity
+  function pulso(id: string) {
+    const g = svg?.querySelector(`[data-nodo="${id}"]`), ahora = performance.now(), libre = ahora - ultimoPulso >= PULSO_MS
+    if (!g || (quieto() && !libre)) return
+    g.querySelector('.pulso')?.animate(
+      [{ opacity: quieto() ? 0.55 : 1, transform: 'scale(0.9)', strokeWidth: '4px' }, { opacity: 0, transform: 'scale(1.45)', strokeWidth: '1px' }],
+      { duration: 420, easing: 'cubic-bezier(0.2, 0.7, 0.3, 1)' })
+    if (!libre) return
+    ultimoPulso = ahora
+    if (!quieto()) g.animate([{ filter: 'brightness(1.55)' }, { filter: 'brightness(1)' }], { duration: 260, easing: 'ease-out' })
   }
 
   function tecla(e: KeyboardEvent, id: string) {
@@ -299,8 +320,8 @@
           <g
               class="nodo {v.modo}" class:elegido={v.id === elegido} class:visto={v.id === hover}
               class:cae={derrumbe?.id === v.id} transform="translate({v.x} {v.y})" data-guia={v.id === orden3[0] ? 'c1_anillo3' : undefined}
-              role="button" tabindex="0" aria-pressed={v.id === elegido} aria-label="{titulo(v.id)}, {r.nivel(v.n)}"
-              onclick={() => (elegido = v.id)} onkeydown={(e) => tecla(e, v.id)}
+              role="button" tabindex="0" aria-pressed={v.id === elegido} aria-label="{titulo(v.id)}, {r.nivel(v.n)}" data-nodo={v.id}
+              onclick={() => (elegido = v.id)} use:apretarNodo={() => comprar(v.id)} onkeydown={(e) => tecla(e, v.id)}
               onpointerenter={() => (hover = v.id)} onpointerleave={() => (hover = null)}
             >
               <circle class="toque" r={v.r + 12} />
@@ -357,6 +378,7 @@
                   {/each}
                 </g>
               {/if}
+              <circle class="pulso" r={v.r + 6} stroke={hex[Math.max(0, v.n - 1)]} />
               {#if derrite && ANILLO3.has(v.id)}
                 <!-- El bloque de hielo grueso: se agrieta, gotea y se derrite (uno detrás de otro alrededor del rombo). -->
                 <g class="derrite" style:--d="{orden3.indexOf(v.id) * 110}ms">
@@ -435,7 +457,7 @@
         {/if}
       {/if}
       {#if n < NIVEL_MAX_RED && !oculto(elegido)}
-        <button class="compra gema" style:--c="var({COLORES[n]})" aria-disabled={!puedeComprarRed(s, elegido)} onclick={comprar}
+        <button class="compra gema" style:--c="var({COLORES[n]})" aria-disabled={!puedeComprarRed(s, elegido)} use:mantener={() => comprar()}
           aria-label="{r.comprar(n + 1)}. {r.costo(formato(costoRed(elegido, n), true))}">
           <span>{r.comprar(n + 1)}</span><span class="num costo">{formato(costoRed(elegido, n), true)}</span>
         </button>
@@ -454,6 +476,7 @@
   /* El zoom queda adentro de esta caja; los bordes se desvanecen: la Red sigue más allá. */
   .escena > svg {
     position: absolute; inset: 0; width: 100%; height: 100%; font-family: inherit; touch-action: none; cursor: grab;
+    user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; /* mantener el dedo sobre un nodo compra: sin menú ni selección */
     --borde-fundido: 1.5rem;
     mask-image: linear-gradient(to right, transparent, #000 var(--borde-fundido), #000 calc(100% - var(--borde-fundido)), transparent),
       linear-gradient(to bottom, transparent, #000 var(--borde-fundido), #000 calc(100% - var(--borde-fundido)), transparent);
@@ -478,6 +501,7 @@
   .nodo { cursor: var(--mano, pointer); outline: none; }
   .nodo image { image-rendering: pixelated; }
   .toque { fill: transparent; }
+  .pulso { fill: none; opacity: 0; pointer-events: none; transform-box: fill-box; transform-origin: center; vector-effect: non-scaling-stroke; }
   .aro { fill: none; stroke: var(--escarcha); stroke-width: 1; transition: opacity 0.15s; }
   .nodo.visto .borde, .nodo:focus-visible .borde { opacity: 1; }
   .nodo:focus-visible .toque { stroke: var(--hielo); stroke-width: 1.5; stroke-dasharray: 3 3; }

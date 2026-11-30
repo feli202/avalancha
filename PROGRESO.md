@@ -2,7 +2,9 @@
 
 Historia completa hasta la 1.0: `docs/historial/progreso_hasta_1.0.md` (no leer salvo pedido).
 
-## Estado (2026-11-29)
+## Estado (2026-11-30)
+
+**2026-11-30, comprar nodos más rápido (para todos, sin publicar; rama `julian/nodos-mejora-rapida`):** el botón de mejora de la Red compra manteniendo apretado (una al apretar, pausa de 0,3 s y cada vez más rápido, el `mantener` de los Estratos). Sobre el nodo del árbol: doble clic/toque = 1 nivel; mantener quieto 0,4 s = compra seguida con el mismo ritmo; un toque sigue solo eligiendo el nodo y un arrastre o pellizco no compra. Se corta al soltar, al salir, sin Cristales o en Violeta, y frena en el nivel que abre a los vecinos o si Memoria salta la corrida (`compraGrande` en `src/core/red.ts`). Cada compra: aro del color del nivel y brillo corto (≤ 3/s; con Reducir destellos solo el aro). `npm test` en verde (los 3 tests pesados dieron timeout con la máquina cargada y pasan solos), svelte-check 0, build ok. Mirado en 1366×768, 390×844 y 360×640 con y sin Reducir destellos (`capturas/nodos_mejora/`, `scripts/capturas-nodos.mjs`), sin scroll; interacciones probadas con eventos de puntero en el navegador (toque, doble, arrastre, mantener, freno en nv1, corte sin Cristales). Fps no medidos; nunca en un celular real.
 
 **2026-11-29, publicada:** build de `003e0b9` en https://feli202.github.io/avalancha/ (`main` a9ea5fa): sin Segundo embudo ni Resonancia; quedan la Compresión 1 a los 5 min y los destellos ≤ 3/s. `version.json` y el sitio verificados, consola sin errores; una partida de la build de0ebe8 carga bien.
 
