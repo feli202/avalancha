@@ -429,10 +429,10 @@
           <svg viewBox="-8 -8 16 16" aria-hidden="true"><path d={ICONOS[k]} /></svg>
           <span class="nombre">{m.sectores[k]}</span>
           <span class="ctl">
-            <button class="paso" aria-label={m.menos(m.sectores[k])} disabled={rep[i] <= 0} onclick={() => pasoPct(i, -5)}>−</button>
+            <button class="gema fuego paso" aria-label={m.menos(m.sectores[k])} disabled={rep[i] <= 0} onclick={() => pasoPct(i, -5)}>−</button>
             <label><input class="num" type="number" min="0" max="100" step="1" value={pct(rep[i])} aria-label={m.parte(m.sectores[k])}
               onchange={(e) => ponerPct(i, +e.currentTarget.value)} /><span>%</span></label>
-            <button class="paso" aria-label={m.mas(m.sectores[k])} disabled={rep[i] >= 1} onclick={() => pasoPct(i, 5)}>+</button>
+            <button class="gema fuego paso" aria-label={m.mas(m.sectores[k])} disabled={rep[i] >= 1} onclick={() => pasoPct(i, 5)}>+</button>
           </span>
           <span class="efecto num">{efecto(k)}</span>
         </li>
@@ -615,12 +615,7 @@
   .beta .nombre { color: var(--c); }
   .efecto { grid-area: e; font-size: 0.8125rem; color: var(--c); }
   .ctl { grid-area: c; display: flex; align-items: center; }
-  .paso {
-    width: 2.75rem; height: 2.75rem; border: 0; background: none; color: var(--ceniza); font: inherit; font-size: 1.25rem; cursor: var(--mano, pointer);
-  }
-  .paso:hover:not(:disabled) { color: #fff; }
-  .paso:disabled { opacity: 0.3; cursor: var(--flecha, default); }
-  .paso:focus-visible { outline: 2px solid #ffd9b0; outline-offset: -4px; }
+  .paso { --b: 0.55rem; width: 2.5rem; height: 2.5rem; margin-inline: 0.15rem; padding: 0; font-size: 1.25rem; }
   label { display: flex; align-items: baseline; gap: 0.1rem; border-bottom: 1px solid rgb(255 220 190 / 0.25); }
   label span { color: var(--ceniza); font-size: 0.8125rem; }
   input {

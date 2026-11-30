@@ -21,8 +21,12 @@ export const relicarioFuego = (s: State) => tieneFuego(s, 'engarces')
 const lava = (s: State) => tieneFuego(s, 'engarces2')
 export const espacios = (s: State) =>
   Math.max(1, efectoRed(s, 'engarces', 'espacios', 1), efectoRed(s, 'engarces2', 'espacios', 1)) + (lava(s) ? CFG2.red_fuego.engarces2.espacios : 0)
-/** Engarces II: la fusión puede ser automática (con el Relicario de fuego, siempre). */
-export const fusionAutomatica = (s: State) => (s.red.engarces2 ?? 0) >= 1 || relicarioFuego(s)
+/** Engarces II: la fusión puede ser automática (con el Relicario de fuego, siempre). Una vez que fundiste sigue abierta:
+ * Fundir reinicia la Red y Engarces II (1e192) siempre está comprado antes de los 1e308 que pide fundir. */
+export const fusionAutomatica = (s: State) => (s.red.engarces2 ?? 0) >= 1 || relicarioFuego(s) || s.fuego.fundiciones > 0
+/** La fusión automática está corriendo: abierta y el interruptor prendido (el Relicario de fuego, "todo automático", no tiene
+ * interruptor). La única condición de fusionar solas: el bucle, elegir y pulir la usan. */
+export const fusionSola = (s: State) => fusionAutomatica(s) && (s.relicario.regla.fusionar || relicarioFuego(s))
 /** Casilleros del inventario: tamaño fijo de config, × 2 con el Relicario de fuego. */
 export const casilleros = (s: State) => R.casilleros * (relicarioFuego(s) ? CFG2.red_fuego.engarces.casilleros_x : 1)
 /** Sin casillero libre la reliquia nueva va a la espera (hasta fusionar o hacer lugar). */
@@ -77,8 +81,7 @@ export function fusionarTodo(s: State): State {
 
 /** "Fusionar solas" en el bucle (cada tick): no solo al elegir, así fusiona también lo que ya estaba al prender el
  * interruptor, al comprar Engarces II o al cargar la partida. Mismas condiciones que "Fusionar" a mano (fusionables). */
-export const fusionarSolas = (s: State): State =>
-  s.relicario.regla.fusionar && fusionAutomatica(s) && fusionables(s).length ? fusionarTodo(s) : s
+export const fusionarSolas = (s: State): State => (fusionSola(s) && fusionables(s).length ? fusionarTodo(s) : s)
 
 // ---------- Pulido (SPEC_CAPA1 §5, 1.2): Esquirlas por un color, sin fusionar ----------
 
@@ -97,7 +100,7 @@ export function pulir(s: State, id: number): State {
   let n = conRel(s, { piezas: s.relicario.piezas.map((x) => (x.id === id ? { ...x, nivel: x.nivel + 1 } : x)) })
   n = { ...n, escarcha: { ...n.escarcha, esquirlas: n.escarcha.esquirlas - costoPulido(s, p.nivel) } }
   if (relicarioFuego(n)) return ordenarDeFuego(n)
-  return s.relicario.regla.fusionar && fusionAutomatica(n) ? fusionarTodo(n) : n
+  return fusionSola(n) ? fusionarTodo(n) : n
 }
 
 // ---------- disolver: hacer lugar sin fusionar ----------
@@ -169,7 +172,7 @@ export function elegir(s: State, t: string): State {
   const faltan = Math.max(1, rel.faltan) - 1
   const sigue = faltan ? { faltan } : { pendiente: 0, faltan: 0, foto: '' }
   let n = conRel(s, { piezas: [...rel.piezas, p], ultimo: t, ...sigue })
-  if (rel.regla.fusionar && fusionAutomatica(n)) n = fusionarTodo(n)
+  if (fusionSola(n)) n = fusionarTodo(n)
   // Lleno y la nueva completa tres iguales: se fusionan (si esperara aparte, esas tres nunca se podrían juntar).
   const g = n.relicario.piezas.length > casilleros(s) ? fusionables(n).find((x) => x.includes(p.id)) : undefined
   if (g) n = fusionar(n, g)

@@ -68,18 +68,18 @@ describe('balance: jugador atento (revisa cada 15 s, con autocompradores)', () =
     )
   })
 
-  it('primera Compresión entre 13 y 17 min', () => {
-    expect(p.compresiones[0]).toBeGreaterThanOrEqual(13)
-    expect(p.compresiones[0]).toBeLessThanOrEqual(17)
+  it('primera Compresión entre 4 y 7 min', () => {
+    expect(p.compresiones[0]).toBeGreaterThanOrEqual(4)
+    expect(p.compresiones[0]).toBeLessThanOrEqual(7)
   })
   it('17 compresiones en total', () => expect(p.compresiones.length).toBe(17))
-  it('primera Mutación entre 120 y 140 min', () => {
-    expect(p.primeraMutacion).toBeGreaterThanOrEqual(120)
-    expect(p.primeraMutacion).toBeLessThanOrEqual(140)
+  it('primera Mutación entre 110 y 130 min', () => {
+    expect(p.primeraMutacion).toBeGreaterThanOrEqual(110)
+    expect(p.primeraMutacion).toBeLessThanOrEqual(130)
   })
-  it('Infinito entre 195 y 225 min', () => {
-    expect(p.infinito).toBeGreaterThanOrEqual(195)
-    expect(p.infinito).toBeLessThanOrEqual(225)
+  it('Infinito entre 185 y 215 min', () => {
+    expect(p.infinito).toBeGreaterThanOrEqual(185)
+    expect(p.infinito).toBeLessThanOrEqual(215)
   })
   it('ninguna corrida de más de 17 min', () => expect(Math.max(...p.corridas)).toBeLessThanOrEqual(17))
   it('Infinito a ±5 % del objetivo de config.json', () => {

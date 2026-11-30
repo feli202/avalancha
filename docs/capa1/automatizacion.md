@@ -13,9 +13,12 @@ Una sola regla (`autoDisponible`) decide si un autocomprador existe para la econ
 ## Panel
 
 - Ítem neutro en la barra de capas (abajo, separado por una línea), no es una capa.
-- "Encender todo" / "Apagar todo".
-- **Compras**: Caudal, cuatro colores, Cascada, Mutaciones; cada una con intervalo (mínimo 1 s), cantidad (×1 / ×10 / Máx) e interruptor. En la beta, al final, Permeabilidad y Presión de los estratos (solo interruptor; cerrados con "Fundí 2 veces" hasta la 2.ª Fundición).
-- **Reinicios**: Compresión automática (al llegar al umbral / esperar X s más) e Infinito automático (apenas llega; con Romper: al llegar a X Cristales o Multiplicar ×N) con la regla de reliquias ([relicario.md](relicario.md)).
-- Se ven los que el jugador tiene y el siguiente como silueta con lo que lo desbloquea.
-- Celular: pestañas Compras / Reinicios (una lista a la vez) y controles de 44 px.
-- Lo automático no destella ni suena.
+- "Encender todo" / "Apagar todo" (de todas las pestañas).
+- **Pestañas por capa** (2026-11-30), las de Logros (`PestanasCapa`): Arena, Cristalización y, solo con la marca de beta, Fuego. Una capa no alcanzada se ve gris con su requisito. La elegida se recuerda en los ajustes (`pestanaAutomat`, como `pestanaLogros`); los interruptores siguen en `s.auto` / `s.automat` (sin migración). Qué va en cada una: `GRUPOS_AUTO` en `src/ui/automatCapas.ts`, test `tests/automat_capas.test.ts`.
+  - **Arena**: grupo Arena (Caudal, cuatro colores, Cascada, Mutaciones; cada una con intervalo mínimo 1 s, cantidad ×1 / ×10 / Máx e interruptor) y grupo Compresión (al llegar al umbral / esperar X s más).
+  - **Cristalización**: Infinito automático (apenas llega; con Romper: al llegar a X Cristales o Multiplicar ×N), Escarcha (Romper la Escarcha, o Deshielo automático con la Escarcha eterna) y Reliquias (la regla, [relicario.md](relicario.md), visible con el Infinito automático).
+  - **Fuego**: Fundición automática y Estratos (Permeabilidad y Presión, solo interruptor; cerrados con "Fundí 2 veces" hasta la 2.ª Fundición).
+- Dos columnas del mismo ancho, cada una scrollea sola; interruptores siempre en el borde derecho de su tarjeta.
+- Se ven los que el jugador tiene y, en cada pestaña, el siguiente como silueta con lo que lo desbloquea.
+- Celular: los grupos de la pestaña uno debajo del otro, en una sola caja que scrollea; controles de 44 px.
+- Lo automático no destella ni suena; el fundido al cambiar de pestaña se apaga con Reducir destellos o el ahorro de batería.

@@ -260,14 +260,14 @@ describe('estadísticas del núcleo', () => {
     expect(s.granosTotales).toBe(s.granos)
     s = comprimir(s)
     expect(s.compresiones).toBe(1)
-    expect(s.mejorCorrida).toBe(501)
+    expect(s.mejorCorrida).toBe(0) // la corrida hasta la Compresión 1 no cuenta (umbral bajo: "Corrida relámpago" saldría sola)
     expect(s.compresionesSinAmbar).toBe(1)
-    // Segunda corrida, más lenta y con Ámbar: la mejor no cambia, sin Ámbar tampoco; los granos totales siguen.
+    // Segunda corrida, con Ámbar: es la mejor; sin Ámbar no cambia; los granos totales siguen.
     s = comprar({ ...s, energia: s.energia.add(1e40), tiempoCorrida: 900 }, 'color0')
     expect(s.colores[0]).toBe(1)
     const g = s.granosTotales
     s = comprimir(s)
-    expect(s.mejorCorrida).toBe(501)
+    expect(s.mejorCorrida).toBe(900)
     expect(s.compresionesSinAmbar).toBe(1)
     expect(s.granos).toBe(0)
     expect(s.granosTotales).toBe(g)

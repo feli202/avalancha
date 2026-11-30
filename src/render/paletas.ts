@@ -7,7 +7,8 @@ import { CFG } from '../core/config'
  * las formas del mandala. Ámbar (3 granos, ~59 % de las celdas) es arena al atardecer, sin luz propia; Coral, intermedio; Jade y sobre todo
  * Violeta (el más raro) brillan.
  */
-export const COLORES_PILA = [0x3fe0b4, 0xc2a8ff, 0xa4574f, 0x8a5320]
+// Jade y Violeta un poco menos saturados y brillantes (galaxy.click, WCAG 2.3.1: menos salto de luz entre alturas).
+export const COLORES_PILA = [0x4ac1a1, 0xad9ada, 0xa4574f, 0x8a5320]
 /**
  * SPEC 6.8, paleta para daltonismo (tonos de Okabe-Ito): azul, bermellón, amarillo y rosa pálido, que además se
  * separan por brillo en el mismo orden que la normal (Ámbar oscuro, Violeta el más claro). Los de la interfaz, en index.html.

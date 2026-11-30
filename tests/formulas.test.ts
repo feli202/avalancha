@@ -193,8 +193,8 @@ describe('Infinito (SPEC_CAPA1 §3 y §4, sin Romper)', () => {
 
 describe('Compresión', () => {
   it('umbrales fijos; después de la 17 no hay más', () => {
-    expect(puedeComprimir(con({ energia: new Decimal('9.9e16') }))).toBe(false)
-    expect(puedeComprimir(con({ energia: new Decimal('1e17') }))).toBe(true)
+    expect(puedeComprimir(con({ energia: new Decimal('9.9e9') }))).toBe(false)
+    expect(puedeComprimir(con({ energia: new Decimal('1e10') }))).toBe(true)
     expect(puedeComprimir(con({ energia: new Decimal('1e27'), compresiones: 1 }))).toBe(false)
     expect(puedeComprimir(con({ energia: new Decimal('1e300'), compresiones: 17 }))).toBe(false)
   })
@@ -210,7 +210,7 @@ describe('Compresión', () => {
       ...antes, compresiones: 2, energia: new Decimal(0), granos: 0, caudal: 0, colores: [0, 0, 0, 0], tiempoCorrida: 0,
       mejorCorrida: 600, // estadística: la corrida más corta hasta ahora
     })
-    const sinLlegar = con({ energia: new Decimal(1e10) })
+    const sinLlegar = con({ energia: new Decimal(9e9) })
     expect(comprimir(sinLlegar)).toBe(sinLlegar)
   })
 })

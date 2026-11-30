@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import {
   CFG, CFG1, INFINITO, TIPOS, cascadaC, cauceRel, caudal, conFoto, desequipar, efectoNivel, elegir, elegirSola, equipar,
   equiparMejores, escalon, espacios, estadoInicial, fusionables, fusionar, fusionarTodo, infinito, mutacionesRel, tick,
-  tipoAutomatico, valor, disolver, costoPulido, fundir, NODOS, type Pieza, type Regla, type State,
+  tipoAutomatico, valor, disolver, costoPulido, fundir, NODOS, fusionSola, entrarDefecto, abandonarDefecto, enDefecto, type Pieza, type Regla, type State,
 } from '../src/core'
 import { deserializar, serializar } from '../src/guardado/guardado'
 import { LADO } from '../src/render/pila'
@@ -274,6 +274,41 @@ describe('Relicario: fusión automática en el bucle', () => {
     const t = tres(true)
     const vuelta = { ...f, red: { ...f.red, engarces2: 1 }, relicario: { ...f.relicario, piezas: t.relicario.piezas } }
     expect(niveles(tick(vuelta, 0.05))).toEqual(['cascada0', 'cauce1'])
+  })
+
+  // Regresión (2026-11-29): Fundir reinicia la Red y la fusión automática miraba el nivel de Engarces II de ese momento:
+  // el interruptor seguía tildado (gris) y no fusionaba nada hasta volver a comprarlo.
+  it('regresión: sigue fusionando en cada caso (prendida, recargada, tras fundir, en un desafío y al salir), nunca apagada', () => {
+    const tope: State = { ...tres(true), infinitos: 40, compresiones: CFG.compresion.umbrales_log10.length, cristales: INFINITO, cristalesTotales: INFINITO,
+      red: Object.fromEntries(Object.keys(NODOS).map((k) => [k, 4])) }
+    const piezas = tres(true).relicario.piezas
+    const conTres = (x: State, fusionar = true): State => ({ ...x, relicario: { ...x.relicario, piezas, regla: regla({ fusionar }) } })
+    const fundida = fundir(tope)
+    expect(fundida.red.engarces2).toBe(0) // la Red vuelve a 0: no hace falta volver a comprar Engarces II
+    const dentro = entrarDefecto({ ...tope, defectos: { ...tope.defectos, completos: [] } }, 'vacancia')
+    expect(enDefecto(dentro)).toBe(true)
+    const casos: Record<string, State> = {
+      prendida: tres(true),
+      recargada: ida(plano(tres(true))),
+      'tras fundir': conTres(fundida),
+      'tras fundir y recargar': ida(plano(conTres(fundida))),
+      'en un desafío': conTres(dentro),
+      'tras abandonar el desafío': conTres(abandonarDefecto(dentro)),
+      'tras ganar el desafío': conTres(tick({ ...dentro, ...lleno, energia: new Decimal('1e400'), maxEnergia: new Decimal('1e400') }, 0.05)),
+    }
+    for (const [caso, s] of Object.entries(casos)) {
+      expect(fusionSola(s), caso).toBe(true)
+      expect(fusionables(tick(s, 0.05)), caso).toEqual([])
+      // apagada no fusiona, y el interruptor de la pantalla (regla.fusionar) es lo único que lo decide
+      const off = { ...s, relicario: { ...s.relicario, regla: regla({ fusionar: false }) } }
+      expect(fusionables(tick(off, 0.05)).length, caso).toBe(1)
+    }
+    expect(casos['tras ganar el desafío'].defectos.completos).toContain('vacancia')
+  })
+
+  it('con el Relicario de fuego ("todo automático", sin interruptor a la vista) fusiona aunque la regla vieja esté apagada', () => {
+    const s = { ...tres(false, 0), fuego: { ...estadoInicial().fuego, nodos: ['engarces'] } }
+    expect(fusionables(tick(s, 0.05))).toEqual([])
   })
 })
 

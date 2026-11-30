@@ -1,6 +1,7 @@
 <script lang="ts">
-  // Pantalla "Cómo funciona" (Pantalla.svelte): una sección por sistema, abierta recién cuando el jugador llegó a él.
-  // "Para curiosos" muestra la fórmula exacta de SPEC 4 con los valores actuales; todo sale de CFG y del núcleo.
+  // La Ayuda (Pantalla.svelte): una pestaña por capa alcanzada (la de fuego, solo en la beta) y una guía por mecánica
+  // (ayudaCapas.ts). Lo no descubierto sale como "???" con su requisito. "Para curiosos" muestra la fórmula exacta con los
+  // valores actuales; todo sale de CFG y del núcleo.
   import Decimal from 'break_infinity.js'
   import {
     CFG, MUTACIONES, anillos, autoDisponible, caudal, cascadaC, costo, costoCaudal, costoColor, densidad,
@@ -12,16 +13,21 @@
   } from '../core'
   import { ALTURA_DE_COLOR, COLOR_CSS } from '../render/pilaVisual'
   import { txt } from '../strings'
+  import { esBeta } from '../guardado/guardado'
+  import { quieto } from './ajustes.svelte'
+  import { MECANICAS, capasAyuda, entrada, valores, type CapaAyuda } from './ayudaCapas'
   import { efecto } from './ayudas.svelte'
   import { nombre as nombreDef, recompensa, regla } from './defectos'
   import { formato, formatoMult } from './formato'
   import Histograma from './Histograma.svelte'
+  import IconoCapa from './IconoCapa.svelte'
   import { historial, juego, nombreAuto } from './juego.svelte'
   import MiniPila from './MiniPila.svelte'
   import Pantalla from './Pantalla.svelte'
+  import PestanasCapa from './PestanasCapa.svelte'
 
   interface Formula { r: string; g: string; v: string }
-  interface Seccion { id: string; abierta: boolean; color: string; titulo: string; texto: string[]; f: Formula[] }
+  interface Seccion { id: string; f: Formula[] }
 
   const g = txt.guia
   const V = g.v
@@ -43,8 +49,7 @@
     const C = CFG.caudal, M = CFG.mutaciones, K = CFG.K_derrumbes_por_grano, H = CFG.hito_colores, A = CFG.anillos
     const G = formato(s.granos), D = densidad(s), a = anillos(s.granos), c = cascadaC(s)
     const meta = umbralLog10(s)
-    const sec = (id: string, abierta: boolean, color: string, f: Formula[], texto = g.secciones[id][1]): Seccion =>
-      ({ id, abierta, color, titulo: g.secciones[id][0], texto, f })
+    const sec = (id: string, _abierta: unknown, _color: unknown, f: Formula[]): Seccion => ({ id, f })
 
     return [
       sec('pila', true, 'var(--ambar)', [
@@ -64,7 +69,7 @@
           { r: g.rotulo.mult, g: `${d(col.mult_por_nivel)}^${V.nivel} × ${hm}^⌊${V.nivel} / ${H.cada}⌋`,
             v: `= ${d(col.mult_por_nivel)}^${n} × ${hm}^${hitos} = ×${formatoMult(multColor(i, n, hm))}` },
           curva({ ...col, s: col.s * colorSX(s) }, n, costoColor(i, n, colorSX(s))),
-        ], g.colorTexto(txt.colores[i], txt.alturaColor[i], d(col.mult_por_nivel), H.cada, hm))
+        ])
       }),
       sec('anillos', !!v.anillos, '#e8e9f3', [
         { r: g.rotulo.anillos, g: `G ≥ ${A.granos_primer_anillo} ? ⌊log₂(G / ${A.granos_primer_anillo})⌋ + 1 : 0`, v: `G = ${G} → ${a}` },
@@ -103,8 +108,8 @@
   /** Correcciones, bloque 12: una sección por sistema de la Capa 1, con su fórmula (CFG1 y el núcleo). Defectos y Escarcha,
    * cerradas hasta sus hitos. */
   function capa1(s: State): Seccion[] {
-    const v = juego.vistos, c1 = g.c1, R = CFG1.red, E = CFG1.estratos, RL = CFG1.relicario, EC = CFG1.escarcha
-    const sec = (id: string, f: Formula[]): Seccion => ({ id, abierta: !!v[id], color: 'var(--hielo)', titulo: g.secciones[id][0], texto: g.secciones[id][1], f })
+    const c1 = g.c1, R = CFG1.red, E = CFG1.estratos, RL = CFG1.relicario, EC = CFG1.escarcha
+    const sec = (id: string, f: Formula[]): Seccion => ({ id, f })
     const mult = cristalesRedLog10(s), D = densidad(s), P = presion(s)
     const ids = Object.keys(NODOS), completos = ids.filter((id) => nivelRed(s, id) >= NIVEL_MAX_RED).length
     const costoAnillo = (a: number) => `10^(${d(R.costo_anillo_log10[a])} + ${d(R.paso_nivel_log10[a])}·L)`
@@ -165,113 +170,230 @@
     ]
   }
 
-  const lista = $derived(secciones(juego.s))
+
+  /** Las fórmulas de "Para curiosos" de cada mecánica (las de los colores, solo de los ya aparecidos). */
+  const FORMULAS: Record<string, (s: State) => string[]> = {
+    pila: () => ['pila'], caudal: () => ['caudal'], anillos: () => ['anillos'], compresion: () => ['compresion'],
+    cascada: () => ['cascada'], mutaciones: () => ['mutaciones'], auto: () => ['auto'],
+    colores: (s) => CFG.colores.slice(0, Math.max(1, s.coloresDesbloqueados)).map((_, i) => `color${i}`),
+    cristales: () => ['c1_cristales'], romper: () => ['c1_romper'], red: () => ['c1_red'], relicario: () => ['c1_relicario'],
+    estratos: () => ['c1_estratos'], automat: () => ['c1_automat'], defectos: () => ['c1_defectos'], escarcha: () => ['c1_escarcha'],
+  }
+  function formulasDe(id: string, s: State): Formula[] {
+    const ks = FORMULAS[id]?.(s)
+    if (!ks) return []
+    const todas = secciones(s)
+    return ks.flatMap((k) => todas.find((x) => x.id === k)?.f ?? [])
+  }
+
+  const ACENTO: Record<string, string> = { pila: 'var(--ambar)', cristalizacion: 'var(--hielo)', fuego: '#ff8a3d' }
+  const beta = $derived(esBeta(juego))
+  const capas = $derived(capasAyuda(juego.s, beta))
+  let capaElegida = $state<string>(recuerdo.capa)
+  const capa = $derived<CapaAyuda>(capas.find((c) => c === capaElegida) ?? capas[0])
+  const n = $derived(valores(juego.s))
+  const lista = $derived(MECANICAS.filter((m) => m.capa === capa).map((m) => ({ m, e: entrada(m, juego.s, juego.vistos, n) })))
+  const hechas = $derived(lista.filter((x) => x.e.abierta).length)
+  let elegida = $state<string | null>(recuerdo.elegida[recuerdo.capa] ?? null)
+  const actual = $derived(lista.find((x) => x.m.id === elegida) ?? lista.find((x) => x.e.abierta) ?? lista[0])
+  const formulas = $derived(actual.e.abierta ? formulasDe(actual.m.id, juego.s) : [])
+  /** Celular: la lista o la hoja, una a la vez. */
+  let ficha = $state(false)
+  let caja = $state<HTMLElement>()
+
+  function elegirCapa(id: string) {
+    capaElegida = recuerdo.capa = id
+    elegida = recuerdo.elegida[id] ?? null
+    ficha = false
+  }
+  function abrir(id: string) {
+    elegida = recuerdo.elegida[capa] = id
+    ficha = true
+    caja?.scrollTo({ top: 0 })
+  }
   const avalanchas = $derived.by(() => (void juego.verHistorial, historial.avalanchas.slice()))
-  const ir = (id: string) => document.getElementById(`cf-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+</script>
+
+<script lang="ts" module>
+  // Lo elegido sobrevive a cerrar la pantalla (no va al guardado).
+  const recuerdo = { capa: 'pila', elegida: {} as Record<string, string> }
 </script>
 
 {#snippet candado()}
-  <svg class="candado" width="12" height="14" viewBox="0 0 12 14" aria-hidden="true"><rect x="1.5" y="6" width="9" height="7" rx="1" /><path d="M3.5 6V4a2.5 2.5 0 0 1 5 0v2" /></svg>
-{/snippet}
-
-{#snippet formulas(f: Formula[])}
-  <details class="curiosos">
-    <summary>{g.curiosos}</summary>
-    <dl>
-      {#each f as x (x.r)}
-        <dt>{x.r}</dt>
-        <dd><code>{x.g}</code>{#if x.v}<code class="valor num">{x.v}</code>{/if}</dd>
-      {/each}
-    </dl>
-  </details>
+  <svg class="candado" width="11" height="13" viewBox="0 0 12 14" aria-hidden="true"><rect x="1.5" y="6" width="9" height="7" rx="1" /><path d="M3.5 6V4a2.5 2.5 0 0 1 5 0v2" /></svg>
 {/snippet}
 
 {#if juego.panel === 'ayuda'}
-  <Pantalla titulo={g.titulo} pestanas={[{ id: 'como', texto: g.titulo }]}>
-    <div class="contenido">
-      <nav class="indice" aria-label={g.titulo}>
-        {#each lista as x (x.id)}
-          <button class:bloqueada={!x.abierta} style:--c={x.color} onclick={() => ir(x.id)}>
-            <span class="punto"></span>{x.abierta ? x.titulo : txt.secreto}{#if !x.abierta}{@render candado()}{/if}
-          </button>
-        {/each}
+  <Pantalla titulo={txt.ayuda.titulo}>
+    {#snippet cabecera()}<PestanasCapa pestanas={capas.map((id) => ({ id }))} activa={capa} elegir={elegirCapa} />{/snippet}
+    <div class="ayuda" class:con-ficha={ficha} class:quieto={quieto()} style:--c={ACENTO[capa]}>
+      <nav class="indice" aria-label={txt.logros.capas[capa]}>
+        <p class="cuenta num" aria-hidden="true"><span class="barrita"><i style:width="{(hechas / lista.length) * 100}%"></i></span>{txt.ayuda.descubiertas(hechas, lista.length)}</p>
+        <ol>
+          {#each lista as { m, e }, i (m.id)}
+            <li>
+              <button class:bloqueada={!e.abierta} aria-current={actual.m.id === m.id ? 'true' : undefined} style:--p={m.color ?? 'var(--c)'} onclick={() => abrir(m.id)}>
+                <span class="nro num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                <span class="punto" aria-hidden="true"></span>
+                <span class="nombre">
+                  <span class="t">{e.titulo}{#if !e.abierta}{@render candado()}{/if}</span>
+                  {#if !e.abierta}<small>{e.req}</small>{/if}
+                </span>
+              </button>
+            </li>
+          {/each}
+        </ol>
       </nav>
 
-      <div class="secciones">
-        {#each lista as x (x.id)}
-          <section id="cf-{x.id}" class="seccion" class:bloqueada={!x.abierta} style:--c={x.color} aria-labelledby="cf-t-{x.id}">
-            <h2 id="cf-t-{x.id}"><span class="punto"></span>{x.abierta ? x.titulo : txt.secreto}{#if !x.abierta}{@render candado()}{/if}</h2>
-            {#if !x.abierta}
-              <p class="texto">{g.bloqueada}</p>
-            {:else}
-              {#each x.texto as p}<p class="texto">{p}</p>{/each}
-              {#if x.f.length}{@render formulas(x.f)}{/if}
-              {#if x.id === 'pila'}
-                <h3>{g.derrumbesTitulo(d(CFG.K_derrumbes_por_grano))}</h3>
-                <p class="texto">{g.derrumbesTexto}</p>
-                <h3>{g.potenciasTitulo}</h3>
-                <p class="texto">{g.potenciasTexto}</p>
-                <p class="ley"><code>{g.potenciasFormula}</code></p>
-                <Histograma {avalanchas} />
-                <h3>{g.ordenTitulo}</h3>
-                <p class="texto">{g.ordenTexto}</p>
-                <h3>{g.mini.titulo}</h3>
-                <p class="texto">{g.mini.ayuda}</p>
-                <MiniPila />
+      <article class="ficha" bind:this={caja} aria-labelledby="ayuda-t">
+        <button class="volver" onclick={() => (ficha = false)}>
+          <svg width="8" height="12" viewBox="0 0 8 12" aria-hidden="true"><path d="M6.5 1 1.5 6l5 5" /></svg>{txt.ayuda.volver}
+        </button>
+        {#key actual.m.id}
+          {@const e = actual.e}
+          <div class="hoja" class:bloqueada={!e.abierta} style:--p={actual.m.color ?? 'var(--c)'}>
+            <header>
+              <p class="capa"><IconoCapa id={capa} />{txt.logros.capas[capa]}</p>
+              <h2 id="ayuda-t"><span class="punto" aria-hidden="true"></span>{e.titulo}{#if !e.abierta}{@render candado()}{/if}</h2>
+              <p class="desbloqueo"><span class="rot">{txt.ayuda.desbloqueo}</span>{e.req || txt.ayuda.siempre}</p>
+            </header>
+            {#if e.abierta}
+              <p class="que">{e.que}</p>
+              <section>
+                <h3>{txt.ayuda.como}</h3>
+                <p>{e.como}</p>
+              </section>
+              <section class="lectura">
+                <h3>{txt.ayuda.numeros}</h3>
+                <ul>{#each e.numeros as x}<li class="num">{x}</li>{/each}</ul>
+              </section>
+              <p class="consejo"><span class="rot">{txt.ayuda.consejo}</span>{e.consejo}</p>
+              {#if formulas.length || actual.m.id === 'pila'}
+                <details class="curiosos">
+                  <summary>{g.curiosos}</summary>
+                  {#if formulas.length}
+                    <dl>
+                      {#each formulas as x (x.r)}
+                        <dt>{x.r}</dt>
+                        <dd><code>{x.g}</code>{#if x.v}<code class="valor num">{x.v}</code>{/if}</dd>
+                      {/each}
+                    </dl>
+                  {/if}
+                  {#if actual.m.id === 'pila'}
+                    <h4>{g.derrumbesTitulo(d(CFG.K_derrumbes_por_grano))}</h4>
+                    <p>{g.derrumbesTexto}</p>
+                    <h4>{g.potenciasTitulo}</h4>
+                    <p>{g.potenciasTexto}</p>
+                    <p class="ley"><code>{g.potenciasFormula}</code></p>
+                    <Histograma {avalanchas} />
+                    <h4>{g.ordenTitulo}</h4>
+                    <p>{g.ordenTexto}</p>
+                    <h4>{g.mini.titulo}</h4>
+                    <p>{g.mini.ayuda}</p>
+                    <MiniPila />
+                  {/if}
+                </details>
               {/if}
+            {:else}
+              <p class="aun">{txt.ayuda.bloqueada}</p>
             {/if}
-          </section>
-        {/each}
-      </div>
+          </div>
+        {/key}
+      </article>
     </div>
   </Pantalla>
 {/if}
 
 <style>
-  .contenido {
-    display: grid; grid-template-columns: 12rem minmax(0, 44rem); justify-content: center; gap: 3rem;
-    width: 100%; padding: 0.5rem 2rem 4rem;
+  /* Dos cajas fijas: el índice de la capa y la hoja de la mecánica. Scrollea cada una por su cuenta, nunca la pantalla. */
+  .ayuda {
+    display: grid; grid-template-columns: 17rem minmax(0, 40rem); justify-content: center; gap: 2.5rem;
+    height: 100%; padding: 0.25rem 2rem 1.5rem;
   }
-  .indice { position: sticky; top: 1rem; align-self: start; display: grid; }
+  .indice, .ficha { min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+
+  /* ---- índice ---- */
+  .cuenta { display: flex; align-items: center; gap: 0.625rem; margin: 0 0 0.5rem; padding-left: 0.25rem; font-size: 0.75rem; color: var(--apagado); }
+  .barrita { flex: 1; height: 2px; background: var(--borde); }
+  .barrita i { display: block; height: 100%; background: var(--c); box-shadow: 0 0 6px var(--c); }
+  ol { display: grid; margin: 0; padding: 0; list-style: none; }
   .indice button {
-    display: flex; align-items: center; gap: 0.625rem; min-height: 2.25rem; padding: 0; border: 0; background: none;
-    color: var(--tenue); font: inherit; font-size: 0.9375rem; text-align: left; cursor: var(--mano, pointer); transition: color 0.15s;
+    position: relative; display: grid; grid-template-columns: 1.5rem 0.5rem 1fr; align-items: center; gap: 0.625rem; width: 100%;
+    min-height: 2.5rem; padding: 0.25rem 0.5rem 0.25rem 0.25rem; border: 0; background: none; color: var(--tenue);
+    font: inherit; font-size: 0.9375rem; text-align: left; cursor: var(--mano, pointer); transition: color 0.15s, background-color 0.15s;
   }
   .indice button:hover { color: var(--tinta); }
+  .indice button[aria-current='true'] { color: var(--tinta); background: linear-gradient(90deg, color-mix(in srgb, var(--c) 14%, transparent), transparent 85%); }
+  .indice button[aria-current='true']::before { content: ''; position: absolute; left: 0; top: 0.375rem; bottom: 0.375rem; width: 2px; background: var(--c); }
+  .nro { font-size: 0.6875rem; color: var(--apagado); text-align: right; }
+  .punto { flex: none; width: 0.5rem; height: 0.5rem; border-radius: 1px; background: var(--p); }
+  .bloqueada .punto { background: none; border: 1px dashed var(--apagado); }
+  .nombre { display: grid; min-width: 0; }
+  .t { display: flex; align-items: center; gap: 0.375rem; }
   .indice .bloqueada { color: var(--apagado); }
-  .punto { flex: none; width: 0.5rem; height: 0.5rem; border-radius: 1px; background: var(--c); }
-  .bloqueada .punto { background: none; border: 1px solid var(--apagado); }
-  .candado { flex: none; margin-left: 0.25rem; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; }
+  .indice small { font-size: 0.75rem; line-height: 1.35; color: var(--apagado); text-wrap: pretty; }
+  .candado { flex: none; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; opacity: 0.8; }
 
-  .seccion { padding: 2rem 0; border-top: 1px solid var(--borde); scroll-margin-top: 5rem; }
-  .seccion:first-child { padding-top: 0.5rem; border-top: 0; }
-  .seccion.bloqueada { opacity: 0.5; }
-  h2 { display: flex; align-items: center; gap: 0.75rem; margin: 0 0 0.75rem; font-size: 1.5rem; font-weight: 600; letter-spacing: -0.02em; }
-  h2 .punto { width: 0.625rem; height: 0.625rem; box-shadow: 0 0 0.75rem var(--c); }
-  .bloqueada h2 .punto { box-shadow: none; }
-  h3 { margin: 2.25rem 0 0.5rem; font-size: 1.0625rem; font-weight: 600; text-wrap: balance; }
-  .texto { margin: 0 0 0.75rem; font-size: 1rem; line-height: 1.6; color: var(--tenue); text-wrap: pretty; }
-  .bloqueada .texto { color: var(--apagado); }
-  code { font-family: inherit; font-variant-numeric: tabular-nums; }
-  .ley { margin: 0.25rem 0 1rem; color: var(--tinta); }
+  /* ---- hoja ---- */
+  .volver { display: none; }
+  .hoja { padding: 0.25rem 0 2rem; animation: entrar 0.3s ease-out; }
+  .quieto .hoja { animation: none; }
+  @keyframes entrar { from { opacity: 0; translate: 0 0.375rem; } }
+  .capa { display: flex; align-items: center; gap: 0.5rem; margin: 0 0 0.5rem; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--c); }
+  .capa :global(svg) { width: 1.25rem; height: 1.25rem; }
+  h2 { display: flex; align-items: center; gap: 0.75rem; margin: 0; font-size: 1.75rem; font-weight: 600; letter-spacing: -0.02em; text-wrap: balance; }
+  h2 .punto { width: 0.75rem; height: 0.75rem; box-shadow: 0 0 0.875rem var(--p); }
+  .quieto h2 .punto, .bloqueada h2 .punto { box-shadow: none; }
+  .desbloqueo { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.625rem; margin: 0.625rem 0 0; font-size: 0.875rem; color: var(--tenue); }
+  .rot { font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--apagado); }
+  .bloqueada .desbloqueo { color: var(--tinta); }
 
-  /* "Para curiosos": la fórmula general y, debajo, la misma con tus números. */
-  .curiosos { margin: 1rem 0 0; }
+  .que { margin: 1.5rem 0 0; font-size: 1.125rem; line-height: 1.5; color: var(--tinta); text-wrap: pretty; }
+  section { margin-top: 1.5rem; }
+  h3 { margin: 0 0 0.375rem; font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--apagado); }
+  section p, .aun { margin: 0; font-size: 0.9375rem; line-height: 1.6; color: var(--tenue); text-wrap: pretty; }
+  .aun { margin-top: 1.5rem; color: var(--apagado); }
+
+  /* Los números, como una lectura de instrumento: renglones finos sobre un fondo más hondo. */
+  .lectura ul {
+    display: grid; margin: 0; padding: 0.25rem 0.875rem; list-style: none; border-left: 2px solid var(--c); background: rgb(0 0 0 / 0.22);
+  }
+  .lectura li { display: flex; align-items: center; min-height: 2.25rem; padding: 0.375rem 0; font-size: 0.9375rem; line-height: 1.4; color: var(--tinta); overflow-wrap: anywhere; }
+  .lectura li + li { border-top: 1px solid rgb(255 255 255 / 0.05); }
+
+  .consejo { display: grid; gap: 0.25rem; margin: 1.5rem 0 0; padding: 0.75rem 0 0; border-top: 1px solid var(--borde); font-size: 0.9375rem; line-height: 1.55; color: var(--tenue); }
+  .consejo .rot { color: var(--c); }
+
+  .curiosos { margin: 1.25rem 0 0; }
   .curiosos summary {
-    display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; color: var(--c); font-size: 0.9375rem;
+    display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; color: var(--c); font-size: 0.875rem;
     font-weight: 600; cursor: var(--mano, pointer); list-style: none;
   }
   .curiosos summary::-webkit-details-marker { display: none; }
   .curiosos summary::before { content: ''; width: 0.375rem; height: 0.375rem; border: solid currentColor; border-width: 0 1.5px 1.5px 0; rotate: -45deg; transition: rotate 0.2s; }
   .curiosos[open] summary::before { rotate: 45deg; }
-  .curiosos dl { display: grid; gap: 1rem; margin: 0.5rem 0 0; padding-left: 1rem; border-left: 1px solid color-mix(in srgb, var(--c) 40%, transparent); animation: fundido 0.25s ease-out; }
-  .curiosos dt { font-size: 0.8125rem; color: var(--apagado); }
-  .curiosos dd { display: grid; gap: 0.125rem; margin: 0.125rem 0 0; font-size: 0.9375rem; overflow-wrap: anywhere; }
+  .curiosos dl { display: grid; gap: 0.875rem; margin: 0.25rem 0 0; padding-left: 1rem; border-left: 1px solid color-mix(in srgb, var(--c) 40%, transparent); }
+  .curiosos dt { font-size: 0.75rem; color: var(--apagado); }
+  .curiosos dd { display: grid; gap: 0.125rem; margin: 0.125rem 0 0; font-size: 0.875rem; overflow-wrap: anywhere; }
   .curiosos .valor { color: var(--tenue); }
-  @keyframes fundido { from { opacity: 0; } }
+  .curiosos h4 { margin: 1.75rem 0 0.375rem; font-size: 0.9375rem; font-weight: 600; text-wrap: balance; }
+  .curiosos > p { margin: 0 0 0.5rem; font-size: 0.875rem; line-height: 1.6; color: var(--tenue); text-wrap: pretty; }
+  code { font-family: inherit; font-variant-numeric: tabular-nums; }
+  .ley { color: var(--tinta); }
 
+  /* Celular: la lista o la hoja, una a la vez; la hoja vuelve con "‹ Mecánicas". */
   @media (max-width: 767px) {
-    .contenido { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 0.25rem 1rem 3rem; }
-    .indice { display: none; }
+    .ayuda { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 0 1rem 0.75rem; }
+    .ayuda.con-ficha .indice, .ayuda:not(.con-ficha) .ficha { display: none; }
+    .indice button { min-height: 2.75rem; }
+    .volver {
+      display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding: 0 0.5rem 0 0; border: 0; background: none;
+      color: var(--c); font: inherit; font-size: 0.875rem; font-weight: 600; cursor: var(--mano, pointer);
+    }
+    .volver svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+    .hoja { padding-top: 0; }
+    h2 { font-size: 1.5rem; }
+    .que { margin-top: 1.125rem; font-size: 1.0625rem; }
+    section, .consejo { margin-top: 1.125rem; }
   }
 </style>

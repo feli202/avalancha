@@ -3,7 +3,7 @@
   // de arena teñida con el color de su nivel; los completos se unen a sus vecinos con escarcha. La red llena su caja
   // (el viewBox se ajusta a los nodos) y la ficha del elegido va al costado (debajo en el celular).
   import {
-    ABRE_RED, ANILLO3, NIVEL_MAX_RED, NODOS, abierto, anillo, comprarRed, costoRed, escarchaAbierta, nivelRed, puedeComprarRed, requisitoRed, vecinos,
+    ABRE_RED, ANILLO3, NIVEL_MAX_RED, NODOS, abierto, anillo, comprarRed, compraGrande, costoRed, escarchaAbierta, nivelRed, puedeComprarRed, requisitoRed, vecinos,
     CFG, CFG2, precioFuego, puedeComprarFuego, tieneFuego,
   } from '../core'
   import { esBeta } from '../guardado/guardado'
@@ -11,6 +11,7 @@
   import { txt } from '../strings'
   import { ajustes, quieto } from './ajustes.svelte'
   import { formato } from './formato'
+  import { apretarNodo, mantener } from './mantener'
   import { comprarFuegoYa, juego } from './juego.svelte'
   import { elegido as elegido_ } from './logros'
   import { REDES } from '../render/paletas'
@@ -240,10 +241,13 @@
   let derrumbe = $state<{ id: string; k: number } | null>(null)
   let k = 0
 
-  function comprar() {
-    const id = elegido, antes = juego.s
+  /** Compra un nivel del nodo (botón de la ficha, doble toque o mantener sobre el nodo). Devuelve si mantener apretado
+   *  puede seguir: no en el nivel máximo, sin Cristales ni después de una compra que cambia mucho la partida. */
+  function comprar(id = elegido): boolean {
+    elegido = id
+    const antes = juego.s
     const nuevo = comprarRed(antes, id)
-    if (nuevo === antes) return
+    if (nuevo === antes) return false
     sonido.compra('other')
     if (nivelRed(nuevo, id) === ABRE_RED && !quieto()) {
       const esta = { id, k: ++k }
@@ -256,6 +260,23 @@
     }
     juego.s = nuevo
     ver = null // la ficha vuelve a "Ahora · Siguiente" con el nivel nuevo
+    pulso(id)
+    return !compraGrande(antes, nuevo, id)
+  }
+
+  // Cada compra: un aro del color del nivel que se abre desde el nodo. El brillo del nodo, a lo sumo 3 veces por segundo
+  // (WCAG 2.3.1); con Reducir destellos, sin brillo y el aro también a lo sumo 3 por segundo.
+  const PULSO_MS = 340
+  let ultimoPulso = -Infinity
+  function pulso(id: string) {
+    const g = svg?.querySelector(`[data-nodo="${id}"]`), ahora = performance.now(), libre = ahora - ultimoPulso >= PULSO_MS
+    if (!g || (quieto() && !libre)) return
+    g.querySelector('.pulso')?.animate(
+      [{ opacity: quieto() ? 0.55 : 1, transform: 'scale(0.9)', strokeWidth: '4px' }, { opacity: 0, transform: 'scale(1.45)', strokeWidth: '1px' }],
+      { duration: 420, easing: 'cubic-bezier(0.2, 0.7, 0.3, 1)' })
+    if (!libre) return
+    ultimoPulso = ahora
+    if (!quieto()) g.animate([{ filter: 'brightness(1.55)' }, { filter: 'brightness(1)' }], { duration: 260, easing: 'ease-out' })
   }
 
   function tecla(e: KeyboardEvent, id: string) {
@@ -299,15 +320,15 @@
           <g
               class="nodo {v.modo}" class:elegido={v.id === elegido} class:visto={v.id === hover}
               class:cae={derrumbe?.id === v.id} transform="translate({v.x} {v.y})" data-guia={v.id === orden3[0] ? 'c1_anillo3' : undefined}
-              role="button" tabindex="0" aria-pressed={v.id === elegido} aria-label="{titulo(v.id)}, {r.nivel(v.n)}"
-              onclick={() => (elegido = v.id)} onkeydown={(e) => tecla(e, v.id)}
+              role="button" tabindex="0" aria-pressed={v.id === elegido} aria-label="{titulo(v.id)}, {r.nivel(v.n)}" data-nodo={v.id}
+              onclick={() => (elegido = v.id)} use:apretarNodo={() => comprar(v.id)} onkeydown={(e) => tecla(e, v.id)}
               onpointerenter={() => (hover = v.id)} onpointerleave={() => (hover = null)}
             >
               <circle class="toque" r={v.r + 12} />
               {#if v.modo === 'hielo'}
                 <!-- Lo que viene: un nodo que todavía está bajo el hielo, sin nombre. -->
                 <circle class="bloque" r={v.r} />
-                <path class="copo" d="M0-7V7M-6-3.5 6 3.5M-6 3.5 6-3.5" transform="scale({v.r / 22})" />
+                <path class="emblema tenue" d={EMBLEMA[v.id]} transform="scale({v.r / 22})" stroke-width={(1.3 * 22) / v.r} />
                 {#if v.id === elegido}<circle class="sel" r={v.r + 7} />{/if}
               {:else if enLlamas.has(v.id)}
                 <!-- Nodo con fuego: la pila se llena de lava que late despacio; nombre nuevo y aro de brasa. -->
@@ -332,9 +353,10 @@
                   <path class="llamita" d={LLAMA} transform="translate({1.5 * M.paso} 0) scale({M.cuadro / 10})" />
                 </g>
               {:else if v.modo === 'escarcha'}
-                <!-- Arena que todavía no cristalizó: la misma pila, gris y muy apagada, sin emblema. -->
+                <!-- Arena que todavía no cristalizó: la misma pila, gris y muy apagada, con el emblema tenue. -->
                 <image href={cara(v.id, null)} x={-v.r * 0.7} y={-v.r * 0.7} width={v.r * 1.4} height={v.r * 1.4} opacity="0.28" />
                 <circle class="aro" r={v.r * 0.7 + 3} opacity="0.12" stroke-width="0.75" />
+                <path class="emblema tenue" d={EMBLEMA[v.id]} transform="scale({v.r / 30})" stroke-width={(1.3 * 30) / v.r} />
                 <text class="cerrado" y={v.r * 0.7 + 3 + M.cerrada + 2} font-size={M.cerrada}>{nombre(v.id, compacto)}</text>
               {:else}
                 {#if v.id === elegido}<circle class="sel" r={v.r + 9} />{/if}
@@ -357,6 +379,7 @@
                   {/each}
                 </g>
               {/if}
+              <circle class="pulso" r={v.r + 6} stroke={hex[Math.max(0, v.n - 1)]} />
               {#if derrite && ANILLO3.has(v.id)}
                 <!-- El bloque de hielo grueso: se agrieta, gotea y se derrite (uno detrás de otro alrededor del rombo). -->
                 <g class="derrite" style:--d="{orden3.indexOf(v.id) * 110}ms">
@@ -399,7 +422,7 @@
           <circle class="aro" r="40" opacity="0.35" />
           <circle r="19" fill="var(--noche)" opacity="0.72" />
           <circle class="aro" r="19" opacity="0.55" />
-          {#if EMBLEMA[elegido] && !oculto(elegido)}<path class="emblema" d={EMBLEMA[elegido]} transform="scale(1.25)" stroke-width="1.1" />{/if}
+          <path class="emblema" class:tenue={oculto(elegido)} d={EMBLEMA[elegido]} transform="scale(1.25)" stroke-width="1.1" />
         </svg>
         <div>
           <h2 class:fuego={conFuegoYa}>{conFuegoYa ? f.nombres[elegido] : titulo(elegido)}</h2>
@@ -428,14 +451,14 @@
         {#if tieneFuego(s, elegido)}<p class="estado fuego">{f.encendido}</p>
         {:else}
           {#if n < NIVEL_MAX_RED}<p class="estado fuego">{f.pideNv4}</p>{/if}
-          <button class="compra gema" style:--c="#ff8a3d" aria-disabled={!puedeComprarFuego(s, elegido)} onclick={encender}
+          <button class="compra gema fuego" aria-disabled={!puedeComprarFuego(s, elegido)} onclick={encender}
             aria-label="{f.encender} {f.nombres[elegido]}. {f.precio(precioFuego(elegido))}">
             <span>{f.encender}</span><span class="num costo">{f.precio(precioFuego(elegido))}</span>
           </button>
         {/if}
       {/if}
       {#if n < NIVEL_MAX_RED && !oculto(elegido)}
-        <button class="compra gema" style:--c="var({COLORES[n]})" aria-disabled={!puedeComprarRed(s, elegido)} onclick={comprar}
+        <button class="compra gema" style:--c="var({COLORES[n]})" aria-disabled={!puedeComprarRed(s, elegido)} use:mantener={() => comprar()}
           aria-label="{r.comprar(n + 1)}. {r.costo(formato(costoRed(elegido, n), true))}">
           <span>{r.comprar(n + 1)}</span><span class="num costo">{formato(costoRed(elegido, n), true)}</span>
         </button>
@@ -454,6 +477,7 @@
   /* El zoom queda adentro de esta caja; los bordes se desvanecen: la Red sigue más allá. */
   .escena > svg {
     position: absolute; inset: 0; width: 100%; height: 100%; font-family: inherit; touch-action: none; cursor: grab;
+    user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; /* mantener el dedo sobre un nodo compra: sin menú ni selección */
     --borde-fundido: 1.5rem;
     mask-image: linear-gradient(to right, transparent, #000 var(--borde-fundido), #000 calc(100% - var(--borde-fundido)), transparent),
       linear-gradient(to bottom, transparent, #000 var(--borde-fundido), #000 calc(100% - var(--borde-fundido)), transparent);
@@ -468,8 +492,9 @@
   .zoom:hover, .zoom:focus-visible { opacity: 1; }
   .camino line { stroke: var(--hielo); stroke-width: 1; stroke-dasharray: 2 6; opacity: 0.22; }
   .bloque { fill: rgb(159 227 245 / 0.05); stroke: var(--hielo); stroke-width: 1; stroke-dasharray: 3 4; opacity: 0.45; }
-  .copo { fill: none; stroke: var(--hielo); stroke-width: 1.2; stroke-linecap: round; opacity: 0.35; }
+  .emblema.tenue { stroke: var(--hielo); opacity: 0.4; }
   .nodo.hielo.visto .bloque, .nodo.hielo.elegido .bloque { opacity: 0.9; }
+  .nodo.visto .emblema.tenue, .nodo.elegido .emblema.tenue { opacity: 0.7; }
 
   .halo path { stroke: var(--hielo); stroke-width: 3; fill: none; opacity: 0.45; stroke-linecap: round; }
   .ramas path { stroke: var(--escarcha); fill: none; stroke-linecap: round; stroke-linejoin: round; }
@@ -478,6 +503,7 @@
   .nodo { cursor: var(--mano, pointer); outline: none; }
   .nodo image { image-rendering: pixelated; }
   .toque { fill: transparent; }
+  .pulso { fill: none; opacity: 0; pointer-events: none; transform-box: fill-box; transform-origin: center; vector-effect: non-scaling-stroke; }
   .aro { fill: none; stroke: var(--escarcha); stroke-width: 1; transition: opacity 0.15s; }
   .nodo.visto .borde, .nodo:focus-visible .borde { opacity: 1; }
   .nodo:focus-visible .toque { stroke: var(--hielo); stroke-width: 1.5; stroke-dasharray: 3 3; }

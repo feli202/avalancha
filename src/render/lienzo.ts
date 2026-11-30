@@ -37,9 +37,12 @@ uniform sampler2D u_derrumbe; // R32F: segundo del último derrumbe (negativo = 
 uniform vec4 u_brillo;        // 0..1 por altura
 uniform vec3 u_color[4];      // lineales
 uniform int u_efecto;
+uniform float u_fuerza;       // fuerza del destello de derrumbe (menos con "Reducir destellos")
+uniform sampler2D u_prevC;    // lo de esta pasada en el dibujo anterior (color y luz): cada celda se funde hacia lo nuevo
+uniform sampler2D u_prevL;
+uniform float u_suave;        // 0..1: cuánto se acerca a lo nuevo en este dibujo (1 = de golpe)
 const vec4 PROPIA = vec4(0.3, 0.55, 0.05, 0.0); // luz propia base por altura: los raros brillan, el común no
-void main() {
-  ivec2 c = ivec2(gl_FragCoord.xy);
+void nueva(ivec2 c) {
   int h = min(int(texelFetch(u_alturas, c, 0).r * 255.0 + 0.5), 3);
   float t = texelFetch(u_derrumbe, c, 0).r;
   // Adentro de la pila = tiene granos o alguna vez se derrumbó. Afuera queda el fondo.
@@ -77,9 +80,24 @@ void main() {
   else if (u_efecto == 14) { fc = vec3(0.75, 1.3, 1.9); f *= 0.3 + 0.9 * hash(floor(vec2(c) / 6.0)); }
   else if (u_efecto == 15) f *= 0.55 + 0.45 * cos((u_ahora - t) * 16.0);
   else if (u_efecto == 16) { float b = length(fract(vec2(c) / 8.0) - 0.5); fc = vec3(1.2, 1.5, 1.7); f *= 0.15 + 1.1 * smoothstep(0.3, 0.38, b) * (1.0 - smoothstep(0.42, 0.48, b)); }
-  em += u_destello * f * f * fc;
+  // WCAG 2.3.1: el destello entra fundido (80 ms) y no de golpe.
+  em += u_destello * u_fuerza * f * f * fc * smoothstep(0.0, 0.08, u_ahora - t);
   o = vec4(sqrt(col * vida * 0.25), (float(h) + 1.0) * 0.25);
   luz = vec4(sqrt(em * 0.25), 1.0);
+}
+// WCAG 2.3.1 (nunca más de 3 destellos por segundo): el color y la luz de cada celda no cambian de golpe, se funden con
+// lo del dibujo anterior (un filtro exponencial). Una celda que salta entre alturas en una avalancha queda en un tono
+// intermedio en vez de parpadear. El alfa (la altura, para el relieve) va siempre al día. Paso mínimo de 1/255 para que
+// RGBA8 no quede trabado cerca del valor final.
+vec3 fundir(vec3 nuevo, vec3 viejo) {
+  vec3 m = mix(viejo, nuevo, u_suave), r = nuevo - m;
+  return m + sign(r) * min(abs(r), vec3(1.0 / 255.0));
+}
+void main() {
+  ivec2 c = ivec2(gl_FragCoord.xy);
+  nueva(c);
+  o.rgb = fundir(o.rgb, texelFetch(u_prevC, c, 0).rgb);
+  luz.rgb = fundir(luz.rgb, texelFetch(u_prevL, c, 0).rgb);
 }`
 
 // Pasada 2, a pantalla: arena con relieve por celda (bordes nítidos), luz rasante, grano fino y bloom.
@@ -459,7 +477,7 @@ export class Lienzo {
 
   /** I7: el contexto volvió después de perderse; lo dibujado se sube de nuevo (PilaVisual). */
   alRestaurar?: () => void
-  private valores = { colores: COLORES_PILA, destello: 1, efecto: 0, fondo: 'noche', fondoPila: null as Uint8Array | null, defecto: 0, desgaste: 0, escarcha: 0 }
+  private valores = { colores: COLORES_PILA, destello: 1, fuerza: 1, efecto: 0, fondo: 'noche', fondoPila: null as Uint8Array | null, defecto: 0, desgaste: 0, escarcha: 0 }
 
   constructor(readonly canvas: HTMLCanvasElement | OffscreenCanvas) {
     this.gl = canvas.getContext('webgl2', { alpha: false, antialias: false }) as WebGL2RenderingContext | null
@@ -492,7 +510,7 @@ export class Lienzo {
       for (const u of nombres) uni[u] = gl.getUniformLocation(prog, u)
       return prog
     }
-    this.progCeldas = programa(FRAG_CELDAS, ['u_alturas', 'u_derrumbe', 'u_ahora', 'u_destello', 'u_brillo', 'u_color', 'u_efecto'], this.uniC)
+    this.progCeldas = programa(FRAG_CELDAS, ['u_alturas', 'u_derrumbe', 'u_ahora', 'u_destello', 'u_brillo', 'u_color', 'u_efecto', 'u_fuerza', 'u_prevC', 'u_prevL', 'u_suave'], this.uniC)
     this.progPantalla = programa(FRAG_PANTALLA, ['u_celdas', 'u_luz', 'u_tam', 'u_escala', 'u_ahora', 'u_destello', 'u_dpr', 'u_brillo', 'u_ss', 'u_viejo', 'u_fundido', 'u_foco', 'u_fondo', 'u_fondoPila', 'u_colorP', 'u_defecto', 'u_desgaste', 'u_escarcha', 'u_centroY'], this.uniP)
     gl.bindVertexArray(gl.createVertexArray())
     gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1) // 513 no es múltiplo de 4
@@ -523,10 +541,14 @@ export class Lienzo {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST)
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST)
     textura(5, gl.R8) // la pila llena del fondo Fractal
+    textura(6, gl.RGBA8) // color y luz de las celdas en el dibujo anterior (fundido de cada celda)
+    textura(7, gl.RGBA8)
 
     gl.useProgram(this.progCeldas)
     gl.uniform1i(this.uniC.u_alturas, 0)
     gl.uniform1i(this.uniC.u_derrumbe, 1)
+    gl.uniform1i(this.uniC.u_prevC, 6)
+    gl.uniform1i(this.uniC.u_prevL, 7)
     gl.useProgram(this.progPantalla)
     gl.uniform1i(this.uniP.u_celdas, 2)
     gl.uniform1i(this.uniP.u_luz, 3)
@@ -534,6 +556,7 @@ export class Lienzo {
     gl.uniform1i(this.uniP.u_fondoPila, 5)
     this.colores = this.valores.colores
     this.destello = this.valores.destello
+    this.fuerza = this.valores.fuerza
     this.efecto = this.valores.efecto
     this.fondo = this.valores.fondo
     this.defecto = this.valores.defecto
@@ -581,6 +604,15 @@ export class Lienzo {
     gl.uniform1f(this.uniC.u_destello, v)
     gl.useProgram(this.progPantalla)
     gl.uniform1f(this.uniP.u_destello, v)
+  }
+
+  /** Fuerza del destello de derrumbe, 0..1 (menos con "Reducir destellos"). */
+  set fuerza(v: number) {
+    this.valores.fuerza = v
+    const { gl } = this
+    if (!gl) return
+    gl.useProgram(this.progCeldas)
+    gl.uniform1f(this.uniC.u_fuerza, v)
   }
 
   /** La skin del Defecto en curso (SKIN_DEFECTO; 0 ninguno). */
@@ -643,14 +675,25 @@ export class Lienzo {
   centroY = 0
 
   /** px: px reales por celda; fundido: 1 → 0 sobre u_viejo; ahora: segundos (los de tDerrumbe); dpr: px reales por px CSS;
-   * foco: radio en px reales del círculo nítido (zoom), 0 = todo nítido. */
-  pintar(px: number, brillos: number[], fundido: number, ahora: number, dpr: number, foco = 0) {
+   * foco: radio en px reales del círculo nítido (zoom), 0 = todo nítido; suave: 0..1, cuánto se acerca cada celda a su
+   * color nuevo (1 = de golpe). */
+  pintar(px: number, brillos: number[], fundido: number, ahora: number, dpr: number, foco = 0, suave = 1) {
     const { gl, canvas, uniC, uniP } = this
     if (!gl || gl.isContextLost()) return
-    // Pasada 1: color y luz de cada celda a la grilla, y los mipmaps de la luz para el bloom.
+    // Pasada 1: color y luz de cada celda a la grilla, y los mipmaps de la luz para el bloom. Antes, lo del dibujo
+    // anterior se copia aparte para fundir cada celda con lo nuevo.
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.fbo)
+    if (suave < 1) {
+      for (const [k, unidad] of [[0, 6], [1, 7]]) {
+        gl.readBuffer(gl.COLOR_ATTACHMENT0 + k)
+        gl.activeTexture(gl.TEXTURE0 + unidad)
+        gl.copyTexSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 0, 0, LADO, LADO)
+      }
+      gl.readBuffer(gl.COLOR_ATTACHMENT0)
+    }
     gl.viewport(0, 0, LADO, LADO)
     gl.useProgram(this.progCeldas)
+    gl.uniform1f(uniC.u_suave, suave)
     gl.uniform1f(uniC.u_ahora, ahora)
     gl.uniform4fv(uniC.u_brillo, brillos)
     gl.drawArrays(gl.TRIANGLES, 0, 3)

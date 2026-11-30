@@ -12,10 +12,10 @@
 
 - Fondo azul noche casi negro `#07080F` con viñeteado suave.
 - Colores de interfaz: Ámbar `#FFB547`, Coral `#FF6B6B`, Jade `#2DD4A7`, Violeta `#9B7BFF`.
-- En la pila el brillo va al revés de la frecuencia: Ámbar (3 granos, ~59 %) arena al atardecer `#8A5320` sin luz propia, Coral `#A4574F`, Jade `#3FE0B4` y Violeta `#C2A8FF` con luz propia. Paletas alternativas (logros, daltonismo) en `src/render/paletas.ts`.
+- En la pila el brillo va al revés de la frecuencia: Ámbar (3 granos, ~59 %) arena al atardecer `#8A5320` sin luz propia, Coral `#A4574F`, Jade `#4AC1A1` y Violeta `#AD9ADA` con luz propia (antes `#3FE0B4` y `#C2A8FF`; bajados para los ojos). Paletas alternativas (logros, daltonismo) en `src/render/paletas.ts`.
 - Arena seca: grano de 3 px CSS contrastado con granos sueltos de 7 px más claros (`lienzo.ts`).
 - Tipografía Space Grotesk (`@fontsource/space-grotesk`), cifras tabulares.
-- Arena: una sola familia de controles (la de la tienda: pestañas de texto con línea, sin tarjetas, píldoras ni vidrio). Capa 1: placas de hielo y gemas ([../capa1/interfaz.md](../capa1/interfaz.md)).
+- Arena: una sola familia de controles (la de la tienda: pestañas de texto con línea, sin tarjetas, píldoras ni vidrio). Capa 1: placas de hielo y gemas de hielo; Capa 2: gemas de fuego (`.gema.fuego`, mismo botón) ([../capa1/interfaz.md](../capa1/interfaz.md)).
 - **Cursor**: cosmético de logros (uno por capa, ver `docs/capa0/interfaz.md`). Punta facetada en SVG con los materiales de los íconos de la barra de capas (arena ámbar, gema de hielo, roca con grietas de lava), pasada a PNG 1x/2x con `node scripts/cursores.mjs` (Edge). Sobre lo clickeable se enciende con brillo y destello; con Reducir destellos, encendido sin brillo. En los componentes: `cursor: var(--mano, pointer)` y `var(--flecha, default)`, nunca `pointer`/`default` a secas.
 - Animaciones CSS continuas solo con `transform`/`opacity` (nada de animar `text-shadow`, `filter`, `box-shadow`).
 
@@ -29,7 +29,8 @@
 
 ## Accesibilidad
 
-- **Reducir destellos** (Ajustes → Juego, prendido por defecto): compras automáticas sin destello ni sonido, nada cambia de brillo más de 3 veces por segundo. La pila no se toca.
+- **Destellos de la pila**: con cualquier ajuste, nunca más de 3 por segundo en un área grande (WCAG 2.3.1; ver [../capa0/pila.md](../capa0/pila.md), Ojos).
+- **Reducir destellos** (Ajustes → Juego, prendido por defecto): compras automáticas sin destello ni sonido, nada cambia de brillo más de 3 veces por segundo; en la pila, las celdas se funden más lento y el destello de derrumbe es la mitad.
 - **Reducir movimiento** (aparte; por defecto sigue `prefers-reduced-motion`): apaga destellos de la pila, escarcha, reflejos, rotación del marco; en `<html>` deja los bucles CSS en una vuelta y transiciones instantáneas.
 - Paleta para daltonismo (las alturas también se distinguen por brillo).
 - Todo jugable con teclado. Botones táctiles de 44 px en el celular.

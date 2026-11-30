@@ -11,7 +11,7 @@ UI: `src/ui/Capas.svelte`, `Paneles.svelte`, `Nevada.svelte`, `hielo.css`, panta
 
 ## Estética helada (`hielo.css`)
 
-Fondo azul noche, blancos fríos, cian para lo de la capa. Paneles = **placas de hielo** (`.placa`: escarcha en ruido fino, esquinas facetadas a 60° con `clip-path`, arista fría arriba). Botones de compra = **gemas** (`.gema`: biselados, reflejo lento, se encienden desde adentro en 0,6 s cuando alcanza). Escarcha cayendo detrás (tres capas, solo `transform`). Los 4 colores de la Capa 0 siguen siendo los de nivel. Sin `backdrop-filter`, sin tarjetas con sombra, sin emojis. Automatización y la barra de capas son neutras.
+Fondo azul noche, blancos fríos, cian para lo de la capa. Paneles = **placas de hielo** (`.placa`: escarcha en ruido fino, esquinas facetadas a 60° con `clip-path`, arista fría arriba). Botones = **gemas** (`.gema`: biselados, escarcha en las puntas, reflejo lento, se encienden desde adentro en 0,6 s cuando alcanza; hover con brillo frío, apretado se hunde, deshabilitado = hielo opaco). Los de la Capa 2 usan la variante `.gema.fuego` (metal al rojo, carbón con vetas de brasa, calor que respira, chispas al pasar; deshabilitado = brasa fría). Reflejo, respiración y chispas se apagan con Reducir destellos y Reducir movimiento. Un botón nuevo hereda el material con la clase: nunca teñir una gema de naranja a mano (`tests/botones_capa.test.ts`). Escarcha cayendo detrás (tres capas, solo `transform`). Los 4 colores de la Capa 0 siguen siendo los de nivel. Sin `backdrop-filter`, sin tarjetas con sombra, sin emojis. Automatización y la barra de capas son neutras.
 
 ## En la Arena con la Capa 1
 
@@ -25,4 +25,4 @@ Fondo azul noche, blancos fríos, cian para lo de la capa. Paneles = **placas de
 
 ## Guías
 
-Cada guía tiene un id y se anota en `vistos`: sale **una sola vez en la vida de la partida**, la primera vez que se mira su pantalla: Cristales (al cerrar la presentación), Relicario, Red, Estratos (ya abiertos), Automatización, Defectos (al desbloquearlos), Escarcha; con la Escarcha abierta: `c1_anillo3`, `c1_pulido`, `c1_defectos2`. Cada una tiene su página en "Cómo funciona" con fórmula y valores actuales. Las de la Capa 0 salen con la Arena al frente; las de la Capa 1, fuera de ella.
+Cada guía tiene un id y se anota en `vistos`: sale **una sola vez en la vida de la partida**, la primera vez que se mira su pantalla: Cristales (al cerrar la presentación), Relicario, Red, Estratos (ya abiertos), Automatización, Defectos (al desbloquearlos), Escarcha; con la Escarcha abierta: `c1_anillo3`, `c1_pulido`, `c1_defectos2`. Cada sistema tiene su ficha en la pestaña Cristalización de la Ayuda (ver `docs/capa0/interfaz.md`). Las de la Capa 0 salen con la Arena al frente; las de la Capa 1, fuera de ella.

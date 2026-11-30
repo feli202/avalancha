@@ -11,7 +11,7 @@ Al alcanzar el umbral del siguiente nivel se puede comprimir.
 
 ```
 D = 1 + 0,12 × compresiones          (+ Compactación, Compactación II, Frontera en la Capa 1)
-umbrales (log10 E) = 17, 28, 36, 46, 56, 65, 80, 91, 102, 117, 148, 172, 205, 233, 253, 275, 295
+umbrales (log10 E) = 10, 28, 36, 46, 56, 65, 80, 91, 102, 117, 148, 172, 205, 233, 253, 275, 295
 ```
 
 Con 17 compresiones D = 3,04; después no hay más umbrales y la corrida llega sola al Infinito. Umbrales fijos: comprimir temprano o tarde no rompe el balance.
@@ -24,8 +24,7 @@ Compresión automática desde la Compresión 6 (al llegar al umbral o esperando 
 
 **Compresión automática** ("Comprimir sola al llegar a la meta"): la meta es el umbral de la próxima Compresión. Con la Compresión en su propio panel (después de Romper), la casilla va debajo de ese panel y no del botón grande, que en un Defecto muestra la meta del Defecto. Dentro de un Defecto, con la meta alcanzada no comprime (ver [../capa1/defectos.md](../capa1/defectos.md)). Capturas: `scripts/capturas-rafaga.mjs`, `capturas/lecho_rafaga/`.
 
-**Barra**: avanza en escala log del umbral anterior al siguiente, con tiempo estimado (`src/ui/eta.ts`, 2026-11-28: tasa de log10 E por mínimos cuadrados en los últimos 45 s; texto como mucho una vez por segundo; la unidad s/min/h cambia solo si la nueva se sostiene 5 s; "calculando…" las primeras ~10 muestras de la corrida o si la tasa de una mitad de la ventana es más de ×4 la de la otra; "¡ya casi!" a menos de 5 s; test `tests/eta.test.ts`); aparece al llegar a 1e12 por primera vez. Después de Romper el Infinito, la Compresión queda en su propio panel arriba ("11/17 compresiones · Compresión 12 · 1e172 · 100 %") y el botón grande pasa a Infinito.
-**Barra**: avanza en escala log del umbral anterior al siguiente; aparece al llegar a 1e12 por primera vez. No muestra tiempo estimado: no se puede predecir con precisión y confundía (sacado el 2026-11-29). Después de Romper el Infinito, la Compresión queda en su propio panel arriba ("11/17 compresiones · Compresión 12 · 1e172 · 100 %") y el botón grande pasa a Infinito.
+**Barra**: avanza en escala log del umbral anterior al siguiente; aparece al llegar a 1e7 por primera vez. No muestra tiempo estimado: no se puede predecir con precisión y confundía (sacado el 2026-11-29). Después de Romper el Infinito, la Compresión queda en su propio panel arriba ("11/17 compresiones · Compresión 12 · 1e172 · 100 %") y el botón grande pasa a Infinito.
 
 **Camino al Infinito**: línea de 2 px en el margen izquierdo, log10(E) / `infinito_log10`, con marca en cada umbral, punta brillante y ∞ arriba. Aparece con la Compresión y se va al romper el Infinito (lo reemplaza el carámbano hacia la Capa 2, ver [../capa1/interfaz.md](../capa1/interfaz.md)).
 

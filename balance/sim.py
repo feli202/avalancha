@@ -5,6 +5,7 @@ y un bot que juega como un jugador atento. Sirve para verificar el balance:
 
     python3 sim.py            -> tabla de tiempos por estilo de jugador
     python3 sim.py --timeline -> linea de tiempo detallada (jugador que revisa cada 15 s)
+    python3 sim.py --arranque [min] -> cada compra y desbloqueo de los primeros min (20) y los huecos sin nada nuevo
 
 Todo numero grande vive en log10 (un double no alcanza para 1e308 con margen).
 """
@@ -92,7 +93,7 @@ class State:
 
 AUTO = {'caudal': 'caudal', 'color0': 'ambar', 'color1': 'coral', 'color2': 'jade', 'color3': 'violeta'}
 
-def play(check_every=15.0, use_auto=True, tmax=30 * 3600, timeline=False):
+def play(check_every=15.0, use_auto=True, tmax=30 * 3600, timeline=False, cada_compra=False):
     """Bot: cada `check_every` segundos compra lo de mejor retorno (lo que haria un jugador atento);
     los autocompradores compran cada segundo lo suyo. Comprime apenas alcanza el umbral si esta mirando
     (o siempre, con compresion automatica)."""
@@ -110,6 +111,13 @@ def play(check_every=15.0, use_auto=True, tmax=30 * 3600, timeline=False):
             st.unlocked_colors += 1; log(f'desbloquea color {CFG["colores"][st.unlocked_colors - 1]["id"]}')
         if st.E >= INF:
             log('INFINITO'); return t, comps_t, ev
+        if cada_compra:  # --arranque: logros y avisos que se ven (solo registro, no cambian nada)
+            lg = CFG['logros']
+            for clave, ok in ((f'anillo {st.rings()}', st.rings() in (1, lg['anillo'], lg['anillo_medio'])),
+                              ('logro: los cuatro colores', min(st.Lc) >= 1), ('logro: primer hito x4', max(st.Lc) >= CFG['hito_colores']['cada']),
+                              ('logro: hasta el borde (pila llena)', st.G >= 463250),
+                              ('aparece la barra de Compresion', st.max_ever >= CFG['revelado']['compresion_log10'])):
+                if ok and clave not in seen: seen.add(clave); log(clave)
         human = t >= next_check
         if human: next_check = t + check_every
         auto = {it for it, key in AUTO.items() if use_auto and st.tier >= CFG['autocompradores'][key]}
@@ -126,6 +134,7 @@ def play(check_every=15.0, use_auto=True, tmax=30 * 3600, timeline=False):
             if not best: break
             st.E = sublog(st.E, best[2]); st.apply(best[1])
             if best[1] not in seen: seen.add(best[1]); log(f'primera compra: {best[1]}')
+            elif cada_compra: log(f'compra {best[1]}')
         auto_comp = use_auto and st.tier >= CFG['autocompradores']['compresion_auto']
         if st.E >= st.next_threshold() and (human or auto_comp):
             st.tier += 1; comps_t.append(t)
@@ -134,7 +143,16 @@ def play(check_every=15.0, use_auto=True, tmax=30 * 3600, timeline=False):
     return math.inf, comps_t, ev
 
 if __name__ == '__main__':
-    if '--timeline' in sys.argv:
+    if '--arranque' in sys.argv:
+        i = sys.argv.index('--arranque'); hasta = float(sys.argv[i + 1]) * 60 if len(sys.argv) > i + 1 and sys.argv[i + 1][0].isdigit() else 1200
+        T, ct, ev = play(15, timeline=True, cada_compra=True, tmax=hasta)
+        nuevo = [0.0]
+        for t, e in ev:
+            print(f'{int(t // 60):3d}:{int(t % 60):02d}  {e}')
+            if not e.startswith('compra '): nuevo.append(t)  # algo nuevo: desbloqueo, primera compra o Compresion
+        huecos = [b - a for a, b in zip(nuevo, nuevo[1:] + [hasta])]
+        print(f'hueco mas largo sin nada nuevo: {max(huecos) / 60:.1f} min · primera Compresion: {ct[0] / 60:.1f} min' if ct else f'hueco mas largo: {max(huecos) / 60:.1f} min · sin Compresion')
+    elif '--timeline' in sys.argv:
         T, _, ev = play(15, timeline=True)
         for t, e in ev: print(f'{t / 60:7.1f} min  {e}')
     else:

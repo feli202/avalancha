@@ -80,7 +80,7 @@ describe('abrir, ganar, conservar', () => {
     expect(abandonarDefecto(enCarga('macla', 3)).defectos.reintento).toEqual({})
   })
   it('al fundir: las cargas quedan, los Defectos con carga 2+ arrancan completos y la carga 1 se rehace', () => {
-    const s = { ...beta({ vacancia: 3, vidrio: 2 }), cristalesTotales: Decimal.pow10(CFG2.fundicion.requisito_log10) }
+    const s = { ...beta({ vacancia: 3, vidrio: 2 }, ['defectos2']), cristalesTotales: Decimal.pow10(CFG2.fundicion.requisito_log10) }
     const f = fundir(s)
     expect(f.fuego.cargas).toEqual(s.fuego.cargas)
     expect(f.defectos.completos).toEqual(['vacancia', 'vidrio'])
@@ -118,7 +118,7 @@ describe('guardado', () => {
   const partida = (estado: State, b = true): Partida => ({ estado, guardadoEn: 1.7e12, vistos: {}, record: 0, logros: {}, ...(b && { beta: MARCA }) })
   const sinFundir = (s: State): State => ({ ...s, fuego: { ...s.fuego, fundiciones: 0 } }) // 2.1: una pública que ya fundió queda marcada sola
   it('las cargas se guardan en la beta; una partida de la fase 7 (sin cargas) arranca en 0; la pública no tiene', () => {
-    const s = beta({ macla: 4, vidrio: 2 })
+    const s = beta({ macla: 4, vidrio: 2 }, ['defectos2']) // sin Fallas: con ella la carga 1 se suma al cargar (fallas_carga1.test.ts)
     expect(deserializar(serializar(partida(s))).estado.fuego.cargas).toEqual(s.fuego.cargas)
     const vieja = JSON.parse(serializar(partida(s)))
     delete vieja.estado.fuego.cargas

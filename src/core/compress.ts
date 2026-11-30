@@ -30,7 +30,8 @@ export function comprimir(s: State): State {
     caudal: conserva(s, 'caudal') ? s.caudal : caudal, colores: conserva(s, 'colores') ? s.colores : colores,
     cascada: conserva(s, 'cascada') ? s.cascada : cascada, tiempoCorrida,
     compresiones: s.compresiones + 1,
-    mejorCorrida: s.mejorCorrida > 0 ? Math.min(s.mejorCorrida, s.tiempoCorrida) : s.tiempoCorrida,
+    // La corrida hasta la Compresión 1 (umbral bajo, ~5 min) no cuenta: si no, "Corrida relámpago" saldría sola.
+    mejorCorrida: s.compresiones === 0 ? s.mejorCorrida : s.mejorCorrida > 0 ? Math.min(s.mejorCorrida, s.tiempoCorrida) : s.tiempoCorrida,
     compresionesSinAmbar: s.compresionesSinAmbar + (s.colores[0] === 0 ? 1 : 0),
     automat: { ...s.automat, espera: 0 },
     ...(tieneFuego(s, 'compactacion2') && { fuego: { ...s.fuego, compresiones: s.fuego.compresiones + 1 } }), // Compresión térmica
@@ -38,7 +39,7 @@ export function comprimir(s: State): State {
 }
 
 /** Los autocompradores que da la Memoria (SPEC_CAPA1 §6.3): nivel de Memoria que necesita cada uno. */
-const POR_MEMORIA: Record<string, number> = { cascada: 2, mutaciones: 3, infinito: 4 }
+export const POR_MEMORIA: Record<string, number> = { cascada: 2, mutaciones: 3, infinito: 4 }
 /** El jugador tiene el autocomprador `clave`: por sus compresiones, o todos con Memoria nv1 (SPEC_CAPA1 §6.3), desde el
  * inicio de cada Infinito; Cascada, Mutaciones e Infinito, con su nivel de Memoria. La única regla: la usan la economía
  * (autoActivo), la tienda (el interruptor "auto") y el panel de Automatización. */
