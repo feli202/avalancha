@@ -5,6 +5,7 @@ import {
   densidad, disponibles, estadoInicial, infinito, maxCascada, tick, valor, type State,
 } from '../src/core'
 import { deserializar, serializar } from '../src/guardado/guardado'
+import { EMBLEMA } from '../src/render/redCaras'
 
 const conRed = (red: Record<string, number>, extra: Partial<State> = {}): State => {
   const s = estadoInicial()
@@ -163,5 +164,13 @@ describe('Memoria y Sedimentación en medio de una corrida (C8)', () => {
     const mas = { ...m, red: { ...m.red, memoria: 3 }, compresiones: 12 } // ya más arriba: no baja
     expect(comprarRed(mas, 'memoria').compresiones).toBe(12)
     expect(comprarRed({ ...mas, compresiones: 2 }, 'memoria').compresiones).toBe(11)
+  })
+})
+
+describe('emblemas de la Red', () => {
+  it('cada nodo del árbol tiene su propio ícono', () => {
+    const ids = Object.keys(NODOS)
+    for (const id of ids) expect(EMBLEMA[id], id).toMatch(/^M[-\d.\s a-zA-Z]+$/)
+    expect(new Set(ids.map((id) => EMBLEMA[id])).size).toBe(ids.length)
   })
 })

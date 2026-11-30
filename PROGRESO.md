@@ -2,7 +2,9 @@
 
 Historia completa hasta la 1.0: `docs/historial/progreso_hasta_1.0.md` (no leer salvo pedido).
 
-## Estado (2026-11-29)
+## Estado (2026-11-30)
+
+**2026-11-30, íconos de los nodos externos (para todos, rama `julian/iconos-nodos-externos`):** los 12 nodos del anillo 3 (Eco II, Germen, Frío, Compactación II, Sedimento II, Capilaridad, Abismo, Defectos II, Engarces II, Cristalografía II, Deshielo, Ruptura II) tienen emblema propio, con el mismo trazo que los de adentro. Bajo el hielo o cerrado, cualquier nodo muestra su emblema tenue (antes, copo o nada); con fuego (beta), en brasa. Test: todos los nodos de la Red tienen ícono distinto. `npm test` 707 en verde (con la máquina cargada, algunos tests lentos pasan solo con más tiempo límite), svelte-check 0, build bien; mirado en 1366×768, 390×844 y 360×640 con Reducir destellos (`capturas/iconos_nodos/`, sin commitear).
 
 **2026-11-29, publicada:** build de `003e0b9` en https://feli202.github.io/avalancha/ (`main` a9ea5fa): sin Segundo embudo ni Resonancia; quedan la Compresión 1 a los 5 min y los destellos ≤ 3/s. `version.json` y el sitio verificados, consola sin errores; una partida de la build de0ebe8 carga bien.
 

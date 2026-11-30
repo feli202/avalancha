@@ -307,7 +307,7 @@
               {#if v.modo === 'hielo'}
                 <!-- Lo que viene: un nodo que todavía está bajo el hielo, sin nombre. -->
                 <circle class="bloque" r={v.r} />
-                <path class="copo" d="M0-7V7M-6-3.5 6 3.5M-6 3.5 6-3.5" transform="scale({v.r / 22})" />
+                <path class="emblema tenue" d={EMBLEMA[v.id]} transform="scale({v.r / 22})" stroke-width={(1.3 * 22) / v.r} />
                 {#if v.id === elegido}<circle class="sel" r={v.r + 7} />{/if}
               {:else if enLlamas.has(v.id)}
                 <!-- Nodo con fuego: la pila se llena de lava que late despacio; nombre nuevo y aro de brasa. -->
@@ -332,9 +332,10 @@
                   <path class="llamita" d={LLAMA} transform="translate({1.5 * M.paso} 0) scale({M.cuadro / 10})" />
                 </g>
               {:else if v.modo === 'escarcha'}
-                <!-- Arena que todavía no cristalizó: la misma pila, gris y muy apagada, sin emblema. -->
+                <!-- Arena que todavía no cristalizó: la misma pila, gris y muy apagada, con el emblema tenue. -->
                 <image href={cara(v.id, null)} x={-v.r * 0.7} y={-v.r * 0.7} width={v.r * 1.4} height={v.r * 1.4} opacity="0.28" />
                 <circle class="aro" r={v.r * 0.7 + 3} opacity="0.12" stroke-width="0.75" />
+                <path class="emblema tenue" d={EMBLEMA[v.id]} transform="scale({v.r / 30})" stroke-width={(1.3 * 30) / v.r} />
                 <text class="cerrado" y={v.r * 0.7 + 3 + M.cerrada + 2} font-size={M.cerrada}>{nombre(v.id, compacto)}</text>
               {:else}
                 {#if v.id === elegido}<circle class="sel" r={v.r + 9} />{/if}
@@ -399,7 +400,7 @@
           <circle class="aro" r="40" opacity="0.35" />
           <circle r="19" fill="var(--noche)" opacity="0.72" />
           <circle class="aro" r="19" opacity="0.55" />
-          {#if EMBLEMA[elegido] && !oculto(elegido)}<path class="emblema" d={EMBLEMA[elegido]} transform="scale(1.25)" stroke-width="1.1" />{/if}
+          <path class="emblema" class:tenue={oculto(elegido)} d={EMBLEMA[elegido]} transform="scale(1.25)" stroke-width="1.1" />
         </svg>
         <div>
           <h2 class:fuego={conFuegoYa}>{conFuegoYa ? f.nombres[elegido] : titulo(elegido)}</h2>
@@ -468,8 +469,9 @@
   .zoom:hover, .zoom:focus-visible { opacity: 1; }
   .camino line { stroke: var(--hielo); stroke-width: 1; stroke-dasharray: 2 6; opacity: 0.22; }
   .bloque { fill: rgb(159 227 245 / 0.05); stroke: var(--hielo); stroke-width: 1; stroke-dasharray: 3 4; opacity: 0.45; }
-  .copo { fill: none; stroke: var(--hielo); stroke-width: 1.2; stroke-linecap: round; opacity: 0.35; }
+  .emblema.tenue { stroke: var(--hielo); opacity: 0.4; }
   .nodo.hielo.visto .bloque, .nodo.hielo.elegido .bloque { opacity: 0.9; }
+  .nodo.visto .emblema.tenue, .nodo.elegido .emblema.tenue { opacity: 0.7; }
 
   .halo path { stroke: var(--hielo); stroke-width: 3; fill: none; opacity: 0.45; stroke-linecap: round; }
   .ramas path { stroke: var(--escarcha); fill: none; stroke-linecap: round; stroke-linejoin: round; }
