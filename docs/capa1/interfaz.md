@@ -25,4 +25,4 @@ Fondo azul noche, blancos fríos, cian para lo de la capa. Paneles = **placas de
 
 ## Guías
 
-Cada guía tiene un id y se anota en `vistos`: sale **una sola vez en la vida de la partida**, la primera vez que se mira su pantalla: Cristales (al cerrar la presentación), Relicario, Red, Estratos (ya abiertos), Automatización, Defectos (al desbloquearlos), Escarcha; con la Escarcha abierta: `c1_anillo3`, `c1_pulido`, `c1_defectos2`. Cada una tiene su página en "Cómo funciona" con fórmula y valores actuales. Las de la Capa 0 salen con la Arena al frente; las de la Capa 1, fuera de ella.
+Cada guía tiene un id y se anota en `vistos`: sale **una sola vez en la vida de la partida**, la primera vez que se mira su pantalla: Cristales (al cerrar la presentación), Relicario, Red, Estratos (ya abiertos), Automatización, Defectos (al desbloquearlos), Escarcha; con la Escarcha abierta: `c1_anillo3`, `c1_pulido`, `c1_defectos2`. Cada sistema tiene su ficha en la pestaña Cristalización de la Ayuda (ver `docs/capa0/interfaz.md`). Las de la Capa 0 salen con la Arena al frente; las de la Capa 1, fuera de ella.

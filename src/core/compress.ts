@@ -39,7 +39,7 @@ export function comprimir(s: State): State {
 }
 
 /** Los autocompradores que da la Memoria (SPEC_CAPA1 §6.3): nivel de Memoria que necesita cada uno. */
-const POR_MEMORIA: Record<string, number> = { cascada: 2, mutaciones: 3, infinito: 4 }
+export const POR_MEMORIA: Record<string, number> = { cascada: 2, mutaciones: 3, infinito: 4 }
 /** El jugador tiene el autocomprador `clave`: por sus compresiones, o todos con Memoria nv1 (SPEC_CAPA1 §6.3), desde el
  * inicio de cada Infinito; Cascada, Mutaciones e Infinito, con su nivel de Memoria. La única regla: la usan la economía
  * (autoActivo), la tienda (el interruptor "auto") y el panel de Automatización. */
