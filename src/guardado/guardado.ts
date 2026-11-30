@@ -1,6 +1,6 @@
 // Guardado (SPEC 8): la partida como JSON con versión. Puro: el almacenamiento entra como Almacen.
 import Decimal from 'break_infinity.js'
-import { CARGAS, CFG, DEFECTOS, campoInvalido, ESTRATOS, MODOS, MUTACIONES, NIVEL_MAX_RED, NODOS_FUEGO, redConFuego, TIPOS, espacios, estadoInicial, infinito, maxCascada, maxMutacion, migrarRelicario, acomodar, ordenarDeFuego, relicarioFuego, toparCristales, MEJORAS_HORNO, COMPRAS_ESQUIRLAS, type Pieza, type State } from '../core'
+import { CARGAS, cargas1, CFG, DEFECTOS, campoInvalido, ESTRATOS, MODOS, MUTACIONES, NIVEL_MAX_RED, NODOS_FUEGO, redConFuego, TIPOS, espacios, estadoInicial, infinito, maxCascada, maxMutacion, migrarRelicario, acomodar, ordenarDeFuego, relicarioFuego, toparCristales, MEJORAS_HORNO, COMPRAS_ESQUIRLAS, type Pieza, type State } from '../core'
 import type { Almacen } from './almacen'
 import { limpiarHistorial, type Historial } from './historial'
 import type { Contadores } from '../ui/secretos'
@@ -161,7 +161,8 @@ export function deserializar(texto: string): Partida {
   return {
     // SPEC_CAPA1 §13: quien ya tenía el Infinito de la Capa 0 arranca la Capa 1 con ese Infinito cobrado (1 Cristal).
     // Capa 2, fase 7: con el Relicario de fuego, el Relicario queda ordenado (migración de la regla y lo engarzado, sin perder poder).
-    estado: deCapa0 && estado.infinitos > 0 ? infinito({ ...estado, infinitos: 0 }) : relicarioFuego(estado) ? ordenarDeFuego(estado) : acomodar(estado),
+    // Fallas: las partidas que ya la tenían reciben la carga 1 de los Defectos al cargar (cargas1).
+    estado: cargas1(deCapa0 && estado.infinitos > 0 ? infinito({ ...estado, infinitos: 0 }) : relicarioFuego(estado) ? ordenarDeFuego(estado) : acomodar(estado)),
     guardadoEn: d.guardadoEn,
     vistos: d.vistos,
     record: d.record,

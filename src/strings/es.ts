@@ -1293,7 +1293,7 @@ Qué pasó: (contalo acá)`,
     descripciones: {
       cascada_plus: 'Cascada sin máximo de niveles; cada nivel de más rinde menos', estratos: 'Enciende el estrato 9: el Vidrio',
       mutacion_plus: 'Mutaciones sin máximo de niveles; cada nivel de más rinde menos', compactacion: 'La Temperatura suma más a la Densidad',
-      defectos: 'Abre las cargas 2 a 5 de los Defectos 1 a 4', frio: 'La Escarcha no se rompe y da Esquirlas por segundo',
+      defectos: 'Abre las cargas 2 a 5 de los Defectos 1 a 4 y deja hecha para siempre la carga 1 de los 8', frio: 'La Escarcha no se rompe y da Esquirlas por segundo',
       inercia: 'El impulso de los Estratos crece con las horas de la vuelta', presion: 'El peso de los Estratos crece con la Temperatura',
       cristalografia: 'Cada Infinito suma segundos de Vidrio', ruptura: 'Los Cristales pasan de 1e308',
       germen: 'La Escarcha crece más rápido con la Temperatura', engarces: 'Inventario doble, una reliquia de cada tipo por Infinito, fusión y engarce solos',

@@ -75,7 +75,7 @@ export interface State {
    * así que van como número. `nodos`: los que tienen su nivel de fuego. La Temperatura sale de `brasasTotales`.
    * `repartos`: los 3 repartos del calor guardados (partes por sector, en el orden de SECTORES); `reparto`: el que se usa.
    * `vidrio`: el del Horno (fase 5); `horno`: nivel de cada mejora del Horno. `vuelta`: segundos de juego desde la última
-   * Fundición (Inercia eterna, fase 6). `cargas`: la carga más alta hecha de cada Defecto, en el orden de DEFECTOS (0 o 2–5;
+   * Fundición (Inercia eterna, fase 6). `cargas`: la carga más alta hecha de cada Defecto, en el orden de DEFECTOS (0–5; 1 = la carga 1 para siempre, con Fallas;
    * fase 8, defectos_cargas.md). `compras`: niveles de Esquirla de fuego y Geoda (se pagan con Brasas).
    * `compresiones`: las hechas con Compresión térmica (cada una suma K a la Temperatura, fase 9).
    * Para los logros de fuego: `anterior`, segundos de la vuelta anterior (0: no hubo); `compro`, si en esta vuelta se compró un

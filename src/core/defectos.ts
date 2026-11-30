@@ -23,7 +23,7 @@ export const defectosCompletos = (s: State) => s.defectos.completos.length
 export const metaLog10 = (id: DefectoId, n = 1) => D[id].meta_log10 + (n > 1 ? DC.k[id] * (n - 1) : 0)
 
 // ---------- cargas (Capa 2, fase 8, docs/capa2/defectos_cargas.md; fuego solo existe en la beta) ----------
-/** Cargas por Defecto; la 1 es la de la Capa 1 (se rehace en cada vuelta), las 2–5 quedan para siempre en fuego.cargas. */
+/** Cargas por Defecto; la 1 es la de la Capa 1 (se rehace en cada vuelta salvo con Fallas: fuego.cargas = 1), las 2–5 quedan para siempre en fuego.cargas. */
 export const CARGAS = DC.brasas_por_carga.length - 1
 /** La carga más alta hecha (0: ninguna). */
 export const cargaHecha = (s: State, id: DefectoId) => Math.max(s.fuego.cargas[DEFECTOS.indexOf(id)] ?? 0, completo(s, id) ? 1 : 0)
@@ -88,6 +88,21 @@ export function falta(s: State, id: DefectoId): '' | 'hecho' | 'otro' | 'anterio
   if (s.estratos.abiertos < (rq.estratos_abiertos ?? 0)) return 'estratos'
   if (s.cristalesTotales.log10() < (rq.cristales_totales_log10 ?? -Infinity)) return 'cristales'
   return ''
+}
+/** Cumple los requisitos de la Red, los estratos y los Cristales totales (sin mirar el orden). */
+const abierto = (s: State, id: DefectoId) => {
+  const rq = D.requisitos[id]
+  return (s.red[rq.red[0]] ?? 0) >= Number(rq.red[1]) && s.estratos.abiertos >= (rq.estratos_abiertos ?? 0) &&
+    s.cristalesTotales.log10() >= (rq.cristales_totales_log10 ?? -Infinity)
+}
+/** Fallas (fuego de Defectos): la carga 1 queda hecha para siempre (fuego.cargas = 1) en los Defectos 1–4 y en los 5–8 apenas se
+ * abren. El Defecto en curso la toma al salir. Corre en cada tick y al cargar (migración). */
+export function cargas1(s: State): State {
+  if (!s.fuego.nodos.includes('defectos')) return s
+  const nuevos = DEFECTOS.filter((id, k) => id !== s.defectos.actual && (s.fuego.cargas[k] < 1 || !completo(s, id)) && (k < 4 || completo(s, id) || abierto(s, id)))
+  if (!nuevos.length) return s
+  return { ...s, defectos: { ...s.defectos, completos: [...new Set([...s.defectos.completos, ...nuevos])] },
+    fuego: { ...s.fuego, cargas: s.fuego.cargas.map((c, k) => (nuevos.includes(DEFECTOS[k]) ? Math.max(c, 1) : c)) } }
 }
 export const puedeEntrar = (s: State, id: DefectoId) => s.infinitos > 0 && falta(s, id) === ''
 /** Llegó a la meta del Defecto en curso. */
