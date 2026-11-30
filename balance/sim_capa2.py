@@ -36,6 +36,7 @@ class Fuego:
         F.vidrio = NEG; F.horno = {k: 0 for k in HOR['mejoras']}
         F.esqf = {k: 0 for k in ESQ if not k.startswith('_')}
         F.cargas = {d: 1 for d in DEFS}; F.reintento = {}; F.carga_actual = 1
+        F.c1 = set()  # Fallas: Defectos con la carga 1 hecha para siempre
         F.Tcomp = 0.0; F.compresiones = 0
         F.logX = 0.0; F.esq = NEG; F.escup = None  # Escarcha eterna
         F.reparto = {}; F.tv = 0.0
@@ -68,7 +69,7 @@ class Jugador(S.Player):
         super().__init__(); s.F = F; s.last_mut_raw = [0] * 4
         for k in F.fuego:  # un nodo con fuego arranca cada vuelta en nv4 (Memoria eterna incluida), como redConFuego del juego
             if k in s.red: s.red[k] = 4
-        s.done = {d for d in DEFS if F.cargas[d] >= 2}  # las cargas 2-5 son permanentes
+        s.done = {d for d in DEFS if F.cargas[d] >= 2 or d in F.c1}  # las cargas 2-5 son permanentes; con Fallas, tambien la 1
         if F.tiene('frio'): s.esc_on = True; s.logX = F.logX; s.esq = F.esq; s.escup = F.escup
         # no lo intenta mucho antes que la vez pasada; a mas tardar en el tope (con Fusion los Cristales de la vuelta anterior pueden no volver)
         s.retry_at = {d: min(c - DFX['reintento_cristales_totales_log10'], L2['fundicion']['requisito_log10']) for d, c in F.def_ctot.items()}
@@ -270,8 +271,11 @@ def pendiente(F, P):
 def elegir_defecto(P, F, listo, intentos=0):
     for d in DEFS:  # carga 1 (la de la Capa 1, se rehace en cada vuelta), con las reglas de sim_capa1.simulate
         rq = DFX['requisitos'][d]; node, lvl = rq['red']
-        if d in P.done or P.red[node] < lvl: continue
-        if P.est_open < rq.get('estratos_abiertos', 0) or P.Ctot < rq.get('cristales_totales_log10', NEG): continue
+        if d in P.done: continue
+        abierto = P.red[node] >= lvl and P.est_open >= rq.get('estratos_abiertos', 0) and P.Ctot >= rq.get('cristales_totales_log10', NEG)
+        if F.tiene('defectos') and (DEFS.index(d) < 4 or abierto):  # Fallas: la carga 1 queda hecha (los 5-8, apenas se abren)
+            P.done.add(d); F.c1.add(d); continue
+        if not abierto: continue
         prev = DEFS[DEFS.index(d) - 1] if DEFS.index(d) % 4 else None
         if prev and prev not in P.done: continue
         if P.retry_at.get(d, NEG) > P.Ctot: continue

@@ -19,7 +19,7 @@ En el orden en que los compra el bot (por precio; empate: el orden de esta tabla
 | Mutación+ | Metamorfosis | Mutaciones sin máximo de niveles, con softcap fuerte | 1 | 2:39 |
 | Eco | Resonancia | El Eco también cuenta las Brasas totales: Eco += p × 300 × B_tot^0,2 | 2 | 2:58 |
 | Compactación | Densidad ígnea | La Temperatura suma ×1,5 a la Densidad | 3 | 3:06 |
-| Defectos | Fallas | Abre las cargas 2–5 de los Defectos 1–4 | 5 | 3:22 |
+| Defectos | Fallas | Abre las cargas 2–5 de los Defectos 1–4; la carga 1 de los 8 queda hecha para siempre (los 5–8, apenas se abren) | 5 | 3:22 |
 | Frío | Escarcha eterna | La Escarcha no se rompe y da Esquirlas por segundo | 12 | 3:52 |
 | Inercia | Inercia eterna | El impulso de los estratos ×(1 + √(horas de la vuelta)) | 10 | 4:20 |
 | Presión | Magma | El peso de los Estratos ×(1 + 0,2 × (T − 300)/1000) | 26 | 4:31 |

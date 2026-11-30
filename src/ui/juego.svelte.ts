@@ -633,7 +633,7 @@ export function arrancar() {
     // Defecto superado (§8): su aviso; si no, el Infinito automático (Memoria nv4) tiene el mismo aviso que el botón.
     const nuevoDef = s.defectos.completos.length > previo.defectos.completos.length ? s.defectos.completos.at(-1)! : ''
     if (nuevoDef) vigia.defectoGanado(nuevoDef)
-    const k = s.fuego.cargas.findIndex((c, i) => c > previo.fuego.cargas[i]) // Capa 2: carga 2–5 superada
+    const k = s.fuego.cargas.findIndex((c, i) => c > 1 && c > previo.fuego.cargas[i]) // Capa 2: carga 2–5 superada (la 1 de Fallas no avisa)
     if (k >= 0) avisar('defectos', txt.cristal.defectos.cargaGanada(txt.cristal.defectos.nombres[DEFECTOS[k]], s.fuego.cargas[k], CFG2.defectos.brasas_por_carga[s.fuego.cargas[k]]))
     else if (nuevoDef) avisar('defectos', txt.cristal.defectos.ganado(txt.cristal.defectos.nombres[nuevoDef], txt.cristal.ganados(formato(s.cristalesTotales.sub(previo.cristalesTotales)))))
     else if (s.infinitos > previo.infinitos) avisoAutomatico(previo, s)

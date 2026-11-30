@@ -3,7 +3,7 @@ import { CFG, MUTACIONES } from './config'
 import { CFG1 } from './config1'
 import { crecerEstratos, mejorarEstratosSolo } from './estratos'
 import { crecerEscarcha, escarchaActiva, escarchaEterna, mejorarEscarchaSola, puedeRomperEscarcha, romperEscarcha } from './escarcha'
-import { colorSinEfecto, enDefecto, metaAlcanzada } from './defectos'
+import { cargas1, colorSinEfecto, enDefecto, metaAlcanzada } from './defectos'
 import { ganarDefecto, infinito, infinitoAutoListo, sumarCristales } from './infinito'
 import { elegirSola, fusionarSolas } from './relicario'
 import { avanzarVuelta, fundicionAutoLista, fundir, fundirVidrio, hornoEncendido, ritmoAuto } from './fuego'
@@ -59,7 +59,7 @@ function comprimirSola(s: State, dt: number): State {
 /** Avanza la economía dt segundos (Euler explícito, igual que balance/sim.py). `autoInfinito = false`: fuera de línea, sin
  * Infinito automático (la Energía espera en el umbral). */
 export function tick(s: State, dt: number, autoInfinito = true): State {
-  s = fusionarSolas(s) // Engarces II: fusionar solas corre en el bucle, no solo al elegir (también lo que ya estaba)
+  s = cargas1(fusionarSolas(s)) // Fallas: la carga 1 de los Defectos abiertos, para siempre // Engarces II: fusionar solas corre en el bucle, no solo al elegir (también lo que ya estaba)
   // Con Memoria nv4 y el interruptor, el Infinito se hace solo cuando lo diga su modo (bloque 10 y C6). Elige su reliquia
   // con la regla (SPEC_CAPA1 §5). Sin Romper, la economía queda congelada en 1e308 hasta el Infinito.
   // Dentro de un Defecto el Infinito automático no corre: solo termina en la meta (ganar, con la misma regla de reliquia).

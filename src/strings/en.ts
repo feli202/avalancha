@@ -1206,7 +1206,7 @@ What happened: (tell us here)`,
     descripciones: {
       cascada_plus: 'Cascade with no level cap; each extra level gives less', estratos: 'Lights stratum 9: Glass',
       mutacion_plus: 'Mutations with no level cap; each extra level gives less', compactacion: 'Temperature adds more to Density',
-      defectos: 'Opens tiers 2 to 5 of Defects 1 to 4', frio: 'Frost never breaks and gives Shards per second',
+      defectos: 'Opens tiers 2 to 5 of Defects 1 to 4 and clears tier 1 of all 8 for good', frio: 'Frost never breaks and gives Shards per second',
       inercia: 'Strata momentum grows with the hours of the run', presion: 'Strata weight grows with Temperature',
       cristalografia: 'Each Infinity adds seconds of Glass', ruptura: 'Crystals go past 1e308',
       germen: 'Frost grows faster with Temperature', engarces: 'Double inventory, one relic of each kind per Infinity, fusing and setting on their own',

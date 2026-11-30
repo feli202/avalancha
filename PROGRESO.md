@@ -2,7 +2,10 @@
 
 Historia completa hasta la 1.0: `docs/historial/progreso_hasta_1.0.md` (no leer salvo pedido).
 
-## Estado (2026-11-29)
+## Estado (2026-11-30)
+
+**2026-11-30, Fallas deja hecha la carga 1 de los Defectos (beta, rama `julian/defectos-brasa-carga1-permanente`, sin publicar):** con el fuego de Fallas, además de abrir las cargas 2–5 de los Defectos 1–4, la carga 1 de los 8 queda hecha para siempre (los 1–4 al encenderla, los 5–8 apenas se abren); no se rehace en cada vuelta ni al fundir. `fuego.cargas = 1` la marca; `cargas1` (`core/defectos.ts`) corre en cada tick y al cargar (migración: las partidas con Fallas la reciben al cargar; sin Fallas o sin la marca de beta nada cambia). Ganarla así no da el Infinito ni la reliquia de esa carga. Texto "Con fuego" nuevo (es/en). Simulador: Ignición 9:46 → 10:01, 19/20 (fuera "Cargas 5"; entra "Vueltas de 3–5 min"); `test:capa2` 20/20, Ignición 9:57, sigue fuera la Presión (45,4 %, antes 48,7 %). `npm test` 715 en verde (nuevo `tests/fallas_carga1.test.ts`), tsc/svelte-check 0, build ok. Mirado en 1366×768 y 390×844 con una partida beta con Fallas: al cargar Fatiga queda superada, al abrir Frontera en vivo la recibe sola, sin aviso de carga, sin scroll ni errores de consola. Fps no medidos; nunca en un celular real.
+
 
 **2026-11-29, publicada:** build de `003e0b9` en https://feli202.github.io/avalancha/ (`main` a9ea5fa): sin Segundo embudo ni Resonancia; quedan la Compresión 1 a los 5 min y los destellos ≤ 3/s. `version.json` y el sitio verificados, consola sin errores; una partida de la build de0ebe8 carga bien.
 
