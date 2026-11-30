@@ -203,7 +203,7 @@
           <div class="fuego">
             {#each COMPRAS_ESQUIRLAS as k (k)}
               {@const L = s.fuego.compras[k]}
-              <button class="mejora gema" aria-disabled={!puedeComprarEsquirla(s, k)} onclick={() => hacer(comprarEsquirla(juego.s, k))} use:ayuda={tipCompra(k)}>
+              <button class="mejora gema fuego" aria-disabled={!puedeComprarEsquirla(s, k)} onclick={() => hacer(comprarEsquirla(juego.s, k))} use:ayuda={tipCompra(k)}>
                 <b>{t.fuego[k][0]}</b>
                 <span class="nv">{t.nv(L)}</span><span class="costo num">{formato(costoEsquirla(s, k), true)}</span>
               </button>

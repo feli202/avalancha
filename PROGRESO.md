@@ -2,7 +2,9 @@
 
 Historia completa hasta la 1.0: `docs/historial/progreso_hasta_1.0.md` (no leer salvo pedido).
 
-## Estado (2026-11-29)
+## Estado (2026-11-30)
+
+**2026-11-30, botones de hielo y de fuego (rama `julian/botones-hielo-fuego`):** la gema (`hielo.css`) tiene dos materiales con la misma forma: hielo para la Capa 1 y lo neutro (escarcha en las puntas, brillo frío al pasar, se hunde al apretar, hielo opaco deshabilitado) y `.gema.fuego` para la Capa 2 (metal al rojo, vetas de brasa, calor que respira, chispas al pasar, brasa fría deshabilitado). Pasaron a fuego: Fundir (pantalla y diálogo), Descargar resumen, Encender con brasas (Red), el Horno (Estratos), Esquirla de fuego y Geoda (Escarcha) y los −/+ del Reparto del calor; los ↑↓ de Estratos ahora son gemas de hielo. Con Reducir destellos (prendido por defecto) no hay respiración, chispas ni el reflejo de las gemas de hielo. Quedan como estaban: la fila Fundir de la Arena (misma familia que Comprimir/Infinito), los I/II/III del Reparto, pestañas, switches y botones de texto. `tests/botones_capa.test.ts` controla que cada gema use la variante de su capa. `npm test` 711 en verde, typecheck y svelte-check 0, build ok; mirado en 1366×768, 390×844 y 360×640 (Motor 130 fps en Edge). Capturas en `capturas/botones_hielo_fuego/` (sin commitear).
 
 **2026-11-29, publicada:** build de `003e0b9` en https://feli202.github.io/avalancha/ (`main` a9ea5fa): sin Segundo embudo ni Resonancia; quedan la Compresión 1 a los 5 min y los destellos ≤ 3/s. `version.json` y el sitio verificados, consola sin errores; una partida de la build de0ebe8 carga bien.
 

@@ -126,9 +126,9 @@
       </div>
       <aside class="ficha placa grietas" aria-live={foco === FONDO ? 'off' : 'polite'}><!-- el Vidrio sube en cada cuadro: no se anuncia -->
         <header>
-          <button class="paso" aria-label={t.arriba} title={t.arriba} disabled={foco === 0} onclick={() => ir(foco - 1)}>↑</button>
+          <button class="gema paso" aria-label={t.arriba} title={t.arriba} disabled={foco === 0} onclick={() => ir(foco - 1)}>↑</button>
           {#key foco}<h2 class:brasa={foco === FONDO}>{foco === FONDO ? h.titulo : t.estrato(foco + 1)}</h2>{/key}
-          <button class="paso" aria-label={t.abajo} title={t.abajo} disabled={foco >= ultimo} onclick={() => ir(foco + 1)}>↓</button>
+          <button class="gema paso" aria-label={t.abajo} title={t.abajo} disabled={foco >= ultimo} onclick={() => ir(foco + 1)}>↓</button>
         </header>
         {#if foco === FONDO && conHorno}
           <dl class="num">
@@ -139,7 +139,7 @@
           <ul class="horno">
             {#each MEJORAS_HORNO as k (k)}
               {@const L = s.fuego.horno[k]}
-              <li><button class="compra gema hm" style:--c="#ff8a3d" aria-disabled={!puedeMejorarHorno(s, k)} onclick={() => hacer(mejorarHorno(juego.s, k))}
+              <li><button class="compra gema fuego hm" aria-disabled={!puedeMejorarHorno(s, k)} onclick={() => hacer(mejorarHorno(juego.s, k))}
                 aria-label={h.mejorar(h.nombres[k], formato(costoHorno(s, k), true))}>
                 <b>{h.nombres[k]}<span class="nv">{t.nv(L)}</span></b><span class="costo num">{formato(costoHorno(s, k), true)}</span>
                 <small class="num">{efectoHorno(k, L)}</small>
@@ -231,8 +231,7 @@
   /* El nombre y número del estrato elegido, con el color de su marco en la escena; al cambiar, aparece con un fundido corto. */
   h2 { margin: 0; font-size: 1.5rem; font-weight: 500; color: var(--hielo); text-shadow: 0 0 14px rgb(159 227 245 / 0.45); animation: entrar 0.26s ease-out; }
   :global(.reducir-movimiento) h2 { animation: none; }
-  .paso { width: 2.75rem; height: 2.75rem; border: 0; background: none; color: var(--hielo); font: inherit; font-size: 1.25rem; cursor: var(--mano, pointer); }
-  .paso:disabled { color: var(--apagado); opacity: 0.4; cursor: var(--flecha, default); }
+  .paso { --b: 0.55rem; width: 2.75rem; height: 2.75rem; padding: 0; font-size: 1.25rem; }
   dl { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 0; }
   dt { font-size: 0.8125rem; color: var(--tenue); }
   dd { margin: 0.125rem 0 0; font-size: 1.5rem; font-weight: 600; letter-spacing: -0.02em; }

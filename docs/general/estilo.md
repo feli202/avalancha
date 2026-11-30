@@ -15,7 +15,7 @@
 - En la pila el brillo va al revés de la frecuencia: Ámbar (3 granos, ~59 %) arena al atardecer `#8A5320` sin luz propia, Coral `#A4574F`, Jade `#4AC1A1` y Violeta `#AD9ADA` con luz propia (antes `#3FE0B4` y `#C2A8FF`; bajados para los ojos). Paletas alternativas (logros, daltonismo) en `src/render/paletas.ts`.
 - Arena seca: grano de 3 px CSS contrastado con granos sueltos de 7 px más claros (`lienzo.ts`).
 - Tipografía Space Grotesk (`@fontsource/space-grotesk`), cifras tabulares.
-- Arena: una sola familia de controles (la de la tienda: pestañas de texto con línea, sin tarjetas, píldoras ni vidrio). Capa 1: placas de hielo y gemas ([../capa1/interfaz.md](../capa1/interfaz.md)).
+- Arena: una sola familia de controles (la de la tienda: pestañas de texto con línea, sin tarjetas, píldoras ni vidrio). Capa 1: placas de hielo y gemas de hielo; Capa 2: gemas de fuego (`.gema.fuego`, mismo botón) ([../capa1/interfaz.md](../capa1/interfaz.md)).
 - **Cursor**: cosmético de logros (uno por capa, ver `docs/capa0/interfaz.md`). Punta facetada en SVG con los materiales de los íconos de la barra de capas (arena ámbar, gema de hielo, roca con grietas de lava), pasada a PNG 1x/2x con `node scripts/cursores.mjs` (Edge). Sobre lo clickeable se enciende con brillo y destello; con Reducir destellos, encendido sin brillo. En los componentes: `cursor: var(--mano, pointer)` y `var(--flecha, default)`, nunca `pointer`/`default` a secas.
 - Animaciones CSS continuas solo con `transform`/`opacity` (nada de animar `text-shadow`, `filter`, `box-shadow`).
 
