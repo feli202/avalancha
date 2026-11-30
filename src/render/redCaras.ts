@@ -61,7 +61,7 @@ export function rama(x0: number, y0: number, x1: number, y1: number, sem: number
   return out
 }
 
-/** Un emblema por nodo (familia de los sellos del Relicario), en una caja de ±8. Sin emblema: solo el disco. */
+/** Un emblema por nodo (familia de los sellos del Relicario), en una caja de ±8. Todos los nodos tienen uno (test en red.test.ts). */
 export const EMBLEMA: Record<string, string> = {
   memoria: 'M0 0a2 2 0 0 1 4 0a4 4 0 0 1-8 0a6 6 0 0 1 12 0',
   eco: 'M-4-5.5a7.5 7.5 0 0 1 0 11M0-8a11 11 0 0 1 0 16M-7 0h.01',
@@ -76,4 +76,17 @@ export const EMBLEMA: Record<string, string> = {
   presion: 'M0-7v9M-3.5-1.5 0 2l3.5-3.5M-6 6h12',
   engarces: 'M0-7l6 3.5v7L0 7l-6-3.5v-7zM0-3l2.6 1.5v3L0 3l-2.6-1.5v-3z',
   inercia: 'M-6 3a6 6 0 1 1 6 4M-6 3l-1.5-3M-6 3l3-.5',
+  // Anillo 3 (los de la 1.2).
+  eco2: 'M-4.5-3l2.6 1.5v3L-4.5 3l-2.6-1.5v-3zM1-5a7 7 0 0 1 0 10M4.5-7.5a10 10 0 0 1 0 15',
+  germen: 'M-5 7h10M0 7V-1M0 2.5C-4 2.5-6.5 0-6.5-3.5c3.5 0 6.5 2 6.5 6M0-1c0-3.5 2.5-6 6.5-6 0 3.5-2.5 6-6.5 6',
+  frio: 'M-3.3 1.2V-5.7a1.8 1.8 0 0 1 3.6 0V1.2a3.6 3.6 0 1 1-3.6 0zM-1.5 4.3V-2M2.8-5h2.4M2.8-2h2.4M2.8 1h2.4',
+  compactacion2: 'M3.6 0a3.6 3.6 0 1 1-7.2 0a3.6 3.6 0 1 1 7.2 0M1.2 0a1.2 1.2 0 1 1-2.4 0a1.2 1.2 0 1 1 2.4 0M-7.2-7.2l2.6 2.6M7.2-7.2l-2.6 2.6M-7.2 7.2l2.6-2.6M7.2 7.2l-2.6-2.6M-4.6-4.6h-2M-4.6-4.6v-2M4.6-4.6h2M4.6-4.6v-2M-4.6 4.6h-2M-4.6 4.6v2M4.6 4.6h2M4.6 4.6v2',
+  sedimento2: 'M-2.5-6.5h5M-4.5-3h9M-7 .5h14M0 3v4.5M-2 5.5l2 2 2-2',
+  capilaridad: 'M-7 0v6.5h14V0M-1.6 6.5V-7M1.6 6.5V-7M-1.6-3q1.6 2.4 3.2 0M-7 3.5h5.4M1.6 3.5H7',
+  abismo: 'M-7.5-6 0 7l7.5-13M-2.4 2.2h4.8M-4.3-1.2h8.6M-6.2-4.5h12.4',
+  defectos2: 'M-6-6h12v12h-12zM0-6v12M-6 0h12M4.6 3a1.6 1.6 0 1 1-3.2 0a1.6 1.6 0 1 1 3.2 0',
+  engarces2: 'M-2.6-4.6l4 2.3v4.6l-4 2.3-4-2.3v-4.6zM2.6-4.6l4 2.3v4.6l-4 2.3-4-2.3v-4.6z',
+  cristalografia2: 'M0-7l6 3.5v7L0 7l-6-3.5v-7zM-3 0l2 2.5 4-5',
+  deshielo: 'M-1.5-6.5C.5-3 3-1 3 2a4.5 4.5 0 0 1-9 0C-6-1-3.5-3-1.5-6.5zM4.8-5.5l2.7 1-1.6 2.2zM5 3.5l2.2 2.6-2.7.6z',
+  ruptura2: 'M0 3.5c-1.2-1.6-2.4-2.4-3.6-2.4a2.4 2.4 0 0 0 0 4.8c1.2 0 2.4-.8 3.6-2.4s2.4-2.4 3.6-2.4a2.4 2.4 0 0 1 0 4.8C2.4 5.9 1.2 5.1 0 3.5M-1-7.5l2.5 3.5-2.5 2.5 1.5 2.5',
 }
