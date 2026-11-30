@@ -69,6 +69,11 @@ export function comprarRed(s: State, id: string): State {
   return tope > t.compresiones ? { ...t, compresiones: tope } : t
 }
 
+/** Una compra que cambia mucho la partida: abre a los vecinos (ABRE_RED) o Memoria salta la corrida. Comprar manteniendo
+ *  apretado frena ahí y no sigue de largo. */
+export const compraGrande = (antes: State, nuevo: State, id: string) =>
+  nivelRed(nuevo, id) === ABRE_RED || nuevo.compresiones !== antes.compresiones
+
 /** El valor del efecto `clave` del nodo en su nivel actual, o `def` si está en 0 (como `v()` de sim_capa1.py). */
 export function efectoRed(s: State, id: string, clave: string, def = 0, n = nivelRed(s, id)): number {
   const v = NODOS[id]?.[clave]
