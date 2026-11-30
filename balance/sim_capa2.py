@@ -388,7 +388,7 @@ def costo_optica(p, L):
     q = PU['optica'][p]
     return costo_cub(q, L), round(q.get('brasas0', 0) * q.get('brasas_x', 1) ** L), precio(q['esq0'] + q['esq_paso'] * L) if 'esq0' in q else NEG
 def optica_abierta(F, p):
-    return F.tiene('estratos') and (p != 'lupa' or F.temple >= PU['temple']['umbrales'][0]) and (p != 'espejo' or F.nF >= 1) and (p != 'lente' or F.tiene('frio'))  # la Lupa se abre con Temple 5
+    return F.tiene('estratos') and (p != 'lupa' or F.temple >= PU['temple']['umbrales'][0]) and (p != 'espejo' or F.tiene('ruptura')) and (p != 'lente' or F.tiene('frio'))  # la Lupa se abre con Temple 5; el Espejo, con la Fusion del Infinito
 def siguiente_fuego(F):
     """el bot compra los nodos de fuego en orden de precio (empate: orden de la tabla de la doc)"""
     pend = [k for k in RF if k not in F.fuego]
@@ -443,7 +443,8 @@ def elegir_defecto(P, F, listo, intentos=0):
 def poner_carga(F, d, n):
     """carga n: regla de fuerza n y meta + k (n - 1) (x k_x en las 4 y 5); 4: mas la regla de carga 1 de la pareja; 5: mas una regla de calor"""
     q = DFX[d]; viejo = (dict(q), {k: DFX[k] for k in ABANDONO}); DP = PU['defectos']
-    q['meta_log10'] += DF2['k'][d] * (n - 1) * DP['k_x'].get(str(n), 1)
+    kx = DP['k_x'].get(str(n), 1)
+    q['meta_log10'] += DF2['k'][d] * (n - 1) * (kx[d] if isinstance(kx, dict) else kx)  # k_x de las cargas 4 y 5: uno por Defecto
     for k in ('presion_x', 'densidad_x', 'colores_x'):
         if k in q and d != 'vacancia': q[k] = q[k] ** n
     if d == 'fatiga': q['decada_s'] /= n

@@ -124,7 +124,7 @@ Spec en `docs/capa2/pulido/` (adaptada a lo que ya existía el 2026-11-29; el or
 
 - [x] 0 volver a cerrar la Capa 2 detrás de la beta (2.1, a168e14, publicada): ver `docs/capa2/beta.md`.
 - [x] 1 adaptar el pulido y pasarlo al repo (2026-11-29): 11 archivos en `docs/capa2/pulido/`, líneas en `docs/INDICE.md`, "Reemplazado en parte" arriba de los docs viejos. Acordado: hitos en una sección del Motor (+ barrita bajo Fundir), Fundición automática al hito 12 (las beta que la tienen prendida la conservan), autocompradores de la Escarcha al hito 3 y Deshielo pasa a "Enfriar más rápido", Geoda sigue con Brasas, Templado → Recocido, cargas 4/5 = regla n más pareja / calor (las hechas quedan), Brasas con la fórmula de potencia actual × √(1+Temple) × V.
-- [x] 2 simulador recalibrado (2026-11-29): `balance/sim_capa2.py` con todo el pulido y los bots de control; calibrado en `config_capa2.json → pulido` (el juego todavía no lo lee) y docs de `pulido/` con los números. 22/25, con la 2.ª vuelta aceptada como excepción a la regla del 40 %. Ver "Fase 2 del pulido" abajo.
+- [x] 2 simulador recalibrado (2026-11-29/30): `balance/sim_capa2.py` con todo el pulido y los bots de control; calibrado en `config_capa2.json → pulido` (el juego todavía no lo lee) y docs de `pulido/` con los números. **25/25**, con la 2.ª vuelta aceptada como excepción a la regla del 40 %. Ver "Fase 2 del pulido" abajo.
 - [ ] 3 hitos de Fundición y autocompradores (`hitos_autocompradores.md`).
 - [ ] 4 calor de la pila, dos temperaturas y Brasas nuevas (`calor_temple.md` 1–2, `brasas.md`).
 - [ ] 5 el Temple (`calor_temple.md` 3).
@@ -136,7 +136,7 @@ Spec en `docs/capa2/pulido/` (adaptada a lo que ya existía el 2026-11-29; el or
 - [ ] 10 auditoría y balance completo (`principios.md`, `ritmo.md`).
 - [ ] 11 reabrir la Capa 2 para todos (sin `esBeta`, puerta apagada para la Capa 3, changelog, zip itch).
 
-### Fase 2 del pulido: simulador (2026-11-29, calibrado)
+### Fase 2 del pulido: simulador (2026-11-29, calibrado; cerrado 2026-11-30)
 
 `balance/sim_capa2.py` modela el pulido entero: calor de la pila (k·L², L = log10 de derrumbes por grano × (1 + c de Cascada)), T actual / máxima / de equilibrio por paso de corrida (gancho `TICK` en `sim_capa1.play_arena`), Calentar/Enfriar con ciclos de Temple, Refrigerante, Tiro (+ Convección), Brasas × √(1+Temple) × V, Horno que funde más con T actual alta, Óptica (Lupa, Prisma, Espejo apuntado a Densidad ígnea, Lente), las 5 bifurcaciones, Corriente térmica / Colada / Eco del temple / Deshielo nuevo, cargas 4 (regla de la pareja) y 5 (regla de calor), hitos de Fundición, Escarcha eterna temprana, sin Esquirla de fuego ni Pulido de reliquias. Bots de control `nunca_enfria` y `siempre_fuego`. `python balance/sim_capa2.py` (~2 min con controles; `--rapido` ~25 s); `tune_capa2.py` acepta `.json` y `--control`. Valores en **`config_capa2.json → pulido`**: el juego todavía no los lee (cada fase pasa lo suyo); `pulido.sobre` pisa claves viejas del config solo en el simulador, y cada fase las mueve a su clave. `ref_capa2.py` trabado hasta la fase 4 (regeneraría los fixtures del juego actual).
 
@@ -149,7 +149,12 @@ Cambios de diseño (aceptados, ya escritos en `docs/capa2/pulido/`):
 - Lupa con rendimiento decreciente (1 + 0,3·√nivel); el bot no la pone sobre un sector cuya fuente pasa el objetivo, corrige el reparto en proporción, no sube Fulgor si la escarcha pesa de más, elige Magma o Glaciar comparando T actual contra tiempo enfriando.
 - Números: k del calor 0,5; `exp_brasas` 0,12; freno de Cristales pasado el tope 0,55 (0,757); V hasta ×3 y ×1 antes de la Fusión; Temple 0,45 · (salto/1000)²; escarcha ×1 al enfriar; Convección en Tiro 0,25, Corriente térmica 0,05, Glaciar 0,3, Magma 0,1; Prisma 0,01; bot espera 2 min en el tope (con Fusión); precios de nodos, cuentas de hitos y Óptica en el config.
 
-Tabla final (22/25, `python balance/sim_capa2.py`):
+**Cierre (2026-11-30, con OK):** las 3 filas que faltaban.
+- **Vueltas ≤ 5 min:** la carga 4 de la Dislocación (con la regla de carga 1 de la Frontera encima) fallaba desde las 5:28 hasta la Ignición; cada reintento sumaba ~2 min a la vuelta. Su k_x de carga 4 pasa de 0,6 a 0,3.
+- **Cargas 5:** `pulido.defectos.k_x` acepta un valor por Defecto; carga 5 × 2 salvo Inclusión 5, Fatiga 3,5, Frontera 2,5, Impureza y Vidrio 1,7. Las 8 caen de 8:34 a 9:40 (antes 8:04 a 9:49 y la Dislocación nunca).
+- **Espejo (cambio de diseño):** se abre con la Fusión del Infinito y cuesta 1e9 de Vidrio. Los precios de Vidrio son 1eN enteros: por precio caía a las ~3:45 (1e9) o a las 5:41 (1e10), sin nada en el medio. Descartado: cobrarlo en Brasas (1e9 + 340 Brasas, 25/25 pero Eco y Cristalografía ganaban un solo lado y dependía de la regla del bot de gastar ≤ 25 % de las Brasas).
+
+Tabla final (25/25, `python balance/sim_capa2.py`):
 
 | Hito | Objetivo | Sim |
 |---|---|---|
@@ -158,22 +163,17 @@ Tabla final (22/25, `python balance/sim_capa2.py`):
 | DESBORDE / Prisma / hito 1e50 | 2:30 | 2:21 / 2:43 / 2:21 |
 | METAMORFOSIS / Fallas | 3:30 | 3:10 / 3:45 |
 | Termostato / Temple 40 | 4:00 | 3:49 / 4:05 |
-| Fusión / **Espejo** / INERCIA | 5:00 | 5:19 / **5:41** / 4:50 |
+| Fusión / Espejo / INERCIA | 5:00 | 5:19 / 5:23 / 4:50 |
 | Cargas 4 | 6:00 | 5:35 |
-| Temple 150 / Lente / Fallas profundas | 7:30 | 7:25 / 7:10 / 7:20 |
-| **Cargas 5** (la primera) / **vueltas ≤ 5 min** | 9:00 | **8:04** / **10:56** |
-| Ignición | 10–12 h | 11:20 |
+| Temple 150 / Lente / Fallas profundas | 7:30 | 7:25 / 7:07 / 7:18 |
+| Cargas 5 (la primera) / vueltas ≤ 5 min | 9:00 | 8:34 / 9:27 |
+| Ignición | 10–12 h | 11:02 |
 | Fuente más pesada (≤ 40 %) | | Presión 47,5 % en la 2.ª vuelta (excepción aceptada); el resto bajo el 40 % |
 | Hueco máximo (≤ 30 min) | | 26,1 min ok |
-| Nunca enfría ≥ ×1,4 / siempre fuego más tarde | | > 16:22 (×1,44) ok / 12:14 (×1,08) ok |
+| Nunca enfría ≥ ×1,4 / siempre fuego más tarde | | > 15:57 (×1,45) ok / 12:31 (×1,14) ok |
 | Las 5 bifurcaciones ganan los dos lados | | 5/5 ok |
 
-Lo que queda fuera y por qué:
-1. ~~**Fuente al final:**~~ (resuelto con el Temple que refuerza las reliquias) **Queda la 2.ª vuelta:** Presión 47,5 %. La Escarcha eterna se compra a la 1:02 y queda con el espesor de ese momento (bajo), así que deja de equilibrar a la Presión heredada de la Capa 1. Probado sin éxito: el bot sin comprar Presión (traba todo 4 h), Escarcha eterna con el espesor máximo de la partida (la escarcha domina todo, 295 vueltas sobre el 40 %), menos Convección, más cara la Escarcha eterna. Antes: de las 8:40 a la Ignición, colores (sector Pila × T actual, que sube de golpe tras el hito de 3.000 K) y la escarcha (Escarcha eterna desde la 1:00, 3 h antes que antes) se turnan arriba del 40 %; el bot corrige una vuelta tarde. Bajar el sector Pila (1,2 → 0,8) lo arregla al final pero alarga la 2.ª vuelta a 1,5 h. Propuesta: que el sector Pila escale con la T máxima (permanente, sube despacio) y no con la actual, o un tope al reparto de un sector.
-Probado (no adoptado): sector Pila con la T máxima → 23/25 (entran las vueltas cortas) pero la fuente sigue en 40–51 % (40 vueltas): tarde, calentar es casi instantáneo y la T máxima salta igual que la actual; además contradice `limpieza.md` (el reparto cambia con el ciclo). Bot con objetivo 30 % y sin subir Crecimiento: 33–38 vueltas sobre el 40 %, igual. Lo que sobra al final es estructural: sin el peso de la Presión de antes, al final solo quedan colores y escarcha para repartirse la producción.
-2. **Cargas 5 y vueltas cortas:** las cargas 5 van de 8:15 a 10:08; mientras quedan, cada vuelta suma un intento de ~2 min y no baja de 5 min. Leyendo la fila como "las 8 cargas 5 terminadas" y bajando sus metas, una deja de completarse; es de números (metas por Defecto, no un k_x común).
-3. **Espejo** +0:44: el Vidrio crece poco entre 3:30 y 5:00 (10^9,8 → 10^10,4); se puede abrir con la Fusión del Infinito como la Lupa con Temple 5.
-4. Las rondas son sensibles (±1–3 filas entre corridas casi iguales).
+Queda: la Presión de la 2.ª vuelta (excepción; probado sin éxito el 29: el bot sin comprar Presión, Escarcha eterna con el espesor máximo, menos Convección, Escarcha eterna más cara, sector Pila con la T máxima). Las rondas son sensibles (±1 fila entre corridas casi iguales: con 300 Brasas en vez de 340 en la variante descartada, las vueltas cortas caían a las 9:43). Cuando la fase 6 haga la Óptica en el juego, el Espejo se abre con la Fusión del Infinito.
 
 Supuestos del modelo (no están en la spec): tamaño de avalancha = derrumbes por grano × Cascada; Enfriar baja exponencial hacia 300 K; el bot calienta hasta 0,95 del equilibrio si eso sube la T máxima, si no al pico de más Temple por segundo, y enfría justo bajo el 30 %; reglas de calor de las cargas 5 y premios de las cargas 4/5 repartidos a mano; sin el golpe de calor de las avalanchas gigantes.
 

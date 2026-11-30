@@ -517,7 +517,7 @@
     "x": 0.01
    },
    "espejo": {
-    "c0": 10.3,
+    "c0": 9,
     "paso": 3,
     "cub": 0.4,
     "brasas0": 20,
@@ -569,8 +569,8 @@
   },
   "defectos": {
    "k_x": {
-    "4": 0.6,
-    "5": 2
+    "4": {"vacancia": 0.6, "dislocacion": 0.3, "macla": 0.6, "impureza": 0.6, "fatiga": 0.6, "frontera": 0.6, "inclusion": 0.6, "vidrio": 0.6},
+    "5": {"vacancia": 2, "dislocacion": 2, "macla": 2, "impureza": 1.7, "fatiga": 3.5, "frontera": 2.5, "inclusion": 5, "vidrio": 1.7}
    },
    "calor5": {
     "vacancia": "sin_enfriar",

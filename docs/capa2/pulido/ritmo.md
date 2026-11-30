@@ -29,6 +29,6 @@ Reemplaza en parte la tabla de [../ritmo_balance.md](../ritmo_balance.md). El ca
 - Calibrar con `python balance/tune_capa2.py` sin tocar el config; recién cuando entra, escribir el config y reemplazar los puntos de partida de estos docs. Si no entra, frenar y proponer cambios de diseño.
 - **Excepción aceptada (2026-11-29):** la 2.ª vuelta (la de transición desde la Capa 1) queda fuera de la regla del 40 %: Presión 47,5 %, heredada de la partida de fin de Capa 1 (la Escarcha eterna arranca con el espesor bajo del momento de la compra).
 
-## Calibración (2026-11-29, `python balance/sim_capa2.py`)
+## Calibración (2026-11-30, `python balance/sim_capa2.py`)
 
-22/25 hitos en rango; Ignición 11:20; hueco máximo 26 min; fuente más pesada bajo el 40 % salvo la 2.ª vuelta; el bot que nunca enfría llega ×1,44 más tarde (> 16:22) y el de siempre fuego ×1,08 (12:14); las 5 bifurcaciones ganan los dos lados. Fuera: Espejo 5:41 (+0:41), primera carga 5 8:04 (−0:56) y vueltas ≤ 5 min 10:56 (+1:56; mientras quedan cargas 5 cada vuelta suma un intento). Tabla completa en `PROGRESO.md`.
+25/25 hitos en rango; Ignición 11:02; hueco máximo 26 min; fuente más pesada bajo el 40 % salvo la 2.ª vuelta (excepción de arriba); el bot que nunca enfría llega ×1,45 más tarde (> 15:57) y el de siempre fuego ×1,14 (12:31); las 5 bifurcaciones ganan los dos lados. Espejo 5:23 (se abre con la Fusión del Infinito, [optica.md](optica.md)); cargas 5 de 8:34 a 9:40 y vueltas ≤ 5 min desde las 9:27 (k_x por Defecto, [defectos_giro.md](defectos_giro.md)). Tabla completa en `PROGRESO.md`.
