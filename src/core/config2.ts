@@ -4,7 +4,7 @@ import crudo from '../../balance/config_capa2.json'
 
 export interface Config2 {
   fundicion: { requisito_log10: number; brasas_desde_log10: number; M_B: number; brasas_exp: number; cristales_soft_exp: number; bot_multiplicar_x: number }
-  temperatura: { inicial: number; ignicion: number; por_brasa: number; exp_brasas: number; densidad_por_K: number }
+  temperatura: { inicial: number; ignicion: number; por_brasa: number; exp_brasas: number; densidad_por_K: number; vieja: { por_brasa: number; exp_brasas: number } }
   motor: { efecto: Record<'pila' | 'red' | 'estratos' | 'escarcha' | 'relicario' | 'estratos_vidrio', number>; repartos_iniciales: number[][] }
   horno: {
     v0: number; exp_s8: number
@@ -42,7 +42,12 @@ export interface Config2 {
   logros: { normales: Record<string, number | null>; secretos: Record<string, number | null>; fenix_fundiciones: number }
   liberaciones: { rinde: number; paso_extra: number; lecho_densidad: number; lecho_umbral_x: number }
   /** Pulido (docs/capa2/pulido/): se tipa lo que el juego ya usa. Hitos de Fundición: Fundiciones que pide cada uno. */
-  pulido: { hitos: Record<import('./hitos').Hito, number>; hitos_cristales_log10: number }
+  pulido: {
+    hitos: Record<import('./hitos').Hito, number>; hitos_cristales_log10: number
+    /** Calor de la pila y las dos temperaturas (pulido/calor_temple.md 1–2) y Brasas con Temple y vuelta rápida (pulido/brasas.md). */
+    calor: { k: number; golpe_s: number }; temperatura: { prod_exp: number }; horno: { vidrio_por_kK: number }
+    brasas: { primera_min: number; V_max: number; V_max_sin_fusion: number }
+  }
 }
 
 export const CFG2: Config2 = crudo

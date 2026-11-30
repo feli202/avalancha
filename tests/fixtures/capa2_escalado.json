@@ -14,23 +14,23 @@
   },
   {
    "lc": 309.7547,
-   "freno": 309.61395545032343
+   "freno": 309.5045278345391
   },
   {
    "lc": 400.0,
-   "freno": 338.85149633107926
+   "freno": 320.26132934551174
   },
   {
    "lc": 1000.0,
-   "freno": 449.4561921984997
+   "freno": 344.72761036867024
   },
   {
    "lc": 100000.0,
-   "freno": 6389.39486764305
+   "freno": 869.641968994194
   },
   {
    "lc": 1000000.0,
-   "freno": 35133.85748940832
+   "freno": 2303.1787145609296
   }
  ],
  "brasas": [
@@ -103,28 +103,28 @@
    "esquirla_fuego": 0,
    "compresiones": 0,
    "calor_latente": 0,
-   "T": 1115.0
+   "T": 1000.0
   },
   {
    "Btot": 300,
    "esquirla_fuego": 4,
    "compresiones": 0,
    "calor_latente": 1,
-   "T": 2610.9101461768414
+   "T": 1737.8821512216193
   },
   {
    "Btot": 5000,
    "esquirla_fuego": 20,
    "compresiones": 1200,
    "calor_latente": 3,
-   "T": 5447.317940641723
+   "T": 2455.245595018095
   },
   {
    "Btot": 100000,
    "esquirla_fuego": 60,
    "compresiones": 40000,
    "calor_latente": 6,
-   "T": 20471.784311687687
+   "T": 5386.750193873209
   }
  ],
  "esquirlas": [
@@ -221,8 +221,9 @@
     "sedimento2"
    ],
    "llenos": 8,
-   "vidrio_log": 6.600000000000001,
-   "flujo_x": 1.0
+   "vidrio_log": 10.763646453664858,
+   "flujo_x": 1.0,
+   "pendiente": false
   },
   {
    "nombre": "Abismo, 5 llenos",
@@ -244,8 +245,9 @@
     "estratos"
    ],
    "llenos": 7,
-   "vidrio_log": 8.047209969647868,
-   "flujo_x": 1.0
+   "vidrio_log": 13.275298031409424,
+   "flujo_x": 1.0,
+   "pendiente": false
   },
   {
    "nombre": "Eco del Horno",
@@ -267,8 +269,9 @@
     "estratos"
    ],
    "llenos": 8,
-   "vidrio_log": 9.5,
-   "flujo_x": 1.0
+   "vidrio_log": 11.681545561072571,
+   "flujo_x": 1.0,
+   "pendiente": true
   },
   {
    "nombre": "los tres",
@@ -293,8 +296,9 @@
     "sedimento2"
    ],
    "llenos": 7,
-   "vidrio_log": 26.56220996964787,
-   "flujo_x": 3.34135631830361
+   "vidrio_log": 34.05194569094703,
+   "flujo_x": 1.0,
+   "pendiente": true
   }
  ]
 }

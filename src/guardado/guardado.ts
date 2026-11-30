@@ -1,6 +1,6 @@
 // Guardado (SPEC 8): la partida como JSON con versión. Puro: el almacenamiento entra como Almacen.
 import Decimal from 'break_infinity.js'
-import { CARGAS, cargas1, CFG, DEFECTOS, campoInvalido, ESTRATOS, MODOS, MUTACIONES, NIVEL_MAX_RED, NODOS_FUEGO, redConFuego, TIPOS, espacios, estadoInicial, infinito, maxCascada, maxMutacion, migrarRelicario, acomodar, ordenarDeFuego, relicarioFuego, toparCristales, MEJORAS_HORNO, COMPRAS_ESQUIRLAS, type Pieza, type State } from '../core'
+import { CARGAS, cargas1, CFG, DEFECTOS, campoInvalido, ESTRATOS, MODOS, MUTACIONES, NIVEL_MAX_RED, NODOS_FUEGO, redConFuego, TIPOS, espacios, estadoInicial, infinito, maxCascada, maxMutacion, migrarRelicario, acomodar, ordenarDeFuego, relicarioFuego, toparCristales, MEJORAS_HORNO, COMPRAS_ESQUIRLAS, tVieja, CFG2, type Pieza, type State } from '../core'
 import type { Almacen } from './almacen'
 import { limpiarHistorial, type Historial } from './historial'
 import type { Contadores } from '../ui/secretos'
@@ -9,6 +9,7 @@ import { leerAviso, type AvisoComunidad } from '../ui/avisoComunidad'
 
 // 3 es el "v2" de SPEC_CAPA1 §13 (el 2 ya lo usó el hito 5b de la Capa 0).
 export const VERSION = 3
+const T0 = CFG2.temperatura.inicial
 export const CLAVE = 'avalancha.guardado'
 /** Copia del último guardado que no se pudo leer. Nunca se borra sola: uno distinto mueve el anterior a RESPALDO.<fecha>. */
 export const RESPALDO = 'avalancha.respaldo'
@@ -130,8 +131,11 @@ export function deserializar(texto: string): Partida {
         vidrio: deDec(f.vidrio), horno: Object.fromEntries(MEJORAS_HORNO.map((k) => [k, ent(f.horno[k])])) as State['fuego']['horno'], vuelta: pos(f.vuelta), // fases 4–5: completar() los pone en 0
         cargas: DEFECTOS.map((_, i) => ent(f.cargas[i] ?? 0, CARGAS)), // fase 8
         compras: Object.fromEntries(COMPRAS_ESQUIRLAS.map((k) => [k, ent(f.compras[k])])) as State['fuego']['compras'], compresiones: ent(f.compresiones), ultimoInfinitoLog10: pos(f.ultimoInfinitoLog10), // fase 9 y el hito de Cristales/s: completar() los pone en 0
-        anterior: pos(f.anterior), compro: f.compro, soloEscarcha: f.soloEscarcha, hechos: [...new Set(f.hechos.filter((k) => typeof k === 'string'))] } // logros de fuego
+        anterior: pos(f.anterior), compro: f.compro, soloEscarcha: f.soloEscarcha, hechos: [...new Set(f.hechos.filter((k) => typeof k === 'string'))], // logros de fuego
+        tAct: Math.max(T0, f.tAct), tMax: Math.max(T0, f.tAct, f.tMax), temple: pos(f.temple) } // pulido: completar() pone 300 K y Temple 0
     : estadoInicial().fuego
+  // Pulido (calor_temple.md): la Temperatura de antes pasa a ser la máxima (nadie pierde nada); la actual arranca en 300 K.
+  if (beta && crudo.estado?.fuego?.tMax === undefined) fuego.tMax = Math.max(fuego.tMax, tVieja({ ...estadoInicial(), fuego }))
   // Capa 2: una partida que pasó el tope de Cristales vuelve a él, con las compras que no entran devueltas (core/tope.ts).
   // Con el fuego ya leído: Fusión del Infinito levanta el tope.
   const leida: State = {

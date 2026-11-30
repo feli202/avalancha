@@ -1,6 +1,6 @@
 <script lang="ts">
   // Interfaz principal (SPEC 6.4). Cada parte aparece recién cuando juego.vistos lo dice (SPEC 5).
-  import { CFG, cargaActual, anillos, autoDisponible, congelada, cristalesAlInfinito, densidad, enElOptimo, enInfinito, infinitoRoto, metaLog10, multAnillos, produccion, puedeComprimir, puedeFundir, lechoInfinito, temperatura, type DefectoId } from '../core'
+  import { CFG, cargaActual, anillos, autoDisponible, congelada, cristalesAlInfinito, densidad, enElOptimo, enInfinito, infinitoRoto, metaLog10, multAnillos, produccion, puedeComprimir, puedeFundir, lechoInfinito, type DefectoId } from '../core'
   import { esBeta } from '../guardado/guardado'
   import { cambios, nombre as nombreDef } from './defectos'
   import { txt } from '../strings'
@@ -146,8 +146,8 @@
     {/if}
     {#if s.infinitos > 0}<span class="linea num aparece">{txt.cristal.cristales} <b class="hielo">{formato(s.cristales)}</b></span>{/if}
     {#if esBeta(juego) && (s.fuego.fundiciones > 0 || puedeFundir(s))}
-      <!-- Capa 2 (beta): las Brasas y la Temperatura, que se suma a la Densidad. -->
-      <span class="linea num aparece">{txt.fuego.brasas} <b class="brasa">{formato(s.fuego.brasas)}</b> · <b class="brasa">{txt.fuego.kelvin(temperatura(s))}</b></span>
+      <!-- Capa 2 (beta): las Brasas y la Temperatura actual (con la máxima solo si es más alta). -->
+      <span class="linea num aparece">{txt.fuego.brasas} <b class="brasa">{formato(s.fuego.brasas)}</b> · <b class="brasa">{s.fuego.tMax - s.fuego.tAct < 1 ? txt.fuego.kelvin(s.fuego.tAct) : txt.fuego.actualMax(txt.fuego.kelvin(s.fuego.tAct), txt.fuego.kelvin(s.fuego.tMax))}</b></span>
     {/if}
     {#if def}
       <!-- §8: el Defecto en curso, su meta, lo que cambia y abandonar. -->

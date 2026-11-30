@@ -4,17 +4,19 @@ import Decimal from 'break_infinity.js'
 import { describe, expect, it } from 'vitest'
 import {
   CFG, CFG1, CFG2, INFINITO, NIVEL_MAX_RED, NODOS, NODOS_FUEGO, brasasAlFundir, efectoRed, nivelRed, cristalesAlInfinito, comprarFuego, comprimir, densidad, ecoLog10, estadoInicial, fundir, infinito,
-  puedeFundir, temperatura, tick, umbralLog10, type State,
+  puedeFundir, tEquilibrio, tick, umbralLog10, type State,
 } from '../src/core'
 import { deserializar, serializar, type Partida } from '../src/guardado/guardado'
 // Lo escribe `python balance/ref_capa2.py`.
 import SIM_JSON from './fixtures/capa2_sim.json'
 import MITAD_CAPA1 from './fixtures/mitad_capa1.json?raw'
 
-const SIM = SIM_JSON as { nombre: string; Ctot: number; Btot: number; brasas: number; T: number; dens: number }[]
+const SIM = SIM_JSON as { nombre: string; Ctot: number; Btot: number; temple: number; vuelta: number; fuegos: string[]; nF: number; brasas: number; T: number; dens: number }[]
 const MARCA = { codigo: 'ABCD2345', desde: 1.71e12 }
 const N = CFG.compresion.umbrales_log10.length
 const conFuego = (s: State, f: Partial<State['fuego']>): State => ({ ...s, fuego: { ...s.fuego, ...f } })
+const caliente = (s: State): State => ({ ...s, fuego: { ...s.fuego, tAct: tEquilibrio(s), tMax: tEquilibrio(s) } }) // como caliente() de ref_capa2.py
+
 const conRed = (s: State, red: Record<string, number>): State => ({ ...s, red: { ...s.red, ...red } })
 /** Fin de una vuelta: Cristales en el tope, la Red entera, Estratos y Escarcha abiertos. */
 const enTope = (): State => ({
@@ -25,15 +27,15 @@ const enTope = (): State => ({
 const partida = (estado: State, beta = true): Partida => ({ estado, guardadoEn: 1.7e12, vistos: {}, record: 0, logros: {}, ...(beta && { beta: MARCA }) })
 
 describe('Brasas y Temperatura contra sim_capa2.py', () => {
-  it.each(SIM)('$nombre: mismas Brasas, Temperatura y Densidad', ({ Ctot, Btot, brasas, T, dens }) => {
-    const s = conFuego({ ...estadoInicial(), cristalesTotales: Decimal.pow10(Ctot) }, { brasasTotales: Btot })
+  it.each(SIM)('$nombre: mismas Brasas, Temperatura y Densidad', ({ Ctot, Btot, temple, vuelta, fuegos, nF, brasas, T, dens }) => {
+    const s = caliente(conFuego({ ...estadoInicial(), cristalesTotales: Decimal.pow10(Ctot) }, { brasasTotales: Btot, temple, vuelta, nodos: fuegos, fundiciones: nF }))
     expect(brasasAlFundir(s)).toBe(brasas)
-    expect(temperatura(s)).toBeCloseTo(T, 6)
-    // D_total = D de las Capas 0 y 1 + (T − 300) / 1000
+    expect(tEquilibrio(s)).toBeCloseTo(T, 6)
+    // D_total = D de las Capas 0 y 1 + (T máx − 300) / 1000
     expect(densidad(s) - densidad({ ...s, fuego: estadoInicial().fuego })).toBeCloseTo(dens, 9)
   })
   it('sin Brasas la Temperatura es la ambiente y no cambia la Densidad', () => {
-    expect(temperatura(estadoInicial())).toBe(CFG2.temperatura.inicial)
+    expect(tEquilibrio(estadoInicial())).toBe(CFG2.temperatura.inicial)
     expect(densidad({ ...estadoInicial(), compresiones: 5 })).toBeCloseTo(1 + 5 * CFG.compresion.densidad_por_nivel, 12)
   })
 })

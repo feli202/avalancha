@@ -8,7 +8,7 @@ import {
   CFG, CFG1, CFG2, COMPRAS_ESQUIRLAS, INFINITO, NIVEL_MAX_RED, NODOS_FUEGO, autoDisponible, brasasAlFundir, campoInvalido, comprarEsquirla,
   comprarFuego, comprimir, costoEsquirlaNivel, cristalesAlInfinito, cristalesPorSegundo, densidadFuego, hitoCristales, ecoLog10, escaladoPermeabilidad, escarchaEterna, espacios,
   esquirlasPorSegundo, estadoInicial, factoresCrecimiento, flujoFuego, frenoCristales, fueraDeLinea, fundir, gammaEstrato, hornoEncendido, inerciaEterna,
-  infinito, limiteCascada, limiteMutacion, magma, multBrasas, presionEstrato, puedeComprarEsquirla, puedeComprarFuego, relicarioFuego, temperatura,
+  infinito, limiteCascada, limiteMutacion, magma, multBrasas, presionEstrato, puedeComprarEsquirla, puedeComprarFuego, relicarioFuego, tEquilibrio,
   tick, topeCristales, toparCristales, umbralLog10, vidrioAlInfinito, vidrioLog10, cargasAbiertas, type CompraEsquirla, type State,
 } from '../src/core'
 import { deserializar, importar, serializar, type Partida } from '../src/guardado/guardado'
@@ -21,7 +21,8 @@ const { desglose, desgloseV } = await import('../src/ui/desglose')
 
 const MARCA = { codigo: 'ABCD2345', desde: 1.71e12 }
 const i0 = estadoInicial()
-const conFuego = (s: State, f: Partial<State['fuego']>): State => ({ ...s, fuego: { ...s.fuego, fundiciones: Math.max(1, s.fuego.fundiciones), ...f } })
+const caliente = (s: State): State => ({ ...s, fuego: { ...s.fuego, tAct: tEquilibrio(s), tMax: tEquilibrio(s) } }) // como caliente() de ref_capa2.py
+const conFuego = (s: State, f: Partial<State['fuego']>): State => caliente({ ...s, fuego: { ...s.fuego, fundiciones: Math.max(1, s.fuego.fundiciones), ...f } })
 const partida = (estado: State, b = true): Partida => ({ estado, guardadoEn: 1.7e12, vistos: {}, record: 0, logros: {}, ...(b && { beta: MARCA }) })
 const sinFundir = (s: State): State => ({ ...s, fuego: { ...s.fuego, fundiciones: 0 } }) // 2.1: una pública que ya fundió queda marcada sola
 const E = CFG1.estratos
@@ -40,7 +41,7 @@ describe('contra sim_capa2.py', () => {
   it('Temperatura con Esquirla de fuego, Compresión térmica y Calor latente', () => {
     for (const c of REF.T) {
       const s = conFuego(i0, { brasasTotales: c.Btot, compras: { esquirla_fuego: c.esquirla_fuego, geoda: 0 }, compresiones: c.compresiones, horno: { ...i0.fuego.horno, calor_latente: c.calor_latente } })
-      expect(temperatura(s)).toBeCloseTo(c.T, 6)
+      expect(tEquilibrio(s)).toBeCloseTo(c.T, 6)
     }
   })
   it('Esquirlas/s con Geoda y los costos de Esquirla de fuego y Geoda', () => {
@@ -54,7 +55,8 @@ describe('contra sim_capa2.py', () => {
     for (const c of REF.escalado) expect(escaladoPermeabilidad(conFuego(i0, { fundiciones: c.F }))).toBeCloseTo(c.x, 12)
   })
   it('Vidrio/s con Sedimento fundido, Abismo ardiente y Eco del Horno; flujo con Convección', () => {
-    for (const c of REF.vidrio) {
+    // `pendiente`: Colada pasa de Eco II a Sedimento II (y Corriente térmica reemplaza a Convección) en una fase posterior del pulido
+    for (const c of REF.vidrio.filter((c) => !c.pendiente)) {
       const s = conFuego({ ...i0, red: { ...i0.red, estratos: 1, eco: c.eco }, cristalesTotales: Decimal.pow10(c.Ctot), estratos: { ...i0.estratos, abiertos: 8, s: c.s } },
         { brasasTotales: c.Btot, nodos: c.fuegos })
       expect(vidrioLog10(s)).toBeCloseTo(c.vidrio_log, 9)
@@ -109,7 +111,7 @@ describe('Cristales y Energía pasados 1e308: nada da Infinity ni NaN', () => {
     const n = infinito(s)
     expect(campoInvalido(n)).toBe('')
     expect(n.cristalesTotales.gte(s.cristalesTotales)).toBe(true)
-    expect(Number.isFinite(brasasAlFundir(s)) && Number.isFinite(temperatura(s)) && Number.isFinite(vidrioLog10(s))).toBe(true)
+    expect(Number.isFinite(brasasAlFundir(s)) && Number.isFinite(tEquilibrio(s)) && Number.isFinite(vidrioLog10(s))).toBe(true)
     expect(Number.isFinite(ecoLog10(s))).toBe(true)
     const f = fundir(s)
     expect(campoInvalido(f)).toBe('')
@@ -135,7 +137,7 @@ describe('pasada la Ignición: valores enormes de fuego', () => {
       fuego: { ...real.fuego, nodos: [...NODOS_FUEGO], brasas: B, brasasTotales: B, fundiciones: 1e5, vuelta: 1e8, cargas: DEF8.map(() => 5),
         compras: { esquirla_fuego: 500, geoda: 200 }, compresiones: 1e7, vidrio: Decimal.pow10(1e5),
         horno: { temperatura: 300, tiro: 300, crisol: 300, calor_latente: 300, templado: 300 } } }
-    expect(Number.isFinite(temperatura(s)) && Number.isFinite(brasasAlFundir(s)) && Number.isFinite(vidrioLog10(s)) && Number.isFinite(esquirlasPorSegundo(s))).toBe(true)
+    expect(Number.isFinite(tEquilibrio(s)) && Number.isFinite(brasasAlFundir(s)) && Number.isFinite(vidrioLog10(s)) && Number.isFinite(esquirlasPorSegundo(s))).toBe(true)
     for (let k = 0; k < 50; k++) s = tick(s, 0.05)
     expect(campoInvalido(s)).toBe('')
     expect(campoInvalido(infinito(s))).toBe('')
@@ -176,7 +178,7 @@ describe('los 25 nodos de fuego funcionan', () => {
     capilaridad: flujoFuego,
     sedimento2: (s) => vidrioLog10(conFuego(s, { nodos: [...s.fuego.nodos, 'estratos'] })),
     defectos2: (s) => cargasAbiertas(s, 'fatiga'),
-    compactacion2: (s) => temperatura(comprimir({ ...s, compresiones: 0, energia: Decimal.pow10(umbralLog10({ ...s, compresiones: 0 }) + 1) })),
+    compactacion2: (s) => tEquilibrio(comprimir({ ...s, compresiones: 0, energia: Decimal.pow10(umbralLog10({ ...s, compresiones: 0 }) + 1) })),
     eco2: (s) => vidrioLog10(conFuego(s, { nodos: [...s.fuego.nodos, 'estratos'] })),
     deshielo: (s) => autoDisponible(conFuego(s, { nodos: [...s.fuego.nodos, 'frio'] }), 'escarcha_mejoras'),
     cristalografia2: multBrasas,
@@ -211,10 +213,10 @@ describe('el escalado', () => {
     expect(puedeComprarEsquirla({ ...t, fuego: { ...t.fuego, fundiciones: 0 } }, 'geoda')).toBe(false)
     let u = t
     for (const k of ['esquirla_fuego', 'geoda', 'geoda'] as CompraEsquirla[]) u = comprarEsquirla(u, k)
-    expect(u.fuego.compras).toEqual({ esquirla_fuego: 1, geoda: 2 })
-    expect(u.fuego.brasas).toBe(1000 - costoEsquirlaNivel('esquirla_fuego', 0) - costoEsquirlaNivel('geoda', 0) - costoEsquirlaNivel('geoda', 1))
+    expect(u.fuego.compras).toEqual({ esquirla_fuego: 0, geoda: 2 }) // pulido: Esquirla de fuego ya no se compra (limpieza.md devuelve sus Brasas)
+    expect(u.fuego.brasas).toBe(1000 - costoEsquirlaNivel('geoda', 0) - costoEsquirlaNivel('geoda', 1))
     expect(u.escarcha.esquirlas).toBe(1e6) // las Esquirlas no se tocan
-    expect(temperatura(u)).toBeGreaterThan(temperatura(t))
+    expect(tEquilibrio(u)).toBe(tEquilibrio(t)) // ni sube la Temperatura de equilibrio
     expect(fundir({ ...u, cristalesTotales: Decimal.pow10(309) }).fuego.compras).toEqual(u.fuego.compras)
     expect(comprarEsquirla({ ...u, fuego: { ...u.fuego, brasas: 0 } }, 'geoda').fuego.compras.geoda).toBe(2) // no alcanza
   })
@@ -223,7 +225,7 @@ describe('el escalado', () => {
     expect(hitoCristales(u)).toBe(false)
     expect(cristalesPorSegundo(u).toNumber()).toBe(0)
     let b = 1
-    while (temperatura(conFuego(u, { brasasTotales: b })) < CFG2.cristales_por_segundo.temperatura) b *= 2
+    while (tEquilibrio(conFuego(u, { brasasTotales: b })) < CFG2.cristales_por_segundo.temperatura) b *= 2
     const h0 = conFuego(u, { brasasTotales: b })
     const h = { ...h0, auto: { ...h0.auto, infinito: false } } // con el hito 1 de Fundición el Infinito automático haría el Infinito
     expect(hitoCristales(h)).toBe(true)
@@ -242,7 +244,7 @@ describe('el escalado', () => {
     const t = conFuego({ ...i0, energia: Decimal.pow10(umbralLog10(i0) + 1) }, { nodos: ['compactacion2'] })
     const u = comprimir(t)
     expect(u.fuego.compresiones).toBe(1)
-    expect(temperatura(u) - temperatura(t)).toBeCloseTo(CFG2.red_fuego.compactacion2.K_por_compresion, 12)
+    expect(tEquilibrio(u) - tEquilibrio(t)).toBeCloseTo(CFG2.red_fuego.compactacion2.K_por_compresion, 12)
     expect(comprimir(conFuego(t, { nodos: [] })).fuego.compresiones).toBe(0)
     expect(fundir({ ...u, cristalesTotales: Decimal.pow10(309) }).fuego.compresiones).toBe(1)
   })

@@ -4,13 +4,15 @@ import { describe, expect, it } from 'vitest'
 import {
   CFG, MUTACIONES, autocomprar, cascadaC, comprarMax, costo, densidad, densidadFuego, disponibles, efectoRed, estadoInicial,
   extraLiberado, fundir, impulso, magma, nivelLiberado, tick, umbralLog10, type MutId, type State,
+  tEquilibrio,
 } from '../src/core'
 import { deserializar, serializar, type Partida } from '../src/guardado/guardado'
 import REF from './fixtures/capa2_liberaciones.json'
 
 const MARCA = { codigo: 'ABCD2345', desde: 1.71e12 }
 const i0 = estadoInicial()
-const con = (nodos: string[], x: Partial<State> = {}): State => ({ ...i0, ...x, fuego: { ...i0.fuego, ...x.fuego, fundiciones: 1, nodos } })
+const caliente = (s: State): State => ({ ...s, fuego: { ...s.fuego, tAct: tEquilibrio(s), tMax: tEquilibrio(s) } }) // como caliente() de ref_capa2.py
+const con = (nodos: string[], x: Partial<State> = {}): State => caliente({ ...i0, ...x, fuego: { ...i0.fuego, ...x.fuego, fundiciones: 1, nodos } })
 
 describe('contra sim_capa2.py', () => {
   it('el softcap común: nivel efectivo y órdenes de más', () => {

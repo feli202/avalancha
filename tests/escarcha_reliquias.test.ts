@@ -6,6 +6,7 @@ import {
   CFG, CFG1, CFG2, INFINITO, MEJORAS_ESCARCHA, TIPOS, autoDisponible, brilloEscarcha, cascadaRel, casilleros, cauceRel, costoMejoraEscarchaLog10,
   crecimientoEscarcha, encenderFuego, equipadas, espacios, esquirlasPorSegundo, estadoInicial, etapaMotor, fueraDeLinea, fundir, infinito,
   puedeRomperEscarcha, puntoRuptura, redConFuego, tick, type Pieza, type State,
+  tEquilibrio,
 } from '../src/core'
 import { deserializar, serializar, type Partida } from '../src/guardado/guardado'
 import REF from './fixtures/capa2_escarcha.json'
@@ -16,16 +17,17 @@ type Ref = (typeof REF)[number]
 
 /** El estado del juego de un caso de la referencia: Escarcha abierta, sus fuegos, Brasas totales, reparto y Templado. */
 function desde(c: Ref, red: Record<string, number> = {}): State {
-  return {
+  return caliente({
     ...i0, red: redConFuego({ ...i0.red, ...red }, c.fuegos), // como en el juego: los nodos con fuego, en nv4
     escarcha: { ...i0.escarcha, abierta: true, logX: c.logX, mejoras: c.mejoras },
     fuego: { ...i0.fuego, fundiciones: 1, brasasTotales: c.Btot, nodos: c.fuegos, repartos: [[1 - c.escarcha - c.relicario, 0, 0, c.escarcha, c.relicario], ...i0.fuego.repartos.slice(1)],
       horno: { ...i0.fuego.horno, templado: c.templado } },
-  }
+  })
 }
 const pieza = (id: number, tipo: string, nivel: number, inf = 1): Pieza => ({ id, tipo, nivel, foto: '', inf })
 const conRel = (s: State, rel: Partial<State['relicario']>): State => ({ ...s, relicario: { ...s.relicario, ...rel } })
-const conFuego = (s: State, nodos: string[]): State => ({ ...s, fuego: { ...s.fuego, fundiciones: Math.max(1, s.fuego.fundiciones), nodos } })
+const caliente = (s: State): State => ({ ...s, fuego: { ...s.fuego, tAct: tEquilibrio(s), tMax: tEquilibrio(s) } }) // como caliente() de ref_capa2.py
+const conFuego = (s: State, nodos: string[]): State => caliente({ ...s, fuego: { ...s.fuego, fundiciones: Math.max(1, s.fuego.fundiciones), nodos } })
 /** Cuántas Ámbar vale todo el Relicario de un tipo (3^nivel cada pieza, también las que esperan). */
 const ambares = (s: State, t: string) => [...s.relicario.piezas, ...s.relicario.espera].reduce((a, p) => a + (p.tipo === t ? 3 ** p.nivel : 0), 0)
 

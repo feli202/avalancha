@@ -80,8 +80,10 @@ export interface State {
    * `compresiones`: las hechas con Compresión térmica (cada una suma K a la Temperatura, fase 9).
    * Para los logros de fuego: `anterior`, segundos de la vuelta anterior (0: no hubo); `compro`, si en esta vuelta se compró un
    * nivel de fuego; `soloEscarcha`, si desde que empezó todo el calor estuvo en la Escarcha; `hechos`, los logros que ganó una
-   * Fundición. Un guardado sin ellos arranca sin nada ganado (compro: true, soloEscarcha: false). */
-  fuego: { brasas: number; brasasTotales: number; fundiciones: number; nodos: string[]; repartos: number[][]; reparto: number; vidrio: Decimal; horno: Record<MejoraHorno, number>; vuelta: number; cargas: number[]; compras: Record<CompraEsquirla, number>; compresiones: number; ultimoInfinitoLog10: number; anterior: number; compro: boolean; soloEscarcha: boolean; hechos: string[] }
+   * Fundición. Un guardado sin ellos arranca sin nada ganado (compro: true, soloEscarcha: false).
+   * Pulido (calor_temple.md): `tAct`, Temperatura actual en K (sube con el calor de la pila hacia la de equilibrio); `tMax`, el pico
+   * de la actual, permanente (Densidad, hito de 3.000 K, Ignición); `temple`, el Temple (multiplica las Brasas). */
+  fuego: { brasas: number; brasasTotales: number; fundiciones: number; nodos: string[]; repartos: number[][]; reparto: number; vidrio: Decimal; horno: Record<MejoraHorno, number>; vuelta: number; cargas: number[]; compras: Record<CompraEsquirla, number>; compresiones: number; ultimoInfinitoLog10: number; anterior: number; compro: boolean; soloEscarcha: boolean; hechos: string[]; tAct: number; tMax: number; temple: number }
   tiempoTotal: number
   /** Segundos de Arena desde el último Infinito (no se reinicia con la Compresión): el Impulso de Inercia. */
   tiempoInfinito: number
@@ -143,7 +145,8 @@ export const estadoInicial =(): State => ({
   escarcha: { abierta: false, logX: 0, esquirlas: 0, mejoras: { crecimiento: 0, brillo: 0, umbral: 0 }, reloj: 0 },
   fuego: { brasas: 0, brasasTotales: 0, fundiciones: 0, nodos: [], repartos: CFG2.motor.repartos_iniciales.map((r) => [...r]), reparto: 0,
     vidrio: new Decimal(0), horno: { temperatura: 0, tiro: 0, crisol: 0, calor_latente: 0, templado: 0 }, vuelta: 0, cargas: DEFECTOS.map(() => 0),
-    compras: { esquirla_fuego: 0, geoda: 0 }, compresiones: 0, ultimoInfinitoLog10: 0, anterior: 0, compro: true, soloEscarcha: false, hechos: [] },
+    compras: { esquirla_fuego: 0, geoda: 0 }, compresiones: 0, ultimoInfinitoLog10: 0, anterior: 0, compro: true, soloEscarcha: false, hechos: [],
+    tAct: CFG2.temperatura.inicial, tMax: CFG2.temperatura.inicial, temple: 0 },
   tiempoTotal: 0,
   tiempoInfinito: 0,
   granosTotales: 0,

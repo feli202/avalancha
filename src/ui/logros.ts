@@ -1,6 +1,6 @@
 // SPEC 7: los logros de la Capa 0 (23: Infinito veloz pasó a secreto), en el orden de la pantalla. Se miran en cada cuadro; una vez conseguido, queda en el guardado.
 import { ANILLO3, CARGAS, CFG, CFG2, INFINITO, MUTACIONES, NIVEL_MAX_RED, anillos, autoActivo, completo, densidad, finCapa1, ignicion,
-  nivelRed, temperatura, tieneFuego, type State } from '../core'
+  nivelRed, tieneFuego, type State } from '../core'
 import FOTOS from '../assets/pilas.json'
 import { txt } from '../strings'
 
@@ -65,8 +65,8 @@ const FUEGO: Record<string, (s: State) => boolean> = {
   chispa: (s) => s.fuego.fundiciones >= L2.chispa,
   puntoFusion: (s) => s.fuego.fundiciones >= L2.puntoFusion,
   fragua: (s) => s.fuego.fundiciones >= L2.fragua,
-  rojoVivo: (s) => temperatura(s) >= L2.rojoVivo,
-  rojoBlanco: (s) => temperatura(s) >= L2.rojoBlanco,
+  rojoVivo: (s) => s.fuego.tMax >= L2.rojoVivo,
+  rojoBlanco: (s) => s.fuego.tMax >= L2.rojoBlanco,
   brasero: (s) => s.fuego.brasasTotales >= L2.brasero,
   primerVidrio: (s) => s.fuego.vidrio.gt(0),
   soplador: (s) => s.fuego.vidrio.gte(L2.soplador),

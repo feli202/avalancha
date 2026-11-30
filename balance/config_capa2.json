@@ -8,7 +8,7 @@
   "espera_fuego_max_min": 30,
   "_espera": "bot: en el tope espera hasta espera_fuego_max_min a que el proximo nodo de fuego que puede pagar llegue a nv4; con Fusion del Infinito funde cuando la Fundicion suma bot_multiplicar_x a las Brasas totales (Fundicion automatica 'multiplicar mis Brasas'), como mucho espera_fuego_max_min despues de llegar al tope",
   "brasas_exp": 5.2,
-  "cristales_soft_exp": 0.757,
+  "cristales_soft_exp": 0.55,
   "_soft": "con Fusion del Infinito, los Cristales de un Infinito pasado el tope (log10 1,8e308) cuentan tope + (lc - tope)^cristales_soft_exp",
   "bot_multiplicar_x": 0.223,
   "bot_espera_fusion_min": 5
@@ -16,9 +16,14 @@
  "temperatura": {
   "inicial": 300,
   "ignicion": 5778,
-  "por_brasa": 815,
-  "exp_brasas": 0.165,
-  "_T": "T = 300 + por_brasa * Brasas_totales^exp_brasas * Esquirla_de_fuego + Compresion termica + Calor latente",
+  "por_brasa": 700,
+  "exp_brasas": 0.12,
+  "_T": "Temperatura de equilibrio (pulido/calor_temple.md): T_eq = 300 + por_brasa * Brasas_totales^exp_brasas + Compresion termica + Calor latente. La actual sube hacia ella; la maxima es el pico de la actual",
+  "vieja": {
+   "por_brasa": 815,
+   "exp_brasas": 0.165
+  },
+  "_vieja": "solo para migrar: la Temperatura de antes del pulido (300 + 815 * B^0,165 * Esquirla de fuego + Compresion termica + Calor latente) pasa a ser la maxima",
   "densidad_por_K": 0.001
  },
  "motor": {
@@ -136,7 +141,7 @@
   "presion": {
    "nombre": "Magma",
    "precio": 26,
-   "w_por_kK": 0.2
+   "w_por_kK": 0.1
   },
   "ruptura": {
    "nombre": "Fusion del Infinito",
@@ -428,9 +433,8 @@
  "dt_compresion_s": 0.1,
  "_dt_compresion": "simulador: paso de tiempo despues de una compresion (con Lecho infinito hay decenas por Infinito y en el juego son instantaneas)",
  "pulido": {
-  "_doc": "Pulido de la Capa 2 (docs/capa2/pulido/), calibrado con sim_capa2.py el 2026-11-29 contra pulido/ritmo.md (22/25; fuera: Espejo, 1.a carga 5, vueltas <= 5 min; la 2.a vuelta con Presion 47,5 %, aceptada). El juego todavia NO lee esta seccion: cada fase del pulido pasa lo suyo. 'sobre' pisa claves viejas de este config solo en el simulador (cada fase las mueve a su clave y las borra de aca).",
+  "_doc": "Pulido de la Capa 2 (docs/capa2/pulido/), calibrado con sim_capa2.py el 2026-11-29 contra pulido/ritmo.md (22/25; fuera: Espejo, 1.a carga 5, vueltas <= 5 min; la 2.a vuelta con Presion 47,5 %, aceptada). El juego lee calor, temperatura, horno y brasas desde la fase 4; el resto, cada fase lo suyo. 'sobre' pisa claves viejas de este config solo en el simulador (cada fase las mueve a su clave y las borra de aca).",
   "sobre": {
-   "temperatura.exp_brasas": 0.12,
    "red_fuego.memoria.precio": 1,
    "red_fuego.sedimentacion.precio": 2,
    "red_fuego.estratos.precio": 1,
@@ -456,13 +460,11 @@
    "red_fuego.engarces2.precio": 6726,
    "red_fuego.abismo.precio": 2188,
    "red_fuego.ruptura2.precio": 40826,
-   "fundicion.cristales_soft_exp": 0.55,
-   "temperatura.por_brasa": 700,
-   "red_fuego.presion.w_por_kK": 0.1,
    "fundicion.bot_espera_fusion_min": 2
   },
   "calor": {
-   "k": 0.5
+   "k": 0.5,
+   "golpe_s": 10
   },
   "temperatura": {
    "prod_exp": 0.5,
@@ -788,7 +790,7 @@
    "vidrio_por_kK": 3
   },
   "bot_margen_fuente": 0.0,
-  "_calor": "Calor/s = k * L^2 * calor_x; L = log10 del tamano medio de avalancha (derrumbes por grano, x (1 + c de Cascada))",
+  "_calor": "Calor/s = k * L^2 * calor_x; L = log10 del tamano medio de avalancha (derrumbes por grano, x (1 + c de Cascada)). golpe_s: una avalancha gigante de la pila (la de Avalancha xN) calienta al instante lo de golpe_s segundos; el sim no lo modela (la pila visual no esta en el nucleo y con flujo alto casi no salen)",
   "_temperatura": "T actual sube hacia T_eq a Calor/s * Tiro / (T_eq - 300) por s y baja hacia 300 K a enfriar_k * Refrigerante por s; ciclo: pasar alto * T_eq y bajar de bajo * T_eq; produccion x 10^(prod_exp * (T - 300) / 1000); enfriando, la Escarcha crece x (1 + escarcha_enfriar_x * (T - 300) / 1000). frac_enf_s y bot_tmax: solo el bot",
   "_temple": "Temple += M * (salto / 1000)^exp por ciclo; umbrales: lados de hielo (orden de pulido/bifurcaciones.md) y Lupa (el primero); reliquias: + reliquias * log10(1 + Temple) al multiplicador de las reliquias engarzadas; recocido: refuerzo del Recocido",
   "_refrigerante": "nivel L cuesta 10^round(c0 + paso * L) Esquirlas; enfriar x (1 + suma * niveles)",

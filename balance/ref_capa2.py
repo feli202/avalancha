@@ -9,30 +9,57 @@ capa2_horno.json y capa2_liberaciones.json.
 Volver a correrlo si cambian las formulas o las constantes de las Brasas, la Temperatura, el Horno o las liberaciones.
 """
 import json, os, sys
-if '--pulido' not in sys.argv:  # sim_capa2.py ya modela el pulido: regenerar ahora romperia los fixtures del juego actual
-    sys.exit('ref_capa2: sim_capa2.py tiene las formulas del pulido; correr con --pulido recien en la fase 4 del pulido (PROGRESO.md)')
 import sim_capa2 as S2
+# Desde la fase 4 del pulido el juego tiene las tres temperaturas. Lo que todavia no hace (Temple a mano, Optica, bifurcaciones,
+# Colada, Corriente termica...) no entra en estos casos.
+
+def sin_conveccion(F):
+    """flujo_x sin la Conveccion dentro de Tiro: es de la fase 5 (el Temple), el juego todavia no la tiene"""
+    return F.flujo_x() / (1 + S2.PU['tiro']['flujo_por_kK'] * F.dk() if F.horno['tiro'] else 1)
+
+def caliente(F):
+    """una partida que llego al equilibrio: Temperatura actual = maxima = de equilibrio (el juego: tAct = tMax = tEquilibrio)"""
+    F.Ta = F.Tmax = F.pico = F.Teq(); return F
 
 class P:  # lo unico que brasas_al_fundir lee del jugador: log10 de los Cristales totales
     def __init__(s, Ctot): s.Ctot = Ctot
 
-CASOS = [  # nombre, log10 de los Cristales totales, Brasas totales
-    ('primera Fundicion', S2.INF, 0),
-    ('una Brasa', S2.INF, 1),
-    ('600 Brasas (~3.000 K)', S2.INF, 600),
-    ('Ignicion (1e5 Brasas)', S2.INF, 100000),
-    ('pasado el tope', 400.0, 50),
-    ('muy pasado el tope', 2000.0, 12345),
-    ('por debajo de 308', 100.0, 3),
+CASOS = [  # nombre, log10 de los Cristales totales, Brasas totales, Temple, segundos de la vuelta, fuegos (sin Brasas: la primera Fundicion)
+    ('primera Fundicion', S2.INF, 0, 0, 0, ()),
+    ('una Brasa', S2.INF, 1, 0, 0, ()),
+    ('600 Brasas', S2.INF, 600, 0, 0, ()),
+    ('1e5 Brasas', S2.INF, 100000, 0, 0, ()),
+    ('pasado el tope', 400.0, 50, 0, 0, ()),
+    ('muy pasado el tope', 2000.0, 12345, 0, 0, ()),
+    ('por debajo de 308', 100.0, 3, 0, 0, ()),
+    ('Temple 99', 400.0, 600, 99, 0, ()),
+    ('vuelta de 20 min sin Fusion', 400.0, 600, 0, 1200, ()),
+    ('vuelta de 20 min con Fusion', 400.0, 600, 0, 1200, ('ruptura',)),
+    ('vuelta de 40 min con Fusion y Temple', 400.0, 600, 15, 2400, ('ruptura',)),
+    ('vuelta de 2 h con Fusion', 400.0, 600, 0, 7200, ('ruptura',)),
 ]
 
 out = []
-for nombre, Ctot, Btot in CASOS:
-    F = S2.Fuego(); F.Btot = Btot
-    out.append({'nombre': nombre, 'Ctot': Ctot, 'Btot': Btot, 'brasas': S2.brasas_al_fundir(F, P(Ctot)), 'T': F.T(), 'dens': F.dens()})
+for nombre, Ctot, Btot, temple, tv, fuegos in CASOS:
+    F = caliente(S2.Fuego()); F.Btot = Btot; F.nF = 1 if Btot else 0; F.temple = temple; F.fuego = set(fuegos); caliente(F)
+    out.append({'nombre': nombre, 'Ctot': Ctot, 'Btot': Btot, 'temple': temple, 'vuelta': tv, 'fuegos': list(fuegos), 'nF': F.nF,
+                'brasas': S2.brasas_al_fundir(F, P(Ctot), tv or None), 'T': F.T(), 'dens': F.dens()})
 ruta = os.path.join(os.path.dirname(__file__), '..', 'tests', 'fixtures', 'capa2_sim.json')
 with open(ruta, 'w', encoding='utf8') as f: json.dump(out, f, ensure_ascii=False, indent=1)
-for c in out: print(f"{c['nombre']:24s} Brasas {c['brasas']:6d}  T {c['T']:8.2f} K  dens {c['dens']:.4f}")
+for c in out: print(f"{c['nombre']:38s} Brasas {c['brasas']:6d}  T {c['T']:8.2f} K  dens {c['dens']:.4f}")
+
+# --- calor de la pila y Temperatura actual (pulido/calor_temple.md 1-2): calor_pila y un paso de tick calentando
+class AS:  # lo que calor_pila y tick leen de la Arena: log10 de los granos, c de la Cascada, el jugador y sus modificadores
+    def __init__(s, F, lG, c): s.lG = lG; s.c = c; s.P = type('J', (), {'F': F})(); s.m = {}
+    def casc_c(s): return s.c
+calor = []
+for lG, nivel, Btot, Ta, dt in ((3.0, 0, 1, 300.0, 1.0), (8.0, 2, 50, 800.0, 10.0), (15.0, 6, 600, 1200.0, 60.0), (20.0, 10, 40000, 4000.0, 600.0), (12.0, 4, 600, 2500.0, 5.0)):
+    F = S2.Fuego(); F.Btot = Btot; F.nF = 1; F.reparto = {'pila': 1.0}; F.Ta = F.pico = Ta; F.Tmax = max(Ta, 1500.0)
+    A = AS(F, lG, nivel * S2.CAS['c_por_nivel']); Q = S2.calor_pila(F, A); S2.tick(A, dt, False, 0.0)
+    calor.append({'granos_log10': lG, 'cascada': nivel, 'Btot': Btot, 'Ta0': Ta, 'Tmax0': max(Ta, 1500.0), 'dt': dt, 'Teq': F.Teq(), 'calor': Q, 'Ta': F.Ta, 'Tmax': F.Tmax})
+ruta = os.path.join(os.path.dirname(__file__), '..', 'tests', 'fixtures', 'capa2_calor.json')
+with open(ruta, 'w', encoding='utf8') as f: json.dump(calor, f, ensure_ascii=False, indent=1)
+for c in calor: print(f"calor: G 1e{c['granos_log10']:g} Cascada {c['cascada']} -> {c['calor']:.3f}/s; T {c['Ta0']:.0f} -> {c['Ta']:.2f} K en {c['dt']:g} s (eq {c['Teq']:.0f})")
 
 # --- el Horno (fase 5): mismo estado => mismo Vidrio/s, costos, M_B, Temperatura, flujo y reliquias
 class PH:  # lo que vidrio_log lee del jugador: los estratos
@@ -46,9 +73,9 @@ HORNO = [  # nombre, s_8, Brasas totales, parte de Estratos (el resto a Pila), n
 horno = []
 for nombre, s8, Btot, pe, niveles in HORNO:
     F = S2.Fuego(); F.Btot = Btot; F.nF = 1; F.fuego = {'estratos'}; F.reparto = {'pila': 1 - pe, 'estratos': pe}
-    F.horno.update(niveles)
+    F.horno.update(niveles); caliente(F)
     horno.append({'nombre': nombre, 's8': s8, 'Btot': Btot, 'estratos': pe, 'horno': dict(F.horno), 'vidrio_log': S2.vidrio_log(F, PH(s8)),
-                  'T': F.T(), 'MB': F.MB(), 'flujo_x': F.flujo_x(), 'relic_x': F.relic_x(),
+                  'T': F.T(), 'MB': F.MB(), 'flujo_x': sin_conveccion(F), 'relic_x': F.relic_x(),
                   'costos': {k: S2.costo_horno(k, F.horno[k]) for k in F.horno}})
 ruta = os.path.join(os.path.dirname(__file__), '..', 'tests', 'fixtures', 'capa2_horno.json')
 with open(ruta, 'w', encoding='utf8') as f: json.dump(horno, f, ensure_ascii=False, indent=1)
@@ -62,7 +89,7 @@ lib['desborde'] = [{'L': L, 'tope': CAS['nivel_max'], 'costo': S2.costo(CAS['c0'
                    for L in range(CAS['nivel_max'] - 2, CAS['nivel_max'] + 6)]
 lib['metamorfosis'] = [{'mut': m, 'L': L, 'tope': MUT['nivel_max'], 'costo': S2.costo(MUT[m]['c0'], MUT[m]['g'], 0, L) + S2.extra(L, MUT['nivel_max'])}
                        for m in S2.MUTS for L in range(MUT['nivel_max'] - 1, MUT['nivel_max'] + 5)]
-F = S2.Fuego(); F.brasas = 1; F.fuego = {'memoria'}; J = S2.Jugador(F); J.red['sedimentacion'] = 4
+F = S2.Fuego(); F.brasas = S2.RF['sedimentacion']['precio']; F.fuego = {k for k in S2.RF if S2.RF[k]['precio'] < S2.RF['sedimentacion']['precio']} | {'memoria'}; J = S2.Jugador(F); J.red['sedimentacion'] = 4  # el bot compra los nodos de fuego por precio
 comp0 = list(S1.COMP); S2.comprar(F, J, lambda m: None)  # el bot compra Lecho infinito y la lista de umbrales crece
 assert 'sedimentacion' in F.fuego
 A = S2.Arena(J, None); A.tier = len(S2.COMP0); d17 = A.D()
@@ -71,7 +98,7 @@ for j in range(1, 6): A.tier = len(S2.COMP0) + j; lib['lecho']['densidad_extra']
 S1.COMP[:] = comp0
 lib['nodos'] = []
 for Btot, red, h in ((1, 0, 0.0), (300, 4, 2.25), (40000, 2, 7.5)):
-    F = S2.Fuego(); F.Btot = Btot; F.fuego = {'compactacion', 'inercia', 'presion'}; F.tv = h * 3600; J = S2.Jugador(F)
+    F = caliente(S2.Fuego()); F.Btot = Btot; F.fuego = {'compactacion', 'inercia', 'presion'}; F.tv = h * 3600; caliente(F); J = S2.Jugador(F)
     J.red['inercia'] = J.red['presion'] = red
     lib['nodos'].append({'Btot': Btot, 'red': red, 'horas': h, 'dens': F.dens(), 'impulso_x': J.v('inercia', 'impulso_x', 1), 'w_x': J.v('presion', 'w_x', 1)})
 ruta = os.path.join(os.path.dirname(__file__), '..', 'tests', 'fixtures', 'capa2_liberaciones.json')
@@ -90,7 +117,7 @@ ESC = [  # nombre, logX, mejoras, Brasas totales, parte de Escarcha, parte de Re
 ME = S1.L1['escarcha']['mejoras']; paso0 = {k: ME[k]['paso'] for k in ME}
 esc = []
 for nombre, logX, up, Btot, pe, pr, fuegos, templado in ESC:
-    F = S2.Fuego(); F.Btot = Btot; F.nF = 1; F.fuego = set(fuegos); F.horno['templado'] = templado
+    F = S2.Fuego(); F.Btot = Btot; F.nF = 1; F.fuego = set(fuegos); F.horno['templado'] = templado; caliente(F)
     F.reparto = {'pila': 1 - pe - pr, 'escarcha': pe, 'relicario': pr}
     J = S2.Jugador(F); J.logX = logX; J.escup = dict(up)
     g, H, m = J.esc_params()
@@ -113,13 +140,14 @@ esc9 = {'freno': [{'lc': lc, 'freno': S2.soft_cristales(lc)} for lc in (100.0, S
 esc9['brasas'] = []
 for Ctot, crisol, cargas, fuegos in ((S2.INF, 0, 0, set()), (450.0, 1, 0, set()), (700.0, 2, 6, {'cristalografia2'}), (700.0, 2, 6, {'cristalografia2', 'ruptura2'}),
                                      (1000.0, 4, 28, {'cristalografia2', 'ruptura2'}), (1e5, 4, 28, {'ruptura2'}), (1e6, 4, 32, {'cristalografia2', 'ruptura2'})):
-    F = S2.Fuego(); F.horno['crisol'] = crisol; F.fuego = set(fuegos)
+    F = S2.Fuego(); F.nF = 1; F.horno['crisol'] = crisol; F.fuego = set(fuegos)  # no la primera (esa da al menos 3)
     for d in list(F.cargas)[:cargas // 4]: F.cargas[d] = 5
     esc9['brasas'].append({'Ctot': Ctot, 'crisol': crisol, 'cargas': F.cargas_hechas(), 'fuegos': sorted(fuegos), 'brasas': S2.brasas_al_fundir(F, P(Ctot))})
 esc9['T'] = []
 for Btot, esqf, comps, cl in ((1, 0, 0, 0), (300, 4, 0, 1), (5000, 20, 1200, 3), (100000, 60, 40000, 6)):
     F = S2.Fuego(); F.Btot = Btot; F.esqf['esquirla_fuego'] = esqf; F.horno['calor_latente'] = cl
     for _ in range(comps): F.Tcomp += S2.RF['compactacion2']['K_por_compresion']  # como reset_run con Compresion termica
+    caliente(F)
     esc9['T'].append({'Btot': Btot, 'esquirla_fuego': esqf, 'compresiones': comps, 'calor_latente': cl, 'T': F.T()})
 esc9['esquirlas'] = []
 for logX, geoda in ((120.0, 0), (400.0, 3), (10195.0, 12)):
@@ -136,12 +164,13 @@ for nombre, s8, llenos_, eco, Ctot, Btot, fuegos in (('Sedimento fundido', 640.0
                                                      ('Abismo, 5 llenos', 900.0, 5, 0, 500.0, 2000, {'estratos', 'abismo'}),
                                                      ('Eco del Horno', 900.0, 8, 4, 700.0, 4000, {'estratos', 'eco2'}),
                                                      ('los tres', 1500.0, 6, 4, 1000.0, 40000, {'estratos', 'sedimento2', 'abismo', 'eco2', 'capilaridad'})):
-    F = S2.Fuego(); F.Btot = Btot; F.nF = 1; F.fuego = set(fuegos); F.reparto = {'pila': 1.0}
+    F = S2.Fuego(); F.Btot = Btot; F.nF = 1; F.fuego = set(fuegos); F.reparto = {'pila': 1.0}; caliente(F)
     J = S2.Jugador(F); J.red['eco'] = eco; J.est_open = 8; J.Ctot = Ctot
     sep = J.sep(); J.s = [s8 + (7 - k) * sep for k in range(8)]
     for k in range(llenos_, 8): J.s[k] -= 3 * sep  # los de abajo, a medio llenar (los primeros `llenos_` quedan en su tope)
     esc9['vidrio'].append({'nombre': nombre, 's': J.s, 'eco': eco, 'Ctot': Ctot, 'Btot': Btot, 'fuegos': sorted(fuegos), 'llenos': S2.llenos(J),
-                           'vidrio_log': S2.vidrio_log(F, J), 'flujo_x': F.flujo_x()})
+                           'vidrio_log': S2.vidrio_log(F, J), 'flujo_x': F.flujo_x(),
+                           'pendiente': 'eco2' in fuegos or ('sedimento2' in fuegos and eco > 0)})  # Colada pasa de Eco II a Sedimento II en una fase posterior del pulido
 ruta = os.path.join(os.path.dirname(__file__), '..', 'tests', 'fixtures', 'capa2_escalado.json')
 with open(ruta, 'w', encoding='utf8') as f: json.dump(esc9, f, ensure_ascii=False, indent=1)
 print('escalado:', [round(c['x'], 4) for c in esc9['escalado']], 'brasas:', [c['brasas'] for c in esc9['brasas']])

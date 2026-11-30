@@ -201,7 +201,7 @@
         {/each}
         {#if hayComprasEsquirlas(s)}
           <div class="fuego">
-            {#each COMPRAS_ESQUIRLAS as k (k)}
+            {#each COMPRAS_ESQUIRLAS.filter((k) => k !== 'esquirla_fuego') as k (k)}<!-- pulido: Esquirla de fuego se va (limpieza.md) -->
               {@const L = s.fuego.compras[k]}
               <button class="mejora gema fuego" aria-disabled={!puedeComprarEsquirla(s, k)} onclick={() => hacer(comprarEsquirla(juego.s, k))} use:ayuda={tipCompra(k)}>
                 <b>{t.fuego[k][0]}</b>

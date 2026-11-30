@@ -12,4 +12,5 @@ Reemplaza en parte la fórmula de [../fundicion.md](../fundicion.md). Se conserv
 - **La primera Fundición de la partida da al menos 3 Brasas**, para comprar algo que se sienta.
 - Las cargas de Defectos siguen dando Brasas una sola vez (2, 3, 7, 14).
 - Fundición automática "multiplicar mis Brasas" y "apenas llegás" siguen igual; el bot tiene en cuenta V.
+- **En el juego (fase 4, 2026-11-30):** `brasasAlFundir` y `vueltaRapida` en `src/core/fuego.ts` (V con `fuego.vuelta`, Fusión = Ruptura de fuego); Temple guardado en `fuego.temple` (lo sube la fase 5). Contra el sim en `tests/fuego.test.ts` (`balance/ref_capa2.py`).
 - La Temperatura de equilibrio sigue saliendo de las Brasas totales ([calor_temple.md](calor_temple.md)), así que más Brasas = techo más alto.

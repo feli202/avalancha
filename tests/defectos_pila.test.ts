@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 import {
   DEFECTOS, NODOS_FUEGO, anillos, comprimir, entrarDefecto, metaAlcanzada, metaLog10, puedeComprimir, tick, umbralLog10,
   type DefectoId, type State,
+  CFG2,
 } from '../src/core'
 import { deserializar } from '../src/guardado/guardado'
 import MITAD_CAPA1 from './fixtures/mitad_capa1.json?raw'
@@ -24,7 +25,7 @@ function avanzada(id: DefectoId, x: Partial<State> = {}): State {
 }
 /** Con Lecho infinito y mucho fuego: siempre hay un umbral más y la Energía de un tick pasa la meta. */
 const conFuego = (id: DefectoId) =>
-  avanzada(id, { fuego: { ...base.fuego, fundiciones: 3, brasasTotales: 1e5, nodos: NODOS_FUEGO.filter((n) => !n.startsWith('defectos')) } })
+  avanzada(id, { fuego: { ...base.fuego, fundiciones: 3, brasasTotales: 1e5, tAct: CFG2.temperatura.ignicion, tMax: CFG2.temperatura.ignicion, nodos: NODOS_FUEGO.filter((n) => !n.startsWith('defectos')) } })
 
 describe('desafíos de Defecto con la Compresión automática', () => {
   it('con la meta alcanzada no se comprime, ni sola ni a mano', () => {

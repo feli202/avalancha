@@ -9,7 +9,7 @@
   import { cubicOut } from 'svelte/easing'
   import {
     CFG2, SECTORES, abiertos, calor, densidadFuego, desenrollar, elegirReparto, etapaMotor, fraccionAngulo, moverBorde, partes, ponerBorde, ponerParte,
-    ponerReparto, posBorde, temperatura, type Sector,
+    ponerReparto, posBorde, type Sector,
   } from '../core'
   import { esBeta } from '../guardado/guardado'
   import { txt } from '../strings'
@@ -30,8 +30,11 @@
 
   const s = $derived(juego.ver)
   let vista = $state<'reparto' | 'hitos'>('reparto')
-  const T = $derived(temperatura(s))
-  const t = $derived(Math.min(1, (T - TP.inicial) / (TP.ignicion - TP.inicial)))
+  // Temperatura actual (sube con las avalanchas) y máxima (permanente: Densidad e Ignición); el termómetro muestra las dos.
+  const T = $derived(s.fuego.tAct)
+  const Tmax = $derived(s.fuego.tMax)
+  const haciaIgnicion = (k: number) => Math.min(1, (k - TP.inicial) / (TP.ignicion - TP.inicial))
+  const t = $derived(haciaIgnicion(T))
   const etapa = $derived(etapaMotor(s))
   const ab = $derived(abiertos(s))
   // Beta: el reparto se lee del estado real y no de `ver` (10 Hz), para que la manija siga al puntero sin retraso. Es el
@@ -307,10 +310,11 @@
     <div class="temp">
       <span class="rot">{m.temperatura}</span>
       <span class="k num">{txt.fuego.kelvin(T)}</span>
+      <span class="max num">{m.maxima(txt.fuego.kelvin(Tmax))}</span>
       <span class="dens num">{m.densidad(formatoMult(densidadFuego(s)))}</span>
     </div>
-    <div class="termo" role="meter" aria-valuemin={TP.inicial} aria-valuemax={TP.ignicion} aria-valuenow={Math.floor(T)} aria-label={m.ignicion(txt.fuego.kelvin(TP.ignicion))}>
-      <i style:--p={t}></i><span class="num">{m.ignicion(txt.fuego.kelvin(TP.ignicion))}</span>
+    <div class="termo" role="meter" aria-valuemin={TP.inicial} aria-valuemax={TP.ignicion} aria-valuenow={Math.floor(Tmax)} aria-label={m.ignicion(txt.fuego.kelvin(TP.ignicion))}>
+      <i style:--p={t} style:--m={haciaIgnicion(Tmax)}></i><span class="num">{m.ignicion(txt.fuego.kelvin(TP.ignicion))}</span>
     </div>
     <div class="monedas">
       {#if etapa >= 2}<div class="brasas vidrio"><span class="rot">{m.vidrio}</span><span class="num">{formato(s.fuego.vidrio)}</span></div>{/if}
@@ -497,9 +501,11 @@
     background: linear-gradient(#fff3d6, #ffb067 55%, #ff6a2a); background-clip: text; color: transparent;
   }
   .dens { margin-top: 0.3rem; font-size: 0.875rem; color: #ffb27a; }
+  .max { font-size: 0.75rem; color: var(--ceniza); }
   /* El termómetro: de 300 K a la Ignición, una veta de brasa en la piedra. */
   .termo { display: grid; gap: 0.35rem; flex: 1; max-width: 22rem; min-width: 10rem; padding-bottom: 0.3rem; }
   .termo i { position: relative; display: block; height: 3px; background: rgb(255 255 255 / 0.08); }
+  .termo i::before { content: ''; position: absolute; inset: 0 auto 0 0; width: calc(var(--m) * 100%); background: rgb(255 90 31 / 0.25); }
   .termo i::after {
     content: ''; position: absolute; inset: 0 auto 0 0; width: calc(var(--p) * 100%); min-width: 3px;
     background: linear-gradient(to right, #6e1206, #ff5a1f 60%, #ffd08a); box-shadow: 0 0 6px #ff5a1f;

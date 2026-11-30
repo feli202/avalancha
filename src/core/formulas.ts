@@ -2,7 +2,7 @@
 import Decimal from 'break_infinity.js'
 import { CFG, precioLog10, type MutId } from './config'
 import { CFG2 } from './config2'
-import { densidadFuego, desborde, extraSector, metamorfosis, nivelLiberado } from './fuego'
+import { calorProduccionLog10, densidadFuego, desborde, extraSector, metamorfosis, nivelLiberado } from './fuego'
 import {
   baseAnillo, cascadaCExtra, cascadaX, colorSinEfecto, coloresX, densidadExtra, densidadFija, densidadX, derrumbesTope, fatigaLog10, hitoColor,
   presionX, sinMutaciones,
@@ -120,5 +120,5 @@ export const energiaPorGrano = (s: State) =>
   valor(s).pow(densidad(s)).mul(Math.min(CFG.K_derrumbes_por_grano * s.granos, derrumbesTope(s))) // Impureza: tope
     .mul(Decimal.pow10(-fatigaLog10(s))) // SPEC_CAPA1 §10: la Fatiga, fuera de la Densidad
 
-/** Energía/s = F × (K × G) × V^D. */
-export const produccion = (s: State) => energiaPorGrano(s).mul(caudal(s))
+/** Energía/s = F × (K × G) × V^D, × 10^(0,5 × kK actuales) con la Temperatura actual (Capa 2). */
+export const produccion = (s: State) => energiaPorGrano(s).mul(caudal(s)).mul(Decimal.pow10(calorProduccionLog10(s)))

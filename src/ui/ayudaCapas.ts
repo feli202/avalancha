@@ -3,7 +3,7 @@
 import {
   AUTOS_BETA, CFG, CFG1, CFG2, CARGAS, COMPRAS_ESQUIRLAS, HITOS, DEFECTOS, DEFECTOS_11, ESTRATOS, MEJORAS_HORNO, MUTACIONES, NIVEL_MAX_RED,
   NODOS, NODOS_FUEGO, POR_MEMORIA, SECTORES, TIPOS, baseAnillo, hayEstratos, hitoColor, hitoCristales, ignicion,
-  infinitoRoto, metaLog10, puedeFundir, temperatura, tieneFuego, type State,
+  infinitoRoto, metaLog10, puedeFundir, tieneFuego, type State,
 } from '../core'
 import { txt } from '../strings'
 import { capasVisibles, type CapaId } from './logros'
@@ -129,6 +129,8 @@ export function valores(s: State): Record<string, string> {
     autosBeta: lista(AUTOS_BETA.map((k) => txt.automat.nombres[k])), autosBetaF: d(HITOS.red_auto),
     fundReq: e(F.fundicion.requisito_log10), brD: d(F.fundicion.brasas_desde_log10), brQ: d(F.fundicion.brasas_exp), mb: d(F.fundicion.M_B),
     t0: d(F.temperatura.inicial), porBrasa: d(F.temperatura.por_brasa), expBrasas: d(F.temperatura.exp_brasas), densK: d(F.temperatura.densidad_por_K),
+    calorPila: d(F.pulido.calor.k), prodExp: d(F.pulido.temperatura.prod_exp), hornoKK: d(F.pulido.horno.vidrio_por_kK),
+    primeraMin: d(F.pulido.brasas.primera_min), vMax: d(F.pulido.brasas.V_max),
     repartos: d(F.motor.repartos_iniciales.length),
     efMotor: lista(SECTORES.map((k) => `${txt.fuego.motor.sectores[k]} ${d(F.motor.efecto[k])}`)),
     nodosFuego: d(NODOS_FUEGO.length), precioMin: d(Math.min(...precios)), precioMax: d(Math.max(...precios)),
@@ -152,7 +154,7 @@ export function valores(s: State): Record<string, string> {
     topeL: d(Math.floor(C.infinito_log10)), softExp: d(F.fundicion.cristales_soft_exp), fusionX: d(F.red_fuego.ruptura2.brasas_exp_x),
     memEterna: txt.fuego.nombres.memoria, autoX: d(F.red_fuego.memoria.autocompradores_x),
     cpsT: d(F.cristales_por_segundo.temperatura), cpsX: d(F.cristales_por_segundo.x),
-    ign: d(F.temperatura.ignicion), falta: d(Math.max(0, Math.ceil(F.temperatura.ignicion - temperatura(s)))),
+    ign: d(F.temperatura.ignicion), falta: d(Math.max(0, Math.ceil(F.temperatura.ignicion - s.fuego.tMax))),
   }
 }
 

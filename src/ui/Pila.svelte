@@ -1,7 +1,7 @@
 <script lang="ts">
   // La pila ocupa toda la ventana, detrás de la interfaz. Clic, toque o barra espaciadora = Puñado.
   import { onMount } from 'svelte'
-  import { CFG, anillos, fatigaLog10, caudal, densidad, escarchaActiva, puntoRuptura, multAnillos, multColor, punado, type DefectoId } from '../core'
+  import { CFG, CFG2, anillos, fatigaLog10, caudal, densidad, escarchaActiva, golpeCalor, puntoRuptura, multAnillos, multColor, punado, type DefectoId } from '../core'
   import { ALTURA_DE_COLOR, COLOR_CSS, PilaVisual, brillo } from '../render/pilaVisual'
 import { SKIN_DEFECTO } from '../render/lienzo'
   import { txt } from '../strings'
@@ -140,6 +140,7 @@ import { SKIN_DEFECTO } from '../render/lienzo'
       if (fin()) return
       efecto({ texto: txt.avalancha(n) })
       sonido.avalancha(n)
+      juego.s = golpeCalor(juego.s) // Capa 2: una avalancha gigante da un golpe de calor (sin Fundiciones no hace nada)
     }
     // I9: el récord (y sus logros) es la avalancha de un grano solo; las tandas suman muchas y no cuentan.
     pila.alMuestra = (n) => {
@@ -175,6 +176,9 @@ import { SKIN_DEFECTO } from '../render/lienzo'
     // Fatiga: las grietas llegan más lejos con cada ÷10 perdido (0 → 1, se cierran con la Compresión).
     $effect(() => { pila.desgaste = juego.s.defectos.actual === 'fatiga' ? Math.round(200 * (1 - Math.exp(-0.6 * fatigaLog10(juego.s)))) / 200 : 0 })
     // SPEC_CAPA1 §9: la escarcha del borde crece con la barra al Punto de ruptura (logX / P).
+    // Capa 2: la pila incandescente según la Temperatura actual (de 300 K a la Ignición), en centésimos para no redibujar en cada tick.
+    const TP = CFG2.temperatura
+    $effect(() => { const f = juego.s.fuego; pila.calor = f.fundiciones > 0 ? Math.round(100 * Math.min(1, Math.max(0, (f.tAct - TP.inicial) / (TP.ignicion - TP.inicial)))) / 100 : 0 })
     $effect(() => { pila.escarcha = escarchaActiva(juego.s) ? Math.round((1000 * juego.s.escarcha.logX) / puntoRuptura(juego.s)) / 1000 : 0 })
     $effect(() => void (pila.radioMax = radioMax || Infinity))
     $effect(() => void (pila.acercar = juego.zoom))

@@ -10,7 +10,7 @@ import {
   equiparMejores, estadoInicial, extraSector, fundir, fusionAutomatica, fusionarTodo, fusionInfinito, cristalesAlInfinito, hayEstratos, hitoColor,
   ignicion, infinitoRoto, infinito, memoria, metaLog10, multAnillos, multCascada, multColor, mutEf, mutacionesRel, nivelRed, ponerReparto,
   precioFuego, presion, puedeComprimir, puedeEntrar, puedeFundir, puedeComprarEsquirla, puedeMejorarHorno, mejorarHorno, puedeRomperEscarcha,
-  romperEscarcha, sectorAbierto, temperatura, tick, tieneFuego, topeCristales,
+  romperEscarcha, sectorAbierto, tick, tieneFuego, topeCristales,
   type DefectoId, type ItemId, type State,
 } from '../src/core'
 import { deserializar, importar, serializar } from '../src/guardado/guardado'
@@ -63,7 +63,7 @@ export function jugar2(revisa = 15, tmax = 14 * H, antesDeFundir?: (s: State, t:
   const ev: Record<string, number> = {}, sentidas: number[] = [], vueltas: Vuelta[] = [], fts: Partida2['fuentes'] = []
   let t = 0
   const marca = (k: string, sentida = true) => { if (!(k in ev)) ev[k] = t; if (sentida) sentidas.push(t) }
-  const calor = () => { if (temperatura(s) >= 3000) marca('3000 K', false); if (ignicion(s)) marca('Ignicion', false); return ignicion(s) }
+  const calor = () => { if (s.fuego.tMax >= 3000) marca('3000 K', false); if (ignicion(s)) marca('Ignicion', false); return ignicion(s) }
   // El reparto del bot (reparto_bot / ajustar_reparto de sim_capa2.py)
   let wPila = MOT.reparto_bot.pila, sinEstratos = false, sinEscarcha = false
   const repartoBot = (x: State) => {
@@ -83,7 +83,7 @@ export function jugar2(revisa = 15, tmax = 14 * H, antesDeFundir?: (s: State, t:
     for (const d of DEFECTOS) if (!completo(x, d) && puedeEntrar(x, d) && !((x.defectos.reintento[d] ?? -Infinity) > ctot)) return [d, 1]
     if (!listo || intentos >= DF.bot_cargas_por_vuelta) return [null, 1]
     const ok = DEFECTOS.map((d, i) => ({ d, i, n: cargaHecha(x, d) + 1 }))
-      .filter(({ d, n }) => completo(x, d) && n <= CARGAS && cargasAbiertas(x, d) && temperatura(x) >= (reintentoT[`${d}${n}`] ?? 0))
+      .filter(({ d, n }) => completo(x, d) && n <= CARGAS && cargasAbiertas(x, d) && x.fuego.tMax >= (reintentoT[`${d}${n}`] ?? 0))
       .sort((a, b) => a.n - b.n || a.i - b.i)
     return ok.length ? [ok[0].d, ok[0].n] : [null, 1]
   }
@@ -136,7 +136,7 @@ export function jugar2(revisa = 15, tmax = 14 * H, antesDeFundir?: (s: State, t:
             const ritmo = (e - hist[0][1]) / Math.max(1e-9, (t - hist[0][0]) / 60)
             const falta = metaLog10(def as DefectoId, n) - e
             if (ritmo <= 0 || falta / ritmo > DF.abandono_meta_max_min || s.tiempoInfinito >= DF.abandono_min * 60) {
-              if (n > 1) reintentoT[`${def}${n}`] = temperatura(s) * DF.reintento_T_x
+              if (n > 1) reintentoT[`${def}${n}`] = s.fuego.tMax * DF.reintento_T_x
               s = abandonarDefecto(s)
               fin = abandono = true
             }
@@ -239,7 +239,7 @@ describe.skipIf(lento)('balance de la Capa 2: núcleo real, revisa cada 15 s (le
     p = jugar2(15, 14 * H, (s) => void alFundir.push(s))
     c = chequear(p)
     console.log([
-      `Capa 2 en el núcleo: ${hm(p.t)} h, ${p.s.fuego.fundiciones} Fundiciones, T ${Math.round(temperatura(p.s))} K, Brasas totales ${p.s.fuego.brasasTotales}`,
+      `Capa 2 en el núcleo: ${hm(p.t)} h, ${p.s.fuego.fundiciones} Fundiciones, T máx ${Math.round(p.s.fuego.tMax)} K, Brasas totales ${p.s.fuego.brasasTotales}`,
       ...c.filas.map((f) => `  ${f.nombre.padEnd(44)} ${f.a === f.b ? hm(f.a * H) : `${hm(f.a * H)}-${hm(f.b * H)}`}  ${f.t === undefined ? '--' : hm(f.t)}  ${f.ok ? 'ok' : 'FUERA'}`),
       `  en rango: ${c.filas.filter((f) => f.ok).length}/${c.filas.length}`,
       `  fuente más pesada al fundir (desde la 2.ª vuelta): ${c.peor.k} ${(100 * c.peor.w).toFixed(1)} % (vuelta ${c.peor.nF})`,

@@ -5,6 +5,10 @@ import { COLORES_PILA } from './paletas'
 import type { DefectoId } from '../core/defectos'
 
 const DESTELLO_S = 0.3
+/** Capa 2 (pulido/calor_temple.md): una celda queda incandescente BRASA_S segundos después de derrumbarse; la estela de una
+ * avalancha grande se apaga con constante ESTELA_S (a las 3 constantes, 5 %). */
+export const BRASA_S = 1.5
+export const ESTELA_S = 1.2
 /** El número de cada fondo en el shader (fondoEn). Un fondo que no está acá se dibuja como Noche. */
 const FONDO: Record<string, number> = { noche: 0, arenaSeca: 1, milimetrado: 2, desierto: 3, fractal: 4, hielo: 5, aurora: 6, vacio: 7, grietas: 8, tempano: 9, brasas: 10 }
 
@@ -41,6 +45,8 @@ uniform float u_fuerza;       // fuerza del destello de derrumbe (menos con "Red
 uniform sampler2D u_prevC;    // lo de esta pasada en el dibujo anterior (color y luz): cada celda se funde hacia lo nuevo
 uniform sampler2D u_prevL;
 uniform float u_suave;        // 0..1: cuánto se acerca a lo nuevo en este dibujo (1 = de golpe)
+uniform float u_calor;        // Capa 2: Temperatura actual, 0 (sin fuego o 300 K) → 1 (Ignición)
+uniform vec2 u_estela;        // segundos entre los que se derrumbaron las celdas de la última avalancha grande (vacío: sin estela)
 const vec4 PROPIA = vec4(0.3, 0.55, 0.05, 0.0); // luz propia base por altura: los raros brillan, el común no
 void nueva(ivec2 c) {
   int h = min(int(texelFetch(u_alturas, c, 0).r * 255.0 + 0.5), 3);
@@ -82,6 +88,14 @@ void nueva(ivec2 c) {
   else if (u_efecto == 16) { float b = length(fract(vec2(c) / 8.0) - 0.5); fc = vec3(1.2, 1.5, 1.7); f *= 0.15 + 1.1 * smoothstep(0.3, 0.38, b) * (1.0 - smoothstep(0.42, 0.48, b)); }
   // WCAG 2.3.1: el destello entra fundido (80 ms) y no de golpe.
   em += u_destello * u_fuerza * f * f * fc * smoothstep(0.0, 0.08, u_ahora - t);
+  // Capa 2: las celdas que se derrumban seguido quedan incandescentes, del rojo al blanco según la Temperatura actual; las de
+  // una avalancha grande dejan una estela de brasas que se apaga despacio. Se funden como todo (fundir), sin destellos.
+  if (u_calor > 0.0 && t > 0.0) {
+    vec3 brasa = mix(mix(vec3(1.1, 0.12, 0.02), vec3(1.8, 0.6, 0.08), smoothstep(0.0, 0.45, u_calor)), vec3(2.1, 1.8, 1.3), smoothstep(0.45, 1.0, u_calor));
+    float a = u_ahora - t;
+    em += brasa * (0.12 + 0.4 * u_calor) * clamp(1.0 - a / ${BRASA_S.toFixed(2)}, 0.0, 1.0);
+    if (t >= u_estela.x && t <= u_estela.y) em += brasa * 0.6 * exp(-a / ${ESTELA_S.toFixed(2)});
+  }
   o = vec4(sqrt(col * vida * 0.25), (float(h) + 1.0) * 0.25);
   luz = vec4(sqrt(em * 0.25), 1.0);
 }
@@ -477,7 +491,7 @@ export class Lienzo {
 
   /** I7: el contexto volvió después de perderse; lo dibujado se sube de nuevo (PilaVisual). */
   alRestaurar?: () => void
-  private valores = { colores: COLORES_PILA, destello: 1, fuerza: 1, efecto: 0, fondo: 'noche', fondoPila: null as Uint8Array | null, defecto: 0, desgaste: 0, escarcha: 0 }
+  private valores = { colores: COLORES_PILA, destello: 1, fuerza: 1, efecto: 0, fondo: 'noche', fondoPila: null as Uint8Array | null, defecto: 0, desgaste: 0, escarcha: 0, calor: 0, estela: [1, 0] as [number, number] }
 
   constructor(readonly canvas: HTMLCanvasElement | OffscreenCanvas) {
     this.gl = canvas.getContext('webgl2', { alpha: false, antialias: false }) as WebGL2RenderingContext | null
@@ -510,7 +524,7 @@ export class Lienzo {
       for (const u of nombres) uni[u] = gl.getUniformLocation(prog, u)
       return prog
     }
-    this.progCeldas = programa(FRAG_CELDAS, ['u_alturas', 'u_derrumbe', 'u_ahora', 'u_destello', 'u_brillo', 'u_color', 'u_efecto', 'u_fuerza', 'u_prevC', 'u_prevL', 'u_suave'], this.uniC)
+    this.progCeldas = programa(FRAG_CELDAS, ['u_alturas', 'u_derrumbe', 'u_ahora', 'u_destello', 'u_brillo', 'u_color', 'u_efecto', 'u_fuerza', 'u_prevC', 'u_prevL', 'u_suave', 'u_calor', 'u_estela'], this.uniC)
     this.progPantalla = programa(FRAG_PANTALLA, ['u_celdas', 'u_luz', 'u_tam', 'u_escala', 'u_ahora', 'u_destello', 'u_dpr', 'u_brillo', 'u_ss', 'u_viejo', 'u_fundido', 'u_foco', 'u_fondo', 'u_fondoPila', 'u_colorP', 'u_defecto', 'u_desgaste', 'u_escarcha', 'u_centroY'], this.uniP)
     gl.bindVertexArray(gl.createVertexArray())
     gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1) // 513 no es múltiplo de 4
@@ -562,6 +576,8 @@ export class Lienzo {
     this.defecto = this.valores.defecto
     this.escarcha = this.valores.escarcha
     this.desgaste = this.valores.desgaste
+    this.calor = this.valores.calor
+    this.estela = this.valores.estela
     if (this.valores.fondoPila) this.fondoPila(this.valores.fondoPila)
   }
 
@@ -640,6 +656,24 @@ export class Lienzo {
     if (!gl) return
     gl.useProgram(this.progPantalla)
     gl.uniform1f(this.uniP.u_escarcha, x)
+  }
+
+  /** Capa 2: la Temperatura actual, 0..1 (0 sin fuego: la pila de siempre). */
+  set calor(x: number) {
+    this.valores.calor = x
+    const { gl } = this
+    if (!gl) return
+    gl.useProgram(this.progCeldas)
+    gl.uniform1f(this.uniC.u_calor, x)
+  }
+
+  /** Capa 2: [desde, hasta] en segundos de la pila, las celdas de la avalancha grande que dejan estela ([1, 0]: ninguna). */
+  set estela(e: [number, number]) {
+    this.valores.estela = e
+    const { gl } = this
+    if (!gl) return
+    gl.useProgram(this.progCeldas)
+    gl.uniform2f(this.uniC.u_estela, e[0], e[1])
   }
 
   /** Índice en EFECTOS (paletas.ts). */

@@ -16,6 +16,12 @@ Reemplaza en parte la Temperatura de [../temperatura_motor.md](../temperatura_mo
 - **Migración:** la Temperatura vieja de cada partida pasa a ser T_máx (nadie pierde nada); T_act arranca en 300 K.
 - **La T máxima se gana mejorando, no esperando.**
 
+## En el juego (fase 4, 2026-11-30)
+
+Partes 1 y 2 hechas, detrás de la marca de beta. `fuego.tAct` / `tMax` / `temple` en la partida; `tEquilibrio`, `calorPila`, `calentar`, `golpeCalor` en `src/core/fuego.ts`; calienta en cada tick (también con la Arena frenada y fuera de línea). Config: `temperatura.por_brasa` 700 y `exp_brasas` 0,12 (salieron de `pulido.sobre`), `temperatura.vieja` (solo para migrar), `pulido.calor.golpe_s` = 10 (golpe de una avalancha gigante: 10 s de calor; el sim no lo modela). Magma pasó a 0,1 por kK (lee la T actual). Esquirla de fuego ya no se compra ni sube la Temperatura (sus Brasas se devuelven en la limpieza). Mientras no esté el Temple (fase 5), la actual solo sube.
+
+Visual (`lienzo.ts`, pasada de celdas): incandescencia de 1,5 s por derrumbe con el color según `u_calor` = (T actual − 300) / (Ignición − 300); estela (constante 1,2 s) de las celdas de una avalancha "×N"; sin estela con Reducir destellos (cualquiera de los dos ajustes). Sin Fundiciones, `u_calor` = 0 y la pila es la de siempre. Medido en Edge headless con una partida beta caliente (fin de Capa 1 + 3 Fundiciones, 1.808 K): 165 fps de rAF y ~1 ms/s de GPU antes y después, 1366×768 y 390×844.
+
 ## 3. El Temple (fuego contra hielo)
 
 - Dos modos, con un botón grande en el Motor y uno chico al lado de la pila: **Calentar** (el calor se acumula) y **Enfriar** (el calor se descarga en la Escarcha eterna, que crece mucho más rápido mientras lo recibe). Sin Escarcha eterna no hay Enfriar ni Temple.

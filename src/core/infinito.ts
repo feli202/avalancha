@@ -7,7 +7,7 @@ import { INFINITO, enInfinito, infinitoRoto, produccion } from './formulas'
 import { CFG2 } from './config2'
 import { DEFECTOS, cargaActual, conReintento, enDefecto, metaAlcanzada, puedeEntrar, type DefectoId } from './defectos'
 import { elegirSola, relicarioFuego, reliquiasDeFuego, reliquiasPorInfinito } from './relicario'
-import { frenoCristales, fusionInfinito, redLog10Motor, temperatura, vidrioAlInfinito } from './fuego'
+import { frenoCristales, fusionInfinito, redLog10Motor, vidrioAlInfinito } from './fuego'
 import { estadoInicial, type State } from './state'
 import { arranqueHitos } from './hitos'
 
@@ -77,7 +77,7 @@ function cerrarInfinito(s: State): State {
 /** Hito de Temperatura (Capa 2): desde `cristales_por_segundo.temperatura`, fuera de los Defectos, los Cristales crecen
  * x × los del último Infinito por segundo (`fuego.ultimoInfinitoLog10`; fundir lo pone en 0). No los del próximo: esos
  * crecen a la par de lo que suman y el Infinito automático en "multiplicar ×N" no llegaba nunca. */
-export const hitoCristales = (s: State) => s.fuego.fundiciones > 0 && temperatura(s) >= CFG2.cristales_por_segundo.temperatura
+export const hitoCristales = (s: State) => s.fuego.fundiciones > 0 && s.fuego.tMax >= CFG2.cristales_por_segundo.temperatura
 export const cristalesPorSegundo = (s: State): Decimal =>
   hitoCristales(s) && !enDefecto(s) && s.infinitos > 0 ? Decimal.pow10(s.fuego.ultimoInfinitoLog10).mul(CFG2.cristales_por_segundo.x) : new Decimal(0)
 export function sumarCristales(s: State, dt: number): State {
