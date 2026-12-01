@@ -268,7 +268,7 @@ export const es = {
       elegirQue: 'Lleva grabada la pila de este Infinito. Es Ámbar; tres iguales se fusionan en una Coral.',
       ganadas: (t: string) => `Reliquias: ${t}`,
       // El pop-up del Infinito a mano y la nota del primer Infinito automático.
-      // Engarces nv4: dos reliquias por Infinito.
+      // Engarces nv3: dos reliquias por Infinito.
       deDos: (k: number) => `Reliquia ${k} de 2`,
       lasDos: 'Las dos del mismo tipo',
       faltan: (n: number) => (n === 1 ? 'Con esta se fusionan tres → Coral' : `Faltan ${n} para la próxima fusión`),
@@ -440,7 +440,7 @@ export const es = {
         ruptura: ['Ruptura', 'Rup', (x) => `La Energía pasa de 1e308 y los Cristales crecen con cuánto la pasás${x.cristales_log10 ? `; cada Infinito da ${f(10 ** x.cristales_log10)} veces más` : '. Abre los Estratos; arriba de 1e308 las mejoras de la Arena se encarecen'}`],
         compactacion: ['Compac­tación', 'Comp', (x) => `Cada derrumbe pesa más: la Densidad sube ${f(x.densidad)}`],
         presion: ['Presión', 'Pres', (x) => `La Presión de los estratos vale ${f(x.w_x)} veces más`],
-        engarces: ['Engarces', 'Eng', (x) => `Podés equipar ${x.espacios} reliquias a la vez${x.reliquias_por_infinito > 1 ? ` y cada Infinito te da ${x.reliquias_por_infinito} reliquias` : ''}`],
+        engarces: ['Engarces', 'Eng', (x) => `Podés equipar ${x.espacios} reliquias a la vez${x.reliquias_por_infinito >= 3 ? ' y cada Infinito te da una reliquia de cada tipo' : x.reliquias_por_infinito > 1 ? ` y elegís ${x.reliquias_por_infinito} reliquias por Infinito` : ''}`],
         cascada_plus: ['Cascada+', 'Cas+', (x) => `La Cascada puede subir ${x.nivel_max_extra} niveles más`],
         mutacion_plus: ['Mutación+', 'Mut+', (x) => `Cada Mutación puede subir ${x.nivel_max_extra} niveles más`],
         inercia: ['Inercia', 'Iner', (x) => `En cada Infinito los estratos se van acelerando hasta llenarse ${f(x.impulso_x)} veces más rápido a los 10 minutos`],

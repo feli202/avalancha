@@ -1,5 +1,5 @@
 // Bucle del juego: lo único que conoce el tiempo real. La economía vive en src/core.
-import { CFG, CFG2, DEFECTOS, cargaActual, abandonarDefecto, anillos, enDefecto, entrarDefecto, metaLog10, type DefectoId, autoDisponible, comprimir, conFoto, cristalesAlInfinito, campoInvalido, enInfinito, estadoInicial, infinitoRoto, fueraDeLineaPasos, finCapa1, hayEstratos, infinito, mutacionesDisponibles, hitoCristales, reliquiasPorInfinito, tick, topeCristales, ultimaCompresion, umbralLog10, fundir, encenderFuego, relicarioFuego, inventarioLleno, TIPOS, puedeFundir, ignicion, type Ausencia, type State } from '../core'
+import { CFG, CFG2, DEFECTOS, cargaActual, abandonarDefecto, anillos, enDefecto, entrarDefecto, metaLog10, type DefectoId, autoDisponible, comprimir, conFoto, cristalesAlInfinito, campoInvalido, enInfinito, estadoInicial, infinitoRoto, fueraDeLineaPasos, finCapa1, hayEstratos, infinito, mutacionesDisponibles, hitoCristales, reliquiasPorInfinito, unaDeCada, tick, topeCristales, ultimaCompresion, umbralLog10, fundir, encenderFuego, relicarioFuego, inventarioLleno, TIPOS, puedeFundir, ignicion, type Ausencia, type State } from '../core'
 import { almacenLocal, type Almacen } from '../guardado/almacen'
 import { avisarVueltaBeta, cargar, esBeta, guardar, type MarcaBeta, type Partida } from '../guardado/guardado'
 import { entrarBeta, volverDeBeta } from '../guardado/beta'
@@ -240,9 +240,9 @@ const reglaPorDefecto = (s: State) => JSON.stringify(s.relicario.regla) === JSON
 /** El Infinito automático eligió la reliquia con la regla de Automatización (sin pop-up). La primera vez, con la regla por
  * defecto, una nota que lo explica y lleva al panel; después va en el aviso juntado de avisoAutomatico. */
 function reliquiaAutomatica(s: State, lleno: boolean) {
-  // shortcut: toma el tipo de `ultimo`; con Engarces nv4 cuenta las dos como de ese tipo aunque la regla haya elegido dos distintos.
-  // Relicario de fuego: una de cada tipo, sin regla ni nota; solo el aviso juntado (opcional en Ajustes).
-  if (relicarioFuego(s)) { for (const k of TIPOS) auto.reliquias[k] = (auto.reliquias[k] ?? 0) + 1; return }
+  // shortcut: toma el tipo de `ultimo`; con Engarces nv3 cuenta las dos como de ese tipo aunque la regla haya elegido dos distintos.
+  // Relicario de fuego o Engarces nv4: una de cada tipo, sin regla ni nota; solo el aviso juntado (opcional en Ajustes).
+  if (relicarioFuego(s) || unaDeCada(s)) { for (const k of TIPOS) auto.reliquias[k] = (auto.reliquias[k] ?? 0) + 1; return }
   const t = s.relicario.ultimo
   if (!t) return
   if (lleno) auto.lleno = t // tipoAutomatico priorizó el que fusiona: va en el aviso juntado
