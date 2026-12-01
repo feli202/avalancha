@@ -15,4 +15,4 @@ Reemplaza en parte [../defectos_cargas.md](../defectos_cargas.md). Fallas y Fall
 - `core/defectos.ts`: `pareja(s)` (carga 4), `reglaCalor(s)` (carga 5), `enfriandoEf(s)` (el modo con la regla de calor), `opticaCargas` y `cicloCargas` (premios leídos de `fuego.cargas`, sin campo nuevo en el guardado). Las reglas de la pareja van con fuerza 1.
 - Horno apagado = la Temperatura no multiplica la producción (como `lograte` del simulador); el Vidrio sigue.
 - Visual: `u_defecto2` (skin de la pareja encima) y `u_fundida` (vetas de metal fundido y borde al rojo) en `render/lienzo.ts`.
-- Corrida corta: Dislocación 4 cae a las 9:52 (abre 3:51). Bajar su `k_x` 4 a 0,05 la trae a 3:56 pero adelanta las metas de ritmo de cargas 4 y 5; sin decidir.
+- Corrida corta: Dislocación 4 cae a las 9:52 (abre 3:51). Bajar su `k_x` 4 a 0,05 la trae a 3:56 pero adelanta las metas de ritmo de cargas 4 y 5; se deja así (decidido 2026-12-01).
