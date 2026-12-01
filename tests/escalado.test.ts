@@ -9,7 +9,7 @@ import {
   comprarFuego, comprimir, costoEsquirlaNivel, cristalesAlInfinito, cristalesPorSegundo, densidadFuego, hitoCristales, ecoLog10, escaladoPermeabilidad, escarchaEterna, espacios,
   esquirlasPorSegundo, estadoInicial, factoresCrecimiento, flujoFuego, frenoCristales, fueraDeLinea, fundir, gammaEstrato, hornoEncendido, inerciaEterna,
   infinito, limiteCascada, limiteMutacion, magma, multBrasas, presionEstrato, puedeComprarEsquirla, puedeComprarFuego, refrigeranteX, relicarioFuego, tEquilibrio,
-  tick, topeCristales, toparCristales, umbralLog10, vidrioAlInfinito, vidrioLog10, cargasAbiertas, type CompraEsquirla, type State,
+  ecoTempleX, tick, topeCristales, toparCristales, umbralLog10, vidrioAlInfinito, vidrioLog10, cargasAbiertas, type CompraEsquirla, type State,
 } from '../src/core'
 import { deserializar, importar, serializar, type Partida } from '../src/guardado/guardado'
 import REF from './fixtures/capa2_escalado.json'
@@ -54,10 +54,9 @@ describe('contra sim_capa2.py', () => {
   it('Permeabilidad ×(1 + 0,3 F), con la raíz pasadas 20 Fundiciones', () => {
     for (const c of REF.escalado) expect(escaladoPermeabilidad(conFuego(i0, { fundiciones: c.F }))).toBeCloseTo(c.x, 12)
   })
-  it('Vidrio/s con Sedimento fundido, Abismo ardiente y Eco del Horno; flujo con Convección', () => {
-    // `pendiente`: Colada pasa de Eco II a Sedimento II (y Corriente térmica reemplaza a Convección) en una fase posterior del pulido
-    for (const c of REF.vidrio.filter((c) => !c.pendiente)) {
-      const s = conFuego({ ...i0, red: { ...i0.red, estratos: 1, eco: c.eco }, cristalesTotales: Decimal.pow10(c.Ctot), estratos: { ...i0.estratos, abiertos: 8, s: c.s } },
+  it('Vidrio/s con Colada y Abismo ardiente; flujo con Corriente térmica', () => {
+    for (const c of REF.vidrio) {
+      const s = conFuego({ ...i0, granos: 10 ** c.granos_log10, red: { ...i0.red, estratos: 1, eco: c.eco }, cristalesTotales: Decimal.pow10(c.Ctot), estratos: { ...i0.estratos, abiertos: 8, s: c.s } },
         { brasasTotales: c.Btot, nodos: c.fuegos })
       expect(vidrioLog10(s)).toBeCloseTo(c.vidrio_log, 9)
       expect(flujoFuego(s)).toBeCloseTo(c.flujo_x, 12)
@@ -179,7 +178,7 @@ describe('los 25 nodos de fuego funcionan', () => {
     sedimento2: (s) => vidrioLog10(conFuego(s, { nodos: [...s.fuego.nodos, 'estratos'] })),
     defectos2: (s) => cargasAbiertas(s, 'fatiga'),
     compactacion2: (s) => tEquilibrio(comprimir({ ...s, compresiones: 0, energia: Decimal.pow10(umbralLog10({ ...s, compresiones: 0 }) + 1) })),
-    eco2: (s) => vidrioLog10(conFuego(s, { nodos: [...s.fuego.nodos, 'estratos'] })),
+    eco2: ecoTempleX, // Eco del temple: × lo que da cada ciclo
     deshielo: refrigeranteX, // Enfriar más rápido: niveles de Refrigerante gratis
     cristalografia2: multBrasas,
     engarces2: espacios,
@@ -193,7 +192,7 @@ describe('los 25 nodos de fuego funcionan', () => {
     const con = comprarFuego(s, id)
     expect(con.fuego.nodos).toContain(id)
     expect(con.fuego.brasas).toBe(0)
-    // Sedimento fundido, Eco del Horno y Abismo ardiente miran el Vidrio con El Horno; el resto, solos
+    // Colada y Abismo ardiente miran el Vidrio con El Horno; el resto, solos
     expect(MIDE[id](con)).not.toEqual(MIDE[id](s))
   })
 })

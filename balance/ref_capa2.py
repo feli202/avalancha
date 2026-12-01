@@ -10,8 +10,8 @@ Volver a correrlo si cambian las formulas o las constantes de las Brasas, la Tem
 """
 import json, os, sys
 import sim_capa2 as S2
-# Desde la fase 4 del pulido el juego tiene las tres temperaturas, desde la 5 el Temple y desde la 6 la Optica. Lo que todavia no hace (bifurcaciones,
-# Colada, Corriente termica...) no entra en estos casos.
+# Desde la fase 4 del pulido el juego tiene las tres temperaturas, desde la 5 el Temple, desde la 6 la Optica y desde la 7 las bifurcaciones,
+# Colada, Corriente termica y Eco del temple.
 
 def caliente(F):
     """una partida que llego al equilibrio: Temperatura actual = maxima = de equilibrio (el juego: tAct = tMax = tEquilibrio)"""
@@ -156,17 +156,17 @@ for nF in (0, 1, 2, 5, 20, 21, 24, 45, 100):
     F = S2.Fuego(); F.nF = nF; S2.escalado(F, base); esc9['escalado'].append({'F': nF, 'x': perm['suma_gamma'] / g0})
 perm['suma_gamma'] = g0
 esc9['vidrio'] = []
-for nombre, s8, llenos_, eco, Ctot, Btot, fuegos in (('Sedimento fundido', 640.0, 8, 0, 400.0, 300, {'estratos', 'sedimento2'}),
+for nombre, s8, llenos_, eco, Ctot, Btot, fuegos in (('Colada sin Eco', 640.0, 8, 0, 400.0, 300, {'estratos', 'sedimento2'}),
                                                      ('Abismo, 5 llenos', 900.0, 5, 0, 500.0, 2000, {'estratos', 'abismo'}),
-                                                     ('Eco del Horno', 900.0, 8, 4, 700.0, 4000, {'estratos', 'eco2'}),
+                                                     ('Colada con Eco', 900.0, 8, 4, 700.0, 4000, {'estratos', 'sedimento2'}),
                                                      ('los tres', 1500.0, 6, 4, 1000.0, 40000, {'estratos', 'sedimento2', 'abismo', 'eco2', 'capilaridad'})):
     F = S2.Fuego(); F.Btot = Btot; F.nF = 1; F.fuego = set(fuegos); F.reparto = {'pila': 1.0}; caliente(F)
+    F.Qm = S2.calor_pila(F, AS(F, 12.0, 0.0))  # Corriente termica: el calor de la pila con 1e12 granos (el juego lo lee sin suavizar)
     J = S2.Jugador(F); J.red['eco'] = eco; J.est_open = 8; J.Ctot = Ctot
     sep = J.sep(); J.s = [s8 + (7 - k) * sep for k in range(8)]
     for k in range(llenos_, 8): J.s[k] -= 3 * sep  # los de abajo, a medio llenar (los primeros `llenos_` quedan en su tope)
     esc9['vidrio'].append({'nombre': nombre, 's': J.s, 'eco': eco, 'Ctot': Ctot, 'Btot': Btot, 'fuegos': sorted(fuegos), 'llenos': S2.llenos(J),
-                           'vidrio_log': S2.vidrio_log(F, J), 'flujo_x': F.flujo_x(),
-                           'pendiente': 'eco2' in fuegos or ('sedimento2' in fuegos and eco > 0)})  # Colada pasa de Eco II a Sedimento II en una fase posterior del pulido
+                           'granos_log10': 12.0, 'vidrio_log': S2.vidrio_log(F, J), 'flujo_x': F.flujo_x()})
 ruta = os.path.join(os.path.dirname(__file__), '..', 'tests', 'fixtures', 'capa2_escalado.json')
 with open(ruta, 'w', encoding='utf8') as f: json.dump(esc9, f, ensure_ascii=False, indent=1)
 print('escalado:', [round(c['x'], 4) for c in esc9['escalado']], 'brasas:', [c['brasas'] for c in esc9['brasas']])
@@ -237,3 +237,33 @@ for n, Tmax in ((0, 3000.0), (1, 3000.0), (4, 4500.0)):
 ruta = os.path.join(os.path.dirname(__file__), '..', 'tests', 'fixtures', 'capa2_optica.json')
 with open(ruta, 'w', encoding='utf8') as f: json.dump(optica, f, ensure_ascii=False, indent=1)
 print('optica: costos', {p: v[:3] for p, v in optica['costos'].items()}, 'Tef', [round(c['Tef'], 1) for c in optica['tef']], 'densidad', [round(c['densidad'], 4) for c in optica['densidad']])
+
+# --- las bifurcaciones (pulido fase 7, bifurcaciones.md): cada lado de hielo contra su lado de fuego (Densidad helada, Glaciar, Eco frio,
+# Abismo helado; Cristal templado y los lados solos con el hito se prueban en el juego sin numeros del sim) y Eco del temple
+bif = {'densidad': [], 'flujo': [], 'eco': [], 'esquirlas': [], 'eco_temple': []}
+for lado, temple_, Tmax, logX in (('f', 10.0, 2000.0, 300.0), ('h', 10.0, 2000.0, 300.0), ('h', 2.0, 2000.0, 300.0), ('h', 10.0, 4500.0, 1500.0)):
+    F = S2.Fuego(); F.nF = 1; F.fuego = {'compactacion'}; F.temple = temple_; F.lado['compactacion'] = lado; F.Tmax = Tmax; F.logX = logX
+    bif['densidad'].append({'lado': lado, 'temple': temple_, 'Tmax': Tmax, 'logX': logX, 'densidad': F.dens()})
+for lado, frac, Ta in (('f', 0.0, 2000.0), ('h', 0.5, 2000.0), ('h', 1.0, 3000.0)):
+    F = S2.Fuego(); F.nF = 1; F.Btot = 600; F.fuego = {'presion'}; F.temple = 50.0; F.lado['presion'] = lado; F.frac_enf = frac; F.Ta = F.Tmax = F.pico = Ta
+    F.reparto = {'pila': 1.0}; J = S2.Jugador(F)
+    bif['flujo'].append({'lado': lado, 'fracEnf': frac, 'Ta': Ta, 'flujo_x': F.flujo_x(), 'w_x': J.v('presion', 'w_x')})
+for lado, eco, esq_tot, Btot in (('f', 4, 6.0, 3000), ('h', 4, 6.0, 3000), ('h', 2, 12.0, 40000)):
+    F = S2.Fuego(); F.nF = 1; F.Btot = Btot; F.fuego = {'eco'}; F.temple = 100.0; F.lado['eco'] = lado; F.esq_tot = esq_tot
+    J = S2.Jugador(F); J.red['eco'] = eco; p = J.v('eco', 'p')
+    extra = p * S2.RF['eco']['res_x'] * Btot ** S2.RF['eco']['res_exp'] if lado == 'f' else p * S2.PU['bifurcaciones']['eco']['fr_x'] * esq_tot ** S2.PU['bifurcaciones']['eco']['fr_exp']
+    bif['eco'].append({'lado': lado, 'eco': eco, 'esq_tot_log10': esq_tot, 'Btot': Btot, 'extra': extra})  # lo que mods suma a m['eco']
+for lado, llenos_, logX in (('f', 6, 400.0), ('h', 6, 400.0), ('h', 8, 900.0)):
+    F = S2.Fuego(); F.nF = 1; F.fuego = {'estratos', 'frio', 'abismo'}; F.temple = 300.0; F.lado['abismo'] = lado; F.reparto = {'pila': 1.0}
+    J = S2.Jugador(F); J.est_open = 8; J.logX = logX; sep = J.sep(); J.s = [700.0 + (7 - k) * sep for k in range(8)]
+    for k in range(llenos_, 8): J.s[k] -= 3 * sep
+    bif['esquirlas'].append({'lado': lado, 'logX': logX, 's': J.s, 'llenos': S2.llenos(J), 'esq_log': S2.esq_log(F, J)})
+for eco2, pico in ((False, 3000.0), (True, 3000.0)):
+    F = S2.Fuego(); F.Btot = 600; F.nF = 1; F.fuego = {'frio'} | ({'eco2'} if eco2 else set()); F.reparto = {'pila': 1.0}
+    F.modo = 'enf'; Teq = F.Teq(); F.pico = F.Tmax = pico; F.Ta = 0.305 * Teq; F.alto = True
+    A = AS(F, 15.0, 0.0); S2.tick(A, 30.0, False, 0.0)
+    bif['eco_temple'].append({'eco2': eco2, 'Btot': 600, 'pico': pico, 'Ta0': 0.305 * Teq, 'dt': 30.0, 'temple': F.temple, 'Ta': F.Ta})
+ruta = os.path.join(os.path.dirname(__file__), '..', 'tests', 'fixtures', 'capa2_bifurcaciones.json')
+with open(ruta, 'w', encoding='utf8') as f: json.dump(bif, f, ensure_ascii=False, indent=1)
+print('bifurcaciones: densidad', [round(c['densidad'], 4) for c in bif['densidad']], 'flujo', [round(c['flujo_x'], 4) for c in bif['flujo']],
+      'eco', [round(c['extra'], 2) for c in bif['eco']], 'esquirlas', [round(c['esq_log'], 4) for c in bif['esquirlas']], 'eco del temple', [round(c['temple'], 4) for c in bif['eco_temple']])

@@ -9,7 +9,7 @@
   import { cubicOut } from 'svelte/easing'
   import {
     CFG2, SECTORES, abiertos, calor, densidadFuego, desenrollar, elegirReparto, etapaMotor, fraccionAngulo, moverBorde, partes, ponerBorde, ponerParte,
-    ponerReparto, posBorde, puedeEnfriar, frenos, type Sector, autoActivo, nivelOptica, ponerLupa,
+    ponerReparto, posBorde, puedeEnfriar, frenos, type Sector, autoActivo, nivelOptica, ponerLupa, BIFURCACIONES, tieneFuego,
   } from '../core'
   import { esBeta } from '../guardado/guardado'
   import { txt } from '../strings'
@@ -26,6 +26,7 @@
   import MotorFlujo from './MotorFlujo.svelte'
   import MotorFrenos from './MotorFrenos.svelte'
   import MotorTemple from './MotorTemple.svelte'
+  import MotorBifurcaciones from './MotorBifurcaciones.svelte'
   import Temple from './Temple.svelte'
   import PiezaOptica from './PiezaOptica.svelte'
 
@@ -35,10 +36,12 @@
   const ABRE: Partial<Record<Sector, string>> = { estratos: 'estratos', escarcha: 'frio', relicario: 'engarces' }
 
   const s = $derived(juego.ver)
-  let vista = $state<'reparto' | 'hitos'>('reparto')
+  let vista = $state<'reparto' | 'hitos' | 'bif'>('reparto')
+  // Pulido fase 7: la sección Bifurcaciones, desde que alguno de los 5 nodos tiene fuego (beta).
+  const hayBif = $derived(esBeta(juego) && BIFURCACIONES.some((id) => tieneFuego(s, id)))
   // Celular: las secciones son tarjetas en fila (.rail) que se deslizan de costado; los puntos dicen en cuál estás.
   const pg = txt.fuego.pagina
-  const tarjetas = $derived(['frenos', 'reparto', 'hitos', ...(puedeEnfriar(s) ? ['temple'] : []), 'flujo', 'camino'])
+  const tarjetas = $derived(['frenos', 'reparto', 'hitos', ...(hayBif ? ['bif'] : []), ...(puedeEnfriar(s) ? ['temple'] : []), 'flujo', 'camino'])
   const avisos = $derived(frenos(s).length)
   let rail = $state<HTMLDivElement>()
   let enRail = $state(0)
@@ -508,6 +511,7 @@
     <div class="vistas" role="tablist" aria-label={m.titulo}>
       <button role="tab" aria-selected={vista === 'reparto'} onclick={() => (vista = 'reparto')}>{m.reparto}</button>
       <button role="tab" aria-selected={vista === 'hitos'} onclick={() => (vista = 'hitos')}>{txt.fuego.hitos.vista}</button>
+      {#if hayBif}<button role="tab" aria-selected={vista === 'bif'} onclick={() => (vista = 'bif')}>{txt.fuego.bif.titulo}</button>{/if}
     </div>
   {/if}
   <div class="tarjeta t-reparto" class:otra={vista !== 'reparto'}>
@@ -542,6 +546,7 @@
   </section>
   </div>
   <div class="tarjeta t-hitos" class:otra={vista !== 'hitos'}><HitosFundicion /></div>
+  {#if hayBif}<div class="tarjeta t-bif" class:otra={vista !== 'bif'}><MotorBifurcaciones /></div>{/if}
   </div>
   {#if puedeEnfriar(s)}<div class="tarjeta t-temple"><MotorTemple /></div>{/if}
   <div class="tarjeta t-flujo"><MotorFlujo /></div>
@@ -604,7 +609,7 @@
   .t-flujo { grid-area: flu; display: grid; }
   .t-temple { grid-area: tem; align-self: end; }
   .t-camino { grid-area: cam; align-self: end; }
-  .t-reparto, .t-hitos { grid-area: der; display: grid; padding-top: 3.25rem; } /* debajo de las pestañas */
+  .t-reparto, .t-hitos, .t-bif { grid-area: der; display: grid; padding-top: 3.25rem; } /* debajo de las pestañas */
   .otra { display: none; }
   .corazon { grid-area: cor; min-width: 0; }
   /* El título de cada sección: una chapa de hierro remachada a una viga que corre hacia la derecha. */
@@ -816,7 +821,7 @@
         radial-gradient(circle at 0.45rem calc(100% - 0.45rem), #5a4a40 1.5px, transparent 2.5px), radial-gradient(circle at calc(100% - 0.45rem) calc(100% - 0.45rem), #5a4a40 1.5px, transparent 2.5px),
         linear-gradient(#17110e, #0f0b09);
     }
-    .t-reparto, .t-hitos { padding-top: 0.7rem; }
+    .t-reparto, .t-hitos, .t-bif { padding-top: 0.7rem; }
     .t-flujo, .t-hitos { grid-template-rows: minmax(0, 1fr); overflow: hidden; } /* su lista scrollea adentro */
     .t-hitos { display: grid; }
     .reparto { gap: 0.25rem; align-content: start; overflow: visible; }

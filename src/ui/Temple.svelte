@@ -3,7 +3,7 @@
   // modos y el medidor del ciclo con el pico y el valle. Chico (al lado de la pila, en la Arena): un botón que cambia de modo.
   // Solo en partidas beta con Fundiciones (lo decide quien lo usa).
   import {
-    CFG2, autoActivo, cambiarModo, enfriando, puedeEnfriar, tEquilibrio, templeCiclo,
+    CFG2, autoActivo, cambiarModo, ecoTempleX, enfriando, puedeEnfriar, tEquilibrio, templeCiclo,
   } from '../core'
   import { txt } from '../strings'
   import { formatoMult } from './formato'
@@ -64,7 +64,7 @@
       <!-- El Temple, los ciclos y el próximo umbral están en la sección Temple del Motor (MotorTemple.svelte). -->
       <p class="num"><span class="eq">{tt.eq(k(teq))}</span> · <span class="nota">
         {#if !puede}{tt.sinEscarcha(txt.fuego.nombres.frio)}
-        {:else if f.alto}{tt.cierra(n2(PT.bajo), n2(templeCiclo(f.pico, PT.bajo * teq)))}
+        {:else if f.alto}{tt.cierra(n2(PT.bajo), n2(templeCiclo(f.pico, PT.bajo * teq, ecoTempleX(s))))}
         {:else}{tt.abre(n2(PT.alto))}{/if}
         {#if termo}{' '}{tt.termostato(n2(s.automat.termostato.alto), n2(s.automat.termostato.bajo))}{/if}
       </span></p>

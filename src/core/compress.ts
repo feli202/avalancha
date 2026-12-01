@@ -49,6 +49,7 @@ export const autoDisponible = (s: State, clave: string) =>
   clave === 'escarcha_mejoras' ? tieneHito(s, 'escarcha_auto') && s.escarcha.abierta : // hito 3 (Deshielo de fuego ahora da Refrigerante)
   clave === 'termostato' ? tieneHito(s, 'termostato') && tieneFuego(s, 'frio') : // Termostato: su hito, con Enfriar
   clave === 'lupa' ? tieneHito(s, 'lupa_auto') && s.fuego.optica.lupa > 0 : // la Lupa sola: su hito, con la Lupa comprada
+  clave === 'bifurcaciones' ? tieneHito(s, 'bifurcaciones_auto') && tieneFuego(s, 'frio') : // los lados solos según el modo: su hito, con Enfriar
   clave === 'fundicion' ? tieneHito(s, 'fundicion_auto') || tieneFuego(s, 'memoria') : // Fundición automática: hito 4 (o Memoria eterna, de antes)
   clave === 'red' ? tieneHito(s, 'red_auto') : // la Red hasta nv4: hito 1
   AUTOS_BETA.includes(clave) ? tieneHito(s, 'estratos_auto') : // Permeabilidad / Presión: hito 2

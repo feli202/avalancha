@@ -72,8 +72,8 @@ export interface State {
    * volver a uno que se abandonó (~×30). */
   defectos: { completos: string[]; actual: string; reintento: Record<string, number> }
   /** SPEC_CAPA1 §9. `abierta`: llegó al hito de la 1.1 (queda para siempre). `logX`: el espesor (log10). `esquirlas`: enteras
-   * y chicas (unas decenas por ruptura), así que van como número. `reloj`: segundos desde la última ruptura. */
-  escarcha: { abierta: boolean; logX: number; esquirlas: number; mejoras: Record<MejoraEscarcha, number>; reloj: number }
+   * y chicas (unas decenas por ruptura), así que van como número. `total`: las que dio la Escarcha eterna (Eco frío). `reloj`: segundos desde la última ruptura. */
+  escarcha: { abierta: boolean; logX: number; esquirlas: number; total: number; mejoras: Record<MejoraEscarcha, number>; reloj: number }
   /** Capa 2 (beta, core/fuego.ts): lo permanente, que la Fundición no reinicia. Brasas enteras y chicas (~1e5 en la Ignición),
    * así que van como número. `nodos`: los que tienen su nivel de fuego. La Temperatura sale de `brasasTotales`.
    * `repartos`: los 3 repartos del calor guardados (partes por sector, en el orden de SECTORES); `reparto`: el que se usa.
@@ -89,8 +89,10 @@ export interface State {
    * El Temple (calor_temple.md 3): `enfriando`, el modo (Enfriar / Calentar); `pico` y `valle`, lo más alto del ciclo en curso y lo
    * más bajo desde que cerró el anterior; `alto`, si el ciclo ya pasó el 70 % de la de equilibrio; `ciclos`, los cerrados;
    * `refrigerante`, los niveles comprados con Esquirlas. La Óptica (pulido fase 6, core/optica.ts): `optica`, nivel de cada pieza;
-   * `lupa`, el sector del Motor sobre el que está la Lupa; `espejo`, el nodo de fuego que copia el Espejo ('' ninguno). */
-  fuego: { brasas: number; brasasTotales: number; fundiciones: number; nodos: string[]; repartos: number[][]; reparto: number; vidrio: Decimal; horno: Record<MejoraHorno, number>; vuelta: number; cargas: number[]; compras: Record<CompraEsquirla, number>; compresiones: number; ultimoInfinitoLog10: number; anterior: number; compro: boolean; soloEscarcha: boolean; hechos: string[]; tAct: number; tMax: number; temple: number; enfriando: boolean; pico: number; valle: number; alto: boolean; ciclos: number; refrigerante: number; optica: Record<PiezaOptica, number>; lupa: string; espejo: string }
+   * `lupa`, el sector del Motor sobre el que está la Lupa; `espejo`, el nodo de fuego que copia el Espejo ('' ninguno).
+   * Bifurcaciones (pulido fase 7, core/bifurcaciones.ts): `hielo`, los nodos del lado de hielo; `fracEnf`, fracción del tiempo
+   * enfriando en los últimos ~5 min (Glaciar). */
+  fuego: { brasas: number; brasasTotales: number; fundiciones: number; nodos: string[]; repartos: number[][]; reparto: number; vidrio: Decimal; horno: Record<MejoraHorno, number>; vuelta: number; cargas: number[]; compras: Record<CompraEsquirla, number>; compresiones: number; ultimoInfinitoLog10: number; anterior: number; compro: boolean; soloEscarcha: boolean; hechos: string[]; tAct: number; tMax: number; temple: number; enfriando: boolean; pico: number; valle: number; alto: boolean; ciclos: number; refrigerante: number; optica: Record<PiezaOptica, number>; lupa: string; espejo: string; hielo: string[]; fracEnf: number }
   tiempoTotal: number
   /** Segundos de Arena desde el último Infinito (no se reinicia con la Compresión): el Impulso de Inercia. */
   tiempoInfinito: number
@@ -110,7 +112,7 @@ export interface State {
 export const COMPRAS_AUTO = ['caudal', ...CFG.colores.map((c) => c.id), 'cascada', 'mutaciones']
 /** Autocompradores de la Capa 2 (hitos de Fundición): la Red hasta nv4, Permeabilidad y Presión de los estratos. Solo en partidas
  * beta (la interfaz no los muestra sin la marca); solo un interruptor, sin intervalo ni cantidad. */
-export const AUTOS_BETA = ['red', 'estratos_perm', 'estratos_pres', 'termostato', 'lupa']
+export const AUTOS_BETA = ['red', 'estratos_perm', 'estratos_pres', 'termostato', 'bifurcaciones', 'lupa']
 /** Todos los interruptores, en el orden del panel. `escarcha`: romperla (Deshielo); `escarcha_mejoras`: Deshielo automático (fuego);
  * `fundicion`: la Fundición automática (Memoria eterna). */
 export const AUTOS = [...COMPRAS_AUTO, 'compresion_auto', 'infinito', 'escarcha', 'escarcha_mejoras', 'fundicion', ...AUTOS_BETA]
@@ -150,13 +152,13 @@ export const estadoInicial =(): State => ({
   relicario: { piezas: [], equipadas: [], pendiente: 0, faltan: 0, espera: [], foto: '', ultimo: '', regla: { modo: 'completar', orden: [...CFG1.relicario.tipos], fusionar: true, equipar: false } },
   estratos: { abiertos: 0, s: ceros(), perm: ceros(), pres: ceros() },
   defectos: { completos: [], actual: '', reintento: {} },
-  escarcha: { abierta: false, logX: 0, esquirlas: 0, mejoras: { crecimiento: 0, brillo: 0, umbral: 0 }, reloj: 0 },
+  escarcha: { abierta: false, logX: 0, esquirlas: 0, total: 0, mejoras: { crecimiento: 0, brillo: 0, umbral: 0 }, reloj: 0 },
   fuego: { brasas: 0, brasasTotales: 0, fundiciones: 0, nodos: [], repartos: CFG2.motor.repartos_iniciales.map((r) => [...r]), reparto: 0,
     vidrio: new Decimal(0), horno: { temperatura: 0, tiro: 0, crisol: 0, calor_latente: 0, templado: 0 }, vuelta: 0, cargas: DEFECTOS.map(() => 0),
     compras: { esquirla_fuego: 0, geoda: 0 }, compresiones: 0, ultimoInfinitoLog10: 0, anterior: 0, compro: true, soloEscarcha: false, hechos: [],
     tAct: CFG2.temperatura.inicial, tMax: CFG2.temperatura.inicial, temple: 0,
     enfriando: false, pico: CFG2.temperatura.inicial, valle: CFG2.temperatura.inicial, alto: false, ciclos: 0, refrigerante: 0,
-    optica: { lupa: 0, prisma: 0, espejo: 0, lente: 0 }, lupa: 'pila', espejo: '' },
+    optica: { lupa: 0, prisma: 0, espejo: 0, lente: 0 }, lupa: 'pila', espejo: '', hielo: [], fracEnf: 0 },
   tiempoTotal: 0,
   tiempoInfinito: 0,
   granosTotales: 0,

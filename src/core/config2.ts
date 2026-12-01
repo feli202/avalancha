@@ -48,13 +48,17 @@ export interface Config2 {
     calor: { k: number; golpe_s: number }; horno: { vidrio_por_kK: number }
     /** El Temple (pulido/calor_temple.md 3): ciclo = pasar alto × T_eq y bajar de bajo × T_eq; Enfriar baja hacia 300 K a enfriar_k/s
      * (× Refrigerante); enfriando, la Escarcha eterna crece × (1 + escarcha_enfriar_x × kK). Termostato: sus umbrales y límites. */
-    temperatura: { prod_exp: number; alto: number; bajo: number; enfriar_k: number; escarcha_enfriar_x: number
+    temperatura: { prod_exp: number; alto: number; bajo: number; enfriar_k: number; escarcha_enfriar_x: number; frac_enf_s: number
       termostato: { alto: number; bajo: number; alto_max: number; bajo_min: number } }
     /** Temple += M × (salto / 1000)^exp; umbrales de la Lupa y de los lados de hielo; Recocido y reliquias × log10(1 + Temple). */
     temple: { exp: number; M: number; umbrales: number[]; recocido: number; reliquias: number }
     /** Refrigerante: nivel L cuesta 10^(c0 + paso × L) Esquirlas; Enfriar × (1 + suma × niveles). Tiro: Calentar × (1 + calor × nivel). */
     refrigerante: { c0: number; paso: number; suma: number }; tiro: { calor: number; flujo_por_kK: number }
-    nodos: { deshielo: { refrigerante_gratis: number } }
+    /** Nodos fusionados (pulido/bifurcaciones.md): Corriente térmica (Capilaridad), Colada (Sedimento II), Eco del temple (Eco II). */
+    nodos: { deshielo: { refrigerante_gratis: number }; capilaridad: { flujo_por_logQ: number }; sedimento2: { vidrio_log_por_eco: number }; eco2: { temple_eco: number } }
+    /** El lado de hielo de las 5 bifurcaciones (pulido/bifurcaciones.md) y lo que cuesta cambiar de lado a mitad de vuelta. */
+    bifurcaciones: { compactacion: { densidad_por_logX: number }; presion: { glaciar_x: number }; eco: { fr_x: number; fr_exp: number }
+      cristalografia: { temple_por_infinito: number }; abismo: { lleno_x: number }; cambio_gratis_s: number; cambio_brasas_frac: number }
     brasas: { primera_min: number; V_max: number; V_max_sin_fusion: number }
     /** Qué te frena (Motor): reglas en orden de prioridad, como mucho `max` avisos a la vez (motorPagina.ts). */
     frenos: { max: number; reglas: { id: string; x?: number; alto?: number; bajo?: number }[] }

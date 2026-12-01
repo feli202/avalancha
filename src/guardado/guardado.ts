@@ -1,6 +1,6 @@
 // Guardado (SPEC 8): la partida como JSON con versión. Puro: el almacenamiento entra como Almacen.
 import Decimal from 'break_infinity.js'
-import { CARGAS, cargas1, CFG, DEFECTOS, campoInvalido, ESTRATOS, MODOS, MUTACIONES, NIVEL_MAX_RED, NODOS_FUEGO, redConFuego, TIPOS, espacios, estadoInicial, infinito, maxCascada, maxMutacion, migrarRelicario, acomodar, ordenarDeFuego, relicarioFuego, toparCristales, MEJORAS_HORNO, COMPRAS_ESQUIRLAS, tVieja, limitarTermostato, CFG2, PIEZAS, SECTORES, ESPEJABLES, type Pieza, type State } from '../core'
+import { CARGAS, cargas1, CFG, DEFECTOS, campoInvalido, ESTRATOS, MODOS, MUTACIONES, NIVEL_MAX_RED, NODOS_FUEGO, redConFuego, TIPOS, espacios, estadoInicial, infinito, maxCascada, maxMutacion, migrarRelicario, acomodar, ordenarDeFuego, relicarioFuego, toparCristales, MEJORAS_HORNO, COMPRAS_ESQUIRLAS, tVieja, limitarTermostato, CFG2, PIEZAS, SECTORES, ESPEJABLES, esBifurcacion, type Pieza, type State } from '../core'
 import type { Almacen } from './almacen'
 import { limpiarHistorial, type Historial } from './historial'
 import type { Contadores } from '../ui/secretos'
@@ -138,7 +138,10 @@ export function deserializar(texto: string): Partida {
         alto: f.alto, ciclos: ent(f.ciclos), refrigerante: ent(f.refrigerante),
         // la Óptica (pulido fase 6): completar() pone los niveles en 0, la Lupa en Pila y el Espejo sin nodo
         optica: Object.fromEntries(PIEZAS.map((k) => [k, ent(f.optica[k])])) as State['fuego']['optica'],
-        lupa: (SECTORES as readonly string[]).includes(f.lupa) ? f.lupa : 'pila', espejo: ESPEJABLES.includes(f.espejo) && f.nodos.includes(f.espejo) ? f.espejo : '' }
+        lupa: (SECTORES as readonly string[]).includes(f.lupa) ? f.lupa : 'pila', espejo: ESPEJABLES.includes(f.espejo) && f.nodos.includes(f.espejo) ? f.espejo : '',
+        // las bifurcaciones (pulido fase 7): completar() pone todo del lado de fuego. Capilaridad, Sedimento II y Eco II de fuego
+        // siguen comprados con su efecto nuevo (Corriente térmica, Colada, Eco del temple): ninguna Brasa se pierde ni se devuelve.
+        hielo: [...new Set(f.hielo.filter((id) => esBifurcacion(id) && f.nodos.includes(id)))], fracEnf: Math.min(1, pos(f.fracEnf)) }
     : estadoInicial().fuego
   // Pulido (calor_temple.md): la Temperatura de antes pasa a ser la máxima (nadie pierde nada); la actual arranca en 300 K.
   if (beta && crudo.estado?.fuego?.tMax === undefined) fuego.tMax = Math.max(fuego.tMax, tVieja({ ...estadoInicial(), fuego }))
@@ -162,6 +165,7 @@ export function deserializar(texto: string): Partida {
       granos: pos(e.granos), granosTotales: pos(e.granosTotales), caudal: ent(e.caudal), colores: e.colores.map((n) => ent(n)),
       red, estratos: topada.estratos,
       escarcha: { ...e.escarcha, logX: pos(e.escarcha.logX), esquirlas: ent(e.escarcha.esquirlas), reloj: pos(e.escarcha.reloj),
+        total: Math.max(ent(e.escarcha.esquirlas), pos(e.escarcha.total)), // Eco frío: de antes, al menos las que tiene
         mejoras: { crecimiento: ent(e.escarcha.mejoras.crecimiento), brillo: ent(e.escarcha.mejoras.brillo), umbral: ent((e.escarcha.mejoras as { aguante?: number }).aguante ?? e.escarcha.mejoras.umbral) } }, // 'aguante' (hasta la 1.0.0) es el Umbral
       relicario, automat: leerAutomat(e.automat), defectos: leerDefectos(e.defectos), cascada: ent(e.cascada, fuego.nodos.includes('cascada_plus') ? Infinity : maxCascada(conRed)), compresiones: ent(e.compresiones, fuego.nodos.includes('sedimentacion') ? Infinity : CFG.compresion.umbrales_log10.length), fuego, // Lecho infinito
       mutaciones: Object.fromEntries(MUTACIONES.map((m) => [m, ent(e.mutaciones[m], fuego.nodos.includes('mutacion_plus') ? Infinity : maxMutacion(conRed))])) as State['mutaciones'],

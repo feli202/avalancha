@@ -11,8 +11,8 @@ export type Hito = 'red_auto' | 'estratos_auto' | 'escarcha_auto' | 'fundicion_a
 /** Fundiciones que pide cada hito, en el orden de la escalera. */
 export const HITOS = CFG2.pulido.hitos
 export const LISTA_HITOS = Object.keys(HITOS) as Hito[]
-/** Los que el juego ya hace; los otros se muestran como "próximamente" (las bifurcaciones no existen todavía). */
-export const HITOS_HECHOS: Hito[] = ['red_auto', 'estratos_auto', 'escarcha_auto', 'fundicion_auto', 'compresiones', 'cristales_1e50', 'termostato', 'lupa_auto']
+/** Los que el juego ya hace; los otros se muestran como "próximamente". */
+export const HITOS_HECHOS: Hito[] = ['red_auto', 'estratos_auto', 'escarcha_auto', 'fundicion_auto', 'compresiones', 'cristales_1e50', 'termostato', 'lupa_auto', 'bifurcaciones_auto']
 
 export const tieneHito = (s: State, h: Hito) => s.fuego.fundiciones >= HITOS[h]
 /** El próximo hito que falta (undefined con todos). */

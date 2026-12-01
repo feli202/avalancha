@@ -6,11 +6,12 @@ import { CFG2 } from './config2'
 import { escarchaEterna, esquirlasPorSegundo } from './escarcha'
 import {
   NODOS_FUEGO, SECTORES, brasasAlFundir, calorPila, enfriando, hornoEncendido, nivelesRefrigerante, puedeComprarFuego, puedeComprarRefrigerante,
-  puedeEnfriar, puedeFundir, refrigeranteX, repartoActivo, sectorAbierto, tEquilibrio, templeCiclo, tieneFuego, tiroX, vidrioPorSegundo,
+  puedeEnfriar, puedeFundir, refrigeranteX, repartoActivo, sectorAbierto, tEquilibrio, templeCiclo, ecoTempleX, tieneFuego, tiroX, vidrioPorSegundo,
 } from './fuego'
 import { cristalesAlInfinito, cristalesPorSegundo, hitoCristales } from './infinito'
 import { autoActivo } from './compress'
-import { PIEZAS, algunaPieza, nivelOptica, piezaAbierta } from './optica'
+import { PIEZAS, algunaPieza, fuerzaFuego, nivelOptica, piezaAbierta } from './optica'
+import { BIFURCACIONES, hieloAbierto, templeAlInfinito } from './bifurcaciones'
 import type { State } from './state'
 
 const TP = CFG2.temperatura, PT = CFG2.pulido.temperatura
@@ -38,7 +39,7 @@ export function flujo(s: State): Moneda[] {
   }]
   if (tieneFuego(s, 'estratos')) m.push({
     id: 'vidrio',
-    fuentes: [{ id: 'horno', porSegundo: hornoEncendido(s) ? vidrioPorSegundo(s) : 0 }, ...(tieneFuego(s, 'cristalografia') ? [{ id: 'cristalografia' }] : [])],
+    fuentes: [{ id: 'horno', porSegundo: hornoEncendido(s) ? vidrioPorSegundo(s) : 0 }, ...(fuerzaFuego(s, 'cristalografia') ? [{ id: 'cristalografia' }] : [])],
     gastos: [{ id: 'mejoras_horno' }, ...(PIEZAS.some((p) => piezaAbierta(s, p)) ? [{ id: 'optica' }] : [])],
   })
   if (escarchaEterna(s)) m.push({
@@ -48,10 +49,11 @@ export function flujo(s: State): Moneda[] {
   })
   if (puedeEnfriar(s)) m.push({
     id: 'temple',
-    fuentes: [{ id: 'ciclo', vez: templeCiclo(Math.max(f.pico, f.tAct), PT.bajo * teq) }],
+    fuentes: [{ id: 'ciclo', vez: templeCiclo(Math.max(f.pico, f.tAct), PT.bajo * teq, ecoTempleX(s)) }, ...(templeAlInfinito(s) ? [{ id: 'templado', vez: templeAlInfinito(s) }] : [])],
     gastos: [{ id: 'brasas' }, { id: 'reliquias' }],
   })
-  m.push({ id: 'brasas', fuentes: [{ id: 'fundicion', vez: brasasAlFundir(s) }], gastos: [{ id: 'nodos' }, { id: 'geoda' }, ...(piezaAbierta(s, 'espejo') ? [{ id: 'espejo' }] : [])] })
+  m.push({ id: 'brasas', fuentes: [{ id: 'fundicion', vez: brasasAlFundir(s) }], gastos: [{ id: 'nodos' }, { id: 'geoda' }, ...(piezaAbierta(s, 'espejo') ? [{ id: 'espejo' }] : []),
+    ...(BIFURCACIONES.some((id) => hieloAbierto(s, id)) ? [{ id: 'bifurcaciones' }] : [])] })
   m.push({
     id: 'cristales',
     fuentes: [{ id: 'infinito', vez: cristalesAlInfinito(s) }, ...(hitoCristales(s) ? [{ id: 'hito', porSegundo: cristalesPorSegundo(s) }] : [])],
@@ -77,7 +79,7 @@ const REGLAS: Record<string, (s: State, r: ReglaFreno) => Freno | undefined> = {
   cerrar_ciclo: (s, r) => {
     const teq = tEquilibrio(s)
     return puedeEnfriar(s) && !enfriando(s) && !autoActivo(s, 'termostato') && s.fuego.tAct >= (r.alto ?? 1) * teq
-      ? { id: r.id, x: templeCiclo(s.fuego.pico, PT.bajo * teq) } : NO
+      ? { id: r.id, x: templeCiclo(s.fuego.pico, PT.bajo * teq, ecoTempleX(s)) } : NO
   },
   // Enfriando con el ciclo ya cerrado: seguir enfriando no da más Temple.
   recalentar: (s, r) => (enfriando(s) && !autoActivo(s, 'termostato') && !s.fuego.alto && s.fuego.tAct < PT.bajo * tEquilibrio(s) ? { id: r.id } : NO),

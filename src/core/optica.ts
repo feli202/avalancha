@@ -5,6 +5,7 @@
 import Decimal from 'break_infinity.js'
 import { precioLog10 } from './config'
 import { CFG2 } from './config2'
+import { ladoHielo } from './bifurcaciones'
 import type { State } from './state'
 
 export type PiezaOptica = 'lupa' | 'prisma' | 'espejo' | 'lente'
@@ -66,8 +67,9 @@ export const prismaX = (s: State) => 1 + OP.prisma.x * nivelOptica(s, 'prisma') 
 // --- Espejo ---
 /** Fuerza con que el Espejo copia: 0,5 + 0,1 × (nivel − 1); 0 sin Espejo. */
 export const fuerzaEspejo = (s: State) => (nivelOptica(s, 'espejo') ? OP.espejo.base + OP.espejo.fuerza_paso * (nivelOptica(s, 'espejo') - 1) : 0)
-/** Cuántas veces cuenta el fuego de un nodo: 0 sin fuego, 1 con fuego, 1 + fuerza si el Espejo lo copia. */
-export const fuerzaFuego = (s: State, id: string) => (!tiene(s, id) ? 0 : 1 + (s.fuego.espejo === id ? fuerzaEspejo(s) : 0))
+/** Cuántas veces cuenta el fuego de un nodo: 0 sin fuego, 1 con fuego (0 del lado de hielo de una bifurcación), + fuerza si el
+ * Espejo lo copia (también del lado de hielo, como Fuego.dens de sim_capa2.py). */
+export const fuerzaFuego = (s: State, id: string) => (!tiene(s, id) ? 0 : (ladoHielo(s, id) ? 0 : 1) + (s.fuego.espejo === id ? fuerzaEspejo(s) : 0))
 export const puedeApuntar = (s: State, id: string) => nivelOptica(s, 'espejo') > 0 && ESPEJABLES.includes(id) && tiene(s, id)
 export const apuntarEspejo = (s: State, id: string): State =>
   puedeApuntar(s, id) && s.fuego.espejo !== id ? { ...s, fuego: { ...s.fuego, espejo: id } } : s

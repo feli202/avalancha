@@ -8,6 +8,7 @@ import { CFG2 } from './config2'
 import { DEFECTOS, cargaActual, conReintento, enDefecto, metaAlcanzada, puedeEntrar, type DefectoId } from './defectos'
 import { elegirSola, relicarioFuego, reliquiasDeFuego, reliquiasPorInfinito } from './relicario'
 import { frenoCristales, fusionInfinito, redLog10Motor, vidrioAlInfinito } from './fuego'
+import { templeAlInfinito } from './bifurcaciones'
 import { estadoInicial, type State } from './state'
 import { arranqueHitos } from './hitos'
 
@@ -68,7 +69,8 @@ function cerrarInfinito(s: State): State {
     relicario: relicarioFuego(s) ? reliquiasDeFuego(s, s.infinitos + 1).relicario
       : { ...elegirSola(s).relicario, pendiente: s.infinitos + 1, faltan: reliquiasPorInfinito(s), foto: '' },
     infinitos: s.infinitos + 1,
-    fuego: { ...vidrioAlInfinito(s), ultimoInfinitoLog10: Math.max(0, c.log10()) }, // Cristal fundido; el último Infinito, para el hito de Cristales/s
+    // Cristal fundido (Vidrio) o templado (Temple); el último Infinito, para el hito de Cristales/s
+    fuego: { ...vidrioAlInfinito(s), temple: s.fuego.temple + templeAlInfinito(s), ultimoInfinitoLog10: Math.max(0, c.log10()) },
     cristales: Decimal.min(topeCristales(s), s.cristales.add(c)),
     cristalesTotales: Decimal.min(topeCristales(s), s.cristalesTotales.add(c)),
   }

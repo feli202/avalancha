@@ -11,6 +11,7 @@ import { lleno } from './estratos'
 import { cascadaC } from './formulas'
 import { arranqueHitos, cristalesHito } from './hitos'
 import { fuerzaFuego, lupaX, ponerLupa, tEfectiva } from './optica'
+import { densidadHelada, glaciarX } from './bifurcaciones'
 import { estadoInicial, type CompraEsquirla, type MejoraHorno, type State } from './state'
 
 const FU = CFG2.fundicion
@@ -42,7 +43,7 @@ export const milesK = (s: State) => (tEfectiva(s) - TP.inicial) / 1000
 /** Lo que la Temperatura máxima suma a la Densidad: (T máx − 300) × 0,001; Densidad ígnea (Compactación de fuego) ×1,5
  * (con el Espejo, 1 + 0,5 × (1 + fuerza)). */
 export const densidadFuego = (s: State) =>
-  (s.fuego.tMax - TP.inicial) * TP.densidad_por_K * (1 + (CFG2.red_fuego.compactacion.densidad_x - 1) * fuerzaFuego(s, 'compactacion'))
+  (s.fuego.tMax - TP.inicial) * TP.densidad_por_K * (1 + (CFG2.red_fuego.compactacion.densidad_x - 1) * fuerzaFuego(s, 'compactacion')) + densidadHelada(s)
 /** Calor/s de la pila = k × L², L = log10 del tamaño medio de avalancha (derrumbes por grano × (1 + c de la Cascada)). */
 export const calorPila = (s: State) => {
   const L = Math.max(0, Math.log10(CFG.K_derrumbes_por_grano * s.granos)) * (1 + Math.max(0, cascadaC(s)))
@@ -78,8 +79,11 @@ export const comprarRefrigerante = (s: State): State =>
   puedeComprarRefrigerante(s)
     ? { ...s, escarcha: { ...s.escarcha, esquirlas: s.escarcha.esquirlas - costoRefrigerante(s) }, fuego: { ...s.fuego, refrigerante: s.fuego.refrigerante + 1 } }
     : s
-/** Temple al cerrar un ciclo: M × ((pico − valle) / 1000)^exp. */
-export const templeCiclo = (pico: number, valle: number) => TE.M * (Math.max(0, pico - valle) / 1000) ** TE.exp
+/** Temple al cerrar un ciclo: M × ((pico − valle) / 1000)^exp × x (Eco del temple). */
+export const templeCiclo = (pico: number, valle: number, x = 1) => TE.M * (Math.max(0, pico - valle) / 1000) ** TE.exp * x
+/** Eco del temple (Eco II de fuego): cada ciclo da × (1 + 0,1) de Temple. shortcut: llega junto con el ciclo, no 30 s después
+ * (el simulador lo modela así); si se quiere ver el eco, guardar el pendiente y sumarlo en el tick. */
+export const ecoTempleX = (s: State) => 1 + PU.nodos.eco2.temple_eco * fuerzaFuego(s, 'eco2')
 /** El Temple que abre la Lupa y el lado de hielo de cada bifurcación, en orden (5, 40, 80, 150, 250). */
 export const UMBRALES_TEMPLE = TE.umbrales
 /** El próximo umbral de Temple que falta (undefined pasado el último). */
@@ -87,13 +91,15 @@ export const proximoUmbralTemple = (s: State) => UMBRALES_TEMPLE.find((u) => s.f
 /** dt segundos del ciclo: calienta (hacia la de equilibrio) o enfría (hacia 300 K, × Refrigerante). Un ciclo es pasar alto × T_eq
  * y después bajar de bajo × T_eq; al cerrarlo, Temple += templeCiclo(pico, valle). `pico`: lo más alto del ciclo en curso;
  * `valle`: lo más bajo desde que cerró el anterior (hasta volver a pasar el alto). */
-export function temperar(s: State, dt: number): Pick<State['fuego'], 'tAct' | 'tMax' | 'pico' | 'valle' | 'alto' | 'ciclos' | 'temple'> {
+export function temperar(s: State, dt: number): Pick<State['fuego'], 'tAct' | 'tMax' | 'pico' | 'valle' | 'alto' | 'ciclos' | 'temple' | 'fracEnf'> {
   const f = s.fuego, teq = tEquilibrio(s)
+  const fracEnf = f.fracEnf + (+enfriando(s) - f.fracEnf) * Math.min(1, dt / TT.frac_enf_s) // Glaciar
   const t = enfriando(s) ? TP.inicial + (f.tAct - TP.inicial) * Math.exp(-TT.enfriar_k * refrigeranteX(s) * dt) : calentar(s, dt).tAct
   const tMax = Math.max(f.tMax, t), pico = Math.max(f.pico, t)
-  if (t >= TT.alto * teq) return { tAct: t, tMax, pico, valle: f.valle, alto: true, ciclos: f.ciclos, temple: f.temple }
-  if (f.alto && t < TT.bajo * teq) return { tAct: t, tMax, pico: t, valle: t, alto: false, ciclos: f.ciclos + 1, temple: f.temple + templeCiclo(pico, t) }
-  return { tAct: t, tMax, pico, valle: f.alto ? f.valle : Math.min(f.valle, t), alto: f.alto, ciclos: f.ciclos, temple: f.temple }
+  if (t >= TT.alto * teq) return { tAct: t, tMax, pico, valle: f.valle, alto: true, ciclos: f.ciclos, temple: f.temple, fracEnf }
+  if (f.alto && t < TT.bajo * teq)
+    return { tAct: t, tMax, pico: t, valle: t, alto: false, ciclos: f.ciclos + 1, temple: f.temple + templeCiclo(pico, t, ecoTempleX(s)), fracEnf }
+  return { tAct: t, tMax, pico, valle: f.alto ? f.valle : Math.min(f.valle, t), alto: f.alto, ciclos: f.ciclos, temple: f.temple, fracEnf }
 }
 /** Termostato (hito de Fundición): enfría al llegar a alto × T_eq y calienta al bajar de bajo × T_eq (los umbrales del jugador).
  * −1 K: la actual se acerca a la de equilibrio sin llegar nunca. */
@@ -289,14 +295,16 @@ export const elegirReparto = (s: State, k: number): State =>
 export const MEJORAS_HORNO = Object.keys(HO.mejoras) as MejoraHorno[]
 /** El Horno funde con El Horno encendido y los 8 estratos abiertos (el estrato 9 es el fondo del embudo). */
 export const hornoEncendido = (s: State) => tieneFuego(s, 'estratos') && s.estratos.abiertos >= CFG1.estratos.cantidad
-/** log10 del Vidrio/s = log10 v0 + 0,01 × s_8 (×1,5 con Sedimento fundido) + Temperatura del Horno × log10 2
- * + log10(1 + 0,5 × calor de Estratos) + Abismo ardiente (×2 por estrato lleno) + Eco del Horno (0,001 × p × log10 C).
+/** Estratos abiertos en su tope (Abismo). */
+export const estratosLlenos = (s: State) => s.estratos.s.filter((_, k) => k < s.estratos.abiertos && lleno(s, k)).length
+/** log10 del Vidrio/s = log10 v0 + 0,01 × s_8 (×1,5) + Temperatura del Horno × log10 2 + log10(1 + 0,5 × calor de Estratos)
+ * + Abismo ardiente (×2 por estrato lleno) + Colada (Sedimento II de fuego: el ×1,5 de s_8 y 0,001 × p del Eco × log10 C).
  * −∞ con el Horno apagado. */
 export const vidrioLog10 = (s: State) => !hornoEncendido(s) ? -Infinity
   : Math.log10(HO.v0) + HO.exp_s8 * Math.max(0, s.estratos.s[CFG1.estratos.cantidad - 1]) * (1 + (RF.sedimento2.exp_s8_x - 1) * fuerzaFuego(s, 'sedimento2')) +
     s.fuego.horno.temperatura * Math.log10(HO.mejoras.temperatura.x) + Math.log10(1 + CFG2.motor.efecto.estratos_vidrio * calor(s, 'estratos')) +
-    (tieneFuego(s, 'abismo') ? s.estratos.s.filter((_, k) => k < s.estratos.abiertos && lleno(s, k)).length * Math.log10(RF.abismo.lleno_x) * fuerzaFuego(s, 'abismo') : 0) +
-    (tieneFuego(s, 'eco2') ? RF.eco2.vidrio_log_por_eco * efectoRed(s, 'eco', 'p') * Math.max(0, s.cristalesTotales.log10()) * fuerzaFuego(s, 'eco2') : 0) +
+    estratosLlenos(s) * Math.log10(RF.abismo.lleno_x) * fuerzaFuego(s, 'abismo') +
+    PU.nodos.sedimento2.vidrio_log_por_eco * efectoRed(s, 'eco', 'p') * Math.max(0, s.cristalesTotales.log10()) * fuerzaFuego(s, 'sedimento2') +
     PU.horno.vidrio_por_kK * Math.max(0, milesK(s)) // con calor alto el Horno funde más: × 10^(3 × (T actual − 300) / 1000)
 export const vidrioPorSegundo = (s: State) => (hornoEncendido(s) ? Decimal.pow10(vidrioLog10(s)) : new Decimal(0))
 /** El Vidrio sube todo el tiempo (también fuera de línea, con el dt que le dé offline). */
@@ -318,10 +326,11 @@ export const mejorarHorno = (s: State, k: MejoraHorno): State =>
     ? { ...s, fuego: { ...s.fuego, vidrio: s.fuego.vidrio.sub(costoHorno(s, k)), horno: { ...s.fuego.horno, [k]: s.fuego.horno[k] + 1 } } }
     : s
 /** Lo que multiplica el flujo de los 8 estratos: Tiro (1 + 0,1 × nivel; con algún nivel, también la Convección:
- * 1 + 0,25 × (T − 300) / 1000), el sector Estratos del Motor (1 + 0,5 h) y Convección (Capilaridad de fuego: 1 + 0,5 × kK). */
+ * 1 + 0,25 × (T − 300) / 1000), el sector Estratos del Motor (1 + 0,5 h), Corriente térmica (Capilaridad de fuego:
+ * 1 + 0,05 × log10(1 + Calor/s de la pila)) y Glaciar (Presión de hielo). */
 export const flujoFuego = (s: State) => (1 + HO.mejoras.tiro.suma * s.fuego.horno.tiro) * extraSector(s, 'estratos') *
   (s.fuego.horno.tiro ? 1 + PU.tiro.flujo_por_kK * milesK(s) : 1) *
-  (1 + RF.capilaridad.flujo_por_kK * milesK(s) * fuerzaFuego(s, 'capilaridad'))
+  (1 + PU.nodos.capilaridad.flujo_por_logQ * Math.log10(1 + calorPila(s)) * fuerzaFuego(s, 'capilaridad')) * glaciarX(s)
 /** El efecto de las reliquias engarzadas × (1 + Recocido + 3 × log10(1 + Temple)); Recocido (ex Templado, Horno) = 0,1 × nivel
  * × (1 + 0,5 × log10(1 + Temple)). */
 export const templadoX = (s: State) => {

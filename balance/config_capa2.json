@@ -557,7 +557,10 @@
    },
    "abismo": {
     "lleno_x": 2
-   }
+   },
+   "cambio_gratis_s": 60,
+   "cambio_brasas_frac": 0.02,
+   "_cambio": "cambiar de lado es gratis en los primeros cambio_gratis_s segundos de la vuelta (al fundir); despues cuesta ceil(cambio_brasas_frac * Brasas totales) Brasas (el bot del simulador solo cambia al fundir)"
   },
   "nodos": {
    "capilaridad": {

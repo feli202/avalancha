@@ -202,7 +202,7 @@
  ],
  "vidrio": [
   {
-   "nombre": "Sedimento fundido",
+   "nombre": "Colada sin Eco",
    "s": [
     654.0,
     652.0,
@@ -221,9 +221,9 @@
     "sedimento2"
    ],
    "llenos": 8,
+   "granos_log10": 12.0,
    "vidrio_log": 10.763646453664858,
-   "flujo_x": 1.0,
-   "pendiente": false
+   "flujo_x": 1.0
   },
   {
    "nombre": "Abismo, 5 llenos",
@@ -245,12 +245,12 @@
     "estratos"
    ],
    "llenos": 7,
+   "granos_log10": 12.0,
    "vidrio_log": 13.275298031409424,
-   "flujo_x": 1.0,
-   "pendiente": false
+   "flujo_x": 1.0
   },
   {
-   "nombre": "Eco del Horno",
+   "nombre": "Colada con Eco",
    "s": [
     914.0,
     912.0,
@@ -265,13 +265,13 @@
    "Ctot": 700.0,
    "Btot": 4000,
    "fuegos": [
-    "eco2",
-    "estratos"
+    "estratos",
+    "sedimento2"
    ],
    "llenos": 8,
-   "vidrio_log": 11.681545561072571,
-   "flujo_x": 1.0,
-   "pendiente": true
+   "granos_log10": 12.0,
+   "vidrio_log": 19.68154556107257,
+   "flujo_x": 1.0
   },
   {
    "nombre": "los tres",
@@ -296,9 +296,9 @@
     "sedimento2"
    ],
    "llenos": 7,
+   "granos_log10": 12.0,
    "vidrio_log": 34.05194569094703,
-   "flujo_x": 1.0,
-   "pendiente": true
+   "flujo_x": 1.0876364802761491
   }
  ]
 }
