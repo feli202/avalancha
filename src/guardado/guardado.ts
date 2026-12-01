@@ -1,6 +1,6 @@
 // Guardado (SPEC 8): la partida como JSON con versión. Puro: el almacenamiento entra como Almacen.
 import Decimal from 'break_infinity.js'
-import { CARGAS, cargas1, CFG, DEFECTOS, campoInvalido, ESTRATOS, MODOS, MUTACIONES, NIVEL_MAX_RED, NODOS_FUEGO, redConFuego, TIPOS, espacios, estadoInicial, infinito, maxCascada, maxMutacion, migrarRelicario, acomodar, ordenarDeFuego, relicarioFuego, toparCristales, MEJORAS_HORNO, COMPRAS_ESQUIRLAS, tVieja, limitarTermostato, CFG2, PIEZAS, SECTORES, ESPEJABLES, esBifurcacion, type Pieza, type State } from '../core'
+import { CARGAS, cargas1, CFG, DEFECTOS, campoInvalido, ESTRATOS, MODOS, MUTACIONES, NIVEL_MAX_RED, NODOS_FUEGO, redConFuego, TIPOS, espacios, estadoInicial, infinito, maxCascada, maxMutacion, migrarRelicario, acomodar, ordenarDeFuego, ordenarResumen, devolverPulido, relicarioFuego, toparCristales, MEJORAS_HORNO, COMPRAS_ESQUIRLAS, tVieja, brasasEsquirlaFuego, limitarTermostato, CFG2, PIEZAS, SECTORES, ESPEJABLES, esBifurcacion, type Pieza, type State } from '../core'
 import type { Almacen } from './almacen'
 import { limpiarHistorial, type Historial } from './historial'
 import type { Contadores } from '../ui/secretos'
@@ -144,7 +144,10 @@ export function deserializar(texto: string): Partida {
         hielo: [...new Set(f.hielo.filter((id) => esBifurcacion(id) && f.nodos.includes(id)))], fracEnf: Math.min(1, pos(f.fracEnf)) }
     : estadoInicial().fuego
   // Pulido (calor_temple.md): la Temperatura de antes pasa a ser la máxima (nadie pierde nada); la actual arranca en 300 K.
-  if (beta && crudo.estado?.fuego?.tMax === undefined) fuego.tMax = Math.max(fuego.tMax, tVieja({ ...estadoInicial(), fuego }))
+  // Limpieza: la Esquirla de fuego salió; sus niveles cuentan para esa Temperatura vieja y sus Brasas se devuelven.
+  const esqFuego = ent(crudo.estado?.fuego?.compras?.esquirla_fuego ?? 0)
+  if (beta && crudo.estado?.fuego?.tMax === undefined) fuego.tMax = Math.max(fuego.tMax, tVieja({ ...estadoInicial(), fuego }, esqFuego))
+  if (beta) fuego.brasas += brasasEsquirlaFuego(esqFuego)
   // Capa 2: una partida que pasó el tope de Cristales vuelve a él, con las compras que no entran devueltas (core/tope.ts).
   // Con el fuego ya leído: Fusión del Infinito levanta el tope.
   const leida: State = {
@@ -165,7 +168,7 @@ export function deserializar(texto: string): Partida {
       granos: pos(e.granos), granosTotales: pos(e.granosTotales), caudal: ent(e.caudal), colores: e.colores.map((n) => ent(n)),
       red, estratos: topada.estratos,
       escarcha: { ...e.escarcha, logX: pos(e.escarcha.logX), esquirlas: ent(e.escarcha.esquirlas), reloj: pos(e.escarcha.reloj),
-        total: Math.max(ent(e.escarcha.esquirlas), pos(e.escarcha.total)), // Eco frío: de antes, al menos las que tiene
+        total: Math.max(ent(e.escarcha.esquirlas), pos(e.escarcha.total)), pulido: ent(e.escarcha.pulido), // Eco frío: de antes, al menos las que tiene
         mejoras: { crecimiento: ent(e.escarcha.mejoras.crecimiento), brillo: ent(e.escarcha.mejoras.brillo), umbral: ent((e.escarcha.mejoras as { aguante?: number }).aguante ?? e.escarcha.mejoras.umbral) } }, // 'aguante' (hasta la 1.0.0) es el Umbral
       relicario, automat: leerAutomat(e.automat), defectos: leerDefectos(e.defectos), cascada: ent(e.cascada, fuego.nodos.includes('cascada_plus') ? Infinity : maxCascada(conRed)), compresiones: ent(e.compresiones, fuego.nodos.includes('sedimentacion') ? Infinity : CFG.compresion.umbrales_log10.length), fuego, // Lecho infinito
       mutaciones: Object.fromEntries(MUTACIONES.map((m) => [m, ent(e.mutaciones[m], fuego.nodos.includes('mutacion_plus') ? Infinity : maxMutacion(conRed))])) as State['mutaciones'],
@@ -176,7 +179,8 @@ export function deserializar(texto: string): Partida {
     // SPEC_CAPA1 §13: quien ya tenía el Infinito de la Capa 0 arranca la Capa 1 con ese Infinito cobrado (1 Cristal).
     // Capa 2, fase 7: con el Relicario de fuego, el Relicario queda ordenado (migración de la regla y lo engarzado, sin perder poder).
     // Fallas: las partidas que ya la tenían reciben la carga 1 de los Defectos al cargar (cargas1).
-    estado: cargas1(deCapa0 && estado.infinitos > 0 ? infinito({ ...estado, infinitos: 0 }) : relicarioFuego(estado) ? ordenarDeFuego(estado) : acomodar(estado)),
+    // Limpieza (beta): el Pulido de reliquias se va y devuelve sus Esquirlas (las gastadas desde que se cuentan).
+    estado: cargas1(deCapa0 && estado.infinitos > 0 ? infinito({ ...estado, infinitos: 0 }) : !beta ? acomodar(estado) : relicarioFuego(estado) ? ordenarDeFuego(devolverPulido(estado)) : ordenarResumen(devolverPulido(estado))),
     guardadoEn: d.guardadoEn,
     vistos: d.vistos,
     record: d.record,

@@ -59,14 +59,14 @@
     return { titulo: nombres()[k][0], que: nombres()[k][1], hielo: true, ahora: t.ahora(efectoEn(k, L)), prox: t.siguiente(efectoEn(k, L + 1)) }
   }
 
-  // Capa 2 (beta, fase 9): Esquirla de fuego y Geoda, compras permanentes con Brasas.
+  // Capa 2 (beta, fase 9): Geoda, compra permanente con Brasas.
   const efectoCompra = (k: CompraEsquirla, L: number) => t.fuego[k][2](formatoMult(CFG2.esquirlas_fuego[k].x ** L))
   const tipCompra = (k: CompraEsquirla) => (): Tip => {
     const L = juego.s.fuego.compras[k]
     return { titulo: t.fuego[k][0], que: `${t.fuego[k][1](formatoMult(CFG2.esquirlas_fuego[k].x))} ${t.tenesBrasas(formato(juego.s.fuego.brasas))}`, hielo: true, ahora: t.ahora(efectoCompra(k, L)), prox: t.siguiente(efectoCompra(k, L + 1)) }
   }
 
-  // Pulido fase 5: Refrigerante, con Esquirlas (Enfriar más rápido), donde estaba Esquirla de fuego.
+  // Pulido fase 5: Refrigerante, con Esquirlas (Enfriar más rápido), donde estaba Esquirla de fuego (salió: limpieza.md).
   const PR = CFG2.pulido
   const tipRefrigerante = (): Tip => {
     const g = tieneFuego(juego.s, 'deshielo') ? t.refrigeranteGratis(String(PR.nodos.deshielo.refrigerante_gratis)) : ''
@@ -217,7 +217,7 @@
                 <span class="nv">{t.nv(nivelesRefrigerante(s))}</span><span class="costo num">{formato(costoRefrigerante(s), true)}</span>
               </button>
             {/if}
-            {#each COMPRAS_ESQUIRLAS.filter((k) => k !== 'esquirla_fuego') as k (k)}<!-- pulido: Esquirla de fuego se va (limpieza.md) -->
+            {#each COMPRAS_ESQUIRLAS as k (k)}
               {@const L = s.fuego.compras[k]}
               <button class="mejora gema fuego" aria-disabled={!puedeComprarEsquirla(s, k)} onclick={() => hacer(comprarEsquirla(juego.s, k))} use:ayuda={tipCompra(k)}>
                 <b>{t.fuego[k][0]}</b>
@@ -304,7 +304,7 @@
   .mejora .costo { font-weight: 600; color: var(--hielo); white-space: nowrap; }
   .mejora small { grid-column: 1 / span 2; }
   .mejora[aria-disabled='true'] .costo { color: var(--apagado); }
-  /* Esquirla de fuego y Geoda (Capa 2): de a dos, en dos líneas, con el costo en brasa; el efecto va en su ayuda. */
+  /* Refrigerante y Geoda (Capa 2): de a dos, en dos líneas, con el costo en brasa; el efecto va en su ayuda. */
   .fuego { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
   .fuego .mejora { padding: 0.4rem 0.9rem; font-size: 0.8125rem; }
   .fuego .mejora b { grid-column: 1 / span 2; }
@@ -319,7 +319,7 @@
     .mejora { padding-block: 0.5rem; }
     .romper { min-height: 3.25rem; padding-block: 0.55rem; }
     .formula { display: none; } /* la fórmula está en "Cómo funciona" */
-    .compacta .desglose { display: none; } /* con Esquirla de fuego y Geoda; los factores están en la ayuda del Espesor, como en el móvil */
+    .compacta .desglose { display: none; } /* con Refrigerante y Geoda; los factores están en la ayuda del Espesor, como en el móvil */
   }
   /* Móvil: la placa arriba, chica; la ficha debajo, sin las fórmulas (están en el tooltip y en "Cómo funciona"). */
   @media (max-width: 760px) {

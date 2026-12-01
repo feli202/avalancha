@@ -28,7 +28,8 @@ export function esquirlas(s: State, t: number, compras: number[]): State {
     const op: { c: number; hacer: (s: State) => State }[] = []
     for (const k of MEJORAS_ESCARCHA)
       if (puedeMejorarEscarcha(s, k)) op.push({ c: costoMejoraEscarchaLog10(k, s.escarcha.mejoras[k]), hacer: (x) => mejorarEscarcha(x, k) })
-    for (const p of equipadas(s)) if (puedePulir(s, p.id)) op.push({ c: costoPulidoLog10(s, p.nivel), hacer: (x) => pulir(x, p.id) })
+    // Capa 2 (limpieza.md): sin Pulido de reliquias desde la primera Fundición, como sim_capa2.py
+    for (const p of s.fuego.fundiciones ? [] : equipadas(s)) if (puedePulir(s, p.id)) op.push({ c: costoPulidoLog10(s, p.nivel), hacer: (x) => pulir(x, p.id) })
     if (!op.length) return s
     s = op.reduce((a, b) => (b.c < a.c ? b : a)).hacer(s)
     compras.push(t)

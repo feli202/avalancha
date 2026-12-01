@@ -30,9 +30,15 @@ const PU = CFG2.pulido
 const sinCompras = (s: State) => RF.compactacion2.K_por_compresion * s.fuego.compresiones * Math.max(1, fuerzaFuego(s, 'compactacion2')) + HO.mejoras.calor_latente.K * s.fuego.horno.calor_latente
 /** Temperatura de equilibrio en K, el techo de la actual: 300 + 700 × Brasas totales^0,12 + Compresión térmica + Calor latente + cargas 5. */
 export const tEquilibrio = (s: State) => TP.inicial + TP.por_brasa * s.fuego.brasasTotales ** TP.exp_brasas + sinCompras(s) + cicloCargas(s, 'teq_K')
-/** La Temperatura de antes del pulido (con Esquirla de fuego): al cargar una partida vieja pasa a ser la máxima. */
-export const tVieja = (s: State) =>
-  TP.inicial + TP.vieja.por_brasa * s.fuego.brasasTotales ** TP.vieja.exp_brasas * ESQ.esquirla_fuego.x ** s.fuego.compras.esquirla_fuego + sinCompras(s)
+/** La Temperatura de antes del pulido (con `esq` niveles de Esquirla de fuego): al cargar una partida vieja pasa a ser la máxima. */
+export const tVieja = (s: State, esq = 0) =>
+  TP.inicial + TP.vieja.por_brasa * s.fuego.brasasTotales ** TP.vieja.exp_brasas * TP.vieja.esquirla.x ** esq + sinCompras(s)
+/** Brasas gastadas en `L` niveles de Esquirla de fuego, que salió (limpieza.md): al cargar se devuelven. */
+export function brasasEsquirlaFuego(L: number) {
+  let b = 0
+  for (let i = 0; i < Math.min(L, 2000); i++) b += Math.round(TP.vieja.esquirla.costo0 * TP.vieja.esquirla.costo_x ** i)
+  return b
+}
 /** Temperatura máxima: el pico de la actual, nunca baja. */
 export const tMaxima = (s: State) => s.fuego.tMax
 /** Ignición (escalado_ignicion.md): 5.778 K de Temperatura máxima, el fin de la Capa 2. */
@@ -348,12 +354,11 @@ export const frenoCristales = (lc: number) =>
   lc > CFG.infinito_log10 + 1 ? CFG.infinito_log10 + (lc - CFG.infinito_log10) ** FU.cristales_soft_exp : lc
 
 export const COMPRAS_ESQUIRLAS = Object.keys(ESQ).filter((k) => !k.startsWith('_')) as CompraEsquirla[]
-/** Esquirla de fuego y Geoda: aparecen con la primera Fundición; el nivel L cuesta round(costo0 × costo_x^L) Brasas, sin tope. */
+/** Geoda: aparece con la primera Fundición; el nivel L cuesta round(costo0 × costo_x^L) Brasas, sin tope. */
 export const hayComprasEsquirlas = (s: State) => s.fuego.fundiciones > 0
 export const costoEsquirlaNivel = (k: CompraEsquirla, L: number) => Math.round(ESQ[k].costo0 * ESQ[k].costo_x ** L)
 export const costoEsquirla = (s: State, k: CompraEsquirla) => costoEsquirlaNivel(k, s.fuego.compras[k])
-/** Esquirla de fuego ya no se compra: no sube la Temperatura de equilibrio (pulido/calor_temple.md; limpieza.md devuelve sus Brasas). */
-export const puedeComprarEsquirla = (s: State, k: CompraEsquirla) => k !== 'esquirla_fuego' && hayComprasEsquirlas(s) && s.fuego.brasas >= costoEsquirla(s, k)
+export const puedeComprarEsquirla = (s: State, k: CompraEsquirla) => hayComprasEsquirlas(s) && s.fuego.brasas >= costoEsquirla(s, k)
 export const comprarEsquirla = (s: State, k: CompraEsquirla): State =>
   puedeComprarEsquirla(s, k)
     ? { ...s, fuego: { ...s.fuego, brasas: s.fuego.brasas - costoEsquirla(s, k), compras: { ...s.fuego.compras, [k]: s.fuego.compras[k] + 1 } } }

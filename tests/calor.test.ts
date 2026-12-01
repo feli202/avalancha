@@ -62,12 +62,13 @@ describe('las tres temperaturas', () => {
 })
 
 describe('guardado', () => {
-  const vieja = conFuego({ ...i0, cristales: INFINITO }, { brasasTotales: 600, fundiciones: 3, compras: { esquirla_fuego: 4, geoda: 0 }, compresiones: 100 })
+  const vieja = conFuego({ ...i0, cristales: INFINITO }, { brasasTotales: 600, fundiciones: 3, compresiones: 100 })
   it('la Temperatura vieja (con Esquirla de fuego) pasa a ser la máxima; la actual arranca en 300 K', () => {
     const d = JSON.parse(serializar(partida(vieja)))
     delete d.estado.fuego.tAct; delete d.estado.fuego.tMax; delete d.estado.fuego.temple
+    d.estado.fuego.compras = { esquirla_fuego: 4, geoda: 0 } // de antes de la limpieza: sus niveles cuentan para la T vieja
     const s = deserializar(JSON.stringify(d)).estado
-    expect(s.fuego.tMax).toBeCloseTo(tVieja(vieja), 9)
+    expect(s.fuego.tMax).toBeCloseTo(tVieja(vieja, 4), 9)
     expect(s.fuego.tMax).toBeGreaterThan(tEquilibrio(vieja)) // nadie pierde: la vieja era más alta que el equilibrio nuevo
     expect([s.fuego.tAct, s.fuego.temple]).toEqual([T0, 0])
   })

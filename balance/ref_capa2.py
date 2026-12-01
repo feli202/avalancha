@@ -141,7 +141,7 @@ for Ctot, crisol, cargas, fuegos in ((S2.INF, 0, 0, set()), (450.0, 1, 0, set())
     esc9['brasas'].append({'Ctot': Ctot, 'crisol': crisol, 'cargas': F.cargas_hechas(), 'fuegos': sorted(fuegos), 'brasas': S2.brasas_al_fundir(F, P(Ctot))})
 esc9['T'] = []
 for Btot, esqf, comps, cl in ((1, 0, 0, 0), (300, 4, 0, 1), (5000, 20, 1200, 3), (100000, 60, 40000, 6)):
-    F = S2.Fuego(); F.Btot = Btot; F.esqf['esquirla_fuego'] = esqf; F.horno['calor_latente'] = cl
+    F = S2.Fuego(); F.Btot = Btot; F.horno['calor_latente'] = cl
     for _ in range(comps): F.Tcomp += S2.RF['compactacion2']['K_por_compresion']  # como reset_run con Compresion termica
     caliente(F)
     esc9['T'].append({'Btot': Btot, 'esquirla_fuego': esqf, 'compresiones': comps, 'calor_latente': cl, 'T': F.T()})
@@ -149,7 +149,7 @@ esc9['esquirlas'] = []
 for logX, geoda in ((120.0, 0), (400.0, 3), (10195.0, 12)):
     F = S2.Fuego(); F.nF = 1; F.fuego = {'frio'}; F.esqf['geoda'] = geoda; J = S2.Jugador(F); J.logX = logX
     esc9['esquirlas'].append({'logX': logX, 'geoda': geoda, 'esq_log': S2.esq_log(F, J)})
-esc9['costos'] = {k: [S2.costo_esqf(k, L) for L in range(6)] for k in ('esquirla_fuego', 'geoda')}
+esc9['costos'] = {k: [S2.costo_esqf(k, L) for L in range(6)] for k in ('geoda',)}
 perm = S1.L1['estratos']['permeabilidad']; g0 = perm['suma_gamma']; base = (g0, S1.L1['estratos']['presion']['suma_w'], {})
 esc9['escalado'] = []
 for nF in (0, 1, 2, 5, 20, 21, 24, 45, 100):

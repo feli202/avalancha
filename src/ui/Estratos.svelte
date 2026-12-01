@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from 'svelte'
   // SPEC_CAPA1 §7.4 y correcciones, bloque 11: la pantalla de los Estratos. El embudo en 2D (render/estratosLienzo.ts, con su
   // física en un worker que solo vive mientras esta pantalla está abierta) y al costado la ficha del estrato elegido.
   import Decimal from 'break_infinity.js'
@@ -97,7 +98,8 @@
 
   let canvas = $state<HTMLCanvasElement>()
   let lienzo = $state.raw<EstratosLienzo>()
-  let foco = $state(0)
+  let foco = $state(untrack(() => (juego.horno && conHorno ? FONDO : 0))) // al entrar desde una conexión al Horno
+  $effect(() => { juego.horno = foco === FONDO })
   const abierto = $derived(foco < s.estratos.abiertos)
   const colores = $derived(ajustes.daltonismo ? COLORES_DALTONISMO : PALETAS[elegido('paleta', Object.keys(PALETAS), ajustes.paleta, juego.logros)])
 

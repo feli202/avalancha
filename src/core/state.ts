@@ -73,13 +73,13 @@ export interface State {
   defectos: { completos: string[]; actual: string; reintento: Record<string, number> }
   /** SPEC_CAPA1 §9. `abierta`: llegó al hito de la 1.1 (queda para siempre). `logX`: el espesor (log10). `esquirlas`: enteras
    * y chicas (unas decenas por ruptura), así que van como número. `total`: las que dio la Escarcha eterna (Eco frío). `reloj`: segundos desde la última ruptura. */
-  escarcha: { abierta: boolean; logX: number; esquirlas: number; total: number; mejoras: Record<MejoraEscarcha, number>; reloj: number }
+  escarcha: { abierta: boolean; logX: number; esquirlas: number; total: number; mejoras: Record<MejoraEscarcha, number>; reloj: number; pulido: number }
   /** Capa 2 (beta, core/fuego.ts): lo permanente, que la Fundición no reinicia. Brasas enteras y chicas (~1e5 en la Ignición),
    * así que van como número. `nodos`: los que tienen su nivel de fuego. La Temperatura sale de `brasasTotales`.
    * `repartos`: los 3 repartos del calor guardados (partes por sector, en el orden de SECTORES); `reparto`: el que se usa.
    * `vidrio`: el del Horno (fase 5); `horno`: nivel de cada mejora del Horno. `vuelta`: segundos de juego desde la última
    * Fundición (Inercia eterna, fase 6). `cargas`: la carga más alta hecha de cada Defecto, en el orden de DEFECTOS (0–5; 1 = la carga 1 para siempre, con Fallas;
-   * fase 8, defectos_cargas.md). `compras`: niveles de Esquirla de fuego y Geoda (se pagan con Brasas).
+   * fase 8, defectos_cargas.md). `compras`: niveles de Geoda (se paga con Brasas; Esquirla de fuego salió, limpieza.md).
    * `compresiones`: las hechas con Compresión térmica (cada una suma K a la Temperatura, fase 9).
    * Para los logros de fuego: `anterior`, segundos de la vuelta anterior (0: no hubo); `compro`, si en esta vuelta se compró un
    * nivel de fuego; `soloEscarcha`, si desde que empezó todo el calor estuvo en la Escarcha; `hechos`, los logros que ganó una
@@ -118,7 +118,7 @@ export const AUTOS_BETA = ['red', 'estratos_perm', 'estratos_pres', 'termostato'
 export const AUTOS = [...COMPRAS_AUTO, 'compresion_auto', 'infinito', 'escarcha', 'escarcha_mejoras', 'fundicion', ...AUTOS_BETA]
 export type MejoraEscarcha = 'crecimiento' | 'brillo' | 'umbral'
 export type MejoraHorno = keyof typeof CFG2.horno.mejoras
-export type CompraEsquirla = 'esquirla_fuego' | 'geoda'
+export type CompraEsquirla = 'geoda'
 
 const ceros = () => Array<number>(CFG1.estratos.cantidad).fill(0)
 
@@ -152,10 +152,10 @@ export const estadoInicial =(): State => ({
   relicario: { piezas: [], equipadas: [], pendiente: 0, faltan: 0, espera: [], foto: '', ultimo: '', regla: { modo: 'completar', orden: [...CFG1.relicario.tipos], fusionar: true, equipar: false } },
   estratos: { abiertos: 0, s: ceros(), perm: ceros(), pres: ceros() },
   defectos: { completos: [], actual: '', reintento: {} },
-  escarcha: { abierta: false, logX: 0, esquirlas: 0, total: 0, mejoras: { crecimiento: 0, brillo: 0, umbral: 0 }, reloj: 0 },
+  escarcha: { abierta: false, logX: 0, esquirlas: 0, total: 0, mejoras: { crecimiento: 0, brillo: 0, umbral: 0 }, reloj: 0, pulido: 0 },
   fuego: { brasas: 0, brasasTotales: 0, fundiciones: 0, nodos: [], repartos: CFG2.motor.repartos_iniciales.map((r) => [...r]), reparto: 0,
     vidrio: new Decimal(0), horno: { temperatura: 0, tiro: 0, crisol: 0, calor_latente: 0, templado: 0 }, vuelta: 0, cargas: DEFECTOS.map(() => 0),
-    compras: { esquirla_fuego: 0, geoda: 0 }, compresiones: 0, ultimoInfinitoLog10: 0, anterior: 0, compro: true, soloEscarcha: false, hechos: [],
+    compras: { geoda: 0 }, compresiones: 0, ultimoInfinitoLog10: 0, anterior: 0, compro: true, soloEscarcha: false, hechos: [],
     tAct: CFG2.temperatura.inicial, tMax: CFG2.temperatura.inicial, temple: 0,
     enfriando: false, pico: CFG2.temperatura.inicial, valle: CFG2.temperatura.inicial, alto: false, ciclos: 0, refrigerante: 0,
     optica: { lupa: 0, prisma: 0, espejo: 0, lente: 0 }, lupa: 'pila', espejo: '', hielo: [], fracEnf: 0 },

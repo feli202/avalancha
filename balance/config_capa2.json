@@ -21,9 +21,14 @@
   "_T": "Temperatura de equilibrio (pulido/calor_temple.md): T_eq = 300 + por_brasa * Brasas_totales^exp_brasas + Compresion termica + Calor latente. La actual sube hacia ella; la maxima es el pico de la actual",
   "vieja": {
    "por_brasa": 815,
-   "exp_brasas": 0.165
+   "exp_brasas": 0.165,
+   "esquirla": {
+    "costo0": 1,
+    "costo_x": 2,
+    "x": 1.02
+   }
   },
-  "_vieja": "solo para migrar: la Temperatura de antes del pulido (300 + 815 * B^0,165 * Esquirla de fuego + Compresion termica + Calor latente) pasa a ser la maxima",
+  "_vieja": "solo para migrar: la Temperatura de antes del pulido (300 + 815 * B^0,165 * esquirla.x^L + Compresion termica + Calor latente) pasa a ser la maxima; la Esquirla de fuego salio (pulido/limpieza.md) y al cargar se devuelven sus Brasas (nivel i costaba round(costo0 * costo_x^i))",
   "densidad_por_K": 0.001
  },
  "motor": {
@@ -233,11 +238,6 @@
   "esq_exp": 2
  },
  "esquirlas_fuego": {
-  "esquirla_fuego": {
-   "costo0": 1,
-   "costo_x": 2,
-   "x": 1.02
-  },
   "geoda": {
    "costo0": 1,
    "costo_x": 5,

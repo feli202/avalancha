@@ -4,7 +4,7 @@ import crudo from '../../balance/config_capa2.json'
 
 export interface Config2 {
   fundicion: { requisito_log10: number; brasas_desde_log10: number; M_B: number; brasas_exp: number; cristales_soft_exp: number; bot_multiplicar_x: number }
-  temperatura: { inicial: number; ignicion: number; por_brasa: number; exp_brasas: number; densidad_por_K: number; vieja: { por_brasa: number; exp_brasas: number } }
+  temperatura: { inicial: number; ignicion: number; por_brasa: number; exp_brasas: number; densidad_por_K: number; vieja: { por_brasa: number; exp_brasas: number; esquirla: { costo0: number; costo_x: number; x: number } } }
   motor: { efecto: Record<'pila' | 'red' | 'estratos' | 'escarcha' | 'relicario' | 'estratos_vidrio', number>; repartos_iniciales: number[][] }
   horno: {
     v0: number; exp_s8: number
@@ -13,8 +13,8 @@ export interface Config2 {
     }
   }
   escalado: { estratos_llenos_s8: number; estratos_por_fundicion: number; softcap_fundiciones: number }
-  /** Esquirla de fuego y Geoda: el nivel L cuesta round(costo0 × costo_x^L) Brasas; cada nivel multiplica ×x. */
-  esquirlas_fuego: Record<'esquirla_fuego' | 'geoda', { costo0: number; costo_x: number; x: number }>
+  /** Geoda: el nivel L cuesta round(costo0 × costo_x^L) Brasas; cada nivel multiplica ×x (Esquirla de fuego salió: limpieza.md). */
+  esquirlas_fuego: Record<'geoda', { costo0: number; costo_x: number; x: number }>
   /** Hito de Temperatura: desde T ≥ temperatura los Cristales crecen x × (los del último Infinito) por segundo. */
   cristales_por_segundo: { temperatura: number; x: number }
   /** El nivel de fuego de cada nodo de la Red (las claves son las de NODOS). */
