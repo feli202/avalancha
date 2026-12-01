@@ -1,0 +1,59 @@
+<script lang="ts">
+  // Pulido de la Capa 2: Camino a la Ignición (docs/capa2/pulido/motor.md). Un tubo de termómetro de 300 K a 5.778 K: lo
+  // lleno es la Temperatura máxima (permanente), la raya clara es la actual, la punteada es la de equilibrio (hasta dónde
+  // llegás hoy) y las marcas grabadas son los hitos de la capa (logros de Temperatura, Cristales/s e Ignición).
+  import { CFG2, tEquilibrio } from '../core'
+  import { txt } from '../strings'
+  import { juego } from './juego.svelte'
+
+  const c = txt.fuego.pagina.camino, k = txt.fuego.kelvin
+  const T0 = CFG2.temperatura.inicial, IGN = CFG2.temperatura.ignicion
+  const MARCAS = [
+    ['rojoVivo', CFG2.logros.normales.rojoVivo!], ['cristales', CFG2.cristales_por_segundo.temperatura], ['rojoBlanco', CFG2.logros.normales.rojoBlanco!], ['ignicion', IGN],
+  ] as const
+  const pos = (t: number) => Math.min(1, Math.max(0, (t - T0) / (IGN - T0)))
+  const s = $derived(juego.ver)
+  const max = $derived(s.fuego.tMax)
+  const teq = $derived(tEquilibrio(s))
+</script>
+
+<section class="camino" aria-labelledby="mot-camino">
+  <header>
+    <h2 id="mot-camino" class="placa-hierro">{txt.fuego.pagina.secciones.camino}</h2>
+    <span class="num falta">{max >= IGN ? c.llegaste : c.falta(k(IGN - max))}</span>
+  </header>
+  <div class="tubo" role="meter" aria-valuemin={T0} aria-valuemax={IGN} aria-valuenow={Math.floor(Math.min(IGN, max))} aria-label={c.barra(k(max), k(IGN))}
+    style:--max={pos(max)} style:--act={pos(s.fuego.tAct)} style:--eq={pos(teq)}>
+    <i class="lleno"></i><i class="act"></i><i class="eq"></i>
+    {#each MARCAS as [id, t] (id)}
+      <span class="marca" class:paso={max >= t} class:fin={id === 'ignicion'} style:--p={pos(t)}><b></b><small>{c.marcas[id]}<br /><span class="num">{k(t)}</span></small></span>
+    {/each}
+  </div>
+  <p class="num eqtxt">{c.tope(k(teq))}</p>
+</section>
+
+<style>
+  .camino { display: grid; gap: 0.35rem; min-width: 0; }
+  header { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+  .falta { font-size: 0.75rem; color: #b9a597; }
+  /* El tubo: vidrio oscuro con el mercurio de brasa adentro. */
+  .tubo { position: relative; height: 0.55rem; margin: 0.15rem 0 2.1rem; border-radius: 0.3rem; background: #120d0b; box-shadow: inset 0 0 0 1px #3a2e27, inset 0 1px 2px rgb(0 0 0 / 0.8); }
+  .tubo i { position: absolute; }
+  .lleno { inset: 0 auto 0 0; width: calc(var(--max) * 100%); min-width: 0.3rem; border-radius: 0.3rem; background: linear-gradient(90deg, #6e1206, #ff5a1f 55%, #ffd08a); box-shadow: 0 0 8px rgb(255 90 31 / 0.55); }
+  .act { left: calc(var(--act) * 100%); width: 2px; margin-left: -1px; top: -0.2rem; bottom: -0.2rem; background: #fff3e0; }
+  .eq { left: calc(var(--eq) * 100%); width: 0; top: -0.35rem; bottom: -0.35rem; border-left: 1px dashed #ffb27a; }
+  /* Las marcas grabadas debajo del tubo; las ya pasadas, en brasa. */
+  .marca { position: absolute; top: 100%; left: calc(var(--p) * 100%); translate: -50% 0; display: grid; justify-items: center; }
+  .marca.fin { translate: -100% 0; justify-items: end; }
+  .marca b { width: 1px; height: 0.35rem; background: #5a4a40; }
+  .marca small { margin-top: 0.1rem; font-size: 0.6875rem; line-height: 1.15; text-align: center; color: #7d6a5e; white-space: nowrap; }
+  .marca.fin small { text-align: right; }
+  .marca.paso b { background: #ffb27a; }
+  .marca.paso small { color: #ffb27a; }
+  p { margin: 0; font-size: 0.75rem; color: #8f7d71; }
+  /* Celular: las marcas no entran en una fila; una sí y una no bajan un renglón. */
+  @media (orientation: portrait) and (max-width: 1100px) {
+    .tubo { margin-bottom: 3.6rem; }
+    .marca:nth-of-type(even) b { height: 1.85rem; }
+  }
+</style>

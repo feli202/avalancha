@@ -9,7 +9,7 @@
   import { cubicOut } from 'svelte/easing'
   import {
     CFG2, SECTORES, abiertos, calor, densidadFuego, desenrollar, elegirReparto, etapaMotor, fraccionAngulo, moverBorde, partes, ponerBorde, ponerParte,
-    ponerReparto, posBorde, type Sector,
+    ponerReparto, posBorde, puedeEnfriar, frenos, type Sector,
   } from '../core'
   import { esBeta } from '../guardado/guardado'
   import { txt } from '../strings'
@@ -22,6 +22,10 @@
   import { fichaSector } from './motorRequisito'
   import { coloresSector } from './sectores'
   import HitosFundicion from './HitosFundicion.svelte'
+  import MotorCamino from './MotorCamino.svelte'
+  import MotorFlujo from './MotorFlujo.svelte'
+  import MotorFrenos from './MotorFrenos.svelte'
+  import MotorTemple from './MotorTemple.svelte'
   import Temple from './Temple.svelte'
 
   const m = txt.fuego.motor
@@ -31,6 +35,14 @@
 
   const s = $derived(juego.ver)
   let vista = $state<'reparto' | 'hitos'>('reparto')
+  // Celular: las secciones son tarjetas en fila (.rail) que se deslizan de costado; los puntos dicen en cuál estás.
+  const pg = txt.fuego.pagina
+  const tarjetas = $derived(['frenos', 'reparto', 'hitos', ...(puedeEnfriar(s) ? ['temple'] : []), 'flujo', 'camino'])
+  const avisos = $derived(frenos(s).length)
+  let rail = $state<HTMLDivElement>()
+  let enRail = $state(0)
+  const leerRail = () => { if (rail?.clientWidth) enRail = Math.round(rail.scrollLeft / rail.clientWidth) }
+  const irA = (n: number) => rail?.scrollTo({ left: n * rail.clientWidth, behavior: quieto() ? 'auto' : 'smooth' })
   // Temperatura actual (sube con las avalanchas) y máxima (permanente: Densidad e Ignición); el termómetro muestra las dos.
   const T = $derived(s.fuego.tAct)
   const Tmax = $derived(s.fuego.tMax)
@@ -307,21 +319,17 @@
 </script>
 
 <main class="motor" class:beta class:quieto={quieto()} class:calma={ajustes.calma} style:--t={t}>
-  <header class="medidor">
-    <div class="temp">
-      <span class="rot">{m.temperatura}</span>
-      <span class="k num">{txt.fuego.kelvin(T)}</span>
-      <span class="max num">{m.maxima(txt.fuego.kelvin(Tmax))}</span>
-      <span class="dens num">{m.densidad(formatoMult(densidadFuego(s)))}</span>
-    </div>
-    <div class="termo" role="meter" aria-valuemin={TP.inicial} aria-valuemax={TP.ignicion} aria-valuenow={Math.floor(Tmax)} aria-label={m.ignicion(txt.fuego.kelvin(TP.ignicion))}>
-      <i style:--p={t} style:--m={haciaIgnicion(Tmax)}></i><span class="num">{m.ignicion(txt.fuego.kelvin(TP.ignicion))}</span>
-    </div>
-    <div class="monedas">
-      {#if etapa >= 2}<div class="brasas vidrio"><span class="rot">{m.vidrio}</span><span class="num">{formato(s.fuego.vidrio)}</span></div>{/if}
-      <div class="brasas"><span class="rot">{txt.fuego.brasas}</span><span class="num">{formato(s.fuego.brasas)}</span></div>
-    </div>
-  </header>
+  <!-- Pulido (pulido/motor.md): la página de la capa. En la PC, el iris en el centro y las secciones alrededor (grid-template-areas);
+       en el celular, el iris arriba y las secciones como tarjetas que se deslizan de costado (.rail), sin scroll de página. -->
+  <div class="temp">
+    <span class="rot">{m.temperatura}</span>
+    <span class="k num">{txt.fuego.kelvin(T)}</span>
+    <span class="max num">{m.maxima(txt.fuego.kelvin(Tmax))} · {m.densidad(formatoMult(densidadFuego(s)))}</span>
+  </div>
+  <div class="monedas">
+    {#if etapa >= 2}<div class="brasas vidrio"><span class="rot">{m.vidrio}</span><span class="num">{formato(s.fuego.vidrio)}</span></div>{/if}
+    <div class="brasas"><span class="rot">{txt.fuego.brasas}</span><span class="num">{formato(s.fuego.brasas)}</span></div>
+  </div>
 
   <div class="escena">
     <div class="circulo" class:gl={usarGL} bind:this={circulo} style:--a={a / 104} style:--borde={fuego.borde} style:--medio={fuego.medio} style:--nucleo={fuego.nucleo}>
@@ -420,24 +428,31 @@
   </div>
 
   {#if esBeta(juego) && s.fuego.fundiciones > 0}
-    <!-- Pulido fase 5: Calentar / Enfriar y el medidor del ciclo del Temple, debajo del círculo. -->
-    <div class="temple"><Temple /></div>
+    <!-- El Corazón: Calentar / Enfriar y el medidor del ciclo del Temple, debajo del círculo. -->
+    <div class="corazon"><Temple /></div>
   {/if}
 
+  <!-- Celular: los puntos de las tarjetas (deslizar de costado o tocar uno). -->
+  <div class="puntos" role="tablist" aria-label={pg.tarjetas}>
+    {#each tarjetas as k, n (k)}
+      <button role="tab" aria-selected={n === enRail} aria-label={pg.secciones[k]} title={pg.secciones[k]} onclick={() => irA(n)}
+        class:aviso={k === 'frenos' && avisos > 0}><i></i></button>
+    {/each}
+  </div>
+  <div class="rail" bind:this={rail} onscroll={leerRail}>
+  <div class="tarjeta t-frenos"><MotorFrenos /></div>
   <div class="columna">
   {#if esBeta(juego)}
-    <!-- Pulido: la columna de la derecha muestra el Reparto o la escalera de los hitos de Fundición. -->
+    <!-- PC: la columna de la derecha muestra el Reparto o la escalera de los hitos de Fundición. -->
     <div class="vistas" role="tablist" aria-label={m.titulo}>
       <button role="tab" aria-selected={vista === 'reparto'} onclick={() => (vista = 'reparto')}>{m.reparto}</button>
       <button role="tab" aria-selected={vista === 'hitos'} onclick={() => (vista = 'hitos')}>{txt.fuego.hitos.vista}</button>
     </div>
   {/if}
-  {#if vista === 'hitos'}
-    <HitosFundicion />
-  {:else}
+  <div class="tarjeta t-reparto" class:otra={vista !== 'reparto'}>
   <section class="reparto" aria-labelledby="mot-reparto">
     <header>
-      <h2 id="mot-reparto">{m.reparto}</h2>
+      <h2 id="mot-reparto" class="placa-hierro">{m.reparto}</h2>
       <div class="guardados" role="radiogroup" aria-label={m.reparto}>
         {#each s.fuego.repartos as r, k}
           <button role="radio" aria-checked={s.fuego.reparto === k} aria-label={m.guardado(k)} title={m.guardado(k)} onclick={() => (juego.s = elegirReparto(juego.s, k))}>
@@ -464,7 +479,12 @@
     <p class="iris">{proximo ? m.abreCon(txt.fuego.nombres[ABRE[proximo]!]) : m.abierto}</p>
     <p class="que">{m.que(txt.fuego.kelvin(TP.inicial))}</p>
   </section>
-  {/if}
+  </div>
+  <div class="tarjeta t-hitos" class:otra={vista !== 'hitos'}><HitosFundicion /></div>
+  </div>
+  {#if puedeEnfriar(s)}<div class="tarjeta t-temple"><MotorTemple /></div>{/if}
+  <div class="tarjeta t-flujo"><MotorFlujo /></div>
+  <div class="tarjeta t-camino"><MotorCamino /></div>
   </div>
 
   {#if ficha && datos}
@@ -487,42 +507,56 @@
   /* Basalto y brasa: casi negro con un calor rojizo que sube desde el centro. Nada de hielo ni de tarjetas: piedra tallada,
      líneas de 1 px y el fuego como única fuente de luz. */
   .motor {
-    --brasa: #ff8a3d; --piedra: #2b2420; --ceniza: #b9a597;
+    --brasa: #ff8a3d; --piedra: #2b2420; --ceniza: #b9a597; --hierro: #3a2e27;
     position: fixed; inset: 0; z-index: 4; overflow: hidden; color: #f3e6dc;
-    display: grid; grid-template-columns: minmax(0, 1fr) 21rem; grid-template-rows: auto minmax(0, 1fr); gap: 0.5rem 2.5rem;
-    padding: 2rem 2.5rem 2rem 7rem;
+    /* La sala de máquinas: el iris en el centro; a la izquierda los testigos, los caños y el Temple; a la derecha el Reparto. */
+    display: grid; gap: 0.6rem 2.25rem;
+    grid-template-columns: 17rem minmax(0, 1fr) 20rem;
+    grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+    grid-template-areas: 'tmp cam mon' 'fre esc der' 'flu esc der' 'tem esc der' 'tem cor der';
+    padding: 1.75rem 2.5rem 1.5rem 7rem;
     background:
-      radial-gradient(55% 60% at 42% 55%, rgb(120 36 10 / calc(0.18 + var(--t) * 0.25)), transparent 70%),
+      radial-gradient(40% 55% at 50% 52%, rgb(120 36 10 / calc(0.18 + var(--t) * 0.25)), transparent 70%),
       radial-gradient(120% 90% at 50% 120%, #1a0c07, transparent 60%),
       radial-gradient(130% 100% at 40% 0%, #120c0b, #050405 70%);
     animation: entrar 0.4s ease-out;
   }
   @keyframes entrar { from { opacity: 0; } }
 
-  .medidor { grid-column: 1 / -1; display: flex; align-items: end; gap: 1.5rem 3rem; flex-wrap: wrap; }
-  .temp { display: grid; }
+  .temp { grid-area: tmp; display: grid; align-content: end; }
   .rot { font-size: 0.8125rem; color: var(--ceniza); letter-spacing: 0.02em; }
   .k {
-    font-size: clamp(2.25rem, 4vw, 3.5rem); font-weight: 600; line-height: 1; letter-spacing: -0.03em;
+    font-size: clamp(2.25rem, 4vw, 3.25rem); font-weight: 600; line-height: 1; letter-spacing: -0.03em;
     background: linear-gradient(#fff3d6, #ffb067 55%, #ff6a2a); background-clip: text; color: transparent;
   }
-  .dens { margin-top: 0.3rem; font-size: 0.875rem; color: #ffb27a; }
-  .max { font-size: 0.75rem; color: var(--ceniza); }
-  /* El termómetro: de 300 K a la Ignición, una veta de brasa en la piedra. */
-  .termo { display: grid; gap: 0.35rem; flex: 1; max-width: 22rem; min-width: 10rem; padding-bottom: 0.3rem; }
-  .termo i { position: relative; display: block; height: 3px; background: rgb(255 255 255 / 0.08); }
-  .termo i::before { content: ''; position: absolute; inset: 0 auto 0 0; width: calc(var(--m) * 100%); background: rgb(255 90 31 / 0.25); }
-  .termo i::after {
-    content: ''; position: absolute; inset: 0 auto 0 0; width: calc(var(--p) * 100%); min-width: 3px;
-    background: linear-gradient(to right, #6e1206, #ff5a1f 60%, #ffd08a); box-shadow: 0 0 6px #ff5a1f;
-  }
-  .termo span { font-size: 0.75rem; color: var(--ceniza); text-align: right; }
-  .monedas { display: flex; gap: 1.5rem; margin-left: auto; }
+  .max { margin-top: 0.3rem; font-size: 0.75rem; color: #ffb27a; }
+  .monedas { grid-area: mon; display: flex; gap: 1.5rem; justify-content: end; align-items: end; padding-top: 1.5rem; }
   .brasas { display: grid; justify-items: end; }
   .vidrio .num { color: #ffd59a; }
   .brasas .num { font-size: 1.5rem; font-weight: 600; color: var(--brasa); line-height: 1; }
 
-  .escena { position: relative; display: grid; place-items: center; min-height: 0; min-width: 0; container-type: size; }
+  /* En la PC las tarjetas no son tarjetas: la fila (.rail) se disuelve y cada sección va a su lugar alrededor del iris. */
+  .rail, .columna { display: contents; }
+  .puntos { display: none; }
+  .tarjeta { min-width: 0; min-height: 0; }
+  .t-frenos { grid-area: fre; }
+  .t-flujo { grid-area: flu; display: grid; }
+  .t-temple { grid-area: tem; align-self: end; }
+  .t-camino { grid-area: cam; align-self: end; }
+  .t-reparto, .t-hitos { grid-area: der; display: grid; padding-top: 3.25rem; } /* debajo de las pestañas */
+  .otra { display: none; }
+  .corazon { grid-area: cor; min-width: 0; }
+  /* El título de cada sección: una chapa de hierro remachada a una viga que corre hacia la derecha. */
+  .motor :global(.placa-hierro) {
+    display: flex; flex: 1; align-items: center; gap: 0.5rem; margin: 0; font-size: 0.9375rem; font-weight: 600; color: #ffd9b0;
+  }
+  .motor :global(.placa-hierro)::before {
+    content: ''; flex: none; width: 0.4rem; height: 0.4rem; border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #8a7466, #2b221d 70%); box-shadow: 0 0 0 1px #120d0b;
+  }
+  .motor :global(.placa-hierro)::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, var(--hierro), transparent); }
+
+  .escena { grid-area: esc; position: relative; display: grid; place-items: center; min-height: 0; min-width: 0; container-type: size; }
   .circulo { position: relative; width: min(100cqw, 100cqh); aspect-ratio: 1; }
   .circulo > * { position: absolute; inset: 0; }
   svg { width: 100%; height: 100%; overflow: visible; touch-action: none; }
@@ -616,13 +650,7 @@
   .orbita { inset: 0; }
   @keyframes gira { to { transform: rotate(360deg); } }
 
-  /* La columna de la derecha: las pestañas (beta) y el Reparto o los Hitos. */
-  .columna { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 0.75rem; min-height: 0; grid-column: 2; grid-row: 2 / span 2; }
-  /* El Temple, debajo del círculo (la fila de abajo de la primera columna; sin él, esa fila queda vacía y sin alto). */
-  .motor { grid-template-rows: auto minmax(0, 1fr) auto; }
-  .temple { grid-column: 1; grid-row: 3; min-width: 0; }
-  .columna > :only-child { grid-row: 1 / -1; }
-  .vistas { display: flex; border-bottom: 1px solid rgb(255 220 190 / 0.12); }
+  .vistas { grid-area: der; align-self: start; display: flex; border-bottom: 1px solid rgb(255 220 190 / 0.12); }
   .vistas button {
     flex: 1; min-height: 2.75rem; padding: 0 0.5rem; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px;
     background: none; color: var(--ceniza); font: inherit; font-size: 0.875rem; cursor: var(--mano, pointer);
@@ -635,6 +663,9 @@
   .reparto { display: grid; align-content: safe center; gap: 0.75rem; min-height: 0; overflow-y: auto; }
   .reparto p { margin: 0; }
   .reparto header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+  /* PC: la pestaña ya lo nombra; el título queda para los lectores de pantalla (en el celular se ve, no hay pestañas). */
+  .reparto header h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .reparto header { justify-content: end; }
   h2 { margin: 0; font-size: 1.0625rem; font-weight: 600; }
   .guardados { display: flex; gap: 0.25rem; }
   .guardados button {
@@ -669,24 +700,53 @@
   .iris { font-size: 0.8125rem; color: #ffb27a; }
   .que { font-size: 0.8125rem; line-height: 1.45; color: var(--ceniza); }
 
-  @media (max-width: 1100px) { .motor { grid-template-columns: minmax(0, 1fr) 18rem; gap: 0.5rem 1.5rem; } }
+  /* PC angosta (1024–1280): columnas más finas. */
+  @media (max-width: 1280px) { .motor { grid-template-columns: 15rem minmax(0, 1fr) 18rem; gap: 0.6rem 1.5rem; } }
   @media (orientation: landscape) and (max-height: 800px) { li { padding-block: 0.5rem; } }
   /* 1280×720 y más bajo: filas más juntas, para que la explicación de abajo entre entera. */
   @media (orientation: landscape) and (max-height: 740px) { li { padding-block: 0.3rem; } .reparto { gap: 0.5rem; } }
 
-  /* Vertical (celular): medidor arriba, el círculo en el medio, el reparto abajo, compacto. */
+  /* Vertical (celular): la temperatura arriba, el iris, Calentar / Enfriar, y abajo las secciones como tarjetas de hierro que se
+     deslizan de costado (scroll-snap). La pantalla no scrollea: cada tarjeta, si no entra, scrollea adentro. */
   @media (orientation: portrait) and (max-width: 1100px) {
-    .motor { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto auto; gap: 0.25rem; padding: 3.5rem 1rem calc(var(--nav) + 0.5rem); }
-    .columna { grid-column: 1; grid-row: 4; }
-    .medidor { gap: 0.25rem 1rem; flex-wrap: nowrap; align-items: center; }
+    .motor {
+      grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto minmax(0, 1fr) auto auto clamp(10.5rem, 28svh, 15rem);
+      grid-template-areas: 'tmp mon' 'esc esc' 'cor cor' 'pun pun' 'rail rail';
+      gap: 0.3rem 1rem; padding: 3.5rem 1rem calc(var(--nav) + 0.5rem);
+    }
     .k { font-size: 2rem; }
-    .dens { margin-top: 0.15rem; font-size: 0.75rem; }
-    .termo { display: none; }
+    .max { margin-top: 0.15rem; }
+    .monedas { padding-top: 0; gap: 0.9rem; }
     .brasas .num { font-size: 1.25rem; }
-    .monedas { gap: 0.9rem; }
-    .reparto { gap: 0.25rem; }
-    .columna { gap: 0.25rem; }
-    .vistas button { min-height: 2.25rem; font-size: 0.8125rem; }
+    .puntos { grid-area: pun; display: flex; justify-content: center; }
+    .puntos button { display: grid; place-items: center; width: 2.25rem; height: 1.6rem; padding: 0; border: 0; background: none; cursor: pointer; }
+    .puntos i { width: 0.45rem; height: 0.45rem; border-radius: 50%; background: #3a2e27; box-shadow: 0 0 0 1px #5a4a40; transition: background-color 0.2s; }
+    .puntos [aria-selected='true'] i { background: var(--brasa); box-shadow: 0 0 0 1px #ffd9b0; }
+    .puntos .aviso i { background: #c2410c; }
+    .puntos button:focus-visible { outline: 2px solid #ffd9b0; outline-offset: -2px; }
+    .rail {
+      grid-area: rail; display: flex; gap: 0.75rem; min-height: 0; overflow-x: auto; overflow-y: hidden;
+      scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none;
+    }
+    .rail::-webkit-scrollbar { display: none; }
+    .columna { display: contents; }
+    .vistas { display: none; }
+    .otra { display: grid; }
+    /* La tarjeta: una chapa de hierro con un remache en cada esquina. */
+    .tarjeta {
+      flex: 0 0 100%; align-self: stretch; scroll-snap-align: start; scroll-snap-stop: always; display: grid; align-content: start; overflow-y: auto;
+      padding: 0.7rem 0.9rem 0.8rem; border: 1px solid var(--hierro);
+      background:
+        radial-gradient(circle at 0.45rem 0.45rem, #5a4a40 1.5px, transparent 2.5px), radial-gradient(circle at calc(100% - 0.45rem) 0.45rem, #5a4a40 1.5px, transparent 2.5px),
+        radial-gradient(circle at 0.45rem calc(100% - 0.45rem), #5a4a40 1.5px, transparent 2.5px), radial-gradient(circle at calc(100% - 0.45rem) calc(100% - 0.45rem), #5a4a40 1.5px, transparent 2.5px),
+        linear-gradient(#17110e, #0f0b09);
+    }
+    .t-reparto, .t-hitos { padding-top: 0.7rem; }
+    .t-flujo, .t-hitos { grid-template-rows: minmax(0, 1fr); overflow: hidden; } /* su lista scrollea adentro */
+    .t-hitos { display: grid; }
+    .reparto { gap: 0.25rem; align-content: start; overflow: visible; }
+    .reparto header { justify-content: space-between; }
+    .reparto header h2 { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
     h2 { font-size: 0.9375rem; }
     li { padding: 0.15rem 0; gap: 0 0.6rem; grid-template-columns: 1.1rem minmax(0, 1fr) auto; }
     .efecto { font-size: 0.75rem; margin-top: -0.4rem; padding-bottom: 0.25rem; }
@@ -694,10 +754,11 @@
     .iris { font-size: 0.75rem; }
   }
   @media (orientation: portrait) and (max-width: 1100px) and (max-height: 720px) {
-    .motor { padding-top: 3.1rem; }
+    .motor { padding-top: 3.1rem; gap: 0.2rem 1rem; }
     .k { font-size: 1.625rem; }
     .rot { font-size: 0.6875rem; }
     .guardados button { min-height: 2.5rem; padding: 0.15rem 0.3rem; }
     .iris { display: none; }
   }
+  @media (prefers-reduced-motion: reduce) { .puntos i { transition: none; } }
 </style>

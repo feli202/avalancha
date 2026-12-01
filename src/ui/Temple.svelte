@@ -3,7 +3,7 @@
   // modos y el medidor del ciclo con el pico y el valle. Chico (al lado de la pila, en la Arena): un botón que cambia de modo.
   // Solo en partidas beta con Fundiciones (lo decide quien lo usa).
   import {
-    CFG2, autoActivo, cambiarModo, enfriando, proximoUmbralTemple, puedeEnfriar, tEquilibrio, templeCiclo, UMBRALES_TEMPLE,
+    CFG2, autoActivo, cambiarModo, enfriando, puedeEnfriar, tEquilibrio, templeCiclo,
   } from '../core'
   import { txt } from '../strings'
   import { formatoMult } from './formato'
@@ -27,7 +27,6 @@
   /** Dónde cae una temperatura en el medidor: 300 K a la izquierda, la de equilibrio a la derecha. */
   const pos = (k: number) => Math.min(1, Math.max(0, (k - T0) / Math.max(1, teq - T0)))
   const n2 = (x: number) => formatoMult(x)
-  const proximo = $derived(proximoUmbralTemple(s))
   const k = (x: number) => txt.fuego.kelvin(x)
 
   const modo = (enfriar: boolean) => (juego.s = cambiarModo(juego.s, enfriar))
@@ -62,14 +61,13 @@
         <span class="pico" style:--p={pos(f.pico)} aria-hidden="true"></span>
         <span class="valle" style:--p={pos(f.valle)} aria-hidden="true"></span>
       </div>
-      <p class="num"><b>{tt.temple} {n2(f.temple)}</b> · {tt.ciclos(f.ciclos)} · <span class="eq">{tt.eq(k(teq))}</span></p>
-      <p class="num nota">
+      <!-- El Temple, los ciclos y el próximo umbral están en la sección Temple del Motor (MotorTemple.svelte). -->
+      <p class="num"><span class="eq">{tt.eq(k(teq))}</span> · <span class="nota">
         {#if !puede}{tt.sinEscarcha(txt.fuego.nombres.frio)}
         {:else if f.alto}{tt.cierra(n2(PT.bajo), n2(templeCiclo(f.pico, PT.bajo * teq)))}
         {:else}{tt.abre(n2(PT.alto))}{/if}
-        {#if termo}{' '}{tt.termostato(n2(s.automat.termostato.alto), n2(s.automat.termostato.bajo))}
-        {:else if proximo !== undefined && puede}<span class="prox">{' '}{tt.proximo(proximo.toLocaleString(txt.locale), tt.umbrales[UMBRALES_TEMPLE.indexOf(proximo)])}</span>{/if}
-      </p>
+        {#if termo}{' '}{tt.termostato(n2(s.automat.termostato.alto), n2(s.automat.termostato.bajo))}{/if}
+      </span></p>
     </div>
   </section>
 {/if}
@@ -94,8 +92,6 @@
 
   .ciclo { display: grid; gap: 0.3rem; min-width: 0; }
   p { margin: 0; font-size: 0.8125rem; color: #b9a597; line-height: 1.35; }
-  p b { color: #ffd9b0; font-weight: 600; }
-  .frio p b { color: var(--frio); }
   .nota { color: #8f7d71; }
   /* El medidor del ciclo: de 300 K a la de equilibrio; marcas del 30 % y del 70 %, el pico (▲ arriba) y el valle (▼ abajo). */
   .barra { position: relative; height: 0.5rem; margin: 0.45rem 0; background: rgb(255 255 255 / 0.07); }
@@ -124,7 +120,6 @@
     .modos button { flex: 1; justify-content: center; min-height: 2.5rem; }
     .barra { margin: 0.4rem 0 0.35rem; }
     p { font-size: 0.75rem; }
-    .prox { display: none; } /* en el celular el círculo necesita el lugar; el próximo umbral sigue en la Ayuda */
   }
   @media (orientation: portrait) and (max-width: 1100px) and (max-height: 720px) { .nota { display: none; } }
 </style>

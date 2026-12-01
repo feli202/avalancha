@@ -56,6 +56,8 @@ export interface Config2 {
     refrigerante: { c0: number; paso: number; suma: number }; tiro: { calor: number; flujo_por_kK: number }
     nodos: { deshielo: { refrigerante_gratis: number } }
     brasas: { primera_min: number; V_max: number; V_max_sin_fusion: number }
+    /** Qué te frena (Motor): reglas en orden de prioridad, como mucho `max` avisos a la vez (motorPagina.ts). */
+    frenos: { max: number; reglas: { id: string; x?: number; alto?: number; bajo?: number }[] }
   }
 }
 

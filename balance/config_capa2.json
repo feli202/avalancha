@@ -806,6 +806,19 @@
   "_optica": "costo (log10 de Vidrio) del nivel L = c0 + paso * L + cub * L^3 / 6; Espejo ademas round(brasas0 * brasas_x^L) Brasas, Lente 10^round(esq0 + esq_paso * L) Esquirlas. Lupa: sector x (1 + x * raiz(nivel)), los otros x (1 - otros); Prisma: colores x (1 + x * nivel * (1 + (T - 300) / 1000)); Espejo: base + fuerza_paso * (nivel - 1) del fuego copiado; Lente: guarda 1 - q^nivel del pico al enfriar",
   "_hitos": "hito -> cantidad de Fundiciones (en este orden); hitos_cristales_log10: con cristales_1e50, cada vuelta arranca con 10^esto Cristales",
   "_defectos": "carga n (4 y 5): meta + k * (n - 1) * k_x[n]; carga 4 suma la regla de carga 1 de la pareja (+4 en el orden de DEFECTOS); calor5: regla de calor de la carga 5; optica4 y ciclo5: premios",
-  "_bot": "control, bot_margen_fuente y objetivos: solo el simulador (objetivos = filas de pulido/ritmo.md: [hito, desde h, hasta h, evento])"
+  "_bot": "control, bot_margen_fuente y objetivos: solo el simulador (objetivos = filas de pulido/ritmo.md: [hito, desde h, hasta h, evento])",
+  "frenos": {
+   "max": 2,
+   "reglas": [
+    {"id": "fundir_da", "x": 3},
+    {"id": "cerrar_ciclo", "alto": 0.95},
+    {"id": "recalentar"},
+    {"id": "horno_frio", "bajo": 0.3},
+    {"id": "escarcha_sin_calor", "bajo": 0.001},
+    {"id": "nodo_fuego"},
+    {"id": "refrigerante"}
+   ]
+  },
+  "_frenos": "Que te frena (Motor, pulido/motor.md): avisos por reglas, en este orden de prioridad, como mucho max a la vez. fundir_da: la proxima Fundicion multiplica las Brasas totales por x o mas; cerrar_ciclo: calentando a mano con T actual >= alto * T_eq; recalentar: enfriando con el ciclo ya cerrado; horno_frio: Horno encendido con T actual < bajo * T_eq; escarcha_sin_calor: sector Escarcha abierto con parte < bajo; nodo_fuego: Brasas para un fuego en nv4; refrigerante: Esquirlas para un nivel. Solo interfaz: el simulador no los usa"
  }
 }
