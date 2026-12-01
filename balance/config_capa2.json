@@ -131,7 +131,7 @@
   },
   "frio": {
    "nombre": "Escarcha eterna",
-   "precio": 12
+   "precio": 2
   },
   "inercia": {
    "nombre": "Inercia eterna",
@@ -188,7 +188,7 @@
    "vidrio_log_por_eco": 0.001
   },
   "deshielo": {
-   "nombre": "Deshielo automatico",
+   "nombre": "Deshielo",
    "precio": 472
   },
   "cristalografia2": {
@@ -438,7 +438,6 @@
    "red_fuego.memoria.precio": 1,
    "red_fuego.sedimentacion.precio": 2,
    "red_fuego.estratos.precio": 1,
-   "red_fuego.frio.precio": 2,
    "red_fuego.compactacion.precio": 3,
    "red_fuego.eco.precio": 5,
    "red_fuego.cascada_plus.precio": 118,
@@ -473,7 +472,14 @@
    "enfriar_k": 0.004,
    "escarcha_enfriar_x": 1.0,
    "frac_enf_s": 300,
-   "bot_tmax": 0.95
+   "bot_tmax": 0.95,
+   "termostato": {
+    "alto": 0.9,
+    "bajo": 0.3,
+    "alto_max": 0.99,
+    "bajo_min": 0.05
+   },
+   "_termostato": "umbrales del Termostato (fraccion de la T de equilibrio): enfria al llegar a alto y calienta debajo de bajo; el jugador mueve alto entre temperatura.alto y alto_max, y bajo entre bajo_min y temperatura.bajo (un ciclo pide pasar el 70 % y bajar del 30 %)"
   },
   "temple": {
    "exp": 2,

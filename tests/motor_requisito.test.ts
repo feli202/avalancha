@@ -28,11 +28,12 @@ describe('ficha de los sectores cerrados del Motor', () => {
     })
   })
 
-  it('Escarcha (Escarcha eterna): nodo Frío completo, 3 / 12 Brasas', () => {
+  it('Escarcha (Escarcha eterna): nodo Frío completo, 3 Brasas de las que pide', () => {
     const f = fichaSector(vuelta(), 'escarcha', es)!
     expect(f.titulo).toBe('Escarcha')
     expect(f.que).toBe('Se abre al encender Escarcha eterna: la llama del nodo Frío de la Red, con el nodo en nivel 4 en esta vuelta.')
-    expect(f.filas).toEqual([{ texto: 'Frío nv 4 / 4', p: 1 }, { texto: '3 / 12 Brasas', p: 3 / 12 }])
+    const precio = CFG2.red_fuego.frio.precio
+    expect(f.filas).toEqual([{ texto: 'Frío nv 4 / 4', p: 1 }, { texto: `3 / ${precio} Brasas`, p: Math.min(1, 3 / precio) }])
   })
 
   it('Relicario (Relicario de fuego): nodo Engarces en 0, 3 / 100 Brasas; en inglés también', () => {

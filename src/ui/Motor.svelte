@@ -22,6 +22,7 @@
   import { fichaSector } from './motorRequisito'
   import { coloresSector } from './sectores'
   import HitosFundicion from './HitosFundicion.svelte'
+  import Temple from './Temple.svelte'
 
   const m = txt.fuego.motor
   const TP = CFG2.temperatura
@@ -418,6 +419,11 @@
     </div>
   </div>
 
+  {#if esBeta(juego) && s.fuego.fundiciones > 0}
+    <!-- Pulido fase 5: Calentar / Enfriar y el medidor del ciclo del Temple, debajo del círculo. -->
+    <div class="temple"><Temple /></div>
+  {/if}
+
   <div class="columna">
   {#if esBeta(juego)}
     <!-- Pulido: la columna de la derecha muestra el Reparto o la escalera de los hitos de Fundición. -->
@@ -611,7 +617,10 @@
   @keyframes gira { to { transform: rotate(360deg); } }
 
   /* La columna de la derecha: las pestañas (beta) y el Reparto o los Hitos. */
-  .columna { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 0.75rem; min-height: 0; }
+  .columna { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 0.75rem; min-height: 0; grid-column: 2; grid-row: 2 / span 2; }
+  /* El Temple, debajo del círculo (la fila de abajo de la primera columna; sin él, esa fila queda vacía y sin alto). */
+  .motor { grid-template-rows: auto minmax(0, 1fr) auto; }
+  .temple { grid-column: 1; grid-row: 3; min-width: 0; }
   .columna > :only-child { grid-row: 1 / -1; }
   .vistas { display: flex; border-bottom: 1px solid rgb(255 220 190 / 0.12); }
   .vistas button {
@@ -667,7 +676,8 @@
 
   /* Vertical (celular): medidor arriba, el círculo en el medio, el reparto abajo, compacto. */
   @media (orientation: portrait) and (max-width: 1100px) {
-    .motor { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; gap: 0.25rem; padding: 3.5rem 1rem calc(var(--nav) + 0.5rem); }
+    .motor { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto auto; gap: 0.25rem; padding: 3.5rem 1rem calc(var(--nav) + 0.5rem); }
+    .columna { grid-column: 1; grid-row: 4; }
     .medidor { gap: 0.25rem 1rem; flex-wrap: nowrap; align-items: center; }
     .k { font-size: 2rem; }
     .dens { margin-top: 0.15rem; font-size: 0.75rem; }

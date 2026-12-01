@@ -244,6 +244,15 @@ export class PilaVisual {
   }
   private escarchaX = -1
 
+  /** Capa 2, Enfriar (el Temple): la pila escarchada, 0..1. */
+  set frio(x: number) {
+    if (x === this.frioX) return
+    this.frioX = x
+    this.lz.frio = x
+    this.redibujar = true
+  }
+  private frioX = 0
+
   /** Fondo detrás de la pila (FONDOS). El Fractal carga la pila llena la primera vez. */
   set fondo(id: string) {
     this.lz.fondo = id

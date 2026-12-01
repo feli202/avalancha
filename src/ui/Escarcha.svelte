@@ -8,6 +8,7 @@
     escarchaActiva, escarchaEterna, esquirlasAlRomper, esquirlasPorSegundo, extraSector, factoresCrecimiento, faltaRuptura, mejorarEscarcha, puedeMejorarEscarcha, puntoRuptura,
     puedeRomperEscarcha, romperEscarcha, type MejoraEscarcha, type State,
     CFG2, COMPRAS_ESQUIRLAS, comprarEsquirla, costoEsquirla, geodaX, hayComprasEsquirlas, puedeComprarEsquirla, type CompraEsquirla,
+    comprarRefrigerante, costoRefrigerante, tieneFuego, nivelesRefrigerante, puedeComprarRefrigerante, puedeEnfriar, refrigeranteX,
   } from '../core'
   import { txt } from '../strings'
   import { quieto } from './ajustes.svelte'
@@ -63,6 +64,15 @@
   const tipCompra = (k: CompraEsquirla) => (): Tip => {
     const L = juego.s.fuego.compras[k]
     return { titulo: t.fuego[k][0], que: `${t.fuego[k][1](formatoMult(CFG2.esquirlas_fuego[k].x))} ${t.tenesBrasas(formato(juego.s.fuego.brasas))}`, hielo: true, ahora: t.ahora(efectoCompra(k, L)), prox: t.siguiente(efectoCompra(k, L + 1)) }
+  }
+
+  // Pulido fase 5: Refrigerante, con Esquirlas (Enfriar más rápido), donde estaba Esquirla de fuego.
+  const PR = CFG2.pulido
+  const tipRefrigerante = (): Tip => {
+    const g = tieneFuego(juego.s, 'deshielo') ? t.refrigeranteGratis(String(PR.nodos.deshielo.refrigerante_gratis)) : ''
+    const conL = (L: number) => ({ ...juego.s, fuego: { ...juego.s.fuego, refrigerante: L } })
+    return { titulo: t.refrigerante, que: t.refrigeranteQue(formatoMult(PR.refrigerante.suma), g), hielo: true,
+      ahora: t.ahora(t.refrigeranteEfecto(formatoMult(refrigeranteX(juego.s)))), prox: t.siguiente(t.refrigeranteEfecto(formatoMult(refrigeranteX(conL(juego.s.fuego.refrigerante + 1))))) }
   }
 
   function hacer(n: State) {
@@ -201,6 +211,12 @@
         {/each}
         {#if hayComprasEsquirlas(s)}
           <div class="fuego">
+            {#if puedeEnfriar(s)}
+              <button class="mejora gema" aria-disabled={!puedeComprarRefrigerante(s)} onclick={() => hacer(comprarRefrigerante(juego.s))} use:ayuda={tipRefrigerante}>
+                <b>{t.refrigerante}</b>
+                <span class="nv">{t.nv(nivelesRefrigerante(s))}</span><span class="costo num">{formato(costoRefrigerante(s), true)}</span>
+              </button>
+            {/if}
             {#each COMPRAS_ESQUIRLAS.filter((k) => k !== 'esquirla_fuego') as k (k)}<!-- pulido: Esquirla de fuego se va (limpieza.md) -->
               {@const L = s.fuego.compras[k]}
               <button class="mejora gema fuego" aria-disabled={!puedeComprarEsquirla(s, k)} onclick={() => hacer(comprarEsquirla(juego.s, k))} use:ayuda={tipCompra(k)}>

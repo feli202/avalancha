@@ -76,11 +76,12 @@ describe('Escarcha eterna', () => {
     expect((a.s.escarcha.esquirlas - s.escarcha.esquirlas) / (360 * esquirlasPorSegundo(s))).toBeCloseTo(1, 2) // relativo: Esquirlas/s crece un poco en la hora
     expect(a.escarchaAntes).toBe(s.escarcha.logX)
   })
-  it('Deshielo automático compra las tres mejoras, la más barata primero; Romper la Escarcha ya no existe', () => {
+  it('el automático de las mejoras (hito 3) compra las tres, la más barata primero; Romper la Escarcha ya no existe', () => {
     const s = { ...desde(c, { deshielo: 4 }), escarcha: { ...desde(c).escarcha, esquirlas: 1e12 } }
     expect(autoDisponible(s, 'escarcha')).toBe(false)
     expect(autoDisponible(s, 'escarcha_mejoras')).toBe(false)
-    const d = conFuego(s, [...c.fuegos, 'deshielo'])
+    expect(autoDisponible(conFuego(s, [...c.fuegos, 'deshielo']), 'escarcha_mejoras')).toBe(false) // Deshielo de fuego ahora da Refrigerante
+    const d = { ...s, fuego: { ...s.fuego, fundiciones: CFG2.pulido.hitos.escarcha_auto } }
     expect(autoDisponible(d, 'escarcha_mejoras')).toBe(true)
     const n = tick(d, CFG.automatizacion.intervalo_s)
     const sube = MEJORAS_ESCARCHA.map((k) => n.escarcha.mejoras[k] - d.escarcha.mejoras[k])

@@ -47,7 +47,7 @@
     memoria: RF.memoria.autocompradores_x, sedimentacion: CFG.compresion.umbrales_log10.length, cristalografia: RF.cristalografia.vidrio_s_por_infinito,
     compactacion: RF.compactacion.densidad_x, presion: RF.presion.w_por_kK, germen: RF.germen.g_por_kK, engarces: RF.engarces.casilleros_x,
     capilaridad: RF.capilaridad.flujo_por_kK, sedimento2: RF.sedimento2.exp_s8_x, compactacion2: RF.compactacion2.K_por_compresion,
-    eco2: RF.eco2.vidrio_log_por_eco, abismo: RF.abismo.lleno_x, ruptura2: RF.ruptura2.brasas_exp_x, cristalografia2: RF.cristalografia2.MB_por_carga,
+    eco2: RF.eco2.vidrio_log_por_eco, deshielo: CFG2.pulido.nodos.deshielo.refrigerante_gratis, abismo: RF.abismo.lleno_x, ruptura2: RF.ruptura2.brasas_exp_x, cristalografia2: RF.cristalografia2.MB_por_carga,
   }
   const beta = $derived(esBeta(juego))
   const verFuego = $derived(beta && !oculto(elegido) && (verN === 5 || (!verN && n >= NIVEL_MAX_RED)))

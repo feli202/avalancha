@@ -10,12 +10,8 @@ Volver a correrlo si cambian las formulas o las constantes de las Brasas, la Tem
 """
 import json, os, sys
 import sim_capa2 as S2
-# Desde la fase 4 del pulido el juego tiene las tres temperaturas. Lo que todavia no hace (Temple a mano, Optica, bifurcaciones,
+# Desde la fase 4 del pulido el juego tiene las tres temperaturas y desde la 5 el Temple. Lo que todavia no hace (Optica, bifurcaciones,
 # Colada, Corriente termica...) no entra en estos casos.
-
-def sin_conveccion(F):
-    """flujo_x sin la Conveccion dentro de Tiro: es de la fase 5 (el Temple), el juego todavia no la tiene"""
-    return F.flujo_x() / (1 + S2.PU['tiro']['flujo_por_kK'] * F.dk() if F.horno['tiro'] else 1)
 
 def caliente(F):
     """una partida que llego al equilibrio: Temperatura actual = maxima = de equilibrio (el juego: tAct = tMax = tEquilibrio)"""
@@ -75,7 +71,7 @@ for nombre, s8, Btot, pe, niveles in HORNO:
     F = S2.Fuego(); F.Btot = Btot; F.nF = 1; F.fuego = {'estratos'}; F.reparto = {'pila': 1 - pe, 'estratos': pe}
     F.horno.update(niveles); caliente(F)
     horno.append({'nombre': nombre, 's8': s8, 'Btot': Btot, 'estratos': pe, 'horno': dict(F.horno), 'vidrio_log': S2.vidrio_log(F, PH(s8)),
-                  'T': F.T(), 'MB': F.MB(), 'flujo_x': sin_conveccion(F), 'relic_x': F.relic_x(),
+                  'T': F.T(), 'MB': F.MB(), 'flujo_x': F.flujo_x(), 'relic_x': F.relic_x(),
                   'costos': {k: S2.costo_horno(k, F.horno[k]) for k in F.horno}})
 ruta = os.path.join(os.path.dirname(__file__), '..', 'tests', 'fixtures', 'capa2_horno.json')
 with open(ruta, 'w', encoding='utf8') as f: json.dump(horno, f, ensure_ascii=False, indent=1)
@@ -175,3 +171,37 @@ ruta = os.path.join(os.path.dirname(__file__), '..', 'tests', 'fixtures', 'capa2
 with open(ruta, 'w', encoding='utf8') as f: json.dump(esc9, f, ensure_ascii=False, indent=1)
 print('escalado:', [round(c['x'], 4) for c in esc9['escalado']], 'brasas:', [c['brasas'] for c in esc9['brasas']])
 for c in esc9['vidrio']: print(f"  {c['nombre']:18s} llenos {c['llenos']} log10 Vidrio/s {c['vidrio_log']:.4f} flujo x{c['flujo_x']:.4f}")
+
+# --- el Temple (pulido fase 5, calor_temple.md 3): un paso de tick calentando (con Tiro) o enfriando (con Refrigerante y Deshielo),
+# ciclos que cierran (Temple += M (salto/1000)^2), costos de Refrigerante, reliquias con Temple y Recocido, la Escarcha al enfriar
+temple = {'pasos': []}
+PASOS = [  # nombre, granos log10, Cascada, Brasas totales, Tiro, Refrigerante, Deshielo, modo, T actual (fraccion de T_eq), pico (fraccion), alto, Temple, dt
+    ('calentar con Tiro 4', 15.0, 6, 600, 4, 0, False, 'cal', 0.4, 0.4, False, 0.0, 60.0),
+    ('calentar pasa el 70 %', 20.0, 10, 600, 2, 0, False, 'cal', 0.68, 0.68, False, 3.0, 600.0),
+    ('enfriar sin cerrar', 15.0, 6, 600, 0, 0, False, 'enf', 0.8, 0.95, True, 1.0, 30.0),
+    ('enfriar cierra el ciclo', 15.0, 6, 600, 0, 3, True, 'enf', 0.31, 0.95, True, 2.5, 60.0),
+    ('enfriar sin haber pasado el 70 %', 15.0, 6, 40000, 0, 1, False, 'enf', 0.32, 0.6, False, 7.0, 120.0),
+    ('ciclo grande tarde', 20.0, 10, 40000, 6, 8, True, 'enf', 0.305, 0.97, True, 40.0, 30.0),
+]
+for nombre, lG, nivel, Btot, tiro, refrig, desh, modo, fa, fp, alto, tp, dt in PASOS:
+    F = S2.Fuego(); F.Btot = Btot; F.nF = 1; F.reparto = {'pila': 1.0}; F.fuego = {'frio'} | ({'deshielo'} if desh else set())
+    F.horno['tiro'] = tiro; F.refrig = refrig; F.modo = modo; Teq = F.Teq(); F.Ta = fa * Teq; F.pico = fp * Teq; F.Tmax = F.pico; F.alto = alto; F.temple = tp
+    A = AS(F, lG, nivel * S2.CAS['c_por_nivel']); S2.tick(A, dt, False, 0.0)
+    temple['pasos'].append({'nombre': nombre, 'granos_log10': lG, 'cascada': nivel, 'Btot': Btot, 'tiro': tiro, 'refrigerante': refrig, 'deshielo': desh,
+                            'enfriando': modo == 'enf', 'Ta0': fa * Teq, 'pico0': fp * Teq, 'alto0': alto, 'temple0': tp, 'dt': dt, 'Teq': Teq,
+                            'Ta': F.Ta, 'Tmax': F.Tmax, 'pico': F.pico, 'alto': F.alto, 'temple': F.temple, 'ciclos': F.ciclos})
+temple['refrigerante'] = [S2.costo_refrig(L) for L in range(8)]
+temple['reliquias'] = []
+for templado, tp in ((0, 0.0), (0, 5.0), (3, 40.0), (6, 250.0)):
+    F = S2.Fuego(); F.nF = 1; F.horno['templado'] = templado; F.temple = tp
+    temple['reliquias'].append({'templado': templado, 'temple': tp, 'relic_x': F.relic_x()})
+temple['escarcha'] = []
+for fa, Btot in ((0.9, 600), (0.5, 40000), (0.0, 600)):
+    F = S2.Fuego(); F.Btot = Btot; F.nF = 1; F.fuego = {'frio'}; F.Ta = TaE = L0T = S2.L2['temperatura']['inicial'] + fa * (F.Teq() - S2.L2['temperatura']['inicial'])
+    J = S2.Jugador(F); J.logX = 50.0; J.escup = {'crecimiento': 0, 'brillo': 0, 'umbral': 0}
+    g_cal = J.esc_params()[0]; F.modo = 'enf'; g_enf = J.esc_params()[0]
+    temple['escarcha'].append({'Ta': F.Ta, 'Btot': Btot, 'x': g_enf / g_cal})
+ruta = os.path.join(os.path.dirname(__file__), '..', 'tests', 'fixtures', 'capa2_temple.json')
+with open(ruta, 'w', encoding='utf8') as f: json.dump(temple, f, ensure_ascii=False, indent=1)
+for c in temple['pasos']: print(f"temple: {c['nombre']:34s} T {c['Ta0']:.0f} -> {c['Ta']:.2f} (eq {c['Teq']:.0f}) Temple {c['temple0']} -> {c['temple']:.4f} ciclos {c['ciclos']}")
+print('refrigerante:', temple['refrigerante'], 'reliquias:', [round(c['relic_x'], 4) for c in temple['reliquias']], 'escarcha:', [round(c['x'], 4) for c in temple['escarcha']])

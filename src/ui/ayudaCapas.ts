@@ -54,8 +54,9 @@ export const MECANICAS: Mecanica[] = [
   { id: 'pulido', capa: 'cristalizacion', abierta: (s, v) => c1(s, v, 'c1_pulido', s.escarcha.abierta), cubre: ['pulido'] },
 
   // ---- Capa 2 · Fuego (beta) ----
-  { id: 'fundicion', capa: 'fuego', abierta: () => true, cubre: ['fundicion', ...AUTOS_BETA.map((k) => `auto:${k}`)] },
+  { id: 'fundicion', capa: 'fuego', abierta: () => true, cubre: ['fundicion', ...AUTOS_BETA.filter((k) => k !== 'termostato').map((k) => `auto:${k}`)] },
   { id: 'temperatura', capa: 'fuego', abierta: () => true, cubre: ['temperatura'] },
+  { id: 'temple', capa: 'fuego', abierta: (s) => tieneFuego(s, 'frio'), cubre: ['temple', 'refrigerante', 'auto:termostato'] },
   { id: 'motor', capa: 'fuego', abierta: (s) => s.fuego.fundiciones > 0, cubre: SECTORES.map((k) => `sector:${k}`) },
   { id: 'red_fuego', capa: 'fuego', abierta: (s) => s.fuego.fundiciones > 0,
     cubre: ['eco', 'compactacion', 'inercia', 'presion', 'capilaridad', 'compactacion2'].map(fuego) },
@@ -131,6 +132,9 @@ export function valores(s: State): Record<string, string> {
     t0: d(F.temperatura.inicial), porBrasa: d(F.temperatura.por_brasa), expBrasas: d(F.temperatura.exp_brasas), densK: d(F.temperatura.densidad_por_K),
     calorPila: d(F.pulido.calor.k), prodExp: d(F.pulido.temperatura.prod_exp), hornoKK: d(F.pulido.horno.vidrio_por_kK),
     primeraMin: d(F.pulido.brasas.primera_min), vMax: d(F.pulido.brasas.V_max),
+    nodoFrio: txt.fuego.nombres.frio, alto: d(F.pulido.temperatura.alto), bajo: d(F.pulido.temperatura.bajo), termostatoF: d(HITOS.termostato),
+    templeM: d(F.pulido.temple.M), templeExp: d(F.pulido.temple.exp), enfK: d(F.pulido.temperatura.enfriar_k), refSuma: d(F.pulido.refrigerante.suma),
+    tiroCalor: d(F.pulido.tiro.calor), escEnf: d(F.pulido.temperatura.escarcha_enfriar_x), reliq: d(F.pulido.temple.reliquias), umbrales: lista(F.pulido.temple.umbrales.map(d)),
     repartos: d(F.motor.repartos_iniciales.length),
     efMotor: lista(SECTORES.map((k) => `${txt.fuego.motor.sectores[k]} ${d(F.motor.efecto[k])}`)),
     nodosFuego: d(NODOS_FUEGO.length), precioMin: d(Math.min(...precios)), precioMax: d(Math.max(...precios)),

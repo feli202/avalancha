@@ -46,7 +46,8 @@ export const POR_MEMORIA: Record<string, number> = { cascada: 2, mutaciones: 3, 
  * (autoActivo), la tienda (el interruptor "auto") y el panel de Automatización. */
 export const autoDisponible = (s: State, clave: string) =>
   clave === 'escarcha' ? efectoRed(s, 'deshielo', 'auto_ruptura') > 0 && !tieneFuego(s, 'frio') : // Romper la Escarcha: con Deshielo (§9); la eterna no se rompe
-  clave === 'escarcha_mejoras' ? (tieneHito(s, 'escarcha_auto') && s.escarcha.abierta) || (tieneFuego(s, 'deshielo') && tieneFuego(s, 'frio')) : // hito 3 o Deshielo automático (fuego)
+  clave === 'escarcha_mejoras' ? tieneHito(s, 'escarcha_auto') && s.escarcha.abierta : // hito 3 (Deshielo de fuego ahora da Refrigerante)
+  clave === 'termostato' ? tieneHito(s, 'termostato') && tieneFuego(s, 'frio') : // Termostato: su hito, con Enfriar
   clave === 'fundicion' ? tieneHito(s, 'fundicion_auto') || tieneFuego(s, 'memoria') : // Fundición automática: hito 4 (o Memoria eterna, de antes)
   clave === 'red' ? tieneHito(s, 'red_auto') : // la Red hasta nv4: hito 1
   AUTOS_BETA.includes(clave) ? tieneHito(s, 'estratos_auto') : // Permeabilidad / Presión: hito 2

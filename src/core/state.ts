@@ -26,6 +26,8 @@ export interface Automat {
   /** Capa 2 (beta, fase 9): la Fundición automática, apenas llega o, con Fusión del Infinito, cuando las Brasas totales
    * quedarían ×`x` (un factor, no log10: las Brasas son chicas). */
   fundicion: { modo: 'llegar' | 'multiplicar'; x: number }
+  /** Pulido (calor_temple.md 3), Termostato: enfría al llegar a `alto` × T_eq y calienta debajo de `bajo` × T_eq. */
+  termostato: { alto: number; bajo: number }
   segundos: number
   espera: number
 }
@@ -82,8 +84,11 @@ export interface State {
    * nivel de fuego; `soloEscarcha`, si desde que empezó todo el calor estuvo en la Escarcha; `hechos`, los logros que ganó una
    * Fundición. Un guardado sin ellos arranca sin nada ganado (compro: true, soloEscarcha: false).
    * Pulido (calor_temple.md): `tAct`, Temperatura actual en K (sube con el calor de la pila hacia la de equilibrio); `tMax`, el pico
-   * de la actual, permanente (Densidad, hito de 3.000 K, Ignición); `temple`, el Temple (multiplica las Brasas). */
-  fuego: { brasas: number; brasasTotales: number; fundiciones: number; nodos: string[]; repartos: number[][]; reparto: number; vidrio: Decimal; horno: Record<MejoraHorno, number>; vuelta: number; cargas: number[]; compras: Record<CompraEsquirla, number>; compresiones: number; ultimoInfinitoLog10: number; anterior: number; compro: boolean; soloEscarcha: boolean; hechos: string[]; tAct: number; tMax: number; temple: number }
+   * de la actual, permanente (Densidad, hito de 3.000 K, Ignición); `temple`, el Temple (multiplica las Brasas).
+   * El Temple (calor_temple.md 3): `enfriando`, el modo (Enfriar / Calentar); `pico` y `valle`, lo más alto del ciclo en curso y lo
+   * más bajo desde que cerró el anterior; `alto`, si el ciclo ya pasó el 70 % de la de equilibrio; `ciclos`, los cerrados;
+   * `refrigerante`, los niveles comprados con Esquirlas. */
+  fuego: { brasas: number; brasasTotales: number; fundiciones: number; nodos: string[]; repartos: number[][]; reparto: number; vidrio: Decimal; horno: Record<MejoraHorno, number>; vuelta: number; cargas: number[]; compras: Record<CompraEsquirla, number>; compresiones: number; ultimoInfinitoLog10: number; anterior: number; compro: boolean; soloEscarcha: boolean; hechos: string[]; tAct: number; tMax: number; temple: number; enfriando: boolean; pico: number; valle: number; alto: boolean; ciclos: number; refrigerante: number }
   tiempoTotal: number
   /** Segundos de Arena desde el último Infinito (no se reinicia con la Compresión): el Impulso de Inercia. */
   tiempoInfinito: number
@@ -103,7 +108,7 @@ export interface State {
 export const COMPRAS_AUTO = ['caudal', ...CFG.colores.map((c) => c.id), 'cascada', 'mutaciones']
 /** Autocompradores de la Capa 2 (hitos de Fundición): la Red hasta nv4, Permeabilidad y Presión de los estratos. Solo en partidas
  * beta (la interfaz no los muestra sin la marca); solo un interruptor, sin intervalo ni cantidad. */
-export const AUTOS_BETA = ['red', 'estratos_perm', 'estratos_pres']
+export const AUTOS_BETA = ['red', 'estratos_perm', 'estratos_pres', 'termostato']
 /** Todos los interruptores, en el orden del panel. `escarcha`: romperla (Deshielo); `escarcha_mejoras`: Deshielo automático (fuego);
  * `fundicion`: la Fundición automática (Memoria eterna). */
 export const AUTOS = [...COMPRAS_AUTO, 'compresion_auto', 'infinito', 'escarcha', 'escarcha_mejoras', 'fundicion', ...AUTOS_BETA]
@@ -132,6 +137,7 @@ export const estadoInicial =(): State => ({
     compresion: { modo: 'umbral', segundos: 0 },
     infinito: { modo: 'llegar', log10: 0, mult: Math.log10(CFG1.infinito_auto.multiplicar_x) },
     fundicion: { modo: 'llegar', x: 1 + CFG2.fundicion.bot_multiplicar_x },
+    termostato: { alto: CFG2.pulido.temperatura.termostato.alto, bajo: CFG2.pulido.temperatura.termostato.bajo },
     segundos: 0,
     espera: 0,
   },
@@ -146,7 +152,8 @@ export const estadoInicial =(): State => ({
   fuego: { brasas: 0, brasasTotales: 0, fundiciones: 0, nodos: [], repartos: CFG2.motor.repartos_iniciales.map((r) => [...r]), reparto: 0,
     vidrio: new Decimal(0), horno: { temperatura: 0, tiro: 0, crisol: 0, calor_latente: 0, templado: 0 }, vuelta: 0, cargas: DEFECTOS.map(() => 0),
     compras: { esquirla_fuego: 0, geoda: 0 }, compresiones: 0, ultimoInfinitoLog10: 0, anterior: 0, compro: true, soloEscarcha: false, hechos: [],
-    tAct: CFG2.temperatura.inicial, tMax: CFG2.temperatura.inicial, temple: 0 },
+    tAct: CFG2.temperatura.inicial, tMax: CFG2.temperatura.inicial, temple: 0,
+    enfriando: false, pico: CFG2.temperatura.inicial, valle: CFG2.temperatura.inicial, alto: false, ciclos: 0, refrigerante: 0 },
   tiempoTotal: 0,
   tiempoInfinito: 0,
   granosTotales: 0,

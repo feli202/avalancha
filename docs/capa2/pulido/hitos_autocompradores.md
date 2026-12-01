@@ -12,8 +12,9 @@ Se ganan por cantidad de Fundiciones y no se pierden nunca. Partidas que ya tien
 
 - Núcleo: `src/core/hitos.ts` (`tieneHito` sale de `fuego.fundiciones`: no se guarda nada; las partidas con Fundiciones los tienen al cargar). Cantidades en `pulido.hitos` de `config_capa2.json` (se fue `fundicion.auto_estratos_fundiciones`).
 - Hitos 1–5 y 16 funcionan (tabla de abajo). Hito 5 en `fundir` y al empezar cada Infinito (`arranqueHitos`, como `Arena.__init__` del simulador). Hito 16 en `fundir` (Cristales y Cristales totales = 1e50).
-- Fundición automática y mejoras de la Escarcha: el hito se **suma** a lo de antes (Memoria eterna, Deshielo automático), no lo reemplaza. Deshielo sigue siendo Deshielo automático (falta pasarlo a "Enfriar descarga más rápido": depende del Refrigerante).
-- Interfaz: pestaña **Hitos** en la columna derecha del Motor (al lado del Reparto, solo beta), `src/ui/HitosFundicion.svelte`. Termostato, Lupa y bifurcaciones dicen "Próximamente". Falta la barrita del próximo hito debajo de Fundir en la Arena.
+- Fundición automática: el hito se **suma** a Memoria eterna, no la reemplaza. Mejoras de la Escarcha: desde la fase 5 solo el hito 3 (Deshielo pasó a "Enfriar descarga más rápido").
+- Interfaz: pestaña **Hitos** en la columna derecha del Motor (al lado del Reparto, solo beta), `src/ui/HitosFundicion.svelte`. Lupa y bifurcaciones dicen "Próximamente".
+- **Termostato** (hito 164) y **Deshielo** nuevo: hechos en la fase 5 (2026-12-01, [calor_temple.md](calor_temple.md)). Deshielo de fuego da 5 niveles de Refrigerante gratis y ya no da los autocompradores de la Escarcha (solo el hito 3). Falta la barrita del próximo hito debajo de Fundir en la Arena.
 - Tests: `tests/hitos_fundicion.test.ts` (uno por hito, guardado y una vuelta entera solo con los automáticos).
 
 ## La escalera

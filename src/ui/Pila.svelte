@@ -1,7 +1,8 @@
 <script lang="ts">
   // La pila ocupa toda la ventana, detrás de la interfaz. Clic, toque o barra espaciadora = Puñado.
   import { onMount } from 'svelte'
-  import { CFG, CFG2, anillos, fatigaLog10, caudal, densidad, escarchaActiva, golpeCalor, puntoRuptura, multAnillos, multColor, punado, type DefectoId } from '../core'
+  import { Tween } from 'svelte/motion'
+  import { CFG, CFG2, anillos, fatigaLog10, caudal, densidad, enfriando, escarchaActiva, golpeCalor, tEquilibrio, puntoRuptura, multAnillos, multColor, punado, type DefectoId } from '../core'
   import { ALTURA_DE_COLOR, COLOR_CSS, PilaVisual, brillo } from '../render/pilaVisual'
 import { SKIN_DEFECTO } from '../render/lienzo'
   import { txt } from '../strings'
@@ -128,6 +129,7 @@ import { SKIN_DEFECTO } from '../render/lienzo'
     soltar()
   }
 
+  const frio = new Tween(0) // Enfriar: la pila escarchada (0..1)
   onMount(() => {
     const pila = new PilaVisual(canvas)
     sinWebGL = pila.sinWebGL
@@ -180,6 +182,13 @@ import { SKIN_DEFECTO } from '../render/lienzo'
     const TP = CFG2.temperatura
     $effect(() => { const f = juego.s.fuego; pila.calor = f.fundiciones > 0 ? Math.round(100 * Math.min(1, Math.max(0, (f.tAct - TP.inicial) / (TP.ignicion - TP.inicial)))) / 100 : 0 })
     $effect(() => { pila.escarcha = escarchaActiva(juego.s) ? Math.round((1000 * juego.s.escarcha.logX) / puntoRuptura(juego.s)) / 1000 : 0 })
+    // Capa 2, Enfriar (el Temple): la pila se escarcha a medida que baja la Temperatura, de la de equilibrio hacia 300 K; al
+    // calentar se deshiela en ~1,5 s (de golpe con Reducir movimiento o ahorro). En centésimos, para no redibujar en cada cuadro.
+    $effect(() => {
+      const teq = tEquilibrio(juego.s), hondo = Math.min(1, Math.max(0, (teq - juego.s.fuego.tAct) / Math.max(1, teq - TP.inicial)))
+      frio.set(enfriando(juego.s) ? 0.35 + 0.65 * hondo : 0, { duration: quieto() ? 0 : 1500 })
+    })
+    $effect(() => void (pila.frio = Math.round(100 * frio.current) / 100))
     $effect(() => void (pila.radioMax = radioMax || Infinity))
     $effect(() => void (pila.acercar = juego.zoom))
     canvas.addEventListener('wheel', rueda, { passive: false })

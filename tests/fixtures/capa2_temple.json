@@ -1,0 +1,185 @@
+{
+ "pasos": [
+  {
+   "nombre": "calentar con Tiro 4",
+   "granos_log10": 15.0,
+   "cascada": 6,
+   "Btot": 600,
+   "tiro": 4,
+   "refrigerante": 0,
+   "deshielo": false,
+   "enfriando": false,
+   "Ta0": 723.3039675240786,
+   "pico0": 723.3039675240786,
+   "alto0": false,
+   "temple0": 0.0,
+   "dt": 60.0,
+   "Teq": 1808.2599188101965,
+   "Ta": 1808.1228398019023,
+   "Tmax": 1808.1228398019023,
+   "pico": 1808.1228398019023,
+   "alto": true,
+   "temple": 0.0,
+   "ciclos": 0
+  },
+  {
+   "nombre": "calentar pasa el 70 %",
+   "granos_log10": 20.0,
+   "cascada": 10,
+   "Btot": 600,
+   "tiro": 2,
+   "refrigerante": 0,
+   "deshielo": false,
+   "enfriando": false,
+   "Ta0": 1229.6167447909338,
+   "pico0": 1229.6167447909338,
+   "alto0": false,
+   "temple0": 3.0,
+   "dt": 600.0,
+   "Teq": 1808.2599188101965,
+   "Ta": 1808.2599188101965,
+   "Tmax": 1808.2599188101965,
+   "pico": 1808.2599188101965,
+   "alto": true,
+   "temple": 3.0,
+   "ciclos": 0
+  },
+  {
+   "nombre": "enfriar sin cerrar",
+   "granos_log10": 15.0,
+   "cascada": 6,
+   "Btot": 600,
+   "tiro": 0,
+   "refrigerante": 0,
+   "deshielo": false,
+   "enfriando": true,
+   "Ta0": 1446.6079350481573,
+   "pico0": 1717.8469228696865,
+   "alto0": true,
+   "temple0": 1.0,
+   "dt": 30.0,
+   "Teq": 1808.2599188101965,
+   "Ta": 1316.95001049627,
+   "Tmax": 1717.8469228696865,
+   "pico": 1717.8469228696865,
+   "alto": true,
+   "temple": 1.0,
+   "ciclos": 0
+  },
+  {
+   "nombre": "enfriar cierra el ciclo",
+   "granos_log10": 15.0,
+   "cascada": 6,
+   "Btot": 600,
+   "tiro": 0,
+   "refrigerante": 3,
+   "deshielo": true,
+   "enfriando": true,
+   "Ta0": 560.5605748311609,
+   "pico0": 1717.8469228696865,
+   "alto0": true,
+   "temple0": 2.5,
+   "dt": 60.0,
+   "Teq": 1808.2599188101965,
+   "Ta": 415.2190808705331,
+   "Tmax": 1717.8469228696865,
+   "pico": 415.2190808705331,
+   "alto": false,
+   "temple": 3.263577682638117,
+   "ciclos": 1
+  },
+  {
+   "nombre": "enfriar sin haber pasado el 70 %",
+   "granos_log10": 15.0,
+   "cascada": 6,
+   "Btot": 40000,
+   "tiro": 0,
+   "refrigerante": 1,
+   "deshielo": false,
+   "enfriando": true,
+   "Ta0": 894.9051436052436,
+   "pico0": 1677.9471442598315,
+   "alto0": false,
+   "temple0": 7.0,
+   "dt": 120.0,
+   "Teq": 2796.578573766386,
+   "Ta": 618.7483660444104,
+   "Tmax": 1677.9471442598315,
+   "pico": 1677.9471442598315,
+   "alto": false,
+   "temple": 7.0,
+   "ciclos": 0
+  },
+  {
+   "nombre": "ciclo grande tarde",
+   "granos_log10": 20.0,
+   "cascada": 10,
+   "Btot": 40000,
+   "tiro": 6,
+   "refrigerante": 8,
+   "deshielo": true,
+   "enfriando": true,
+   "Ta0": 852.9564649987477,
+   "pico0": 2712.6812165533943,
+   "alto0": true,
+   "temple0": 40.0,
+   "dt": 30.0,
+   "Teq": 2796.578573766386,
+   "Ta": 607.1325069773934,
+   "Tmax": 2712.6812165533943,
+   "pico": 607.1325069773934,
+   "alto": false,
+   "temple": 41.995000915778725,
+   "ciclos": 1
+  }
+ ],
+ "refrigerante": [
+  1,
+  3,
+  4,
+  6,
+  7,
+  9,
+  10,
+  12
+ ],
+ "reliquias": [
+  {
+   "templado": 0,
+   "temple": 0.0,
+   "relic_x": 1.0
+  },
+  {
+   "templado": 0,
+   "temple": 5.0,
+   "relic_x": 3.3344537511509307
+  },
+  {
+   "templado": 3,
+   "temple": 40.0,
+   "relic_x": 6.380269148667167
+  },
+  {
+   "templado": 6,
+   "temple": 250.0,
+   "relic_x": 9.518923280887424
+  }
+ ],
+ "escarcha": [
+  {
+   "Ta": 1657.4339269291768,
+   "Btot": 600,
+   "x": 2.357433926929177
+  },
+  {
+   "Ta": 1548.289286883193,
+   "Btot": 40000,
+   "x": 2.248289286883193
+  },
+  {
+   "Ta": 300.0,
+   "Btot": 600,
+   "x": 1.0
+  }
+ ]
+}

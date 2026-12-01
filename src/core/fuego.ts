@@ -45,14 +45,64 @@ export const calorPila = (s: State) => {
   const L = Math.max(0, Math.log10(CFG.K_derrumbes_por_grano * s.granos)) * (1 + Math.max(0, cascadaC(s)))
   return PU.calor.k * L * L
 }
-/** dt segundos calentando: la actual se acerca a la de equilibrio a Calor/s × (T_eq − T) / (T_eq − 300) y la máxima la sigue. */
+/** dt segundos calentando: la actual se acerca a la de equilibrio a Calor/s × Tiro × (T_eq − T) / (T_eq − 300) y la máxima la sigue. */
 export function calentar(s: State, dt: number): Pick<State['fuego'], 'tAct' | 'tMax'> {
   const teq = tEquilibrio(s), { tAct, tMax } = s.fuego
-  const t = teq > tAct ? teq - (teq - tAct) * Math.exp((-calorPila(s) / (teq - TP.inicial)) * dt) : tAct
+  const t = teq > tAct ? teq - (teq - tAct) * Math.exp((-calorPila(s) * tiroX(s) / (teq - TP.inicial)) * dt) : tAct
   return { tAct: t, tMax: Math.max(tMax, t) }
 }
-/** Una avalancha gigante de la pila: un golpe de calor de golpe_s segundos al instante. */
-export const golpeCalor = (s: State): State => (s.fuego.fundiciones > 0 ? { ...s, fuego: { ...s.fuego, ...calentar(s, PU.calor.golpe_s) } } : s)
+/** Una avalancha gigante de la pila: un golpe de calor de golpe_s segundos al instante (enfriando, el calor va a la Escarcha). */
+export const golpeCalor = (s: State): State => (s.fuego.fundiciones > 0 && !enfriando(s) ? { ...s, fuego: { ...s.fuego, ...calentar(s, PU.calor.golpe_s) } } : s)
+
+// --- El Temple: Calentar / Enfriar (pulido/calor_temple.md 3; tick, refrig_x, tiro_x y relic_x de sim_capa2.py) ---
+const TT = PU.temperatura, TE = PU.temple
+/** Enfriar descarga el calor en la Escarcha eterna: sin ella no hay Enfriar ni Temple. */
+export const puedeEnfriar = (s: State) => tieneFuego(s, 'frio')
+export const enfriando = (s: State) => s.fuego.enfriando && puedeEnfriar(s)
+export const cambiarModo = (s: State, enfriar: boolean): State =>
+  enfriar === s.fuego.enfriando || (enfriar && !puedeEnfriar(s)) ? s : { ...s, fuego: { ...s.fuego, enfriando: enfriar } }
+/** Niveles de Refrigerante que cuentan: los comprados con Esquirlas y los gratis de Deshielo (fuego). */
+export const nivelesRefrigerante = (s: State) => s.fuego.refrigerante + (tieneFuego(s, 'deshielo') ? PU.nodos.deshielo.refrigerante_gratis : 0)
+/** Enfriar × (1 + 0,3 × niveles de Refrigerante). */
+export const refrigeranteX = (s: State) => 1 + PU.refrigerante.suma * nivelesRefrigerante(s)
+/** Tiro (Horno, con Vidrio): Calentar × (1 + 0,15 × nivel). */
+export const tiroX = (s: State) => 1 + PU.tiro.calor * s.fuego.horno.tiro
+/** log10 del costo en Esquirlas del nivel L → L+1 de Refrigerante: 10^round(1 + 1,5 L). */
+export const costoRefrigeranteLog10 = (L: number) => precioLog10(PU.refrigerante.c0 + PU.refrigerante.paso * L)
+export const costoRefrigerante = (s: State) => 10 ** costoRefrigeranteLog10(s.fuego.refrigerante)
+export const puedeComprarRefrigerante = (s: State) => puedeEnfriar(s) && s.escarcha.esquirlas >= costoRefrigerante(s)
+export const comprarRefrigerante = (s: State): State =>
+  puedeComprarRefrigerante(s)
+    ? { ...s, escarcha: { ...s.escarcha, esquirlas: s.escarcha.esquirlas - costoRefrigerante(s) }, fuego: { ...s.fuego, refrigerante: s.fuego.refrigerante + 1 } }
+    : s
+/** Temple al cerrar un ciclo: M × ((pico − valle) / 1000)^exp. */
+export const templeCiclo = (pico: number, valle: number) => TE.M * (Math.max(0, pico - valle) / 1000) ** TE.exp
+/** El Temple que abre la Lupa y el lado de hielo de cada bifurcación, en orden (5, 40, 80, 150, 250). */
+export const UMBRALES_TEMPLE = TE.umbrales
+/** El próximo umbral de Temple que falta (undefined pasado el último). */
+export const proximoUmbralTemple = (s: State) => UMBRALES_TEMPLE.find((u) => s.fuego.temple < u)
+/** dt segundos del ciclo: calienta (hacia la de equilibrio) o enfría (hacia 300 K, × Refrigerante). Un ciclo es pasar alto × T_eq
+ * y después bajar de bajo × T_eq; al cerrarlo, Temple += templeCiclo(pico, valle). `pico`: lo más alto del ciclo en curso;
+ * `valle`: lo más bajo desde que cerró el anterior (hasta volver a pasar el alto). */
+export function temperar(s: State, dt: number): Pick<State['fuego'], 'tAct' | 'tMax' | 'pico' | 'valle' | 'alto' | 'ciclos' | 'temple'> {
+  const f = s.fuego, teq = tEquilibrio(s)
+  const t = enfriando(s) ? TP.inicial + (f.tAct - TP.inicial) * Math.exp(-TT.enfriar_k * refrigeranteX(s) * dt) : calentar(s, dt).tAct
+  const tMax = Math.max(f.tMax, t), pico = Math.max(f.pico, t)
+  if (t >= TT.alto * teq) return { tAct: t, tMax, pico, valle: f.valle, alto: true, ciclos: f.ciclos, temple: f.temple }
+  if (f.alto && t < TT.bajo * teq) return { tAct: t, tMax, pico: t, valle: t, alto: false, ciclos: f.ciclos + 1, temple: f.temple + templeCiclo(pico, t) }
+  return { tAct: t, tMax, pico, valle: f.alto ? f.valle : Math.min(f.valle, t), alto: f.alto, ciclos: f.ciclos, temple: f.temple }
+}
+/** Termostato (hito de Fundición): enfría al llegar a alto × T_eq y calienta al bajar de bajo × T_eq (los umbrales del jugador).
+ * −1 K: la actual se acerca a la de equilibrio sin llegar nunca. */
+export function termostato(s: State): State {
+  const teq = tEquilibrio(s), { alto, bajo } = s.automat.termostato, t = s.fuego.tAct
+  return cambiarModo(s, enfriando(s) ? t >= bajo * teq : t >= alto * teq - 1)
+}
+/** Lo que el jugador puede elegir como umbral del Termostato: alto entre 0,7 y 0,99 de T_eq, bajo entre 0,05 y 0,3. */
+export const limitarTermostato = (alto: number, bajo: number) => ({
+  alto: Math.min(TT.termostato.alto_max, Math.max(TT.alto, alto)),
+  bajo: Math.min(TT.bajo, Math.max(TT.termostato.bajo_min, bajo)),
+})
 /** La producción de Energía × 10^(0,5 × (T actual − 300) / 1000). */
 export const calorProduccionLog10 = (s: State) => PU.temperatura.prod_exp * Math.max(0, milesK(s))
 
@@ -257,12 +307,17 @@ export const mejorarHorno = (s: State, k: MejoraHorno): State =>
   puedeMejorarHorno(s, k)
     ? { ...s, fuego: { ...s.fuego, vidrio: s.fuego.vidrio.sub(costoHorno(s, k)), horno: { ...s.fuego.horno, [k]: s.fuego.horno[k] + 1 } } }
     : s
-/** Lo que multiplica el flujo de los 8 estratos: Tiro (1 + 0,1 × nivel), el sector Estratos del Motor (1 + 0,5 h) y
- * Convección (Capilaridad de fuego: 1 + 0,5 × (T − 300) / 1000). */
+/** Lo que multiplica el flujo de los 8 estratos: Tiro (1 + 0,1 × nivel; con algún nivel, también la Convección:
+ * 1 + 0,25 × (T − 300) / 1000), el sector Estratos del Motor (1 + 0,5 h) y Convección (Capilaridad de fuego: 1 + 0,5 × kK). */
 export const flujoFuego = (s: State) => (1 + HO.mejoras.tiro.suma * s.fuego.horno.tiro) * extraSector(s, 'estratos') *
+  (s.fuego.horno.tiro ? 1 + PU.tiro.flujo_por_kK * milesK(s) : 1) *
   (tieneFuego(s, 'capilaridad') ? 1 + RF.capilaridad.flujo_por_kK * milesK(s) : 1)
-/** Templado: el efecto de las reliquias engarzadas × (1 + 0,1 × nivel). */
-export const templadoX = (s: State) => 1 + HO.mejoras.templado.suma * s.fuego.horno.templado
+/** El efecto de las reliquias engarzadas × (1 + Recocido + 3 × log10(1 + Temple)); Recocido (ex Templado, Horno) = 0,1 × nivel
+ * × (1 + 0,5 × log10(1 + Temple)). */
+export const templadoX = (s: State) => {
+  const l = Math.log10(1 + s.fuego.temple)
+  return 1 + HO.mejoras.templado.suma * s.fuego.horno.templado * (1 + TE.recocido * l) + TE.reliquias * l
+}
 
 // --- Fase 9: Fusión del Infinito, compras con Esquirlas y la Fundición automática (escalado_ignicion.md) ---
 

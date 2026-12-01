@@ -7,7 +7,7 @@ import { cargas1, colorSinEfecto, enDefecto, metaAlcanzada } from './defectos'
 import { ganarDefecto, infinito, infinitoAutoListo, sumarCristales } from './infinito'
 import { elegirSola, fusionarSolas } from './relicario'
 import { comprarRedSolo } from './red'
-import { avanzarVuelta, calentar, fundicionAutoLista, fundir, fundirVidrio, hornoEncendido, ritmoAuto } from './fuego'
+import { avanzarVuelta, fundicionAutoLista, fundir, fundirVidrio, hornoEncendido, ritmoAuto, temperar, termostato } from './fuego'
 import { autoActivo, comprimir, puedeComprimir } from './compress'
 import { GRANOS_MAX, INFINITO, caudal, congelada, enInfinito, energiaPorGrano, infinitoRoto, produccion } from './formulas'
 import { comprar, comprarMax, comprarN, costo, puedeComprar, type ItemId } from './shop'
@@ -69,10 +69,11 @@ export function tick(s: State, dt: number, autoInfinito = true): State {
   // Capa 2: la Fundición automática, con las mismas reglas (fuera de línea no funde; dentro de un Defecto, tampoco).
   if (autoInfinito && !enDefecto(s) && autoActivo(s, 'fundicion') && fundicionAutoLista(s)) return fundir(s)
   if (metaAlcanzada(s)) return autoActivo(s, 'infinito') ? elegirSola(ganarDefecto(s)) : ganarDefecto(s)
+  if (autoActivo(s, 'termostato')) s = termostato(s) // Calentar / Enfriar solo, con los umbrales del jugador
   if (congelada(s)) { // el Horno funde, la pila calienta y la Escarcha eterna crece aunque la Arena espere (también fuera de línea)
     const eterna = escarchaEterna(s) && escarchaActiva(s)
     if (!hornoEncendido(s) && !eterna && !s.fuego.fundiciones) return s
-    const fuego = s.fuego.fundiciones > 0 ? { ...fundirVidrio(s, dt), ...calentar(s, dt) } : s.fuego
+    const fuego = s.fuego.fundiciones > 0 ? { ...fundirVidrio(s, dt), ...temperar(s, dt) } : s.fuego
     return deshieloSolo({ ...s, fuego, escarcha: eterna ? crecerEscarcha(s, dt) : s.escarcha })
   }
   const suma = s.energia.add(produccion(s).mul(dt))
@@ -88,7 +89,7 @@ export function tick(s: State, dt: number, autoInfinito = true): State {
     tiempoInfinito: s.tiempoInfinito + dt,
     maxEnergia: Decimal.max(s.maxEnergia, energia),
     estratos: crecerEstratos(s, dt, Math.log10(caudal(s))), // §7.2: por segundo de juego de Arena
-    fuego: s.fuego.fundiciones > 0 ? { ...fundirVidrio(s, dt), ...avanzarVuelta(s, dt), ...calentar(s, dt) } : s.fuego, // Capa 2: el Horno, el reloj de la vuelta (Inercia eterna) y el calor de la pila
+    fuego: s.fuego.fundiciones > 0 ? { ...fundirVidrio(s, dt), ...avanzarVuelta(s, dt), ...temperar(s, dt) } : s.fuego, // Capa 2: el Horno, el reloj de la vuelta (Inercia eterna) y el ciclo del Temple
     escarcha: crecerEscarcha(s, dt), // §9: también fuera de línea y dentro de los Defectos (menos Vidrio)
     relojAuto: s.relojAuto + dt,
     enfriamientoPunado: Math.max(0, s.enfriamientoPunado - dt),

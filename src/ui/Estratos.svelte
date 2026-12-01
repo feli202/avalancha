@@ -3,8 +3,8 @@
   // física en un worker que solo vive mientras esta pantalla está abierta) y al costado la ficha del estrato elegido.
   import Decimal from 'break_infinity.js'
   import {
-    AUTOS_BETA, CFG1, CFG2, ESTRATOS, autoDisponible, MEJORAS_HORNO, abrirEstrato, costoAbrir, costoHorno, costoMejora, cristalesDe, densidad, hayEstratos,
-    hornoEncendido, lleno, mejorarEstrato, mejorarHorno, presion, presionEstrato, puedeAbrir, puedeMejorar, puedeMejorarHorno, tieneFuego,
+    CFG1, CFG2, ESTRATOS, autoDisponible, MEJORAS_HORNO, abrirEstrato, costoAbrir, costoHorno, costoMejora, cristalesDe, densidad, hayEstratos,
+    hornoEncendido, lleno, mejorarEstrato, mejorarHorno, presion, presionEstrato, puedeAbrir, puedeMejorar, puedeMejorarHorno, templadoX, tieneFuego, tiroX,
     vidrioPorSegundo, type MejoraEstrato, type MejoraHorno,
   } from '../core'
   import { esBeta } from '../guardado/guardado'
@@ -23,14 +23,18 @@
   const E = CFG1.estratos
   const t = txt.cristal.estratos
   const h = txt.fuego.horno
+  /** Los autocompradores de la ficha (los mismos interruptores que Automatización). */
+  const AUTOS_ESTRATOS = ['estratos_perm', 'estratos_pres']
   const HM = CFG2.horno.mejoras
   /** Capa 2: el estrato 9 (el Horno) se elige como uno más, debajo del 8. */
   const FONDO = ESTRATOS
   const conHorno = $derived(esBeta(juego) && tieneFuego(juego.s, 'estratos'))
   /** Lo que da cada mejora del Horno en el nivel L (para "×a → ×b"). */
+  const conNivel = (k: MejoraHorno, L: number) => ({ ...juego.s, fuego: { ...juego.s.fuego, horno: { ...juego.s.fuego.horno, [k]: L } } })
+  // Tiro: lo que acelera Calentar (el Temple); Recocido (ex Templado): las reliquias, ya con el Temple.
   const valorHorno = (k: MejoraHorno, L: number) =>
-    k === 'temperatura' ? HM.temperatura.x ** L : k === 'tiro' ? 1 + HM.tiro.suma * L : k === 'crisol' ? CFG2.fundicion.M_B + HM.crisol.suma * L
-      : k === 'calor_latente' ? HM.calor_latente.K * L : 1 + HM.templado.suma * L
+    k === 'temperatura' ? HM.temperatura.x ** L : k === 'tiro' ? tiroX(conNivel(k, L)) : k === 'crisol' ? CFG2.fundicion.M_B + HM.crisol.suma * L
+      : k === 'calor_latente' ? HM.calor_latente.K * L : templadoX(conNivel(k, L))
   const efectoHorno = (k: MejoraHorno, L: number) => {
     const f = k === 'calor_latente' ? formato : formatoMult // los K, enteros
     return h.efectos[k](f(valorHorno(k, L)), f(valorHorno(k, L + 1)))
@@ -184,10 +188,10 @@
               <small class="num">{efecto('pres', s.estratos.pres[foco])}</small><small class="num">{t.presQue(formatoMult(SUMA.pres))}</small></span>
             <span class="costo num">{formato(costoMejora(s, 'pres', foco), true)}</span>
           </button>
-          {#if esBeta(juego) && autoDisponible(s, AUTOS_BETA[0])}
+          {#if esBeta(juego) && autoDisponible(s, AUTOS_ESTRATOS[0])}
             <!-- Capa 2 (beta): acceso a los autocompradores de la Automatización (el mismo interruptor) -->
             <div class="autos">
-              {#each AUTOS_BETA as k, i (k)}
+              {#each AUTOS_ESTRATOS as k, i (k)}
                 <button class="auto" style:--c={i ? 'var(--ambar)' : 'var(--hielo)'} role="switch" aria-checked={s.auto[k]} aria-label={txt.autoDe(nombreAuto(k))}
                   onclick={() => alternarAuto(k)}>{i ? t.pres : t.perm} · {s.auto[k] ? txt.auto : txt.manual}</button>
               {/each}

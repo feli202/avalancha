@@ -45,7 +45,16 @@ export interface Config2 {
   pulido: {
     hitos: Record<import('./hitos').Hito, number>; hitos_cristales_log10: number
     /** Calor de la pila y las dos temperaturas (pulido/calor_temple.md 1–2) y Brasas con Temple y vuelta rápida (pulido/brasas.md). */
-    calor: { k: number; golpe_s: number }; temperatura: { prod_exp: number }; horno: { vidrio_por_kK: number }
+    calor: { k: number; golpe_s: number }; horno: { vidrio_por_kK: number }
+    /** El Temple (pulido/calor_temple.md 3): ciclo = pasar alto × T_eq y bajar de bajo × T_eq; Enfriar baja hacia 300 K a enfriar_k/s
+     * (× Refrigerante); enfriando, la Escarcha eterna crece × (1 + escarcha_enfriar_x × kK). Termostato: sus umbrales y límites. */
+    temperatura: { prod_exp: number; alto: number; bajo: number; enfriar_k: number; escarcha_enfriar_x: number
+      termostato: { alto: number; bajo: number; alto_max: number; bajo_min: number } }
+    /** Temple += M × (salto / 1000)^exp; umbrales de la Lupa y de los lados de hielo; Recocido y reliquias × log10(1 + Temple). */
+    temple: { exp: number; M: number; umbrales: number[]; recocido: number; reliquias: number }
+    /** Refrigerante: nivel L cuesta 10^(c0 + paso × L) Esquirlas; Enfriar × (1 + suma × niveles). Tiro: Calentar × (1 + calor × nivel). */
+    refrigerante: { c0: number; paso: number; suma: number }; tiro: { calor: number; flujo_por_kK: number }
+    nodos: { deshielo: { refrigerante_gratis: number } }
     brasas: { primera_min: number; V_max: number; V_max_sin_fusion: number }
   }
 }

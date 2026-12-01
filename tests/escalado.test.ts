@@ -8,7 +8,7 @@ import {
   CFG, CFG1, CFG2, COMPRAS_ESQUIRLAS, INFINITO, NIVEL_MAX_RED, NODOS_FUEGO, autoDisponible, brasasAlFundir, campoInvalido, comprarEsquirla,
   comprarFuego, comprimir, costoEsquirlaNivel, cristalesAlInfinito, cristalesPorSegundo, densidadFuego, hitoCristales, ecoLog10, escaladoPermeabilidad, escarchaEterna, espacios,
   esquirlasPorSegundo, estadoInicial, factoresCrecimiento, flujoFuego, frenoCristales, fueraDeLinea, fundir, gammaEstrato, hornoEncendido, inerciaEterna,
-  infinito, limiteCascada, limiteMutacion, magma, multBrasas, presionEstrato, puedeComprarEsquirla, puedeComprarFuego, relicarioFuego, tEquilibrio,
+  infinito, limiteCascada, limiteMutacion, magma, multBrasas, presionEstrato, puedeComprarEsquirla, puedeComprarFuego, refrigeranteX, relicarioFuego, tEquilibrio,
   tick, topeCristales, toparCristales, umbralLog10, vidrioAlInfinito, vidrioLog10, cargasAbiertas, type CompraEsquirla, type State,
 } from '../src/core'
 import { deserializar, importar, serializar, type Partida } from '../src/guardado/guardado'
@@ -180,7 +180,7 @@ describe('los 25 nodos de fuego funcionan', () => {
     defectos2: (s) => cargasAbiertas(s, 'fatiga'),
     compactacion2: (s) => tEquilibrio(comprimir({ ...s, compresiones: 0, energia: Decimal.pow10(umbralLog10({ ...s, compresiones: 0 }) + 1) })),
     eco2: (s) => vidrioLog10(conFuego(s, { nodos: [...s.fuego.nodos, 'estratos'] })),
-    deshielo: (s) => autoDisponible(conFuego(s, { nodos: [...s.fuego.nodos, 'frio'] }), 'escarcha_mejoras'),
+    deshielo: refrigeranteX, // Enfriar más rápido: niveles de Refrigerante gratis
     cristalografia2: multBrasas,
     engarces2: espacios,
     abismo: (s) => vidrioLog10(conFuego({ ...s, estratos: { ...s.estratos, s: s.estratos.s.map((x, k) => (k > 4 ? x - 10 : x)) } }, { nodos: [...s.fuego.nodos, 'estratos'] })),
