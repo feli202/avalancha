@@ -11,12 +11,15 @@ describe('skins de los Defectos sobre la pila', () => {
   })
 
   it('el shader dibuja cada skin', () => {
-    for (const id of DEFECTOS) expect(FRAG_PANTALLA, id).toContain(`u_defecto == ${SKIN_DEFECTO[id]})`)
+    for (const id of DEFECTOS) expect(FRAG_PANTALLA, id).toContain(`k == ${SKIN_DEFECTO[id]})`)
+    // pulido/defectos_giro.md: la carga 4 pinta también la skin de la pareja y la 5, la pila fundida
+    expect(FRAG_PANTALLA).toContain('marcaDefecto(u_defecto2, col, fondo, a, q)')
+    expect(FRAG_PANTALLA).toContain('col = fundidaEn(col, a, q)')
   })
 
   it('las skins se quedan quietas con Reducir destellos (se mueven con u_ahora × u_destello)', () => {
     const skins = FRAG_PANTALLA.slice(FRAG_PANTALLA.indexOf('vec2 deforma('), FRAG_PANTALLA.indexOf('vec3 escarchaEn('))
-    expect(skins.match(/u_ahora/g)).toEqual(['u_ahora', 'u_ahora']) // solo en las dos líneas t = u_ahora * u_destello
+    expect(skins.match(/u_ahora/g)).toEqual(['u_ahora', 'u_ahora', 'u_ahora']) // solo en las tres líneas t = u_ahora * u_destello (la última, la fundida)
     expect(skins).toContain('float t = u_ahora * u_destello;')
   })
 })

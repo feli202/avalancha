@@ -2,6 +2,7 @@
 // además un lado de hielo, que se abre con el Temple (5, 40, 80, 150, 250). `fuego.hielo`: los nodos que están del lado de hielo.
 // Fórmulas de sim_capa2.py (Fuego.lado_ef, dens, flujo_x, esq_log, mods). Sin imports de fuego.ts ni optica.ts (las usan ellos).
 import { CFG2 } from './config2'
+import { enfriandoEf } from './defectos'
 import type { State } from './state'
 
 const B = CFG2.pulido.bifurcaciones
@@ -27,7 +28,7 @@ export function cambiarLado(s: State, id: string): State {
 }
 /** Hito de Fundición: cambian solas y gratis según el modo (fuego al calentar, hielo al enfriar). */
 export function ladosSolos(s: State): State {
-  const frio = s.fuego.enfriando && tiene(s, 'frio')
+  const frio = enfriandoEf(s)
   const hielo = frio ? BIFURCACIONES.filter((id) => hieloAbierto(s, id)) : []
   return hielo.length === s.fuego.hielo.length && hielo.every((id) => s.fuego.hielo.includes(id)) ? s : { ...s, fuego: { ...s.fuego, hielo } }
 }

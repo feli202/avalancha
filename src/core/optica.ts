@@ -6,6 +6,7 @@ import Decimal from 'break_infinity.js'
 import { precioLog10 } from './config'
 import { CFG2 } from './config2'
 import { ladoHielo } from './bifurcaciones'
+import { enfriandoEf, opticaCargas } from './defectos'
 import type { State } from './state'
 
 export type PiezaOptica = 'lupa' | 'prisma' | 'espejo' | 'lente'
@@ -19,7 +20,8 @@ const tiene = (s: State, id: string) => s.fuego.nodos.includes(id)
 export const ESPEJABLES = ['memoria', 'eco', 'cristalografia', 'compactacion', 'inercia', 'presion', 'germen', 'cristalografia2', 'capilaridad',
   'sedimento2', 'compactacion2', 'eco2', 'abismo']
 
-export const nivelOptica = (s: State, p: PiezaOptica) => s.fuego.optica[p]
+/** Nivel que rinde: el comprado más uno por cada carga 4 que mejora esta pieza. */
+export const nivelOptica = (s: State, p: PiezaOptica) => s.fuego.optica[p] + opticaCargas(s, p)
 /** Se compran en la ficha del Horno. Lupa: Temple 5 (el primer umbral); Espejo: Fusión del Infinito; Lente: Escarcha eterna. */
 export const piezaAbierta = (s: State, p: PiezaOptica) =>
   tiene(s, 'estratos') && (p !== 'lupa' || s.fuego.temple >= CFG2.pulido.temple.umbrales[0]) && (p !== 'espejo' || tiene(s, 'ruptura')) && (p !== 'lente' || tiene(s, 'frio'))
@@ -34,7 +36,7 @@ export function costoOptica(p: PiezaOptica, L: number) {
     esquirlasLog10: q.esq0 !== undefined ? precioLog10(q.esq0 + q.esq_paso! * L) : null,
   }
 }
-export const costoPieza = (s: State, p: PiezaOptica) => costoOptica(p, nivelOptica(s, p))
+export const costoPieza = (s: State, p: PiezaOptica) => costoOptica(p, s.fuego.optica[p]) // el precio, por los niveles comprados
 export function puedeComprarPieza(s: State, p: PiezaOptica) {
   const c = costoPieza(s, p)
   return piezaAbierta(s, p) && s.fuego.vidrio.gte(Decimal.pow10(c.vidrioLog10)) && s.fuego.brasas >= c.brasas &&
@@ -46,7 +48,7 @@ export function comprarPieza(s: State, p: PiezaOptica): State {
   return {
     ...s,
     ...(c.esquirlasLog10 !== null && { escarcha: { ...s.escarcha, esquirlas: s.escarcha.esquirlas - 10 ** c.esquirlasLog10 } }),
-    fuego: { ...s.fuego, vidrio: s.fuego.vidrio.sub(Decimal.pow10(c.vidrioLog10)), brasas: s.fuego.brasas - c.brasas, optica: { ...s.fuego.optica, [p]: nivelOptica(s, p) + 1 } },
+    fuego: { ...s.fuego, vidrio: s.fuego.vidrio.sub(Decimal.pow10(c.vidrioLog10)), brasas: s.fuego.brasas - c.brasas, optica: { ...s.fuego.optica, [p]: s.fuego.optica[p] + 1 } },
   }
 }
 /** Alcanza para alguna pieza (Qué te frena). */
@@ -79,5 +81,5 @@ export const apuntarEspejo = (s: State, id: string): State =>
  * bajó desde el pico del ciclo. El ciclo, el Termostato y la Escarcha usan la actual de verdad. */
 export function tEfectiva(s: State) {
   const f = s.fuego, n = nivelOptica(s, 'lente')
-  return f.enfriando && tiene(s, 'frio') && n ? f.tAct + (1 - OP.lente.q ** n) * Math.max(0, f.pico - f.tAct) : f.tAct
+  return enfriandoEf(s) && n ? f.tAct + (1 - OP.lente.q ** n) * Math.max(0, f.pico - f.tAct) : f.tAct
 }

@@ -5,7 +5,7 @@ import { CFG1 } from './config1'
 import { compresionesConservadas, conserva, cristalesRedLog10, efectoRed } from './red'
 import { INFINITO, enInfinito, infinitoRoto, produccion } from './formulas'
 import { CFG2 } from './config2'
-import { DEFECTOS, cargaActual, conReintento, enDefecto, metaAlcanzada, puedeEntrar, type DefectoId } from './defectos'
+import { DEFECTOS, cargaActual, conReintento, enDefecto, enVidrio, metaAlcanzada, puedeEntrar, type DefectoId } from './defectos'
 import { elegirSola, relicarioFuego, reliquiasDeFuego, reliquiasPorInfinito } from './relicario'
 import { frenoCristales, fusionInfinito, redLog10Motor, vidrioAlInfinito } from './fuego'
 import { templeAlInfinito } from './bifurcaciones'
@@ -22,7 +22,7 @@ export const topeCristales = (s: State): Decimal => (fusionInfinito(s) ? Decimal
 export const ordenesQ = (s: State) => C.Q_ordenes_por_x10 - efectoRed(s, 'ruptura2', 'Q_resta')
 /** log10 de los Cristales antes del blando: mult + base + (E − INF)/Q (lo que pasa de 1e308 solo cuenta con Romper). */
 const lcBruto = (s: State) =>
-  cristalesRedLog10(s) + (enDefecto(s, 'vidrio') ? 0 : redLog10Motor(s)) + C.base_log10 + // sector Red del Motor (Vidrio: sin bonos)
+  cristalesRedLog10(s) + (enVidrio(s) ? 0 : redLog10Motor(s)) + C.base_log10 + // sector Red del Motor (Vidrio: sin bonos)
     (infinitoRoto(s) ? Math.max(0, s.energia.log10() - CFG.infinito_log10) / ordenesQ(s) : 0) ** C.beta
 const blando = (lc: number) => (lc > C.blando_desde_log10 ? C.blando_desde_log10 + (lc - C.blando_desde_log10) * C.blando_factor : lc)
 

@@ -2,7 +2,7 @@
   // La pila ocupa toda la ventana, detrás de la interfaz. Clic, toque o barra espaciadora = Puñado.
   import { onMount } from 'svelte'
   import { Tween } from 'svelte/motion'
-  import { CFG, CFG2, anillos, fatigaLog10, caudal, densidad, enfriando, escarchaActiva, golpeCalor, tEquilibrio, puntoRuptura, multAnillos, multColor, punado, type DefectoId } from '../core'
+  import { CFG, CFG2, anillos, fatigaLog10, pareja, reglaCalor, caudal, densidad, enfriando, escarchaActiva, golpeCalor, tEquilibrio, puntoRuptura, multAnillos, multColor, punado, type DefectoId } from '../core'
   import { ALTURA_DE_COLOR, COLOR_CSS, PilaVisual, brillo } from '../render/pilaVisual'
 import { SKIN_DEFECTO } from '../render/lienzo'
   import { txt } from '../strings'
@@ -175,8 +175,11 @@ import { SKIN_DEFECTO } from '../render/lienzo'
     $effect(() => void (pila.efecto = EFECTOS.indexOf(elegido('efecto', EFECTOS, ajustes.efecto, juego.logros))))
     $effect(() => void (pila.fondo = elegido('fondo', FONDOS, ajustes.fondo, juego.logros)))
     $effect(() => void (pila.defecto = SKIN_DEFECTO[juego.s.defectos.actual as DefectoId] ?? 0))
+    // Cargas con giro (pulido/defectos_giro.md): la 4 suma la skin de la pareja; la 5, la pila fundida.
+    $effect(() => void (pila.defecto2 = SKIN_DEFECTO[pareja(juego.s) as DefectoId] ?? 0))
+    $effect(() => void (pila.fundida = reglaCalor(juego.s) ? 1 : 0))
     // Fatiga: las grietas llegan más lejos con cada ÷10 perdido (0 → 1, se cierran con la Compresión).
-    $effect(() => { pila.desgaste = juego.s.defectos.actual === 'fatiga' ? Math.round(200 * (1 - Math.exp(-0.6 * fatigaLog10(juego.s)))) / 200 : 0 })
+    $effect(() => { pila.desgaste = fatigaLog10(juego.s) > 0 ? Math.round(200 * (1 - Math.exp(-0.6 * fatigaLog10(juego.s)))) / 200 : 0 })
     // SPEC_CAPA1 §9: la escarcha del borde crece con la barra al Punto de ruptura (logX / P).
     // Capa 2: la pila incandescente según la Temperatura actual (de 300 K a la Ignición), en centésimos para no redibujar en cada tick.
     const TP = CFG2.temperatura

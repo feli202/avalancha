@@ -6,7 +6,7 @@
   import { CARGAS, CFG1, CFG2, DEFECTOS, cargaHecha, completo, enDefecto, falta, metaLog10, puedeEntrar, volverCon, type DefectoId } from '../core'
   import { esBeta } from '../guardado/guardado'
   import { txt } from '../strings'
-  import { cambios, cargaVista, grupo, marca, nombre, recompensa, regla, requisito } from './defectos'
+  import { cambios, cargaVista, grupo, marca, nombre, premioGiro, recompensa, regla, requisito } from './defectos'
   import { formato } from './formato'
   import { abandonarDefectoYa, entrarDefectoYa, juego, progresoCompresion } from './juego.svelte'
   import * as sonido from './sonido'
@@ -120,7 +120,7 @@
         <div><dt>{t.rotulos.regla}</dt><dd>{regla(foco, nf)}</dd></div>
         <div><dt>{t.rotulos.meta}</dt><dd class="num">{t.meta(metaLog10(foco, nf))}</dd></div>
         <div><dt>{t.rotulos.requisito}</dt><dd>{requisito(foco)}</dd></div>
-        <div><dt>{t.rotulos.recompensa}</dt><dd class="premio num">{recompensa(foco, nf)}{#if nf > 1}<br /><small>{t.porCarga(CFG2.defectos.brasas_por_carga[nf], CFG2.defectos.MB_x_por_carga)}</small>{/if}</dd></div>
+        <div><dt>{t.rotulos.recompensa}</dt><dd class="premio num">{recompensa(foco, nf)}{#if nf > 1}<br /><small>{t.porCarga(CFG2.defectos.brasas_por_carga[nf], CFG2.defectos.MB_x_por_carga)}</small>{/if}{#if premioGiro(foco, nf)}<br /><small>{premioGiro(foco, nf)}</small>{/if}</dd></div>
       </dl>
 
       <div class="pie">

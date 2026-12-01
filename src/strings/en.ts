@@ -348,6 +348,16 @@ export const en: typeof es = {
       carga: (n: number, de: number) => `Tier ${n} of ${de}`,
       cargas: (hechas: number, de: number) => `${hechas} of ${de} tiers cleared`,
       porCarga: (b: number, mb: number) => `Once: +${b} Embers and M_B ×${f4(mb)} forever`,
+      combinada: (pareja: string, r: string) => `Combined with ${pareja}: ${r}`,
+      fundida: {
+        sin_enfriar: 'Molten: you can’t Cool.', siempre_frio: 'Molten: always cooling, you can’t Heat.',
+        sin_calor_pila: 'Molten: avalanches give no heat.', horno_apagado: 'Molten: Temperature doesn’t multiply production.',
+      } as Record<string, string>,
+      premioOptica: (pieza: string) => `Forever: ${pieza} +1 level`,
+      premioCiclo: {
+        temple_x: (x: number) => `Forever: Temper per cycle ×${f(x)}`, teq_K: (x: number) => `Forever: equilibrium Temperature +${f(x)} K`,
+        refrig: (x: number) => `Forever: +${f(x)} Coolant levels`, calor_x: (x: number) => `Forever: pile heat ×${f(x)}`,
+      } as Record<string, (x: number) => string>,
       cargaGanada: (n: string, k: number, b: number) => `${n}: tier ${k} cleared · +${b} Embers`,
       grupos: ['Defects', 'Defects II'],
     },

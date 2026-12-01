@@ -226,6 +226,22 @@ export class PilaVisual {
   }
   private defectoN = -1
 
+  /** Carga 4 combinada: la skin de la pareja (0 ninguna). Carga 5: la pila fundida (0 / 1). */
+  set defecto2(n: number) {
+    if (n === this.defecto2N) return
+    this.defecto2N = n
+    this.lz.defecto2 = n
+    this.redibujar = true
+  }
+  private defecto2N = -1
+  set fundida(x: number) {
+    if (x === this.fundidaX) return
+    this.fundidaX = x
+    this.lz.fundida = x
+    this.redibujar = true
+  }
+  private fundidaX = -1
+
   /** Fatiga: hasta dónde llegan las grietas, 0..1. */
   set desgaste(x: number) {
     if (x === this.desgasteX) return

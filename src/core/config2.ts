@@ -66,6 +66,10 @@ export interface Config2 {
     optica: { lupa: { c0: number; paso: number; cub: number; x: number; otros: number }; prisma: { c0: number; paso: number; cub: number; x: number }
       espejo: { c0: number; paso: number; cub: number; brasas0: number; brasas_x: number; base: number; fuerza_paso: number }
       lente: { c0: number; paso: number; cub: number; esq0: number; esq_paso: number; q: number } }
+    /** Defectos con giro (pulido/defectos_giro.md): k_x de las metas 4 y 5, regla de calor de la carga 5, pieza de Óptica que
+     * mejora cada carga 4 y mejora del ciclo de cada carga 5 (claves de cada una: temple_x, teq_K, refrig, calor_x). */
+    defectos: { k_x: Record<string, Record<string, number>>; calor5: Record<string, string>
+      optica4: Record<string, string>; ciclo5: Record<string, Partial<Record<'temple_x' | 'teq_K' | 'refrig' | 'calor_x', number>>> }
   }
 }
 

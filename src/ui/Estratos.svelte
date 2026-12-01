@@ -5,7 +5,7 @@
   import {
     CFG1, CFG2, ESTRATOS, autoDisponible, MEJORAS_HORNO, abrirEstrato, costoAbrir, costoHorno, costoMejora, cristalesDe, densidad, hayEstratos,
     hornoEncendido, lleno, mejorarEstrato, mejorarHorno, presion, presionEstrato, puedeAbrir, puedeMejorar, puedeMejorarHorno, templadoX, tieneFuego, tiroX,
-    vidrioPorSegundo, type MejoraEstrato, type MejoraHorno, PIEZAS, autoActivo, comprarPieza, costoPieza, fuerzaEspejo, nivelOptica, piezaAbierta,
+    vidrioPorSegundo, type MejoraEstrato, type MejoraHorno, PIEZAS, autoActivo, comprarPieza, opticaCargas, costoPieza, fuerzaEspejo, nivelOptica, piezaAbierta,
     prismaX, puedeComprarPieza, type PiezaOptica,
   } from '../core'
   import { esBeta } from '../guardado/guardado'
@@ -44,7 +44,7 @@
   // Pulido fase 6: la Óptica, debajo de las mejoras del Horno. Lo que da cada pieza en el nivel L (para "×a → ×b").
   const o = txt.fuego.optica
   const OP = CFG2.pulido.optica
-  const conPieza = (p: PiezaOptica, L: number) => ({ ...juego.s, fuego: { ...juego.s.fuego, optica: { ...juego.s.fuego.optica, [p]: L } } })
+  const conPieza = (p: PiezaOptica, L: number) => ({ ...juego.s, fuego: { ...juego.s.fuego, optica: { ...juego.s.fuego.optica, [p]: L - opticaCargas(juego.s, p) } } }) // L: el nivel que rinde (con las cargas 4)
   const valorPieza = (p: PiezaOptica, L: number) =>
     p === 'lupa' ? 1 + OP.lupa.x * Math.sqrt(L) : p === 'prisma' ? prismaX(conPieza(p, L)) : p === 'espejo' ? fuerzaEspejo(conPieza(p, L)) : 1 - OP.lente.q ** L
   const efectoPieza = (p: PiezaOptica, L: number) => o.efectos[p](formatoMult(valorPieza(p, L)), formatoMult(valorPieza(p, L + 1)), formatoMult(1 - OP.lupa.otros))

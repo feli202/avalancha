@@ -19,8 +19,9 @@ export const enDefecto = (s: State, id?: DefectoId) => (id ? s.defectos.actual =
 export const completo = (s: State, id: string) => s.defectos.completos.includes(id)
 /** Cristalografía II crece con esto. */
 export const defectosCompletos = (s: State) => s.defectos.completos.length
-/** Meta de la carga n: meta_1 + k × (n − 1) en log10 de Energía. */
-export const metaLog10 = (id: DefectoId, n = 1) => D[id].meta_log10 + (n > 1 ? DC.k[id] * (n - 1) : 0)
+const PD = CFG2.pulido.defectos
+/** Meta de la carga n: meta_1 + k × (n − 1) × k_x (k_x solo en las cargas 4 y 5, uno por Defecto; pulido/defectos_giro.md). */
+export const metaLog10 = (id: DefectoId, n = 1) => D[id].meta_log10 + (n > 1 ? DC.k[id] * (n - 1) * (PD.k_x[n]?.[id] ?? 1) : 0)
 
 // ---------- cargas (Capa 2, fase 8, docs/capa2/defectos_cargas.md; fuego solo existe en la beta) ----------
 /** Cargas por Defecto; la 1 es la de la Capa 1 (se rehace en cada vuelta salvo con Fallas: fuego.cargas = 1), las 2–5 quedan para siempre en fuego.cargas. */
@@ -34,34 +35,56 @@ export function cargaActual(s: State) {
   const id = s.defectos.actual as DefectoId
   return !id ? 0 : completo(s, id) ? cargaHecha(s, id) + 1 : 1
 }
-/** n de la regla del Defecto `id` (1 fuera de él: las reglas solo miran si se está adentro). */
-const n = (s: State) => Math.max(1, cargaActual(s))
+/** Carga 4, combinada (pulido/defectos_giro.md): además pone la regla de carga 1 de su pareja (1+5, 2+6, 3+7, 4+8). '' si no. */
+export const pareja = (s: State): DefectoId | '' =>
+  cargaActual(s) === 4 ? DEFECTOS[(DEFECTOS.indexOf(s.defectos.actual as DefectoId) + 4) % DEFECTOS.length] : ''
+/** Carga 5, fundida: además una regla de calor (config: pulido.defectos.calor5). '' si no. */
+export const reglaCalor = (s: State): string => (cargaActual(s) === 5 ? PD.calor5[s.defectos.actual] : '')
+/** Enfriando de verdad (lo leen fuego.ts, optica.ts y bifurcaciones.ts): el modo elegido, salvo que una carga 5 lo fuerce
+ * (sin Enfriar / siempre frío). Sin Escarcha eterna no hay Enfriar. */
+export const enfriandoEf = (s: State) =>
+  s.fuego.nodos.includes('frio') && (reglaCalor(s) === 'siempre_frio' || (s.fuego.enfriando && reglaCalor(s) !== 'sin_enfriar'))
+/** La regla de `id` está puesta: dentro de su Defecto o como pareja de una carga 4. */
+const regla = (s: State, id: DefectoId) => enDefecto(s, id) || pareja(s) === id
+/** Fuerza de la regla de `id`: la carga en curso dentro de su Defecto; como pareja, la de carga 1. */
+const n = (s: State, id: DefectoId) => (enDefecto(s, id) ? Math.max(1, cargaActual(s)) : 1)
 /** Cargas 2–5 completas, de todos los Defectos (M_B ×1,002 cada una y Facetas de fuego). */
 export const cargasCompletas = (s: State) => s.fuego.cargas.reduce((a, c) => a + Math.max(0, c - 1), 0)
 /** La recompensa de la Capa 1 se eleva a 1 + 0,375 × (n − 1), con n la carga más alta hecha (carga 5: ^2,5). */
 export const recExp = (s: State, id: DefectoId) =>
   1 + ((DC.recompensa_exp_carga5 - 1) * (Math.max(1, cargaHecha(s, id)) - 1)) / (CARGAS - 1)
 
+/** Premio de las cargas 4 (pulido/defectos_giro.md): niveles extra de la pieza de Óptica `p`, uno por Defecto con la carga 4 hecha. */
+export const opticaCargas = (s: State, p: string) => DEFECTOS.filter((d, k) => (s.fuego.cargas[k] ?? 0) >= 4 && PD.optica4[d] === p).length
+/** Premio de las cargas 5: la mejora del ciclo térmico `k` (temple_x y calor_x multiplican desde 1; teq_K y refrig suman desde 0). */
+export function cicloCargas(s: State, k: 'temple_x' | 'teq_K' | 'refrig' | 'calor_x') {
+  const x = k.endsWith('_x')
+  return DEFECTOS.reduce((a, d, i) => {
+    const v = (s.fuego.cargas[i] ?? 0) >= 5 ? PD.ciclo5[d][k] : undefined
+    return v === undefined ? a : x ? a * v : a + v
+  }, x ? 1 : 0)
+}
+
 // ---------- reglas (solo dentro de su Defecto) ----------
 /** Vacancia: Violeta se compra, pero no suma. */
-export const colorSinEfecto = (s: State, i: number) => enDefecto(s, 'vacancia') && i > D.vacancia.color_sin_efecto - n(s) // carga n: los n más caros
+export const colorSinEfecto = (s: State, i: number) => regla(s, 'vacancia') && i > D.vacancia.color_sin_efecto - n(s, 'vacancia') // carga n: los n más caros
 /** Dislocación: la Cascada no funciona (su c × 0) y la Presión vale la mitad. */
-export const cascadaX = (s: State) => (enDefecto(s, 'dislocacion') ? D.dislocacion.cascada_x : 1)
-export const presionX = (s: State) => (enDefecto(s, 'dislocacion') ? D.dislocacion.presion_x ** n(s) : enDefecto(s, 'inclusion') ? 0 : 1)
+export const cascadaX = (s: State) => (regla(s, 'dislocacion') ? D.dislocacion.cascada_x : 1)
+export const presionX = (s: State) => (regla(s, 'inclusion') ? 0 : regla(s, 'dislocacion') ? D.dislocacion.presion_x ** n(s, 'dislocacion') : 1)
 /** Macla: no hay Mutaciones y la Densidad vale ×0,85. */
-export const sinMutaciones = (s: State) => enDefecto(s, 'macla') && D.macla.sin_mutaciones
-export const densidadX = (s: State) => (enDefecto(s, 'macla') ? D.macla.densidad_x ** n(s) : 1)
+export const sinMutaciones = (s: State) => regla(s, 'macla') && D.macla.sin_mutaciones
+export const densidadX = (s: State) => (regla(s, 'macla') ? D.macla.densidad_x ** n(s, 'macla') : 1)
 /** Impureza: derrumbes por grano con tope y colores a la mitad (su log10, Cauce incluido, × colores_x). */
-export const derrumbesTope = (s: State) => (enDefecto(s, 'impureza') ? 10 ** D.impureza.derrumbes_tope_log10 : Infinity)
-export const coloresX = (s: State) => (enDefecto(s, 'impureza') ? D.impureza.colores_x ** n(s) : 1)
+export const derrumbesTope = (s: State) => (regla(s, 'impureza') ? 10 ** D.impureza.derrumbes_tope_log10 : Infinity)
+export const coloresX = (s: State) => (regla(s, 'impureza') ? D.impureza.colores_x ** n(s, 'impureza') : 1)
 /** Fatiga: log10 de lo que se pierde, −t/600 con t la corrida desde la última Compresión (÷10 cada 10 min). */
-export const fatigaLog10 = (s: State) => (enDefecto(s, 'fatiga') ? (n(s) * s.tiempoCorrida) / D.fatiga.decada_s : 0)
+export const fatigaLog10 = (s: State) => (regla(s, 'fatiga') ? (n(s, 'fatiga') * s.tiempoCorrida) / D.fatiga.decada_s : 0)
 /** Frontera: Densidad = 1. */
-export const densidadFija = (s: State) => enDefecto(s, 'frontera')
+export const densidadFija = (s: State) => regla(s, 'frontera')
 /** Inclusión: la Presión de los Estratos no funciona. */
-export const sinPresion = (s: State) => enDefecto(s, 'inclusion')
+export const sinPresion = (s: State) => regla(s, 'inclusion')
 /** Vidrio: sin Relicario, sin Eco, sin Escarcha, los estratos quietos y sin los bonos de Cristales de la Red. */
-export const enVidrio = (s: State) => enDefecto(s, 'vidrio')
+export const enVidrio = (s: State) => regla(s, 'vidrio')
 
 // ---------- recompensas (permanentes) ----------
 /** Vacancia: el hito de color ×4 → ×6. */

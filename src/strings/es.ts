@@ -387,6 +387,17 @@ export const es = {
       carga: (n: number, de: number) => `Carga ${n} de ${de}`,
       cargas: (hechas: number, de: number) => `${hechas} de ${de} cargas superadas`,
       porCarga: (b: number, mb: number) => `Una vez: +${b} Brasas y M_B ×${f4(mb)} para siempre`,
+      // Pulido: carga 4 combinada con su pareja, carga 5 fundida con una regla de calor, y sus premios
+      combinada: (pareja: string, r: string) => `Combinada con ${pareja}: ${r}`,
+      fundida: {
+        sin_enfriar: 'Fundida: no se puede Enfriar.', siempre_frio: 'Fundida: enfría todo el tiempo, no se puede Calentar.',
+        sin_calor_pila: 'Fundida: las avalanchas no dan calor.', horno_apagado: 'Fundida: la Temperatura no multiplica la producción.',
+      } as Record<string, string>,
+      premioOptica: (pieza: string) => `Para siempre: ${pieza} +1 nivel`,
+      premioCiclo: {
+        temple_x: (x: number) => `Para siempre: Temple por ciclo ×${f(x)}`, teq_K: (x: number) => `Para siempre: Temperatura de equilibrio +${f(x)} K`,
+        refrig: (x: number) => `Para siempre: +${f(x)} niveles de Refrigerante`, calor_x: (x: number) => `Para siempre: calor de la pila ×${f(x)}`,
+      } as Record<string, (x: number) => string>,
       cargaGanada: (n: string, k: number, b: number) => `${n}: carga ${k} superada · +${b} Brasas`,
     },
     // SPEC_CAPA1 §7 y correcciones, bloque 11 (el embudo en 2D)
