@@ -58,6 +58,10 @@ export interface Config2 {
     brasas: { primera_min: number; V_max: number; V_max_sin_fusion: number }
     /** Qué te frena (Motor): reglas en orden de prioridad, como mucho `max` avisos a la vez (motorPagina.ts). */
     frenos: { max: number; reglas: { id: string; x?: number; alto?: number; bajo?: number }[] }
+    /** La Óptica (pulido/optica.md): costo en Vidrio de cada pieza (c0 + paso L + cub L³/6, log10) y su efecto. */
+    optica: { lupa: { c0: number; paso: number; cub: number; x: number; otros: number }; prisma: { c0: number; paso: number; cub: number; x: number }
+      espejo: { c0: number; paso: number; cub: number; brasas0: number; brasas_x: number; base: number; fuerza_paso: number }
+      lente: { c0: number; paso: number; cub: number; esq0: number; esq_paso: number; q: number } }
   }
 }
 

@@ -8,6 +8,7 @@ import { DEFECTOS_11, completo, enVidrio, recExp } from './defectos'
 import { ESTRATOS, presion } from './estratos'
 import { efectoRed } from './red'
 import { enfriando, extraSector, geodaX, milesK, tieneFuego } from './fuego'
+import { fuerzaFuego } from './optica'
 import type { MejoraEscarcha, State } from './state'
 
 const E = CFG1.escarcha, M = E.mejoras, DF = CFG1.defectos, EE = CFG2.escarcha_eterna
@@ -30,9 +31,9 @@ export const factoresCrecimiento = (s: State) => ({
   germen: efectoRed(s, 'germen', 'escarcha_g_x', 1),
   eco2: 1 + efectoRed(s, 'eco2', 'escarcha_eco') * Math.max(0, s.cristalesTotales.log10()),
   fatiga: completo(s, 'fatiga') ? DF.fatiga.recompensa_escarcha_g_x ** recExp(s, 'fatiga') : 1,
-  hieloYFuego: tieneFuego(s, 'germen') ? 1 + CFG2.red_fuego.germen.g_por_kK * milesK(s) : 1, // Germen de fuego
+  hieloYFuego: 1 + CFG2.red_fuego.germen.g_por_kK * milesK(s) * fuerzaFuego(s, 'germen'), // Germen de fuego (×(1 + fuerza) con el Espejo)
   // Enfriar (el Temple): el calor se descarga en la Escarcha eterna, que crece × (1 + (T actual − 300) / 1000)
-  enfriando: enfriando(s) ? 1 + CFG2.pulido.temperatura.escarcha_enfriar_x * Math.max(0, milesK(s)) : 1,
+  enfriando: enfriando(s) ? 1 + CFG2.pulido.temperatura.escarcha_enfriar_x * Math.max(0, (s.fuego.tAct - CFG2.temperatura.inicial) / 1000) : 1, // la actual, sin la Lente
   // Escarcha eterna: pasado el Punto de ruptura crece × (P / logX)^5,33
   templanza: escarchaEterna(s) && s.escarcha.logX > puntoRuptura(s) ? (puntoRuptura(s) / s.escarcha.logX) ** EE.softcap_exp : 1,
 })

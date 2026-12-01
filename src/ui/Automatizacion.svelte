@@ -33,6 +33,7 @@
     fundicion: '#ff8a3d', // la brasa de la llama de la Red
     estratos_perm: 'var(--hielo)', estratos_pres: 'var(--ambar)', // la gema de hielo y la placa de prensa de la ficha
     termostato: 'var(--hielo)', // Enfriar
+    lupa: '#ffd59a', // el vidrio
   }
 
   const beta = $derived(esBeta(juego))
@@ -44,7 +45,7 @@
   const tiene = (k: string) => tieneAuto(s, beta, k)
   const POR_MEMORIA: Record<string, number> = { cascada: 2, mutaciones: 3, infinito: 4 }
   // Los de la Capa 2 se abren con su hito de Fundición (core/hitos.ts).
-  const HITO_DE: Record<string, Hito> = { red: 'red_auto', estratos_perm: 'estratos_auto', estratos_pres: 'estratos_auto', escarcha_mejoras: 'escarcha_auto', fundicion: 'fundicion_auto', termostato: 'termostato' }
+  const HITO_DE: Record<string, Hito> = { red: 'red_auto', estratos_perm: 'estratos_auto', estratos_pres: 'estratos_auto', escarcha_mejoras: 'escarcha_auto', fundicion: 'fundicion_auto', termostato: 'termostato', lupa: 'lupa_auto' }
   const desbloqueo = (k: string) => (beta && k in HITO_DE ? a.fundiciones(HITOS[HITO_DE[k]]) : k === 'fundicion' ? a.memoriaEterna : k === 'escarcha' ? a.deshielo : k === 'escarcha_mejoras' ? a.deshieloFuego : k in POR_MEMORIA ? a.memoria(POR_MEMORIA[k]) : a.bloqueado(CFG.autocompradores[k]))
 
   const alternar = (k: string) => (juego.s = { ...juego.s, auto: { ...juego.s.auto, [k]: !juego.s.auto[k] } })

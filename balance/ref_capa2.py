@@ -10,7 +10,7 @@ Volver a correrlo si cambian las formulas o las constantes de las Brasas, la Tem
 """
 import json, os, sys
 import sim_capa2 as S2
-# Desde la fase 4 del pulido el juego tiene las tres temperaturas y desde la 5 el Temple. Lo que todavia no hace (Optica, bifurcaciones,
+# Desde la fase 4 del pulido el juego tiene las tres temperaturas, desde la 5 el Temple y desde la 6 la Optica. Lo que todavia no hace (bifurcaciones,
 # Colada, Corriente termica...) no entra en estos casos.
 
 def caliente(F):
@@ -205,3 +205,35 @@ ruta = os.path.join(os.path.dirname(__file__), '..', 'tests', 'fixtures', 'capa2
 with open(ruta, 'w', encoding='utf8') as f: json.dump(temple, f, ensure_ascii=False, indent=1)
 for c in temple['pasos']: print(f"temple: {c['nombre']:34s} T {c['Ta0']:.0f} -> {c['Ta']:.2f} (eq {c['Teq']:.0f}) Temple {c['temple0']} -> {c['temple']:.4f} ciclos {c['ciclos']}")
 print('refrigerante:', temple['refrigerante'], 'reliquias:', [round(c['relic_x'], 4) for c in temple['reliquias']], 'escarcha:', [round(c['x'], 4) for c in temple['escarcha']])
+
+# --- la Optica (pulido fase 6, optica.md): costos de las 4 piezas, calor de cada sector con la Lupa, la T que rinde con la
+# Lente de hielo, el multiplicador del Prisma (colores y cauce) y la Densidad con el Espejo apuntado a Densidad ignea
+optica = {'costos': {p: [list(S2.costo_optica(p, L)) for L in range(9)] for p in S2.OPT}, 'calor': [], 'tef': [], 'densidad': []}
+for p in optica['costos']:
+    for c in optica['costos'][p]: c[2] = None if c[2] == S2.NEG else c[2]  # sin Esquirlas
+CALOR = [  # nombre, Brasas totales, T actual (fraccion de T_eq), reparto, sector de la Lupa, nivel de la Lupa
+    ('sin Lupa', 600, 0.8, {'pila': 0.5, 'red': 0.2, 'estratos': 0.3}, 'pila', 0),
+    ('Lupa nv1 en Pila', 600, 0.8, {'pila': 0.5, 'red': 0.2, 'estratos': 0.3}, 'pila', 1),
+    ('Lupa nv4 en Estratos', 40000, 0.6, {'pila': 0.4, 'red': 0.1, 'estratos': 0.2, 'escarcha': 0.2, 'relicario': 0.1}, 'estratos', 4),
+    ('Lupa nv9 en un sector sin parte', 40000, 0.9, {'pila': 0.7, 'red': 0.3, 'escarcha': 0.0}, 'escarcha', 9),
+]
+for nombre, Btot, fa, rep, lupa, n in CALOR:
+    F = S2.Fuego(); F.Btot = Btot; F.nF = 1; F.fuego = {'estratos', 'frio', 'engarces'}; F.Ta = F.Tmax = F.pico = fa * F.Teq()
+    F.reparto = rep; F.lupa = lupa; F.optica['lupa'] = n
+    optica['calor'].append({'nombre': nombre, 'Btot': Btot, 'Ta': F.Ta, 'reparto': rep, 'lupa': lupa, 'nivel': n, 'calor': {k: F.calor(k) for k in S2.MOT['reparto_bot']}})
+TEF = [  # nombre, modo, T actual, pico, nivel de la Lente, nivel del Prisma
+    ('calentando con Lente 3', 'cal', 2500.0, 2500.0, 3, 2),
+    ('enfriando sin Lente', 'enf', 1200.0, 3000.0, 0, 5),
+    ('enfriando con Lente 1', 'enf', 1200.0, 3000.0, 1, 5),
+    ('enfriando con Lente 6', 'enf', 400.0, 3500.0, 6, 12),
+]
+for nombre, modo, Ta, pico, n, prisma in TEF:
+    F = S2.Fuego(); F.nF = 1; F.fuego = {'frio'}; F.modo = modo; F.Ta = Ta; F.pico = F.Tmax = pico; F.optica['lente'] = n
+    optica['tef'].append({'nombre': nombre, 'enfriando': modo == 'enf', 'Ta': Ta, 'pico': pico, 'lente': n, 'Tef': F.Tef(), 'prisma': prisma,
+                          'prisma_x': 1 + S2.PU['optica']['prisma']['x'] * prisma * (1 + max(0.0, F.dk()))})  # Arena.D: colores y cauce x esto
+for n, Tmax in ((0, 3000.0), (1, 3000.0), (4, 4500.0)):
+    F = S2.Fuego(); F.nF = 1; F.fuego = {'compactacion', 'ruptura'}; F.Tmax = Tmax; F.optica['espejo'] = n
+    optica['densidad'].append({'espejo': n, 'Tmax': Tmax, 'densidad': F.dens()})
+ruta = os.path.join(os.path.dirname(__file__), '..', 'tests', 'fixtures', 'capa2_optica.json')
+with open(ruta, 'w', encoding='utf8') as f: json.dump(optica, f, ensure_ascii=False, indent=1)
+print('optica: costos', {p: v[:3] for p, v in optica['costos'].items()}, 'Tef', [round(c['Tef'], 1) for c in optica['tef']], 'densidad', [round(c['densidad'], 4) for c in optica['densidad']])

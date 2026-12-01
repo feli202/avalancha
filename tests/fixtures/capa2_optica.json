@@ -1,0 +1,331 @@
+{
+ "costos": {
+  "lupa": [
+   [
+    7,
+    0,
+    null
+   ],
+   [
+    9,
+    0,
+    null
+   ],
+   [
+    11,
+    0,
+    null
+   ],
+   [
+    13,
+    0,
+    null
+   ],
+   [
+    16,
+    0,
+    null
+   ],
+   [
+    19,
+    0,
+    null
+   ],
+   [
+    24,
+    0,
+    null
+   ],
+   [
+    29,
+    0,
+    null
+   ],
+   [
+    36,
+    0,
+    null
+   ]
+  ],
+  "prisma": [
+   [
+    8,
+    0,
+    null
+   ],
+   [
+    10,
+    0,
+    null
+   ],
+   [
+    12,
+    0,
+    null
+   ],
+   [
+    15,
+    0,
+    null
+   ],
+   [
+    19,
+    0,
+    null
+   ],
+   [
+    24,
+    0,
+    null
+   ],
+   [
+    31,
+    0,
+    null
+   ],
+   [
+    39,
+    0,
+    null
+   ],
+   [
+    49,
+    0,
+    null
+   ]
+  ],
+  "espejo": [
+   [
+    9,
+    20,
+    null
+   ],
+   [
+    12,
+    40,
+    null
+   ],
+   [
+    16,
+    80,
+    null
+   ],
+   [
+    20,
+    160,
+    null
+   ],
+   [
+    25,
+    320,
+    null
+   ],
+   [
+    32,
+    640,
+    null
+   ],
+   [
+    41,
+    1280,
+    null
+   ],
+   [
+    53,
+    2560,
+    null
+   ],
+   [
+    67,
+    5120,
+    null
+   ]
+  ],
+  "lente": [
+   [
+    17,
+    0,
+    6
+   ],
+   [
+    20,
+    0,
+    8
+   ],
+   [
+    24,
+    0,
+    10
+   ],
+   [
+    28,
+    0,
+    12
+   ],
+   [
+    33,
+    0,
+    14
+   ],
+   [
+    40,
+    0,
+    16
+   ],
+   [
+    49,
+    0,
+    18
+   ],
+   [
+    61,
+    0,
+    20
+   ],
+   [
+    75,
+    0,
+    22
+   ]
+  ]
+ },
+ "calor": [
+  {
+   "nombre": "sin Lupa",
+   "Btot": 600,
+   "Ta": 1446.6079350481573,
+   "reparto": {
+    "pila": 0.5,
+    "red": 0.2,
+    "estratos": 0.3
+   },
+   "lupa": "pila",
+   "nivel": 0,
+   "calor": {
+    "pila": 0.5733039675240786,
+    "red": 0.22932158700963146,
+    "estratos": 0.3439823805144472,
+    "escarcha": 0.0,
+    "relicario": 0.0
+   }
+  },
+  {
+   "nombre": "Lupa nv1 en Pila",
+   "Btot": 600,
+   "Ta": 1446.6079350481573,
+   "reparto": {
+    "pila": 0.5,
+    "red": 0.2,
+    "estratos": 0.3
+   },
+   "lupa": "pila",
+   "nivel": 1,
+   "calor": {
+    "pila": 0.7452951577813023,
+    "red": 0.20638942830866833,
+    "estratos": 0.3095841424630025,
+    "escarcha": 0.0,
+    "relicario": 0.0
+   }
+  },
+  {
+   "nombre": "Lupa nv4 en Estratos",
+   "Btot": 40000,
+   "Ta": 1677.9471442598315,
+   "reparto": {
+    "pila": 0.4,
+    "red": 0.1,
+    "estratos": 0.2,
+    "escarcha": 0.2,
+    "relicario": 0.1
+   },
+   "lupa": "estratos",
+   "nivel": 4,
+   "calor": {
+    "pila": 0.4960609719335394,
+    "red": 0.12401524298338484,
+    "estratos": 0.4409430861631461,
+    "escarcha": 0.2480304859667697,
+    "relicario": 0.12401524298338484
+   }
+  },
+  {
+   "nombre": "Lupa nv9 en un sector sin parte",
+   "Btot": 40000,
+   "Ta": 2516.920716389747,
+   "reparto": {
+    "pila": 0.7,
+    "red": 0.3,
+    "escarcha": 0.0
+   },
+   "lupa": "escarcha",
+   "nivel": 9,
+   "calor": {
+    "pila": 1.3966600513255405,
+    "red": 0.5985685934252317,
+    "estratos": 0.0,
+    "escarcha": 0.0,
+    "relicario": 0.0
+   }
+  }
+ ],
+ "tef": [
+  {
+   "nombre": "calentando con Lente 3",
+   "enfriando": false,
+   "Ta": 2500.0,
+   "pico": 2500.0,
+   "lente": 3,
+   "Tef": 2500.0,
+   "prisma": 2,
+   "prisma_x": 1.064
+  },
+  {
+   "nombre": "enfriando sin Lente",
+   "enfriando": true,
+   "Ta": 1200.0,
+   "pico": 3000.0,
+   "lente": 0,
+   "Tef": 1200.0,
+   "prisma": 5,
+   "prisma_x": 1.095
+  },
+  {
+   "nombre": "enfriando con Lente 1",
+   "enfriando": true,
+   "Ta": 1200.0,
+   "pico": 3000.0,
+   "lente": 1,
+   "Tef": 1560.0,
+   "prisma": 5,
+   "prisma_x": 1.113
+  },
+  {
+   "nombre": "enfriando con Lente 6",
+   "enfriando": true,
+   "Ta": 400.0,
+   "pico": 3500.0,
+   "lente": 6,
+   "Tef": 2687.3535999999995,
+   "prisma": 12,
+   "prisma_x": 1.406482432
+  }
+ ],
+ "densidad": [
+  {
+   "espejo": 0,
+   "Tmax": 3000.0,
+   "densidad": 4.050000000000001
+  },
+  {
+   "espejo": 1,
+   "Tmax": 3000.0,
+   "densidad": 4.7250000000000005
+  },
+  {
+   "espejo": 4,
+   "Tmax": 4500.0,
+   "densidad": 7.9799999999999995
+  }
+ ]
+}

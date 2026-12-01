@@ -1,6 +1,6 @@
 // Guardado (SPEC 8): la partida como JSON con versión. Puro: el almacenamiento entra como Almacen.
 import Decimal from 'break_infinity.js'
-import { CARGAS, cargas1, CFG, DEFECTOS, campoInvalido, ESTRATOS, MODOS, MUTACIONES, NIVEL_MAX_RED, NODOS_FUEGO, redConFuego, TIPOS, espacios, estadoInicial, infinito, maxCascada, maxMutacion, migrarRelicario, acomodar, ordenarDeFuego, relicarioFuego, toparCristales, MEJORAS_HORNO, COMPRAS_ESQUIRLAS, tVieja, limitarTermostato, CFG2, type Pieza, type State } from '../core'
+import { CARGAS, cargas1, CFG, DEFECTOS, campoInvalido, ESTRATOS, MODOS, MUTACIONES, NIVEL_MAX_RED, NODOS_FUEGO, redConFuego, TIPOS, espacios, estadoInicial, infinito, maxCascada, maxMutacion, migrarRelicario, acomodar, ordenarDeFuego, relicarioFuego, toparCristales, MEJORAS_HORNO, COMPRAS_ESQUIRLAS, tVieja, limitarTermostato, CFG2, PIEZAS, SECTORES, ESPEJABLES, type Pieza, type State } from '../core'
 import type { Almacen } from './almacen'
 import { limpiarHistorial, type Historial } from './historial'
 import type { Contadores } from '../ui/secretos'
@@ -135,7 +135,10 @@ export function deserializar(texto: string): Partida {
         tAct: Math.max(T0, f.tAct), tMax: Math.max(T0, f.tAct, f.tMax), temple: pos(f.temple), // pulido: completar() pone 300 K y Temple 0
         // el Temple (fase 5): completar() pone Calentar, pico y valle en 300 K, sin ciclos ni Refrigerante. Enfriar pide la Escarcha eterna.
         enfriando: f.enfriando && f.nodos.includes('frio'), pico: Math.max(T0, f.pico), valle: Math.max(T0, f.valle), // el próximo tick los acomoda
-        alto: f.alto, ciclos: ent(f.ciclos), refrigerante: ent(f.refrigerante) }
+        alto: f.alto, ciclos: ent(f.ciclos), refrigerante: ent(f.refrigerante),
+        // la Óptica (pulido fase 6): completar() pone los niveles en 0, la Lupa en Pila y el Espejo sin nodo
+        optica: Object.fromEntries(PIEZAS.map((k) => [k, ent(f.optica[k])])) as State['fuego']['optica'],
+        lupa: (SECTORES as readonly string[]).includes(f.lupa) ? f.lupa : 'pila', espejo: ESPEJABLES.includes(f.espejo) && f.nodos.includes(f.espejo) ? f.espejo : '' }
     : estadoInicial().fuego
   // Pulido (calor_temple.md): la Temperatura de antes pasa a ser la máxima (nadie pierde nada); la actual arranca en 300 K.
   if (beta && crudo.estado?.fuego?.tMax === undefined) fuego.tMax = Math.max(fuego.tMax, tVieja({ ...estadoInicial(), fuego }))

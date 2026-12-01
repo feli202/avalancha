@@ -25,8 +25,8 @@ describe('Automatización: cada automático en la pestaña de su capa', () => {
   it('Capa 1: Infinito, Escarcha y la regla de reliquias', () => {
     expect(deCapa('cristalizacion').sort()).toEqual(['escarcha', 'escarcha_mejoras', 'infinito', 'regla'])
   })
-  it('Capa 2: Fundición, la Red, los Estratos (Permeabilidad y Presión) y el Termostato', () => {
-    expect(GRUPOS_AUTO.fuego.flat().map((g) => [g.id, g.autos])).toEqual([['fundicion', ['fundicion']], ['red', ['red']], ['estratos', ['estratos_perm', 'estratos_pres']], ['temple', ['termostato']]])
+  it('Capa 2: Fundición, la Red, los Estratos (Permeabilidad y Presión) el Termostato y la Lupa', () => {
+    expect(GRUPOS_AUTO.fuego.flat().map((g) => [g.id, g.autos])).toEqual([['fundicion', ['fundicion']], ['red', ['red']], ['estratos', ['estratos_perm', 'estratos_pres']], ['temple', ['termostato']], ['optica', ['lupa']]])
   })
   it('la pestaña de la Capa 2 existe solo con la marca de beta', () => {
     expect(capasVisibles(false).map((c) => c.id)).toEqual(['pila', 'cristalizacion'])
@@ -55,10 +55,13 @@ describe('Automatización: qué se ve en cada pestaña', () => {
     for (const k of AUTOS_BETA) expect(visibles(s, false, 'fuego')).not.toContain(k)
     for (const k of ['estratos_perm', 'estratos_pres']) expect(tieneAuto(s, true, k)).toBe(false)
     const n = { ...s, fuego: { ...s.fuego, fundiciones: HITOS.estratos_auto } }
-    for (const k of AUTOS_BETA.filter((k) => k !== 'termostato')) expect(tieneAuto(n, true, k)).toBe(true)
+    for (const k of AUTOS_BETA.filter((k) => k !== 'termostato' && k !== 'lupa')) expect(tieneAuto(n, true, k)).toBe(true)
     // el Termostato: su hito, con la Escarcha eterna (Enfriar)
     const t = { ...s, fuego: { ...s.fuego, fundiciones: HITOS.termostato, nodos: ['frio'] } }
     expect([tieneAuto(n, true, 'termostato'), tieneAuto(t, true, 'termostato'), tieneAuto(t, false, 'termostato')]).toEqual([false, true, false])
+    // la Lupa sola: su hito, con la Lupa comprada (pulido fase 6)
+    const l = { ...s, fuego: { ...s.fuego, fundiciones: HITOS.lupa_auto, optica: { ...s.fuego.optica, lupa: 1 } } }
+    expect([tieneAuto(t, true, 'lupa'), tieneAuto(l, true, 'lupa'), tieneAuto(l, false, 'lupa')]).toEqual([false, true, false])
   })
 })
 

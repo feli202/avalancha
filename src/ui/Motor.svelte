@@ -9,7 +9,7 @@
   import { cubicOut } from 'svelte/easing'
   import {
     CFG2, SECTORES, abiertos, calor, densidadFuego, desenrollar, elegirReparto, etapaMotor, fraccionAngulo, moverBorde, partes, ponerBorde, ponerParte,
-    ponerReparto, posBorde, puedeEnfriar, frenos, type Sector,
+    ponerReparto, posBorde, puedeEnfriar, frenos, type Sector, autoActivo, nivelOptica, ponerLupa,
   } from '../core'
   import { esBeta } from '../guardado/guardado'
   import { txt } from '../strings'
@@ -27,6 +27,7 @@
   import MotorFrenos from './MotorFrenos.svelte'
   import MotorTemple from './MotorTemple.svelte'
   import Temple from './Temple.svelte'
+  import PiezaOptica from './PiezaOptica.svelte'
 
   const m = txt.fuego.motor
   const TP = CFG2.temperatura
@@ -299,6 +300,45 @@
   const alternarFicha = (k: Sector, el: Element) => (ficha = ficha?.k === k ? null : { k, el })
   const soltarFicha = (k: Sector) => { if (ficha?.k === k) ficha = null }
 
+  // Pulido fase 6: la Lupa (Óptica) sobre el enchufe de su sector; se arrastra a otro (o con las flechas). Con su hito y el
+  // interruptor se mueve sola y no se agarra. Se mueve con transform (sin repintar la piedra).
+  const o = txt.fuego.optica
+  const conLupa = $derived(beta && nivelOptica(s, 'lupa') > 0)
+  const lupaQuieta = $derived(autoActivo(s, 'lupa'))
+  const lupaI = $derived(Math.max(0, SECTORES.indexOf(s.fuego.lupa as Sector)))
+  let lupaXY = $state<number[] | null>(null) // mientras se arrastra, sigue al puntero
+  function punto(e: PointerEvent) {
+    const q = svg!.createSVGPoint()
+    q.x = e.clientX; q.y = e.clientY
+    const { x, y } = q.matrixTransform(svg!.getScreenCTM()!.inverse())
+    return [x, y]
+  }
+  /** El sector abierto cuyo enchufe queda más cerca (en ángulo) del punto. */
+  const masCerca = (x: number, y: number) => {
+    const f = fraccionAngulo(x, y), dist = (i: number) => Math.abs((((f - i / SECTORES.length) % 1) + 1.5) % 1 - 0.5)
+    return orden.reduce((a, i) => (dist(i) < dist(a) ? i : a), orden[0])
+  }
+  const lupaA = (i: number) => (juego.s = ponerLupa(juego.s, SECTORES[i]))
+  function agarrarLupa(e: PointerEvent) {
+    if (lupaQuieta) return
+    lupaXY = punto(e)
+    try { (e.currentTarget as Element).setPointerCapture(e.pointerId) } catch { /* puntero ya suelto */ }
+  }
+  const moverLupa = (e: PointerEvent) => { if (lupaXY) lupaXY = punto(e) }
+  function soltarLupa() {
+    if (!lupaXY) return
+    lupaA(masCerca(lupaXY[0], lupaXY[1]))
+    lupaXY = null
+  }
+  function teclaLupa(e: KeyboardEvent) {
+    const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]
+    if (d === undefined || lupaQuieta) return
+    e.preventDefault()
+    const n = orden.indexOf(lupaI)
+    lupaA(orden[(n + d + orden.length) % orden.length])
+  }
+  const lupaEn = $derived(lupaXY ?? [enchufes[lupaI].x, enchufes[lupaI].y])
+
   // Lo que da cada sector ahora (en notación matemática, nunca porcentajes).
   function efecto(k: Sector) {
     const h = calor(s, k), e = CFG2.motor.efecto[k]
@@ -355,6 +395,10 @@
           </radialGradient>
           <clipPath id="mot-dentro"><circle r={RI} /></clipPath>
           <filter id="mot-brillo" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.6" /></filter>
+          <radialGradient id="mot-lupa" cx="0.38" cy="0.35" r="0.7">
+            <stop offset="0" stop-color="#fffbe8" stop-opacity="0.4" /><stop offset="0.55" stop-color="#ffc46b" stop-opacity="0.18" />
+            <stop offset="1" stop-color="#ff9a3c" stop-opacity="0.32" />
+          </radialGradient>
         </defs>
 
         <!-- El canal del reparto: surco de piedra y un arco de brasa por sector. -->
@@ -418,6 +462,23 @@
             <circle class="punto" r="1.4" />
           </g>
         {/each}
+
+        <!-- La Lupa: vidrio ámbar con aro de latón sobre el enchufe de su sector, con el ícono aumentado adentro. -->
+        {#if conLupa}
+          {@const k = lupaXY ? SECTORES[masCerca(lupaEn[0], lupaEn[1])] : SECTORES[lupaI]}
+          <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_static_element_interactions (role="button" salvo cuando se mueve sola) -->
+          <g class="lupa" class:llevando={!!lupaXY} class:quieta={lupaQuieta} style:transform="translate({lupaEn[0]}px, {lupaEn[1]}px)" style:--c={COLOR[k]}
+            role={lupaQuieta ? 'img' : 'button'} tabindex={lupaQuieta ? undefined : 0}
+            aria-label={lupaQuieta ? o.lupaQuieta(m.sectores[SECTORES[lupaI]]) : o.lupa(m.sectores[SECTORES[lupaI]])}
+            onpointerdown={agarrarLupa} onpointermove={moverLupa} onpointerup={soltarLupa} onpointercancel={() => (lupaXY = null)} onkeydown={teclaLupa}>
+            <g transform="rotate({(Math.atan2(lupaEn[1], lupaEn[0]) * 180) / Math.PI})"><path class="mango" d="M10.5 0H17" /></g>
+            <circle class="toque" r="17" /><!-- ~40 px de dedo en el celular -->
+            <circle class="fondo" r="9.5" />
+            <path class="aumento" d={ICONOS[k]} transform="scale(0.78)" />
+            <circle class="vidrio" r="9.5" fill="url(#mot-lupa)" />
+            <path class="brillo" d="M-6.6 -2.2A7 7 0 0 1 -2.2 -6.6" />
+          </g>
+        {/if}
       </svg>
       {#if usarGL}<canvas class="gl" bind:this={lienzoGL} aria-hidden="true"></canvas>{/if}
       <div class="orbita" aria-hidden="true">
@@ -465,7 +526,7 @@
       {#each SECTORES as k, i}{#if ab[i]}
         <li style:--c={COLOR[k]}>
           <svg viewBox="-8 -8 16 16" aria-hidden="true"><path d={ICONOS[k]} /></svg>
-          <span class="nombre">{m.sectores[k]}</span>
+          <span class="nombre">{m.sectores[k]}{#if conLupa && s.fuego.lupa === k}<span class="con-lupa" title={o.nombres.lupa}><PiezaOptica p="lupa" /></span>{/if}</span>
           <span class="ctl">
             <button class="gema fuego paso" aria-label={m.menos(m.sectores[k])} disabled={rep[i] <= 0} onclick={() => pasoPct(i, -5)}>−</button>
             <label><input class="num" type="number" min="0" max="100" step="1" value={pct(rep[i])} aria-label={m.parte(m.sectores[k])}
@@ -632,6 +693,20 @@
   .aro-iris { fill: none; stroke: #0b0807; stroke-width: 1.6; }
 
   .manija { cursor: grab; outline: none; }
+  /* La Lupa (Óptica): se desliza al sector nuevo; mientras se arrastra, sigue al dedo sin demora. */
+  .lupa { cursor: grab; outline: none; transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .lupa.llevando { cursor: grabbing; transition: none; }
+  .lupa.quieta { cursor: default; }
+  .quieto .lupa { transition: none; }
+  .lupa .mango { stroke: #8a6a4a; stroke-width: 3.2; stroke-linecap: round; filter: drop-shadow(0 0 1px #000); }
+  .lupa .fondo { fill: #120e0c; }
+  .lupa .aumento { fill: none; stroke: var(--c); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .lupa .vidrio { stroke: #c79a5c; stroke-width: 1.3; }
+  .lupa .brillo { fill: none; stroke: #fffdf4; stroke-width: 1; stroke-linecap: round; opacity: 0.8; }
+  .lupa:hover .vidrio, .lupa:focus-visible .vidrio, .lupa.llevando .vidrio { stroke: #ffd59a; filter: drop-shadow(0 0 3px rgb(255 196 107 / 0.7)); }
+  .lupa:focus-visible .toque { stroke: #ffd9b0; stroke-width: 0.8; stroke-dasharray: 2 2; }
+  .con-lupa { display: inline-flex; vertical-align: -0.3rem; margin-left: 0.3rem; }
+  .con-lupa :global(.pieza) { width: 1.1rem; height: 1.1rem; }
   .manija.activa { cursor: grabbing; }
   .toque { fill: transparent; }
   .perilla { fill: #1a1411; stroke: #ffd9b0; stroke-width: 1.1; }

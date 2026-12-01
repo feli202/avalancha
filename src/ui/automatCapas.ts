@@ -8,7 +8,7 @@ export interface GrupoAuto { id: string; autos: string[] }
 export const GRUPOS_AUTO: Record<CapaId, GrupoAuto[][]> = {
   pila: [[{ id: 'arena', autos: COMPRAS_AUTO }], [{ id: 'compresion', autos: ['compresion_auto'] }]],
   cristalizacion: [[{ id: 'cristalizacion', autos: ['infinito'] }, { id: 'escarcha', autos: ['escarcha', 'escarcha_mejoras'] }], [{ id: 'reliquias', autos: ['regla'] }]],
-  fuego: [[{ id: 'fundicion', autos: ['fundicion'] }, { id: 'red', autos: ['red'] }], [{ id: 'estratos', autos: ['estratos_perm', 'estratos_pres'] }, { id: 'temple', autos: ['termostato'] }]],
+  fuego: [[{ id: 'fundicion', autos: ['fundicion'] }, { id: 'red', autos: ['red'] }], [{ id: 'estratos', autos: ['estratos_perm', 'estratos_pres'] }, { id: 'temple', autos: ['termostato'] }, { id: 'optica', autos: ['lupa'] }]],
 }
 
 /** Lo tiene (los de la beta, solo con la marca). */

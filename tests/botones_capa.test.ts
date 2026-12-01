@@ -24,7 +24,7 @@ function botones(src: string): string[] {
 const clases = (tag: string) => (/\bclass="([^"]*)"/.exec(tag)?.[1] ?? '').split(/\s+/)
 // Pantallas enteras de la Capa 2, y las acciones de la Capa 2 que viven en pantallas de la Capa 1 (se pagan con brasas).
 const ARCHIVOS_CAPA2 = ['Fundicion.svelte', 'Motor.svelte']
-const ACCION_CAPA2 = /\b(encender|mejorarHorno|puedeComprarEsquirla|puedeComprarFuego|fundir)\b/
+const ACCION_CAPA2 = /\b(encender|mejorarHorno|puedeComprarEsquirla|puedeComprarFuego|fundir|comprarPieza|apuntarEspejo)\b/
 
 const CSS: string = readFileSync('src/ui/hielo.css', 'utf8')
 const gemas = Object.entries(FUENTES).flatMap(([ruta, src]) => {

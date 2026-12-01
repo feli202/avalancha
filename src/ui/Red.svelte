@@ -4,18 +4,19 @@
   // (el viewBox se ajusta a los nodos) y la ficha del elegido va al costado (debajo en el celular).
   import {
     ABRE_RED, ANILLO3, NIVEL_MAX_RED, NODOS, abierto, anillo, comprarRed, compraGrande, costoRed, escarchaAbierta, nivelRed, puedeComprarRed, requisitoRed, vecinos,
-    CFG, CFG2, precioFuego, puedeComprarFuego, tieneFuego,
+    CFG, CFG2, precioFuego, puedeComprarFuego, tieneFuego, apuntarEspejo, fuerzaFuego, puedeApuntar,
   } from '../core'
   import { esBeta } from '../guardado/guardado'
   import { EMBLEMA, cara, rama, semilla } from '../render/redCaras'
   import { txt } from '../strings'
   import { ajustes, quieto } from './ajustes.svelte'
-  import { formato } from './formato'
+  import { formato, formatoMult } from './formato'
   import { apretarNodo, mantener } from './mantener'
   import { comprarFuegoYa, juego } from './juego.svelte'
   import { elegido as elegido_ } from './logros'
   import { REDES } from '../render/paletas'
   import * as sonido from './sonido'
+  import PiezaOptica from './PiezaOptica.svelte'
 
   const COLORES = ['--ambar', '--coral', '--jade', '--violeta']
   const ids = Object.keys(NODOS)
@@ -449,6 +450,9 @@
       {#if verFuego}
         <p class="hace fuego"><b>{f.conFuego}</b> {f.nombres[elegido]}: {f.efectos[elegido]?.(ARG_FUEGO[elegido] ?? 0) ?? f.descripciones[elegido]}</p>
         {#if tieneFuego(s, elegido)}<p class="estado fuego">{f.encendido}</p>
+          <!-- Pulido fase 6: el Espejo (Óptica) copia el fuego de este nodo -->
+          {#if s.fuego.espejo === elegido}<p class="espejo"><PiezaOptica p="espejo" />{f.optica.apuntado(formatoMult(fuerzaFuego(s, elegido)))}</p>
+          {:else if puedeApuntar(s, elegido)}<button class="compra gema fuego espejo" onclick={() => (juego.s = apuntarEspejo(juego.s, elegido))}><PiezaOptica p="espejo" /><span>{f.optica.apuntar}</span></button>{/if}
         {:else}
           {#if n < NIVEL_MAX_RED}<p class="estado fuego">{f.pideNv4}</p>{/if}
           <button class="compra gema fuego" aria-disabled={!puedeComprarFuego(s, elegido)} onclick={encender}
@@ -555,6 +559,10 @@
   .cuadros .llama.lleno svg { filter: drop-shadow(0 0 3px rgb(255 110 40 / 0.8)); }
   .cuadros .llama:not(:disabled):hover svg { transform: scale(1.25); }
   h2.fuego { color: #ffb27a; }
+  /* El Espejo (Óptica): vidrio ámbar al lado del texto. */
+  .espejo { display: flex; align-items: center; gap: 0.5rem; color: #ffd59a; }
+  p.espejo { margin: 0; font-size: 0.8125rem; }
+  button.espejo :global(.pieza) { width: 1.4rem; height: 1.4rem; }
   /* La Red de fuego. La lava late despacio y a saltos (steps): un repintado cada ~0,3 s, no 60 por segundo. */
   .lava { opacity: 0.72; mix-blend-mode: hard-light; animation: late 5s steps(14) infinite alternate; } /* < 3 cambios por segundo */
   @keyframes late { from { opacity: 0.55; } to { opacity: 0.9; } }

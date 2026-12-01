@@ -815,10 +815,13 @@
     {"id": "recalentar"},
     {"id": "horno_frio", "bajo": 0.3},
     {"id": "escarcha_sin_calor", "bajo": 0.001},
+    {"id": "espejo_suelto"},
+    {"id": "lupa_sin_calor", "bajo": 0.001},
     {"id": "nodo_fuego"},
+    {"id": "optica"},
     {"id": "refrigerante"}
    ]
   },
-  "_frenos": "Que te frena (Motor, pulido/motor.md): avisos por reglas, en este orden de prioridad, como mucho max a la vez. fundir_da: la proxima Fundicion multiplica las Brasas totales por x o mas; cerrar_ciclo: calentando a mano con T actual >= alto * T_eq; recalentar: enfriando con el ciclo ya cerrado; horno_frio: Horno encendido con T actual < bajo * T_eq; escarcha_sin_calor: sector Escarcha abierto con parte < bajo; nodo_fuego: Brasas para un fuego en nv4; refrigerante: Esquirlas para un nivel. Solo interfaz: el simulador no los usa"
+  "_frenos": "Que te frena (Motor, pulido/motor.md): avisos por reglas, en este orden de prioridad, como mucho max a la vez. fundir_da: la proxima Fundicion multiplica las Brasas totales por x o mas; cerrar_ciclo: calentando a mano con T actual >= alto * T_eq; recalentar: enfriando con el ciclo ya cerrado; horno_frio: Horno encendido con T actual < bajo * T_eq; escarcha_sin_calor: sector Escarcha abierto con parte < bajo; espejo_suelto: el Espejo comprado sin apuntar a un nodo; lupa_sin_calor: la Lupa sobre un sector con parte < bajo; nodo_fuego: Brasas para un fuego en nv4; optica: Vidrio (y lo demas) para una pieza de la Optica; refrigerante: Esquirlas para un nivel. Solo interfaz: el simulador no los usa"
  }
 }

@@ -4,6 +4,7 @@ import { CFG1 } from './config1'
 import { CFG2 } from './config2'
 import { DEFECTOS } from './defectos'
 import { NODOS } from './red'
+import type { PiezaOptica } from './optica'
 
 /** Una reliquia del inventario. `foto`: la pila del Infinito en que nació (32×32 celdas, 2 bits, base64; '' = sin foto,
  * las de antes del bloque 8). `inf`: el número de ese Infinito (al fusionar queda la más vieja). */
@@ -87,8 +88,9 @@ export interface State {
    * de la actual, permanente (Densidad, hito de 3.000 K, Ignición); `temple`, el Temple (multiplica las Brasas).
    * El Temple (calor_temple.md 3): `enfriando`, el modo (Enfriar / Calentar); `pico` y `valle`, lo más alto del ciclo en curso y lo
    * más bajo desde que cerró el anterior; `alto`, si el ciclo ya pasó el 70 % de la de equilibrio; `ciclos`, los cerrados;
-   * `refrigerante`, los niveles comprados con Esquirlas. */
-  fuego: { brasas: number; brasasTotales: number; fundiciones: number; nodos: string[]; repartos: number[][]; reparto: number; vidrio: Decimal; horno: Record<MejoraHorno, number>; vuelta: number; cargas: number[]; compras: Record<CompraEsquirla, number>; compresiones: number; ultimoInfinitoLog10: number; anterior: number; compro: boolean; soloEscarcha: boolean; hechos: string[]; tAct: number; tMax: number; temple: number; enfriando: boolean; pico: number; valle: number; alto: boolean; ciclos: number; refrigerante: number }
+   * `refrigerante`, los niveles comprados con Esquirlas. La Óptica (pulido fase 6, core/optica.ts): `optica`, nivel de cada pieza;
+   * `lupa`, el sector del Motor sobre el que está la Lupa; `espejo`, el nodo de fuego que copia el Espejo ('' ninguno). */
+  fuego: { brasas: number; brasasTotales: number; fundiciones: number; nodos: string[]; repartos: number[][]; reparto: number; vidrio: Decimal; horno: Record<MejoraHorno, number>; vuelta: number; cargas: number[]; compras: Record<CompraEsquirla, number>; compresiones: number; ultimoInfinitoLog10: number; anterior: number; compro: boolean; soloEscarcha: boolean; hechos: string[]; tAct: number; tMax: number; temple: number; enfriando: boolean; pico: number; valle: number; alto: boolean; ciclos: number; refrigerante: number; optica: Record<PiezaOptica, number>; lupa: string; espejo: string }
   tiempoTotal: number
   /** Segundos de Arena desde el último Infinito (no se reinicia con la Compresión): el Impulso de Inercia. */
   tiempoInfinito: number
@@ -108,7 +110,7 @@ export interface State {
 export const COMPRAS_AUTO = ['caudal', ...CFG.colores.map((c) => c.id), 'cascada', 'mutaciones']
 /** Autocompradores de la Capa 2 (hitos de Fundición): la Red hasta nv4, Permeabilidad y Presión de los estratos. Solo en partidas
  * beta (la interfaz no los muestra sin la marca); solo un interruptor, sin intervalo ni cantidad. */
-export const AUTOS_BETA = ['red', 'estratos_perm', 'estratos_pres', 'termostato']
+export const AUTOS_BETA = ['red', 'estratos_perm', 'estratos_pres', 'termostato', 'lupa']
 /** Todos los interruptores, en el orden del panel. `escarcha`: romperla (Deshielo); `escarcha_mejoras`: Deshielo automático (fuego);
  * `fundicion`: la Fundición automática (Memoria eterna). */
 export const AUTOS = [...COMPRAS_AUTO, 'compresion_auto', 'infinito', 'escarcha', 'escarcha_mejoras', 'fundicion', ...AUTOS_BETA]
@@ -153,7 +155,8 @@ export const estadoInicial =(): State => ({
     vidrio: new Decimal(0), horno: { temperatura: 0, tiro: 0, crisol: 0, calor_latente: 0, templado: 0 }, vuelta: 0, cargas: DEFECTOS.map(() => 0),
     compras: { esquirla_fuego: 0, geoda: 0 }, compresiones: 0, ultimoInfinitoLog10: 0, anterior: 0, compro: true, soloEscarcha: false, hechos: [],
     tAct: CFG2.temperatura.inicial, tMax: CFG2.temperatura.inicial, temple: 0,
-    enfriando: false, pico: CFG2.temperatura.inicial, valle: CFG2.temperatura.inicial, alto: false, ciclos: 0, refrigerante: 0 },
+    enfriando: false, pico: CFG2.temperatura.inicial, valle: CFG2.temperatura.inicial, alto: false, ciclos: 0, refrigerante: 0,
+    optica: { lupa: 0, prisma: 0, espejo: 0, lente: 0 }, lupa: 'pila', espejo: '' },
   tiempoTotal: 0,
   tiempoInfinito: 0,
   granosTotales: 0,

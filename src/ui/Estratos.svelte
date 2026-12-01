@@ -5,7 +5,8 @@
   import {
     CFG1, CFG2, ESTRATOS, autoDisponible, MEJORAS_HORNO, abrirEstrato, costoAbrir, costoHorno, costoMejora, cristalesDe, densidad, hayEstratos,
     hornoEncendido, lleno, mejorarEstrato, mejorarHorno, presion, presionEstrato, puedeAbrir, puedeMejorar, puedeMejorarHorno, templadoX, tieneFuego, tiroX,
-    vidrioPorSegundo, type MejoraEstrato, type MejoraHorno,
+    vidrioPorSegundo, type MejoraEstrato, type MejoraHorno, PIEZAS, autoActivo, comprarPieza, costoPieza, fuerzaEspejo, nivelOptica, piezaAbierta,
+    prismaX, puedeComprarPieza, type PiezaOptica,
   } from '../core'
   import { esBeta } from '../guardado/guardado'
   import { EstratosLienzo } from '../render/estratosLienzo'
@@ -19,6 +20,7 @@
   import { mantener } from './mantener'
   import { elegido } from './logros'
   import * as sonido from './sonido'
+  import PiezaOpticaDibujo from './PiezaOptica.svelte'
 
   const E = CFG1.estratos
   const t = txt.cristal.estratos
@@ -38,6 +40,27 @@
   const efectoHorno = (k: MejoraHorno, L: number) => {
     const f = k === 'calor_latente' ? formato : formatoMult // los K, enteros
     return h.efectos[k](f(valorHorno(k, L)), f(valorHorno(k, L + 1)))
+  }
+  // Pulido fase 6: la Óptica, debajo de las mejoras del Horno. Lo que da cada pieza en el nivel L (para "×a → ×b").
+  const o = txt.fuego.optica
+  const OP = CFG2.pulido.optica
+  const conPieza = (p: PiezaOptica, L: number) => ({ ...juego.s, fuego: { ...juego.s.fuego, optica: { ...juego.s.fuego.optica, [p]: L } } })
+  const valorPieza = (p: PiezaOptica, L: number) =>
+    p === 'lupa' ? 1 + OP.lupa.x * Math.sqrt(L) : p === 'prisma' ? prismaX(conPieza(p, L)) : p === 'espejo' ? fuerzaEspejo(conPieza(p, L)) : 1 - OP.lente.q ** L
+  const efectoPieza = (p: PiezaOptica, L: number) => o.efectos[p](formatoMult(valorPieza(p, L)), formatoMult(valorPieza(p, L + 1)), formatoMult(1 - OP.lupa.otros))
+  function costoTexto(p: PiezaOptica) {
+    const c = costoPieza(s, p)
+    return [formato(Decimal.pow10(c.vidrioLog10), true), c.brasas ? o.brasas(formato(c.brasas)) : '', c.esquirlasLog10 !== null ? o.esquirlas(formato(10 ** c.esquirlasLog10, true)) : '']
+      .filter(Boolean).join(' · ')
+  }
+  const abrePieza = (p: PiezaOptica) =>
+    p === 'lupa' ? o.abre.lupa(formato(CFG2.pulido.temple.umbrales[0])) : o.abre[p]?.(txt.fuego.nombres[p === 'espejo' ? 'ruptura' : 'frio']) ?? ''
+  function estadoPieza(p: PiezaOptica) {
+    if (!nivelOptica(s, p)) return ''
+    const sector = txt.fuego.motor.sectores[s.fuego.lupa]
+    if (p === 'lupa') return autoActivo(s, 'lupa') ? o.lupaSola(sector) : o.lupaEn(sector)
+    if (p === 'espejo') return s.fuego.espejo ? o.espejoEn(txt.fuego.nombres[s.fuego.espejo]) : o.espejoSuelto
+    return ''
   }
   const s = $derived(juego.s)
   const alternarAuto = (k: string) => (juego.s = { ...juego.s, auto: { ...juego.s.auto, [k]: !juego.s.auto[k] } })
@@ -148,6 +171,24 @@
                 <b>{h.nombres[k]}<span class="nv">{t.nv(L)}</span></b><span class="costo num">{formato(costoHorno(s, k), true)}</span>
                 <small class="num">{efectoHorno(k, L)}</small>
               </button></li>
+            {/each}
+            <li class="optica"><h3>{o.titulo}</h3><small>{o.que}</small></li>
+            {#each PIEZAS as p (p)}
+              {@const L = nivelOptica(s, p)}
+              {@const abierta = piezaAbierta(s, p)}
+              <li class="pieza-optica" class:cerrada={!abierta}>
+                {#if abierta}
+                  <button class="compra gema fuego hm op" aria-disabled={!puedeComprarPieza(s, p)} onclick={() => hacer(comprarPieza(juego.s, p))}
+                    aria-label={o.mejorar(o.nombres[p], costoTexto(p))}>
+                    <PiezaOpticaDibujo {p} />
+                    <b>{o.nombres[p]}<span class="nv">{t.nv(L)}</span></b><span class="costo num">{costoTexto(p)}</span>
+                    <small class="num">{efectoPieza(p, L)}</small>
+                    {#if estadoPieza(p)}<small class="donde">{estadoPieza(p)}</small>{/if}
+                  </button>
+                {:else}
+                  <div class="hm op"><PiezaOpticaDibujo {p} apagada /><b>{o.nombres[p]}</b><small>{abrePieza(p)}</small></div>
+                {/if}
+              </li>
             {/each}
           </ul>
         {:else if abierto}
@@ -316,6 +357,16 @@
   .hm .costo { color: #ffb070; }
   .hm[aria-disabled='true'] .costo { color: var(--apagado); }
   .hm small { grid-column: 1 / span 2; font-size: 0.75rem; }
+  /* La Óptica: el título como una veta de vidrio y cada pieza con su dibujo a la izquierda. */
+  .optica { display: grid; gap: 0.1rem; margin-top: 0.35rem; padding-top: 0.5rem; border-top: 1px solid rgb(255 213 154 / 0.25); }
+  .optica h3 { margin: 0; font-size: 0.9375rem; font-weight: 600; color: #ffd59a; text-shadow: 0 0 10px rgb(255 196 107 / 0.45); }
+  .optica small { font-size: 0.75rem; color: var(--tenue); }
+  .op { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; }
+  .op :global(.pieza) { grid-row: 1 / span 3; }
+  .op small { grid-column: 2 / span 2; }
+  .op .costo { color: #ffd59a; }
+  .op .donde { color: #ffd59a; }
+  .cerrada .op { display: grid; column-gap: 0.6rem; min-height: 2.75rem; padding: 0.4rem 0.9rem; border: 1px dashed rgb(255 213 154 / 0.18); border-radius: 0.5rem; font-size: 0.875rem; color: var(--apagado); }
 
   /* Ventanas bajas: la ficha se aprieta. */
   @media (max-height: 800px) and (min-width: 761px) {

@@ -7,7 +7,7 @@ import { cargas1, colorSinEfecto, enDefecto, metaAlcanzada } from './defectos'
 import { ganarDefecto, infinito, infinitoAutoListo, sumarCristales } from './infinito'
 import { elegirSola, fusionarSolas } from './relicario'
 import { comprarRedSolo } from './red'
-import { avanzarVuelta, fundicionAutoLista, fundir, fundirVidrio, hornoEncendido, ritmoAuto, temperar, termostato } from './fuego'
+import { avanzarVuelta, fundicionAutoLista, fundir, fundirVidrio, hornoEncendido, lupaSola, ritmoAuto, temperar, termostato } from './fuego'
 import { autoActivo, comprimir, puedeComprimir } from './compress'
 import { GRANOS_MAX, INFINITO, caudal, congelada, enInfinito, energiaPorGrano, infinitoRoto, produccion } from './formulas'
 import { comprar, comprarMax, comprarN, costo, puedeComprar, type ItemId } from './shop'
@@ -70,6 +70,7 @@ export function tick(s: State, dt: number, autoInfinito = true): State {
   if (autoInfinito && !enDefecto(s) && autoActivo(s, 'fundicion') && fundicionAutoLista(s)) return fundir(s)
   if (metaAlcanzada(s)) return autoActivo(s, 'infinito') ? elegirSola(ganarDefecto(s)) : ganarDefecto(s)
   if (autoActivo(s, 'termostato')) s = termostato(s) // Calentar / Enfriar solo, con los umbrales del jugador
+  if (autoActivo(s, 'lupa')) s = lupaSola(s) // la Lupa se mueve sola según la etapa de la vuelta
   if (congelada(s)) { // el Horno funde, la pila calienta y la Escarcha eterna crece aunque la Arena espere (también fuera de línea)
     const eterna = escarchaEterna(s) && escarchaActiva(s)
     if (!hornoEncendido(s) && !eterna && !s.fuego.fundiciones) return s
