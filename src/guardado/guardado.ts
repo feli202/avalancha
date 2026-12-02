@@ -167,8 +167,8 @@ export function deserializar(texto: string): Partida {
       cristales: topada.cristales, cristalesTotales: topada.cristalesTotales,
       granos: pos(e.granos), granosTotales: pos(e.granosTotales), caudal: ent(e.caudal), colores: e.colores.map((n) => ent(n)),
       red, estratos: topada.estratos,
-      escarcha: { ...e.escarcha, logX: pos(e.escarcha.logX), esquirlas: ent(e.escarcha.esquirlas), reloj: pos(e.escarcha.reloj),
-        total: Math.max(ent(e.escarcha.esquirlas), pos(e.escarcha.total)), pulido: ent(e.escarcha.pulido), // Eco frío: de antes, al menos las que tiene
+      escarcha: { ...e.escarcha, logX: pos(e.escarcha.logX), esquirlas: pos(e.escarcha.esquirlas), reloj: pos(e.escarcha.reloj), // con la Escarcha eterna crecen con decimales: no se truncan al cargar
+        total: Math.max(pos(e.escarcha.esquirlas), pos(e.escarcha.total)), pulido: ent(e.escarcha.pulido), // Eco frío: de antes, al menos las que tiene
         mejoras: { crecimiento: ent(e.escarcha.mejoras.crecimiento), brillo: ent(e.escarcha.mejoras.brillo), umbral: ent((e.escarcha.mejoras as { aguante?: number }).aguante ?? e.escarcha.mejoras.umbral) } }, // 'aguante' (hasta la 1.0.0) es el Umbral
       relicario, automat: leerAutomat(e.automat), defectos: leerDefectos(e.defectos), cascada: ent(e.cascada, fuego.nodos.includes('cascada_plus') ? Infinity : maxCascada(conRed)), compresiones: ent(e.compresiones, fuego.nodos.includes('sedimentacion') ? Infinity : CFG.compresion.umbrales_log10.length), fuego, // Lecho infinito
       mutaciones: Object.fromEntries(MUTACIONES.map((m) => [m, ent(e.mutaciones[m], fuego.nodos.includes('mutacion_plus') ? Infinity : maxMutacion(conRed))])) as State['mutaciones'],

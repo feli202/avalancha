@@ -97,7 +97,7 @@ export const costoPulidoLog10 = (s: State, nivel: number) =>
 export const costoPulido = (s: State, nivel: number) => 10 ** costoPulidoLog10(s, nivel)
 export const puedePulir = (s: State, id: number) => {
   const p = pieza(s, id)
-  return !!p && s.escarcha.abierta && s.escarcha.esquirlas >= costoPulido(s, p.nivel)
+  return !!p && !relicarioResumen(s) && s.escarcha.abierta && s.escarcha.esquirlas >= costoPulido(s, p.nivel) // sin Pulido desde la primera Fundición
 }
 /** Sube la pieza un nivel (conserva su lugar y su pila). Si completa tres iguales y la fusión es automática, fusiona. */
 export function pulir(s: State, id: number): State {
@@ -109,9 +109,10 @@ export function pulir(s: State, id: number): State {
   return fusionSola(n) ? fusionarTodo(n) : n
 }
 
-/** Capa 2 (beta, pulido/limpieza.md): el Pulido se va y las Esquirlas gastadas en él (contadas desde la limpieza) vuelven. */
+/** Capa 2 (beta, pulido/limpieza.md): el Pulido se va y las Esquirlas gastadas en él (contadas desde la limpieza) vuelven. Solo
+ * desde la primera Fundición: antes el Pulido sigue y devolverlo en cada carga lo haría gratis (pulir, recargar, pulir…). */
 export const devolverPulido = (s: State): State =>
-  s.escarcha.pulido > 0 ? { ...s, escarcha: { ...s.escarcha, esquirlas: s.escarcha.esquirlas + s.escarcha.pulido, pulido: 0 } } : s
+  relicarioResumen(s) && s.escarcha.pulido > 0 ? { ...s, escarcha: { ...s.escarcha, esquirlas: s.escarcha.esquirlas + s.escarcha.pulido, pulido: 0 } } : s
 
 // ---------- disolver: hacer lugar sin fusionar ----------
 

@@ -27,16 +27,23 @@ describe('Esquirla de fuego sale', () => {
 
 describe('el Pulido de reliquias se va (beta)', () => {
   const s0 = conPiezas({ ...i0, infinitos: 5, escarcha: { ...i0.escarcha, abierta: true, esquirlas: 1e9 } }, [pz(1, 'cauce', 0)])
-  it('lo gastado se cuenta y vuelve al cargar en la beta; la partida pública lo conserva', () => {
+  const fundida = (s: State): State => ({ ...s, fuego: { ...s.fuego, fundiciones: 1 } })
+  it('lo gastado se cuenta y vuelve al cargar en la beta ya fundida; la partida pública lo conserva', () => {
     const p = pulir(s0, 1)
     const gasto = s0.escarcha.esquirlas - p.escarcha.esquirlas
     expect(gasto).toBeGreaterThan(0)
     expect(p.escarcha.pulido).toBe(gasto)
-    const b = deserializar(serializar(partida(p))).estado
+    const b = deserializar(serializar(partida(fundida(p)))).estado
     expect([b.escarcha.esquirlas, b.escarcha.pulido]).toEqual([s0.escarcha.esquirlas, 0])
     expect(b.relicario.piezas[0].nivel).toBe(1) // la pieza pulida se queda como está
     const pub = deserializar(serializar(partida(p, false))).estado
     expect([pub.escarcha.esquirlas, pub.escarcha.pulido]).toEqual([p.escarcha.esquirlas, gasto])
+  })
+  it('en la beta sin Fundiciones el Pulido sigue: recargar no lo devuelve (si no, pulir sería gratis)', () => {
+    const p = pulir(s0, 1)
+    const b = deserializar(serializar(partida(p))).estado
+    expect([b.escarcha.esquirlas, b.escarcha.pulido]).toEqual([p.escarcha.esquirlas, p.escarcha.pulido])
+    expect(pulir(fundida(s0), 1)).toEqual(fundida(s0)) // desde la primera Fundición ya no se puede pulir
   })
   it('una partida de antes de contarlo arranca en 0', () => {
     const d = JSON.parse(serializar(partida(s0)))

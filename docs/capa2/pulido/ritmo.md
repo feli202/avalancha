@@ -32,3 +32,5 @@ Reemplaza en parte la tabla de [../ritmo_balance.md](../ritmo_balance.md). El ca
 ## Calibración (2026-11-30, `python balance/sim_capa2.py`)
 
 25/25 hitos en rango; Ignición 11:02; hueco máximo 26 min; fuente más pesada bajo el 40 % salvo la 2.ª vuelta (excepción de arriba); el bot que nunca enfría llega ×1,45 más tarde (> 15:57) y el de siempre fuego ×1,14 (12:31); las 5 bifurcaciones ganan los dos lados. Espejo 5:23 (se abre con la Fusión del Infinito, [optica.md](optica.md)); cargas 5 de 8:34 a 9:40 y vueltas ≤ 5 min desde las 9:27 (k_x por Defecto, [defectos_giro.md](defectos_giro.md)). Tabla completa en `PROGRESO.md`.
+
+**Ya no vale (auditoría, 2026-12-01).** El juego no lee `pulido.sobre`: con su config, `npm run test:capa2` da 7/25 (Ignición 9:19, DESBORDE 0:14, sin Termostato). Con `sobre` aplicado da 22/25 (Ignición 11:58). Y el simulador bajó a 21/25 desde que entró "Fallas carga 1 permanente" de `master`. Antes de calibrar de nuevo: decidir qué precios de `sobre` pasan a `red_fuego`, volver a pasar `sim_capa2.py` y recién después el test. Detalle en `PROGRESO.md`.
