@@ -49,7 +49,7 @@
 <!-- Con otra pestaña jugando espera a "Jugar acá" (recarga con el hash puesto): si no, esa pestaña pisaría la partida al guardar. -->
 {#if (llegada || fallo) && !juego.otraPestana}
   <div class="fondo">
-    <div class="tarjeta placa grietas" role="alertdialog" aria-modal="true" aria-labelledby="pase-titulo">
+    <div class="tarjeta placa base" role="alertdialog" aria-modal="true" aria-labelledby="pase-titulo">
       {#if llegada}
         <h2 id="pase-titulo">{safari ? t.preguntaSafari : t.pregunta}</h2>
         <p>{safari ? t.textoSafari : t.texto}</p>
@@ -63,14 +63,14 @@
         </table>
         {#if juego.hayPartida}<p class="chico">{t.respaldo}</p>{/if}
         <div class="acciones">
-          <button class="gema" onclick={cargar}>{safari ? t.cargarSafari : t.cargar}</button>
+          <button class="gema base" onclick={cargar}>{safari ? t.cargarSafari : t.cargar}</button>
           <button class="secundario" use:enfocar onclick={quedarme}>{t.quedarme}</button>
         </div>
       {:else}
         <h2 id="pase-titulo">{t.fallo}</h2>
         <p>{t.motivos[fallo]}</p>
         <p>{t.nadaPerdido}</p>
-        <div class="acciones"><button class="gema" use:enfocar onclick={() => (fallo = '')}>{t.entendido}</button></div>
+        <div class="acciones"><button class="gema base" use:enfocar onclick={() => (fallo = '')}>{t.entendido}</button></div>
       {/if}
     </div>
   </div>
@@ -79,17 +79,17 @@
 <style>
   .fondo { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 1rem; background: rgb(4 6 13 / 0.75); }
   .tarjeta { box-sizing: border-box; width: min(30rem, 100%); max-height: calc(100dvh - 2rem); overflow-y: auto; padding: 1.4rem;
-    display: grid; gap: 0.85rem; text-align: center; color: var(--escarcha); }
+    display: grid; gap: 0.85rem; text-align: center; color: var(--tinta); }
   h2 { margin: 0; font-size: 1.3rem; font-weight: 600; letter-spacing: -0.02em; }
   p { margin: 0; font-size: 0.9rem; line-height: 1.45; color: var(--tenue); }
   p.chico { font-size: 0.8rem; }
   table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-  th, td { padding: 0.45rem 0.4rem; border-bottom: 1px solid var(--hielo-linea); }
+  th, td { padding: 0.45rem 0.4rem; border-bottom: 1px solid var(--borde); }
   thead th { font-weight: 600; font-size: 0.8rem; color: var(--tenue); }
   tbody th { text-align: left; font-weight: 400; color: var(--tenue); }
   td { text-align: center; }
-  .itch { color: var(--hielo); }
+  .itch { color: var(--ambar); }
   .acciones { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; }
-  .gema { min-height: 2.75rem; padding: 0.5rem 1.4rem; font: inherit; font-weight: 600; color: var(--escarcha); cursor: var(--mano, pointer); }
+  .gema { min-height: 2.75rem; padding: 0.5rem 1.4rem; font: inherit; font-weight: 600; cursor: var(--mano, pointer); }
   .secundario { min-height: 2.75rem; padding: 0.4rem 1rem; background: none; border: 0; color: var(--tenue); font: inherit; font-size: 0.9rem; cursor: var(--mano, pointer); }
 </style>

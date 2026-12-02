@@ -31,22 +31,22 @@
 
 {#if BETA_ABIERTA && !esBeta(juego)}
   {#if !HASHES_BETA.length}
-    <button class="gema" disabled>{txt.beta.cerrada}</button>
+    <button class="gema fuego" disabled>{txt.beta.cerrada}</button>
   {:else}
-    <button class="gema" onclick={() => (abierta = true)}>{txt.beta.jugar}</button>
+    <button class="gema fuego" onclick={() => (abierta = true)}>{txt.beta.jugar}</button>
   {/if}
 {/if}
 
 {#if abierta}
   <div class="fondo" use:alCuerpo role="presentation" onclick={(e) => e.target === e.currentTarget && cerrar()}>
-    <div class="placa tarjeta" role="dialog" aria-modal="true" aria-labelledby="beta-titulo">
+    <div class="placa fuego tarjeta" role="dialog" aria-modal="true" aria-labelledby="beta-titulo">
       <button class="cruz" aria-label={txt.beta.cerrar} onclick={cerrar}><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12" /></svg></button>
       {#if valido}
         <h2 id="beta-titulo">{txt.beta.avisoTitulo}</h2>
         <p>{txt.beta.aviso}</p>
         {#if noSeEscribio}<p class="mal" role="alert">{txt.beta.noSeEscribio}</p>{/if}
         <div class="acciones">
-          <button class="gema" use:enfocar onclick={() => (noSeEscribio = !entrarALaBeta(valido))}>{txt.beta.confirmar}</button>
+          <button class="gema fuego" use:enfocar onclick={() => (noSeEscribio = !entrarALaBeta(valido))}>{txt.beta.confirmar}</button>
           <button class="secundario" onclick={cerrar}>{txt.beta.cancelar}</button>
         </div>
       {:else}
@@ -56,7 +56,7 @@
           <div class="fila">
             <input id="beta-codigo" class="num" bind:value={codigo} use:enfocar autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12"
               oninput={() => (mal = false)} />
-            <button class="gema" disabled={!codigo.trim()}>{txt.beta.entrar}</button>
+            <button class="gema fuego" disabled={!codigo.trim()}>{txt.beta.entrar}</button>
           </div>
           {#if mal}<p class="mal" role="alert">{txt.beta.codigoMal}</p>{/if}
         </form>
@@ -80,26 +80,26 @@
   .tarjeta {
     --f: 1.25rem; --luz: radial-gradient(90% 60% at 50% 115%, rgb(255 110 40 / 0.16), transparent 70%);
     position: relative; display: grid; gap: 0.75rem; width: min(100%, 26rem); max-height: 100%; overflow-y: auto; padding: 1.75rem 1.5rem 1.5rem;
-    color: var(--escarcha); text-align: left;
+    color: var(--tinta); text-align: left;
   }
   h2 { margin: 0; font-size: 1.375rem; font-weight: 600; }
-  h3 { margin: 0.25rem 0 0; font-size: 1rem; font-weight: 600; color: var(--escarcha); }
+  h3 { margin: 0.25rem 0 0; font-size: 1rem; font-weight: 600; color: var(--tinta); }
   p { margin: 0; color: var(--tenue); font-size: 0.9375rem; }
   .chico { font-size: 0.8125rem; }
-  .chico a { color: var(--hielo); }
+  .chico a { color: #ffb27a; }
   form, .pedir { display: grid; gap: 0.5rem; }
   .pedir { padding-top: 0.75rem; border-top: 1px solid var(--borde); }
   label { font-size: 0.8125rem; color: var(--tenue); }
   .fila { display: flex; gap: 0.5rem; }
   .fila input {
-    flex: 1; min-width: 0; min-height: 2.75rem; padding: 0 0.75rem; border: 1px solid var(--borde); background: rgb(0 0 0 / 0.3); color: var(--escarcha);
+    flex: 1; min-width: 0; min-height: 2.75rem; padding: 0 0.75rem; border: 1px solid var(--borde); background: rgb(0 0 0 / 0.3); color: var(--tinta);
     font: inherit; letter-spacing: 0.15em; text-transform: uppercase; box-sizing: border-box;
   }
-  input:focus-visible { outline: 2px solid var(--hielo); outline-offset: 1px; }
+  input:focus-visible { outline: 2px solid #ff8a3d; outline-offset: 1px; }
   .gema { min-height: 2.75rem; padding: 0 1.25rem; font-weight: 600; }
   .link {
     display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 1rem; border: 1px solid var(--borde);
-    background: var(--vidrio); color: var(--escarcha); font-weight: 600; text-decoration: none;
+    background: var(--vidrio); color: var(--tinta); font-weight: 600; text-decoration: none;
   }
   .link:hover { border-color: currentColor; }
   .discord { color: #a5b0ff; }

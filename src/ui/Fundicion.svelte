@@ -57,7 +57,7 @@
 
 {#if preguntar}
   <div class="fondo" use:alCuerpo role="presentation" onclick={(e) => e.target === e.currentTarget && (preguntar = false)}>
-    <div class="placa tarjeta" role="dialog" aria-modal="true" aria-labelledby="fundir-titulo">
+    <div class="placa fuego tarjeta" role="dialog" aria-modal="true" aria-labelledby="fundir-titulo">
       <h2 id="fundir-titulo">{primera ? f.confirmaTitulo : f.confirmaOtra}</h2>
       {#if primera}<dl>{#each f.tabla as [rot, que]}<div><dt>{rot}</dt><dd>{que}</dd></div>{/each}</dl>
       {:else}<p class="num">{f.confirmaDa(formato(brasasAlFundir(s)))}</p>{/if}
@@ -72,7 +72,7 @@
 {#if arena && resumen}
   <!-- Beta: el resumen de la Capa 1, solo después de la primera Fundición de la partida. -->
   <div class="fondo" use:alCuerpo role="presentation" onclick={(e) => e.target === e.currentTarget && cerrarResumen()}>
-    <div class="placa tarjeta resumen-pop" role="dialog" aria-modal="true" aria-labelledby="resumen-titulo">
+    <div class="placa fuego tarjeta resumen-pop" role="dialog" aria-modal="true" aria-labelledby="resumen-titulo">
       <h2 id="resumen-titulo">{txt.resumen.subtitulo}</h2>
       <div class="resumen">
         {#if url}<img src={url} alt={txt.resumen.alt} />{/if}
@@ -127,7 +127,7 @@
   .fondo { position: fixed; inset: 0; z-index: 8; display: grid; place-items: center; padding: 1rem; background: rgb(3 5 10 / 0.72); animation: entrar 0.25s ease-out; }
   .tarjeta {
     --f: 1.25rem; --luz: radial-gradient(90% 60% at 50% 115%, rgb(255 110 40 / 0.16), transparent 70%);
-    display: grid; gap: 0.9rem; width: min(100%, 28rem); max-height: 100%; overflow-y: auto; padding: 1.5rem; color: var(--escarcha); text-align: left;
+    display: grid; gap: 0.9rem; width: min(100%, 28rem); max-height: 100%; overflow-y: auto; padding: 1.5rem; color: var(--tinta); text-align: left;
   }
   h2 { margin: 0; font-size: 1.375rem; font-weight: 600; }
   dl { display: grid; gap: 0.6rem; margin: 0; }
@@ -144,7 +144,7 @@
   .resumen dl div { display: flex; justify-content: space-between; gap: 0.75rem; }
   .resumen dt { font-weight: 400; color: var(--tenue); }
   .resumen dt, .resumen dd { margin: 0; font-size: 0.875rem; line-height: 1.3; }
-  .resumen dd { color: var(--escarcha); font-weight: 600; text-align: right; }
+  .resumen dd { color: var(--tinta); font-weight: 600; text-align: right; }
   /* Celular: la foto arriba y las filas a todo el ancho (al lado, rótulos y valores se partían en dos renglones). */
   @media (max-width: 32rem) {
     .resumen { flex-direction: column; align-items: stretch; }

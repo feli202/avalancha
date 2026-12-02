@@ -433,7 +433,7 @@
   </section>
 
   {#if ficha && datos}
-    <div class="ficha placa grietas" id="mot-ficha" role="tooltip" bind:this={caja} style:--c={COLOR[ficha.k]}>
+    <div class="ficha placa fuego grietas" id="mot-ficha" role="tooltip" bind:this={caja} style:--c={COLOR[ficha.k]}>
       <header>
         <svg class="cara" viewBox="-13 -13 26 26" aria-hidden="true"><circle r="12" /><path d={ICONOS[ficha.k]} /></svg>
         <div><h3>{datos.titulo}</h3><p class="estado">{m.cerrado}</p></div>
@@ -536,7 +536,7 @@
   /* La ficha del sector cerrado: la misma placa que la ficha de un nodo en la Red, con la brasa asomando desde abajo. */
   .ficha {
     position: fixed; left: 0; top: 0; z-index: 30; pointer-events: none;
-    background: var(--hielo-arista), #060d1a; /* opaca: flota sobre el anillo y el reparto, que no se vean a través */
+    background: var(--fuego-arista), #120806; /* opaca: flota sobre el anillo y el reparto, que no se vean a través */
     --f: 0.9rem; --luz: radial-gradient(90% 70% at 50% 120%, rgb(255 110 40 / 0.2), transparent 70%);
     display: grid; gap: 0.7rem; width: min(18rem, calc(100vw - 1.5rem)); padding: 0.95rem 1.1rem 1.05rem;
     animation: entrar 0.15s ease-out;
@@ -549,7 +549,7 @@
   .ficha h3 { margin: 0; font-size: 1.125rem; font-weight: 600; line-height: 1.2; color: #ffb27a; }
   .ficha p { margin: 0; }
   .ficha .estado { margin-top: 0.2rem; font-size: 0.8125rem; color: var(--tenue); }
-  .ficha .hace { font-size: 0.875rem; line-height: 1.4; color: var(--escarcha); text-wrap: pretty; }
+  .ficha .hace { font-size: 0.875rem; line-height: 1.4; color: var(--tinta); text-wrap: pretty; }
   .filas { display: grid; gap: 0.55rem; }
   .fila { display: grid; gap: 0.3rem; font-size: 0.875rem; color: var(--tinta); }
   .fila i { height: 2px; background: linear-gradient(to right, var(--c) calc(var(--p) * 100%), rgb(255 255 255 / 0.1) 0); }
