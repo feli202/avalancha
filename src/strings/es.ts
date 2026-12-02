@@ -127,7 +127,7 @@ export const es = {
   infinito: '∞',
 
   // Capa 1: Cristalización (SPEC_CAPA1 §11)
-  capas: { barra: 'Capas', arena: 'Arena', cristalizacion: 'Crista­lización', automatizacion: 'Automati­zación', capa2: 'Capa 2', motor: 'Motor', capa3: 'Capa 3', proximamente: 'Próximamente', finCapa1: 'Juntaste 1e308 Cristales. Debajo del hielo, algo arde.',
+  capas: { barra: 'Capas', arena: 'Arena', cristalizacion: 'Crista­lización', automatizacion: 'Automati­zación', capa2: 'Fun­dición', motor: 'Motor', capa3: 'Capa 3', proximamente: 'Próximamente', finCapa1: 'Juntaste 1e308 Cristales. Debajo del hielo, algo arde.',
     finCapa2: (k: string) => `Llegaste a ${k}. La arena se volvió plasma, y su borde, un círculo.` }, // guion blando: en la barra angosta del móvil corta ahí
   // Correcciones Capa 1, bloque 10: el panel de Automatización
   automat: {
@@ -275,7 +275,7 @@ export const es = {
       elegirQue: 'Lleva grabada la pila de este Infinito. Es Ámbar; tres iguales se fusionan en una Coral.',
       ganadas: (t: string) => `Reliquias: ${t}`,
       // El pop-up del Infinito a mano y la nota del primer Infinito automático.
-      // Engarces nv4: dos reliquias por Infinito.
+      // Engarces nv3: dos reliquias por Infinito.
       deDos: (k: number) => `Reliquia ${k} de 2`,
       lasDos: 'Las dos del mismo tipo',
       faltan: (n: number) => (n === 1 ? 'Con esta se fusionan tres → Coral' : `Faltan ${n} para la próxima fusión`),
@@ -473,7 +473,7 @@ export const es = {
         ruptura: ['Ruptura', 'Rup', (x) => `La Energía pasa de 1e308 y los Cristales crecen con cuánto la pasás${x.cristales_log10 ? `; cada Infinito da ${f(10 ** x.cristales_log10)} veces más` : '. Abre los Estratos; arriba de 1e308 las mejoras de la Arena se encarecen'}`],
         compactacion: ['Compac­tación', 'Comp', (x) => `Cada derrumbe pesa más: la Densidad sube ${f(x.densidad)}`],
         presion: ['Presión', 'Pres', (x) => `La Presión de los estratos vale ${f(x.w_x)} veces más`],
-        engarces: ['Engarces', 'Eng', (x) => `Podés equipar ${x.espacios} reliquias a la vez${x.reliquias_por_infinito > 1 ? ` y cada Infinito te da ${x.reliquias_por_infinito} reliquias` : ''}`],
+        engarces: ['Engarces', 'Eng', (x) => `Podés equipar ${x.espacios} reliquias a la vez${x.reliquias_por_infinito >= 3 ? ' y cada Infinito te da una reliquia de cada tipo' : x.reliquias_por_infinito > 1 ? ` y elegís ${x.reliquias_por_infinito} reliquias por Infinito` : ''}`],
         cascada_plus: ['Cascada+', 'Cas+', (x) => `La Cascada puede subir ${x.nivel_max_extra} niveles más`],
         mutacion_plus: ['Mutación+', 'Mut+', (x) => `Cada Mutación puede subir ${x.nivel_max_extra} niveles más`],
         inercia: ['Inercia', 'Iner', (x) => `En cada Infinito los estratos se van acelerando hasta llenarse ${f(x.impulso_x)} veces más rápido a los 10 minutos`],
@@ -764,7 +764,7 @@ export const es = {
     especial: { lluvia: 'Lluvia de granos al escribir «arena»' },
   } as Record<string, Record<string, string>>,
   // Aviso de versión nueva (src/version.svelte.ts) y el número en Créditos.
-  version: { hay: 'Versión 2.1: la Capa 2 vuelve a beta mientras la mejoramos. Actualizá', actualizar: 'Actualizar', rotulo: 'Versión' },
+  version: { hay: 'Versión 2.0: llega la Capa 2, Fuego. Actualizá para jugarla', actualizar: 'Actualizar', rotulo: 'Versión' },
   opciones: {
     creditos: [['Hecho por', 'feli202'], ['Inspirado en', 'Antimatter Dimensions y Revolution Idle'], ['IA', 'Código: asistido por IA · Gráficos, recursos y música: hechos por nosotros']] as [string, string][],
     pestanas: { aspecto: 'Aspecto', juego: 'Juego', partida: 'Partida', teclado: 'Teclado', creditos: 'Créditos' } as Record<string, string>,
@@ -1480,7 +1480,6 @@ Qué pasó: (contalo acá)`,
     volverDesc: (desc: string) => `La que tenías al entrar a la beta (${desc}).`,
     volver: 'Volver',
     volverConfirma: 'Tu partida beta queda en los respaldos de arriba, así que podés volver a ella.',
-    vuelta: 'La Capa 2 vuelve a beta mientras la mejoramos mucho. Tu progreso se conserva.',
   },
   // Capa 2 (beta), fase 3: la Fundición, las Brasas, la Temperatura y el nivel de fuego de los nodos
   fuego: {

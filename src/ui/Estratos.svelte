@@ -9,7 +9,6 @@
     vidrioPorSegundo, type MejoraEstrato, type MejoraHorno, PIEZAS, autoActivo, comprarPieza, opticaCargas, costoPieza, fuerzaEspejo, nivelOptica, piezaAbierta,
     prismaX, puedeComprarPieza, type PiezaOptica,
   } from '../core'
-  import { esBeta } from '../guardado/guardado'
   import { EstratosLienzo } from '../render/estratosLienzo'
   import { COLORES_DALTONISMO, PALETAS } from '../render/paletas'
   import { txt } from '../strings'
@@ -31,7 +30,7 @@
   const HM = CFG2.horno.mejoras
   /** Capa 2: el estrato 9 (el Horno) se elige como uno más, debajo del 8. */
   const FONDO = ESTRATOS
-  const conHorno = $derived(esBeta(juego) && tieneFuego(juego.s, 'estratos'))
+  const conHorno = $derived(tieneFuego(juego.s, 'estratos'))
   /** Lo que da cada mejora del Horno en el nivel L (para "×a → ×b"). */
   const conNivel = (k: MejoraHorno, L: number) => ({ ...juego.s, fuego: { ...juego.s.fuego, horno: { ...juego.s.fuego.horno, [k]: L } } })
   // Tiro: lo que acelera Calentar (el Temple); Recocido (ex Templado): las reliquias, ya con el Temple.
@@ -231,7 +230,7 @@
               <small class="num">{efecto('pres', s.estratos.pres[foco])}</small><small class="num">{t.presQue(formatoMult(SUMA.pres))}</small></span>
             <span class="costo num">{formato(costoMejora(s, 'pres', foco), true)}</span>
           </button>
-          {#if esBeta(juego) && autoDisponible(s, AUTOS_ESTRATOS[0])}
+          {#if autoDisponible(s, AUTOS_ESTRATOS[0])}
             <!-- Capa 2 (beta): acceso a los autocompradores de la Automatización (el mismo interruptor) -->
             <div class="autos">
               {#each AUTOS_ESTRATOS as k, i (k)}

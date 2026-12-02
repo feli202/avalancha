@@ -42,17 +42,17 @@ Estadísticas (estilo AD): desglose de log10 V por fuente (`desglose.ts`).
 | Estratos (primero abierto) | 1,89 h | 2,55 h | 6,17 h |
 | Memoria completa | 2,56 h | 3,71 h | 10,51 h |
 | Vacancia | 2,60 h | 3,74 h | 10,54 h |
-| Dislocación | 4,03 h | 5,10 h | 11,68 h |
-| Macla | 4,69 h | 5,75 h | 12,28 h |
-| Impureza | 5,81 h | 7,04 h | 13,54 h |
-| **Fin 1.1** | **7,25 h** | 8,50 h | 14,98 h |
-| Fatiga | 9,55 h | 10,81 h | 17,29 h |
-| Frontera | 13,00 h | 14,29 h | 20,83 h |
-| Inclusión | 13,28 h | 14,37 h | 20,93 h |
-| Vidrio | 13,73 h | 15,41 h | 21,99 h |
-| **Fin de la capa** | **13,88 h** | 15,64 h | 22,21 h |
+| Dislocación | 4,27 h | 5,10 h | 11,68 h |
+| Macla | 4,96 h | 5,75 h | 12,28 h |
+| Impureza | 6,00 h | 7,04 h | 13,54 h |
+| **Fin 1.1** | **7,32 h** | 8,50 h | 14,98 h |
+| Fatiga | 9,73 h | 10,81 h | 17,29 h |
+| Frontera | 13,23 h | 14,29 h | 20,83 h |
+| Inclusión | 13,44 h | 14,37 h | 20,93 h |
+| Vidrio | 13,89 h | 15,41 h | 21,99 h |
+| **Fin de la capa** | **14,12 h** | 15,64 h | 22,21 h |
 
-Medida con la Escarcha con Punto de ruptura recalibrada (2026-11-25, [escarcha.md](escarcha.md)): 42 rupturas (39 a 60 s, 37 a 5 min), hueco máximo entre compras 30,2 min (< 40; el de 5 min tiene 100 min, sin test); el núcleo real da 9,86 / 12,98 / 13,27 / 13,86 / 14,01 h. Ganar un Defecto cuenta como compra. 2026-11-28: Defectos nv2/nv3 bajados a 1e14/1e19; la columna de 15 s es la nueva (hueco 31,0 min), las de 60 s y 5 min son de antes (sin volver a medir); el núcleo real (`test:lento`) termina la capa a 13,74 h.
+Medida con la Escarcha con Punto de ruptura recalibrada (2026-11-25, [escarcha.md](escarcha.md)): 42 rupturas (39 a 60 s, 37 a 5 min), hueco máximo entre compras 30,2 min (< 40; el de 5 min tiene 100 min, sin test); el núcleo real da 9,86 / 12,98 / 13,27 / 13,86 / 14,01 h. Ganar un Defecto cuenta como compra. 2026-11-28: Defectos nv2/nv3 bajados a 1e14/1e19; la columna de 15 s es la nueva (hueco 31,0 min), las de 60 s y 5 min son de antes (sin volver a medir); el núcleo real (`test:lento`) termina la capa a 13,74 h. 2026-11-30: Engarces nueva (2/3/3/3 engarces; nv3 dos reliquias a elegir, nv4 una de cada tipo): la columna de 15 s es la nueva; una de cada tipo reparte las reliquias y la capa tarda ~14 min más.
 
 Peso de cada fuente en log10 V:
 

@@ -11,7 +11,7 @@ Procedimientos paso a paso: skills `/publicar-pages` y `/zip-itch` (`.claude/ski
 
 ## Aviso de versión nueva (`src/version.svelte.ts`)
 
-Sin service worker. Cada build deja `version.json` (fecha y commit); se consulta al abrir, al volver a la pestaña y cada 10 min. Si cambió: "Versión 2.1: la Capa 2 vuelve a beta…" (`txt.version.hay`; volver a "Hay una versión nueva" en la próxima) → Actualizar (guarda, desregistra service workers, abre `?v=<versión>`). En itch.io no hay `version.json` y no hace nada. `<meta http-equiv="Cache-Control" content="no-cache">`.
+Sin service worker. Cada build deja `version.json` (fecha y commit); se consulta al abrir, al volver a la pestaña y cada 10 min. Si cambió: "Versión 2.0: llega la Capa 2, Fuego…" (`txt.version.hay`; volver a "Hay una versión nueva" en la próxima) → Actualizar (guarda, desregistra service workers, abre `?v=<versión>`). En itch.io no hay `version.json` y no hace nada. `<meta http-equiv="Cache-Control" content="no-cache">`.
 
 ## PWA (`public/manifest.webmanifest`)
 

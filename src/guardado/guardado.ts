@@ -1,6 +1,6 @@
 // Guardado (SPEC 8): la partida como JSON con versión. Puro: el almacenamiento entra como Almacen.
 import Decimal from 'break_infinity.js'
-import { CARGAS, cargas1, CFG, DEFECTOS, campoInvalido, ESTRATOS, MODOS, MUTACIONES, NIVEL_MAX_RED, NODOS_FUEGO, redConFuego, TIPOS, espacios, estadoInicial, infinito, maxCascada, maxMutacion, migrarRelicario, acomodar, ordenarDeFuego, ordenarResumen, devolverPulido, relicarioFuego, toparCristales, MEJORAS_HORNO, COMPRAS_ESQUIRLAS, tVieja, brasasEsquirlaFuego, limitarTermostato, CFG2, PIEZAS, SECTORES, ESPEJABLES, esBifurcacion, type Pieza, type State } from '../core'
+import { CARGAS, cargas1, CFG, DEFECTOS, campoInvalido, ESTRATOS, MODOS, MUTACIONES, NIVEL_MAX_RED, NODOS_FUEGO, redConFuego, TIPOS, espacios, estadoInicial, infinito, maxCascada, maxMutacion, migrarRelicario, ordenarDeFuego, ordenarResumen, devolverPulido, relicarioFuego, toparCristales, MEJORAS_HORNO, COMPRAS_ESQUIRLAS, tVieja, brasasEsquirlaFuego, limitarTermostato, CFG2, PIEZAS, SECTORES, ESPEJABLES, esBifurcacion, type Pieza, type State } from '../core'
 import type { Almacen } from './almacen'
 import { limpiarHistorial, type Historial } from './historial'
 import type { Contadores } from '../ui/secretos'
@@ -45,12 +45,8 @@ export interface Partida {
 export interface MarcaBeta { codigo: string; desde: number }
 /** 8 caracteres sin los que se confunden (0 O 1 I L): el mismo alfabeto que `scripts/codigos_beta.py`. */
 export const CODIGO_BETA = /^[2-9A-HJKMNP-Z]{8}$/
-/** La única pregunta de todo el código de la Capa 2: ¿esta partida (o `juego`) está en la beta? */
+/** ¿Esta partida (o `juego`) está en una beta? Desde la 2.0 la Capa 2 no la mira: queda para la beta de la Capa 3. */
 export const esBeta = (p: { beta?: MarcaBeta }) => !!p.beta
-/** 2.1: la marca que reciben solas las partidas que fundieron con la Capa 2 pública (2.0). No está entre los códigos de la puerta. */
-export const CODIGO_AUTO = 'BRASAS22'
-/** El aviso "La Capa 2 vuelve a beta": solo a las marcadas solas, una vez (`vistos.vueltaBeta`). */
-export const avisarVueltaBeta = (p: Pick<Partida, 'beta' | 'vistos'>) => p.beta?.codigo === CODIGO_AUTO && !p.vistos.vueltaBeta
 const leerMarca = (x: any): MarcaBeta | undefined =>
   typeof x?.codigo === 'string' && CODIGO_BETA.test(x.codigo) && typeof x.desde === 'number' && Number.isFinite(x.desde) ? { codigo: x.codigo, desde: x.desde } : undefined
 
@@ -121,12 +117,10 @@ export function deserializar(texto: string): Partida {
   // M5: rangos posibles (un guardado editado a mano o importado no deja estados imposibles).
   const ent = (x: number, max = Infinity) => Math.min(max, Math.max(0, Math.floor(x)))
   const pos = (x: number) => Math.max(0, x)
-  // Capa 2: el fuego solo existe en la beta (una partida pública con fuego, editada a mano, juega sin él). Las de la fase 1B
-  // no lo tienen: completar() les pone el del modelo, en cero. Se guardan nodos de fuego que la versión todavía no hace.
-  // 2.1: la Capa 2 vuelve a la beta; una partida que ya fundió en la 2.0 (pública) queda marcada sola y no pierde nada.
+  // Capa 2 (pública desde la 2.0): el fuego se lee en toda partida. Las de antes no lo tienen: completar() les pone el del modelo, en cero. Se guardan nodos de fuego que la versión todavía no hace.
+  const beta = leerMarca((d as any).beta)
   const f = e.fuego
-  const beta = leerMarca((d as any).beta) ?? (ent(f.fundiciones) > 0 ? { codigo: CODIGO_AUTO, desde: d.guardadoEn } : undefined)
-  const fuego: State['fuego'] = beta ? { brasas: ent(f.brasas), brasasTotales: ent(f.brasasTotales), fundiciones: ent(f.fundiciones), nodos: [...new Set(f.nodos.filter((id) => NODOS_FUEGO.includes(id)))],
+  const fuego: State['fuego'] = { brasas: ent(f.brasas), brasasTotales: ent(f.brasasTotales), fundiciones: ent(f.fundiciones), nodos: [...new Set(f.nodos.filter((id) => NODOS_FUEGO.includes(id)))],
         repartos: MODELO.estado.fuego.repartos.map((m: number[], k: number) => m.map((x, i) => Math.min(1, pos(f.repartos[k]?.[i] ?? x)))), reparto: ent(f.reparto, MODELO.estado.fuego.repartos.length - 1), // fase 3: completar() los pone
         vidrio: deDec(f.vidrio), horno: Object.fromEntries(MEJORAS_HORNO.map((k) => [k, ent(f.horno[k])])) as State['fuego']['horno'], vuelta: pos(f.vuelta), // fases 4–5: completar() los pone en 0
         cargas: DEFECTOS.map((_, i) => ent(f.cargas[i] ?? 0, CARGAS)), // fase 8
@@ -142,12 +136,11 @@ export function deserializar(texto: string): Partida {
         // las bifurcaciones (pulido fase 7): completar() pone todo del lado de fuego. Capilaridad, Sedimento II y Eco II de fuego
         // siguen comprados con su efecto nuevo (Corriente térmica, Colada, Eco del temple): ninguna Brasa se pierde ni se devuelve.
         hielo: [...new Set(f.hielo.filter((id) => esBifurcacion(id) && f.nodos.includes(id)))], fracEnf: Math.min(1, pos(f.fracEnf)) }
-    : estadoInicial().fuego
   // Pulido (calor_temple.md): la Temperatura de antes pasa a ser la máxima (nadie pierde nada); la actual arranca en 300 K.
   // Limpieza: la Esquirla de fuego salió; sus niveles cuentan para esa Temperatura vieja y sus Brasas se devuelven.
   const esqFuego = ent(crudo.estado?.fuego?.compras?.esquirla_fuego ?? 0)
-  if (beta && crudo.estado?.fuego?.tMax === undefined) fuego.tMax = Math.max(fuego.tMax, tVieja({ ...estadoInicial(), fuego }, esqFuego))
-  if (beta) fuego.brasas += brasasEsquirlaFuego(esqFuego)
+  if (crudo.estado?.fuego?.tMax === undefined) fuego.tMax = Math.max(fuego.tMax, tVieja({ ...estadoInicial(), fuego }, esqFuego))
+  fuego.brasas += brasasEsquirlaFuego(esqFuego)
   // Capa 2: una partida que pasó el tope de Cristales vuelve a él, con las compras que no entran devueltas (core/tope.ts).
   // Con el fuego ya leído: Fusión del Infinito levanta el tope.
   const leida: State = {
@@ -179,8 +172,8 @@ export function deserializar(texto: string): Partida {
     // SPEC_CAPA1 §13: quien ya tenía el Infinito de la Capa 0 arranca la Capa 1 con ese Infinito cobrado (1 Cristal).
     // Capa 2, fase 7: con el Relicario de fuego, el Relicario queda ordenado (migración de la regla y lo engarzado, sin perder poder).
     // Fallas: las partidas que ya la tenían reciben la carga 1 de los Defectos al cargar (cargas1).
-    // Limpieza (beta): el Pulido de reliquias se va y devuelve sus Esquirlas (las gastadas desde que se cuentan).
-    estado: cargas1(deCapa0 && estado.infinitos > 0 ? infinito({ ...estado, infinitos: 0 }) : !beta ? acomodar(estado) : relicarioFuego(estado) ? ordenarDeFuego(devolverPulido(estado)) : ordenarResumen(devolverPulido(estado))),
+    // Limpieza: el Pulido de reliquias se va (desde la primera Fundición) y devuelve sus Esquirlas (las gastadas desde que se cuentan).
+    estado: cargas1(deCapa0 && estado.infinitos > 0 ? infinito({ ...estado, infinitos: 0 }) : relicarioFuego(estado) ? ordenarDeFuego(devolverPulido(estado)) : ordenarResumen(devolverPulido(estado))),
     guardadoEn: d.guardadoEn,
     vistos: d.vistos,
     record: d.record,

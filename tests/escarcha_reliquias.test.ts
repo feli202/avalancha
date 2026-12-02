@@ -133,16 +133,15 @@ describe('Relicario de fuego', () => {
     for (const p of equipadas(antes)) expect(equipadas(s).some((q) => q.id === p.id) || equipadas(s).every((q) => q.nivel > p.nivel)).toBe(true)
     expect(cauceRel(s)).toBe(cauceRel(antes))
   })
-  it('una partida beta con el Relicario de fuego se ordena al cargar; sin la marca no cambia nada', () => {
+  it('una partida beta con el Relicario de fuego se ordena al cargar; con o sin la marca de beta', () => {
     const s = conRel(base(), { piezas: [pieza(1, 'cauce', 0), pieza(2, 'cauce', 0), pieza(3, 'cauce', 0)], pendiente: 5, faltan: 1 })
     const partida = (estado: State, beta = true): Partida => ({ estado, guardadoEn: 1.7e12, vistos: {}, record: 0, logros: {}, ...(beta && { beta: MARCA }) })
-    const sinFundir = (s: State): State => ({ ...s, fuego: { ...s.fuego, fundiciones: 0 } }) // 2.1: una pública que ya fundió queda marcada sola
     const e = deserializar(serializar(partida(s))).estado
     expect(e.relicario.pendiente).toBe(0)
     expect(e.relicario.piezas.some((p) => p.tipo === 'cauce' && p.nivel === 1)).toBe(true)
-    const pub = deserializar(serializar(partida(sinFundir(s), false))).estado
-    expect(pub.relicario.pendiente).toBe(5)
-    expect(pub.fuego.nodos).toEqual([])
+    const pub = deserializar(serializar(partida(s, false))).estado
+    expect(pub.relicario.pendiente).toBe(0)
+    expect(pub.fuego.nodos).toEqual(e.fuego.nodos)
   })
   it('una partida de la fase 6 recibe el interruptor de Deshielo automático y conserva los espacios de Engaste de lava', () => {
     const partida = (estado: State): Partida => ({ estado, guardadoEn: 1.7e12, vistos: {}, record: 0, logros: {}, beta: MARCA })

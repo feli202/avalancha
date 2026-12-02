@@ -11,7 +11,6 @@
     CFG2, SECTORES, abiertos, calor, densidadFuego, desenrollar, elegirReparto, etapaMotor, fraccionAngulo, moverBorde, partes, ponerBorde, ponerParte,
     ponerReparto, posBorde, puedeEnfriar, frenos, type Sector, autoActivo, nivelOptica, ponerLupa, BIFURCACIONES, tieneFuego,
   } from '../core'
-  import { esBeta } from '../guardado/guardado'
   import { txt } from '../strings'
   import { ajustes, fpsTope, quieto } from './ajustes.svelte'
   import { AMIN, VIDA_CHISPAS, ciclo, crearFuegoGL, periodo, vibracion } from '../render/motorFuego'
@@ -38,7 +37,7 @@
   const s = $derived(juego.ver)
   let vista = $state<'reparto' | 'hitos' | 'bif'>('reparto')
   // Pulido fase 7: la sección Bifurcaciones, desde que alguno de los 5 nodos tiene fuego (beta).
-  const hayBif = $derived(esBeta(juego) && BIFURCACIONES.some((id) => tieneFuego(s, id)))
+  const hayBif = $derived(BIFURCACIONES.some((id) => tieneFuego(s, id)))
   // Celular: las secciones son tarjetas en fila (.rail) que se deslizan de costado; los puntos dicen en cuál estás.
   const pg = txt.fuego.pagina
   const tarjetas = $derived(['frenos', 'reparto', 'hitos', ...(hayBif ? ['bif'] : []), ...(puedeEnfriar(s) ? ['temple'] : []), 'flujo', 'camino'])
@@ -56,7 +55,7 @@
   const ab = $derived(abiertos(s))
   // Beta: el reparto se lee del estado real y no de `ver` (10 Hz), para que la manija siga al puntero sin retraso. Es el
   // mismo arreglo mientras no cambia, así que no redibuja en cada tick.
-  const elegido = $derived(esBeta(juego) ? juego.s.fuego.repartos[juego.s.fuego.reparto] : s.fuego.repartos[s.fuego.reparto])
+  const elegido = $derived(juego.s.fuego.repartos[juego.s.fuego.reparto])
   const rep = $derived(partes(elegido, ab))
   // Orden de los sectores abiertos alrededor del canal, desde arriba en el sentido del reloj.
   const orden = $derived(SECTORES.map((_, i) => i).filter((i) => ab[i]))
@@ -188,7 +187,7 @@
   // cambia a 12 por segundo, como el pixel art. Reducir destellos: sin chispas ni sacudón. Reducir movimiento o ahorro: un
   // cuadro quieto con las placas abiertas. Sin WebGL2, el fuego de canvas 2D de arriba.
   let sinGL = $state(false)
-  const usarGL = $derived(esBeta(juego) && !sinGL)
+  const usarGL = $derived(!sinGL)
   let lienzoGL = $state<HTMLCanvasElement>()
   let circulo = $state<HTMLDivElement>()
   let escenaGL = $state.raw<ReturnType<typeof crearFuegoGL>>(null)
@@ -264,16 +263,9 @@
   function arrastrar(e: PointerEvent) {
     if (arrastrando === null) return
     const b = bordes[arrastrando]
-    if (esBeta(juego)) {
-      // Posición absoluta sobre el estado real: `bordes` sale de `ver` (10 Hz) y sumarle deltas lo hacía pasarse de largo.
-      antes = desenrollar(fraccion(e), antes)
-      guardar(ponerBorde(actual(), b.i, b.j, antes, abiertos(juego.s)))
-      return
-    }
-    let f = fraccion(e)
-    if (f - b.f > 0.5) f -= 1 // del otro lado de arriba: que no salte de punta a punta
-    if (b.f - f > 0.5) f += 1
-    guardar(moverBorde(actual(), b.i, b.j, f - b.f, abiertos(juego.s)))
+    // Posición absoluta sobre el estado real: `bordes` sale de `ver` (10 Hz) y sumarle deltas lo hacía pasarse de largo.
+    antes = desenrollar(fraccion(e), antes)
+    guardar(ponerBorde(actual(), b.i, b.j, antes, abiertos(juego.s)))
   }
   function teclaBorde(e: KeyboardEvent, n: number) {
     const d = { ArrowRight: 0.01, ArrowUp: 0.01, ArrowLeft: -0.01, ArrowDown: -0.01, PageUp: 0.1, PageDown: -0.1 }[e.key]
@@ -285,7 +277,7 @@
 
   // Beta: la ficha de un sector cerrado, con lo que falta para abrirlo. Al pasar el mouse por su ícono, al tocarlo (otro toque
   // afuera, Escape o girar la pantalla la cierran) o con el foco del teclado.
-  const beta = $derived(esBeta(juego))
+  const beta = true // desde la 2.0 la Capa 2 es pública
   const COLOR = $derived(coloresSector(beta))
   let ficha = $state<{ k: Sector; el: Element } | null>(null)
   const datos = $derived(ficha ? fichaSector(s, ficha.k) : null)
@@ -447,11 +439,9 @@
           </g>
         {/if}
         <circle r={RI} class="aro-iris" />
-        {#if esBeta(juego)}
-          <!-- Logro secreto «Leña al fuego»: la brasa del centro se puede tocar. -->
-          <circle class="tocar-brasa" r={RI * 0.5} role="button" tabindex="0" aria-label={m.brasa} onclick={tocarBrasa}
-            onkeydown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), tocarBrasa())} />
-        {/if}
+        <!-- Logro secreto «Leña al fuego»: la brasa del centro se puede tocar. -->
+        <circle class="tocar-brasa" r={RI * 0.5} role="button" tabindex="0" aria-label={m.brasa} onclick={tocarBrasa}
+          onkeydown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), tocarBrasa())} />
 
         <!-- Manijas: los bordes entre sectores, para arrastrar (o con las flechas). -->
         {#each bordes as b (b.n)}
@@ -491,7 +481,7 @@
     </div>
   </div>
 
-  {#if esBeta(juego) && s.fuego.fundiciones > 0}
+  {#if s.fuego.fundiciones > 0}
     <!-- El Corazón: Calentar / Enfriar y el medidor del ciclo del Temple, debajo del círculo. -->
     <div class="corazon"><Temple /></div>
   {/if}
@@ -506,14 +496,12 @@
   <div class="rail" bind:this={rail} onscroll={leerRail}>
   <div class="tarjeta t-frenos"><MotorFrenos /></div>
   <div class="columna">
-  {#if esBeta(juego)}
     <!-- PC: la columna de la derecha muestra el Reparto o la escalera de los hitos de Fundición. -->
     <div class="vistas" role="tablist" aria-label={m.titulo}>
       <button role="tab" aria-selected={vista === 'reparto'} onclick={() => (vista = 'reparto')}>{m.reparto}</button>
       <button role="tab" aria-selected={vista === 'hitos'} onclick={() => (vista = 'hitos')}>{txt.fuego.hitos.vista}</button>
       {#if hayBif}<button role="tab" aria-selected={vista === 'bif'} onclick={() => (vista = 'bif')}>{txt.fuego.bif.titulo}</button>{/if}
     </div>
-  {/if}
   <div class="tarjeta t-reparto" class:otra={vista !== 'reparto'}>
   <section class="reparto" aria-labelledby="mot-reparto">
     <header>
@@ -554,7 +542,7 @@
   </div>
 
   {#if ficha && datos}
-    <div class="ficha placa grietas" id="mot-ficha" role="tooltip" bind:this={caja} style:--c={COLOR[ficha.k]}>
+    <div class="ficha placa fuego grietas" id="mot-ficha" role="tooltip" bind:this={caja} style:--c={COLOR[ficha.k]}>
       <header>
         <svg class="cara" viewBox="-13 -13 26 26" aria-hidden="true"><circle r="12" /><path d={ICONOS[ficha.k]} /></svg>
         <div><h3>{datos.titulo}</h3><p class="estado">{m.cerrado}</p></div>
@@ -673,7 +661,7 @@
   /* La ficha del sector cerrado: la misma placa que la ficha de un nodo en la Red, con la brasa asomando desde abajo. */
   .ficha {
     position: fixed; left: 0; top: 0; z-index: 30; pointer-events: none;
-    background: var(--hielo-arista), #060d1a; /* opaca: flota sobre el anillo y el reparto, que no se vean a través */
+    background: var(--fuego-arista), #120806; /* opaca: flota sobre el anillo y el reparto, que no se vean a través */
     --f: 0.9rem; --luz: radial-gradient(90% 70% at 50% 120%, rgb(255 110 40 / 0.2), transparent 70%);
     display: grid; gap: 0.7rem; width: min(18rem, calc(100vw - 1.5rem)); padding: 0.95rem 1.1rem 1.05rem;
     animation: entrar 0.15s ease-out;
@@ -686,7 +674,7 @@
   .ficha h3 { margin: 0; font-size: 1.125rem; font-weight: 600; line-height: 1.2; color: #ffb27a; }
   .ficha p { margin: 0; }
   .ficha .estado { margin-top: 0.2rem; font-size: 0.8125rem; color: var(--tenue); }
-  .ficha .hace { font-size: 0.875rem; line-height: 1.4; color: var(--escarcha); text-wrap: pretty; }
+  .ficha .hace { font-size: 0.875rem; line-height: 1.4; color: var(--tinta); text-wrap: pretty; }
   .filas { display: grid; gap: 0.55rem; }
   .fila { display: grid; gap: 0.3rem; font-size: 0.875rem; color: var(--tinta); }
   .fila i { height: 2px; background: linear-gradient(to right, var(--c) calc(var(--p) * 100%), rgb(255 255 255 / 0.1) 0); }

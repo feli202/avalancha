@@ -1,7 +1,6 @@
 <script lang="ts">
   // Interfaz principal (SPEC 6.4). Cada parte aparece recién cuando juego.vistos lo dice (SPEC 5).
   import { CFG, cargaActual, anillos, autoDisponible, congelada, cristalesAlInfinito, densidad, enElOptimo, enInfinito, infinitoRoto, metaLog10, multAnillos, produccion, puedeComprimir, puedeFundir, puedeEnfriar, lechoInfinito, type DefectoId } from '../core'
-  import { esBeta } from '../guardado/guardado'
   import { cambios, nombre as nombreDef } from './defectos'
   import { txt } from '../strings'
   import { ajustes, quieto } from './ajustes.svelte'
@@ -63,7 +62,7 @@
   const accion = () => (infinitoListo ? infinitoYa() : comprimirYa())
   const metaInf = $derived(def ? metaLog10(def, cargaActual(s)) : CFG.infinito_log10)
   const fin = $derived(juego.cinematica)
-  const conFundir = $derived(esBeta(juego) && (s.infinitos > 0 || s.fuego.fundiciones > 0))
+  const conFundir = $derived((s.infinitos > 0 || s.fuego.fundiciones > 0))
   const alternarAutoComp = () =>
     (juego.s = { ...juego.s, auto: { ...juego.s.auto, compresion_auto: !juego.s.auto.compresion_auto } })
 
@@ -119,7 +118,7 @@
 
 <!-- .lista: se puede comprimir; el botón y el anillo de la pila laten juntos (arrancan en el mismo cuadro). -->
 <!-- inert con un panel encima: el foco y los clics quedan en el panel. -->
-<div class="juego" style:--izq-alto="{izqAlto}px" class:con-capas={s.infinitos > 0 || (esBeta(juego) && s.fuego.fundiciones > 0)} class:en-titulo={juego.titulo} class:entrando class:quieto={quieto()} class:lista class:fin class:alejado={juego.panel !== null} class:tapada={juego.capa !== 'arena'} inert={hayPanel()}>
+<div class="juego" style:--izq-alto="{izqAlto}px" class:con-capas={s.infinitos > 0 || s.fuego.fundiciones > 0} class:en-titulo={juego.titulo} class:entrando class:quieto={quieto()} class:lista class:fin class:alejado={juego.panel !== null} class:tapada={juego.capa !== 'arena'} inert={hayPanel()}>
   <Pila />
   {#if v.compresion && !infinitoRoto(s)}
     <!-- Camino al Infinito: log10(Energía) / log10(Infinito), con una marca en cada umbral de Compresión. Se va al romperlo. -->
@@ -147,7 +146,7 @@
       <span class="linea num aparece" use:ayuda={() => ayudaDensidad(juego.s)}>{txt.densidad} <b>^{formatoMult(densidad(s))}</b></span>
     {/if}
     {#if s.infinitos > 0}<span class="linea num aparece">{txt.cristal.cristales} <b class="hielo">{formato(s.cristales)}</b></span>{/if}
-    {#if esBeta(juego) && (s.fuego.fundiciones > 0 || puedeFundir(s))}
+    {#if (s.fuego.fundiciones > 0 || puedeFundir(s))}
       <!-- Capa 2 (beta): las Brasas y la Temperatura actual (con la máxima solo si es más alta). -->
       <span class="linea num aparece">{txt.fuego.brasas} <b class="brasa">{formato(s.fuego.brasas)}</b> · <b class="brasa">{s.fuego.tMax - s.fuego.tAct < 1 ? txt.fuego.kelvin(s.fuego.tAct) : txt.fuego.actualMax(txt.fuego.kelvin(s.fuego.tAct), txt.fuego.kelvin(s.fuego.tMax))}</b></span>
       <!-- Pulido fase 5: Calentar / Enfriar sin ir al Motor (con la Escarcha eterna). -->

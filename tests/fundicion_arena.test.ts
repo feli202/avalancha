@@ -57,11 +57,11 @@ describe('resumen de la Capa 1 en pop-up', () => {
     expect(juego.resumenFundicion).toBeNull()
   })
 
-  it('sin la marca de beta el juego público no cambia: no hay pop-up', () => {
+  it('desde la 2.0 también sin la marca de beta: la primera Fundición muestra el resumen', () => {
     poner(conFundiciones(0), false)
     fundirHastaElFinal()
-    expect(juego.s.fuego.fundiciones).toBe(0) // sin la marca no se funde
-    expect(juego.resumenFundicion).toBeNull()
+    expect(juego.s.fuego.fundiciones).toBe(1)
+    expect(juego.resumenFundicion).not.toBeNull()
   })
 
   it('una partida guardada que ya fundió (de antes de este cambio) carga igual y no lo ve al volver a fundir', () => {

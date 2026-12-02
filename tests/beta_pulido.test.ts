@@ -59,12 +59,11 @@ describe('partidas beta de cada etapa del pulido', () => {
       expect(serializar(deserializar(t))).toBe(t)
     })
   })
-  it('sin la marca de beta, el pulido no aparece: una partida pública con fuego (editada) juega sin él', () => {
+  it('sin la marca de beta el pulido se lee igual: la Capa 2 es pública desde la 2.0', () => {
     const d = JSON.parse(serializar({ ...hoy(), beta: undefined }))
     delete d.beta
-    d.estado.fuego.fundiciones = 0 // una de la 2.1 que nunca fundió
     const p = deserializar(JSON.stringify(d))
     expect(p.beta).toBeUndefined()
-    expect(p.estado.fuego).toEqual(i0.fuego)
+    expect(p.estado.fuego).toEqual(deserializar(serializar(hoy())).estado.fuego)
   })
 })

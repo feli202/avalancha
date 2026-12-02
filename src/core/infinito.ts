@@ -6,7 +6,7 @@ import { compresionesConservadas, conserva, cristalesRedLog10, efectoRed } from 
 import { INFINITO, enInfinito, infinitoRoto, produccion } from './formulas'
 import { CFG2 } from './config2'
 import { DEFECTOS, cargaActual, conReintento, enDefecto, enVidrio, metaAlcanzada, puedeEntrar, type DefectoId } from './defectos'
-import { elegirSola, relicarioFuego, reliquiasDeFuego, reliquiasPorInfinito } from './relicario'
+import { relicarioFuego, reliquiasDeFuego, reliquiasDelInfinito } from './relicario'
 import { frenoCristales, fusionInfinito, redLog10Motor, vidrioAlInfinito } from './fuego'
 import { templeAlInfinito } from './bifurcaciones'
 import { estadoInicial, type State } from './state'
@@ -67,7 +67,7 @@ function cerrarInfinito(s: State): State {
     // La pila de este Infinito la pone la interfaz (conFoto).
     // Relicario de fuego: una de cada tipo, sin elegir; se fusionan y engarzan solas.
     relicario: relicarioFuego(s) ? reliquiasDeFuego(s, s.infinitos + 1).relicario
-      : { ...elegirSola(s).relicario, pendiente: s.infinitos + 1, faltan: reliquiasPorInfinito(s), foto: '' },
+      : reliquiasDelInfinito(s, s.infinitos + 1).relicario, // Engarces nv3: dos a elegir; nv4: una de cada tipo
     infinitos: s.infinitos + 1,
     // Cristal fundido (Vidrio) o templado (Temple); el último Infinito, para el hito de Cristales/s
     fuego: { ...vidrioAlInfinito(s), temple: s.fuego.temple + templeAlInfinito(s), ultimoInfinitoLog10: Math.max(0, c.log10()) },

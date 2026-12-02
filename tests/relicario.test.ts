@@ -75,8 +75,8 @@ describe('Relicario: elegir el tipo', () => {
     expect(disolver(abierta, llenas[0].id).escarcha.esquirlas).toBeCloseTo(5 + costoPulido(abierta, 4) / 10)
   })
 
-  it('Engarces nv4: cada Infinito deja dos reliquias; se eligen de a una (o las dos del mismo tipo) y la regla elige las dos', () => {
-    const s = conFoto(infinito(con({}, { ...lleno, infinitos: 1, red: { ...estadoInicial().red, engarces: 4 } })), FOTO(2))
+  it('Engarces nv3: cada Infinito deja dos reliquias; se eligen de a una (o las dos del mismo tipo) y la regla elige las dos', () => {
+    const s = conFoto(infinito(con({}, { ...lleno, infinitos: 1, red: { ...estadoInicial().red, engarces: 3 } })), FOTO(2))
     expect(s.relicario).toMatchObject({ pendiente: 2, faltan: 2 })
     const una = elegir(s, 'cauce')
     expect(una.relicario).toMatchObject({ pendiente: 2, faltan: 1, foto: FOTO(2) })
@@ -84,7 +84,14 @@ describe('Relicario: elegir el tipo', () => {
     expect(dos.relicario).toMatchObject({ pendiente: 0, faltan: 0 })
     expect(dos.relicario.piezas.map((p) => [p.tipo, p.inf, p.foto])).toEqual([['cauce', 2, FOTO(2)], ['cauce', 2, FOTO(2)]])
     expect(elegirSola(s).relicario.piezas).toHaveLength(2)
-    expect(infinito(con({}, { ...lleno, infinitos: 1, red: { ...estadoInicial().red, engarces: 3 } })).relicario.faltan).toBe(1)
+    expect(infinito(con({}, { ...lleno, infinitos: 1, red: { ...estadoInicial().red, engarces: 2 } })).relicario.faltan).toBe(1)
+  })
+
+  it('Engarces nv4: cada Infinito da una de cada tipo, sin elegir y con la foto', () => {
+    const nv = (n: number) => con({}, { ...lleno, infinitos: 1, red: { ...estadoInicial().red, engarces: n } })
+    const s = conFoto(infinito(nv(4)), FOTO(2))
+    expect(s.relicario).toMatchObject({ pendiente: 0, faltan: 0 })
+    expect(s.relicario.piezas.map((p) => [p.tipo, p.nivel, p.inf, p.foto])).toEqual(TIPOS.map((t) => [t, 0, 2, FOTO(2)]))
   })
 
   it('la foto llega también a la pieza que el Infinito automático eligió en el mismo tick', () => {
@@ -145,7 +152,7 @@ describe('Relicario: engarces y efectos', () => {
     const [a, b] = [pz('cauce'), pz('cascada')]
     const s = con({ piezas: [a, b] })
     expect(espacios(s)).toBe(1)
-    expect([1, 2, 3, 4].map((n) => espacios({ ...s, red: { ...s.red, engarces: n } }))).toEqual([2, 2, 3, 3])
+    expect([1, 2, 3, 4].map((n) => espacios({ ...s, red: { ...s.red, engarces: n } }))).toEqual([2, 3, 3, 3])
     expect(equipar(s, 999, 0)).toBe(s)
     expect(equipar(s, a.id, 1)).toBe(s) // no hay segundo espacio
     let e = equipar(s, a.id, 0)

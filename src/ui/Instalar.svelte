@@ -74,7 +74,7 @@
 
 {#if instalar.abierta}
   <div class="fondo" role="presentation" onclick={(e) => e.target === e.currentTarget && cerrar()}>
-    <div class="tarjeta placa grietas" role="dialog" aria-modal="true" aria-labelledby="instalar-titulo"
+    <div class="tarjeta placa base" role="dialog" aria-modal="true" aria-labelledby="instalar-titulo"
       tabindex="-1" onkeydown={(e) => e.key === 'Escape' && cerrar()}>
       <img class="pila" src="{import.meta.env.BASE_URL}iconos/icono-192.png" alt="" width="64" height="64" />
       <h2 id="instalar-titulo">{t.titulo}</h2>
@@ -82,19 +82,19 @@
       {#if manual}
         <p>{url === null ? t.manualTitulo : t.bloqueado}</p>
         <ol class="pasos">
-          <li><span>{t.manual[0]}</span> <button class="gema chico" onclick={copiar}>{copiado ? t.copiado : t.copiar}</button></li>
-          <li><span>{t.manual[1]}</span> <a class="gema chico" href={URL_APP} target="_blank" rel="noopener">{t.abrir}</a></li>
+          <li><span>{t.manual[0]}</span> <button class="gema base chico" onclick={copiar}>{copiado ? t.copiado : t.copiar}</button></li>
+          <li><span>{t.manual[1]}</span> <a class="gema base chico" href={URL_APP} target="_blank" rel="noopener">{t.abrir}</a></li>
           <li><span>{t.manual[2]}</span></li>
         </ol>
         <textarea class="codigo" readonly rows="2" aria-label={t.copiar} onfocus={(e) => e.currentTarget.select()}>{codigo}</textarea>
       {:else if cual === 'itch'}
         <p>{t.itch}</p>
         <div class="acciones">
-          <button class="gema" use:enfocar disabled={!url} onclick={llevar}>{url ? t.itchBoton : t.itchPreparando}</button>
+          <button class="gema base" use:enfocar disabled={!url} onclick={llevar}>{url ? t.itchBoton : t.itchPreparando}</button>
         </div>
       {:else if cual === 'prompt'}
         <p>{t.texto}</p>
-        <div class="acciones"><button class="gema" use:enfocar onclick={pedirInstalacion}>{t.instalar}</button></div>
+        <div class="acciones"><button class="gema base" use:enfocar onclick={pedirInstalacion}>{t.instalar}</button></div>
       {:else if cual === 'ios'}
         <p>{t.texto}</p>
         <ol class="pasos ios">
@@ -103,7 +103,7 @@
             <li>
               <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="11" y="11" width="15" height="16" rx="3" /><path d="M7 21V8a3 3 0 0 1 3-3h10" /></svg>
               <span>{t.iosCopiar[0]} <b>{t.iosCopiar[1]}</b>{t.iosCopiar[2]}</span>
-              <button class="gema chico" onclick={copiarPartida}>{partidaCopiada ? t.copiada : t.copiarPartida}</button>
+              <button class="gema base chico" onclick={copiarPartida}>{partidaCopiada ? t.copiada : t.copiarPartida}</button>
             </li>
           {/if}
           <li>
@@ -129,22 +129,22 @@
   .fondo { position: fixed; inset: 0; z-index: 45; display: grid; place-items: center; padding: 1rem; background: rgb(4 6 13 / 0.6); animation: fundido 0.4s ease-out; }
   .tarjeta {
     box-sizing: border-box; width: min(26rem, 100%); max-height: calc(100dvh - 2rem); overflow-y: auto; padding: 1.4rem 1.4rem 1rem;
-    display: grid; justify-items: center; gap: 0.8rem; text-align: center; color: var(--escarcha);
+    display: grid; justify-items: center; gap: 0.8rem; text-align: center; color: var(--tinta);
   }
-  .pila { width: 4rem; height: 4rem; border-radius: 0.9rem; box-shadow: 0 0 1.5rem rgb(159 227 245 / 0.18); }
+  .pila { width: 4rem; height: 4rem; border-radius: 0.9rem; box-shadow: 0 0 1.5rem color-mix(in srgb, var(--ambar) 18%, transparent); }
   h2 { margin: 0; font-size: 1.3rem; font-weight: 600; letter-spacing: -0.02em; }
   p { margin: 0; font-size: 0.9rem; line-height: 1.45; color: var(--tenue); }
   .acciones { display: flex; justify-content: center; }
-  .gema { min-height: 2.75rem; padding: 0.5rem 1.6rem; font: inherit; font-weight: 600; color: var(--escarcha); cursor: var(--mano, pointer); text-decoration: none; display: inline-flex; align-items: center; }
+  .gema { min-height: 2.75rem; padding: 0.5rem 1.6rem; font: inherit; font-weight: 600; cursor: var(--mano, pointer); text-decoration: none; display: inline-flex; align-items: center; }
   .gema.chico { min-height: 2.5rem; padding: 0.3rem 1rem; font-size: 0.85rem; white-space: nowrap; }
   .gema:disabled { opacity: 0.6; cursor: wait; }
   .secundario { min-height: 2.75rem; padding: 0.4rem 1rem; background: none; border: 0; color: var(--tenue); font: inherit; font-size: 0.9rem; cursor: var(--mano, pointer); }
   .pasos { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.6rem; width: 100%; text-align: left; counter-reset: paso; }
   .pasos li { counter-increment: paso; display: flex; align-items: center; gap: 0.75rem; font-size: 0.9rem; line-height: 1.35; }
-  .pasos li::before { content: counter(paso); flex: none; display: grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; border: 1px solid var(--hielo-linea); color: var(--hielo); font-size: 0.8rem; }
+  .pasos li::before { content: counter(paso); flex: none; display: grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; border: 1px solid var(--borde); color: var(--ambar); font-size: 0.8rem; }
   .pasos li span { flex: 1; }
-  .pasos.ios svg { flex: none; width: 2.4rem; height: 2.4rem; padding: 0.35rem; border-radius: 0.6rem; background: rgb(159 227 245 / 0.1);
-    fill: none; stroke: var(--hielo); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-  .codigo { width: 100%; box-sizing: border-box; resize: none; font: 0.75rem ui-monospace, monospace; color: var(--tenue); background: rgb(0 0 0 / 0.3); border: 1px solid var(--hielo-linea); border-radius: 0.4rem; padding: 0.4rem; }
+  .pasos.ios svg { flex: none; width: 2.4rem; height: 2.4rem; padding: 0.35rem; border-radius: 0.6rem; background: rgb(232 233 243 / 0.06);
+    fill: none; stroke: var(--ambar); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .codigo { width: 100%; box-sizing: border-box; resize: none; font: 0.75rem ui-monospace, monospace; color: var(--tenue); background: rgb(0 0 0 / 0.3); border: 1px solid var(--borde); border-radius: 0.4rem; padding: 0.4rem; }
   @keyframes fundido { from { opacity: 0; } }
 </style>

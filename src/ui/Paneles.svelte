@@ -82,9 +82,9 @@
     </div>
   </div>
 {:else if juego.calculo !== null}
-  <!-- C8: el cálculo de la ausencia va de a tramos; mientras, una barra (de hielo en la Capa 1). -->
+  <!-- C8: el cálculo de la ausencia va de a tramos; mientras, una barra. Es de todo el juego: estilo de la Arena en todas las capas. -->
   <div class="velo" class:quieto={quieto()}>
-    <div class="centro calculando" class:hielo={juego.s.infinitos > 0} class:placa={juego.s.infinitos > 0} role="status" aria-live="polite">
+    <div class="centro calculando" role="status" aria-live="polite">
       <p class="rotulo">{txt.ausencia.calculando}</p>
       <div class="pista" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow={Math.round(juego.calculo * 100)} aria-label={txt.ausencia.calculando}>
         <span class="lleno" style:width="{juego.calculo * 100}%"></span>
@@ -93,11 +93,11 @@
     </div>
   </div>
 {:else if juego.ausencia && juego.ausencia.s.infinitos > 0}
-  <!-- SPEC_CAPA1 §12: en la Capa 1, una placa de hielo con lo que ganaste afuera. -->
+  <!-- SPEC_CAPA1 §12: desde la Capa 1, una caja con todo lo que ganaste afuera (de todo el juego: la caja de la Arena, no hielo). -->
   {@const a = juego.ausencia}
   {@const ab = a.s.estratos.abiertos}
   <div class="velo" class:quieto={quieto()} role="presentation" onclick={afuera}>
-    <div class="centro recompensa hielo placa grietas" role="dialog" aria-modal="true" aria-labelledby="ausencia-t" aria-describedby="ausencia-d">
+    <div class="centro recompensa ancha placa base" role="dialog" aria-modal="true" aria-labelledby="ausencia-t" aria-describedby="ausencia-d">
       <p id="ausencia-t" class="rotulo">{txt.ausencia.titulo}</p>
       <p class="detalle num">{txt.ausencia.tiempo(txt.ausencia.fuera(a.fuera), txt.duracion(a.segundos))}</p>
       <p id="ausencia-d" class="grande">
@@ -127,7 +127,7 @@
   {@const rel = juego.s.relicario}
   {@const lleno = inventarioLleno(juego.s)}
   <div class="velo" class:quieto={quieto()}>
-    <div class="centro hielo placa eleccion" role="dialog" aria-modal="true" aria-labelledby="reliquia-t" aria-describedby="reliquia-d">
+    <div class="centro ancha placa eleccion" role="dialog" aria-modal="true" aria-labelledby="reliquia-t" aria-describedby="reliquia-d">
       <canvas class="cara" use:caraReliquia={{ foto: rel.foto, nivel: 0 }} aria-hidden="true"></canvas>
       <h2 id="reliquia-t" class="titulo">{r.elegir}</h2>
       {#if rel.faltan > 1}
@@ -214,25 +214,20 @@
 
   @keyframes fundido { from { opacity: 0; } }
 
-  /* Capa 1: la misma jerarquía, sobre una placa de hielo (hielo.css) y con el premio en cian. */
-  /* La placa de hielo: el ancho incluye el relleno y nada se sale de ella (cifras de miles de dígitos, ocho estratos). */
-  .hielo { box-sizing: border-box; width: min(34rem, 100% - 2rem); padding: 1.75rem 1.5rem 1.5rem; }
-  .hielo > * { max-width: 100%; min-width: 0; }
-  .hielo .detalle { text-wrap: balance; }
-  .hielo .cifra { color: var(--hielo); text-shadow: 0 0 2.5rem color-mix(in srgb, var(--hielo) 40%, transparent), 0 0 0.75rem color-mix(in srgb, var(--hielo) 25%, transparent); }
-  .hielo .cifra { font-size: clamp(2.25rem, 8vw, 4rem); overflow-wrap: anywhere; }
-  .hielo .unidad { color: var(--hielo); }
-  .hielo .detalle { margin-bottom: 1.5rem; font-size: 0.875rem; }
+  /* Desde la Capa 1, con más cosas: la misma jerarquía en una caja de la Arena (placa base, hielo.css); es de todo el juego.
+     El ancho incluye el relleno y nada se sale de ella (cifras de miles de dígitos, ocho estratos). */
+  .ancha { box-sizing: border-box; width: min(34rem, 100% - 2rem); padding: 1.75rem 1.5rem 1.5rem; }
+  .ancha > * { max-width: 100%; min-width: 0; }
+  .ancha .cifra { font-size: clamp(2.25rem, 8vw, 4rem); overflow-wrap: anywhere; }
+  .ancha .detalle { margin-bottom: 1.5rem; font-size: 0.875rem; text-wrap: balance; }
   .ganado { display: grid; gap: 0.5rem; margin: 0 0 1rem; padding: 0; list-style: none; font-size: 1rem; color: var(--tinta); }
   .ganado .estratos { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 0.375rem 0.5rem; color: var(--tenue); }
-  .chip { padding: 0.125rem 0.5rem; border: 1px solid var(--hielo-linea); color: var(--tinta); font-size: 0.875rem; }
+  .chip { padding: 0.125rem 0.5rem; border: 1px solid var(--borde); color: var(--tinta); font-size: 0.875rem; }
   .recompensa .ganado { animation: subir 0.5s 0.35s ease-out backwards; }
   .calculando { gap: 1rem; }
-  .calculando.hielo { padding: 1.75rem 1.5rem; }
   .calculando .detalle { margin: 0; }
   .pista { width: 100%; height: 0.375rem; background: rgb(232 233 243 / 0.08); overflow: hidden; }
   .lleno { display: block; height: 100%; background: var(--ambar); transition: width 0.15s linear; }
-  .hielo .lleno { background: linear-gradient(90deg, color-mix(in srgb, var(--hielo) 55%, transparent), var(--hielo)); box-shadow: 0 0 0.75rem color-mix(in srgb, var(--hielo) 50%, transparent); }
 
   /* La elección de reliquia: la pila de este Infinito arriba y las tres gemas, una por tipo. */
   .eleccion { gap: 0; }

@@ -23,7 +23,7 @@
 </script>
 
 {#if abierta && !juego.titulo}
-  <aside class="tarjeta placa grietas" aria-labelledby="comunidad-titulo">
+  <aside class="tarjeta placa base" aria-labelledby="comunidad-titulo">
     <button class="cerrar" onclick={cerrar} aria-label={txt.comunidad.cerrar}>
       <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" /></svg>
     </button>
@@ -43,12 +43,11 @@
      más chica y arriba de la hoja, como la nota de reliquias. Sin fondo que tape: lo de alrededor se sigue tocando. */
   .tarjeta {
     position: fixed; left: 50%; bottom: 1.5rem; translate: -50% 0; z-index: 4; box-sizing: border-box; width: min(22rem, calc(100% - 2rem));
-    padding: 0.95rem 1rem 1rem; display: grid; gap: 0.8rem; color: var(--escarcha);
-    --luz: radial-gradient(120% 90% at 0% 0%, rgb(159 227 245 / 0.12), transparent 60%);
+    padding: 0.95rem 1rem 1rem; display: grid; gap: 0.8rem; color: var(--tinta);
     animation: llegar 0.5s cubic-bezier(0.2, 0.8, 0.3, 1);
   }
   .cabeza { display: grid; grid-template-columns: auto 1fr; gap: 0.8rem; align-items: center; padding-right: 2rem; }
-  .pila { width: 3rem; height: 3rem; border-radius: 0.7rem; box-shadow: 0 0 1.2rem rgb(159 227 245 / 0.22); }
+  .pila { width: 3rem; height: 3rem; border-radius: 0.7rem; box-shadow: 0 0 1.2rem color-mix(in srgb, var(--ambar) 22%, transparent); }
   h2 { margin: 0 0 0.2rem; font-size: 1.05rem; font-weight: 600; letter-spacing: -0.01em; color: var(--tinta); }
   p { margin: 0; font-size: 0.875rem; line-height: 1.4; color: var(--tenue); text-wrap: pretty; }
   .tarjeta :global(.comunidad) { flex-wrap: nowrap; gap: 0.5rem; }

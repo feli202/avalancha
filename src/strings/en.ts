@@ -110,7 +110,7 @@ export const en: typeof es = {
   infinito: '∞',
 
   // Layer 1: Crystallization
-  capas: { barra: 'Layers', arena: 'Sand', cristalizacion: 'Crystal­lization', automatizacion: 'Auto­mation', capa2: 'Layer 2', motor: 'Engine', capa3: 'Layer 3', proximamente: 'Coming soon', finCapa1: 'You gathered 1e308 Crystals. Beneath the ice, something burns.',
+  capas: { barra: 'Layers', arena: 'Sand', cristalizacion: 'Crystal­lization', automatizacion: 'Auto­mation', capa2: 'Smelting', motor: 'Engine', capa3: 'Layer 3', proximamente: 'Coming soon', finCapa1: 'You gathered 1e308 Crystals. Beneath the ice, something burns.',
     finCapa2: (k: string) => `You reached ${k}. The sand became plasma, and its edge, a circle.` },
   automat: {
     titulo: 'Automation',
@@ -432,7 +432,7 @@ export const en: typeof es = {
         ruptura: ['Rupture', 'Rup', (x) => `Energy goes past 1e308 and Crystals grow with how far you pass it${x.cristales_log10 ? `; each Infinity gives ${f(10 ** x.cristales_log10)} times more` : '. Opens the Strata; past 1e308 Sand upgrades get pricier'}`],
         compactacion: ['Compac­tion', 'Comp', (x) => `Every topple weighs more: Density goes up by ${f(x.densidad)}`],
         presion: ['Pressure', 'Pres', (x) => `Strata Pressure is worth ${f(x.w_x)} times more`],
-        engarces: ['Sockets', 'Sock', (x) => `You can socket ${x.espacios} relics at once${x.reliquias_por_infinito > 1 ? ` and each Infinity gives you ${x.reliquias_por_infinito} relics` : ''}`],
+        engarces: ['Sockets', 'Sock', (x) => `You can socket ${x.espacios} relics at once${x.reliquias_por_infinito >= 3 ? ' and each Infinity gives you one relic of each type' : x.reliquias_por_infinito > 1 ? ` and you pick ${x.reliquias_por_infinito} relics per Infinity` : ''}`],
         cascada_plus: ['Cascade+', 'Cas+', (x) => `The Cascade can go ${x.nivel_max_extra} levels higher`],
         mutacion_plus: ['Mutation+', 'Mut+', (x) => `Each Mutation can go ${x.nivel_max_extra} levels higher`],
         inercia: ['Inertia', 'Inr', (x) => `During each Infinity the strata speed up until they fill ${f(x.impulso_x)} times faster at 10 minutes`],
@@ -697,7 +697,7 @@ export const en: typeof es = {
     red: { hielo: 'Ice lattice', lava: 'Lava lattice' },
     especial: { lluvia: 'Grain rain when you type “sand”' },
   },
-  version: { hay: 'Version 2.1: Layer 2 goes back to beta while we improve it. Update', actualizar: 'Update', rotulo: 'Version' },
+  version: { hay: 'Version 2.0: Layer 2, Fire is here. Update to play it', actualizar: 'Update', rotulo: 'Version' },
   opciones: {
     creditos: [['Made by', 'feli202'], ['Inspired by', 'Antimatter Dimensions and Revolution Idle'], ['AI', 'Code: AI-assisted · Graphics, assets and music: made by us']] as [string, string][],
     pestanas: { aspecto: 'Appearance', juego: 'Game', partida: 'Save', teclado: 'Controls', creditos: 'Credits' },
@@ -1391,7 +1391,6 @@ What happened: (tell us here)`,
     volverDesc: (desc: string) => `The one you had when you entered the beta (${desc}).`,
     volver: 'Go back',
     volverConfirma: 'Your beta save stays in the backups above, so you can go back to it.',
-    vuelta: 'Layer 2 is going back to beta while we improve it a lot. Your progress is kept.',
   },
   fuego: {
     brasas: 'Embers',

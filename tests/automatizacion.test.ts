@@ -139,7 +139,7 @@ describe('Automatización: Infinito automático', () => {
 describe('Automatización: regla de reliquias del Infinito automático', () => {
   let id = 0
   const pz = (tipo: string, nivel = 0): Pieza => ({ id: ++id, tipo, nivel, foto: '', inf: 1 })
-  const lleno = conRed({ memoria: 4, engarces: 3 }, { energia: INFINITO, maxEnergia: INFINITO, infinitos: 1 })
+  const lleno = conRed({ memoria: 4, engarces: 2 }, { energia: INFINITO, maxEnergia: INFINITO, infinitos: 1 })
   /** El tipo de la reliquia que el Infinito automático eligió con la regla. */
   const elige = (r: Partial<Regla>, rel: Partial<State['relicario']> = {}) => {
     const s = { ...lleno, relicario: { ...lleno.relicario, ...rel, regla: { ...lleno.relicario.regla, ...r } } }

@@ -34,8 +34,10 @@ export const fusionSola = (s: State) => fusionAutomatica(s) && (s.relicario.regl
 export const casilleros = (s: State) => R.casilleros * (relicarioFuego(s) ? CFG2.red_fuego.engarces.casilleros_x : 1)
 /** Sin casillero libre la reliquia nueva va a la espera (hasta fusionar o hacer lugar). */
 export const inventarioLleno = (s: State) => s.relicario.piezas.length >= casilleros(s)
-/** Engarces nv4: reliquias que deja cada Infinito. */
+/** Engarces nv3: reliquias que deja cada Infinito. */
 export const reliquiasPorInfinito = (s: State) => efectoRed(s, 'engarces', 'reliquias_por_infinito', 1)
+/** Engarces nv4: tantas como tipos → una de cada tipo, sin elegir. */
+export const unaDeCada = (s: State) => reliquiasPorInfinito(s) >= TIPOS.length
 
 const pieza = (s: State, id: number) => s.relicario.piezas.find((p) => p.id === id)
 const nuevoId = (s: State) => Math.max(0, ...s.relicario.piezas.map((p) => p.id), ...s.relicario.espera.map((p) => p.id)) + 1
@@ -192,6 +194,12 @@ export function elegir(s: State, t: string): State {
     n = fuera ? conRel(n, { piezas: n.relicario.piezas.filter((x) => x !== fuera), espera: [...rel.espera, fuera] }) : n
   }
   return rel.regla.equipar || relicarioResumen(s) ? equiparMejores(n) : n
+}
+/** Las reliquias del Infinito inf: quedan esperando su tipo (antes se elige sola la que quedara sin elegir); con Engarces nv4,
+ * una de cada tipo ya elegida (pasa por elegir: fusión, espera y engarzar como siempre). */
+export function reliquiasDelInfinito(s: State, inf: number): State {
+  s = conRel(elegirSola(s), { pendiente: inf, faltan: reliquiasPorInfinito(s), foto: '' })
+  return unaDeCada(s) ? TIPOS.reduce((n, t) => elegir(n, t), s) : s
 }
 /** Sin elegir a tiempo, o con Infinito automático: la regla, para cada reliquia que falte. */
 export function elegirSola(s: State): State {

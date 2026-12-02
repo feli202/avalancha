@@ -7,7 +7,6 @@
     CFG, CFG2, precioFuego, puedeComprarFuego, tieneFuego, apuntarEspejo, fuerzaFuego, puedeApuntar,
     autoActivo, cambiarLado, costoCambio, esBifurcacion, hieloAbierto, ladoHielo, puedeCambiarLado, umbralHielo,
   } from '../core'
-  import { esBeta } from '../guardado/guardado'
   import { EMBLEMA, cara, rama, semilla } from '../render/redCaras'
   import { txt } from '../strings'
   import { ajustes, quieto } from './ajustes.svelte'
@@ -57,8 +56,7 @@
     capilaridad: PN.capilaridad.flujo_por_logQ, sedimento2: PN.sedimento2.vidrio_log_por_eco, compactacion2: RF.compactacion2.K_por_compresion,
     eco2: PN.eco2.temple_eco, deshielo: PN.deshielo.refrigerante_gratis, abismo: RF.abismo.lleno_x, ruptura2: RF.ruptura2.brasas_exp_x, cristalografia2: RF.cristalografia2.MB_por_carga,
   }
-  const beta = $derived(esBeta(juego))
-  const bifurca = $derived(beta && esBifurcacion(elegido) && tieneFuego(s, elegido))
+  const bifurca = $derived(esBifurcacion(elegido) && tieneFuego(s, elegido))
   const enHielo = $derived(ladoHielo(s, elegido))
   const ladosSolos = $derived(autoActivo(s, 'bifurcaciones'))
   /** Tocar un lado: si es gratis, cambia; si cuesta Brasas (o no se puede), abre la ficha, donde está el botón con el precio. */
@@ -66,9 +64,9 @@
     if (hielo !== enHielo && !ladosSolos && costoCambio(s) === 0 && puedeCambiarLado(s, elegido)) juego.s = cambiarLado(juego.s, elegido)
     else ver = { id: elegido, n: 5 }
   }
-  const verFuego = $derived(beta && !oculto(elegido) && (verN === 5 || (!verN && n >= NIVEL_MAX_RED)))
+  const verFuego = $derived(!oculto(elegido) && (verN === 5 || (!verN && n >= NIVEL_MAX_RED)))
   // Fase 4: los nodos con fuego cambian por completo (lava que late, nombre nuevo, conexiones de brasa), en cualquier nivel.
-  const enLlamas = $derived(new Set(beta ? s.fuego.nodos : []))
+  const enLlamas = $derived(new Set(s.fuego.nodos))
   const conFuegoYa = $derived(enLlamas.has(elegido))
   function encender() {
     if (!puedeComprarFuego(juego.s, elegido)) return
@@ -449,7 +447,7 @@
               ><button class="cristal" class:lleno={enHielo} aria-pressed={enHielo} aria-disabled={!hieloAbierto(s, elegido)}
                 aria-label="{b.cristal(b.nombres[elegido])}{hieloAbierto(s, elegido) ? '' : `. ${b.abre(umbralHielo(elegido))}`}" title={b.cristal(b.nombres[elegido])} onclick={() => lado(true)}
                 ><svg viewBox="-6 -7 12 14" aria-hidden="true"><path d={CRISTAL} /></svg></button></span
-            >{:else if beta}<button class="llama" class:lleno={tieneFuego(s, elegido)}
+            >{:else}<button class="llama" class:lleno={tieneFuego(s, elegido)}
               aria-pressed={verN === 5} disabled={oculto(elegido)} aria-label={f.llama} title={f.llama} onclick={() => (ver = verN === 5 ? null : { id: elegido, n: 5 })}><svg viewBox="-6 -7 12 14" aria-hidden="true"><path d={LLAMA} /></svg></button>{/if}</span>
             {r.nv(n, txt.colores[n - 1])}
           </p>
@@ -468,7 +466,7 @@
       {#if estado}<p class="estado">{estado}</p>{/if}
       {#if verFuego}
         <p class="hace fuego" class:apagado={enHielo}><b>{f.conFuego}</b> {f.nombres[elegido]}: {f.efectos[elegido]?.(ARG_FUEGO[elegido] ?? 0) ?? f.descripciones[elegido]}</p>
-        {#if beta && esBifurcacion(elegido)}
+        {#if esBifurcacion(elegido)}
           <p class="hace helado" class:apagado={!enHielo}><b>{b.conHielo}</b> {b.nombres[elegido]}: {b.efectos[elegido](ARG_HIELO[elegido])}</p>
           {#if bifurca && !hieloAbierto(s, elegido)}<p class="estado helado">{b.abre(umbralHielo(elegido))}</p>
           {:else if bifurca && ladosSolos}<p class="estado helado">{b.solas}</p>

@@ -389,7 +389,7 @@ def do_shop(P, t, log, stats):
             u, n = P.equipped[k]; P.polish[u] += 2 * 3 ** n; P.equipped[k] = (u, n + 1); log(t, f'Pulido {u} nv{n + 1}', False)
     return bought
 
-def pick_relic(P, A):
+def pick_relic(P, A, forzado=None):
     """cada Infinito elige el tipo con la regla por defecto del panel de Automatizacion del juego (Completar fusiones,
     tipoAutomatico de relicario.ts): al que le falten menos Ambar para fusionar; empate, el que tiene alguna engarzada; despues
     el orden de los tipos. Nunca un tipo que no puede engarzar (sin pieza puesta y sin espacio libre). Fusiona (como el bot
@@ -397,7 +397,7 @@ def pick_relic(P, A):
     tipos = L1['relicario']['tipos']; puestos = {t for t, n in P.equipped}
     def ambar(t): return (P.relic[t] + P.polish[t]) % 3
     cands = [t for t in tipos if t in puestos or len(P.equipped) < P.slots()] or tipos
-    choice = min(cands, key=lambda t: ((3 - ambar(t)) * 2 - (1 if t in puestos else 0), tipos.index(t)))
+    choice = forzado or min(cands, key=lambda t: ((3 - ambar(t)) * 2 - (1 if t in puestos else 0), tipos.index(t)))
     P.relic[choice] += 1
     pz = [(t, n) for t in tipos for n in P.pieces(t)]
     P.equipped = sorted(pz, key=lambda p: (-p[1], p not in P.equipped, tipos.index(p[0])))[:P.slots()]
@@ -447,7 +447,8 @@ def simulate(check=15.0, tmax=24 * 3600, verbose=False, horizon_end=True):
             P.C = addlog(P.C, lc); P.Ctot = addlog(P.Ctot, lc)
         stats.setdefault('ganado', {})[P.ninf] = (round(t / 3600, 2), round(dur / 60, 1), lc, defect)
         if not abandono:
-            for _ in range(P.v('engarces', 'reliquias_por_infinito', 1)): pick_relic(P, A)  # Engarces nv4: dos reliquias
+            n, tipos = P.v('engarces', 'reliquias_por_infinito', 1), L1['relicario']['tipos']
+            for k in range(n): pick_relic(P, A, tipos[k] if n >= len(tipos) else None)  # Engarces nv3: dos a elegir; nv4: una de cada tipo
         P.last_logG = max(10.0, A.lG)
         do_shop(P, t, log, stats)
         if P.red['memoria'] >= 4: mark(t, 'Memoria completa')

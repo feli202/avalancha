@@ -10,11 +10,11 @@ Núcleo: `src/core/relicario.ts`. UI: `src/ui/Relicario.svelte`, `IconoTipo.svel
 | **Cascada** | +0,02 × (n+1) a `c` de la Cascada |
 | **Mutaciones** | Mutaciones de Caudal y Colores ^(1 + 0,08 × (n+1)) |
 
-Solo dan efecto las **engarzadas**; dos del mismo tipo se suman. 1 engarce al inicio; Engarces da 2/2/3/3 (Engarces II: 3). Equipar es gratis (arrastrar o tocar).
+Solo dan efecto las **engarzadas**; dos del mismo tipo se suman. 1 engarce al inicio; Engarces da 2/3/3/3 (Engarces II: 3). Equipar es gratis (arrastrar o tocar).
 
 ## Inventario
 
-- Cada Infinito da **una** reliquia (dos con Engarces nv4, `reliquias_por_infinito`) y el jugador **elige el tipo**. Nace Ámbar (n = 0).
+- Cada Infinito da **una** reliquia y el jugador **elige el tipo** (dos a elegir con Engarces nv3, `reliquias_por_infinito`). Con Engarces nv4 (`reliquias_por_infinito` = 3, tantas como tipos) da **una de cada tipo** sin elegir, como el Relicario de fuego pero con las reglas de siempre (fusionar solas, engarzar las mejores; `reliquiasDelInfinito`). Nace Ámbar (n = 0).
 - Grilla fija de `relicario.casilleros` = 42 (era 24 hasta 2026-11-28: se tapaba con los tres tipos en Coral+1; 42 = dos de cada nivel hasta Jade+1 en los tres tipos). `casilleros(s)` es el único lugar a tocar para agrandarla. Lleno: la nueva espera en `relicario.espera` (casillero aparte, con aviso) y entra sola cuando algo hace lugar (`acomodar`: al fusionar, al disolver y al cargar la partida, así los que tenían reliquias esperando con el inventario de 24 no pierden ninguna). Fusionando nunca se llena (test).
 - Lleno, si la nueva completa tres iguales se fusionan aunque no haya fusión automática (esperando aparte nunca se juntarían). La elección automática, con el inventario lleno, elige primero el tipo que tiene dos Ámbar (fusiona y hace lugar) y lo dice en el aviso juntado de reliquias.
 - **Disolver** (botón en la ficha de cada reliquia, dos toques para confirmar): la saca del inventario y de su engarce. Con la Escarcha abierta da Esquirlas: un décimo de lo que cuesta pulirla (`esquirlasDisolver`); antes, solo libera el casillero (así no se juntan Esquirlas escondidas antes de la Escarcha).
@@ -26,7 +26,7 @@ Solo dan efecto las **engarzadas**; dos del mismo tipo se suman. 1 engarce al in
 
 ## Elección
 
-- A mano: pop-up de cristal con los tres tipos, lo que da cada uno y cuánto falta para su próxima fusión; no se cierra solo, la corrida sigue detrás; "Reliquia 1 de 2" y "Las dos del mismo tipo" con Engarces nv4; con inventario lleno ofrece Fusionar todo. La del primer Infinito se elige en el Relicario, con su guía.
+- A mano: pop-up de cristal con los tres tipos, lo que da cada uno y cuánto falta para su próxima fusión; no se cierra solo, la corrida sigue detrás; "Reliquia 1 de 2" y "Las dos del mismo tipo" con Engarces nv3 (con nv4 no hay pop-up); con inventario lleno ofrece Fusionar todo. La del primer Infinito se elige en el Relicario, con su guía.
 - Automática (Infinito automático): regla en Automatización: *Tipo fijo*, *Rotar*, *Completar fusiones* (por defecto; empate: el que tiene alguna engarzada; nunca un tipo que no puede engarzar), *Subir el más bajo*, *Prioridad* (lista ordenable). Opciones: fusionar solas (Engarces II; sí por defecto) y engarzar las mejores (no por defecto). La primera vez sale una nota con "Configurar".
 - Builds recomendadas por las guías: *Torrente* (Cauce + Cascada), *Mutante* (Mutaciones + Cauce, para Dislocación), *Avalancha* (Cascada + Mutaciones, con el Infinito roto).
 

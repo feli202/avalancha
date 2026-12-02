@@ -24,7 +24,6 @@ const i0 = estadoInicial()
 const caliente = (s: State): State => ({ ...s, fuego: { ...s.fuego, tAct: tEquilibrio(s), tMax: tEquilibrio(s) } }) // como caliente() de ref_capa2.py
 const conFuego = (s: State, f: Partial<State['fuego']>): State => caliente({ ...s, fuego: { ...s.fuego, fundiciones: Math.max(1, s.fuego.fundiciones), ...f } })
 const partida = (estado: State, b = true): Partida => ({ estado, guardadoEn: 1.7e12, vistos: {}, record: 0, logros: {}, ...(b && { beta: MARCA }) })
-const sinFundir = (s: State): State => ({ ...s, fuego: { ...s.fuego, fundiciones: 0 } }) // 2.1: una pública que ya fundió queda marcada sola
 const E = CFG1.estratos
 
 describe('contra sim_capa2.py', () => {
@@ -84,15 +83,14 @@ describe('Fusión del Infinito', () => {
     expect(brasasAlFundir(a)).toBeGreaterThan(brasasAlFundir({ ...a, cristalesTotales: INFINITO }))
     expect(brasasAlFundir(conFuego(a, { nodos: ['ruptura', 'ruptura2'] }))).toBeGreaterThan(brasasAlFundir(a))
   })
-  it('una partida beta con Fusión y 1e400 Cristales se carga sin topar; sin Fusión, se topa', () => {
+  it('una partida beta con Fusión y 1e400 Cristales se carga sin topar; sin Fusión, se topa (con o sin la marca de beta)', () => {
     const s = { ...con, cristales: Decimal.pow10(400), cristalesTotales: Decimal.pow10(450) }
     const p = deserializar(serializar(partida(s)))
     expect(p.tope).toBeUndefined()
     expect(p.estado.cristalesTotales.log10()).toBeCloseTo(450, 9)
     const t = deserializar(serializar(partida(conFuego(s, { nodos: [] }))))
     expect(t.estado.cristalesTotales.eq(INFINITO)).toBe(true)
-    // sin la beta el fuego no existe: la misma partida se topa
-    expect(deserializar(serializar(partida(sinFundir(s), false))).estado.cristalesTotales.eq(INFINITO)).toBe(true)
+    expect(deserializar(serializar(partida(s, false))).estado.cristalesTotales.eq(INFINITO)).toBe(false)
   })
 })
 
@@ -278,7 +276,7 @@ describe('Fundición automática', () => {
 describe('guardado', () => {
   const s = conFuego({ ...i0, auto: { ...i0.auto, fundicion: true }, automat: { ...i0.automat, fundicion: { modo: 'multiplicar', x: 2.5 } } },
     { compras: { geoda: 7 }, compresiones: 41 })
-  it('lo nuevo se guarda en la beta; una partida de la fase 8 lo arranca en cero; la pública no tiene fuego', () => {
+  it('lo nuevo se guarda; una partida de la fase 8 lo arranca en cero; la marca de beta no cambia nada', () => {
     const p = deserializar(serializar(partida(s))).estado
     expect(p.fuego.compras).toEqual(s.fuego.compras)
     expect(p.fuego.compresiones).toBe(41)
@@ -291,7 +289,7 @@ describe('guardado', () => {
     expect(q.fuego.compresiones).toBe(0)
     expect(q.automat.fundicion).toEqual(i0.automat.fundicion)
     expect(q.auto.fundicion).toBe(false)
-    expect(deserializar(serializar(partida(sinFundir(s), false))).estado.fuego.compras).toEqual({ geoda: 0 })
+    expect(deserializar(serializar(partida(s, false))).estado.fuego.compras).toEqual(s.fuego.compras)
   })
   it('valores imposibles (editados a mano) quedan en rango', () => {
     const d = JSON.parse(serializar(partida(s)))
