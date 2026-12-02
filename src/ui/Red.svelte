@@ -4,17 +4,20 @@
   // (el viewBox se ajusta a los nodos) y la ficha del elegido va al costado (debajo en el celular).
   import {
     ABRE_RED, ANILLO3, NIVEL_MAX_RED, NODOS, abierto, anillo, comprarRed, compraGrande, costoRed, escarchaAbierta, nivelRed, puedeComprarRed, requisitoRed, vecinos,
-    CFG, CFG2, precioFuego, puedeComprarFuego, tieneFuego,
+    CFG, CFG2, precioFuego, puedeComprarFuego, tieneFuego, apuntarEspejo, fuerzaFuego, puedeApuntar,
+    autoActivo, cambiarLado, costoCambio, esBifurcacion, hieloAbierto, ladoHielo, puedeCambiarLado, umbralHielo,
   } from '../core'
   import { EMBLEMA, cara, rama, semilla } from '../render/redCaras'
   import { txt } from '../strings'
   import { ajustes, quieto } from './ajustes.svelte'
-  import { formato } from './formato'
+  import { formato, formatoMult } from './formato'
   import { apretarNodo, mantener } from './mantener'
   import { comprarFuegoYa, juego } from './juego.svelte'
+  import { CRISTAL, LLAMA } from './iconos'
   import { elegido as elegido_ } from './logros'
   import { REDES } from '../render/paletas'
   import * as sonido from './sonido'
+  import PiezaOptica from './PiezaOptica.svelte'
 
   const COLORES = ['--ambar', '--coral', '--jade', '--violeta']
   const ids = Object.keys(NODOS)
@@ -40,13 +43,26 @@
   const titulo = (id: string) => (bajoHielo(id) ? r.bajoHielo : nombre(id, false))
   // Capa 2 (beta): el quinto cuadro, la llama. Su ficha sale al tocarla o, con el nodo completo, sola.
   const f = txt.fuego
-  const RF = CFG2.red_fuego
+  const RF = CFG2.red_fuego, PN = CFG2.pulido.nodos, PB = CFG2.pulido.bifurcaciones
+  // Pulido fase 7: el lado de hielo de las 5 bifurcaciones (el cuadradito de la llama se parte en llama / cristal).
+  const b = txt.fuego.bif
+  const ARG_HIELO: Record<string, number> = {
+    compactacion: PB.compactacion.densidad_por_logX, presion: PB.presion.glaciar_x, eco: PB.eco.fr_x, cristalografia: PB.cristalografia.temple_por_infinito, abismo: PB.abismo.lleno_x,
+  }
   // El número que muestra el efecto de cada nivel de fuego ("Con fuego: …"); los que no llevan número reciben 0.
   const ARG_FUEGO: Record<string, number> = {
     memoria: RF.memoria.autocompradores_x, sedimentacion: CFG.compresion.umbrales_log10.length, cristalografia: RF.cristalografia.vidrio_s_por_infinito,
     compactacion: RF.compactacion.densidad_x, presion: RF.presion.w_por_kK, germen: RF.germen.g_por_kK, engarces: RF.engarces.casilleros_x,
-    capilaridad: RF.capilaridad.flujo_por_kK, sedimento2: RF.sedimento2.exp_s8_x, compactacion2: RF.compactacion2.K_por_compresion,
-    eco2: RF.eco2.vidrio_log_por_eco, abismo: RF.abismo.lleno_x, ruptura2: RF.ruptura2.brasas_exp_x, cristalografia2: RF.cristalografia2.MB_por_carga,
+    capilaridad: PN.capilaridad.flujo_por_logQ, sedimento2: PN.sedimento2.vidrio_log_por_eco, compactacion2: RF.compactacion2.K_por_compresion,
+    eco2: PN.eco2.temple_eco, deshielo: PN.deshielo.refrigerante_gratis, abismo: RF.abismo.lleno_x, ruptura2: RF.ruptura2.brasas_exp_x, cristalografia2: RF.cristalografia2.MB_por_carga,
+  }
+  const bifurca = $derived(esBifurcacion(elegido) && tieneFuego(s, elegido))
+  const enHielo = $derived(ladoHielo(s, elegido))
+  const ladosSolos = $derived(autoActivo(s, 'bifurcaciones'))
+  /** Tocar un lado: si es gratis, cambia; si cuesta Brasas (o no se puede), abre la ficha, donde está el botón con el precio. */
+  function lado(hielo: boolean) {
+    if (hielo !== enHielo && !ladosSolos && costoCambio(s) === 0 && puedeCambiarLado(s, elegido)) juego.s = cambiarLado(juego.s, elegido)
+    else ver = { id: elegido, n: 5 }
   }
   const verFuego = $derived(!oculto(elegido) && (verN === 5 || (!verN && n >= NIVEL_MAX_RED)))
   // Fase 4: los nodos con fuego cambian por completo (lava que late, nombre nuevo, conexiones de brasa), en cualquier nivel.
@@ -232,8 +248,6 @@
     return out
   })
   const LAVA = '#ff7a2e' // el tinte de la pila de un nodo con fuego
-  // Una llama de 10 × 12 centrada: el quinto cuadro (en la Red y en la ficha).
-  const LLAMA = 'M0-6C1.2-3.6 4.6-1.6 4.6 1.8 4.6 4.4 2.6 6 0 6-2.6 6-4.6 4.4-4.6 1.8-4.6-0.6-2.6-1.6-1.6-3.4-1-1.6-0.2-1.4 0-2.2 0.2-3.4-0.4-4.6 0-6Z' 
 
   // El derrumbe al llegar al nivel que abre a los vecinos: un fragmento de cristal sale hacia cada uno.
   let derrumbe = $state<{ id: string; k: number } | null>(null)
@@ -342,7 +356,7 @@
                 {#if EMBLEMA[v.id]}
                   <path class="emblema brasa" d={EMBLEMA[v.id]} transform="scale({v.r / 30})" stroke-width={(1.4 * 30) / v.r} />
                 {/if}
-                <text class="nom fuego" y={v.r + M.nom} font-size={M.letra}>{compacto ? f.cortos[v.id] : f.nombres[v.id]}</text>
+                <text class="nom fuego" class:helado={ladoHielo(s, v.id)} y={v.r + M.nom} font-size={M.letra}>{ladoHielo(s, v.id) ? b.nombres[v.id] : compacto ? f.cortos[v.id] : f.nombres[v.id]}</text>
                 <g transform="translate(0 {v.r + M.fila})">
                   {#each COLORES as c, i}
                     <rect x={-2.5 * M.paso + (M.paso - M.cuadro) / 2 + i * M.paso} y={-M.cuadro / 2} width={M.cuadro} height={M.cuadro}
@@ -423,12 +437,18 @@
           <path class="emblema" class:tenue={oculto(elegido)} d={EMBLEMA[elegido]} transform="scale(1.25)" stroke-width="1.1" />
         </svg>
         <div>
-          <h2 class:fuego={conFuegoYa}>{conFuegoYa ? f.nombres[elegido] : titulo(elegido)}</h2>
+          <h2 class:fuego={conFuegoYa && !enHielo} class:helado={conFuegoYa && enHielo}>{enHielo ? b.nombres[elegido] : conFuegoYa ? f.nombres[elegido] : titulo(elegido)}</h2>
           <p class="nv num">
             <span class="cuadros">{#each COLORES as c, i}<button style:--c="var({c})" class:lleno={i < n} aria-pressed={verN === i + 1} disabled={oculto(elegido)}
               aria-label={r.verNivel(i + 1, txt.colores[i])} title={r.verNivel(i + 1, txt.colores[i])}
-              onclick={() => (ver = verN === i + 1 ? null : { id: elegido, n: i + 1 })}><i></i></button>{/each}<button class="llama" class:lleno={tieneFuego(s, elegido)}
-              aria-pressed={verN === 5} disabled={oculto(elegido)} aria-label={f.llama} title={f.llama} onclick={() => (ver = verN === 5 ? null : { id: elegido, n: 5 })}><svg viewBox="-6 -7 12 14" aria-hidden="true"><path d={LLAMA} /></svg></button></span>
+              onclick={() => (ver = verN === i + 1 ? null : { id: elegido, n: i + 1 })}><i></i></button>{/each}{#if bifurca}<span class="bif" role="group" aria-label={b.titulo}
+              ><button class="llama" class:lleno={!enHielo} aria-pressed={!enHielo} aria-label={b.llama(f.nombres[elegido])} title={b.llama(f.nombres[elegido])} onclick={() => lado(false)}
+                ><svg viewBox="-6 -7 12 14" aria-hidden="true"><path d={LLAMA} /></svg></button
+              ><button class="cristal" class:lleno={enHielo} aria-pressed={enHielo} aria-disabled={!hieloAbierto(s, elegido)}
+                aria-label="{b.cristal(b.nombres[elegido])}{hieloAbierto(s, elegido) ? '' : `. ${b.abre(umbralHielo(elegido))}`}" title={b.cristal(b.nombres[elegido])} onclick={() => lado(true)}
+                ><svg viewBox="-6 -7 12 14" aria-hidden="true"><path d={CRISTAL} /></svg></button></span
+            >{:else}<button class="llama" class:lleno={tieneFuego(s, elegido)}
+              aria-pressed={verN === 5} disabled={oculto(elegido)} aria-label={f.llama} title={f.llama} onclick={() => (ver = verN === 5 ? null : { id: elegido, n: 5 })}><svg viewBox="-6 -7 12 14" aria-hidden="true"><path d={LLAMA} /></svg></button>{/if}</span>
             {r.nv(n, txt.colores[n - 1])}
           </p>
         </div>
@@ -445,8 +465,22 @@
       {/if}
       {#if estado}<p class="estado">{estado}</p>{/if}
       {#if verFuego}
-        <p class="hace fuego"><b>{f.conFuego}</b> {f.nombres[elegido]}: {f.efectos[elegido]?.(ARG_FUEGO[elegido] ?? 0) ?? f.descripciones[elegido]}</p>
+        <p class="hace fuego" class:apagado={enHielo}><b>{f.conFuego}</b> {f.nombres[elegido]}: {f.efectos[elegido]?.(ARG_FUEGO[elegido] ?? 0) ?? f.descripciones[elegido]}</p>
+        {#if esBifurcacion(elegido)}
+          <p class="hace helado" class:apagado={!enHielo}><b>{b.conHielo}</b> {b.nombres[elegido]}: {b.efectos[elegido](ARG_HIELO[elegido])}</p>
+          {#if bifurca && !hieloAbierto(s, elegido)}<p class="estado helado">{b.abre(umbralHielo(elegido))}</p>
+          {:else if bifurca && ladosSolos}<p class="estado helado">{b.solas}</p>
+          {:else if bifurca}
+            <button class="compra gema" class:fuego={enHielo} class:helado={!enHielo} aria-disabled={!puedeCambiarLado(s, elegido)} onclick={() => (juego.s = cambiarLado(juego.s, elegido))}>
+              <span>{b.pasar(!enHielo)}</span><span class="num costo">{costoCambio(s) ? f.precio(costoCambio(s)) : b.gratis}</span>
+            </button>
+            {#if costoCambio(s)}<p class="estado">{b.gratisAhora}</p>{/if}
+          {/if}
+        {/if}
         {#if tieneFuego(s, elegido)}<p class="estado fuego">{f.encendido}</p>
+          <!-- Pulido fase 6: el Espejo (Óptica) copia el fuego de este nodo -->
+          {#if s.fuego.espejo === elegido}<p class="espejo"><PiezaOptica p="espejo" />{f.optica.apuntado(formatoMult(fuerzaFuego(s, elegido)))}</p>
+          {:else if puedeApuntar(s, elegido)}<button class="compra gema fuego espejo" onclick={() => (juego.s = apuntarEspejo(juego.s, elegido))}><PiezaOptica p="espejo" /><span>{f.optica.apuntar}</span></button>{/if}
         {:else}
           {#if n < NIVEL_MAX_RED}<p class="estado fuego">{f.pideNv4}</p>{/if}
           <button class="compra gema fuego" aria-disabled={!puedeComprarFuego(s, elegido)} onclick={encender}
@@ -553,6 +587,24 @@
   .cuadros .llama.lleno svg { filter: drop-shadow(0 0 3px rgb(255 110 40 / 0.8)); }
   .cuadros .llama:not(:disabled):hover svg { transform: scale(1.25); }
   h2.fuego { color: #ffb27a; }
+  /* Pulido fase 7: el quinto cuadro partido en llama / cristal (bifurcaciones). El lado elegido, lleno; el otro, contorno. */
+  .cuadros .bif { display: inline-flex; margin-left: 0.15rem; }
+  .cuadros .bif button { width: 1.5rem; }
+  .cuadros .bif .llama svg { margin-left: 0; }
+  .cuadros .bif .llama:not(.lleno) path { fill: none; }
+  .cuadros .cristal svg { width: 0.7rem; height: 0.8rem; overflow: visible; transition: transform 0.15s; }
+  .cuadros .cristal path { fill: none; stroke: rgb(159 227 245 / 0.7); stroke-width: 0.9; stroke-linejoin: round; }
+  .cuadros .cristal.lleno path { fill: #9fe3f5; stroke: #e8fbff; }
+  .cuadros .cristal.lleno svg { filter: drop-shadow(0 0 3px rgb(120 210 245 / 0.8)); }
+  .cuadros .cristal[aria-disabled='true'] path { stroke: rgb(159 227 245 / 0.3); stroke-dasharray: 1.5 1.5; }
+  .cuadros .cristal:not([aria-disabled='true']):hover svg { transform: scale(1.25); }
+  h2.helado, .helado b, .estado.helado { color: #9fe3f5; }
+  .nom.fuego.helado, .nodo.elegido .nom.fuego.helado { fill: #9fe3f5; }
+  .hace.apagado { opacity: 0.5; }
+  /* El Espejo (Óptica): vidrio ámbar al lado del texto. */
+  .espejo { display: flex; align-items: center; gap: 0.5rem; color: #ffd59a; }
+  p.espejo { margin: 0; font-size: 0.8125rem; }
+  button.espejo :global(.pieza) { width: 1.4rem; height: 1.4rem; }
   /* La Red de fuego. La lava late despacio y a saltos (steps): un repintado cada ~0,3 s, no 60 por segundo. */
   .lava { opacity: 0.72; mix-blend-mode: hard-light; animation: late 5s steps(14) infinite alternate; } /* < 3 cambios por segundo */
   @keyframes late { from { opacity: 0.55; } to { opacity: 0.9; } }

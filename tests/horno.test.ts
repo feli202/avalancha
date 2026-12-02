@@ -3,7 +3,7 @@ import Decimal from 'break_infinity.js'
 import { describe, expect, it } from 'vitest'
 import {
   CFG1, CFG2, INFINITO, MEJORAS_HORNO, brasasAlFundir, cascadaRel, costoHornoLog10, flujoFuego, fundir, hornoEncendido, infinito, mejorarHorno,
-  puedeAbrir, puedeMejorarHorno, temperatura, tick, vidrioLog10, vidrioPorSegundo, estadoInicial, etapaMotor, type State,
+  puedeAbrir, puedeMejorarHorno, tEquilibrio, tick, vidrioLog10, vidrioPorSegundo, estadoInicial, etapaMotor, type State,
 } from '../src/core'
 import { deserializar, serializar, type Partida } from '../src/guardado/guardado'
 import REF from './fixtures/capa2_horno.json'
@@ -13,18 +13,19 @@ type Ref = (typeof REF)[number]
 /** El estado del juego que corresponde a un caso de la referencia: 8 estratos abiertos, s_8, El Horno y su reparto. */
 function desde(c: Ref): State {
   const i = estadoInicial()
-  return {
+  const s: State = {
     ...i, red: { ...i.red, estratos: 1 },
     estratos: { ...i.estratos, abiertos: 8, s: [...Array(7).fill(0), c.s8] },
     fuego: { ...i.fuego, fundiciones: 1, brasasTotales: c.Btot, nodos: ['estratos'], repartos: [[1 - c.estratos, 0, c.estratos, 0, 0], ...i.fuego.repartos.slice(1)], horno: c.horno },
   }
+  return { ...s, fuego: { ...s.fuego, tAct: tEquilibrio(s), tMax: tEquilibrio(s) } } // caliente, como en ref_capa2.py
 }
 
 describe('contra sim_capa2.py', () => {
   for (const c of REF) it(c.nombre, () => {
     const s = desde(c)
     expect(vidrioLog10(s)).toBeCloseTo(c.vidrio_log, 9)
-    expect(temperatura(s)).toBeCloseTo(c.T, 9)
+    expect(tEquilibrio(s)).toBeCloseTo(c.T, 9)
     expect(flujoFuego(s)).toBeCloseTo(c.flujo_x, 9)
     expect(CFG2.fundicion.M_B + CFG2.horno.mejoras.crisol.suma * s.fuego.horno.crisol).toBe(c.MB)
     for (const k of MEJORAS_HORNO) expect(costoHornoLog10(k, s.fuego.horno[k])).toBe(c.costos[k])
@@ -71,7 +72,7 @@ describe('el Horno', () => {
   it('Crisol sube las Brasas al fundir; Calor latente, la Temperatura', () => {
     const s = { ...desde(c), cristalesTotales: INFINITO }
     expect(brasasAlFundir(s)).toBe(1 + c.horno.crisol)
-    expect(temperatura(s) - temperatura({ ...s, fuego: { ...s.fuego, horno: { ...s.fuego.horno, calor_latente: 0 } } })).toBeCloseTo(c.horno.calor_latente * CFG2.horno.mejoras.calor_latente.K, 9)
+    expect(tEquilibrio(s) - tEquilibrio({ ...s, fuego: { ...s.fuego, horno: { ...s.fuego.horno, calor_latente: 0 } } })).toBeCloseTo(c.horno.calor_latente * CFG2.horno.mejoras.calor_latente.K, 9)
   })
   it('Motor etapa 2 con El Horno', () => expect(etapaMotor(desde(c))).toBe(2))
 })

@@ -17,6 +17,9 @@ export const MODOS: Regla['modo'][] = ['completar', 'fijo', 'rotar', 'subir', 'p
 export const escalon = (nivel: number) => ({ color: nivel % 4, vuelta: Math.floor(nivel / 4) })
 /** Capa 2 (beta), Relicario de fuego (Engarces de fuego): inventario doble y todo automático (docs/capa2/escarcha_reliquias.md). */
 export const relicarioFuego = (s: State) => tieneFuego(s, 'engarces')
+/** Capa 2 (beta, pulido/limpieza.md): desde la primera Fundición el Relicario es una pantalla resumen, sin inventario para
+ * mirar: fusionar y engarzar las mejores son automáticos (el tipo se sigue eligiendo). Sin la marca no hay Fundiciones. */
+export const relicarioResumen = (s: State) => s.fuego.fundiciones > 0
 /** Engaste de lava (Engarces II de fuego): un espacio más y las engarzadas cuentan un nivel más. */
 const lava = (s: State) => tieneFuego(s, 'engarces2')
 export const espacios = (s: State) =>
@@ -26,7 +29,7 @@ export const espacios = (s: State) =>
 export const fusionAutomatica = (s: State) => (s.red.engarces2 ?? 0) >= 1 || relicarioFuego(s) || s.fuego.fundiciones > 0
 /** La fusión automática está corriendo: abierta y el interruptor prendido (el Relicario de fuego, "todo automático", no tiene
  * interruptor). La única condición de fusionar solas: el bucle, elegir y pulir la usan. */
-export const fusionSola = (s: State) => fusionAutomatica(s) && (s.relicario.regla.fusionar || relicarioFuego(s))
+export const fusionSola = (s: State) => fusionAutomatica(s) && (s.relicario.regla.fusionar || relicarioFuego(s) || relicarioResumen(s))
 /** Casilleros del inventario: tamaño fijo de config, × 2 con el Relicario de fuego. */
 export const casilleros = (s: State) => R.casilleros * (relicarioFuego(s) ? CFG2.red_fuego.engarces.casilleros_x : 1)
 /** Sin casillero libre la reliquia nueva va a la espera (hasta fusionar o hacer lugar). */
@@ -83,7 +86,10 @@ export function fusionarTodo(s: State): State {
 
 /** "Fusionar solas" en el bucle (cada tick): no solo al elegir, así fusiona también lo que ya estaba al prender el
  * interruptor, al comprar Engarces II o al cargar la partida. Mismas condiciones que "Fusionar" a mano (fusionables). */
-export const fusionarSolas = (s: State): State => (fusionSola(s) && fusionables(s).length ? fusionarTodo(s) : s)
+export const fusionarSolas = (s: State): State =>
+  fusionSola(s) && fusionables(s).length ? (relicarioResumen(s) ? equiparMejores(fusionarTodo(s)) : fusionarTodo(s)) : s
+/** Al cargar con el Relicario resumen: lo que estaba suelto se fusiona (lo engarzado no se toca: cargar dos veces da lo mismo). */
+export const ordenarResumen = (s: State): State => (relicarioResumen(s) ? fusionarTodo(acomodar(s)) : acomodar(s))
 
 // ---------- Pulido (SPEC_CAPA1 §5, 1.2): Esquirlas por un color, sin fusionar ----------
 
@@ -93,17 +99,22 @@ export const costoPulidoLog10 = (s: State, nivel: number) =>
 export const costoPulido = (s: State, nivel: number) => 10 ** costoPulidoLog10(s, nivel)
 export const puedePulir = (s: State, id: number) => {
   const p = pieza(s, id)
-  return !!p && s.escarcha.abierta && s.escarcha.esquirlas >= costoPulido(s, p.nivel)
+  return !!p && !relicarioResumen(s) && s.escarcha.abierta && s.escarcha.esquirlas >= costoPulido(s, p.nivel) // sin Pulido desde la primera Fundición
 }
 /** Sube la pieza un nivel (conserva su lugar y su pila). Si completa tres iguales y la fusión es automática, fusiona. */
 export function pulir(s: State, id: number): State {
   if (!puedePulir(s, id)) return s
   const p = pieza(s, id)!
   let n = conRel(s, { piezas: s.relicario.piezas.map((x) => (x.id === id ? { ...x, nivel: x.nivel + 1 } : x)) })
-  n = { ...n, escarcha: { ...n.escarcha, esquirlas: n.escarcha.esquirlas - costoPulido(s, p.nivel) } }
+  n = { ...n, escarcha: { ...n.escarcha, esquirlas: n.escarcha.esquirlas - costoPulido(s, p.nivel), pulido: n.escarcha.pulido + costoPulido(s, p.nivel) } }
   if (relicarioFuego(n)) return ordenarDeFuego(n)
   return fusionSola(n) ? fusionarTodo(n) : n
 }
+
+/** Capa 2 (beta, pulido/limpieza.md): el Pulido se va y las Esquirlas gastadas en él (contadas desde la limpieza) vuelven. Solo
+ * desde la primera Fundición: antes el Pulido sigue y devolverlo en cada carga lo haría gratis (pulir, recargar, pulir…). */
+export const devolverPulido = (s: State): State =>
+  relicarioResumen(s) && s.escarcha.pulido > 0 ? { ...s, escarcha: { ...s.escarcha, esquirlas: s.escarcha.esquirlas + s.escarcha.pulido, pulido: 0 } } : s
 
 // ---------- disolver: hacer lugar sin fusionar ----------
 
@@ -182,7 +193,7 @@ export function elegir(s: State, t: string): State {
     const fuera = n.relicario.piezas.find((x) => x.id === p.id)
     n = fuera ? conRel(n, { piezas: n.relicario.piezas.filter((x) => x !== fuera), espera: [...rel.espera, fuera] }) : n
   }
-  return rel.regla.equipar ? equiparMejores(n) : n
+  return rel.regla.equipar || relicarioResumen(s) ? equiparMejores(n) : n
 }
 /** Las reliquias del Infinito inf: quedan esperando su tipo (antes se elige sola la que quedara sin elegir); con Engarces nv4,
  * una de cada tipo ya elegida (pasa por elegir: fusión, espera y engarzar como siempre). */

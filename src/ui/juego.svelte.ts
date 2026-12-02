@@ -100,6 +100,8 @@ class Juego {
   notaReliquia = $state.raw<{ tipo: string } | null>(null)
   /** "Configurar" de esa nota: Automatización abre en la regla de las reliquias. */
   irReliquia = $state(false)
+  /** Capa 2: Estratos mira el Horno (el estrato 9). Las conexiones de otras pantallas lo prenden para llevar directo ahí. */
+  horno = $state(false)
   /** Beta: el resumen de la Capa 1 (filas e imagen con la pila de antes de derretirse), en pop-up tras la primera Fundición. */
   resumenFundicion = $state.raw<{ filas: [string, string][]; imagen: Blob | null } | null>(null)
 }

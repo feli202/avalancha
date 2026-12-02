@@ -2,7 +2,7 @@
 // cambia el Defecto en curso (con y sin la regla), calculados con el núcleo.
 import Decimal from 'break_infinity.js'
 import {
-  CARGAS, CFG, CFG1, CFG2, DEFECTOS, cargaActual, cargaHecha, cargasAbiertas, enDefecto, aporteEscarcha, densidad, presionX, ecoLog10, fatigaLog10, multCascada, multColor, presion, valor, hitoColor, type DefectoId,
+  CARGAS, CFG, CFG1, CFG2, DEFECTOS, cargaActual, cargaHecha, cargasAbiertas, enDefecto, pareja, aporteEscarcha, densidad, presionX, ecoLog10, fatigaLog10, multCascada, multColor, presion, valor, hitoColor, type DefectoId,
   type State,
 } from '../core'
 import { txt } from '../strings'
@@ -12,7 +12,20 @@ const D = CFG1.defectos
 const td = () => txt.cristal.defectos
 
 /** La regla de la carga n (Capa 2: más fuerte en Vacancia, Dislocación, Macla, Impureza y Fatiga). */
-export const regla = (id: DefectoId, n = 1) =>
+export const regla = (id: DefectoId, n = 1): string =>
+  [base(id, n), n === 4 ? td().combinada(nombre(parejaDe(id)), minuscula(base(parejaDe(id), 1))) : '', n === 5 ? td().fundida[CFG2.pulido.defectos.calor5[id]] : '']
+    .filter(Boolean).join(' ')
+const minuscula = (t: string) => t.charAt(0).toLowerCase() + t.slice(1)
+/** Pulido: la pareja de la carga 4 (1+5, 2+6, 3+7, 4+8). */
+const parejaDe = (id: DefectoId) => DEFECTOS[(DEFECTOS.indexOf(id) + 4) % DEFECTOS.length]
+/** Premio único de la carga 4 (una pieza de Óptica +1) y de la 5 (una mejora del ciclo); '' en las otras. */
+export function premioGiro(id: DefectoId, n: number) {
+  const PD = CFG2.pulido.defectos
+  if (n === 4) return td().premioOptica(txt.fuego.optica.nombres[PD.optica4[id]])
+  if (n === 5) return Object.entries(PD.ciclo5[id]).map(([k, v]) => td().premioCiclo[k](v)).join(' · ')
+  return ''
+}
+const base = (id: DefectoId, n: number) =>
   td().regla[id]({
     vacancia: n, dislocacion: D.dislocacion.presion_x ** n, macla: D.macla.densidad_x ** n, impureza: D.impureza.derrumbes_tope_log10,
     fatiga: D.fatiga.decada_s / n, frontera: 0, inclusion: 0, vidrio: 0,
@@ -58,7 +71,8 @@ export interface Cambio { id: string; dentro: string; fuera: string }
 export function cambios(s: State): Cambio[] {
   const id = s.defectos.actual as DefectoId | ''
   if (!id) return []
-  const f = fuera(s), x = (d: Decimal) => `×${formatoMult(d)}`
+  const f = fuera(s), x = (d: Decimal) => `×${formatoMult(d)}`, p = pareja(s)
+  const dec = D.fatiga.decada_s / (id === 'fatiga' ? cargaActual(s) : 1) // como pareja de una carga 4, la de carga 1
   // Como en la tienda y los Estratos: lo que vale ya elevado a la Densidad (así actúa en cada derrumbe).
   const pres = (t: State, k: number) => x(Decimal.pow10(presion(t) * k * densidad(t)))
   const colores = (t: State) => x(valor(t).div(valor({ ...t, colores: t.colores.map(() => 0) })).pow(densidad(t)))
@@ -78,7 +92,7 @@ export function cambios(s: State): Cambio[] {
     ],
     fatiga: [ // una carrera: cuánto se perdió y cuánto falta para el próximo ÷10
       { id: 'fatiga', dentro: `×10^−${formatoMult(fatigaLog10(s))}`, fuera: '×1' },
-      { id: 'reloj', dentro: reloj(D.fatiga.decada_s / cargaActual(s) - (s.tiempoCorrida % (D.fatiga.decada_s / cargaActual(s)))), fuera: '' },
+      { id: 'reloj', dentro: reloj(dec - (s.tiempoCorrida % dec)), fuera: '' },
     ],
     frontera: [{ id: 'densidad', dentro: '^1', fuera: `^${formatoMult(densidad(f))}` }],
     inclusion: [ // sin la Presión se ve lo que aportan la Escarcha y el Eco
@@ -91,7 +105,7 @@ export function cambios(s: State): Cambio[] {
       { id: 'reliquias', dentro: '×1', fuera: '' },
     ],
   }
-  return ret[id]
+  return p ? [...ret[id], ...ret[p].filter((c) => !ret[id].some((o) => o.id === c.id))] : ret[id] // carga 4: también lo de la pareja
 }
 
 export const nombre = (id: string) => td().nombres[id]

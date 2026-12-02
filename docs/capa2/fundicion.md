@@ -1,3 +1,5 @@
+> Reemplazado en parte por docs/capa2/pulido/brasas.md.
+
 ## La Fundición
 
 El reinicio de la Capa 2: fundís las Capas 0 y 1 enteras y ganás Brasas.

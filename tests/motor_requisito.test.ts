@@ -28,19 +28,21 @@ describe('ficha de los sectores cerrados del Motor', () => {
     })
   })
 
-  it('Escarcha (Escarcha eterna): nodo Frío completo, 3 / 12 Brasas', () => {
+  it('Escarcha (Escarcha eterna): nodo Frío completo, 3 Brasas de las que pide', () => {
     const f = fichaSector(vuelta(), 'escarcha', es)!
     expect(f.titulo).toBe('Escarcha')
     expect(f.que).toBe('Se abre al encender Escarcha eterna: la llama del nodo Frío de la Red, con el nodo en nivel 4 en esta vuelta.')
-    expect(f.filas).toEqual([{ texto: 'Frío nv 4 / 4', p: 1 }, { texto: '3 / 12 Brasas', p: 3 / 12 }])
+    const precio = CFG2.red_fuego.frio.precio
+    expect(f.filas).toEqual([{ texto: 'Frío nv 4 / 4', p: 1 }, { texto: `3 / ${precio} Brasas`, p: Math.min(1, 3 / precio) }])
   })
 
-  it('Relicario (Relicario de fuego): nodo Engarces en 0, 3 / 100 Brasas; en inglés también', () => {
-    expect(fichaSector(vuelta(), 'relicario', es)!.filas.map((x) => x.texto)).toEqual(['Engarces nv 0 / 4', '3 / 100 Brasas'])
+  it('Relicario (Relicario de fuego): nodo Engarces en 0, 3 / su precio en Brasas; en inglés también', () => {
+    const pr = CFG2.red_fuego.engarces.precio.toLocaleString('es-AR'), pe = pr // el formato de números no depende del idioma
+    expect(fichaSector(vuelta(), 'relicario', es)!.filas.map((x) => x.texto)).toEqual(['Engarces nv 0 / 4', `3 / ${pr} Brasas`])
     const f = fichaSector(vuelta(), 'relicario', en)!
     expect(f.titulo).toBe('Reliquary')
     expect(f.que).toContain('Fire Reliquary: the flame of the Sockets node')
-    expect(f.filas.map((x) => x.texto)).toEqual(['Sockets lv 0 / 4', '3 / 100 Embers'])
+    expect(f.filas.map((x) => x.texto)).toEqual(['Sockets lv 0 / 4', `3 / ${pe} Embers`])
   })
 
   it('con el fuego encendido el sector abre y la ficha desaparece', () => {

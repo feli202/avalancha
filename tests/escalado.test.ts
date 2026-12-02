@@ -8,8 +8,8 @@ import {
   CFG, CFG1, CFG2, COMPRAS_ESQUIRLAS, INFINITO, NIVEL_MAX_RED, NODOS_FUEGO, autoDisponible, brasasAlFundir, campoInvalido, comprarEsquirla,
   comprarFuego, comprimir, costoEsquirlaNivel, cristalesAlInfinito, cristalesPorSegundo, densidadFuego, hitoCristales, ecoLog10, escaladoPermeabilidad, escarchaEterna, espacios,
   esquirlasPorSegundo, estadoInicial, factoresCrecimiento, flujoFuego, frenoCristales, fueraDeLinea, fundir, gammaEstrato, hornoEncendido, inerciaEterna,
-  infinito, limiteCascada, limiteMutacion, magma, multBrasas, presionEstrato, puedeComprarEsquirla, puedeComprarFuego, relicarioFuego, temperatura,
-  tick, topeCristales, toparCristales, umbralLog10, vidrioAlInfinito, vidrioLog10, cargasAbiertas, type CompraEsquirla, type State,
+  infinito, limiteCascada, limiteMutacion, magma, multBrasas, presionEstrato, puedeComprarEsquirla, puedeComprarFuego, refrigeranteX, relicarioFuego, tEquilibrio,
+  ecoTempleX, tick, topeCristales, toparCristales, umbralLog10, vidrioAlInfinito, vidrioLog10, cargasAbiertas, type CompraEsquirla, type State,
 } from '../src/core'
 import { deserializar, importar, serializar, type Partida } from '../src/guardado/guardado'
 import REF from './fixtures/capa2_escalado.json'
@@ -21,7 +21,8 @@ const { desglose, desgloseV } = await import('../src/ui/desglose')
 
 const MARCA = { codigo: 'ABCD2345', desde: 1.71e12 }
 const i0 = estadoInicial()
-const conFuego = (s: State, f: Partial<State['fuego']>): State => ({ ...s, fuego: { ...s.fuego, fundiciones: Math.max(1, s.fuego.fundiciones), ...f } })
+const caliente = (s: State): State => ({ ...s, fuego: { ...s.fuego, tAct: tEquilibrio(s), tMax: tEquilibrio(s) } }) // como caliente() de ref_capa2.py
+const conFuego = (s: State, f: Partial<State['fuego']>): State => caliente({ ...s, fuego: { ...s.fuego, fundiciones: Math.max(1, s.fuego.fundiciones), ...f } })
 const partida = (estado: State, b = true): Partida => ({ estado, guardadoEn: 1.7e12, vistos: {}, record: 0, logros: {}, ...(b && { beta: MARCA }) })
 const E = CFG1.estratos
 
@@ -38,13 +39,13 @@ describe('contra sim_capa2.py', () => {
   })
   it('Temperatura con Esquirla de fuego, Compresión térmica y Calor latente', () => {
     for (const c of REF.T) {
-      const s = conFuego(i0, { brasasTotales: c.Btot, compras: { esquirla_fuego: c.esquirla_fuego, geoda: 0 }, compresiones: c.compresiones, horno: { ...i0.fuego.horno, calor_latente: c.calor_latente } })
-      expect(temperatura(s)).toBeCloseTo(c.T, 6)
+      const s = conFuego(i0, { brasasTotales: c.Btot, compresiones: c.compresiones, horno: { ...i0.fuego.horno, calor_latente: c.calor_latente } })
+      expect(tEquilibrio(s)).toBeCloseTo(c.T, 6)
     }
   })
   it('Esquirlas/s con Geoda y los costos de Esquirla de fuego y Geoda', () => {
     for (const c of REF.esquirlas) {
-      const s = conFuego({ ...i0, escarcha: { ...i0.escarcha, abierta: true, logX: c.logX } }, { nodos: ['frio'], compras: { esquirla_fuego: 0, geoda: c.geoda } })
+      const s = conFuego({ ...i0, escarcha: { ...i0.escarcha, abierta: true, logX: c.logX } }, { nodos: ['frio'], compras: { geoda: c.geoda } })
       expect(Math.log10(esquirlasPorSegundo(s))).toBeCloseTo(c.esq_log, 10)
     }
     for (const k of COMPRAS_ESQUIRLAS) REF.costos[k].forEach((c, L) => expect(costoEsquirlaNivel(k, L)).toBe(c))
@@ -52,9 +53,9 @@ describe('contra sim_capa2.py', () => {
   it('Permeabilidad ×(1 + 0,3 F), con la raíz pasadas 20 Fundiciones', () => {
     for (const c of REF.escalado) expect(escaladoPermeabilidad(conFuego(i0, { fundiciones: c.F }))).toBeCloseTo(c.x, 12)
   })
-  it('Vidrio/s con Sedimento fundido, Abismo ardiente y Eco del Horno; flujo con Convección', () => {
+  it('Vidrio/s con Colada y Abismo ardiente; flujo con Corriente térmica', () => {
     for (const c of REF.vidrio) {
-      const s = conFuego({ ...i0, red: { ...i0.red, estratos: 1, eco: c.eco }, cristalesTotales: Decimal.pow10(c.Ctot), estratos: { ...i0.estratos, abiertos: 8, s: c.s } },
+      const s = conFuego({ ...i0, granos: 10 ** c.granos_log10, red: { ...i0.red, estratos: 1, eco: c.eco }, cristalesTotales: Decimal.pow10(c.Ctot), estratos: { ...i0.estratos, abiertos: 8, s: c.s } },
         { brasasTotales: c.Btot, nodos: c.fuegos })
       expect(vidrioLog10(s)).toBeCloseTo(c.vidrio_log, 9)
       expect(flujoFuego(s)).toBeCloseTo(c.flujo_x, 12)
@@ -107,7 +108,7 @@ describe('Cristales y Energía pasados 1e308: nada da Infinity ni NaN', () => {
     const n = infinito(s)
     expect(campoInvalido(n)).toBe('')
     expect(n.cristalesTotales.gte(s.cristalesTotales)).toBe(true)
-    expect(Number.isFinite(brasasAlFundir(s)) && Number.isFinite(temperatura(s)) && Number.isFinite(vidrioLog10(s))).toBe(true)
+    expect(Number.isFinite(brasasAlFundir(s)) && Number.isFinite(tEquilibrio(s)) && Number.isFinite(vidrioLog10(s))).toBe(true)
     expect(Number.isFinite(ecoLog10(s))).toBe(true)
     const f = fundir(s)
     expect(campoInvalido(f)).toBe('')
@@ -131,9 +132,9 @@ describe('pasada la Ignición: valores enormes de fuego', () => {
     const x = Decimal.pow10(2000)
     let s: State = { ...real, cristales: x, cristalesTotales: x, energia: x, maxEnergia: x, escarcha: { ...real.escarcha, logX: 1e6, esquirlas: 1e30 },
       fuego: { ...real.fuego, nodos: [...NODOS_FUEGO], brasas: B, brasasTotales: B, fundiciones: 1e5, vuelta: 1e8, cargas: DEF8.map(() => 5),
-        compras: { esquirla_fuego: 500, geoda: 200 }, compresiones: 1e7, vidrio: Decimal.pow10(1e5),
+        compras: { geoda: 200 }, compresiones: 1e7, vidrio: Decimal.pow10(1e5),
         horno: { temperatura: 300, tiro: 300, crisol: 300, calor_latente: 300, templado: 300 } } }
-    expect(Number.isFinite(temperatura(s)) && Number.isFinite(brasasAlFundir(s)) && Number.isFinite(vidrioLog10(s)) && Number.isFinite(esquirlasPorSegundo(s))).toBe(true)
+    expect(Number.isFinite(tEquilibrio(s)) && Number.isFinite(brasasAlFundir(s)) && Number.isFinite(vidrioLog10(s)) && Number.isFinite(esquirlasPorSegundo(s))).toBe(true)
     for (let k = 0; k < 50; k++) s = tick(s, 0.05)
     expect(campoInvalido(s)).toBe('')
     expect(campoInvalido(infinito(s))).toBe('')
@@ -174,9 +175,9 @@ describe('los 25 nodos de fuego funcionan', () => {
     capilaridad: flujoFuego,
     sedimento2: (s) => vidrioLog10(conFuego(s, { nodos: [...s.fuego.nodos, 'estratos'] })),
     defectos2: (s) => cargasAbiertas(s, 'fatiga'),
-    compactacion2: (s) => temperatura(comprimir({ ...s, compresiones: 0, energia: Decimal.pow10(umbralLog10({ ...s, compresiones: 0 }) + 1) })),
-    eco2: (s) => vidrioLog10(conFuego(s, { nodos: [...s.fuego.nodos, 'estratos'] })),
-    deshielo: (s) => autoDisponible(conFuego(s, { nodos: [...s.fuego.nodos, 'frio'] }), 'escarcha_mejoras'),
+    compactacion2: (s) => tEquilibrio(comprimir({ ...s, compresiones: 0, energia: Decimal.pow10(umbralLog10({ ...s, compresiones: 0 }) + 1) })),
+    eco2: ecoTempleX, // Eco del temple: × lo que da cada ciclo
+    deshielo: refrigeranteX, // Enfriar más rápido: niveles de Refrigerante gratis
     cristalografia2: multBrasas,
     engarces2: espacios,
     abismo: (s) => vidrioLog10(conFuego({ ...s, estratos: { ...s.estratos, s: s.estratos.s.map((x, k) => (k > 4 ? x - 10 : x)) } }, { nodos: [...s.fuego.nodos, 'estratos'] })),
@@ -189,7 +190,7 @@ describe('los 25 nodos de fuego funcionan', () => {
     const con = comprarFuego(s, id)
     expect(con.fuego.nodos).toContain(id)
     expect(con.fuego.brasas).toBe(0)
-    // Sedimento fundido, Eco del Horno y Abismo ardiente miran el Vidrio con El Horno; el resto, solos
+    // Colada y Abismo ardiente miran el Vidrio con El Horno; el resto, solos
     expect(MIDE[id](con)).not.toEqual(MIDE[id](s))
   })
 })
@@ -204,15 +205,15 @@ describe('el escalado', () => {
     expect(presionEstrato(f5, 3)).toBe(presionEstrato(s, 3))
     expect(escaladoPermeabilidad(i0)).toBe(1) // sin Fundiciones (la partida pública) nada cambia
   })
-  it('Esquirla de fuego y Geoda: con Brasas, desde la primera Fundición, permanentes', () => {
+  it('Geoda: con Brasas, desde la primera Fundición, permanente', () => {
     const t = conFuego({ ...s, escarcha: { ...s.escarcha, abierta: true, esquirlas: 1e6 } }, { brasasTotales: 50, brasas: 1000 })
     expect(puedeComprarEsquirla({ ...t, fuego: { ...t.fuego, fundiciones: 0 } }, 'geoda')).toBe(false)
     let u = t
-    for (const k of ['esquirla_fuego', 'geoda', 'geoda'] as CompraEsquirla[]) u = comprarEsquirla(u, k)
-    expect(u.fuego.compras).toEqual({ esquirla_fuego: 1, geoda: 2 })
-    expect(u.fuego.brasas).toBe(1000 - costoEsquirlaNivel('esquirla_fuego', 0) - costoEsquirlaNivel('geoda', 0) - costoEsquirlaNivel('geoda', 1))
+    for (const k of ['geoda', 'geoda'] as CompraEsquirla[]) u = comprarEsquirla(u, k)
+    expect(u.fuego.compras).toEqual({ geoda: 2 })
+    expect(u.fuego.brasas).toBe(1000 - costoEsquirlaNivel('geoda', 0) - costoEsquirlaNivel('geoda', 1))
     expect(u.escarcha.esquirlas).toBe(1e6) // las Esquirlas no se tocan
-    expect(temperatura(u)).toBeGreaterThan(temperatura(t))
+    expect(tEquilibrio(u)).toBe(tEquilibrio(t)) // ni sube la Temperatura de equilibrio
     expect(fundir({ ...u, cristalesTotales: Decimal.pow10(309) }).fuego.compras).toEqual(u.fuego.compras)
     expect(comprarEsquirla({ ...u, fuego: { ...u.fuego, brasas: 0 } }, 'geoda').fuego.compras.geoda).toBe(2) // no alcanza
   })
@@ -221,8 +222,9 @@ describe('el escalado', () => {
     expect(hitoCristales(u)).toBe(false)
     expect(cristalesPorSegundo(u).toNumber()).toBe(0)
     let b = 1
-    while (temperatura(conFuego(u, { brasasTotales: b })) < CFG2.cristales_por_segundo.temperatura) b *= 2
-    const h = conFuego(u, { brasasTotales: b })
+    while (tEquilibrio(conFuego(u, { brasasTotales: b })) < CFG2.cristales_por_segundo.temperatura) b *= 2
+    const h0 = conFuego(u, { brasasTotales: b })
+    const h = { ...h0, auto: { ...h0.auto, infinito: false } } // con el hito 1 de Fundición el Infinito automático haría el Infinito
     expect(hitoCristales(h)).toBe(true)
     expect(cristalesPorSegundo(h).toNumber() / 1e20).toBeCloseTo(CFG2.cristales_por_segundo.x, 9)
     expect(tick(h, 1).cristales.sub(h.cristales).toNumber() / 1e20).toBeCloseTo(CFG2.cristales_por_segundo.x, 6)
@@ -239,7 +241,7 @@ describe('el escalado', () => {
     const t = conFuego({ ...i0, energia: Decimal.pow10(umbralLog10(i0) + 1) }, { nodos: ['compactacion2'] })
     const u = comprimir(t)
     expect(u.fuego.compresiones).toBe(1)
-    expect(temperatura(u) - temperatura(t)).toBeCloseTo(CFG2.red_fuego.compactacion2.K_por_compresion, 12)
+    expect(tEquilibrio(u) - tEquilibrio(t)).toBeCloseTo(CFG2.red_fuego.compactacion2.K_por_compresion, 12)
     expect(comprimir(conFuego(t, { nodos: [] })).fuego.compresiones).toBe(0)
     expect(fundir({ ...u, cristalesTotales: Decimal.pow10(309) }).fuego.compresiones).toBe(1)
   })
@@ -273,8 +275,8 @@ describe('Fundición automática', () => {
 
 describe('guardado', () => {
   const s = conFuego({ ...i0, auto: { ...i0.auto, fundicion: true }, automat: { ...i0.automat, fundicion: { modo: 'multiplicar', x: 2.5 } } },
-    { compras: { esquirla_fuego: 3, geoda: 7 }, compresiones: 41 })
-  it('lo nuevo se guarda en la beta; una partida de la fase 8 lo arranca en cero; la marca de beta no cambia nada', () => {
+    { compras: { geoda: 7 }, compresiones: 41 })
+  it('lo nuevo se guarda; una partida de la fase 8 lo arranca en cero; la marca de beta no cambia nada', () => {
     const p = deserializar(serializar(partida(s))).estado
     expect(p.fuego.compras).toEqual(s.fuego.compras)
     expect(p.fuego.compresiones).toBe(41)
@@ -283,7 +285,7 @@ describe('guardado', () => {
     const vieja = JSON.parse(serializar(partida(s)))
     delete vieja.estado.fuego.compras; delete vieja.estado.fuego.compresiones; delete vieja.estado.automat.fundicion; delete vieja.estado.auto.fundicion
     const q = deserializar(JSON.stringify(vieja)).estado
-    expect(q.fuego.compras).toEqual({ esquirla_fuego: 0, geoda: 0 })
+    expect(q.fuego.compras).toEqual({ geoda: 0 })
     expect(q.fuego.compresiones).toBe(0)
     expect(q.automat.fundicion).toEqual(i0.automat.fundicion)
     expect(q.auto.fundicion).toBe(false)
@@ -291,10 +293,10 @@ describe('guardado', () => {
   })
   it('valores imposibles (editados a mano) quedan en rango', () => {
     const d = JSON.parse(serializar(partida(s)))
-    d.estado.fuego.compras = { esquirla_fuego: -3, geoda: 2.7 }; d.estado.fuego.compresiones = -1
+    d.estado.fuego.compras = { geoda: 2.7 }; d.estado.fuego.compresiones = -1
     d.estado.automat.fundicion = { modo: 'siempre', x: 0.2 }
     const q = deserializar(JSON.stringify(d)).estado
-    expect(q.fuego.compras).toEqual({ esquirla_fuego: 0, geoda: 2 })
+    expect(q.fuego.compras).toEqual({ geoda: 2 })
     expect(q.fuego.compresiones).toBe(0)
     expect(q.automat.fundicion).toEqual({ modo: 'llegar', x: 1 })
   })

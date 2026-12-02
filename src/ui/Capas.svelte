@@ -21,7 +21,9 @@
   import Fundicion from './Fundicion.svelte'
   import { ICONOS } from './iconos'
   import Motor from './Motor.svelte'
-  import { CFG2, cristalesPorSegundo, etapaMotor, hitoCristales } from '../core'
+  import Conexiones from './Conexiones.svelte'
+  import RelicarioResumen from './RelicarioResumen.svelte'
+  import { CFG2, cristalesPorSegundo, etapaMotor, hitoCristales, relicarioResumen } from '../core'
 
   const PANTALLAS = ['relicario', 'red', 'estratos', 'defectos', 'escarcha']
   const s = $derived(juego.s)
@@ -80,13 +82,17 @@
           {#if s.escarcha.abierta}<div class="esquirlas"><dt>{txt.cristal.esquirlas}</dt><dd>{formato(s.escarcha.esquirlas)}</dd></div>{/if}
         </dl>
         {#if juego.vistos.cristales}
+          <div class="barra" class:con-tira={motor}>
           <nav class="sistemas pestanas-hielo" aria-label={txt.cristal.sistemas}>
             {#each PANTALLAS as p}
               <button data-guia="c1_{p}" aria-current={juego.pantalla === p ? 'page' : undefined} onclick={() => (juego.pantalla = p)}><svg viewBox="-8 -8 16 16" aria-hidden="true"><path d={ICONOS[p]} /></svg><span class="nombre">{txt.cristal.pantallas[p]}</span>{#if p === 'relicario' && hayOferta}<i class="punto" title={txt.cristal.relicario.hay}></i>{/if}</button>
             {/each}
           </nav>
+          <!-- Limpieza de la Capa 2: de dónde viene y a dónde va lo de cada pantalla (beta, con fuego). -->
+          {#if motor}<Conexiones pantalla={juego.pantalla} />{/if}
+          </div>
           {#key juego.pantalla}
-            {#if juego.pantalla === 'red'}<Red />{:else if juego.pantalla === 'relicario'}<Relicario />{:else if juego.pantalla === 'estratos'}<Estratos />{:else if juego.pantalla === 'defectos'}<Defectos />{:else if juego.pantalla === 'escarcha'}<Escarcha />{:else}
+            {#if juego.pantalla === 'red'}<Red />{:else if juego.pantalla === 'relicario'}{#if relicarioResumen(s)}<RelicarioResumen />{:else}<Relicario />{/if}{:else if juego.pantalla === 'estratos'}<Estratos />{:else if juego.pantalla === 'defectos'}<Defectos />{:else if juego.pantalla === 'escarcha'}<Escarcha />{:else}
             <section class="pantalla" aria-labelledby="c1-titulo">
               <svg viewBox="-100 -100 200 200" aria-hidden="true"><path d="M0-90 78-45V45L0 90-78 45V-45ZM0-90V90M-78-45 78 45M-78 45 78-45" /></svg>
               <h1 id="c1-titulo">{txt.cristal.pantallas[juego.pantalla]}</h1>
@@ -320,7 +326,7 @@
     animation: entrar 0.3s ease-out;
   }
   /* Pantalla fija (CLAUDE.md): ninguna pantalla de sistema scrollea; cada una se acomoda al alto que queda. */
-  .cristalizacion.fija { overflow: hidden; grid-template-rows: auto auto minmax(0, 1fr); }
+  .cristalizacion.fija { overflow: hidden; grid-template-rows: auto auto minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); }
   /* Primera vez: la cámara cae desde la Arena. */
   .cristalizacion.llega { animation: caer 1.1s cubic-bezier(0.2, 0.8, 0.2, 1); }
   @keyframes entrar { from { opacity: 0; } }
@@ -339,6 +345,9 @@
   .cristales { font-size: clamp(2.5rem, 4vw, 3.75rem); letter-spacing: -0.03em; color: var(--hielo); }
 
   .sistemas { margin-top: 1.75rem; }
+  .barra { display: grid; gap: 0.4rem; min-width: 0; }
+  /* Con la tira de conexiones (Capa 2), las pestañas suben un poco: la pantalla no pierde alto. */
+  @media (min-width: 761px) { .con-tira .sistemas { margin-top: 1rem; } }
 
   .pantalla { position: relative; display: grid; place-content: center; justify-items: center; gap: 0.5rem; min-height: 16rem; text-align: center; animation: entrar 0.3s ease-out; }
   .pantalla svg { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: min(24rem, 70vmin); color: rgb(159 227 245 / 0.1); stroke-width: 0.5; }

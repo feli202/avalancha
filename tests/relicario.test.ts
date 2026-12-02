@@ -1,7 +1,7 @@
 // Bloque 8: el Relicario como inventario. Fusión, engarces, efectos, regla automática y migración del guardado viejo.
 import Decimal from 'break_infinity.js'
 import { describe, expect, it } from 'vitest'
-import {
+import { relicarioResumen,
   CFG, CFG1, INFINITO, TIPOS, cascadaC, cauceRel, caudal, conFoto, desequipar, efectoNivel, elegir, elegirSola, equipar,
   equiparMejores, escalon, espacios, estadoInicial, fusionables, fusionar, fusionarTodo, infinito, mutacionesRel, tick,
   tipoAutomatico, valor, disolver, costoPulido, fundir, NODOS, fusionSola, entrarDefecto, abandonarDefecto, enDefecto, type Pieza, type Regla, type State,
@@ -306,9 +306,10 @@ describe('Relicario: fusión automática en el bucle', () => {
     for (const [caso, s] of Object.entries(casos)) {
       expect(fusionSola(s), caso).toBe(true)
       expect(fusionables(tick(s, 0.05)), caso).toEqual([])
-      // apagada no fusiona, y el interruptor de la pantalla (regla.fusionar) es lo único que lo decide
+      // apagada no fusiona, y el interruptor de la pantalla (regla.fusionar) es lo único que lo decide; desde la primera
+      // Fundición el Relicario es un resumen (limpieza.md) y fusiona siempre
       const off = { ...s, relicario: { ...s.relicario, regla: regla({ fusionar: false }) } }
-      expect(fusionables(tick(off, 0.05)).length, caso).toBe(1)
+      expect(fusionables(tick(off, 0.05)).length, caso).toBe(relicarioResumen(s) ? 0 : 1)
     }
     expect(casos['tras ganar el desafío'].defectos.completos).toContain('vacancia')
   })

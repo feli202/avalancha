@@ -1,7 +1,7 @@
 // Automatización en pestañas por capa: cada automático va en la pestaña de su capa, se ve donde tiene que verse y conserva
 // su interruptor (el estado sigue en `s.auto` / `s.automat`; la pestaña elegida va en los ajustes, no en la partida).
 import { describe, expect, it } from 'vitest'
-import { AUTOS, AUTOS_BETA, CFG2, COMPRAS_AUTO, estadoInicial, type State } from '../src/core'
+import { AUTOS, AUTOS_BETA, COMPRAS_AUTO, HITOS, estadoInicial, type State } from '../src/core'
 import { deserializar, serializar, type Partida } from '../src/guardado/guardado'
 import { GRUPOS_AUTO, gruposVisibles, tieneAuto } from '../src/ui/automatCapas'
 import { capasVisibles, type CapaId } from '../src/ui/logros'
@@ -25,8 +25,8 @@ describe('Automatización: cada automático en la pestaña de su capa', () => {
   it('Capa 1: Infinito, Escarcha y la regla de reliquias', () => {
     expect(deCapa('cristalizacion').sort()).toEqual(['escarcha', 'escarcha_mejoras', 'infinito', 'regla'])
   })
-  it('Capa 2: Fundición y los Estratos (Permeabilidad y Presión)', () => {
-    expect(GRUPOS_AUTO.fuego.flat().map((g) => [g.id, g.autos])).toEqual([['fundicion', ['fundicion']], ['estratos', AUTOS_BETA]])
+  it('Capa 2: Fundición, la Red, los Estratos (Permeabilidad y Presión) el Termostato y la Lupa', () => {
+    expect(GRUPOS_AUTO.fuego.flat().map((g) => [g.id, g.autos])).toEqual([['fundicion', ['fundicion']], ['red', ['red']], ['estratos', ['estratos_perm', 'estratos_pres']], ['temple', ['termostato', 'bifurcaciones']], ['optica', ['lupa']]])
   })
   it('la pestaña de la Capa 2 existe solo con la marca de beta', () => {
     expect(capasVisibles(false).map((c) => c.id)).toEqual(['pila', 'cristalizacion'])
@@ -53,9 +53,18 @@ describe('Automatización: qué se ve en cada pestaña', () => {
     const s = { ...estadoInicial(), fuego: { ...estadoInicial().fuego, fundiciones: 1 } }
     expect(visibles(s, true, 'fuego')).toEqual(['fundicion', ...AUTOS_BETA])
     for (const k of AUTOS_BETA) expect(visibles(s, false, 'fuego')).not.toContain(k)
-    for (const k of AUTOS_BETA) expect(tieneAuto(s, true, k)).toBe(false)
-    const n = { ...s, fuego: { ...s.fuego, fundiciones: CFG2.fundicion.auto_estratos_fundiciones } }
-    for (const k of AUTOS_BETA) expect(tieneAuto(n, true, k)).toBe(true)
+    for (const k of ['estratos_perm', 'estratos_pres']) expect(tieneAuto(s, true, k)).toBe(false)
+    const n = { ...s, fuego: { ...s.fuego, fundiciones: HITOS.estratos_auto } }
+    for (const k of AUTOS_BETA.filter((k) => !['termostato', 'lupa', 'bifurcaciones'].includes(k))) expect(tieneAuto(n, true, k)).toBe(true)
+    // el Termostato: su hito, con la Escarcha eterna (Enfriar)
+    const t = { ...s, fuego: { ...s.fuego, fundiciones: HITOS.termostato, nodos: ['frio'] } }
+    expect([tieneAuto(n, true, 'termostato'), tieneAuto(t, true, 'termostato'), tieneAuto(t, false, 'termostato')]).toEqual([false, true, false])
+    // la Lupa sola: su hito, con la Lupa comprada (pulido fase 6)
+    const l = { ...s, fuego: { ...s.fuego, fundiciones: HITOS.lupa_auto, optica: { ...s.fuego.optica, lupa: 1 } } }
+    expect([tieneAuto(t, true, 'lupa'), tieneAuto(l, true, 'lupa'), tieneAuto(l, false, 'lupa')]).toEqual([false, true, false])
+    // las bifurcaciones solas: su hito, con Enfriar (pulido fase 7)
+    const b = { ...t, fuego: { ...t.fuego, fundiciones: HITOS.bifurcaciones_auto } }
+    expect([tieneAuto(t, true, 'bifurcaciones'), tieneAuto(b, true, 'bifurcaciones'), tieneAuto(b, false, 'bifurcaciones')]).toEqual([false, true, false])
   })
 })
 

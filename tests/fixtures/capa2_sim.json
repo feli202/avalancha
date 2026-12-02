@@ -3,7 +3,11 @@
   "nombre": "primera Fundicion",
   "Ctot": 308.2547,
   "Btot": 0,
-  "brasas": 1,
+  "temple": 0,
+  "vuelta": 0,
+  "fuegos": [],
+  "nF": 0,
+  "brasas": 3,
   "T": 300.0,
   "dens": 0.0
  },
@@ -11,48 +15,138 @@
   "nombre": "una Brasa",
   "Ctot": 308.2547,
   "Btot": 1,
+  "temple": 0,
+  "vuelta": 0,
+  "fuegos": [],
+  "nF": 1,
   "brasas": 1,
-  "T": 1115.0,
-  "dens": 0.8150000000000001
+  "T": 1000.0,
+  "dens": 0.7000000000000001
  },
  {
-  "nombre": "600 Brasas (~3.000 K)",
+  "nombre": "600 Brasas",
   "Ctot": 308.2547,
   "Btot": 600,
+  "temple": 0,
+  "vuelta": 0,
+  "fuegos": [],
+  "nF": 1,
   "brasas": 1,
-  "T": 2641.814900773045,
-  "dens": 2.341814900773045
+  "T": 1808.2599188101965,
+  "dens": 1.5082599188101966
  },
  {
-  "nombre": "Ignicion (1e5 Brasas)",
+  "nombre": "1e5 Brasas",
   "Ctot": 308.2547,
   "Btot": 100000,
+  "temple": 0,
+  "vuelta": 0,
+  "fuegos": [],
+  "nF": 1,
   "brasas": 1,
-  "T": 5747.002928184209,
-  "dens": 5.447002928184209
+  "T": 3086.7501938744804,
+  "dens": 2.7867501938744805
  },
  {
   "nombre": "pasado el tope",
   "Ctot": 400.0,
   "Btot": 50,
+  "temple": 0,
+  "vuelta": 0,
+  "fuegos": [],
+  "nF": 1,
   "brasas": 3,
-  "T": 1854.1311292688013,
-  "dens": 1.5541311292688014
+  "T": 1419.372003302594,
+  "dens": 1.119372003302594
  },
  {
   "nombre": "muy pasado el tope",
   "Ctot": 2000.0,
   "Btot": 12345,
+  "temple": 0,
+  "vuelta": 0,
+  "fuegos": [],
+  "nF": 1,
   "brasas": 16783,
-  "T": 4157.035528248847,
-  "dens": 3.857035528248847
+  "T": 2468.0883276311756,
+  "dens": 2.1680883276311755
  },
  {
   "nombre": "por debajo de 308",
   "Ctot": 100.0,
   "Btot": 3,
+  "temple": 0,
+  "vuelta": 0,
+  "fuegos": [],
+  "nF": 1,
   "brasas": 1,
-  "T": 1276.9731219549917,
-  "dens": 0.9769731219549918
+  "T": 1098.6428181303272,
+  "dens": 0.7986428181303272
+ },
+ {
+  "nombre": "Temple 99",
+  "Ctot": 400.0,
+  "Btot": 600,
+  "temple": 99,
+  "vuelta": 0,
+  "fuegos": [],
+  "nF": 1,
+  "brasas": 38,
+  "T": 1808.2599188101965,
+  "dens": 1.5082599188101966
+ },
+ {
+  "nombre": "vuelta de 20 min sin Fusion",
+  "Ctot": 400.0,
+  "Btot": 600,
+  "temple": 0,
+  "vuelta": 1200,
+  "fuegos": [],
+  "nF": 1,
+  "brasas": 3,
+  "T": 1808.2599188101965,
+  "dens": 1.5082599188101966
+ },
+ {
+  "nombre": "vuelta de 20 min con Fusion",
+  "Ctot": 400.0,
+  "Btot": 600,
+  "temple": 0,
+  "vuelta": 1200,
+  "fuegos": [
+   "ruptura"
+  ],
+  "nF": 1,
+  "brasas": 11,
+  "T": 1808.2599188101965,
+  "dens": 1.5082599188101966
+ },
+ {
+  "nombre": "vuelta de 40 min con Fusion y Temple",
+  "Ctot": 400.0,
+  "Btot": 600,
+  "temple": 15,
+  "vuelta": 2400,
+  "fuegos": [
+   "ruptura"
+  ],
+  "nF": 1,
+  "brasas": 23,
+  "T": 1808.2599188101965,
+  "dens": 1.5082599188101966
+ },
+ {
+  "nombre": "vuelta de 2 h con Fusion",
+  "Ctot": 400.0,
+  "Btot": 600,
+  "temple": 0,
+  "vuelta": 7200,
+  "fuegos": [
+   "ruptura"
+  ],
+  "nF": 1,
+  "brasas": 3,
+  "T": 1808.2599188101965,
+  "dens": 1.5082599188101966
  }
 ]

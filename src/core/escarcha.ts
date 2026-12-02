@@ -7,7 +7,9 @@ import { CFG2 } from './config2'
 import { DEFECTOS_11, completo, enVidrio, recExp } from './defectos'
 import { ESTRATOS, presion } from './estratos'
 import { efectoRed } from './red'
-import { extraSector, geodaX, milesK, tieneFuego } from './fuego'
+import { enfriando, estratosLlenos, extraSector, geodaX, milesK, tieneFuego } from './fuego'
+import { abismoHeladoLog10 } from './bifurcaciones'
+import { fuerzaFuego } from './optica'
 import type { MejoraEscarcha, State } from './state'
 
 const E = CFG1.escarcha, M = E.mejoras, DF = CFG1.defectos, EE = CFG2.escarcha_eterna
@@ -30,7 +32,9 @@ export const factoresCrecimiento = (s: State) => ({
   germen: efectoRed(s, 'germen', 'escarcha_g_x', 1),
   eco2: 1 + efectoRed(s, 'eco2', 'escarcha_eco') * Math.max(0, s.cristalesTotales.log10()),
   fatiga: completo(s, 'fatiga') ? DF.fatiga.recompensa_escarcha_g_x ** recExp(s, 'fatiga') : 1,
-  hieloYFuego: tieneFuego(s, 'germen') ? 1 + CFG2.red_fuego.germen.g_por_kK * milesK(s) : 1, // Germen de fuego
+  hieloYFuego: 1 + CFG2.red_fuego.germen.g_por_kK * milesK(s) * fuerzaFuego(s, 'germen'), // Germen de fuego (×(1 + fuerza) con el Espejo)
+  // Enfriar (el Temple): el calor se descarga en la Escarcha eterna, que crece × (1 + (T actual − 300) / 1000)
+  enfriando: enfriando(s) ? 1 + CFG2.pulido.temperatura.escarcha_enfriar_x * Math.max(0, (s.fuego.tAct - CFG2.temperatura.inicial) / 1000) : 1, // la actual, sin la Lente
   // Escarcha eterna: pasado el Punto de ruptura crece × (P / logX)^5,33
   templanza: escarchaEterna(s) && s.escarcha.logX > puntoRuptura(s) ? (puntoRuptura(s) / s.escarcha.logX) ** EE.softcap_exp : 1,
 })
@@ -59,13 +63,16 @@ export function crecerEscarcha(s: State, dt: number): State['escarcha'] {
   const e = s.escarcha
   if (!e.abierta) return hitoEscarcha(s) ? { ...e, abierta: true } : e
   if (!escarchaActiva(s)) return e
-  if (escarchaEterna(s))
-    return { ...e, logX: e.logX + crecimientoEscarcha(s) * dt, esquirlas: e.esquirlas + esquirlasPorSegundo(s) * dt, reloj: e.reloj + dt }
+  if (escarchaEterna(s)) {
+    const d = esquirlasPorSegundo(s) * dt
+    return { ...e, logX: e.logX + crecimientoEscarcha(s) * dt, esquirlas: e.esquirlas + d, total: e.total + d, reloj: e.reloj + dt }
+  }
   return { ...e, logX: Math.min(puntoRuptura(s), e.logX + crecimientoEscarcha(s) * dt), reloj: e.reloj + dt }
 }
-/** Escarcha eterna: Esquirlas/s = (logX / 103,7)² × Geoda (×2 por nivel) × sector Escarcha del Motor. */
+/** Escarcha eterna: Esquirlas/s = (logX / 103,7)² × Geoda (×2 por nivel) × sector Escarcha del Motor × Abismo helado (×2 por estrato lleno). */
 export const esquirlasPorSegundo = (s: State) =>
-  escarchaEterna(s) && s.escarcha.logX > 0 ? EE.M * (s.escarcha.logX / EE.esq_d) ** EE.esq_exp * geodaX(s) * extraSector(s, 'escarcha') : 0
+  escarchaEterna(s) && s.escarcha.logX > 0
+    ? EE.M * (s.escarcha.logX / EE.esq_d) ** EE.esq_exp * geodaX(s) * extraSector(s, 'escarcha') * 10 ** abismoHeladoLog10(s, estratosLlenos(s)) : 0
 
 // ---------- romper ----------
 export const puedeRomperEscarcha = (s: State) => escarchaActiva(s) && !escarchaEterna(s) && s.escarcha.logX >= puntoRuptura(s) - 1e-9

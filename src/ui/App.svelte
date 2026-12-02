@@ -1,6 +1,6 @@
 <script lang="ts">
   // Interfaz principal (SPEC 6.4). Cada parte aparece recién cuando juego.vistos lo dice (SPEC 5).
-  import { CFG, cargaActual, anillos, autoDisponible, congelada, cristalesAlInfinito, densidad, enElOptimo, enInfinito, infinitoRoto, metaLog10, multAnillos, produccion, puedeComprimir, puedeFundir, lechoInfinito, temperatura, type DefectoId } from '../core'
+  import { CFG, cargaActual, anillos, autoDisponible, congelada, cristalesAlInfinito, densidad, enElOptimo, enInfinito, infinitoRoto, metaLog10, multAnillos, produccion, puedeComprimir, puedeFundir, puedeEnfriar, lechoInfinito, type DefectoId } from '../core'
   import { cambios, nombre as nombreDef } from './defectos'
   import { txt } from '../strings'
   import { ajustes, quieto } from './ajustes.svelte'
@@ -14,10 +14,12 @@
   import Logros from './Logros.svelte'
   import Paneles from './Paneles.svelte'
   import Pila from './Pila.svelte'
+  import Temple from './Temple.svelte'
   import Sismografo from './Sismografo.svelte'
   import Tienda from './Tienda.svelte'
   import Titulo from './Titulo.svelte'
   import { formato, formatoMult, hablado } from './formato'
+  import { calorArena } from './conexiones'
   import { fade } from 'svelte/transition'
   import AvisoVersion from './AvisoVersion.svelte'
   import Instalar from './Instalar.svelte'
@@ -144,9 +146,13 @@
       <span class="linea num aparece" use:ayuda={() => ayudaDensidad(juego.s)}>{txt.densidad} <b>^{formatoMult(densidad(s))}</b></span>
     {/if}
     {#if s.infinitos > 0}<span class="linea num aparece">{txt.cristal.cristales} <b class="hielo">{formato(s.cristales)}</b></span>{/if}
-    {#if s.fuego.fundiciones > 0 || puedeFundir(s)}
-      <!-- Capa 2 (beta): las Brasas y la Temperatura, que se suma a la Densidad. -->
-      <span class="linea num aparece">{txt.fuego.brasas} <b class="brasa">{formato(s.fuego.brasas)}</b> · <b class="brasa">{txt.fuego.kelvin(temperatura(s))}</b></span>
+    {#if (s.fuego.fundiciones > 0 || puedeFundir(s))}
+      <!-- Capa 2 (beta): las Brasas y la Temperatura actual (con la máxima solo si es más alta). -->
+      <span class="linea num aparece">{txt.fuego.brasas} <b class="brasa">{formato(s.fuego.brasas)}</b> · <b class="brasa">{s.fuego.tMax - s.fuego.tAct < 1 ? txt.fuego.kelvin(s.fuego.tAct) : txt.fuego.actualMax(txt.fuego.kelvin(s.fuego.tAct), txt.fuego.kelvin(s.fuego.tMax))}</b></span>
+      <!-- Pulido fase 5: Calentar / Enfriar sin ir al Motor (con la Escarcha eterna). -->
+      <!-- Limpieza: el calor que suben las avalanchas de esta pila, que mueve el Motor (lleva ahí). -->
+      {#if s.fuego.fundiciones > 0}<button class="linea calor num aparece" title={txt.fuego.conexiones.que.calorPila} onclick={() => (juego.capa = 'motor')}>{calorArena(s)} <span aria-hidden="true">→</span></button>{/if}
+      {#if puedeEnfriar(s)}<span class="modo aparece"><Temple chico /></span>{/if}
     {/if}
     {#if def}
       <!-- §8: el Defecto en curso, su meta, lo que cambia y abandonar. -->
@@ -394,6 +400,12 @@
   .fin .camino { animation: irse 0.8s 1.2s ease-in forwards; }
   .energia { font-size: clamp(2.5rem, 4vw, 3.75rem); font-weight: 600; line-height: 1; letter-spacing: -0.03em; margin: 0.125rem 0 0.5rem; }
   .linea { font-size: 1rem; color: var(--tenue); line-height: 1.6; }
+  .modo { margin-top: 0.2rem; pointer-events: auto; }
+  .calor { align-self: start; padding: 0; border: 0; background: none; font: inherit; color: #ffb38a; text-align: left; cursor: var(--mano, pointer); pointer-events: auto; }
+  .calor:hover, .calor:focus-visible { color: #ffd2b0; }
+  .calor span { opacity: 0.6; }
+  /* En el celular la columna de arriba ya va encima de la pila: el calor se ve en el Motor (a un toque, en la barra). */
+  @media (max-width: 760px) { .calor { display: none; } }
   /* §8: el Defecto en curso, con la sobriedad de la Arena: texto coral, multiplicadores en línea y abandonar como enlace. */
   .defecto { display: grid; justify-items: start; gap: 0.15rem; margin-top: 0.4rem; padding-left: 0.6rem; border-left: 1px solid var(--coral); pointer-events: auto; }
   .defecto .linea b { color: var(--coral); font-weight: 600; }

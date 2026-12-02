@@ -1,9 +1,9 @@
 // La Ayuda por capas (ComoFunciona.svelte): una entrada por mecánica, con su desbloqueo. Los textos están en
 // strings (txt.ayuda.m) y los números salen de config y del núcleo (`valores`): nada de balance escrito acá.
 import {
-  AUTOS_BETA, CFG, CFG1, CFG2, CARGAS, COMPRAS_ESQUIRLAS, DEFECTOS, DEFECTOS_11, ESTRATOS, MEJORAS_HORNO, MUTACIONES, NIVEL_MAX_RED,
+  AUTOS_BETA, CFG, CFG1, CFG2, CARGAS, COMPRAS_ESQUIRLAS, HITOS, DEFECTOS, DEFECTOS_11, ESTRATOS, MEJORAS_HORNO, MUTACIONES, NIVEL_MAX_RED,
   NODOS, NODOS_FUEGO, POR_MEMORIA, SECTORES, TIPOS, baseAnillo, hayEstratos, hitoColor, hitoCristales, ignicion,
-  infinitoRoto, metaLog10, puedeFundir, temperatura, tieneFuego, type State,
+  infinitoRoto, metaLog10, puedeFundir, tieneFuego, type State,
 } from '../core'
 import { txt } from '../strings'
 import { capasVisibles, type CapaId } from './logros'
@@ -54,8 +54,9 @@ export const MECANICAS: Mecanica[] = [
   { id: 'pulido', capa: 'cristalizacion', abierta: (s, v) => c1(s, v, 'c1_pulido', s.escarcha.abierta), cubre: ['pulido'] },
 
   // ---- Capa 2 · Fuego (beta) ----
-  { id: 'fundicion', capa: 'fuego', abierta: () => true, cubre: ['fundicion', ...AUTOS_BETA.map((k) => `auto:${k}`)] },
+  { id: 'fundicion', capa: 'fuego', abierta: () => true, cubre: ['fundicion', ...AUTOS_BETA.filter((k) => k !== 'termostato').map((k) => `auto:${k}`)] },
   { id: 'temperatura', capa: 'fuego', abierta: () => true, cubre: ['temperatura'] },
+  { id: 'temple', capa: 'fuego', abierta: (s) => tieneFuego(s, 'frio'), cubre: ['temple', 'refrigerante', 'auto:termostato'] },
   { id: 'motor', capa: 'fuego', abierta: (s) => s.fuego.fundiciones > 0, cubre: SECTORES.map((k) => `sector:${k}`) },
   { id: 'red_fuego', capa: 'fuego', abierta: (s) => s.fuego.fundiciones > 0,
     cubre: ['eco', 'compactacion', 'inercia', 'presion', 'capilaridad', 'compactacion2'].map(fuego) },
@@ -126,14 +127,18 @@ export function valores(s: State): Record<string, string> {
     xCrec: d(R1.escarcha.mejoras.crecimiento.x), xBrillo: d(R1.escarcha.mejoras.brillo.x_m),
     pulC0: d(R1.escarcha.pulido.c0), pulPaso: d(R1.escarcha.pulido.paso),
     // Capa 2
-    autosBeta: lista(AUTOS_BETA.map((k) => txt.automat.nombres[k])), autosBetaF: d(F.fundicion.auto_estratos_fundiciones),
+    autosBeta: lista(AUTOS_BETA.map((k) => txt.automat.nombres[k])), autosBetaF: d(HITOS.red_auto),
     fundReq: e(F.fundicion.requisito_log10), brD: d(F.fundicion.brasas_desde_log10), brQ: d(F.fundicion.brasas_exp), mb: d(F.fundicion.M_B),
     t0: d(F.temperatura.inicial), porBrasa: d(F.temperatura.por_brasa), expBrasas: d(F.temperatura.exp_brasas), densK: d(F.temperatura.densidad_por_K),
+    calorPila: d(F.pulido.calor.k), prodExp: d(F.pulido.temperatura.prod_exp), hornoKK: d(F.pulido.horno.vidrio_por_kK),
+    primeraMin: d(F.pulido.brasas.primera_min), vMax: d(F.pulido.brasas.V_max),
+    nodoFrio: txt.fuego.nombres.frio, alto: d(F.pulido.temperatura.alto), bajo: d(F.pulido.temperatura.bajo), termostatoF: d(HITOS.termostato),
+    templeM: d(F.pulido.temple.M), templeExp: d(F.pulido.temple.exp), enfK: d(F.pulido.temperatura.enfriar_k), refSuma: d(F.pulido.refrigerante.suma),
+    tiroCalor: d(F.pulido.tiro.calor), escEnf: d(F.pulido.temperatura.escarcha_enfriar_x), reliq: d(F.pulido.temple.reliquias), umbrales: lista(F.pulido.temple.umbrales.map(d)),
     repartos: d(F.motor.repartos_iniciales.length),
     efMotor: lista(SECTORES.map((k) => `${txt.fuego.motor.sectores[k]} ${d(F.motor.efecto[k])}`)),
     nodosFuego: d(NODOS_FUEGO.length), precioMin: d(Math.min(...precios)), precioMax: d(Math.max(...precios)),
-    esqNombre: txt.cristal.escarcha.fuego.esquirla_fuego[0], geoNombre: txt.cristal.escarcha.fuego.geoda[0],
-    esqX: d(F.esquirlas_fuego.esquirla_fuego.x), esqCx: d(F.esquirlas_fuego.esquirla_fuego.costo_x),
+    refNombre: txt.cristal.escarcha.refrigerante, geoNombre: txt.cristal.escarcha.fuego.geoda[0],
     geoX: d(F.esquirlas_fuego.geoda.x), geoCx: d(F.esquirlas_fuego.geoda.costo_x),
     hornoNombre: txt.fuego.nombres.estratos.replace(/^(El|The) /, (_, a: string) => `${a.toLowerCase()} `), hornoMejoras: lista(MEJORAS_HORNO.map((k) => txt.fuego.horno.nombres[k])),
     v0: d(F.horno.v0), expS8: d(F.horno.exp_s8), hornoTx: d(F.horno.mejoras.temperatura.x), calorK: d(F.horno.mejoras.calor_latente.K),
@@ -152,7 +157,7 @@ export function valores(s: State): Record<string, string> {
     topeL: d(Math.floor(C.infinito_log10)), softExp: d(F.fundicion.cristales_soft_exp), fusionX: d(F.red_fuego.ruptura2.brasas_exp_x),
     memEterna: txt.fuego.nombres.memoria, autoX: d(F.red_fuego.memoria.autocompradores_x),
     cpsT: d(F.cristales_por_segundo.temperatura), cpsX: d(F.cristales_por_segundo.x),
-    ign: d(F.temperatura.ignicion), falta: d(Math.max(0, Math.ceil(F.temperatura.ignicion - temperatura(s)))),
+    ign: d(F.temperatura.ignicion), falta: d(Math.max(0, Math.ceil(F.temperatura.ignicion - s.fuego.tMax))),
   }
 }
 

@@ -2,6 +2,7 @@ import Decimal from 'break_infinity.js'
 import { CFG } from './config'
 import { CFG2 } from './config2'
 import { metaAlcanzada } from './defectos'
+import { tieneHito } from './hitos'
 import { congelada, infinitoRoto } from './formulas'
 import { lechoInfinito, tieneFuego } from './fuego'
 import { conserva, efectoRed, memoria } from './red'
@@ -45,9 +46,14 @@ export const POR_MEMORIA: Record<string, number> = { cascada: 2, mutaciones: 3, 
  * (autoActivo), la tienda (el interruptor "auto") y el panel de Automatización. */
 export const autoDisponible = (s: State, clave: string) =>
   clave === 'escarcha' ? efectoRed(s, 'deshielo', 'auto_ruptura') > 0 && !tieneFuego(s, 'frio') : // Romper la Escarcha: con Deshielo (§9); la eterna no se rompe
-  clave === 'escarcha_mejoras' ? tieneFuego(s, 'deshielo') && tieneFuego(s, 'frio') : // Deshielo automático (fuego)
-  clave === 'fundicion' ? tieneFuego(s, 'memoria') : // Fundición automática (Capa 2): con Memoria eterna
-  AUTOS_BETA.includes(clave) ? s.fuego.fundiciones >= CFG2.fundicion.auto_estratos_fundiciones : // Permeabilidad / Presión (beta): desde la 2.ª Fundición
+  clave === 'escarcha_mejoras' ? tieneHito(s, 'escarcha_auto') && s.escarcha.abierta : // hito 3 (Deshielo de fuego ahora da Refrigerante)
+  clave === 'termostato' ? tieneHito(s, 'termostato') && tieneFuego(s, 'frio') : // Termostato: su hito, con Enfriar
+  clave === 'lupa' ? tieneHito(s, 'lupa_auto') && s.fuego.optica.lupa > 0 : // la Lupa sola: su hito, con la Lupa comprada
+  clave === 'bifurcaciones' ? tieneHito(s, 'bifurcaciones_auto') && tieneFuego(s, 'frio') : // los lados solos según el modo: su hito, con Enfriar
+  clave === 'fundicion' ? tieneHito(s, 'fundicion_auto') || tieneFuego(s, 'memoria') : // Fundición automática: hito 4 (o Memoria eterna, de antes)
+  clave === 'red' ? tieneHito(s, 'red_auto') : // la Red hasta nv4: hito 1
+  AUTOS_BETA.includes(clave) ? tieneHito(s, 'estratos_auto') : // Permeabilidad / Presión: hito 2
+  clave === 'infinito' && tieneHito(s, 'red_auto') ? true : // hito 1: el Infinito automático desde el inicio de la vuelta
   clave in POR_MEMORIA ? memoria(s) >= POR_MEMORIA[clave] : memoria(s) >= 1 || s.compresiones >= CFG.autocompradores[clave]
 /** Lo tiene y está prendido: compra solo. */
 export const autoActivo = (s: State, clave: string) => autoDisponible(s, clave) && s.auto[clave]

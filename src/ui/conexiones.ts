@@ -1,0 +1,96 @@
+// Limpieza de la Capa 2 (docs/capa2/pulido/limpieza.md): cada pantalla de la Capa 2 muestra de dónde viene lo que usa y a
+// dónde va lo que da, con el número de ahora y un toque que lleva a esa pantalla (Conexiones.svelte). Solo lecturas del núcleo.
+import Decimal from 'break_infinity.js'
+import {
+  TIPOS, aporteEscarcha, calorPila, tiroX, brasasAlFundir, cristalesAlInfinito, densidad, escarchaEterna, extraSector, hornoEncendido, nivelOptica,
+  piezaAbierta, presion, refrigeranteX, relicarioFuego, reliquiasPorInfinito, sectorAbierto, templadoX, tieneFuego, vidrioPorSegundo, type Sector, type State,
+} from '../core'
+import { descargaPorSegundo } from '../core/motorPagina'
+import { txt } from '../strings'
+import { formato, formatoMult } from './formato'
+
+/** A dónde lleva el toque: una capa, una pantalla de la Cristalización y, en Estratos, directo al Horno. */
+export interface Destino { capa: 'arena' | 'motor' | 'cristalizacion'; pantalla?: string; horno?: boolean }
+/** Una conexión: `id` (nombre y explicación en strings), su número de ahora, el ícono (ICONOS o 'llama'), adónde lleva y si es del
+ * lado frío (hielo) o caliente (fuego). */
+export interface Enlace { id: string; valor?: string; icono: string; ir: Destino; frio?: boolean }
+
+const t = () => txt.fuego.conexiones
+const ARENA: Destino = { capa: 'arena' }, MOTOR: Destino = { capa: 'motor' }
+const HORNO: Destino = { capa: 'cristalizacion', pantalla: 'estratos', horno: true }
+const x = (v: number | Decimal) => `×${formatoMult(v)}`
+/** El sector del Motor que multiplica este sistema, si está abierto. */
+const sector = (s: State, k: Sector): Enlace[] => (sectorAbierto(s, k) ? [{ id: 'motor', valor: x(extraSector(s, k)), icono: 'motor', ir: MOTOR }] : [])
+
+/** Lo que entra y lo que sale de cada pantalla de la Cristalización con fuego (`horno`: Estratos está mirando el Horno). */
+export function conexiones(s: State, pantalla: string, horno = false): { entra: Enlace[]; sale: Enlace[] } {
+  switch (pantalla) {
+    case 'relicario': {
+      const conRecocido = { ...s, fuego: { ...s.fuego, horno: { ...s.fuego.horno, templado: 0 } } }
+      const temple = templadoX(conRecocido) - 1, recocido = templadoX(s) - 1 - temple
+      return {
+        entra: [
+          { id: 'infinito', valor: t().reliquias(relicarioFuego(s) ? TIPOS.length : reliquiasPorInfinito(s)), icono: 'pila', ir: ARENA, frio: true },
+          ...(tieneFuego(s, 'estratos') ? [{ id: 'recocido', valor: `+${formatoMult(recocido)}`, icono: 'estratos', ir: HORNO }] : []),
+          ...(temple > 0 ? [{ id: 'temple', valor: `+${formatoMult(temple)}`, icono: 'temple', ir: MOTOR }] : []),
+          ...sector(s, 'relicario'),
+        ],
+        sale: [{ id: 'arena', valor: x(templadoX(s) * extraSector(s, 'relicario')), icono: 'pila', ir: ARENA, frio: true }],
+      }
+    }
+    case 'estratos': {
+      if (horno) return {
+        entra: [{ id: 'calor', valor: txt.fuego.kelvin(s.fuego.tAct), icono: 'llama', ir: MOTOR }, ...sector(s, 'estratos')],
+        sale: [
+          { id: 'vidrio', valor: t().porSeg(formato(vidrioPorSegundo(s))), icono: 'estratos', ir: HORNO },
+          { id: 'recocido', valor: x(templadoX(s)), icono: 'relicario', ir: { capa: 'cristalizacion', pantalla: 'relicario' }, frio: true },
+          ...(nivelOptica(s, 'lupa') ? [{ id: 'lupa', icono: 'lupa', ir: MOTOR }] : []),
+        ],
+      }
+      return {
+        entra: [{ id: 'cristales', icono: 'red', ir: { capa: 'cristalizacion', pantalla: 'red' }, frio: true }, ...sector(s, 'estratos')],
+        sale: [
+          { id: 'presion', valor: `×${formato(Decimal.pow10(presion(s) * densidad(s)))}`, icono: 'pila', ir: ARENA, frio: true },
+          ...(tieneFuego(s, 'estratos') ? [{ id: 'horno', valor: hornoEncendido(s) ? t().porSeg(formato(vidrioPorSegundo(s))) : undefined, icono: 'estratos', ir: HORNO }] : []),
+        ],
+      }
+    }
+    case 'escarcha': {
+      if (!escarchaEterna(s)) return { entra: sector(s, 'escarcha'), sale: [{ id: 'produccion', icono: 'pila', ir: ARENA, frio: true }] }
+      const descarga = descargaPorSegundo(s)
+      return {
+        entra: [{ id: 'enfriar', valor: descarga > 0 ? `${formato(descarga)} K/s` : undefined, icono: 'temple', ir: MOTOR, frio: true }, ...sector(s, 'escarcha')],
+        sale: [
+          { id: 'produccion', valor: `×${formato(Decimal.pow10(aporteEscarcha(s)))}`, icono: 'pila', ir: ARENA, frio: true },
+          { id: 'refrigerante', valor: x(refrigeranteX(s)), icono: 'temple', ir: MOTOR, frio: true },
+          ...(piezaAbierta(s, 'lente') ? [{ id: 'lente', icono: 'estratos', ir: HORNO, frio: true }] : []),
+        ],
+      }
+    }
+    case 'red':
+      return {
+        entra: [
+          { id: 'cristales', valor: formato(cristalesAlInfinito(s)), icono: 'pila', ir: ARENA, frio: true },
+          { id: 'fundicion', valor: formato(brasasAlFundir(s)), icono: 'llama', ir: ARENA },
+          ...sector(s, 'red'),
+          ...(nivelOptica(s, 'espejo') ? [{ id: 'espejo', icono: 'estratos', ir: HORNO }] : []),
+        ],
+        sale: [{ id: 'arena', icono: 'pila', ir: ARENA, frio: true }],
+      }
+    case 'defectos': {
+      const hechas = (n: number) => s.fuego.cargas.filter((c) => c >= n).length
+      return {
+        entra: [{ id: 'energia', valor: formato(s.energia), icono: 'pila', ir: ARENA, frio: true }],
+        sale: [
+          { id: 'brasas', valor: t().cargas(hechas(1)), icono: 'llama', ir: ARENA },
+          ...(tieneFuego(s, 'estratos') && hechas(4) ? [{ id: 'optica', valor: t().niveles(hechas(4)), icono: 'estratos', ir: HORNO }] : []),
+          ...(hechas(5) ? [{ id: 'ciclo', valor: t().cargas(hechas(5)), icono: 'temple', ir: MOTOR }] : []),
+        ],
+      }
+    }
+  }
+  return { entra: [], sale: [] }
+}
+
+/** La Arena: el calor que suben sus avalanchas (lo que mueve el Motor), con el Tiro; también arriba del equilibrio. */
+export const calorArena = (s: State) => t().avalanchas(formato(calorPila(s) * tiroX(s)))

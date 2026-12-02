@@ -6,8 +6,10 @@ import { crecerEscarcha, escarchaActiva, escarchaEterna, mejorarEscarchaSola, pu
 import { cargas1, colorSinEfecto, enDefecto, metaAlcanzada } from './defectos'
 import { ganarDefecto, infinito, infinitoAutoListo, sumarCristales } from './infinito'
 import { elegirSola, fusionarSolas } from './relicario'
-import { avanzarVuelta, fundicionAutoLista, fundir, fundirVidrio, hornoEncendido, ritmoAuto } from './fuego'
+import { comprarRedSolo } from './red'
+import { avanzarVuelta, fundicionAutoLista, fundir, fundirVidrio, hornoEncendido, lupaSola, ritmoAuto, temperar, termostato } from './fuego'
 import { autoActivo, comprimir, puedeComprimir } from './compress'
+import { ladosSolos } from './bifurcaciones'
 import { GRANOS_MAX, INFINITO, caudal, congelada, enInfinito, energiaPorGrano, infinitoRoto, produccion } from './formulas'
 import { comprar, comprarMax, comprarN, costo, puedeComprar, type ItemId } from './shop'
 import type { State } from './state'
@@ -27,7 +29,8 @@ export function autocomprar(s: State): State {
   const n = (k: string) => cantidad[k] || Infinity
   if (toca('cascada')) s = comprarConMargen(s, ['cascada'], n('cascada'))
   if (toca('mutaciones')) s = comprarConMargen(s, MUTACIONES.map((m): ItemId => `mut_${m}`), n('mutaciones'))
-  // Capa 2 (beta): Permeabilidad y Presión de los estratos, en cada paso (sin intervalo ni cantidad)
+  // Capa 2 (beta, hitos de Fundición): la Red hasta nv4 y después Permeabilidad y Presión, en cada paso (sin intervalo ni cantidad)
+  if (autoActivo(s, 'red')) s = comprarRedSolo(s)
   if (autoActivo(s, 'estratos_perm')) s = mejorarEstratosSolo(s, 'perm')
   if (autoActivo(s, 'estratos_pres')) s = mejorarEstratosSolo(s, 'pres')
   return s
@@ -67,10 +70,14 @@ export function tick(s: State, dt: number, autoInfinito = true): State {
   // Capa 2: la Fundición automática, con las mismas reglas (fuera de línea no funde; dentro de un Defecto, tampoco).
   if (autoInfinito && !enDefecto(s) && autoActivo(s, 'fundicion') && fundicionAutoLista(s)) return fundir(s)
   if (metaAlcanzada(s)) return autoActivo(s, 'infinito') ? elegirSola(ganarDefecto(s)) : ganarDefecto(s)
-  if (congelada(s)) { // el Horno funde y la Escarcha eterna crece aunque la Arena espere (también fuera de línea)
+  if (autoActivo(s, 'termostato')) s = termostato(s) // Calentar / Enfriar solo, con los umbrales del jugador
+  if (autoActivo(s, 'lupa')) s = lupaSola(s) // la Lupa se mueve sola según la etapa de la vuelta
+  if (autoActivo(s, 'bifurcaciones')) s = ladosSolos(s) // fuego al calentar, hielo al enfriar
+  if (congelada(s)) { // el Horno funde, la pila calienta y la Escarcha eterna crece aunque la Arena espere (también fuera de línea)
     const eterna = escarchaEterna(s) && escarchaActiva(s)
-    if (!hornoEncendido(s) && !eterna) return s
-    return deshieloSolo({ ...s, fuego: fundirVidrio(s, dt), escarcha: eterna ? crecerEscarcha(s, dt) : s.escarcha })
+    if (!hornoEncendido(s) && !eterna && !s.fuego.fundiciones) return s
+    const fuego = s.fuego.fundiciones > 0 ? { ...fundirVidrio(s, dt), ...temperar(s, dt) } : s.fuego
+    return deshieloSolo({ ...s, fuego, escarcha: eterna ? crecerEscarcha(s, dt) : s.escarcha })
   }
   const suma = s.energia.add(produccion(s).mul(dt))
   const energia = infinitoRoto(s) ? suma : Decimal.min(INFINITO, suma) // sin Romper, se frena en 1e308
@@ -85,7 +92,7 @@ export function tick(s: State, dt: number, autoInfinito = true): State {
     tiempoInfinito: s.tiempoInfinito + dt,
     maxEnergia: Decimal.max(s.maxEnergia, energia),
     estratos: crecerEstratos(s, dt, Math.log10(caudal(s))), // §7.2: por segundo de juego de Arena
-    fuego: s.fuego.fundiciones > 0 ? { ...fundirVidrio(s, dt), ...avanzarVuelta(s, dt) } : s.fuego, // Capa 2: el Horno y el reloj de la vuelta (Inercia eterna)
+    fuego: s.fuego.fundiciones > 0 ? { ...fundirVidrio(s, dt), ...avanzarVuelta(s, dt), ...temperar(s, dt) } : s.fuego, // Capa 2: el Horno, el reloj de la vuelta (Inercia eterna) y el ciclo del Temple
     escarcha: crecerEscarcha(s, dt), // §9: también fuera de línea y dentro de los Defectos (menos Vidrio)
     relojAuto: s.relojAuto + dt,
     enfriamientoPunado: Math.max(0, s.enfriamientoPunado - dt),

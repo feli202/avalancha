@@ -1,3 +1,5 @@
+> Reemplazado en parte por docs/capa2/pulido/ritmo.md.
+
 ## Resumen
 
 La Capa 2 dura 10–12 h, tiene su propio reinicio (la Fundición) y no agrega sistemas sueltos: el fuego transforma lo que ya existe. Cada nodo de la Red tiene un nivel de fuego que lo cambia; la Escarcha se vuelve eterna; el Relicario, la Cascada, las Mutaciones y las compresiones se liberan; los Defectos ganan 5 cargas. Encima de todo hay tres cosas nuevas: la Temperatura (que sube el exponente de la producción), el Horno (el estrato 9, que funde arena en Vidrio) y el Motor de Brasas (la pantalla central, donde se reparte el calor).

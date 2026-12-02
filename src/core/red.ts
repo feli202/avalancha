@@ -5,6 +5,8 @@ import { CFG, precioLog10 } from './config'
 import { CFG1 } from './config1'
 import { CFG2 } from './config2'
 import { cristalesVidrioLog10, defectosCompletos, enVidrio } from './defectos'
+import { fuerzaFuego } from './optica'
+import { ecoFrio } from './bifurcaciones'
 import type { State } from './state'
 
 /** Un nodo: posición en el rombo y, por cada efecto, un arreglo con el valor de cada nivel (1..4). */
@@ -69,6 +71,18 @@ export function comprarRed(s: State, id: string): State {
   return tope > t.compresiones ? { ...t, compresiones: tope } : t
 }
 
+/** Autocomprador de la Red (hito 1 de Fundición): sube los nodos hasta nv4, lo más barato primero con la prioridad del bot
+ * (do_shop de sim_capa1.py), mientras alcancen los Cristales. */
+export function comprarRedSolo(s: State): State {
+  const pr = CFG1.red.prioridad_bot
+  const c = (x: State, id: string) => costoRedLog10(id, nivelRed(x, id)) - (pr[id] ?? 0)
+  for (;;) {
+    const ids = Object.keys(NODOS).filter((id) => puedeComprarRed(s, id))
+    if (!ids.length) return s
+    s = comprarRed(s, ids.reduce((a, b) => (c(s, b) < c(s, a) ? b : a)))
+  }
+}
+
 /** Una compra que cambia mucho la partida: abre a los vecinos (ABRE_RED) o Memoria salta la corrida. Comprar manteniendo
  *  apretado frena ahí y no sigue de largo. */
 export const compraGrande = (antes: State, nuevo: State, id: string) =>
@@ -91,9 +105,10 @@ export const densidadRed = (s: State) => efectoRed(s, 'compactacion', 'densidad'
 export const conserva = (s: State, que: 'caudal' | 'colores' | 'cascada' | 'mutaciones') => efectoRed(s, 'sedimentacion', `conserva_${que}`) > 0
 export const cascadaExtra = (s: State) => efectoRed(s, 'cascada_plus', 'nivel_max_extra')
 export const mutacionExtra = (s: State) => efectoRed(s, 'mutacion_plus', 'nivel_max_extra')
-/** Eco: + p × log10(Cristales totales) a log10 V. Resonancia (Eco de fuego, Capa 2): también + p × 300 × Brasas totales^0,2. */
+/** Eco: + p × log10(Cristales totales) a log10 V. Resonancia (Eco de fuego, Capa 2): también + p × 300 × Brasas totales^0,2;
+ * Eco frío (su lado de hielo): + p × 300 × log10(Esquirlas totales). */
 export const ecoLog10 = (s: State) => (enVidrio(s) ? 0 : efectoRed(s, 'eco', 'p') * (Math.max(0, s.cristalesTotales.log10()) +
-  (s.fuego.nodos.includes('eco') ? CFG2.red_fuego.eco.res_x * s.fuego.brasasTotales ** CFG2.red_fuego.eco.res_exp : 0)))
+  CFG2.red_fuego.eco.res_x * s.fuego.brasasTotales ** CFG2.red_fuego.eco.res_exp * fuerzaFuego(s, 'eco') + ecoFrio(s)))
 /** Multiplicador de Cristales en log10 (Ruptura, Cristalografía y Cristalografía II, que crece con los Defectos completos). */
 export const cristalesRedLog10 = (s: State) => enVidrio(s) ? 0 : // Vidrio: sin bonos de Cristales (como crys_mult del simulador)
   cristalesVidrioLog10(s) + efectoRed(s, 'ruptura', 'cristales_log10') + efectoRed(s, 'cristalografia', 'cristales_log10') +

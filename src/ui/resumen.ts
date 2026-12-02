@@ -1,6 +1,6 @@
 // v1.0, bloque 6: el resumen de la partida al terminar la Capa 1, como imagen para compartir (1080×1350).
 // Capa 2, fase 10: el de la Ignición, con la pila en plasma.
-import { DEFECTOS, escalon, temperatura, type State } from '../core'
+import { DEFECTOS, escalon, type State } from '../core'
 import { sacarFoto } from '../render/marcos'
 import { MARCOS } from '../render/paletas'
 import { SITIO } from '../comunidad'
@@ -17,7 +17,7 @@ export function filasResumen(s: State, record: number, capa: 1 | 2 = 1): [string
   if (capa === 2) return [
     [r.tiempo, txt.duracion(s.tiempoTotal)],
     [r.capa2.fundiciones, formato(s.fuego.fundiciones)],
-    [r.capa2.temperatura, txt.fuego.kelvin(temperatura(s))],
+    [r.capa2.temperatura, txt.fuego.kelvin(s.fuego.tMax)],
     [r.capa2.vidrio, formato(s.fuego.vidrio)],
   ]
   const mejor = s.relicario.piezas.reduce((m, p) => (p.nivel > m.nivel ? p : m), { nivel: -1, tipo: '' })

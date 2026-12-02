@@ -1,7 +1,8 @@
 <script lang="ts">
   // La pila ocupa toda la ventana, detrás de la interfaz. Clic, toque o barra espaciadora = Puñado.
   import { onMount } from 'svelte'
-  import { CFG, anillos, fatigaLog10, caudal, densidad, escarchaActiva, puntoRuptura, multAnillos, multColor, punado, type DefectoId } from '../core'
+  import { Tween } from 'svelte/motion'
+  import { CFG, CFG2, anillos, fatigaLog10, pareja, reglaCalor, caudal, densidad, enfriando, escarchaActiva, golpeCalor, tEquilibrio, puntoRuptura, multAnillos, multColor, punado, type DefectoId } from '../core'
   import { ALTURA_DE_COLOR, COLOR_CSS, PilaVisual, brillo } from '../render/pilaVisual'
 import { SKIN_DEFECTO } from '../render/lienzo'
   import { txt } from '../strings'
@@ -128,6 +129,7 @@ import { SKIN_DEFECTO } from '../render/lienzo'
     soltar()
   }
 
+  const frio = new Tween(0) // Enfriar: la pila escarchada (0..1)
   onMount(() => {
     const pila = new PilaVisual(canvas)
     sinWebGL = pila.sinWebGL
@@ -140,6 +142,7 @@ import { SKIN_DEFECTO } from '../render/lienzo'
       if (fin()) return
       efecto({ texto: txt.avalancha(n) })
       sonido.avalancha(n)
+      juego.s = golpeCalor(juego.s) // Capa 2: una avalancha gigante da un golpe de calor (sin Fundiciones no hace nada)
     }
     // I9: el récord (y sus logros) es la avalancha de un grano solo; las tandas suman muchas y no cuentan.
     pila.alMuestra = (n) => {
@@ -172,10 +175,23 @@ import { SKIN_DEFECTO } from '../render/lienzo'
     $effect(() => void (pila.efecto = EFECTOS.indexOf(elegido('efecto', EFECTOS, ajustes.efecto, juego.logros))))
     $effect(() => void (pila.fondo = elegido('fondo', FONDOS, ajustes.fondo, juego.logros)))
     $effect(() => void (pila.defecto = SKIN_DEFECTO[juego.s.defectos.actual as DefectoId] ?? 0))
+    // Cargas con giro (pulido/defectos_giro.md): la 4 suma la skin de la pareja; la 5, la pila fundida.
+    $effect(() => void (pila.defecto2 = SKIN_DEFECTO[pareja(juego.s) as DefectoId] ?? 0))
+    $effect(() => void (pila.fundida = reglaCalor(juego.s) ? 1 : 0))
     // Fatiga: las grietas llegan más lejos con cada ÷10 perdido (0 → 1, se cierran con la Compresión).
-    $effect(() => { pila.desgaste = juego.s.defectos.actual === 'fatiga' ? Math.round(200 * (1 - Math.exp(-0.6 * fatigaLog10(juego.s)))) / 200 : 0 })
+    $effect(() => { pila.desgaste = fatigaLog10(juego.s) > 0 ? Math.round(200 * (1 - Math.exp(-0.6 * fatigaLog10(juego.s)))) / 200 : 0 })
     // SPEC_CAPA1 §9: la escarcha del borde crece con la barra al Punto de ruptura (logX / P).
+    // Capa 2: la pila incandescente según la Temperatura actual (de 300 K a la Ignición), en centésimos para no redibujar en cada tick.
+    const TP = CFG2.temperatura
+    $effect(() => { const f = juego.s.fuego; pila.calor = f.fundiciones > 0 ? Math.round(100 * Math.min(1, Math.max(0, (f.tAct - TP.inicial) / (TP.ignicion - TP.inicial)))) / 100 : 0 })
     $effect(() => { pila.escarcha = escarchaActiva(juego.s) ? Math.round((1000 * juego.s.escarcha.logX) / puntoRuptura(juego.s)) / 1000 : 0 })
+    // Capa 2, Enfriar (el Temple): la pila se escarcha a medida que baja la Temperatura, de la de equilibrio hacia 300 K; al
+    // calentar se deshiela en ~1,5 s (de golpe con Reducir movimiento o ahorro). En centésimos, para no redibujar en cada cuadro.
+    $effect(() => {
+      const teq = tEquilibrio(juego.s), hondo = Math.min(1, Math.max(0, (teq - juego.s.fuego.tAct) / Math.max(1, teq - TP.inicial)))
+      frio.set(enfriando(juego.s) ? 0.35 + 0.65 * hondo : 0, { duration: quieto() ? 0 : 1500 })
+    })
+    $effect(() => void (pila.frio = Math.round(100 * frio.current) / 100))
     $effect(() => void (pila.radioMax = radioMax || Infinity))
     $effect(() => void (pila.acercar = juego.zoom))
     canvas.addEventListener('wheel', rueda, { passive: false })

@@ -3,7 +3,7 @@
 import { LADO } from './pila'
 import FOTOS from '../assets/pilas.json'
 import type { Pedido, Respuesta } from './pila.worker'
-import { Lienzo } from './lienzo'
+import { BRASA_S, ESTELA_S, Lienzo } from './lienzo'
 import type { Toma } from './marcos'
 import { COLORES_PILA } from './paletas'
 import { celdasLlena } from './miniPilas'
@@ -132,6 +132,11 @@ export class PilaVisual {
 
   // --- avalanchas: una avalancha = pedidos seguidos hasta que la pila queda estable ---
   private avTamano = 0
+  /** Segundo de la pila en que empezó la avalancha que se está midiendo (la estela de brasas sale de ahí). */
+  private avDesde = 0
+  private calorX = 0
+  private conEstela = true
+  private estelaHasta = -Infinity
   private avGranos = 0
   /** Promedio móvil de derrumbes por grano. */
   private avPromedio = 0
@@ -221,6 +226,22 @@ export class PilaVisual {
   }
   private defectoN = -1
 
+  /** Carga 4 combinada: la skin de la pareja (0 ninguna). Carga 5: la pila fundida (0 / 1). */
+  set defecto2(n: number) {
+    if (n === this.defecto2N) return
+    this.defecto2N = n
+    this.lz.defecto2 = n
+    this.redibujar = true
+  }
+  private defecto2N = -1
+  set fundida(x: number) {
+    if (x === this.fundidaX) return
+    this.fundidaX = x
+    this.lz.fundida = x
+    this.redibujar = true
+  }
+  private fundidaX = -1
+
   /** Fatiga: hasta dónde llegan las grietas, 0..1. */
   set desgaste(x: number) {
     if (x === this.desgasteX) return
@@ -239,6 +260,15 @@ export class PilaVisual {
   }
   private escarchaX = -1
 
+  /** Capa 2, Enfriar (el Temple): la pila escarchada, 0..1. */
+  set frio(x: number) {
+    if (x === this.frioX) return
+    this.frioX = x
+    this.lz.frio = x
+    this.redibujar = true
+  }
+  private frioX = 0
+
   /** Fondo detrás de la pila (FONDOS). El Fractal carga la pila llena la primera vez. */
   set fondo(id: string) {
     this.lz.fondo = id
@@ -253,8 +283,17 @@ export class PilaVisual {
     this.redibujar = true
   }
 
-  /** "Reducir destellos" de Ajustes: las celdas se funden más lento y el destello de derrumbe es más tenue. */
+  /** Capa 2: la Temperatura actual, 0..1 (0 sin fuego). Las celdas que se derrumban quedan incandescentes. */
+  set calor(x: number) {
+    if (x === this.calorX) return
+    this.calorX = x
+    this.lz.calor = x
+    this.redibujar = true
+  }
+
+  /** "Reducir destellos" de Ajustes: las celdas se funden más lento y el destello de derrumbe es más tenue; sin estela de brasas. */
   set calma(si: boolean) {
+    this.conEstela = !si
     this.tau = si ? FUNDIDO_CELDA_CALMA_S : FUNDIDO_CELDA_S
     this.lz.fuerza = si ? FUERZA_CALMA : 1
     this.redibujar = true
@@ -439,13 +478,18 @@ export class PilaVisual {
   // se comparan derrumbes por grano de cada tanda, así que "Avalancha ×N" sale sobre todo con pocos granos por segundo.
   // Para separarlas de verdad, el worker tendría que medir cada grano.
   private contarAvalancha(r: Respuesta) {
+    if (!this.avTamano) this.avDesde = this.ahora
     this.avTamano += r.tamano
     this.avGranos += r.hechos
     if (!r.estable || !this.avGranos) return
     this.alTamano?.(this.avTamano)
     const porGrano = this.avTamano / this.avGranos
     const veces = this.avPromedio ? porGrano / this.avPromedio : 0
-    if (this.avCuenta >= AVALANCHAS_PARA_PROMEDIO && veces > AVALANCHA_GRANDE) this.alAvalancha?.(Math.round(veces))
+    if (this.avCuenta >= AVALANCHAS_PARA_PROMEDIO && veces > AVALANCHA_GRANDE) {
+      // Capa 2: las celdas de esta avalancha dejan una estela de brasas (no con Reducir destellos ni sin fuego).
+      if (this.calorX > 0 && this.conEstela && this.destello) (this.lz.estela = [this.avDesde, this.ahora]), (this.estelaHasta = this.ahora)
+      this.alAvalancha?.(Math.round(veces))
+    }
     // Promedio móvil: sigue al crecimiento de la pila (las avalanchas promedio crecen con el radio).
     this.avPromedio += (porGrano - this.avPromedio) / Math.min(++this.avCuenta, 200)
     this.avTamano = this.avGranos = 0
@@ -464,7 +508,8 @@ export class PilaVisual {
     if (igual && this.quieta) return // quieta: ni el brillo ni la cámara
     if (igual && px === this.pxDibujado && b === this.brillosDibujados) {
       // Hasta que se apague el último destello y cada celda llegue a su color (6 constantes de tiempo: < 0,3 %).
-      const apagando = this.ahora - this.derrumboEn <= DESTELLO_MAX_S || this.ahora - this.cambioEn <= 6 * this.tau
+      const apagando = this.ahora - this.derrumboEn <= (this.calorX > 0 ? BRASA_S : DESTELLO_MAX_S) || this.ahora - this.cambioEn <= 6 * this.tau ||
+        this.ahora - this.estelaHasta <= 3 * ESTELA_S // la incandescencia y la estela se apagan despacio
       const espera = apagando ? APAGANDO_S : this.ahorro ? Infinity : AMBIENTE_S
       if (hace < espera) return
     }

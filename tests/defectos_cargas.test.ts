@@ -25,8 +25,9 @@ const enCarga = (id: DefectoId, n: number, x: Partial<State> = {}): State => {
 }
 
 describe('reglas de la carga n', () => {
-  it('la meta sube k por carga (log10 de Energía)', () => {
-    for (const d of DEFECTOS) for (let n = 1; n <= 5; n++) expect(metaLog10(d, n)).toBe(D[d].meta_log10 + DC.k[d] * (n - 1))
+  it('la meta sube k por carga (log10 de Energía), × k_x en las cargas 4 y 5', () => {
+    const kx = CFG2.pulido.defectos.k_x
+    for (const d of DEFECTOS) for (let n = 1; n <= 5; n++) expect(metaLog10(d, n)).toBe(D[d].meta_log10 + DC.k[d] * (n - 1) * (n >= 4 ? kx[n][d] : 1))
   })
   it('se entra a la carga siguiente a la hecha', () => {
     for (let n = 2; n <= 5; n++) expect(cargaActual(enCarga('macla', n))).toBe(n)

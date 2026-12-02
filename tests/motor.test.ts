@@ -3,7 +3,7 @@ import Decimal from 'break_infinity.js'
 import { describe, expect, it } from 'vitest'
 import {
   CFG2, INFINITO, SECTORES, abiertos, calor, cristalesAlInfinito, elegirReparto, estadoInicial, etapaMotor, extraSector, moverBorde,
-  desenrollar, fraccionAngulo, partes, ponerBorde, ponerParte, posBorde, ponerReparto, redLog10Motor, temperatura, valor, type State,
+  desenrollar, fraccionAngulo, partes, ponerBorde, ponerParte, posBorde, ponerReparto, redLog10Motor, tEquilibrio, valor, type State,
 } from '../src/core'
 import { deserializar, serializar, type Partida } from '../src/guardado/guardado'
 
@@ -11,7 +11,8 @@ const MARCA = { codigo: 'ABCD2345', desde: 1.71e12 }
 const conFuego = (s: State, f: Partial<State['fuego']>): State => ({ ...s, fuego: { ...s.fuego, ...f } })
 /** Primera vuelta: una Fundición, 32 Brasas totales (~1.680 K), todo el calor en el reparto 0. */
 const vuelta = (rep: number[], nodos: string[] = []) =>
-  conFuego({ ...estadoInicial(), colores: [40, 30, 20, 10], coloresDesbloqueados: 4, infinitos: 3, energia: INFINITO }, { fundiciones: 1, brasasTotales: 32, nodos, repartos: [rep, [1, 0, 0, 0, 0], [0, 1, 0, 0, 0]], reparto: 0 })
+  caliente(conFuego({ ...estadoInicial(), colores: [40, 30, 20, 10], coloresDesbloqueados: 4, infinitos: 3, energia: INFINITO }, { fundiciones: 1, brasasTotales: 32, nodos, repartos: [rep, [1, 0, 0, 0, 0], [0, 1, 0, 0, 0]], reparto: 0 }))
+const caliente = (s: State): State => ({ ...s, fuego: { ...s.fuego, tAct: tEquilibrio(s), tMax: tEquilibrio(s) } })
 const suma = (p: number[]) => p.reduce((a, b) => a + b, 0)
 const PILA_RED = [true, true, false, false, false]
 
@@ -92,7 +93,7 @@ describe('sectores y etapas', () => {
   })
   it('calor h = parte × (T − 300) / 1000', () => {
     const s = vuelta([0.25, 0.75, 0, 0, 0])
-    const kK = (temperatura(s) - 300) / 1000
+    const kK = (s.fuego.tAct - 300) / 1000 // reparte la Temperatura actual
     expect(calor(s, 'pila')).toBeCloseTo(0.25 * kK, 12)
     expect(calor(s, 'red')).toBeCloseTo(0.75 * kK, 12)
     expect(calor(s, 'estratos')).toBe(0)

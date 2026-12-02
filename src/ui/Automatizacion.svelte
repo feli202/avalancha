@@ -7,8 +7,8 @@
   // Aparecen los que el jugador tiene, más el siguiente de la capa como silueta. Pantalla fija: solo scrollea cada lista.
   import { flip } from 'svelte/animate'
   import {
-    AUTOS_BETA, CFG, CFG2, COMPRAS_AUTO, MODOS, brasasAlFundir, esquirlasAlRomper, cristalesAlInfinito, encenderTodo, fusionAutomatica, fusionInfinito, infinitoRoto, relicarioFuego,
-    type Automat, type Cantidad, type Regla,
+    AUTOS_BETA, CFG, CFG2, COMPRAS_AUTO, limitarTermostato, HITOS, MODOS, brasasAlFundir, esquirlasAlRomper, cristalesAlInfinito, encenderTodo, fusionAutomatica, fusionInfinito, infinitoRoto, relicarioFuego,
+    type Automat, type Cantidad, type Hito, type Regla,
   } from '../core'
   import { txt } from '../strings'
   import IconoTipo from './IconoTipo.svelte'
@@ -31,6 +31,8 @@
     cascada: 'var(--ambar)', mutaciones: 'var(--ambar)', compresion_auto: 'var(--tinta)', infinito: 'var(--hielo)', escarcha: 'var(--hielo)', escarcha_mejoras: 'var(--hielo)',
     fundicion: '#ff8a3d', // la brasa de la llama de la Red
     estratos_perm: 'var(--hielo)', estratos_pres: 'var(--ambar)', // la gema de hielo y la placa de prensa de la ficha
+    termostato: 'var(--hielo)', // Enfriar
+    lupa: '#ffd59a', // el vidrio
   }
 
   const beta = true // desde la 2.0 la Capa 2 es pública
@@ -41,7 +43,9 @@
   const columnas = $derived(gruposVisibles(s, beta, activa))
   const tiene = (k: string) => tieneAuto(s, beta, k)
   const POR_MEMORIA: Record<string, number> = { cascada: 2, mutaciones: 3, infinito: 4 }
-  const desbloqueo = (k: string) => (AUTOS_BETA.includes(k) ? a.fundiciones(CFG2.fundicion.auto_estratos_fundiciones) : k === 'fundicion' ? a.memoriaEterna : k === 'escarcha' ? a.deshielo : k === 'escarcha_mejoras' ? a.deshieloFuego : k in POR_MEMORIA ? a.memoria(POR_MEMORIA[k]) : a.bloqueado(CFG.autocompradores[k]))
+  // Los de la Capa 2 se abren con su hito de Fundición (core/hitos.ts).
+  const HITO_DE: Record<string, Hito> = { red: 'red_auto', estratos_perm: 'estratos_auto', estratos_pres: 'estratos_auto', escarcha_mejoras: 'escarcha_auto', fundicion: 'fundicion_auto', termostato: 'termostato', lupa: 'lupa_auto' }
+  const desbloqueo = (k: string) => (beta && k in HITO_DE ? a.fundiciones(HITOS[HITO_DE[k]]) : k === 'fundicion' ? a.memoriaEterna : k === 'escarcha' ? a.deshielo : k === 'escarcha_mejoras' ? a.deshieloFuego : k in POR_MEMORIA ? a.memoria(POR_MEMORIA[k]) : a.bloqueado(CFG.autocompradores[k]))
 
   const alternar = (k: string) => (juego.s = { ...juego.s, auto: { ...juego.s.auto, [k]: !juego.s.auto[k] } })
   const automat = (cambio: Partial<Automat>) => (juego.s = { ...juego.s, automat: { ...juego.s.automat, ...cambio } })
@@ -120,7 +124,7 @@
                     <small class="nota">{rr.regla.nota}</small>
                     {/if}
                   </li>
-                {:else if COMPRAS_AUTO.includes(k) || AUTOS_BETA.includes(k)}
+                {:else if COMPRAS_AUTO.includes(k) || (AUTOS_BETA.includes(k) && k !== 'termostato')}
                   <li class="fila" data-auto={k} class:silueta={!si} class:apagado={si && !s.auto[k]} style:--c={COLOR[k]}>
                     <div class="nombre">
                       {@render marca(k)}
@@ -161,6 +165,18 @@
                       {/if}
                     {:else if si && k === 'escarcha'}
                       <small class="nota">{a.escarchaNota(txt.cristal.cuantasEsquirlas(String(esquirlasAlRomper(s))))}</small>
+                    {:else if si && k === 'termostato'}
+                      {@const th = s.automat.termostato}
+                      <!-- Pulido (calor_temple.md 3): los umbrales, en fracción de la Temperatura de equilibrio. -->
+                      {#each [['alto', a.termostatoEnfria], ['bajo', a.termostatoCalienta]] as [q, rot] (q)}
+                        <label class="campo">{rot}
+                          <input type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" value={verFactor(th[q as 'alto' | 'bajo'])}
+                            onchange={(e) => { const v = Number(e.currentTarget.value.replace(',', '.')); const t = juego.s.automat.termostato
+                              automat({ termostato: Number.isFinite(v) ? limitarTermostato(q === 'alto' ? v : t.alto, q === 'bajo' ? v : t.bajo) : t })
+                              e.currentTarget.value = verFactor(juego.s.automat.termostato[q as 'alto' | 'bajo']) }} />{a.delEquilibrio}
+                        </label>
+                      {/each}
+                      <small class="nota">{a.termostatoNota(verFactor(CFG2.pulido.temperatura.alto), verFactor(CFG2.pulido.temperatura.bajo))}</small>
                     {:else if si && k === 'escarcha_mejoras'}
                       <small class="nota">{a.escarchaMejorasNota}</small>
                     {:else if si && k === 'fundicion'}

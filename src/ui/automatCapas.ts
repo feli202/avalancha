@@ -8,7 +8,7 @@ export interface GrupoAuto { id: string; autos: string[] }
 export const GRUPOS_AUTO: Record<CapaId, GrupoAuto[][]> = {
   pila: [[{ id: 'arena', autos: COMPRAS_AUTO }], [{ id: 'compresion', autos: ['compresion_auto'] }]],
   cristalizacion: [[{ id: 'cristalizacion', autos: ['infinito'] }, { id: 'escarcha', autos: ['escarcha', 'escarcha_mejoras'] }], [{ id: 'reliquias', autos: ['regla'] }]],
-  fuego: [[{ id: 'fundicion', autos: ['fundicion'] }], [{ id: 'estratos', autos: AUTOS_BETA }]],
+  fuego: [[{ id: 'fundicion', autos: ['fundicion'] }, { id: 'red', autos: ['red'] }], [{ id: 'estratos', autos: ['estratos_perm', 'estratos_pres'] }, { id: 'temple', autos: ['termostato', 'bifurcaciones'] }, { id: 'optica', autos: ['lupa'] }]],
 }
 
 /** Lo tiene (los de la beta, solo con la marca). */
@@ -23,7 +23,7 @@ export function gruposVisibles(s: State, beta: boolean, capa: CapaId): GrupoAuto
   const columnas = GRUPOS_AUTO[capa]
   const sig = columnas.flat().flatMap((g) => g.autos).find((k) => EN_ORDEN.includes(k) && !tiene(k))
   // Romper la Escarcha: desde que se abre; con la Escarcha eterna (beta), Deshielo automático en su lugar.
-  // Fundición automática: desde la primera Fundición. Estratos: siempre en la beta, cerrados hasta la 2.ª.
+  // Fundición automática: desde la primera Fundición. Red y Estratos: siempre en la beta, cerrados hasta su hito de Fundición.
   const ve = (k: string) => k === 'regla' ? tiene('infinito')
     : k === 'escarcha' ? tiene(k) || (s.escarcha.abierta && !escarchaEterna(s))
     : k === 'escarcha_mejoras' ? tiene(k) || escarchaEterna(s)

@@ -43,6 +43,7 @@ Juego incremental web sobre una pila de arena abeliana. Versión 1.0: Capa 0 (Ar
 ## Capa 2
 
 - La spec está en `docs/capa2/`; leé solo los archivos que nombra cada fase de `PROGRESO.md`.
+- Antes de cada prompt del pulido leé docs/capa2/pulido/principios.md.
 - Constantes de la Capa 2 solo en `balance/config_capa2.json`.
 - Desde la 2.0 la Capa 2 es pública: lo nuevo de la Capa 2 **no** va detrás de `esBeta`. La marca de beta queda solo para la beta de la Capa 3 (`docs/capa2/beta.md`).
 - Las partidas beta pueden estar más adelantadas que lo implementado: cada fase funciona con ellas, y si la partida llega más lejos que lo hecho, muestra "próximamente" sin romperse.

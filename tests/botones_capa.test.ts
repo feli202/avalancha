@@ -27,7 +27,7 @@ const clases = (tag: string) => (/\bclass="([^"]*)"/.exec(tag)?.[1] ?? '').split
 const ARCHIVOS_CAPA2 = ['Fundicion.svelte', 'Motor.svelte', 'Beta.svelte']
 // Avisos y paneles de todo el juego (no son de ninguna capa).
 const ARCHIVOS_BASE = ['AvisoVersion.svelte', 'Instalar.svelte', 'PaseItch.svelte', 'PopComunidad.svelte', 'TraerPartida.svelte', 'Titulo.svelte']
-const ACCION_CAPA2 = /\b(encender|mejorarHorno|puedeComprarEsquirla|puedeComprarFuego|fundir)\b/
+const ACCION_CAPA2 = /\b(encender|mejorarHorno|puedeComprarEsquirla|puedeComprarFuego|fundir|comprarPieza|apuntarEspejo)\b/
 
 const CSS: string = readFileSync('src/ui/hielo.css', 'utf8')
 const gemas = Object.entries(FUENTES).flatMap(([ruta, src]) => {
@@ -59,7 +59,7 @@ describe('botones por capa', () => {
       const archivo = ruta.split('/').pop()!
       const material = ARCHIVOS_BASE.includes(archivo) ? 'base' : ARCHIVOS_CAPA2.includes(archivo) ? 'fuego' : null
       if (!material) continue
-      for (const [, c] of src.matchAll(/\bclass="([^"]*\bplaca\b[^"]*)"/g)) expect(c.split(/\s+/), `${archivo}: ${c}`).toContain(material)
+      for (const [, c] of src.matchAll(/\bclass="((?:[^"]*\s)?placa(?:\s[^"]*)?)"/g)) expect(c.split(/\s+/), `${archivo}: ${c}`).toContain(material)
     }
   })
 

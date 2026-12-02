@@ -14,7 +14,7 @@ const DEL_JUEGO = [
   ...CFG.colores.map((_, i) => `color${i}`), ...MUTACIONES.map((m) => `mut_${m}`),
   ...[...Object.keys(CFG.autocompradores), ...Object.keys(POR_MEMORIA), ...AUTOS_BETA, 'escarcha', 'escarcha_mejoras', 'fundicion'].map((k) => `auto:${k}`),
   'cristales', 'automatizacion', 'memoria', 'romper', 'pulido', ...Object.keys(es.cristal.pantallas).map((k) => `pantalla:${k}`),
-  'fundicion', 'temperatura', 'cristales_s', 'ignicion',
+  'fundicion', 'temperatura', 'temple', 'refrigerante', 'cristales_s', 'ignicion',
   ...NODOS_FUEGO.map((k) => `fuego:${k}`), ...SECTORES.map((k) => `sector:${k}`),
   ...MEJORAS_HORNO.map((k) => `horno:${k}`), ...COMPRAS_ESQUIRLAS.map((k) => `esq:${k}`),
 ]
