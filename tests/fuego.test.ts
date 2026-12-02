@@ -3,7 +3,7 @@
 import Decimal from 'break_infinity.js'
 import { describe, expect, it } from 'vitest'
 import {
-  CFG, CFG1, CFG2, INFINITO, NIVEL_MAX_RED, NODOS, NODOS_FUEGO, brasasAlFundir, efectoRed, nivelRed, cristalesAlInfinito, comprarFuego, comprimir, densidad, ecoLog10, estadoInicial, fundir, infinito,
+  CFG, CFG1, CFG2, INFINITO, NIVEL_MAX_RED, NODOS, NODOS_FUEGO, brasasAlFundir, efectoRed, nivelRed, cristalesAlInfinito, comprarFuego, precioFuego, comprimir, densidad, ecoLog10, estadoInicial, fundir, infinito,
   puedeFundir, tEquilibrio, tick, umbralLog10, type State,
 } from '../src/core'
 import { deserializar, serializar, type Partida } from '../src/guardado/guardado'
@@ -89,8 +89,9 @@ describe('nivel de fuego de los nodos', () => {
     const c = comprarFuego(s, 'memoria')
     expect(c.fuego).toMatchObject({ brasas: 0, nodos: ['memoria'] })
     expect(comprarFuego(conFuego(c, { brasas: 9 }), 'memoria')).toEqual(conFuego(c, { brasas: 9 })) // ya lo tiene
-    expect(comprarFuego(conFuego(s, { brasas: 99 }), 'capilaridad').fuego.nodos).toEqual(['capilaridad']) // Convección (fase 9)
-    expect(comprarFuego(conFuego(s, { brasas: 1 }), 'eco').fuego.nodos).toEqual([]) // Resonancia cuesta 2
+    const pc = precioFuego('capilaridad')
+    expect(comprarFuego(conFuego(s, { brasas: pc }), 'capilaridad').fuego.nodos).toEqual(['capilaridad']) // Convección (fase 9)
+    expect(comprarFuego(conFuego(s, { brasas: precioFuego('eco') - 1 }), 'eco').fuego.nodos).toEqual([]) // sin las Brasas de Resonancia
   })
 
   it('Memoria eterna: la vuelta arranca con Memoria nv4 y sus compresiones; autocompradores el doble de seguido', () => {

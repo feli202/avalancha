@@ -11,7 +11,7 @@
   "cristales_soft_exp": 0.55,
   "_soft": "con Fusion del Infinito, los Cristales de un Infinito pasado el tope (log10 1,8e308) cuentan tope + (lc - tope)^cristales_soft_exp",
   "bot_multiplicar_x": 0.223,
-  "bot_espera_fusion_min": 5
+  "bot_espera_fusion_min": 2
  },
  "temperatura": {
   "inicial": 300,
@@ -104,11 +104,11 @@
   },
   "sedimentacion": {
    "nombre": "Lecho infinito",
-   "precio": 1
+   "precio": 2
   },
   "cascada_plus": {
    "nombre": "Desborde",
-   "precio": 1
+   "precio": 118
   },
   "estratos": {
    "nombre": "El Horno",
@@ -116,11 +116,11 @@
   },
   "mutacion_plus": {
    "nombre": "Metamorfosis",
-   "precio": 1
+   "precio": 1184
   },
   "eco": {
    "nombre": "Resonancia",
-   "precio": 2,
+   "precio": 5,
    "res_x": 300,
    "res_exp": 0.2,
    "_res": "Eco += p * res_x * Brasas_totales^res_exp"
@@ -132,7 +132,7 @@
   },
   "defectos": {
    "nombre": "Fallas",
-   "precio": 5
+   "precio": 1184
   },
   "frio": {
    "nombre": "Escarcha eterna",
@@ -140,82 +140,82 @@
   },
   "inercia": {
    "nombre": "Inercia eterna",
-   "precio": 10,
+   "precio": 1545,
    "impulso_por_raiz_h": 1
   },
   "presion": {
    "nombre": "Magma",
-   "precio": 26,
+   "precio": 1184,
    "w_por_kK": 0.1
   },
   "ruptura": {
    "nombre": "Fusion del Infinito",
-   "precio": 45
+   "precio": 1545
   },
   "cristalografia": {
    "nombre": "Cristal fundido",
-   "precio": 32,
+   "precio": 1545,
    "vidrio_s_por_infinito": 10
   },
   "germen": {
    "nombre": "Hielo y fuego",
-   "precio": 45,
+   "precio": 1545,
    "g_por_kK": 0.5
   },
   "engarces": {
    "nombre": "Relicario de fuego",
-   "precio": 100,
+   "precio": 1704,
    "casilleros_x": 2,
    "_engarces": "inventario x casilleros_x; cada Infinito una reliquia de cada tipo, fusion y engarce solos"
   },
   "capilaridad": {
    "nombre": "Conveccion",
-   "precio": 88,
+   "precio": 1545,
    "flujo_por_kK": 0.5
   },
   "sedimento2": {
    "nombre": "Sedimento fundido",
-   "precio": 122,
+   "precio": 1704,
    "exp_s8_x": 1.5
   },
   "defectos2": {
    "nombre": "Fallas profundas",
-   "precio": 220
+   "precio": 2568
   },
   "compactacion2": {
    "nombre": "Compresion termica",
-   "precio": 241,
+   "precio": 2976,
    "K_por_compresion": 0.05
   },
   "eco2": {
    "nombre": "Eco del Horno",
-   "precio": 337,
+   "precio": 1545,
    "vidrio_log_por_eco": 0.001
   },
   "deshielo": {
    "nombre": "Deshielo",
-   "precio": 472
+   "precio": 2976
   },
   "cristalografia2": {
    "nombre": "Facetas de fuego",
-   "precio": 661,
+   "precio": 3501,
    "MB_por_carga": 0.05
   },
   "engarces2": {
    "nombre": "Engaste de lava",
-   "precio": 926,
+   "precio": 6726,
    "espacios": 1,
    "niveles": 1,
    "_engaste": "espacios de reliquia mas; las engarzadas cuentan niveles mas"
   },
   "abismo": {
    "nombre": "Abismo ardiente",
-   "precio": 1296,
+   "precio": 2188,
    "lleno_x": 2
   },
   "ruptura2": {
    "nombre": "Fusion",
-   "precio": 1814,
+   "precio": 40826,
    "brasas_exp_x": 1.387
   }
  },
@@ -434,33 +434,7 @@
  "_dt_compresion": "simulador: paso de tiempo despues de una compresion (con Lecho infinito hay decenas por Infinito y en el juego son instantaneas)",
  "pulido": {
   "_doc": "Pulido de la Capa 2 (docs/capa2/pulido/), calibrado con sim_capa2.py el 2026-11-29 contra pulido/ritmo.md (22/25; fuera: Espejo, 1.a carga 5, vueltas <= 5 min; la 2.a vuelta con Presion 47,5 %, aceptada). El juego lee calor, temperatura, horno y brasas desde la fase 4; el resto, cada fase lo suyo. 'sobre' pisa claves viejas de este config solo en el simulador (cada fase las mueve a su clave y las borra de aca).",
-  "sobre": {
-   "red_fuego.memoria.precio": 1,
-   "red_fuego.sedimentacion.precio": 2,
-   "red_fuego.estratos.precio": 1,
-   "red_fuego.compactacion.precio": 3,
-   "red_fuego.eco.precio": 5,
-   "red_fuego.cascada_plus.precio": 118,
-   "red_fuego.mutacion_plus.precio": 1184,
-   "red_fuego.defectos.precio": 1184,
-   "red_fuego.presion.precio": 1184,
-   "red_fuego.inercia.precio": 1545,
-   "red_fuego.ruptura.precio": 1545,
-   "red_fuego.cristalografia.precio": 1545,
-   "red_fuego.germen.precio": 1545,
-   "red_fuego.eco2.precio": 1545,
-   "red_fuego.capilaridad.precio": 1545,
-   "red_fuego.engarces.precio": 1704,
-   "red_fuego.sedimento2.precio": 1704,
-   "red_fuego.defectos2.precio": 2568,
-   "red_fuego.compactacion2.precio": 2976,
-   "red_fuego.deshielo.precio": 2976,
-   "red_fuego.cristalografia2.precio": 3501,
-   "red_fuego.engarces2.precio": 6726,
-   "red_fuego.abismo.precio": 2188,
-   "red_fuego.ruptura2.precio": 40826,
-   "fundicion.bot_espera_fusion_min": 2
-  },
+  "sobre": {},
   "calor": {
    "k": 0.5,
    "golpe_s": 10
