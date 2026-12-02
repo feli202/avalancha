@@ -402,7 +402,7 @@ export const en: typeof es = {
         ruptura: ['Rupture', 'Rup', (x) => `Energy goes past 1e308 and Crystals grow with how far you pass it${x.cristales_log10 ? `; each Infinity gives ${f(10 ** x.cristales_log10)} times more` : '. Opens the Strata; past 1e308 Sand upgrades get pricier'}`],
         compactacion: ['Compac­tion', 'Comp', (x) => `Every topple weighs more: Density goes up by ${f(x.densidad)}`],
         presion: ['Pressure', 'Pres', (x) => `Strata Pressure is worth ${f(x.w_x)} times more`],
-        engarces: ['Sockets', 'Sock', (x) => `You can socket ${x.espacios} relics at once${x.reliquias_por_infinito > 1 ? ` and each Infinity gives you ${x.reliquias_por_infinito} relics` : ''}`],
+        engarces: ['Sockets', 'Sock', (x) => `You can socket ${x.espacios} relics at once${x.reliquias_por_infinito >= 3 ? ' and each Infinity gives you one relic of each type' : x.reliquias_por_infinito > 1 ? ` and you pick ${x.reliquias_por_infinito} relics per Infinity` : ''}`],
         cascada_plus: ['Cascade+', 'Cas+', (x) => `The Cascade can go ${x.nivel_max_extra} levels higher`],
         mutacion_plus: ['Mutation+', 'Mut+', (x) => `Each Mutation can go ${x.nivel_max_extra} levels higher`],
         inercia: ['Inertia', 'Inr', (x) => `During each Infinity the strata speed up until they fill ${f(x.impulso_x)} times faster at 10 minutes`],

@@ -47,7 +47,7 @@ Bases del anillo 3: Eco II 45, Defectos II 55, Germen 65, Compactación II 78, F
 | **Ruptura** | nv1 = **Romper el Infinito**. Cristales ×1 / 10 / 100 / 1000 |
 | **Compactación** | Densidad +0,08 / 0,16 / 0,24 / 0,32 |
 | **Presión** | Peso de la Presión ×1,2 / 1,44 / 1,73 / 2,07 |
-| **Engarces** | Engarces 2/2/3/3; nv4: 2 reliquias por Infinito |
+| **Engarces** | Engarces 2/3/3/3; nv3: 2 reliquias a elegir por Infinito; nv4: una de cada tipo por Infinito |
 | **Cascada+** | Nivel máximo de Cascada +5/10/15/20 |
 | **Mutación+** | Nivel máximo de Mutaciones +1/2/3/5 |
 | **Inercia** | Flujo de estratos sube lineal con el tiempo de corrida hasta ×1,2/1,4/1,6/2 a los 10 min |
