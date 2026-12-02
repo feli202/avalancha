@@ -718,7 +718,7 @@
   .orbita { inset: 0; }
   @keyframes gira { to { transform: rotate(360deg); } }
 
-  .vistas { grid-area: der; align-self: start; display: flex; border-bottom: 1px solid rgb(255 220 190 / 0.12); }
+  .vistas { grid-area: der; align-self: start; position: relative; z-index: 1; /* encima de la tarjeta, que comparte el área y la tapaba */ display: flex; border-bottom: 1px solid rgb(255 220 190 / 0.12); }
   .vistas button {
     flex: 1; min-height: 2.75rem; padding: 0 0.5rem; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px;
     background: none; color: var(--ceniza); font: inherit; font-size: 0.875rem; cursor: var(--mano, pointer);
