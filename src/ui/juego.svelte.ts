@@ -1,5 +1,5 @@
 // Bucle del juego: lo único que conoce el tiempo real. La economía vive en src/core.
-import { CFG, CFG2, DEFECTOS, cargaActual, abandonarDefecto, anillos, enDefecto, entrarDefecto, metaLog10, type DefectoId, autoDisponible, comprimir, conFoto, cristalesAlInfinito, campoInvalido, enInfinito, estadoInicial, infinitoRoto, fueraDeLineaPasos, finCapa1, hayEstratos, infinito, mutacionesDisponibles, hitoCristales, reliquiasPorInfinito, unaDeCada, tick, topeCristales, ultimaCompresion, umbralLog10, fundir, encenderFuego, relicarioFuego, inventarioLleno, TIPOS, puedeFundir, ignicion, type Ausencia, type State } from '../core'
+import { CFG, CFG2, DEFECTOS, cargaActual, abandonarDefecto, anillos, enDefecto, entrarDefecto, metaLog10, type DefectoId, autoDisponible, comprimir, conFoto, cristalesAlInfinito, campoInvalido, enInfinito, estadoInicial, infinitoRoto, fueraDeLineaPasos, finCapa1, hayEstratos, infinito, mutacionesDisponibles, hitoCristales, reliquiasPorInfinito, unaDeCada, tick, topeCristales, ultimaCompresion, umbralLog10, fundir, encenderFuego, relicarioFuego, inventarioLleno, TIPOS, puedeFundir, ignicion, tieneFuego, BIFURCACIONES, type Ausencia, type State } from '../core'
 import { almacenLocal, type Almacen } from '../guardado/almacen'
 import { cargar, guardar, type MarcaBeta, type Partida } from '../guardado/guardado'
 import { entrarBeta, volverDeBeta } from '../guardado/beta'
@@ -70,6 +70,8 @@ class Juego {
   panel = $state<'estadisticas' | 'logros' | 'ajustes' | 'ayuda' | null>(null)
   /** Sistemas recién aparecidos que esperan su indicador (Guia.svelte), en orden. Claves de `vistos`. */
   guias = $state.raw<string[]>([])
+  /** La entrada de la Ayuda que se abre al tocar una guía de la Capa 2 (ComoFunciona.svelte la consume). */
+  ayudaEn = $state<string | null>(null)
   /** Pantalla de título (siempre al cargar): la economía espera y el fuera de línea se calcula recién al entrar. */
   titulo = $state(false)
   /** Hay partida para seguir (el título dice "Continuar"). */
@@ -151,6 +153,34 @@ export function caminoInfinito(s: State) {
   return { p: enInfinito(s) ? 1 : Math.min(1, log10E(s) / CFG.infinito_log10), marcas: CFG.compresion.umbrales_log10.map((u) => u / CFG.infinito_log10) }
 }
 
+/** Capa 2: la guía de cada mecánica nueva (tarjeta + su página de la Ayuda), en el orden en que salen. Aparece la primera vez
+ * que estás en su lugar con la mecánica abierta, también en partidas que ya la habían pasado (nunca se dan por vistas al
+ * cargar): `cuando` es la mecánica, `donde` el lugar y `ayuda` la entrada de ayudaCapas.ts que abre la tarjeta. */
+const motor = () => juego.capa === 'motor'
+const arena = () => juego.capa === 'arena'
+const en = (p: string) => () => juego.capa === 'cristalizacion' && juego.pantalla === p
+const fundio = (s: State) => s.fuego.fundiciones > 0
+export const GUIAS_C2: Record<string, { cuando: (s: State) => boolean; donde: () => boolean; ayuda: string }> = {
+  c2_fundicion: { cuando: (s) => puedeFundir(s) || fundio(s), donde: arena, ayuda: 'fundicion' },
+  c2_calor_pila: { cuando: fundio, donde: arena, ayuda: 'temperatura' },
+  c2_liberaciones: { cuando: (s) => ['sedimentacion', 'cascada_plus', 'mutacion_plus'].some((id) => tieneFuego(s, id)), donde: arena, ayuda: 'desborde' },
+  c2_motor: { cuando: fundio, donde: motor, ayuda: 'temperatura' },
+  c2_reparto: { cuando: fundio, donde: motor, ayuda: 'motor' },
+  c2_temple: { cuando: (s) => tieneFuego(s, 'frio'), donde: motor, ayuda: 'temple' },
+  c2_flujo: { cuando: fundio, donde: motor, ayuda: 'flujo' },
+  c2_hitos: { cuando: fundio, donde: motor, ayuda: 'hitos' },
+  c2_bif: { cuando: (s) => BIFURCACIONES.some((id) => tieneFuego(s, id)), donde: motor, ayuda: 'bifurcaciones' },
+  c2_camino: { cuando: fundio, donde: motor, ayuda: 'ignicion' },
+  c2_brasas: { cuando: fundio, donde: en('red'), ayuda: 'red_fuego' },
+  c2_conexiones: { cuando: fundio, donde: en('red'), ayuda: 'flujo' },
+  c2_relicario: { cuando: fundio, donde: en('relicario'), ayuda: 'relicario_fuego' },
+  c2_horno: { cuando: (s) => tieneFuego(s, 'estratos'), donde: en('estratos'), ayuda: 'horno' },
+  c2_optica: { cuando: (s) => tieneFuego(s, 'estratos'), donde: () => en('estratos')() && juego.horno, ayuda: 'optica' },
+  c2_escarcha: { cuando: (s) => tieneFuego(s, 'frio'), donde: en('escarcha'), ayuda: 'escarcha_eterna' },
+  c2_giro: { cuando: (s) => tieneFuego(s, 'defectos') || tieneFuego(s, 'defectos2'), donde: en('defectos'), ayuda: 'cargas' },
+}
+export const esGuiaCapa2 = (k: string) => k in GUIAS_C2
+
 /** Guías de la Capa 1 que no se llaman como su pantalla. */
 const PANTALLA_GUIA: Record<string, string> = { c1_anillo3: 'red', c1_pulido: 'relicario', c1_defectos2: 'defectos' }
 
@@ -183,6 +213,7 @@ function condiciones(s: State): Record<string, boolean> {
   c.c1_escarcha = cris && juego.pantalla === 'escarcha' && s.escarcha.abierta
   // C14: lo que la 1.2 suma a pantallas que ya conocías, la primera vez que las mirás con la Escarcha abierta.
   for (const [k, p] of Object.entries(PANTALLA_GUIA)) c[k] = cris && juego.pantalla === p && s.escarcha.abierta
+  for (const [k, g] of Object.entries(GUIAS_C2)) c[k] = g.donde() && g.cuando(s)
   return c
 }
 
@@ -190,6 +221,7 @@ function condiciones(s: State): Record<string, boolean> {
 export const esGuiaCapa1 = (k: string) => k.startsWith('c1_')
 /** La guía se puede mostrar ahora: la de cada pantalla, solo con esa pantalla al frente (si quedó en cola, espera). */
 export function guiaEnSuLugar(k: string): boolean {
+  if (esGuiaCapa2(k)) return GUIAS_C2[k].donde()
   if (!esGuiaCapa1(k)) return juego.capa === 'arena'
   if (k === 'c1_automat') return juego.capa === 'automatizacion'
   if (k === 'c1_romper') return juego.capa === 'arena'
@@ -205,7 +237,7 @@ const esAuto = (k: string) => k.startsWith('auto_') && !(k in txt.guia.indicador
  * antes no anotaban la guía de los autocompradores (`vistos.auto`); `vistos.guias` marca que esto ya se hizo. */
 export function yaVisto(s: State, vistos: Record<string, boolean>): Record<string, boolean> {
   const c = condiciones(s)
-  const r = { ...vistos, ...Object.fromEntries(Object.keys(c).filter((k) => c[k]).map((k) => [k, true])), guias: true }
+  const r = { ...vistos, ...Object.fromEntries(Object.keys(c).filter((k) => c[k] && !esGuiaCapa2(k)).map((k) => [k, true])), guias: true }
   return Object.keys(r).some(esAuto) ? { ...r, auto: true } : r
 }
 
@@ -262,7 +294,11 @@ export const hayEleccion = (): boolean => juego.s.relicario.pendiente > 1 && !ju
  * CORRECCIONES 4: una sola vez en la vida de la partida, aunque la corrida se reinicie. Exportada para el test. */
 export function revelar(s: State) {
   const c = condiciones(s)
-  const nuevos = Object.keys(c).filter((k) => c[k] && !juego.vistos[k])
+  const todos = Object.keys(c).filter((k) => c[k] && !juego.vistos[k])
+  // Capa 2: en cola, de a una, y se anotan al cerrarse (vista()): si salen varias juntas no se pierde ninguna.
+  const c2 = todos.filter((k) => esGuiaCapa2(k) && !juego.guias.includes(k))
+  if (c2.length) juego.guias = [...juego.guias, ...c2]
+  const nuevos = todos.filter((k) => !esGuiaCapa2(k))
   if (!nuevos.length) return
   // La guía de los autocompradores es una sola para todos (`vistos.auto`): con el primero que llega, y nunca más.
   const primerAuto = juego.vistos.auto ? undefined : nuevos.find(esAuto)
@@ -272,8 +308,20 @@ export function revelar(s: State) {
   const frases = nuevos.filter((k) => k in txt.revelado).map((k) => txt.revelado[k])
   if (autos.length) frases.push(txt.autocompradores(autos))
   const guias = nuevos.filter((k) => k in txt.guia.indicador || k === primerAuto)
-  if (guias.length) juego.guias = [...juego.guias, ...guias].slice(-AVISOS_JUNTOS)
+  if (guias.length) juego.guias = [...[...juego.guias.filter((k) => !esGuiaCapa2(k)), ...guias].slice(-AVISOS_JUNTOS), ...juego.guias.filter(esGuiaCapa2)]
   if (frases.length) avisar('revelado', frases.slice(-AVISOS_JUNTOS).join(' '))
+}
+
+/** La guía `k` se cerró: sale de la cola y, si es de la Capa 2, recién ahora queda vista para siempre. */
+export function vista(k: string) {
+  juego.guias = juego.guias.filter((x) => x !== k)
+  if (esGuiaCapa2(k)) juego.vistos = { ...juego.vistos, [k]: true }
+}
+/** La tarjeta de una guía de la Capa 2 lleva a su página de la Ayuda (ComoFunciona.svelte la abre). */
+export function verAyuda(k: string) {
+  vista(k)
+  juego.ayudaEn = GUIAS_C2[k]?.ayuda ?? null
+  juego.panel = 'ayuda'
 }
 
 let logrosAvisados = 0

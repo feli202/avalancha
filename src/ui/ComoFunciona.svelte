@@ -210,6 +210,16 @@
     ficha = true
     caja?.scrollTo({ top: 0 })
   }
+  // La tarjeta de una guía de la Capa 2 abre su página (juego.verAyuda).
+  $effect(() => {
+    const id = juego.ayudaEn
+    if (!id || juego.panel !== 'ayuda') return
+    juego.ayudaEn = null
+    const m = MECANICAS.find((x) => x.id === id)
+    if (!m || !capas.includes(m.capa)) return
+    elegirCapa(m.capa)
+    abrir(m.id)
+  })
   const avalanchas = $derived.by(() => (void juego.verHistorial, historial.avalanchas.slice()))
 </script>
 

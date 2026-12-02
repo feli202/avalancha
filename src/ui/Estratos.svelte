@@ -152,7 +152,7 @@
         <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
         <canvas bind:this={canvas} tabindex="0" aria-label={t.escena} onkeydown={tecla}></canvas>
       </div>
-      <aside class="ficha placa grietas" aria-live={foco === FONDO ? 'off' : 'polite'}><!-- el Vidrio sube en cada cuadro: no se anuncia -->
+      <aside class="ficha placa grietas" data-guia="c2_horno" aria-live={foco === FONDO ? 'off' : 'polite'}><!-- el Vidrio sube en cada cuadro: no se anuncia -->
         <header>
           <button class="gema paso" aria-label={t.arriba} title={t.arriba} disabled={foco === 0} onclick={() => ir(foco - 1)}>↑</button>
           {#key foco}<h2 class:brasa={foco === FONDO}>{foco === FONDO ? h.titulo : t.estrato(foco + 1)}</h2>{/key}
@@ -173,7 +173,7 @@
                 <small class="num">{efectoHorno(k, L)}</small>
               </button></li>
             {/each}
-            <li class="optica"><h3>{o.titulo}</h3><small>{o.que}</small></li>
+            <li class="optica" data-guia="c2_optica"><h3>{o.titulo}</h3><small>{o.que}</small></li>
             {#each PIEZAS as p (p)}
               {@const L = nivelOptica(s, p)}
               {@const abierta = piezaAbierta(s, p)}

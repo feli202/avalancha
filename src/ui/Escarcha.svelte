@@ -168,7 +168,7 @@
           {/if}
         </svg>
       </div>
-      <aside class="ficha placa grietas" class:compacta={hayComprasEsquirlas(s)} aria-live={eterna ? 'off' : 'polite'}><!-- la eterna cambia en cada cuadro, para siempre: no se anuncia -->
+      <aside class="ficha placa grietas" data-guia="c2_escarcha" class:compacta={hayComprasEsquirlas(s)} aria-live={eterna ? 'off' : 'polite'}><!-- la eterna cambia en cada cuadro, para siempre: no se anuncia -->
         <header>
           <h2>{txt.cristal.pantallas.escarcha}</h2>
           <span class="esq num">{esq(s.escarcha.esquirlas)}</span>

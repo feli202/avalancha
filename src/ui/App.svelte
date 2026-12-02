@@ -151,7 +151,7 @@
       <span class="linea num aparece">{txt.fuego.brasas} <b class="brasa">{formato(s.fuego.brasas)}</b> · <b class="brasa">{s.fuego.tMax - s.fuego.tAct < 1 ? txt.fuego.kelvin(s.fuego.tAct) : txt.fuego.actualMax(txt.fuego.kelvin(s.fuego.tAct), txt.fuego.kelvin(s.fuego.tMax))}</b></span>
       <!-- Pulido fase 5: Calentar / Enfriar sin ir al Motor (con la Escarcha eterna). -->
       <!-- Limpieza: el calor que suben las avalanchas de esta pila, que mueve el Motor (lleva ahí). -->
-      {#if s.fuego.fundiciones > 0}<button class="linea calor num aparece" title={txt.fuego.conexiones.que.calorPila} onclick={() => (juego.capa = 'motor')}>{calorArena(s)} <span aria-hidden="true">→</span></button>{/if}
+      {#if s.fuego.fundiciones > 0}<button class="linea calor num aparece" data-guia="c2_calor_pila" title={txt.fuego.conexiones.que.calorPila} onclick={() => (juego.capa = 'motor')}>{calorArena(s)} <span aria-hidden="true">→</span></button>{/if}
       {#if puedeEnfriar(s)}<span class="modo aparece"><Temple chico /></span>{/if}
     {/if}
     {#if def}

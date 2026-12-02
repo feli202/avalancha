@@ -31,7 +31,7 @@
 <svelte:window onkeydown={(e) => { if (e.key !== 'Escape') return; preguntar = false; if (resumen) cerrarResumen() }} />
 
 {#if arena}
-  <button class="fundir" class:lista={puede} class:quieto={quieto()} class:calma={ajustes.calma} style:--p={caminoCapa2(s)}
+  <button class="fundir" data-guia="c2_fundicion" class:lista={puede} class:quieto={quieto()} class:calma={ajustes.calma} style:--p={caminoCapa2(s)}
     disabled={!puede || !!juego.cinematica} onclick={fundir}>
     <span class="nombre">
       <svg viewBox="-12 -12 24 24" aria-hidden="true">

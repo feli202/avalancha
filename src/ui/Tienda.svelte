@@ -99,7 +99,7 @@
 {#if pestanas.length > 1}
   <div class="pestanas" role="tablist">
     {#each pestanas as p (p)}
-      <button role="tab" class="aparece" data-guia={p} aria-selected={pestana === p} class:cerrada={!abierta(p)} aria-label={abierta(p) ? undefined : `${txt.pestanas[p]} · ${txt.bloqueada}`} onclick={() => (pestana = p)}>{#if iconoDe(p) && p !== 'tienda'}<span class="ico"><IconoTipo tipo={iconoDe(p)!.tipo} /></span>{/if}{txt.pestanas[p]}</button>
+      <button role="tab" class="aparece" data-guia={p === 'cascada' ? 'cascada c2_liberaciones' : p} aria-selected={pestana === p} class:cerrada={!abierta(p)} aria-label={abierta(p) ? undefined : `${txt.pestanas[p]} · ${txt.bloqueada}`} onclick={() => (pestana = p)}>{#if iconoDe(p) && p !== 'tienda'}<span class="ico"><IconoTipo tipo={iconoDe(p)!.tipo} /></span>{/if}{txt.pestanas[p]}</button>
     {/each}
   </div>
 {/if}

@@ -439,7 +439,7 @@
         <div>
           <h2 class:fuego={conFuegoYa && !enHielo} class:helado={conFuegoYa && enHielo}>{enHielo ? b.nombres[elegido] : conFuegoYa ? f.nombres[elegido] : titulo(elegido)}</h2>
           <p class="nv num">
-            <span class="cuadros">{#each COLORES as c, i}<button style:--c="var({c})" class:lleno={i < n} aria-pressed={verN === i + 1} disabled={oculto(elegido)}
+            <span class="cuadros" data-guia="c2_brasas">{#each COLORES as c, i}<button style:--c="var({c})" class:lleno={i < n} aria-pressed={verN === i + 1} disabled={oculto(elegido)}
               aria-label={r.verNivel(i + 1, txt.colores[i])} title={r.verNivel(i + 1, txt.colores[i])}
               onclick={() => (ver = verN === i + 1 ? null : { id: elegido, n: i + 1 })}><i></i></button>{/each}{#if bifurca}<span class="bif" role="group" aria-label={b.titulo}
               ><button class="llama" class:lleno={!enHielo} aria-pressed={!enHielo} aria-label={b.llama(f.nombres[elegido])} title={b.llama(f.nombres[elegido])} onclick={() => lado(false)}

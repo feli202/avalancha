@@ -356,7 +356,7 @@
 <main class="motor" class:beta class:quieto={quieto()} class:calma={ajustes.calma} style:--t={t}>
   <!-- Pulido (pulido/motor.md): la página de la capa. En la PC, el iris en el centro y las secciones alrededor (grid-template-areas);
        en el celular, el iris arriba y las secciones como tarjetas que se deslizan de costado (.rail), sin scroll de página. -->
-  <div class="temp">
+  <div class="temp" data-guia="c2_motor">
     <span class="rot">{m.temperatura}</span>
     <span class="k num">{txt.fuego.kelvin(T)}</span>
     <span class="max num">{m.maxima(txt.fuego.kelvin(Tmax))} · {m.densidad(formatoMult(densidadFuego(s)))}</span>
@@ -483,7 +483,7 @@
 
   {#if s.fuego.fundiciones > 0}
     <!-- El Corazón: Calentar / Enfriar y el medidor del ciclo del Temple, debajo del círculo. -->
-    <div class="corazon"><Temple /></div>
+    <div class="corazon" data-guia="c2_temple"><Temple /></div>
   {/if}
 
   <!-- Celular: los puntos de las tarjetas (deslizar de costado o tocar uno). -->
@@ -499,11 +499,11 @@
     <!-- PC: la columna de la derecha muestra el Reparto o la escalera de los hitos de Fundición. -->
     <div class="vistas" role="tablist" aria-label={m.titulo}>
       <button role="tab" aria-selected={vista === 'reparto'} onclick={() => (vista = 'reparto')}>{m.reparto}</button>
-      <button role="tab" aria-selected={vista === 'hitos'} onclick={() => (vista = 'hitos')}>{txt.fuego.hitos.vista}</button>
-      {#if hayBif}<button role="tab" aria-selected={vista === 'bif'} onclick={() => (vista = 'bif')}>{txt.fuego.bif.titulo}</button>{/if}
+      <button role="tab" data-guia="c2_hitos" aria-selected={vista === 'hitos'} onclick={() => (vista = 'hitos')}>{txt.fuego.hitos.vista}</button>
+      {#if hayBif}<button role="tab" data-guia="c2_bif" aria-selected={vista === 'bif'} onclick={() => (vista = 'bif')}>{txt.fuego.bif.titulo}</button>{/if}
     </div>
   <div class="tarjeta t-reparto" class:otra={vista !== 'reparto'}>
-  <section class="reparto" aria-labelledby="mot-reparto">
+  <section class="reparto" data-guia="c2_reparto" aria-labelledby="mot-reparto">
     <header>
       <h2 id="mot-reparto" class="placa-hierro">{m.reparto}</h2>
       <div class="guardados" role="radiogroup" aria-label={m.reparto}>
@@ -533,12 +533,12 @@
     <p class="que">{m.que(txt.fuego.kelvin(TP.inicial))}</p>
   </section>
   </div>
-  <div class="tarjeta t-hitos" class:otra={vista !== 'hitos'}><HitosFundicion /></div>
-  {#if hayBif}<div class="tarjeta t-bif" class:otra={vista !== 'bif'}><MotorBifurcaciones /></div>{/if}
+  <div class="tarjeta t-hitos" data-guia="c2_hitos" class:otra={vista !== 'hitos'}><HitosFundicion /></div>
+  {#if hayBif}<div class="tarjeta t-bif" data-guia="c2_bif" class:otra={vista !== 'bif'}><MotorBifurcaciones /></div>{/if}
   </div>
   {#if puedeEnfriar(s)}<div class="tarjeta t-temple"><MotorTemple /></div>{/if}
-  <div class="tarjeta t-flujo"><MotorFlujo /></div>
-  <div class="tarjeta t-camino"><MotorCamino /></div>
+  <div class="tarjeta t-flujo" data-guia="c2_flujo"><MotorFlujo /></div>
+  <div class="tarjeta t-camino" data-guia="c2_camino"><MotorCamino /></div>
   </div>
 
   {#if ficha && datos}

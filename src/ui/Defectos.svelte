@@ -67,7 +67,7 @@
 </script>
 
 {#snippet marcas(id: DefectoId)}
-  <span class="marcas" style:--c={COLOR[id]} role="img" aria-label={t.cargas(cargaHecha(s, id), CARGAS)}>
+  <span class="marcas" data-guia="c2_giro" style:--c={COLOR[id]} role="img" aria-label={t.cargas(cargaHecha(s, id), CARGAS)}>
     {#each { length: CARGAS } as _, k}<i class={marca(s, id, k + 1)}></i>{/each}
   </span>
 {/snippet}

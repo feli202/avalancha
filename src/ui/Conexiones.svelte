@@ -41,7 +41,7 @@
 {/snippet}
 
 {#if dice}
-  <div class="conexiones" role="group" aria-label={c.titulo}>
+  <div class="conexiones" data-guia="c2_conexiones" role="group" aria-label={c.titulo}>
     {#if lados.entra.length}{@render grupo(c.entra, lados.entra)}{/if}
     {#if lados.sale.length}{@render grupo(c.sale, lados.sale)}{/if}
   </div>

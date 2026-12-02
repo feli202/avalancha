@@ -3,7 +3,7 @@
 import {
   AUTOS_BETA, CFG, CFG1, CFG2, CARGAS, COMPRAS_ESQUIRLAS, HITOS, DEFECTOS, DEFECTOS_11, ESTRATOS, MEJORAS_HORNO, MUTACIONES, NIVEL_MAX_RED,
   NODOS, NODOS_FUEGO, POR_MEMORIA, SECTORES, TIPOS, baseAnillo, hayEstratos, hitoColor, hitoCristales, ignicion,
-  infinitoRoto, metaLog10, puedeFundir, tieneFuego, type State,
+  infinitoRoto, metaLog10, puedeFundir, tieneFuego, BIFURCACIONES, LISTA_HITOS, proximoHito, type State,
 } from '../core'
 import { txt } from '../strings'
 import { capasVisibles, type CapaId } from './logros'
@@ -58,11 +58,15 @@ export const MECANICAS: Mecanica[] = [
   { id: 'temperatura', capa: 'fuego', abierta: () => true, cubre: ['temperatura'] },
   { id: 'temple', capa: 'fuego', abierta: (s) => tieneFuego(s, 'frio'), cubre: ['temple', 'refrigerante', 'auto:termostato'] },
   { id: 'motor', capa: 'fuego', abierta: (s) => s.fuego.fundiciones > 0, cubre: SECTORES.map((k) => `sector:${k}`) },
+  { id: 'flujo', capa: 'fuego', abierta: (s) => s.fuego.fundiciones > 0, cubre: ['flujo', 'frenos'] },
+  { id: 'hitos', capa: 'fuego', abierta: (s) => s.fuego.fundiciones > 0, cubre: ['hitos'] },
   { id: 'red_fuego', capa: 'fuego', abierta: (s) => s.fuego.fundiciones > 0,
     cubre: ['eco', 'compactacion', 'inercia', 'presion', 'capilaridad', 'compactacion2'].map(fuego) },
+  { id: 'bifurcaciones', capa: 'fuego', abierta: (s) => BIFURCACIONES.some((id) => tieneFuego(s, id)), cubre: ['bifurcaciones'] },
   { id: 'esquirlas_fuego', capa: 'fuego', abierta: (s) => s.fuego.fundiciones > 0, cubre: COMPRAS_ESQUIRLAS.map((k) => `esq:${k}`) },
   { id: 'horno', capa: 'fuego', abierta: (s) => tieneFuego(s, 'estratos'),
     cubre: [...['estratos', 'cristalografia', 'sedimento2', 'eco2', 'abismo'].map(fuego), ...MEJORAS_HORNO.map((k) => `horno:${k}`)] },
+  { id: 'optica', capa: 'fuego', abierta: (s) => tieneFuego(s, 'estratos'), cubre: ['optica'] },
   { id: 'lecho', capa: 'fuego', abierta: (s) => tieneFuego(s, 'sedimentacion'), cubre: [fuego('sedimentacion')] },
   { id: 'desborde', capa: 'fuego', abierta: (s) => tieneFuego(s, 'cascada_plus') || tieneFuego(s, 'mutacion_plus'),
     cubre: [fuego('cascada_plus'), fuego('mutacion_plus')] },
@@ -157,6 +161,12 @@ export function valores(s: State): Record<string, string> {
     topeL: d(Math.floor(C.infinito_log10)), softExp: d(F.fundicion.cristales_soft_exp), fusionX: d(F.red_fuego.ruptura2.brasas_exp_x),
     memEterna: txt.fuego.nombres.memoria, autoX: d(F.red_fuego.memoria.autocompradores_x),
     cpsT: d(F.cristales_por_segundo.temperatura), cpsX: d(F.cristales_por_segundo.x),
+    golpe: d(F.pulido.calor.golpe_s), frenosMax: d(F.pulido.frenos.max),
+    hitosN: lista(LISTA_HITOS.map((k) => d(HITOS[k]))), hitoFalta: d(Math.max(0, (HITOS[proximoHito(s)!] ?? s.fuego.fundiciones) - s.fuego.fundiciones)),
+    bifNodos: lista(BIFURCACIONES.map(nombreNodo)), bifUmbrales: lista(F.pulido.temple.umbrales.map(d)),
+    cambioS: d(F.pulido.bifurcaciones.cambio_gratis_s), cambioFrac: d(F.pulido.bifurcaciones.cambio_brasas_frac), densHel: d(F.pulido.bifurcaciones.compactacion.densidad_por_logX),
+    lupaT: d(F.pulido.temple.umbrales[0]), lupaX: d(F.pulido.optica.lupa.x), lupaOtros: d(1 - F.pulido.optica.lupa.otros), prismaX: d(F.pulido.optica.prisma.x),
+    espejoBase: d(F.pulido.optica.espejo.base), espejoPaso: d(F.pulido.optica.espejo.fuerza_paso), lenteQ: d(F.pulido.optica.lente.q),
     ign: d(F.temperatura.ignicion), falta: d(Math.max(0, Math.ceil(F.temperatura.ignicion - s.fuego.tMax))),
   }
 }

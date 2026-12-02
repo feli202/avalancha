@@ -24,9 +24,10 @@
   import { txt } from '../strings'
   import { quieto } from './ajustes.svelte'
   import { tip } from './ayudas.svelte'
-  import { esGuiaCapa1, guiaEnSuLugar, hayCartel, juego } from './juego.svelte'
+  import { esGuiaCapa1, esGuiaCapa2, guiaEnSuLugar, hayCartel, juego, verAyuda, vista } from './juego.svelte'
 
   const DURA = 9000 // ms que dura el indicador si nadie lo toca
+  const DURA_C2 = 14000 // las tarjetas de la Capa 2 dicen un poco más
   const BUSCAR = 60 // vueltas que espera a que aparezca lo que tiene que señalar
   const SEGUIR_MS = 100 // sigue a lo que señala 10 veces por segundo, no en cada cuadro (cada lectura fuerza un layout)
 
@@ -57,10 +58,12 @@
   // Cada guía en su lugar: las de la Arena con la Arena al frente; las de la Capa 1 (bloque 12), con su pantalla. Durante la
   // cinemática del Infinito no hay nada que señalar.
   const clave = $derived(hayCartel() || juego.cinematica ? null : (juego.guias.find(guiaEnSuLugar) ?? null))
-  let anillo = $state<{ x: number; y: number; w: number; h: number; c: string } | null>(null)
+  let anillo = $state<{ x: number; y: number; w: number; h: number; c: string; suelto?: boolean } | null>(null)
   let rotulo = $state<HTMLElement>()
   let objetivo: Element | null = null
-  const cerrar = () => { anillo = null; juego.guias = juego.guias.filter((k) => k !== clave) }
+  const cerrar = () => { anillo = null; if (clave) vista(clave) }
+  // Capa 2: la tarjeta lleva a su página de la Ayuda.
+  const tocar = () => { anillo = null; if (clave && esGuiaCapa2(clave)) verAyuda(clave); else cerrar() }
 
   $effect(() => {
     const k = clave
@@ -70,23 +73,28 @@
       raf = requestAnimationFrame(seguir)
       if (t - antes < SEGUIR_MS) return
       antes = t
-      const el = document.querySelector(`[data-guia="${k}"]`)
+      // data-guia puede llevar varias claves; vale el primero que se ve (en el Motor, la pestaña en la PC y la tarjeta en el celular).
+      const el = [...document.querySelectorAll(`[data-guia~="${k}"]`)].find((e) => e.getBoundingClientRect().width > 0)
       const r = el?.getBoundingClientRect()
-      if (!el || !r || !r.width) {
+      if (!el || !r) {
         anillo = null
-        if (++intentos > BUSCAR) cerrar() // no está en pantalla (otra pestaña de la tienda): no vuelve
+        if (++intentos <= BUSCAR) return
+        // Capa 2: si no está lo que señala, la tarjeta sale igual arriba al medio (sin contorno); las demás no vuelven.
+        if (!esGuiaCapa2(k)) return cerrar() // no está en pantalla (otra pestaña de la tienda)
+        anillo = { x: innerWidth / 2, y: 72, w: 0, h: 0, c: '#ff8a3d', suelto: true }
+        if (rotulo) rotulo.style.translate = `${Math.round((innerWidth - rotulo.offsetWidth) / 2)}px 72px`
         return
       }
       if (el !== objetivo) { objetivo = el; el.scrollIntoView({ block: 'nearest' }) }
-      const c = getComputedStyle(el).getPropertyValue('--c').trim() || (esGuiaCapa1(k) ? 'var(--hielo)' : 'var(--tinta)')
+      const c = getComputedStyle(el).getPropertyValue('--c').trim() || (esGuiaCapa2(k) ? '#ff8a3d' : esGuiaCapa1(k) ? 'var(--hielo)' : 'var(--tinta)')
       anillo = { x: r.left, y: r.top, w: r.width, h: r.height, c }
       if (rotulo) ubicar(rotulo, r)
     })
-    const plazo = setTimeout(cerrar, DURA)
+    const plazo = setTimeout(cerrar, esGuiaCapa2(k) ? DURA_C2 : DURA)
     // Un clic en el texto o en lo señalado lo cierra; un clic en la pila (puñados) no.
     const clic = (e: PointerEvent) => {
       const n = e.target as Node
-      if (rotulo?.contains(n) || objetivo?.contains(n)) cerrar()
+      if (objetivo?.contains(n) || (rotulo?.contains(n) && !esGuiaCapa2(k))) cerrar() // la de la Capa 2 se toca para ir a la Ayuda
     }
     addEventListener('pointerdown', clic, true)
     return () => { cancelAnimationFrame(raf); clearTimeout(plazo); removeEventListener('pointerdown', clic, true); objetivo = null }
@@ -96,11 +104,17 @@
 
 {#if anillo && clave}
   {#key clave}
-    <div class="anillo" class:quieto={quieto()} aria-hidden="true" style:--c={anillo.c}
-      style:translate="{anillo.x - 6}px {anillo.y - 4}px" style:width="{anillo.w + 12}px" style:height="{anillo.h + 8}px"></div>
-    <button class="rotulo" bind:this={rotulo} style:--c={anillo.c} aria-label="{texto} · {txt.guia.cerrar}" onclick={cerrar}>
-      {texto}
-    </button>
+    {#if !anillo.suelto}<div class="anillo" class:quieto={quieto()} aria-hidden="true" style:--c={anillo.c}
+      style:translate="{anillo.x - 6}px {anillo.y - 4}px" style:width="{anillo.w + 12}px" style:height="{anillo.h + 8}px"></div>{/if}
+    {#if esGuiaCapa2(clave)}
+      <button class="rotulo c2" bind:this={rotulo} style:--c={anillo.c} aria-label="{texto} · {txt.guia.verAyuda}" onclick={tocar}>
+        {texto}<span class="mas">{txt.guia.verAyuda} →</span>
+      </button>
+    {:else}
+      <button class="rotulo" bind:this={rotulo} style:--c={anillo.c} aria-label="{texto} · {txt.guia.cerrar}" onclick={cerrar}>
+        {texto}
+      </button>
+    {/if}
   {/key}
 {/if}
 
@@ -144,6 +158,9 @@
     background: rgb(7 8 15 / 0.82); color: var(--tinta); font: inherit; font-size: 0.875rem; line-height: 1.4;
     text-align: left; text-wrap: pretty; cursor: var(--mano, pointer); animation: fundido 0.4s ease-out;
   }
+  /* Capa 2: una tarjeta de basalto con brasa; abajo, a dónde lleva. */
+  .rotulo.c2 { display: grid; gap: 0.3rem; max-width: min(19rem, calc(100vw - 1.5rem)); padding: 0.55rem 0.8rem; background: linear-gradient(180deg, rgb(38 22 15 / 0.95), rgb(18 11 8 / 0.95)); box-shadow: inset 0 0 0 1px rgb(255 130 60 / 0.35); }
+  .rotulo .mas { font-size: 0.75rem; color: #ffb27a; }
   @keyframes respirar { 50% { opacity: 0.35; } }
   @keyframes fundido { from { opacity: 0; } }
 </style>
