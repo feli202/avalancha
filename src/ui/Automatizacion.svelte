@@ -16,7 +16,6 @@
   import { leerLog10 } from './numeroTexto'
   import Decimal from 'break_infinity.js'
   import { juego, nombreAuto } from './juego.svelte'
-  import { esBeta } from '../guardado/guardado'
   import { ajustes, quieto } from './ajustes.svelte'
   import { gruposVisibles, tieneAuto } from './automatCapas'
   import type { CapaId } from './logros'
@@ -34,7 +33,7 @@
     estratos_perm: 'var(--hielo)', estratos_pres: 'var(--ambar)', // la gema de hielo y la placa de prensa de la ficha
   }
 
-  const beta = $derived(esBeta(juego))
+  const beta = true // desde la 2.0 la Capa 2 es pública
   // "Configurar" de la nota de la primera reliquia automática: abre en la pestaña de la Cristalización.
   if (juego.irReliquia) ajustes.pestanaAutomat = 'cristalizacion'
   const pestanas = $derived(pestanasDeCapas(s, beta))

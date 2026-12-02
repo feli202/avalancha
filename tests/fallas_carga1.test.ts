@@ -84,10 +84,10 @@ describe('migración', () => {
     expect([...e.defectos.completos].sort()).toEqual([...D14, 'fatiga'].sort())
     expect(cargar(e).fuego.cargas).toEqual(e.fuego.cargas) // guardar y volver a cargar no cambia nada
   })
-  it('sin Fallas, o sin la marca de beta, nada cambia', () => {
+  it('sin Fallas nada cambia; desde la 2.0 la marca de beta no cambia nada', () => {
     expect(cargar(partida([], 4, 150)).fuego.cargas).toEqual(DEFECTOS.map(() => 0))
-    const publica = { ...partida(['defectos'], 4, 150), fuego: { ...partida().fuego, fundiciones: 0 } }
-    expect(cargar(publica, false).fuego.cargas).toEqual(DEFECTOS.map(() => 0))
-    expect(cargar(publica, false).defectos.completos).toEqual([])
+    const p = partida(['defectos'], 4, 150)
+    expect(cargar(p, false).fuego.cargas).toEqual(cargar(p).fuego.cargas)
+    expect(cargar(p, false).defectos.completos).toEqual(cargar(p).defectos.completos)
   })
 })

@@ -6,7 +6,6 @@
     ABRE_RED, ANILLO3, NIVEL_MAX_RED, NODOS, abierto, anillo, comprarRed, compraGrande, costoRed, escarchaAbierta, nivelRed, puedeComprarRed, requisitoRed, vecinos,
     CFG, CFG2, precioFuego, puedeComprarFuego, tieneFuego,
   } from '../core'
-  import { esBeta } from '../guardado/guardado'
   import { EMBLEMA, cara, rama, semilla } from '../render/redCaras'
   import { txt } from '../strings'
   import { ajustes, quieto } from './ajustes.svelte'
@@ -49,10 +48,9 @@
     capilaridad: RF.capilaridad.flujo_por_kK, sedimento2: RF.sedimento2.exp_s8_x, compactacion2: RF.compactacion2.K_por_compresion,
     eco2: RF.eco2.vidrio_log_por_eco, abismo: RF.abismo.lleno_x, ruptura2: RF.ruptura2.brasas_exp_x, cristalografia2: RF.cristalografia2.MB_por_carga,
   }
-  const beta = $derived(esBeta(juego))
-  const verFuego = $derived(beta && !oculto(elegido) && (verN === 5 || (!verN && n >= NIVEL_MAX_RED)))
+  const verFuego = $derived(!oculto(elegido) && (verN === 5 || (!verN && n >= NIVEL_MAX_RED)))
   // Fase 4: los nodos con fuego cambian por completo (lava que late, nombre nuevo, conexiones de brasa), en cualquier nivel.
-  const enLlamas = $derived(new Set(beta ? s.fuego.nodos : []))
+  const enLlamas = $derived(new Set(s.fuego.nodos))
   const conFuegoYa = $derived(enLlamas.has(elegido))
   function encender() {
     if (!puedeComprarFuego(juego.s, elegido)) return
@@ -429,8 +427,8 @@
           <p class="nv num">
             <span class="cuadros">{#each COLORES as c, i}<button style:--c="var({c})" class:lleno={i < n} aria-pressed={verN === i + 1} disabled={oculto(elegido)}
               aria-label={r.verNivel(i + 1, txt.colores[i])} title={r.verNivel(i + 1, txt.colores[i])}
-              onclick={() => (ver = verN === i + 1 ? null : { id: elegido, n: i + 1 })}><i></i></button>{/each}{#if beta}<button class="llama" class:lleno={tieneFuego(s, elegido)}
-              aria-pressed={verN === 5} disabled={oculto(elegido)} aria-label={f.llama} title={f.llama} onclick={() => (ver = verN === 5 ? null : { id: elegido, n: 5 })}><svg viewBox="-6 -7 12 14" aria-hidden="true"><path d={LLAMA} /></svg></button>{/if}</span>
+              onclick={() => (ver = verN === i + 1 ? null : { id: elegido, n: i + 1 })}><i></i></button>{/each}<button class="llama" class:lleno={tieneFuego(s, elegido)}
+              aria-pressed={verN === 5} disabled={oculto(elegido)} aria-label={f.llama} title={f.llama} onclick={() => (ver = verN === 5 ? null : { id: elegido, n: 5 })}><svg viewBox="-6 -7 12 14" aria-hidden="true"><path d={LLAMA} /></svg></button></span>
             {r.nv(n, txt.colores[n - 1])}
           </p>
         </div>

@@ -11,7 +11,6 @@
     CFG2, SECTORES, abiertos, calor, densidadFuego, desenrollar, elegirReparto, etapaMotor, fraccionAngulo, moverBorde, partes, ponerBorde, ponerParte,
     ponerReparto, posBorde, temperatura, type Sector,
   } from '../core'
-  import { esBeta } from '../guardado/guardado'
   import { txt } from '../strings'
   import { ajustes, fpsTope, quieto } from './ajustes.svelte'
   import { AMIN, VIDA_CHISPAS, ciclo, crearFuegoGL, periodo, vibracion } from '../render/motorFuego'
@@ -34,7 +33,7 @@
   const ab = $derived(abiertos(s))
   // Beta: el reparto se lee del estado real y no de `ver` (10 Hz), para que la manija siga al puntero sin retraso. Es el
   // mismo arreglo mientras no cambia, así que no redibuja en cada tick.
-  const elegido = $derived(esBeta(juego) ? juego.s.fuego.repartos[juego.s.fuego.reparto] : s.fuego.repartos[s.fuego.reparto])
+  const elegido = $derived(juego.s.fuego.repartos[juego.s.fuego.reparto])
   const rep = $derived(partes(elegido, ab))
   // Orden de los sectores abiertos alrededor del canal, desde arriba en el sentido del reloj.
   const orden = $derived(SECTORES.map((_, i) => i).filter((i) => ab[i]))
@@ -166,7 +165,7 @@
   // cambia a 12 por segundo, como el pixel art. Reducir destellos: sin chispas ni sacudón. Reducir movimiento o ahorro: un
   // cuadro quieto con las placas abiertas. Sin WebGL2, el fuego de canvas 2D de arriba.
   let sinGL = $state(false)
-  const usarGL = $derived(esBeta(juego) && !sinGL)
+  const usarGL = $derived(!sinGL)
   let lienzoGL = $state<HTMLCanvasElement>()
   let circulo = $state<HTMLDivElement>()
   let escenaGL = $state.raw<ReturnType<typeof crearFuegoGL>>(null)
@@ -242,16 +241,9 @@
   function arrastrar(e: PointerEvent) {
     if (arrastrando === null) return
     const b = bordes[arrastrando]
-    if (esBeta(juego)) {
-      // Posición absoluta sobre el estado real: `bordes` sale de `ver` (10 Hz) y sumarle deltas lo hacía pasarse de largo.
-      antes = desenrollar(fraccion(e), antes)
-      guardar(ponerBorde(actual(), b.i, b.j, antes, abiertos(juego.s)))
-      return
-    }
-    let f = fraccion(e)
-    if (f - b.f > 0.5) f -= 1 // del otro lado de arriba: que no salte de punta a punta
-    if (b.f - f > 0.5) f += 1
-    guardar(moverBorde(actual(), b.i, b.j, f - b.f, abiertos(juego.s)))
+    // Posición absoluta sobre el estado real: `bordes` sale de `ver` (10 Hz) y sumarle deltas lo hacía pasarse de largo.
+    antes = desenrollar(fraccion(e), antes)
+    guardar(ponerBorde(actual(), b.i, b.j, antes, abiertos(juego.s)))
   }
   function teclaBorde(e: KeyboardEvent, n: number) {
     const d = { ArrowRight: 0.01, ArrowUp: 0.01, ArrowLeft: -0.01, ArrowDown: -0.01, PageUp: 0.1, PageDown: -0.1 }[e.key]
@@ -263,7 +255,7 @@
 
   // Beta: la ficha de un sector cerrado, con lo que falta para abrirlo. Al pasar el mouse por su ícono, al tocarlo (otro toque
   // afuera, Escape o girar la pantalla la cierran) o con el foco del teclado.
-  const beta = $derived(esBeta(juego))
+  const beta = true // desde la 2.0 la Capa 2 es pública
   const COLOR = $derived(coloresSector(beta))
   let ficha = $state<{ k: Sector; el: Element } | null>(null)
   const datos = $derived(ficha ? fichaSector(s, ficha.k) : null)
@@ -385,11 +377,9 @@
           </g>
         {/if}
         <circle r={RI} class="aro-iris" />
-        {#if esBeta(juego)}
-          <!-- Logro secreto «Leña al fuego»: la brasa del centro se puede tocar. -->
-          <circle class="tocar-brasa" r={RI * 0.5} role="button" tabindex="0" aria-label={m.brasa} onclick={tocarBrasa}
-            onkeydown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), tocarBrasa())} />
-        {/if}
+        <!-- Logro secreto «Leña al fuego»: la brasa del centro se puede tocar. -->
+        <circle class="tocar-brasa" r={RI * 0.5} role="button" tabindex="0" aria-label={m.brasa} onclick={tocarBrasa}
+          onkeydown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), tocarBrasa())} />
 
         <!-- Manijas: los bordes entre sectores, para arrastrar (o con las flechas). -->
         {#each bordes as b (b.n)}

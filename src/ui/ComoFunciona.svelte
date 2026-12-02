@@ -13,7 +13,6 @@
   } from '../core'
   import { ALTURA_DE_COLOR, COLOR_CSS } from '../render/pilaVisual'
   import { txt } from '../strings'
-  import { esBeta } from '../guardado/guardado'
   import { quieto } from './ajustes.svelte'
   import { MECANICAS, capasAyuda, entrada, valores, type CapaAyuda } from './ayudaCapas'
   import { efecto } from './ayudas.svelte'
@@ -187,7 +186,7 @@
   }
 
   const ACENTO: Record<string, string> = { pila: 'var(--ambar)', cristalizacion: 'var(--hielo)', fuego: '#ff8a3d' }
-  const beta = $derived(esBeta(juego))
+  const beta = true // desde la 2.0 la Capa 2 es pública
   const capas = $derived(capasAyuda(juego.s, beta))
   let capaElegida = $state<string>(recuerdo.capa)
   const capa = $derived<CapaAyuda>(capas.find((c) => c === capaElegida) ?? capas[0])
