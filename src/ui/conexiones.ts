@@ -94,4 +94,4 @@ export function conexiones(s: State, pantalla: string, horno = false): { entra: 
 }
 
 /** La Arena: el calor que suben sus avalanchas (lo que mueve el Motor), con el Tiro; también arriba del equilibrio. */
-export const calorArena = (s: State) => t().avalanchas(formato(calorPila(s) * tiroX(s)))
+export const calorArena = (s: State) => t().avalanchas(formatoMult(calorPila(s) * tiroX(s))) // con decimales: abajo de 1 K/s, formato daba "+0"

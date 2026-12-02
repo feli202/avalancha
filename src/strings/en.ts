@@ -1645,6 +1645,7 @@ What happened: (tell us here)`,
         kps: (x: string) => `${x} K/s`,
         ps: (x: string) => `${x}/s`,
         quieto: 'still',
+        equilibrio: (k: string) => `at equilibrium (${k})`,
         vez: { brasas: (x: string) => `${x} on smelting`, temple: (x: string) => `+${x} per cycle`, cristales: (x: string) => `${x} per Infinity`, vidrio: () => 'per Infinity' } as Record<string, (x: string) => string>,
       },
       temple: {

@@ -4,7 +4,7 @@
   // tick; tests/motor_pagina.test.ts). Un caño con algo corriendo está encendido; sin Reducir destellos ni ahorro, además,
   // un brillo baja por él despacio (solo transform: no repinta). La lista scrollea en su caja.
   import Decimal from 'break_infinity.js'
-  import { flujo, type Moneda, type Via } from '../core'
+  import { flujo, tEquilibrio, type Moneda, type Via } from '../core'
   import { txt } from '../strings'
   import { ajustes, quieto } from './ajustes.svelte'
   import { formato, formatoMult } from './formato'
@@ -25,6 +25,8 @@
   }
   function ritmo(m: Moneda, v: Via): string {
     if (v.porSegundo !== undefined) {
+      // La pila acerca la Temperatura al equilibrio a un ritmo ∝ (T_eq − T): pegada a él, "0,00 K/s" parecía un corte.
+      if (v.id === 'pila' && !s.fuego.enfriando && s.fuego.tAct >= 0.99 * tEquilibrio(s)) return t.equilibrio(txt.fuego.kelvin(tEquilibrio(s)))
       if (!vivo(v.porSegundo)) return t.quieto
       const x = m.id === 'calor' ? formatoMult(v.porSegundo) : formato(v.porSegundo)
       return m.id === 'calor' ? t.kps(x) : t.ps(x)

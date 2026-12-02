@@ -1742,6 +1742,7 @@ Qué pasó: (contalo acá)`,
         kps: (x: string) => `${x} K/s`,
         ps: (x: string) => `${x}/s`,
         quieto: 'quieto',
+        equilibrio: (k: string) => `en equilibrio (${k})`,
         vez: { brasas: (x: string) => `${x} al fundir`, temple: (x: string) => `+${x} por ciclo`, cristales: (x: string) => `${x} por Infinito`, vidrio: () => 'por Infinito' } as Record<string, (x: string) => string>,
       },
       temple: {
