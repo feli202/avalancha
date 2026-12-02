@@ -11,9 +11,10 @@ import { formato, formatoMult } from './formato'
 
 /** A dónde lleva el toque: una capa, una pantalla de la Cristalización y, en Estratos, directo al Horno. */
 export interface Destino { capa: 'arena' | 'motor' | 'cristalizacion'; pantalla?: string; horno?: boolean }
-/** Una conexión: `id` (nombre y explicación en strings), su número de ahora, el ícono (ICONOS o 'llama'), adónde lleva y si es del
+/** Una conexión: `id` (nombre y explicación en strings), su número de ahora (`valor`, a la vista: siempre con su unidad; `detalle`,
+ * solo en el tooltip), el ícono (ICONOS o 'llama'), adónde lleva y si es del
  * lado frío (hielo) o caliente (fuego). */
-export interface Enlace { id: string; valor?: string; icono: string; ir: Destino; frio?: boolean }
+export interface Enlace { id: string; valor?: string; detalle?: string; icono: string; ir: Destino; frio?: boolean }
 
 const t = () => txt.fuego.conexiones
 const ARENA: Destino = { capa: 'arena' }, MOTOR: Destino = { capa: 'motor' }
@@ -70,8 +71,8 @@ export function conexiones(s: State, pantalla: string, horno = false): { entra: 
     case 'red':
       return {
         entra: [
-          { id: 'cristales', valor: formato(cristalesAlInfinito(s)), icono: 'pila', ir: ARENA, frio: true },
-          { id: 'fundicion', valor: formato(brasasAlFundir(s)), icono: 'llama', ir: ARENA },
+          { id: 'cristales', detalle: t().cristalesInf(formato(cristalesAlInfinito(s))), icono: 'pila', ir: ARENA, frio: true },
+          { id: 'fundicion', detalle: t().brasasFund(formato(brasasAlFundir(s))), icono: 'llama', ir: ARENA },
           ...sector(s, 'red'),
           ...(nivelOptica(s, 'espejo') ? [{ id: 'espejo', icono: 'estratos', ir: HORNO }] : []),
         ],
@@ -80,7 +81,7 @@ export function conexiones(s: State, pantalla: string, horno = false): { entra: 
     case 'defectos': {
       const hechas = (n: number) => s.fuego.cargas.filter((c) => c >= n).length
       return {
-        entra: [{ id: 'energia', valor: formato(s.energia), icono: 'pila', ir: ARENA, frio: true }],
+        entra: [{ id: 'energia', detalle: t().energiaHay(formato(s.energia)), icono: 'pila', ir: ARENA, frio: true }],
         sale: [
           { id: 'brasas', valor: t().cargas(hechas(1)), icono: 'llama', ir: ARENA },
           ...(tieneFuego(s, 'estratos') && hechas(4) ? [{ id: 'optica', valor: t().niveles(hechas(4)), icono: 'estratos', ir: HORNO }] : []),

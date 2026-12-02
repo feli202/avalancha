@@ -101,4 +101,13 @@ describe('conexiones de cada pantalla (interfaz)', async () => {
     }
     expect(conexiones(s, 'estratos', true).entra.map((e) => e.id)).toContain('calor') // el Horno muestra de dónde viene el calor
   })
+  it('ningún número a la vista sin unidad: los conteos sueltos van al tooltip con su frase', () => {
+    for (const [p, horno] of [['relicario', false], ['red', false], ['estratos', false], ['estratos', true], ['defectos', false], ['escarcha', false]] as const) {
+      const { entra, sale } = conexiones(s, p, horno)
+      for (const e of [...entra, ...sale]) if (e.valor) expect(e.valor, `${p} ${e.id}`).toMatch(/[×+]|K|\/s|[a-zA-Z]/)
+    }
+    const red = conexiones(s, 'red').entra
+    expect(red.find((e) => e.id === 'cristales')?.detalle).toMatch(/Cristales/)
+    expect(red.find((e) => e.id === 'fundicion')?.detalle).toMatch(/Brasa/)
+  })
 })
