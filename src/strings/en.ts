@@ -702,7 +702,7 @@ export const en: typeof es = {
   },
   version: { hay: 'Version 2.0: Layer 2, Fire is here. Update to play it', actualizar: 'Update', rotulo: 'Version' },
   opciones: {
-    creditos: [['Made by', 'feli202'], ['Inspired by', 'Antimatter Dimensions and Revolution Idle'], ['AI', 'Code: AI-assisted · Graphics, assets and music: made by us']] as [string, string][],
+    creditos: [['Made by', 'feli202'], ['Inspired by', 'Antimatter Dimensions and Revolution Idle'], ['AI', 'Code and text: AI-assisted · Graphics, assets and music: made by us']] as [string, string][],
     pestanas: { aspecto: 'Appearance', juego: 'Game', partida: 'Save', teclado: 'Controls', creditos: 'Credits' },
     cuantos: (n: number, total: number) => `${n} / ${total}`,
     bloqueadoPor: (logro: string) => `Achievement: ${logro}`,

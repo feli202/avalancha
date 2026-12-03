@@ -16,4 +16,4 @@ Plataformas: HTML5 (navegador) · Windows, macOS, Linux, Android, iOS (se juega 
 Idiomas: English, Spanish
 Entradas: Mouse, Teclado, Pantalla táctil
 Accesibilidad: Paleta para daltonismo, controles configurables por teclado, reducir destellos
-Uso de IA (pregunta de itch.io): Sí, en el código. Gráficos, recursos y música: hechos por nosotros.
+Uso de IA (pregunta de itch.io): Sí, en el código y el texto. Gráficos, recursos y música: hechos por nosotros.

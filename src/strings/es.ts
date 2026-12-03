@@ -769,7 +769,7 @@ export const es = {
   // Aviso de versión nueva (src/version.svelte.ts) y el número en Créditos.
   version: { hay: 'Versión 2.0: llega la Capa 2, Fuego. Actualizá para jugarla', actualizar: 'Actualizar', rotulo: 'Versión' },
   opciones: {
-    creditos: [['Hecho por', 'feli202'], ['Inspirado en', 'Antimatter Dimensions y Revolution Idle'], ['IA', 'Código: asistido por IA · Gráficos, recursos y música: hechos por nosotros']] as [string, string][],
+    creditos: [['Hecho por', 'feli202'], ['Inspirado en', 'Antimatter Dimensions y Revolution Idle'], ['IA', 'Código y texto: asistidos por IA · Gráficos, recursos y música: hechos por nosotros']] as [string, string][],
     pestanas: { aspecto: 'Aspecto', juego: 'Juego', partida: 'Partida', teclado: 'Teclado', creditos: 'Créditos' } as Record<string, string>,
     /** "3 / 9" desbloqueados de un tipo de cosmético. */
     cuantos: (n: number, total: number) => `${n} / ${total}`,
