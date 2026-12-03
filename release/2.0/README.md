@@ -4,6 +4,7 @@ Everything is in English. Every image is a real render of the game: screenshots 
 
 | File | Where it goes |
 |---|---|
+| `textos.html` | Open it in the browser: every text below already formatted, with a Copy button each (paste into itch / Reddit, no asterisks or hashtags). Rebuild: `python scripts/textos-2.0.py`. |
 | `devlog_2.0_en.md` | itch.io → Devlog → New post. The `[image: …]` lines show where each image goes. |
 | `description_en.md` | itch.io → Edit game → Description (the first comment holds the tagline). |
 | `reddit_post_2.0_en.md` | r/incremental_games (title + text). |
