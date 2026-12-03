@@ -52,7 +52,7 @@
   // El número que muestra el efecto de cada nivel de fuego ("Con fuego: …"); los que no llevan número reciben 0.
   const ARG_FUEGO: Record<string, number> = {
     memoria: RF.memoria.autocompradores_x, sedimentacion: CFG.compresion.umbrales_log10.length, cristalografia: RF.cristalografia.vidrio_s_por_infinito,
-    compactacion: RF.compactacion.densidad_x, presion: RF.presion.w_por_kK, germen: RF.germen.g_por_kK, engarces: RF.engarces.casilleros_x,
+    compactacion: RF.compactacion.densidad_x, presion: RF.presion.w_por_kK, germen: RF.germen.g_por_kK, engarces: RF.engarces.reliquias_x,
     capilaridad: PN.capilaridad.flujo_por_logQ, sedimento2: PN.sedimento2.vidrio_log_por_eco, compactacion2: RF.compactacion2.K_por_compresion,
     eco2: PN.eco2.temple_eco, deshielo: PN.deshielo.refrigerante_gratis, abismo: RF.abismo.lleno_x, ruptura2: RF.ruptura2.brasas_exp_x, cristalografia2: RF.cristalografia2.MB_por_carga,
   }
@@ -465,7 +465,7 @@
       {/if}
       {#if estado}<p class="estado">{estado}</p>{/if}
       {#if verFuego}
-        <p class="hace fuego" class:apagado={enHielo}><b>{f.conFuego}</b> {f.nombres[elegido]}: {f.efectos[elegido]?.(ARG_FUEGO[elegido] ?? 0) ?? f.descripciones[elegido]}</p>
+        <p class="hace fuego" class:apagado={enHielo}><b>{f.conFuego}</b> {f.nombres[elegido]}: {f.efectos[elegido]?.(ARG_FUEGO[elegido] ?? 0, elegido === 'engarces' ? RF.engarces.cada_s : undefined) ?? f.descripciones[elegido]}</p>
         {#if esBifurcacion(elegido)}
           <p class="hace helado" class:apagado={!enHielo}><b>{b.conHielo}</b> {b.nombres[elegido]}: {b.efectos[elegido](ARG_HIELO[elegido])}</p>
           {#if bifurca && !hieloAbierto(s, elegido)}<p class="estado helado">{b.abre(umbralHielo(elegido))}</p>

@@ -3,7 +3,7 @@
 import Decimal from 'break_infinity.js'
 import {
   TIPOS, aporteEscarcha, calorPila, tiroX, brasasAlFundir, cristalesAlInfinito, densidad, escarchaEterna, extraSector, hornoEncendido, nivelOptica,
-  piezaAbierta, presion, refrigeranteX, relicarioFuego, reliquiasPorInfinito, sectorAbierto, templadoX, tieneFuego, vidrioPorSegundo, type Sector, type State,
+  piezaAbierta, presion, produccion, refrigeranteX, relicarioFuego, reliquiasPorInfinito, sectorAbierto, templadoX, tieneFuego, vidrioPorSegundo, type Sector, type State,
 } from '../core'
 import { descargaPorSegundo } from '../core/motorPagina'
 import { txt } from '../strings'
@@ -23,6 +23,12 @@ const x = (v: number | Decimal) => `×${formatoMult(v)}`
 /** El sector del Motor que multiplica este sistema, si está abierto. */
 const sector = (s: State, k: Sector): Enlace[] => (sectorAbierto(s, k) ? [{ id: 'motor', valor: x(extraSector(s, k)), icono: 'motor', ir: MOTOR }] : [])
 
+/** Producción de la Arena con las engarzadas ÷ sin ellas (×1,00 si no hay ninguna o no hay producción). */
+export function aporteReliquias(s: State) {
+  const sin = produccion({ ...s, relicario: { ...s.relicario, equipadas: [] } })
+  return x(sin.gt(0) ? produccion(s).div(sin) : new Decimal(1))
+}
+
 /** Lo que entra y lo que sale de cada pantalla de la Cristalización con fuego (`horno`: Estratos está mirando el Horno). */
 export function conexiones(s: State, pantalla: string, horno = false): { entra: Enlace[]; sale: Enlace[] } {
   switch (pantalla) {
@@ -36,7 +42,8 @@ export function conexiones(s: State, pantalla: string, horno = false): { entra: 
           ...(temple > 0 ? [{ id: 'temple', valor: `+${formatoMult(temple)}`, icono: 'temple', ir: MOTOR }] : []),
           ...sector(s, 'relicario'),
         ],
-        sale: [{ id: 'arena', valor: x(templadoX(s) * extraSector(s, 'relicario')), icono: 'pila', ir: ARENA, frio: true }],
+        // Lo que las engarzadas multiplican la producción de la Arena (con y sin ellas), no solo lo que multiplica a las reliquias.
+        sale: [{ id: 'arena', valor: aporteReliquias(s), icono: 'pila', ir: ARENA, frio: true }],
       }
     }
     case 'estratos': {

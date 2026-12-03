@@ -88,8 +88,9 @@ export function fusionarTodo(s: State): State {
  * interruptor, al comprar Engarces II o al cargar la partida. Mismas condiciones que "Fusionar" a mano (fusionables). */
 export const fusionarSolas = (s: State): State =>
   fusionSola(s) && fusionables(s).length ? (relicarioResumen(s) ? equiparMejores(fusionarTodo(s)) : fusionarTodo(s)) : s
-/** Al cargar con el Relicario resumen: lo que estaba suelto se fusiona (lo engarzado no se toca: cargar dos veces da lo mismo). */
-export const ordenarResumen = (s: State): State => (relicarioResumen(s) ? fusionarTodo(acomodar(s)) : acomodar(s))
+/** Al cargar con el Relicario resumen: lo que estaba suelto se fusiona y se engarzan las mejores (una de cada tipo con Engarces
+ * nv4: así se arreglan las partidas que tenían dos del mismo tipo). Cargar dos veces da lo mismo. */
+export const ordenarResumen = (s: State): State => (relicarioResumen(s) ? equiparMejores(fusionarTodo(acomodar(s))) : acomodar(s))
 
 // ---------- Pulido (SPEC_CAPA1 §5, 1.2): Esquirlas por un color, sin fusionar ----------
 
@@ -143,11 +144,13 @@ export function equipar(s: State, id: number, i: number): State {
 export const desequipar = (s: State, id: number): State =>
   s.relicario.equipadas.includes(id) ? conRel(s, { equipadas: s.relicario.equipadas.filter((x) => x !== id) }) : s
 
-/** Engarza las mejores: mayor nivel primero; en empate, la que ya estaba puesta y después el orden de los tipos. */
+/** Engarza las mejores: mayor nivel primero; en empate, la que ya estaba puesta y después el orden de los tipos. Con Engarces
+ * nv4 (una de cada tipo) primero la mejor de cada tipo y, si sobran espacios (Engaste de lava), las mejores que queden. */
 export function equiparMejores(s: State): State {
   const puesta = new Set(s.relicario.equipadas)
   const orden = [...s.relicario.piezas].sort((a, b) => b.nivel - a.nivel || +puesta.has(b.id) - +puesta.has(a.id) || TIPOS.indexOf(a.tipo) - TIPOS.indexOf(b.tipo) || a.id - b.id)
-  return conRel(s, { equipadas: orden.slice(0, espacios(s)).map((p) => p.id) })
+  const una = unaDeCada(s) ? orden.filter((p, i) => orden.findIndex((q) => q.tipo === p.tipo) === i) : []
+  return conRel(s, { equipadas: [...una, ...orden.filter((p) => !una.includes(p))].slice(0, espacios(s)).map((p) => p.id) })
 }
 
 // ---------- elegir el tipo ----------
@@ -231,11 +234,24 @@ export function ordenarDeFuego(s: State): State {
   const fuera = s.relicario.piezas.filter((p) => !puesta.has(p.id)).sort((a, b) => a.nivel - b.nivel || b.id - a.id).slice(0, sobra)
   return conRel(s, { piezas: s.relicario.piezas.filter((p) => !fuera.includes(p)), espera: fuera })
 }
-/** Cada Infinito con el Relicario de fuego: una reliquia de cada tipo (sin elegir), y a ordenar. */
-export function reliquiasDeFuego(s: State, inf: number): State {
-  const id = nuevoId(s)
-  return ordenarDeFuego(conRel(s, { espera: [...s.relicario.espera, ...TIPOS.map((tipo, k) => ({ id: id + k, tipo, nivel: 0, foto: '', inf }))] }))
+/** Con el Relicario de fuego: k reliquias de cada tipo (sin elegir), y a ordenar. Entran ya fusionadas (los dígitos de k en
+ * base 3, como el simulador), así fuera de línea k grande no crea miles de piezas. */
+export function reliquiasDeFuego(s: State, inf: number, k = 1): State {
+  let id = nuevoId(s)
+  const nuevas: Pieza[] = []
+  for (const tipo of TIPOS)
+    for (let c = Math.floor(k), nivel = 0; c > 0; c = Math.floor(c / 3), nivel++)
+      for (let j = 0; j < c % 3; j++) nuevas.push({ id: id++, tipo, nivel, foto: '', inf })
+  return nuevas.length ? ordenarDeFuego(conRel(s, { espera: [...s.relicario.espera, ...nuevas] })) : s
 }
+/** Relicario de fuego: una reliquia de cada tipo cada `cada_s` segundos de la vuelta (antes: el reloj de la vuelta al empezar el tick). */
+export function reliquiasPorTiempo(s: State, antes: number, dt: number): State {
+  if (!relicarioFuego(s)) return s
+  const c = CFG2.red_fuego.engarces.cada_s
+  return reliquiasDeFuego(s, s.infinitos, Math.floor((antes + dt) / c) - Math.floor(antes / c))
+}
+/** Relicario de fuego: las engarzadas rinden × reliquias_x. */
+export const fuegoRelX = (s: State) => (relicarioFuego(s) ? CFG2.red_fuego.engarces.reliquias_x : 1)
 /** Encender un nivel de fuego desde la interfaz: con el Relicario de fuego (o su Engaste) el Relicario se ordena en el acto. */
 export function encenderFuego(s: State, id: string): State {
   const n = comprarFuego(s, id)
@@ -248,11 +264,11 @@ const POR_NIVEL: Record<string, number> = {
 }
 /** El efecto de una pieza del tipo y nivel dados. */
 export const efectoNivel = (t: string, nivel: number) => (nivel < 0 ? 0 : POR_NIVEL[t] * (nivel + 1))
-/** El efecto de las engarzadas de un tipo: × Templado del Horno × sector Relicario del Motor; con Engaste de lava, un nivel más. */
+/** El efecto de las engarzadas de un tipo: × Templado del Horno × sector Relicario del Motor × Relicario de fuego; con Engaste de lava, un nivel más. */
 export const efectoTipo = (s: State, t: string) => {
   if (enVidrio(s)) return 0
   const mas = lava(s) ? CFG2.red_fuego.engarces2.niveles : 0
-  return templadoX(s) * extraSector(s, 'relicario') * equipadas(s).reduce((a, p) => a + (p.tipo === t ? efectoNivel(t, p.nivel + mas) : 0), 0)
+  return templadoX(s) * extraSector(s, 'relicario') * fuegoRelX(s) * equipadas(s).reduce((a, p) => a + (p.tipo === t ? efectoNivel(t, p.nivel + mas) : 0), 0)
 }
 const efecto = efectoTipo
 /** Cauce: los colores valen (log10) × (1 + esto). */

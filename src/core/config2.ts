@@ -26,7 +26,7 @@ export interface Config2 {
     inercia: { impulso_por_raiz_h: number }
     presion: { w_por_kK: number }
     germen: { g_por_kK: number }
-    engarces: { precio: number; casilleros_x: number }
+    engarces: { precio: number; casilleros_x: number; reliquias_x: number; cada_s: number }
     engarces2: { espacios: number; niveles: number }
     cristalografia2: { MB_por_carga: number }
     capilaridad: { flujo_por_kK: number }

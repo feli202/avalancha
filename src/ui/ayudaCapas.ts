@@ -152,7 +152,7 @@ export function valores(s: State): Record<string, string> {
     friaNombre: txt.fuego.nombres.frio, escM: d(F.escarcha_eterna.M), escD: d(F.escarcha_eterna.esq_d), escE: d(F.escarcha_eterna.esq_exp),
     escPaso: d(F.escarcha_eterna.paso_x),
     escMejoras: lista(['crecimiento', 'brillo', 'umbral'].map((k) => txt.cristal.escarcha.eterna.mejoras[k][0])),
-    relNombre: txt.fuego.nombres.engarces, relX: d(F.red_fuego.engarces.casilleros_x), casillerosFuego: d(R1.relicario.casilleros * F.red_fuego.engarces.casilleros_x),
+    relNombre: txt.fuego.nombres.engarces, relX: d(F.red_fuego.engarces.reliquias_x), cadaS: d(F.red_fuego.engarces.cada_s), casillerosFuego: d(R1.relicario.casilleros * F.red_fuego.engarces.casilleros_x),
     tiposN: d(TIPOS.length),
     fallas: txt.fuego.nombres.defectos, fallas2: txt.fuego.nombres.defectos2, cargas: d(CARGAS),
     recCarga: d((F.defectos.recompensa_exp_carga5 - 1) / (CARGAS - 1)), brasasCargas: lista(brasasCarga.map((b) => d(b))),

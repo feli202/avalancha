@@ -131,7 +131,7 @@ describe('Relicario de fuego', () => {
     const nivel = (x: State) => equipadas(x).reduce((a, p) => a + p.nivel + 1, 0)
     expect(nivel(s)).toBeGreaterThanOrEqual(nivel(antes))
     for (const p of equipadas(antes)) expect(equipadas(s).some((q) => q.id === p.id) || equipadas(s).every((q) => q.nivel > p.nivel)).toBe(true)
-    expect(cauceRel(s)).toBe(cauceRel(antes))
+    expect(cauceRel(s)).toBeCloseTo(cauceRel(antes) * CFG2.red_fuego.engarces.reliquias_x) // el Relicario de fuego las multiplica
   })
   it('una partida beta con el Relicario de fuego se ordena al cargar; con o sin la marca de beta', () => {
     const s = conRel(base(), { piezas: [pieza(1, 'cauce', 0), pieza(2, 'cauce', 0), pieza(3, 'cauce', 0)], pendiente: 5, faltan: 1 })

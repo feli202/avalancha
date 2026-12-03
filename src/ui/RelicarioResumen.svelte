@@ -1,10 +1,10 @@
 <script lang="ts">
-  // Capa 2 (beta, pulido/limpieza.md): desde la primera Fundición el Relicario es un resumen, sin inventario para mirar. Las
+  // Capa 2 (pulido/limpieza.md): desde la primera Fundición el Relicario es un resumen; el inventario se ve (sin tocar: ahí se fusionan). Las
   // engarzadas son cristales de hielo puestos en una banda de hierro al rojo (el fuego las multiplica); abajo, la cuenta de qué
   // las multiplica (Recocido del Horno, Temple y el sector del Motor, cada fila lleva a su pantalla) y lo que llega a la Arena.
   // Fusionar y engarzar las mejores son automáticos (núcleo, relicarioResumen); el tipo de la reliquia nueva se sigue eligiendo.
   import {
-    CFG2, TIPOS, efectoNivel, efectoTipo, elegir, equipadas, escalon, espacios, extraSector, relicarioFuego, sectorAbierto, templadoX, tieneFuego,
+    CFG2, TIPOS, casilleros, efectoNivel, efectoTipo, elegir, equipadas, escalon, espacios, extraSector, fuegoRelX, relicarioFuego, sectorAbierto, templadoX, tieneFuego,
   } from '../core'
   import { caraReliquia } from '../render/miniPilas'
   import { txt } from '../strings'
@@ -30,7 +30,11 @@
     ...(tieneFuego(s, 'estratos') ? [{ k: 'recocido', txt: rr.recocido(s.fuego.horno.templado), v: `+${formatoMult(recocido)}`, ir: () => { juego.horno = true; juego.pantalla = 'estratos' } }] : []),
     ...(temple > 0 ? [{ k: 'temple', txt: rr.temple(formatoMult(s.fuego.temple)), v: `+${formatoMult(temple)}`, ir: () => (juego.capa = 'motor') }] : []),
     ...(sectorAbierto(s, 'relicario') ? [{ k: 'sector', txt: rr.sector, v: `×${formatoMult(extraSector(s, 'relicario'))}`, ir: () => (juego.capa = 'motor') }] : []),
+    ...(relicarioFuego(s) ? [{ k: 'fuego', txt: rr.fuegoX, v: `×${formatoMult(fuegoRelX(s))}`, ir: () => (juego.pantalla = 'red') }] : []),
   ])
+  // El inventario por tipo, del nivel más alto al más bajo; la engarzada, marcada.
+  const puestas = $derived(new Set(rel.equipadas.slice(0, espacios(s))))
+  const inventario = $derived(TIPOS.map((t) => [t, rel.piezas.filter((p) => p.tipo === t).sort((a, b) => b.nivel - a.nivel)] as const))
   const guardadas = $derived(rel.piezas.length + rel.espera.length)
   function tomar(t: string) {
     juego.s = elegir(juego.s, t)
@@ -67,7 +71,7 @@
           <li><button onclick={f.ir}><span>{f.txt}</span><b class="num">{f.v}</b></button></li>
         {/each}
         {#if lava}<li class="sin"><span>{rr.lava}</span></li>{/if}
-        <li class="total"><span>{rr.enTotal}</span><b class="num">×{formatoMult(templadoX(s) * extraSector(s, 'relicario'))}</b></li>
+        <li class="total"><span>{rr.enTotal}</span><b class="num">×{formatoMult(templadoX(s) * extraSector(s, 'relicario') * fuegoRelX(s))}</b></li>
       </ul>
     </div>
     <div class="llega">
@@ -76,6 +80,20 @@
         <ul>{#each totales as [t, x] (t)}<li><span class="sello"><IconoTipo tipo={t} /></span>{r.tipos[t][1](x)}</li>{/each}</ul>
       {:else}<small>{r.nada}</small>{/if}
     </div>
+  </div>
+
+  <div class="inventario">
+    <h2>{rr.inventario} <small>{rr.inventarioQue(rel.piezas.length, casilleros(s))}</small></h2>
+    <ul>
+      {#each inventario as [t, ps] (t)}
+        <li>
+          <span class="sello"><IconoTipo tipo={t} /></span><b>{nombre(t)}</b>
+          <span class="piezas">
+            {#each ps as p (p.id)}<i class:puesta={puestas.has(p.id)} style:--c={color(p.nivel)} title={r.pieza(nombre(t), grado(p.nivel))}>{escalon(p.nivel).vuelta ? `+${escalon(p.nivel).vuelta}` : ''}</i>{/each}
+          </span>
+        </li>
+      {/each}
+    </ul>
   </div>
 
   {#if rel.pendiente && !relicarioFuego(s)}
@@ -158,6 +176,16 @@
   .llega li { display: flex; align-items: center; gap: 0.55rem; min-height: 2rem; font-size: 0.875rem; color: var(--escarcha); border-bottom: 1px solid var(--hielo-linea); }
   .sello { display: block; width: 1.1rem; height: 1.1rem; flex: none; }
 
+  /* El inventario: una fila por tipo, cada pieza un cuadrado de su color (la engarzada, con marco). Solo se mira. */
+  .inventario { width: 100%; max-width: 44rem; }
+  .inventario h2 small { margin-left: 0.4rem; font-size: 0.75rem; font-weight: 400; letter-spacing: 0; text-transform: none; }
+  .inventario li { display: grid; grid-template-columns: 1.1rem 6.5rem 1fr; align-items: center; gap: 0.55rem; min-height: 1.9rem; font-size: 0.875rem; border-bottom: 1px solid var(--hielo-linea); }
+  .piezas { display: flex; flex-wrap: wrap; gap: 0.25rem; }
+  .piezas i {
+    display: grid; place-items: center; min-width: 0.95rem; height: 0.95rem; padding-inline: 0.1rem; font-size: 0.5625rem; font-style: normal; font-weight: 700;
+    color: #10161c; background: var(--c);
+  }
+  .piezas i.puesta { outline: 2px solid #ffd8a8; outline-offset: 1px; }
   .eleccion { display: grid; justify-items: center; width: 100%; max-width: 44rem; }
   .tipos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; width: 100%; }
   .tipos button { display: grid; justify-items: center; gap: 0.15rem; padding: 0.6rem 1rem; }
@@ -183,6 +211,8 @@
     .multiplica button span::after { content: none; }
     .multiplica .total { grid-column: 1 / -1; padding: 0.2rem 0.1rem 0; }
     .llega li { min-height: 2rem; font-size: 0.8125rem; }
+    .inventario li { grid-template-columns: 1.1rem 5.5rem 1fr; min-height: 1.7rem; font-size: 0.8125rem; }
+    .inventario h2 small { display: block; margin: 0.1rem 0 0; }
     .pie { display: none; }
     .tipos { grid-template-columns: 1fr; gap: 0.35rem; }
     .tipos button { grid-template-columns: 1.25rem auto 1fr; justify-items: start; align-items: center; gap: 0 0.6rem; padding: 0.45rem 1rem; }

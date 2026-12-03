@@ -1,7 +1,10 @@
 // Engarces nv4 y Relicario de fuego (pedido de Feli, 2026-12-03): con "una de cada tipo" se engarza la mejor de cada tipo (no
 // dos Cauce); el Relicario de fuego trae una reliquia de cada tipo cada cada_s segundos, ya fusionadas, y las engarzadas rinden
 // × reliquias_x. Las partidas que tenían dos del mismo tipo se arreglan al cargar.
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+vi.mock('../src/ui/ajustes.svelte', () => ({ ajustes: { notacion: 'cientifica' } }))
+import { importar } from '../src/guardado/guardado'
+import REAL from '../docs/capa2/partidas/mi_partida_fin_capa1.txt?raw'
 import { CFG2, TIPOS, efectoTipo, equipadas, equiparMejores, estadoInicial, ordenarResumen, tick, type Pieza, type State } from '../src/core'
 
 const i0 = estadoInicial()
@@ -45,5 +48,15 @@ describe('Relicario de fuego', () => {
   it('las engarzadas rinden × reliquias_x', () => {
     const sin = equiparMejores(conDosCauce()), con = equiparMejores(conDosCauce(true))
     for (const t of TIPOS) expect(efectoTipo(con, t)).toBeCloseTo(efectoTipo(sin, t) * C.reliquias_x)
+  })
+})
+
+describe('Relicario: "Potencia a: la Arena"', async () => {
+  const { aporteReliquias } = await import('../src/ui/conexiones')
+  it('dice cuánto multiplican las engarzadas la producción, no ×1,00', () => {
+    const real = importar(REAL).estado // la partida real de fin de la Capa 1, con sus reliquias
+    const s = equiparMejores({ ...real, red: { ...real.red, engarces: 4 }, fuego: { ...real.fuego, fundiciones: 3, nodos: ['engarces'] } })
+    expect(aporteReliquias({ ...s, relicario: { ...s.relicario, equipadas: [] } })).toBe('×1,00')
+    expect(aporteReliquias(s)).not.toBe('×1,00')
   })
 })

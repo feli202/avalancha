@@ -28,7 +28,7 @@ Precios desde la auditoría del pulido (2026-12-01): los que el simulador del pu
 | Cristalografía | Cristal fundido | Cada Infinito suma 10 s de Vidrio | 1.545 | 4:55 |
 | Ruptura | Fusión del Infinito | Los Cristales pasan de 1e308 (las Brasas empiezan a escalar) | 1.545 | 4:54 |
 | Germen | Hielo y fuego | La Escarcha crece ×(1 + 0,5 × (T − 300)/1000) | 1.545 | 6:02 |
-| Engarces | Relicario de fuego | Inventario doble; una reliquia de cada tipo por Infinito, fusión y engarce solos | 1.704 | 6:30 |
+| Engarces | Relicario de fuego | Inventario doble; engarzadas ×1,5; una reliquia de cada tipo cada 5 s, fusión y engarce solos (una de cada tipo) | 1.704 | 6:30 |
 | Capilaridad | Convección | Flujo de los 8 estratos ×(1 + 0,5 × (T − 300)/1000) | 1.545 | 7:05 |
 | Sedimento II | Sedimento fundido | El exponente del Vidrio (0,01 × s_8) ×1,5 | 1.704 | 7:40 |
 | Defectos II | Fallas profundas | Abre las cargas 2–5 de los Defectos 5–8 | 2.568 | 7:39 |
@@ -59,7 +59,7 @@ El orden cambió respecto del punto de partida para seguir la tabla de ritmo: el
 
 ### Fase 7 (beta)
 
-- Funcionan también **Escarcha eterna**, **Hielo y fuego**, **Relicario de fuego**, **Deshielo automático** y **Engaste de lava** ([escarcha_reliquias.md](escarcha_reliquias.md)). `casilleros_x`, `espacios` y `niveles` en config (`engarces`, `engarces2`); el simulador lee los de Engaste.
+- Funcionan también **Escarcha eterna**, **Hielo y fuego**, **Relicario de fuego**, **Deshielo automático** y **Engaste de lava** ([escarcha_reliquias.md](escarcha_reliquias.md)). `casilleros_x`, `reliquias_x`, `cada_s`, `espacios` y `niveles` en config (`engarces`, `engarces2`); el simulador lee los de Engaste.
 
 ### Fase 9 (beta)
 

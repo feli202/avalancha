@@ -5,7 +5,7 @@ import { crecerEstratos, mejorarEstratosSolo } from './estratos'
 import { crecerEscarcha, escarchaActiva, escarchaEterna, mejorarEscarchaSola, puedeRomperEscarcha, romperEscarcha } from './escarcha'
 import { cargas1, colorSinEfecto, enDefecto, metaAlcanzada } from './defectos'
 import { ganarDefecto, infinito, infinitoAutoListo, sumarCristales } from './infinito'
-import { elegirSola, fusionarSolas } from './relicario'
+import { elegirSola, fusionarSolas, reliquiasPorTiempo } from './relicario'
 import { comprarRedSolo } from './red'
 import { avanzarVuelta, fundicionAutoLista, fundir, fundirVidrio, hornoEncendido, lupaSola, ritmoAuto, temperar, termostato } from './fuego'
 import { autoActivo, comprimir, puedeComprimir } from './compress'
@@ -102,6 +102,7 @@ export function tick(s: State, dt: number, autoInfinito = true): State {
     n.maxEnergia.log10() >= CFG.colores[n.coloresDesbloqueados].desbloqueo_log10
   )
     n.coloresDesbloqueados++
+  if (s.fuego.fundiciones > 0) n = reliquiasPorTiempo(n, s.fuego.vuelta, dt) // Relicario de fuego: una de cada tipo cada 5 s
   if (autoInfinito) n = sumarCristales(n, dt) // hito de Temperatura (Capa 2); fuera de línea no, como los Infinitos
   if (autoActivo(n, 'escarcha') && puedeRomperEscarcha(n)) n = romperEscarcha(n) // Deshielo
   n = deshieloSolo(n)
