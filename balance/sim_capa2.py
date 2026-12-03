@@ -120,7 +120,8 @@ class Fuego:
         return x
     def relic_x(F):
         rec = HOR['mejoras']['templado']['suma'] * F.horno['templado'] * (1 + PU['temple']['recocido'] * l10(1 + F.temple))  # Recocido
-        return (1 + rec + PU['temple']['reliquias'] * l10(1 + F.temple)) * (1 + MOT['efecto']['relicario'] * F.calor('relicario'))  # el Temple refuerza las reliquias engarzadas
+        x = (1 + rec + PU['temple']['reliquias'] * l10(1 + F.temple)) * (1 + MOT['efecto']['relicario'] * F.calor('relicario'))  # el Temple refuerza las reliquias engarzadas
+        return x * (RF['engarces']['reliquias_x'] if F.tiene('engarces') else 1)  # Relicario de fuego: reliquias x2
     def refrig_x(F):
         n = F.refrig + F.bon['refrig'] + (PU['nodos']['deshielo']['refrigerante_gratis'] if F.tiene('deshielo') else 0)
         return 1 + PU['refrigerante']['suma'] * n
@@ -176,6 +177,12 @@ def tick(A, dt, human, t):
         F.sumar_temple(d, F.t0 + t); F.alto = False; F.pico = F.Ta; F.ciclos += 1
         F.t_temple.append((F.t0 + t, F.temple))
         while F.t_temple[0][0] < F.t0 + t - 1200: F.t_temple.pop(0)
+    if F.tiene('engarces'):  # Relicario de fuego: una reliquia de cada tipo cada cada_s segundos, fusion y engarce solos
+        F.rel_acc = getattr(F, 'rel_acc', 0.0) + dt / RF['engarces']['cada_s']; n = int(F.rel_acc)
+        if n:
+            F.rel_acc -= n
+            for k in TIPOS: A.P.relic[k] += n
+            A.P.equipped = engarzar(A.P)
     A.m['pilaX'] = 1 + MOT['efecto']['pila'] * F.calor('pila')
 
 class Jugador(S.Player):
@@ -504,8 +511,14 @@ def reliquias(F, P, A):
         for _ in range(P.v('engarces', 'reliquias_por_infinito', 1)): S.pick_relic(P, A)
         return
     for t in TIPOS: P.relic[t] += 1
-    pz = [(t, n) for t in TIPOS for n in P.pieces(t)]
-    P.equipped = sorted(pz, key=lambda p: (-p[1], p not in P.equipped, TIPOS.index(p[0])))[:P.slots()]
+    P.equipped = engarzar(P)
+def engarzar(P):
+    """una de cada tipo (la mejor), y con espacios de sobra las mejores que queden (como equiparMejores del juego)"""
+    pz = sorted([(t, n) for t in TIPOS for n in P.pieces(t)], key=lambda p: (-p[1], TIPOS.index(p[0])))
+    una = [next(p for p in pz if p[0] == t) for t in TIPOS if any(p[0] == t for p in pz)]
+    resto = list(pz)
+    for p in una: resto.remove(p)
+    return (una + resto)[:P.slots()]
 def estratos_llenos(P):
     if P.red['estratos'] < 1 or P.est_open >= 8: return
     sep = P.sep(); s8 = L2['escalado']['estratos_llenos_s8']

@@ -166,7 +166,9 @@
    "nombre": "Relicario de fuego",
    "precio": 1704,
    "casilleros_x": 2,
-   "_engarces": "inventario x casilleros_x; cada Infinito una reliquia de cada tipo, fusion y engarce solos"
+   "reliquias_x": 1.5,
+   "cada_s": 5,
+   "_engarces": "inventario x casilleros_x; reliquias engarzadas x reliquias_x; una reliquia de cada tipo cada cada_s segundos, fusion y engarce solos (una de cada tipo)"
   },
   "capilaridad": {
    "nombre": "Conveccion",
