@@ -5,7 +5,7 @@ Procedimientos paso a paso: skills `/publicar-pages` y `/zip-itch` (`.claude/ski
 ## Dónde está
 
 - **GitHub Pages**: https://feli202.github.io/avalancha/ — rama `main` del repo `feli202/avalancha` con **solo la build** (`dist/*` + `.nojekyll`). El código fuente va en `master`.
-- **itch.io**: https://exponent-games.itch.io/avalanche (zip `release/itch/avalancha-web.zip`, rutas con `/`, `scripts/zip.py`).
+- **itch.io**: https://exponent-games.itch.io/avalanche (zip `release/2.0/avalancha-web.zip`, rutas con `/`, `scripts/zip.py`).
 - **galaxy.click**: zip en inglés `release/galaxy/avalancha-galaxy-en.zip` (sus reglas piden zip, no embed).
 - Discord: https://discord.gg/8qEt7E6AV. Textos de tiendas y redes: `release/`.
 

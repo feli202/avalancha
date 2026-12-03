@@ -5,12 +5,14 @@ description: Armar los zip de Avalancha para itch.io y galaxy.click y probarlos 
 
 # Zip para itch.io y galaxy.click
 
+Cada versión tiene su carpeta con todo junto (zip, textos, capturas, branding): hoy `release/2.0/`. En una versión nueva, cambiar la carpeta en los comandos.
+
 Los zip no van a git (`release/**/*.zip`). Siempre con `scripts/zip.py`: escribe rutas con `/` y verifica `index.html` en la raíz. **Nunca `Compress-Archive`** (guarda `\` y el juego queda en negro en itch).
 
 1. itch.io (idioma según el ajuste del jugador):
    ```bash
    npm run build
-   python scripts/zip.py release/itch/avalancha-web.zip
+   python scripts/zip.py release/2.0/avalancha-web.zip
    ```
    (`npm run zip` hace build + zip a `marketing/itch/avalancha-web.zip`.)
 2. galaxy.click (entra en inglés), y después volver a la build normal para no dejar `dist/` en inglés:

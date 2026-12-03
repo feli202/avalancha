@@ -54,7 +54,7 @@ galaxy.click no publica los tamaños de la miniatura: en el formulario de subida
 
 ```bash
 npm run zip
-python scripts/zip.py release/itch/avalancha-web.zip
+python scripts/zip.py release/2.0/avalancha-web.zip
 ```
 
 ```bash

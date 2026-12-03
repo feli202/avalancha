@@ -15,5 +15,4 @@ Everything is in English. Every image is a real render of the game: screenshots 
 | `gifs/engine-640.gif`, `gifs/hot-pile-720.gif` | Devlog (Engine and Temperature sections). |
 | `screenshots/NN-*-1920x1080.png` | itch.io screenshots (desktop) and devlog. |
 | `screenshots/mobile-*-1080x1920.png` | itch.io screenshots (mobile). |
-
-The playable zip is `release/itch/avalancha-web.zip` (not in git: `python scripts/zip.py release/itch/avalancha-web.zip` after `npm run build`).
+| `avalancha-web.zip` | itch.io → Upload (HTML, "This file will be played in the browser"). Not in git: `python scripts/zip.py release/2.0/avalancha-web.zip` after `npm run build`. |
