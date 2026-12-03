@@ -9,7 +9,7 @@ Everything is in English. Every image is a real render of the game: screenshots 
 | `reddit_post_2.0_en.md` | r/incremental_games (title + text). |
 | `tags.txt` | Genre, tags and the AI question on itch.io ("code and text"). |
 | `branding/banner-1920x480.png` (`960x240`) | itch.io page banner, Discord / Reddit header. |
-| `branding/avatar-1080x1080.png` (`512x512`) | Profile picture for the game (Discord, Reddit, socials). |
+| `branding/avatar-630x500.png` (`1260x1000` for sharp screens) | Profile picture for the game: the four layers as rings around the logo. |
 | `branding/cover-1260x1000.png` (`630x500`) | itch.io cover image, devlog cover. |
 | `gifs/smelt-720.gif` | Above the description, and the Reddit post. |
 | `gifs/engine-640.gif`, `gifs/hot-pile-720.gif` | Devlog (Engine and Temperature sections). |
