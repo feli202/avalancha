@@ -70,9 +70,13 @@
   .num { color: color-mix(in srgb, currentColor 75%, transparent); }
 
   @media (max-width: 760px) {
-    /* Si no entra, cada grupo en su renglón (nunca ensancha la pantalla). */
-    .conexiones { justify-self: stretch; flex-wrap: wrap; justify-content: center; min-width: 0; gap: 0.3rem 1rem; font-size: 0.6875rem; }
-    .lado { flex-wrap: wrap; justify-content: center; min-width: 0; flex: 0 1 auto; }
+    /* Un solo renglón: si no entra, se corre de costado dentro de su caja (nunca ensancha la pantalla ni le come alto a la Red). */
+    .conexiones {
+      justify-self: stretch; justify-content: safe center; min-width: 0; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
+      gap: 0.75rem; padding-inline: 0.6rem; font-size: 0.6875rem;
+      mask-image: linear-gradient(90deg, transparent, #000 0.6rem, #000 calc(100% - 0.6rem), transparent);
+    }
+    .conexiones::-webkit-scrollbar { display: none; }
     .lado { gap: 0.2rem; }
     .rotulo { font-size: 0.6875rem; margin-right: 0; }
     .boca svg { display: none; }
