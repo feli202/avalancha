@@ -1,14 +1,14 @@
 # Capa 4 · Dirección de arte
 
-**Un atlas estelar científico, no un fondo de pantalla espacial.** Cada pantalla es una lámina: negro, líneas finas color papel, escalas que miden algo y una sola cosa que emite luz, la estrella. Donde este doc choque con la estética de `supernova.md` ("azul y celeste hacia afuera", "polvo azul"), manda este.
+**Un atlas estelar científico, no un fondo de pantalla espacial, hecho con la calidad de las Capas 1–3.** Misma familia (barra de capas, cabecera, pestañas, placas y gemas, Space Grotesk), con material propio: vidrio negro grabado, escalas que miden algo y una sola cosa que emite luz, la estrella. Todo lo que se mira se dibuja con shaders a los píxeles reales de la pantalla: en 4K hay más detalle, no lo mismo agrandado. Donde este doc choque con la estética de `supernova.md` ("azul y celeste hacia afuera", "polvo azul"), manda este.
 
 La prueba de cada decisión: **si se puede borrar sin perder un dato, se borra.** Si una pantalla se pudiera usar en otro juego espacial, está mal.
 
 ## Prohibido
 
-- Degradés violeta-azul-rosa. En general, cualquier degradé: los pasos son planos o tramados.
+- Degradés violeta-azul-rosa. Un degradé solo vale si es luz de la estrella que cae.
 - Nebulosas genéricas, campos de estrellas aleatorios, destellos de lente.
-- Neón, `box-shadow`/`text-shadow` de color, brillos en todo.
+- Neón (líneas gruesas con halo), `text-shadow` de color, brillos en todo.
 - Glassmorphism (`backdrop-filter`, paneles translúcidos), tarjetas redondeadas.
 - Íconos de librería y emojis.
 - Tipografías "futuristas" (Orbitron, Exo, Rajdhani y parecidas).
@@ -17,24 +17,23 @@ La prueba de cada decisión: **si se puede borrar sin perder un dato, se borra.*
 
 ## Sí
 
-### La estrella
-- **Es la pila de arena de verdad** (`Pila` de la Capa 1), pixelada, en píxeles enteros. No hay un sprite de estrella.
-- Color de **cuerpo negro real** de su temperatura (`cuerpoNegro(T)`): 5.778 K es blanco apenas cálido, no amarillo; desde unos 10.000 K vira a azul y hacia 10^8 K casi no cambia más. En la Capa 4 la estrella nunca es violeta ni celeste flúor.
-- La altura de cada celda da el nivel de brillo (así se lee el mandala). Los niveles son fijos y se mezclan con **trama de Bayer de 8×8**. Los granos más brillantes se queman hacia el blanco, como en una placa sobreexpuesta.
-- El borde es más oscuro y más frío que el centro (oscurecimiento de limbo). La corona son puntos sueltos, cada vez más ralos, hasta 1,45 radios. En el Vacío no hay corona.
-- Mandala: hay cantidades de granos que se leen mejor (6.500 en el celular y 12.000 en la PC). Elegirlas mirando.
+### La estrella (`render/estrella.ts`, WebGL2)
+- **Es la pila de arena de verdad.** No hay un sprite. Se usa la pila resuelta más grande (`assets/pilas.bin`, hasta 518.892 granos) que dé 1,1 píxeles reales por celda: por eso en 4K aparecen los triángulos fractales.
+- **Cada altura es una temperatura**: 0 granos a 0,5 T, 2 a 0,72 T, 3 a T, 1 a 1,45 T, cada una con su color de **cuerpo negro real** (`cuerpoNegro`). El tono de las celdas menos brillantes está exagerado a propósito (`TONO`): con el color exacto la estrella parecía de piedra.
+- 5.778 K es blanco apenas cálido, no amarillo; desde unos 10.000 K vira a azul y hacia 10^8 K casi no cambia más. Nunca violeta ni celeste flúor.
+- Bola con oscurecimiento de limbo, el centro sobreexpuesto, relieve en cada grano, convección lenta y una onda cada 9 s que nace en el centro y sigue por el pozo. Corona con plumas y espículas. **En el Vacío no hay corona**, ni bola: la pila plana.
 
 ### La luz
 - **Sale solo de la estrella.** Las líneas cerca de ella son más claras y se apagan con la distancia. Lo que recibe su luz de lleno (rayos de la Gravedad, la cifra principal, el botón de la acción principal, lo activo) lleva su color; todo lo demás es papel.
-- Las únicas excepciones son datos: los espectros y el ensayo a la llama. Van sin resplandor.
+- Las únicas excepciones son datos: los espectros y el ensayo a la llama. Llevan solo el velo que deja una línea fuerte en una placa.
 
 ### Paleta (`render/tokens.ts`)
 | Token | Qué es | Uso |
 | --- | --- | --- |
-| `--c4-negro` | `#000` | fondo, siempre liso |
+| `--c4-fondo` | la luz de la estrella, 0,014 a 0,075 | fondo: negro con apenas aire; en el Vacío, `#000` liso |
 | `--c4-estrella` | cuerpo negro a T | la estrella y lo que ilumina de lleno |
-| `--c4-tinta` | papel, 0,92 | texto |
-| `--c4-media` | papel, 0,68 | texto secundario (pasa 4,5:1) |
+| `--c4-tinta` | papel, 0,95 | texto |
+| `--c4-media` | papel, 0,66 | texto secundario (pasa 4,5:1) |
 | `--c4-linea` | papel, 0,38 | ejes, marcos, botones |
 | `--c4-fina` | papel, 0,17 | retícula; nunca texto que haya que leer |
 
@@ -43,7 +42,7 @@ El papel toma un 0,22 de la luz de la estrella: cambia con la Temperatura sin vo
 ### Elementos
 - **Cada elemento se reconoce por su espectro de emisión real** (átomo neutro, 380–780 nm), con cada línea en su lugar y su color. Datos: `src/capas/capa4/espectros.json`, de [NIST ASD](https://physics.nist.gov/asd) (doi:10.18434/T4W30F). Son datos fácticos: se citan en los Créditos.
 - El que no se tiene muestra las mismas líneas en gris, como una placa sin color. El color aparece al fabricarlo.
-- **Ensayo a la llama** en alcalinos y alcalinotérreos: el símbolo toma ese color y la ficha muestra la llama tramada. Litio carmesí, Sodio amarillo, Potasio lila, Calcio rojo ladrillo. **Berilio y Magnesio no tiñen la llama:** van en papel. Los tonos se eligieron a ojo contra la descripción de los manuales; no salen de una medición.
+- **Ensayo a la llama** en alcalinos y alcalinotérreos: el símbolo toma ese color y la ficha se enciende con él y muestra la llama (`render/llama.ts`). Litio carmesí, Sodio amarillo, Potasio lila, Calcio rojo ladrillo. **Berilio y Magnesio no tiñen la llama:** van en papel. Los tonos se eligieron a ojo contra la descripción de los manuales; no salen de una medición.
 - La tabla usa sus huecos reales: en el de arriba va la ficha con el espectro grande y su escala en nm; en el de abajo, el Núcleo. En vertical se acuesta (grupos en filas) y entra entera sin zoom.
 
 ### Constelación
@@ -54,14 +53,17 @@ El papel toma un 0,22 de la luz de la estrella: cambia con la Temperatura sin vo
 - Pendiente para el prompt 6: elegir las 25 estrellas. El rombo de la Red no existe en el cielo, así que hay que buscar una región cuyas vecindades respeten qué nodo abre a cuál.
 
 ### Líneas, escalas y retículas
-- Líneas de 1 px, color papel. El pozo de la Gravedad son **curvas de nivel** del potencial, como en un mapa topográfico: donde se juntan, cae a pique. Nada de grilla de malla en perspectiva.
+- Líneas de 1 px, color papel. El pozo de la Gravedad son **curvas de nivel** del potencial, como en un mapa topográfico: donde se juntan, cae a pique. La tela es una malla 3D (`render/pozo.ts`) que solo se ve por la luz que le da la estrella; **sin meridianos**: con ellos era la grilla de ciencia ficción de siempre. Los rayos son hilos finos con granos de luz que viajan hacia afuera.
 - Cada escala mide un dato del juego: la regla del Colapso cuenta Colapsos arriba y kelvin abajo (logarítmica), el transportador del Vacío está en radianes, la escala del pozo en radios de la estrella.
-- Rótulos con halo negro sobre las líneas, como en cartografía.
+- La escena ocupa toda la pantalla y se apaga detrás de la cabecera y de la regla.
+
+### Material (`render/vacio.css`)
+- `.placa.vacio` y `.gema.vacio`: las formas de `hielo.css` en vidrio negro pulido, con el canto encendido por la estrella. `--luz-de` cambia de quién viene la luz (la ficha del Sodio, de su llama).
 
 ### Tipografía
-- **Lekton** (OFL 1.1, `@fontsource/lekton`): monoespaciada, de trazo fino y parejo, angosta. Una sola familia en toda la capa.
-- Escala: 13 marcas · 15 texto · 22 · 34 títulos · 64–88 la cifra de la pantalla. Mínimo 13 px para lo que hay que leer; 11–12 solo en marcas de escala.
-- Sin mayúsculas espaciadas. Lekton no trae griego: π, λ o ☉ se dibujan o se escriben con palabras.
+- **Space Grotesk** para todo, como en las otras capas: la cifra grande arriba a la izquierda, 600, del color de la estrella.
+- **Lekton** (OFL 1.1, `@fontsource/lekton`) solo para lo que mide: escalas, longitudes de onda, número atómico (clase `.esc`). No trae griego.
+- Mínimo 13 px para lo que hay que leer; 10–12 solo en marcas y nombres dentro de una celda.
 
 ### Vacío a propósito
 - Mucho negro sin nada. En el Vacío no hay barra de capas: quedan la pila, la cifra y la salida.
@@ -69,6 +71,7 @@ El papel toma un 0,22 de la luz de la estrella: cambia con la Temperatura sin vo
 
 ## Qué hay hecho
 
-- `src/capas/capa4/render/`: `color.ts` (cuerpo negro y longitud de onda), `espectro.ts`, `estrella.ts`, `tokens.ts`. Test: `tests/capa4_color.test.ts`, contra el iluminante A de la CIE, tablas de cuerpo negro publicadas y líneas conocidas.
-- **Lámina de prueba** (solo con `npm run dev`, no entra en el build): `http://localhost:5173/src/capas/capa4/lamina/index.html`. Tres maquetas quietas con datos de ejemplo y un control de temperatura. Capturas: `node scripts/capturas-capa4.mjs` → `capturas/capa4_arte/`.
+- `src/capas/capa4/render/`: `color.ts` (cuerpo negro y longitud de onda; test `tests/capa4_color.test.ts`), `tokens.ts`, `vacio.css`, `gl.ts` (bucle a 30 cuadros como mucho, nada con la pestaña oculta, libera al salir, quieto con "reducir movimiento"), `estrella.ts`, `pozo.ts`, `espectro.ts` (un solo contexto para las 27 placas), `llama.ts`.
+- **Lámina de prueba** (solo con `npm run dev`, no entra en el build): `http://localhost:5173/src/capas/capa4/lamina/index.html`. Tres maquetas con datos de ejemplo y un control de temperatura. Capturas: `node scripts/capturas-capa4.mjs` → `capturas/capa4_arte/`.
+- **Rendimiento** (AMD Radeon integrada, cuadro completo): Colapso 4,8 ms en 1366×768 y 20,6 ms en 3840×2160; Elementos y Vacío, menos de 3 ms. El tope a 30 cuadros es 33 ms. Falta medir en un celular real.
 - Cada pantalla nueva de la capa pasa primero por esta lámina.

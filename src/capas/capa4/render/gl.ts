@@ -1,0 +1,74 @@
+// Lo mínimo de WebGL2 para las escenas de la Capa 4: programa, triángulo de pantalla, bucle a 30 cuadros y liberar al salir.
+import type { Attachment } from 'svelte/attachments'
+
+export const PANTALLA = `#version 300 es
+void main() { gl_Position = vec4(vec2(gl_VertexID & 1, gl_VertexID >> 1) * 4.0 - 1.0, 0.0, 1.0); }`
+
+/** Ruido de valor y utilidades de color, comunes a todos los shaders de la capa. Los colores se calculan en luz lineal. */
+export const COMUN = `#version 300 es
+precision highp float;
+float hash(vec2 p) { vec3 q = fract(p.xyx * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+float ruido(vec2 x) {
+  vec2 i = floor(x), f = fract(x);
+  f = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+  return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
+}
+float fbm(vec2 x) { float s = 0.0, a = 0.5; for (int i = 0; i < 4; i++) { s += a * ruido(x); x = mat2(1.6, 1.2, -1.2, 1.6) * x + 7.3; a *= 0.5; } return s; }
+vec3 hombro(vec3 x) { float m = max(max(x.r, x.g), x.b); return m > 0.75 ? mix(x * (0.75 + 0.25 * (1.0 - exp(-(m - 0.75) / 0.25))) / m, vec3(1), 0.55 * (1.0 - exp(-max(0.0, m - 1.0) * 0.9))) : x; }
+vec3 srgb(vec3 c) { return mix(12.92 * c, 1.055 * pow(max(c, vec3(1e-6)), vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c)); }
+// Luz lineal a pantalla, con un grano de menos de un nivel: sin esto los halos hacen escalones en una pantalla 4K.
+vec3 salida(vec3 c) { return max(vec3(0), srgb(hombro(c)) + (hash(gl_FragCoord.xy) - 0.5) / 255.0); }
+`
+
+export type Uniformes = Record<string, WebGLUniformLocation>
+export function programa(gl: WebGL2RenderingContext, vert: string, frag: string) {
+  const prog = gl.createProgram()
+  for (const [tipo, src] of [[gl.VERTEX_SHADER, vert], [gl.FRAGMENT_SHADER, frag]] as const) {
+    const sh = gl.createShader(tipo)!
+    gl.shaderSource(sh, src)
+    gl.compileShader(sh)
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(gl.getShaderInfoLog(sh) ?? 'shader')
+    gl.attachShader(prog, sh)
+  }
+  gl.linkProgram(prog)
+  const u: Uniformes = {}
+  for (let i = 0, n = gl.getProgramParameter(prog, gl.ACTIVE_UNIFORMS) ?? 0; i < n; i++) {
+    const nombre = gl.getActiveUniform(prog, i)!.name
+    u[nombre.replace('[0]', '')] = gl.getUniformLocation(prog, nombre)!
+  }
+  return { prog, u }
+}
+
+/** `t` en segundos; con "Reducir movimiento" queda fijo en un momento lindo. */
+export type Pintar = (w: number, h: number, dpr: number, t: number) => void
+
+/**
+ * Una escena viva sobre un canvas, a los píxeles reales de la pantalla (4K incluido). A lo sumo 30 cuadros por segundo, nada si la
+ * pestaña está oculta, y el contexto se suelta al salir. Lo que `pintar` lee puede cambiar cuando quiera: se lee en cada cuadro.
+ */
+export const escena = (armar: (gl: WebGL2RenderingContext) => Pintar): Attachment<HTMLCanvasElement> => (el) => {
+  const gl = el.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false })
+  if (!gl) { console.warn('WebGL2 no disponible: la escena de la Capa 4 no se dibuja'); return }
+  let pintar = armar(gl), id = 0, antes = -1e9
+  const quieto = matchMedia('(prefers-reduced-motion: reduce)')
+  const cuadro = (ms: number) => {
+    id = requestAnimationFrame(cuadro)
+    if (ms - antes < (quieto.matches ? 240 : 31) || gl.isContextLost()) return
+    antes = ms
+    const w = Math.round(el.clientWidth * devicePixelRatio), h = Math.round(el.clientHeight * devicePixelRatio)
+    if (!w || !h) return
+    if (el.width !== w || el.height !== h) { el.width = w; el.height = h }
+    gl.viewport(0, 0, w, h)
+    pintar(w, h, devicePixelRatio, quieto.matches ? 12 : ms / 1000)
+  }
+  const perdido = (e: Event) => e.preventDefault(), vuelto = () => { pintar = armar(gl) }
+  el.addEventListener('webglcontextlost', perdido)
+  el.addEventListener('webglcontextrestored', vuelto)
+  id = requestAnimationFrame(cuadro)
+  return () => {
+    cancelAnimationFrame(id)
+    el.removeEventListener('webglcontextlost', perdido)
+    el.removeEventListener('webglcontextrestored', vuelto)
+    gl.getExtension('WEBGL_lose_context')?.loseContext()
+  }
+}

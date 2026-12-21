@@ -1,130 +1,132 @@
 <script lang="ts">
   // Maqueta 1: el Colapso con la Gravedad (docs/capa4/colapso.md). Números de ejemplo, coherentes con las fórmulas del diseño:
   // T_req(n) = 5778·1,4^(n−1); Masa = M·(T/T_req)³; Gravedad ^(1 + 0,05·log10(1 + Masa)).
-  import { lienzo } from './lienzo'
+  import IconoCapa from '../../../ui/IconoCapa.svelte'
+  import { ICONOS } from '../../../ui/iconos'
   import { css, cuerpoNegro } from '../render/color'
+  import { crearEstrella, pilaPara, type Foto } from '../render/estrella'
+  import { escena } from '../render/gl'
+  import { crearPozo, enPantalla, type Vista } from '../render/pozo'
   import { papel } from '../render/tokens'
-  import { dibujarEstrella, pilaDe } from '../render/estrella'
 
   const { T }: { T: number } = $props()
   const M_MS = 10
   const tReq = (n: number) => 5778 * 1.4 ** (n - 1)
   const nDe = (t: number) => 1 + Math.log(t / 5778) / Math.log(1.4)
   const N = $derived(Math.max(1, Math.floor(nDe(T) + 1e-6))) // el Colapso que esta vuelta ya puede hacer
-  const gana = $derived(Math.max(0, Math.floor(M_MS * (T / tReq(N)) ** 3 + 1e-6)))
+  const gana = $derived(T < tReq(N) - 0.5 ? 0 : Math.floor(M_MS * (T / tReq(N)) ** 3 + 1e-6))
   // El primero, sin masa todavía; después, una partida con 212 masas solares.
-  const EJ = $derived(N === 1 ? { masa: 0, da: ['^1,05', '×1,5', '×1,2', '×1,2', '×1,1'], D: 1.15 } : { masa: 212, da: ['^1,116', '×48', '×3,2', '×2,1', '×1,4'], D: 1.9 })
+  const EJ = $derived(N === 1 ? { da: ['^1,05', '×1,5', '×1,2', '×1,2', '×1,1'], D: 1.5 } : { da: ['^1,116', '×48', '×3,2', '×2,1', '×1,4'], D: 2.6 })
   const k = (t: number) => Math.round(t).toLocaleString('es-AR')
 
   let W = $state(0), H = $state(0), A = $state(0)
   const vertical = $derived(W < 700)
-  // El pozo: potencial de una masa blanda, z = −D/√(1 + (ρ/a)²), en radios de la estrella. La cámara mira desde INC sobre la tela.
-  const D = $derived(EJ.D), a = 1.25, INC = (31 * Math.PI) / 180
-  const px = $derived(vertical ? 2 : 3) // lado de cada grano, en px de pantalla
-  const foto = $derived(pilaDe(vertical ? 6500 : 12000))
-  const R = $derived(foto.radio * px)
-  const cx = $derived(Math.round(W * 0.5)), cy = $derived(Math.round(H * (vertical ? 0.6 : 0.56)))
-  const z = (r: number) => -D / Math.sqrt(1 + (r / a) ** 2)
-  /** Altura en pantalla del centro de la curva de radio r. La estrella apoya en el fondo. */
-  const yDe = (r: number) => cy - (z(r) + D - 0.55) * Math.cos(INC) * R
-  const punto = (r: number, g: number) => [cx + r * R * Math.cos(g), yDe(r) + r * R * Math.sin(g) * Math.sin(INC)] as const
-
-  // Curvas de nivel del pozo, a igual diferencia de potencial: donde se juntan, la tela cae a pique.
-  const CURVAS = $derived(Array.from({ length: 30 }, (_, i) => { const v = D * (0.93 - i * 0.0292); return a * Math.sqrt((D / v) ** 2 - 1) }))
+  const R = $derived(vertical ? Math.min(W * 0.245, H * 0.13) : Math.min(H * 0.185, W * 0.13))
+  const vista = $derived<Vista>({ x: vertical ? W / 2 : (W + 80) / 2, y: H * (vertical ? 0.475 : 0.6), R, D: EJ.D, A: 1.3, alto: vertical ? 0.66 : 0.56, dist: 20 })
   const g = (x: number) => (x * Math.PI) / 180
+  /** Hasta dónde llega un rayo: lo más lejos que se pueda sin que el rótulo se salga de la escena ni pise la cabecera. */
+  const largo = (gr: number) => {
+    const m = vertical ? 68 : 170, techo = (vertical ? H * 0.29 : 222) + (gr === g(270) ? 24 : 0)
+    let r = 1.6
+    for (; r < 6; r += 0.05) { const [x, y] = enPantalla(vista, r, gr); if (x < m + (vertical ? 0 : 90) || x > W - m || y < techo) break }
+    return r
+  }
   const RAYOS = $derived([
-    { que: 'Arena', da: EJ.da[0], g: g(270), hasta: vertical ? 3.5 : 2.9, ancla: 'middle' },
-    { que: 'Cristales', da: EJ.da[1], g: g(vertical ? 214 : 207), hasta: vertical ? 2.75 : 3.7, ancla: 'end' },
-    { que: 'Brasas', da: EJ.da[2], g: g(vertical ? 326 : 333), hasta: vertical ? 2.75 : 3.7, ancla: 'start' },
-    { que: 'Vidrio', da: EJ.da[3], g: g(vertical ? 142 : 164), hasta: vertical ? 2.6 : 3.7, ancla: 'end' },
-    { que: 'Temperatura', da: EJ.da[4], g: g(vertical ? 38 : 16), hasta: vertical ? 2.6 : 3.7, ancla: 'start' },
-  ])
-  /** Donde el rayo asoma detrás del disco. */
-  const sale = (gr: number) => { let r = 1.05; while (Math.hypot(punto(r, gr)[0] - cx, punto(r, gr)[1] - cy) < R * 1.06) r += 0.02; return r }
-  const camino = (gr: number, r0: number, r1: number) => 'M' + Array.from({ length: 40 }, (_, i) => punto(r0 + ((r1 - r0) * i) / 39, gr).map((v) => v.toFixed(1)).join(' ')).join('L')
+    { que: 'Arena', icono: 'pila', g: g(270) },
+    { que: 'Cristales', icono: 'cristalizacion', g: g(vertical ? 213 : 212) },
+    { que: 'Brasas', icono: 'brasa', g: g(vertical ? 327 : 328) },
+    { que: 'Vidrio', icono: 'estratos', g: g(vertical ? 146 : 171) },
+    { que: 'Temperatura', icono: 'temple', g: g(vertical ? 34 : 9) },
+  ].map((r, i) => { const hasta = largo(r.g); return { ...r, hasta, da: EJ.da[i], p: enPantalla(vista, hasta, r.g) } }))
+
+  let foto = $state.raw<Foto>()
+  $effect(() => { if (R) pilaPara(R * devicePixelRatio).then((f) => (foto = f)) })
+  const pintar = escena((gl) => {
+    const pozo = crearPozo(gl), estrella = crearEstrella(gl)
+    return (w, h, dpr, t) => {
+      pozo(vista, T, papel(T), RAYOS, w, h, dpr, t)
+      estrella({ foto, T, x: vista.x, y: vista.y, R, corona: 1, esfera: 1 }, w, h, dpr, t)
+    }
+  })
+  /** Marcas de distancia sobre la tela, hacia el que mira. */
+  const MARCAS = $derived([2, 3, 4].map((r) => ({ r, p: enPantalla(vista, r, Math.PI / 2) })).filter(({ p }) => p[1] > vista.y + R + 14 && p[1] < H - (vertical ? 268 : 140)))
 
   // La regla de abajo: arriba cuenta Colapsos, abajo kelvin. 1,4 por paso, así que en escala logarítmica los Colapsos caen parejos.
-  const M = $derived(vertical ? 18 : 40)
-  const xn = (n: number) => M + ((n - 0.6) / 29.8) * (A - 2 * M)
+  const M = 6
+  const xn = (n: number) => M + ((n - 0.6) / 30.4) * (A - 2 * M)
 </script>
 
-<section>
-  <div class="escena" bind:clientWidth={W} bind:clientHeight={H}>
-    {#if W}
-      <svg width={W} height={H} aria-hidden="true">
-        {#each CURVAS as r}<ellipse {cx} cy={yDe(r)} rx={r * R} ry={r * R * Math.sin(INC)} fill="none" stroke={css(papel(T), Math.min(0.8, 0.1 + 1.5 / (0.8 + r) ** 1.7))} />{/each}
-      </svg>
-      <canvas {@attach lienzo((ctx, _w, _h, dpr) => dibujarEstrella(ctx, foto, T, cx * dpr, cy * dpr, px * dpr, 1.45))}></canvas>
-      <svg width={W} height={H}>
-        {#each vertical ? [5, 9] : [4, 6, 8] as r}{@const [x, y] = punto(r, Math.PI / 2)}
-          <path d="M{x - 5} {y}h10" stroke="var(--c4-tinta)" /><text class="marca" x={x + 10} y={y + 4}>{r}{r < 6 && (vertical || r === 4) ? ' radios' : ''}</text>
-        {/each}
-        {#each RAYOS as r}
-          {@const [x, y] = punto(r.hasta, r.g)}
-          {@const lado = r.ancla === 'middle' ? 0 : r.ancla === 'end' ? -10 : 10}
-          <path d={camino(r.g, sale(r.g), r.hasta)} fill="none" stroke="var(--c4-estrella)" stroke-width="1.5" />
-          <g text-anchor={vertical ? (r.ancla === 'middle' ? 'middle' : r.ancla === 'end' ? 'start' : 'end') : r.ancla} transform="translate({vertical && lado ? (lado < 0 ? 16 : W - 16) : x + lado} {!lado ? y - 26 : vertical ? (r.g < 3 ? y + 42 : y - 28) : y + 4})">
-            <text class="da">{r.da}</text><text class="que" y="18">{r.que}</text>
-          </g>
-        {/each}
-      </svg>
-    {/if}
-    <header>
-      <h1>Gravedad</h1>
-      <p>{EJ.masa} masas solares.<span><br />Potencia las tres capas de abajo.</span></p>
-    </header>
-  </div>
+<section bind:clientWidth={W} bind:clientHeight={H}>
+  <canvas {@attach pintar}></canvas>
+  {#each MARCAS as { r, p }}<span class="marca esc" style:left="{p[0]}px" style:top="{p[1]}px">{r} radios</span>{/each}
+  {#each RAYOS as r}
+    <button class="rayo" class:arriba={r.que === 'Arena'} class:der={r.p[0] > vista.x + 9} class:abajo={vertical && r.g < Math.PI} style:left="{r.p[0]}px" style:top="{r.p[1]}px">
+      <b>{r.da}</b>
+      <span>{#if ICONOS[r.icono] && r.icono !== 'pila'}<svg viewBox="-8 -8 16 16" aria-hidden="true"><path d={ICONOS[r.icono]} /></svg>{:else}<IconoCapa id={r.icono} />{/if}{r.que}</span>
+    </button>
+  {/each}
 
-  <footer bind:clientWidth={A}>
-    {#if A}
-      <svg class="regla" width={A} height="112" aria-label="Temperatura de la vuelta contra lo que pide cada Colapso">
-        {#each { length: 30 } as _, i}
-          {@const n = i + 1}
-          <line x1={xn(n)} x2={xn(n)} y1={n % 5 && n !== N ? 44 : 38} y2="50" stroke="var(--c4-linea)" />
-          {#if n % 5 === 0 || n === 1}<text class="marca" x={xn(n)} y="33" text-anchor="middle">{n}</text>{/if}
-          <rect x={xn(n)} y="50" width={xn(n + 1) - xn(n) - (n < 30 ? 1 : 0)} height="9" fill={css(cuerpoNegro(tReq(n)), n + 1 <= nDe(T) ? 1 : 0.16)} />
-        {/each}
-        <rect x={xn(Math.floor(nDe(T)))} y="50" width={Math.max(0, xn(nDe(T)) - xn(Math.floor(nDe(T))))} height="9" fill="var(--c4-estrella)" />
-        {#each [4, 5, 6, 7, 8] as d}{@const x = xn(nDe(10 ** d))}
-          <line x1={x} x2={x} y1="59" y2="68" stroke="var(--c4-linea)" /><text class="marca" x={x} y="82" text-anchor="middle">10<tspan dy="-5" font-size="10">{d}</tspan><tspan dy="5">{d === 8 ? ' K' : ''}</tspan></text>
-        {/each}
-        <path d="M{xn(nDe(T))} 50l-5-9h10Z" fill="var(--c4-estrella)" />
-        <text class="aca" x={xn(nDe(T))} y="18" text-anchor={vertical && nDe(T) > 4 && nDe(T) < 26 ? 'middle' : nDe(T) > 26 ? 'end' : 'start'}>{k(T)} K</text>
-        <path d="M{xn(N)} 60v36" stroke="var(--c4-tinta)" /><text class="pide" x={xn(N) + 7} y="100">el Colapso {N} pide {k(tReq(N))} K</text>
-      </svg>
-    {/if}
-    <div class="accion">
-      <p><b>+{gana}</b> masas solares</p>
-      <button>Colapsar</button>
+  <footer>
+    <div class="regla" bind:clientWidth={A}>
+      {#if A}
+        <svg width={A} height="84" aria-label="Temperatura de la vuelta contra lo que pide cada Colapso">
+          {#each { length: 30 } as _, i}
+            {@const n = i + 1}
+            {@const hecho = n + 1 <= nDe(T)}
+            {@const x = xn(n)}{@const a = xn(n + 1) - x - 2}
+            <path d="M{x} 40l3-5h{a - 3}v7l-3 5h{3 - a}Z" fill={css(cuerpoNegro(tReq(n)), hecho ? 1 : 0.17)} />
+            {#if n === N && !hecho}<path d="M{x} 40l3-5h{Math.max(0, a * (nDe(T) % 1) - 3)}v7l-3 5h{Math.min(0, 3 - a * (nDe(T) % 1))}Z" fill="var(--c4-estrella)" />{/if}
+            {#if n % 5 === 0 || n === 1}<text class="esc" {x} y="26">{n}</text>{/if}
+          {/each}
+          {#each [4, 5, 6, 7, 8] as d}{@const x = xn(nDe(10 ** d))}
+            <line x1={x} x2={x} y1="51" y2="57" stroke="var(--c4-linea)" /><text class="esc" {x} y="70" text-anchor="middle">10<tspan dy="-5" font-size="10">{d}</tspan><tspan dy="5">{d === 8 ? ' K' : ''}</tspan></text>
+          {/each}
+          <path class="aca" d="M{xn(Math.max(0.6, nDe(T)))} 33l-5-8h10Z" />
+        </svg>
+      {/if}
+      <p>Colapso <b>{N}</b> · pide {k(tReq(N))} K</p>
     </div>
+    <button class="gema vacio" aria-disabled={T < tReq(N) - 0.5}><span>Colapsar</span><b>+{gana}</b><small>masas solares</small></button>
   </footer>
 </section>
 
 <style>
-  section { position: absolute; inset: 0; display: grid; grid-template-rows: 1fr auto; }
-  .escena { position: relative; min-height: 0; overflow: hidden; border-bottom: 1px solid var(--c4-linea); }
-  .escena svg, canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-  text { fill: var(--c4-media); font-size: 15px; paint-order: stroke; stroke: #000; stroke-width: 7px; stroke-linejoin: round; }
-  .da { fill: var(--c4-estrella); font-size: 30px; }
-  .que { fill: var(--c4-tinta); }
-  header { position: absolute; left: 0; top: 0; padding: 22px 26px 18px 28px; background: #000; border: solid var(--c4-linea); border-width: 0 1px 1px 0; }
-  h1 { margin: 0; font-size: 34px; font-weight: 400; line-height: 1; }
-  header p { margin: 8px 0 0; color: var(--c4-media); }
-  footer { position: relative; }
-  .regla { display: block; }
-  .marca { font-size: 13px; }
-  .regla text { stroke: none; }
-  .aca { fill: var(--c4-estrella); font-size: 18px; }
-  .pide { fill: var(--c4-tinta); }
-  .accion { display: flex; align-items: baseline; justify-content: flex-end; gap: 24px; padding: 0 40px 16px; margin-top: -18px; }
-  .accion p { margin: 0; }
-  .accion b { font-size: 30px; font-weight: 400; color: var(--c4-estrella); }
-  .accion button { min-width: 220px; height: 48px; border: 1px solid var(--c4-estrella); color: var(--c4-estrella); font-size: 20px; }
+  section { position: absolute; inset: 0; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .marca { position: absolute; translate: 0.5rem -50%; font-size: 0.8125rem; color: var(--c4-media); }
+  .marca::before { content: ''; position: absolute; right: calc(100% + 0.25rem); top: 50%; width: 0.5rem; height: 1px; background: var(--c4-linea); }
+  .rayo { position: absolute; translate: calc(-100% - 0.75rem) -50%; display: grid; justify-items: end; gap: 0.1rem; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+  .rayo.der { translate: 0.75rem -50%; justify-items: start; }
+  .rayo.arriba { translate: -50% calc(-100% - 0.7rem); justify-items: center; }
+  .rayo::before { content: ''; position: absolute; left: calc(100% + 0.75rem); top: 50%; width: 7px; height: 7px; translate: -50% -50%; rotate: 45deg; background: #000; border: 1.5px solid var(--c4-estrella); }
+  .rayo.der::before { left: -0.75rem; }
+  .rayo.arriba::before { left: 50%; top: calc(100% + 0.7rem); }
+  .rayo b { font-size: 1.875rem; font-weight: 600; line-height: 1; letter-spacing: -0.03em; color: var(--c4-estrella); }
+  .rayo span { display: flex; align-items: center; gap: 0.4rem; color: var(--c4-tinta); }
+  .rayo span :global(svg) { width: 1.05rem; height: 1.05rem; fill: none; stroke: #ff9d5c; stroke-width: 1.3; stroke-linejoin: round; }
+  .rayo span :global(svg[viewBox^='-12'] > *) { stroke-width: 0; }
+
+  /* La escena se apaga detrás de la cabecera y de la regla. */
+  section::after { content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none; background: linear-gradient(#000 8.5rem, transparent 15rem), linear-gradient(0deg, #000 6rem, transparent 12rem); opacity: 0.9; }
+  .marca, .rayo, footer { z-index: 1; }
+  footer { position: absolute; left: 7rem; right: 2rem; bottom: 1.5rem; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2.5rem; }
+  .regla svg { display: block; overflow: visible; }
+  .regla text { fill: var(--c4-media); font-size: 13px; }
+  .regla p { margin: 0; color: var(--c4-media); font-size: 0.9375rem; }
+  .regla b { color: var(--c4-tinta); font-weight: 600; }
+  .aca { fill: #fff; }
+  .gema { display: grid; grid-template-columns: auto auto; align-items: baseline; justify-content: center; column-gap: 0.75rem; min-width: 17rem; padding-block: 0.95rem; }
+  .gema span { font-size: 1.375rem; font-weight: 600; }
+  .gema b { font-size: 1.375rem; font-weight: 600; color: var(--c4-estrella); }
+  .gema small { grid-column: 1 / 3; font-size: 0.8125rem; color: var(--c4-media); }
   @media (orientation: portrait) {
-    header { padding: 14px 16px 12px; }
-    header span { display: none; }
-    h1 { font-size: 28px; }
-    .da { font-size: 24px; }
-    .accion { display: grid; justify-content: stretch; gap: 10px; padding: 0 16px 14px; margin: 0; }
+    section::after { background: linear-gradient(#000 11.5rem, transparent 16rem), linear-gradient(0deg, #000 14rem, transparent 19rem); }
+    .rayo b { font-size: 1.5rem; }
+    .rayo { translate: -50% calc(-100% - 0.6rem); justify-items: center; font-size: 0.875rem; }
+    .rayo.der { translate: -50% calc(-100% - 0.6rem); justify-items: center; }
+    .rayo::before, .rayo.der::before { left: 50%; top: calc(100% + 0.6rem); }
+    .rayo.abajo { translate: -50% 0.6rem; }
+    .rayo.abajo::before { top: -0.6rem; }
+    footer { left: 1rem; right: 1rem; bottom: calc(var(--nav) + 0.75rem); grid-template-columns: 1fr; gap: 0.6rem; }
   }
 </style>

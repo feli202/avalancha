@@ -1,0 +1,44 @@
+/* El material de la Capa 4: vidrio negro grabado, de la misma familia que el hielo y la brasa (hielo.css da la forma de .placa, .gema y
+   las pestañas). No brilla solo: la única luz es la de la estrella, que le pega en el canto. Los colores salen de tokens.ts. */
+.capa4 {
+  --luz-de: var(--c4-estrella);
+  /* Pulido: rayas finísimas, como las que deja el esmeril en un espejo de telescopio. */
+  --tex-pulido: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='160'%3E%3Cfilter id='a'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9 .012' numOctaves='2' seed='5' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .85 0 0 0 0 .9 0 0 0 0 1 .5 0 0 0 -.23'/%3E%3C/filter%3E%3Cfilter id='b'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' seed='8' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .8 0 0 0 0 .86 0 0 0 0 1 .7 0 0 0 -.4'/%3E%3C/filter%3E%3Crect width='320' height='160' filter='url(%23a)' opacity='.24'/%3E%3Crect width='320' height='160' filter='url(%23b)' opacity='.55'/%3E%3C/svg%3E");
+}
+.placa.vacio {
+  background: linear-gradient(155deg, color-mix(in srgb, var(--luz-de) 78%, transparent), color-mix(in srgb, var(--luz-de) 26%, transparent) 16%, rgb(255 255 255 / 0.07) 48%, rgb(255 255 255 / 0.05) 72%, color-mix(in srgb, var(--luz-de) 30%, transparent));
+}
+.placa.vacio::before {
+  background:
+    var(--luz, none),
+    radial-gradient(120% 75% at 12% -20%, color-mix(in srgb, var(--luz-de) 15%, transparent), transparent 58%),
+    var(--tex-pulido),
+    linear-gradient(180deg, rgb(15 17 23 / 0.94), rgb(5 6 9 / 0.96));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--luz-de) 26%, transparent), inset 0 24px 34px -28px color-mix(in srgb, var(--luz-de) 45%, transparent), inset 0 -20px 30px -20px rgb(0 0 0 / 0.8);
+}
+.placa.vacio::after { background: linear-gradient(90deg, color-mix(in srgb, var(--luz-de) 40%, #fff), color-mix(in srgb, var(--luz-de) 25%, transparent) 60%, transparent); }
+
+.gema.vacio {
+  --c: var(--luz-de);
+  background: linear-gradient(165deg,
+    color-mix(in srgb, color-mix(in srgb, var(--c) 45%, #fff) calc(45% + var(--encendido) * 35%), transparent),
+    color-mix(in srgb, var(--c) calc(22% + var(--encendido) * 38%), transparent) 28%,
+    color-mix(in srgb, var(--c) calc(8% + var(--encendido) * 16%), transparent) 62%,
+    color-mix(in srgb, var(--c) calc(18% + var(--encendido) * 42%), transparent));
+}
+.gema.vacio::before {
+  background:
+    radial-gradient(70% 90% at 50% 125%, color-mix(in srgb, var(--c) calc(var(--encendido) * 46%), transparent), transparent 74%),
+    radial-gradient(120% 70% at 50% -30%, color-mix(in srgb, var(--c) calc(6% + var(--encendido) * 9%), transparent), transparent 62%),
+    var(--tex-pulido),
+    linear-gradient(180deg, rgb(22 25 33 / 0.96), rgb(7 8 12 / 0.97));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2), inset 0 -1px 0 color-mix(in srgb, var(--c) calc(var(--encendido) * 60%), transparent), inset 0 -14px 20px -14px rgb(0 0 0 / 0.7);
+}
+.gema.vacio:is([aria-disabled='true'], :disabled) { color: var(--c4-media); background: linear-gradient(165deg, rgb(230 235 245 / 0.34), rgb(160 170 185 / 0.16) 35%, rgb(130 140 155 / 0.1) 70%, rgb(180 190 205 / 0.2)); }
+.gema.vacio:is([aria-disabled='true'], :disabled)::before { background: var(--tex-pulido), linear-gradient(180deg, rgb(27 30 37 / 0.96), rgb(14 16 21 / 0.97)); }
+
+/* Las pestañas de siempre, con la luz de esta estrella. */
+.capa4 .pestanas-hielo { --hielo: var(--luz-de); --escarcha: #fff; background-image: linear-gradient(90deg, color-mix(in srgb, var(--luz-de) 34%, transparent), color-mix(in srgb, var(--luz-de) 10%, transparent) 70%, transparent); }
+.capa4 .pestanas-hielo :is([aria-current], [aria-selected='true']) svg { fill: color-mix(in srgb, var(--luz-de) 18%, transparent); }
+/* Escalas y rótulos de medición: la letra de los instrumentos. */
+.capa4 .esc { font-family: var(--c4-escala); letter-spacing: 0; }

@@ -7,9 +7,12 @@
     <link rel="icon" href="data:," />
     <title>Lámina de arte · Capa 4</title>
     <style>
+      /* Lo mismo que el index.html del juego: la lámina se ve con sus colores y su letra. */
+      :root { --fondo: #07080f; --tinta: #e8e9f3; --tenue: rgb(232 233 243 / 0.6); --apagado: rgb(232 233 243 / 0.5); --borde: rgb(255 255 255 / 0.1); --ambar: #ffb547; --hielo: #9fe3f5; --escarcha: #eaf6ff; --noche: #04060d; color-scheme: dark; }
+      @media (orientation: portrait) and (max-width: 1100px) { :root { --nav: calc(3.75rem + env(safe-area-inset-bottom)); } }
       *, ::before, ::after { box-sizing: border-box; }
       html, body, #app { height: 100%; }
-      body { margin: 0; background: #000; overflow: hidden; -webkit-font-smoothing: antialiased; }
+      body { margin: 0; background: var(--fondo); color: var(--tinta); overflow: hidden; font-family: 'Space Grotesk', system-ui, sans-serif; -webkit-font-smoothing: antialiased; user-select: none; }
     </style>
   </head>
   <body>
