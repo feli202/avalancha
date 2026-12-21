@@ -1,6 +1,6 @@
 // El embudo de los Estratos (render/embudo.ts): arena que cae de verdad, sin crear ni perder granos por el camino.
 import { expect, test } from 'vitest'
-import { ALTO, ANCHO, BANDAS, Embudo, FONDO, VIDRIO, banda, capacidad } from '../src/render/embudo'
+import { ALTO, ANCHO, BANDAS, Embudo, FONDO, VIDRIO, banda, capacidad } from '../src/capas/capa2/render/embudo'
 
 const total = (e: Embudo) => e.celdas.reduce((s, v) => s + (v ? 1 : 0), 0)
 

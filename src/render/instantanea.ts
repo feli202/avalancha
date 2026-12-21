@@ -1,6 +1,6 @@
 // Bloque 8: la cara de cada reliquia es la pila del Infinito en que nació, guardada chica. Puro (sin DOM): lo usan
 // el bucle del juego (al hacer Infinito) y el generador de miniaturas (miniPilas.ts).
-import { LADO } from './pila'
+import { LADO } from '../capas/capa1/render/pila'
 
 const C = LADO >> 1
 /** Lado de la instantánea en celdas; 2 bits por celda = 256 bytes. */

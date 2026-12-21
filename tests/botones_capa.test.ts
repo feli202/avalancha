@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 // @ts-expect-error: módulo de Node sin tipos (el proyecto no instala @types/node); el ?raw de un .css llega vacío en vitest
 import { readFileSync } from 'node:fs'
 
-const FUENTES = import.meta.glob('../src/ui/*.svelte', { query: '?raw', import: 'default', eager: true }) as Record<string, string>
+const FUENTES = import.meta.glob(['../src/ui/*.svelte', '../src/capas/*/pantallas/*.svelte'], { query: '?raw', import: 'default', eager: true }) as Record<string, string>
 
 /** Cada `<button …>` con su texto de apertura completo (los `>` de `() =>` adentro de llaves no cierran la etiqueta). */
 function botones(src: string): string[] {

@@ -6,18 +6,18 @@
     ABRE_RED, ANILLO3, NIVEL_MAX_RED, NODOS, abierto, anillo, comprarRed, compraGrande, costoRed, escarchaAbierta, nivelRed, puedeComprarRed, requisitoRed, vecinos,
     CFG1, CFG3, precioFuego, puedeComprarFuego, tieneFuego, apuntarEspejo, fuerzaFuego, puedeApuntar,
     autoActivo, cambiarLado, costoCambio, esBifurcacion, hieloAbierto, ladoHielo, puedeCambiarLado, umbralHielo,
-  } from '../core'
+  } from '../../../core'
   import { EMBLEMA, cara, rama, semilla } from '../render/redCaras'
-  import { txt } from '../strings'
-  import { ajustes, quieto } from './ajustes.svelte'
-  import { formato, formatoMult } from './formato'
-  import { apretarNodo, mantener } from './mantener'
-  import { comprarFuegoYa, juego } from './juego.svelte'
-  import { CRISTAL, LLAMA } from './iconos'
-  import { elegido as elegido_ } from './logros'
-  import { REDES } from '../render/paletas'
-  import * as sonido from './sonido'
-  import PiezaOptica from './PiezaOptica.svelte'
+  import { txt } from '../../../strings'
+  import { ajustes, quieto } from '../../../ui/ajustes.svelte'
+  import { formato, formatoMult } from '../../../ui/formato'
+  import { apretarNodo, mantener } from '../../../ui/mantener'
+  import { comprarFuegoYa, juego } from '../../../ui/juego.svelte'
+  import { CRISTAL, LLAMA } from '../../../ui/iconos'
+  import { elegido as elegido_ } from '../../../ui/logros'
+  import { REDES } from '../../../render/paletas'
+  import * as sonido from '../../../ui/sonido'
+  import PiezaOptica from '../../capa3/pantallas/PiezaOptica.svelte'
 
   const COLORES = ['--ambar', '--coral', '--jade', '--violeta']
   const ids = Object.keys(NODOS)

@@ -6,7 +6,7 @@ import type { Almacen } from '../src/guardado/almacen'
 import { cargar, guardar } from '../src/guardado/guardado'
 vi.mock('../src/ui/ajustes.svelte', () => ({ ajustes: { notacion: 'cientifica', calma: false }, avisoActivo: () => true, quieto: () => false, uiMs: () => 100 }))
 const { FUNDICION_MS, fundirYa, hayCartel, juego } = await import('../src/ui/juego.svelte')
-const { default: Fundicion } = await import('../src/ui/Fundicion.svelte')
+const { default: Fundicion } = await import('../src/capas/capa3/pantallas/Fundicion.svelte')
 
 const MARCA = { codigo: 'ABCD2345', desde: 1.71e12 }
 const conFundiciones = (n: number, llena = true): State => {

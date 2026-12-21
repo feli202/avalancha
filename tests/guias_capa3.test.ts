@@ -8,7 +8,7 @@ import { MECANICAS } from '../src/ui/ayudaCapas'
 vi.mock('../src/ui/ajustes.svelte', () => ({ ajustes: { notacion: 'cientifica', calma: false }, avisoActivo: () => true, quieto: () => false, uiMs: () => 100 }))
 const { GUIAS_C3, guiaEnSuLugar, juego, revelar, verAyuda, vista, yaVisto } = await import('../src/ui/juego.svelte')
 
-const FUENTES = import.meta.glob('../src/ui/*.svelte', { query: '?raw', import: 'default', eager: true }) as Record<string, string>
+const FUENTES = import.meta.glob(['../src/ui/*.svelte', '../src/capas/*/pantallas/*.svelte'], { query: '?raw', import: 'default', eager: true }) as Record<string, string>
 const i0 = estadoInicial()
 /** Una partida avanzada de la Capa 3: todo el fuego encendido. */
 const avanzada: State = { ...i0, infinitos: 9, escarcha: { ...i0.escarcha, abierta: true }, fuego: { ...i0.fuego, fundiciones: 40, nodos: [...NODOS_FUEGO], brasasTotales: 1e6 } }

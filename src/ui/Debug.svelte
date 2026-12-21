@@ -6,7 +6,7 @@
   import { borrarPartida, infinitoYa, juego } from './juego.svelte'
   import { IDS, grabarClips } from './clips'
   import { grabacion } from './grabacion'
-  import { RITMO_MAX } from '../render/pilaVisual'
+  import { RITMO_MAX } from '../capas/capa1/render/pilaVisual'
 
   // ?grabar=todos (o ?grabar=regla,unica): graba solo al cargar, para un navegador aparte que no frene los cuadros.
   const pedidos = new URLSearchParams(location.search).get('grabar')

@@ -2,12 +2,12 @@
   // Capa 3, fase 3: la Fundición. Pública: en la pantalla de la Capa 3, y la primera vez pregunta con la tabla de qué pasa.
   // Beta (`arena`): una fila más de la columna de la Arena, debajo del Infinito; bloqueada con su requisito hasta 1e308 Cristales,
   // siempre pide confirmación, y la primera Fundición de la partida muestra el resumen de la Capa 2 (juego.resumenFundicion).
-  import { brasasAlFundir, puedeFundir } from '../core'
-  import { txt } from '../strings'
-  import { ajustes, quieto } from './ajustes.svelte'
-  import { entregar } from './foto.svelte'
-  import { formato } from './formato'
-  import { caminoCapa3, fundirYa, juego } from './juego.svelte'
+  import { brasasAlFundir, puedeFundir } from '../../../core'
+  import { txt } from '../../../strings'
+  import { ajustes, quieto } from '../../../ui/ajustes.svelte'
+  import { entregar } from '../../../ui/foto.svelte'
+  import { formato } from '../../../ui/formato'
+  import { caminoCapa3, fundirYa, juego } from '../../../ui/juego.svelte'
 
   let { arena = false }: { arena?: boolean } = $props()
   const f = txt.fuego

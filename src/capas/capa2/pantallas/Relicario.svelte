@@ -8,13 +8,13 @@
   import {
     TIPOS, desequipar, efectoNivel, elegir, equipar, escalon, espacios, fusionables,
     fusionar, fusionarTodo, inventarioLleno, casilleros as capacidad, costoPulido, puedePulir, pulir, disolver, esquirlasDisolver, relicarioFuego, efectoTipo, type Pieza,
-  } from '../core'
-  import { caraReliquia } from '../render/miniPilas'
-  import { txt } from '../strings'
-  import IconoTipo from './IconoTipo.svelte'
-  import { formato } from './formato'
-  import { juego } from './juego.svelte'
-  import * as sonido from './sonido'
+  } from '../../../core'
+  import { caraReliquia } from '../../../render/miniPilas'
+  import { txt } from '../../../strings'
+  import IconoTipo from '../../../ui/IconoTipo.svelte'
+  import { formato } from '../../../ui/formato'
+  import { juego } from '../../../ui/juego.svelte'
+  import * as sonido from '../../../ui/sonido'
 
   const COLORES = ['var(--ambar)', 'var(--coral)', 'var(--jade)', 'var(--violeta)']
   const r = txt.cristal.relicario

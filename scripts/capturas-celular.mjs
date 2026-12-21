@@ -64,7 +64,7 @@ for (const [W, H] of TAMANOS) {
   await espera(3000)
   await ev(`document.querySelector('.titulo button')?.click()`)
   await espera(1500)
-  await ev(`Promise.all([import('/src/render/pila.ts'), import('/src/render/instantanea.ts')]).then(([{ Pila }, { instantanea }]) => {
+  await ev(`Promise.all([import('/src/capas/capa1/render/pila.ts'), import('/src/render/instantanea.ts')]).then(([{ Pila }, { instantanea }]) => {
     window.__fotos = [300, 900, 1700, 2600, 4100, 6000, 9000, 14000].map((n) => { const p = new Pila(); for (let i = 0; i < n; i += 50) { p.soltar(50); while (!p.estable) p.estabilizar(1e6) } return instantanea(p.h) })
   })`)
   // Estado de una partida avanzada de la 1.2: Escarcha abierta, cinco estratos, Defectos I completos, reliquias de sobra.

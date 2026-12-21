@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { DEFECTOS } from '../src/capas/capa2/defectos'
-import { FRAG_PANTALLA, SKIN_DEFECTO } from '../src/render/lienzo'
+import { FRAG_PANTALLA, SKIN_DEFECTO } from '../src/capas/capa1/render/lienzo'
 
 describe('skins de los Defectos sobre la pila', () => {
   it('cada Defecto tiene su skin, distinta de las demás y de "ninguno"', () => {

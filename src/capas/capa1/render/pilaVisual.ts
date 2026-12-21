@@ -1,12 +1,12 @@
 // La pila en pantalla (SPEC 6.1–6.3): habla con el worker y dibuja con WebGL2.
 // No conoce la economía: recibe G, el Caudal y el brillo de cada altura.
 import { LADO } from './pila'
-import FOTOS from '../assets/pilas.json'
+import FOTOS from '../../../assets/pilas.json'
 import type { Pedido, Respuesta } from './pila.worker'
 import { BRASA_S, ESTELA_S, Lienzo } from './lienzo'
 import type { Toma } from './marcos'
-import { COLORES_PILA } from './paletas'
-import { celdasLlena } from './miniPilas'
+import { COLORES_PILA } from '../../../render/paletas'
+import { celdasLlena } from '../../../render/miniPilas'
 
 
 /** SPEC 6.3: tope de granos por segundo de la simulación visual. */

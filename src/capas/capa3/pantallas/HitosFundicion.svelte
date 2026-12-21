@@ -2,9 +2,9 @@
   // Pulido de la Capa 3: la escalera de los hitos de Fundición (docs/capa3/pulido/hitos_autocompradores.md), una sección del
   // Motor. Un riel de brasa de abajo hacia arriba: los ganados encendidos, el próximo destacado con su barra, los demás en piedra.
   // Los que el juego todavía no hace dicen "próximamente". La lista scrollea en su caja (la pantalla no).
-  import { HITOS, HITOS_HECHOS, LISTA_HITOS, proximoHito, tieneHito } from '../core'
-  import { txt } from '../strings'
-  import { juego } from './juego.svelte'
+  import { HITOS, HITOS_HECHOS, LISTA_HITOS, proximoHito, tieneHito } from '../../../core'
+  import { txt } from '../../../strings'
+  import { juego } from '../../../ui/juego.svelte'
 
   const h = txt.fuego.hitos
   const s = $derived(juego.ver)

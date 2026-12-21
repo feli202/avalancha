@@ -3,12 +3,12 @@
   // (un átomo que falta, media red corrida, la red reflejada, un átomo ajeno) unidos por escarcha; a la derecha, la ficha del
   // elegido con regla, meta, requisito y recompensa, y el botón para entrar o abandonar.
   import Decimal from 'break_infinity.js'
-  import { CARGAS, CFG2, CFG3, DEFECTOS, cargaHecha, completo, enDefecto, falta, metaLog10, puedeEntrar, volverCon, type DefectoId } from '../core'
-  import { txt } from '../strings'
-  import { cambios, cargaVista, grupo, marca, nombre, premioGiro, recompensa, regla, requisito } from './defectos'
-  import { formato } from './formato'
-  import { abandonarDefectoYa, entrarDefectoYa, juego, progresoCompresion } from './juego.svelte'
-  import * as sonido from './sonido'
+  import { CARGAS, CFG2, CFG3, DEFECTOS, cargaHecha, completo, enDefecto, falta, metaLog10, puedeEntrar, volverCon, type DefectoId } from '../../../core'
+  import { txt } from '../../../strings'
+  import { cambios, cargaVista, grupo, marca, nombre, premioGiro, recompensa, regla, requisito } from '../../../ui/defectos'
+  import { formato } from '../../../ui/formato'
+  import { abandonarDefectoYa, entrarDefectoYa, juego, progresoCompresion } from '../../../ui/juego.svelte'
+  import * as sonido from '../../../ui/sonido'
 
   const t = txt.cristal.defectos
   const s = $derived(juego.s)

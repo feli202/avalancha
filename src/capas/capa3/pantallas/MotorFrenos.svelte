@@ -1,10 +1,10 @@
 <script lang="ts">
   // Pulido de la Capa 3: Qué te frena (docs/capa3/pulido/motor.md). Testigos de tablero de horno: una lámpara encendida por
   // aviso (como mucho 2, reglas en config_capa3.json → pulido.frenos). La luz es fija: nunca parpadea.
-  import { frenos } from '../core'
-  import { txt } from '../strings'
-  import { formatoMult } from './formato'
-  import { juego } from './juego.svelte'
+  import { frenos } from '../../../core'
+  import { txt } from '../../../strings'
+  import { formatoMult } from '../../../ui/formato'
+  import { juego } from '../../../ui/juego.svelte'
 
   const p = txt.fuego.pagina
   const lista = $derived(frenos(juego.ver))

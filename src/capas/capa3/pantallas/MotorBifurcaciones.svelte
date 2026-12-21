@@ -1,10 +1,10 @@
 <script lang="ts">
   // Pulido fase 7: la sección Bifurcaciones del Motor (pulido/motor.md, bifurcaciones.md). Las 5, con el lado elegido (llama o
   // cristal) y cambio rápido: un toque cambia de lado (gratis al empezar la vuelta, después con Brasas, el precio arriba).
-  import { BIFURCACIONES, autoActivo, cambiarLado, costoCambio, hieloAbierto, ladoHielo, puedeCambiarLado, tieneFuego, umbralHielo } from '../core'
-  import { txt } from '../strings'
-  import { CRISTAL, LLAMA } from './iconos'
-  import { juego } from './juego.svelte'
+  import { BIFURCACIONES, autoActivo, cambiarLado, costoCambio, hieloAbierto, ladoHielo, puedeCambiarLado, tieneFuego, umbralHielo } from '../../../core'
+  import { txt } from '../../../strings'
+  import { CRISTAL, LLAMA } from '../../../ui/iconos'
+  import { juego } from '../../../ui/juego.svelte'
 
   const b = txt.fuego.bif, f = txt.fuego
   const s = $derived(juego.ver)

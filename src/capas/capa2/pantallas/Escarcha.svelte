@@ -9,13 +9,13 @@
     puedeRomperEscarcha, romperEscarcha, type MejoraEscarcha, type State,
     CFG3, COMPRAS_ESQUIRLAS, comprarEsquirla, costoEsquirla, geodaX, hayComprasEsquirlas, puedeComprarEsquirla, type CompraEsquirla,
     comprarRefrigerante, costoRefrigerante, tieneFuego, nivelesRefrigerante, puedeComprarRefrigerante, puedeEnfriar, refrigeranteX,
-  } from '../core'
-  import { txt } from '../strings'
-  import { quieto } from './ajustes.svelte'
-  import { ayuda, type Tip } from './ayudas.svelte'
-  import { formato, formatoMult } from './formato'
-  import { juego } from './juego.svelte'
-  import * as sonido from './sonido'
+  } from '../../../core'
+  import { txt } from '../../../strings'
+  import { quieto } from '../../../ui/ajustes.svelte'
+  import { ayuda, type Tip } from '../../../ui/ayudas.svelte'
+  import { formato, formatoMult } from '../../../ui/formato'
+  import { juego } from '../../../ui/juego.svelte'
+  import * as sonido from '../../../ui/sonido'
 
   const t = txt.cristal.escarcha
   const te = t.eterna

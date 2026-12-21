@@ -4,11 +4,11 @@
   // tick; tests/motor_pagina.test.ts). Un caño con algo corriendo está encendido; sin Reducir destellos ni ahorro, además,
   // un brillo baja por él despacio (solo transform: no repinta). La lista scrollea en su caja.
   import Decimal from 'break_infinity.js'
-  import { flujo, tEquilibrio, type Moneda, type Via } from '../core'
-  import { txt } from '../strings'
-  import { ajustes, quieto } from './ajustes.svelte'
-  import { formato, formatoMult } from './formato'
-  import { juego } from './juego.svelte'
+  import { flujo, tEquilibrio, type Moneda, type Via } from '../../../core'
+  import { txt } from '../../../strings'
+  import { ajustes, quieto } from '../../../ui/ajustes.svelte'
+  import { formato, formatoMult } from '../../../ui/formato'
+  import { juego } from '../../../ui/juego.svelte'
 
   const t = txt.fuego.pagina.flujo
   const s = $derived(juego.ver)

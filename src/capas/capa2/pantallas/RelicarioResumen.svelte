@@ -5,13 +5,13 @@
   // Fusionar y engarzar las mejores son automáticos (núcleo, relicarioResumen); el tipo de la reliquia nueva se sigue eligiendo.
   import {
     CFG3, TIPOS, casilleros, efectoNivel, efectoTipo, elegir, equipadas, escalon, espacios, extraSector, fuegoRelX, relicarioFuego, sectorAbierto, templadoX, tieneFuego,
-  } from '../core'
-  import { caraReliquia } from '../render/miniPilas'
-  import { txt } from '../strings'
-  import IconoTipo from './IconoTipo.svelte'
-  import { formatoMult } from './formato'
-  import { juego } from './juego.svelte'
-  import * as sonido from './sonido'
+  } from '../../../core'
+  import { caraReliquia } from '../../../render/miniPilas'
+  import { txt } from '../../../strings'
+  import IconoTipo from '../../../ui/IconoTipo.svelte'
+  import { formatoMult } from '../../../ui/formato'
+  import { juego } from '../../../ui/juego.svelte'
+  import * as sonido from '../../../ui/sonido'
 
   const COLORES = ['var(--ambar)', 'var(--coral)', 'var(--jade)', 'var(--violeta)']
   const r = txt.cristal.relicario, rr = r.resumen

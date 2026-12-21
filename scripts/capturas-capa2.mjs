@@ -46,7 +46,7 @@ for (const [W, H] of [[1366, 768], [390, 844]]) {
   // Estado de prueba: Cristales, tres estratos abiertos, unos nodos de la Red, reliquias y una oferta pendiente.
   // El mismo módulo que cargó el juego (después de un cambio en caliente Vite lo sirve con `?t=`; otra URL sería otra instancia).
   // Bloque 8: reliquias con pilas de verdad (una pila abeliana de distintos granos cada una).
-  await ev(`Promise.all([import('/src/render/pila.ts'), import('/src/render/instantanea.ts')]).then(([{ Pila }, { instantanea }]) => {
+  await ev(`Promise.all([import('/src/capas/capa1/render/pila.ts'), import('/src/render/instantanea.ts')]).then(([{ Pila }, { instantanea }]) => {
     window.__fotos = [300, 900, 1700, 2600, 4100, 6000, 9000, 14000].map((n) => { const p = new Pila(); for (let i = 0; i < n; i += 50) { p.soltar(50); while (!p.estable) p.estabilizar(1e6) } return instantanea(p.h) })
   })`)
   await ev(`import(performance.getEntriesByType('resource').map((r) => r.name).find((n) => n.includes('/src/ui/juego.svelte.ts')) ?? '/src/ui/juego.svelte.ts').then(({ juego: j }) => {

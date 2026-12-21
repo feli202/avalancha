@@ -38,8 +38,8 @@ const ev = async (expr) => {
 await cdp('Page.navigate', { url })
 await espera(3000)
 const pngs = await ev(`(async () => {
-  const { Pila, LADO } = await import('/src/render/pila.ts')
-  const { Lienzo } = await import('/src/render/lienzo.ts')
+  const { Pila, LADO } = await import('/src/capas/capa1/render/pila.ts')
+  const { Lienzo } = await import('/src/capas/capa1/render/lienzo.ts')
   const { COLORES_PILA } = await import('/src/render/paletas.ts')
   const p = new Pila()
   for (let n = 0; n < ${GRANOS}; n++) { p.soltar(1); while (!p.estable) p.estabilizar(1e6) }

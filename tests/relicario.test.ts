@@ -7,7 +7,7 @@ import { relicarioResumen,
   tipoAutomatico, valor, disolver, costoPulido, fundir, NODOS, fusionSola, entrarDefecto, abandonarDefecto, enDefecto, type Pieza, type Regla, type State,
 } from '../src/core'
 import { deserializar, serializar } from '../src/guardado/guardado'
-import { LADO } from '../src/render/pila'
+import { LADO } from '../src/capas/capa1/render/pila'
 import { desdeFoto, instantanea } from '../src/render/instantanea'
 
 const R = CFG2.relicario

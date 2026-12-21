@@ -1,13 +1,13 @@
 // La pestaña "Hitos" del Motor en la PC: la tarjeta de la columna derecha compartía el área de la grilla con las pestañas y,
 // al venir después, las tapaba (el toque caía en su padding-top). Sin DOM en los tests: se controla la regla que lo arregla y
 // que la escalera muestra el progreso.
-import CSS from '../src/ui/Motor.svelte?raw'
+import CSS from '../src/capas/capa3/pantallas/Motor.svelte?raw'
 import { render } from 'svelte/server'
 import { describe, expect, it, vi } from 'vitest'
 import { HITOS, LISTA_HITOS, estadoInicial, proximoHito, type State } from '../src/core'
 vi.mock('../src/ui/ajustes.svelte', () => ({ ajustes: { notacion: 'cientifica', calma: false }, avisoActivo: () => true, quieto: () => false, uiMs: () => 100 }))
 const { juego } = await import('../src/ui/juego.svelte')
-const { default: HitosFundicion } = await import('../src/ui/HitosFundicion.svelte')
+const { default: HitosFundicion } = await import('../src/capas/capa3/pantallas/HitosFundicion.svelte')
 
 const con = (f: number): State => { const s = estadoInicial(); return { ...s, fuego: { ...s.fuego, fundiciones: f } } }
 

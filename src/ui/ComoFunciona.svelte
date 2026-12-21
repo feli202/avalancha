@@ -11,7 +11,7 @@
     DEFECTOS, baseAnillo, colorSX, completo, hitoColor, metaLog10,
     puntoRuptura, aporteEscarcha, brilloEscarcha, crecimientoEscarcha, esquirlasAlRomper, efectoRed, umbralLog10,
   } from '../core'
-  import { ALTURA_DE_COLOR, COLOR_CSS } from '../render/pilaVisual'
+  import { ALTURA_DE_COLOR, COLOR_CSS } from '../capas/capa1/render/pilaVisual'
   import { txt } from '../strings'
   import { quieto } from './ajustes.svelte'
   import { MECANICAS, capasAyuda, entrada, valores, type CapaAyuda } from './ayudaCapas'

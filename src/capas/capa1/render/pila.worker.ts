@@ -1,8 +1,8 @@
 // Worker de la pila visual: recibe cuántos granos soltar y devuelve qué se derrumbó.
 import { LADO, LOTE, Pila } from './pila'
-import { leerFotos } from './fotos'
-import url from '../assets/pilas.bin?url'
-import FOTOS from '../assets/pilas.json'
+import { leerFotos } from '../../../render/fotos'
+import url from '../../../assets/pilas.bin?url'
+import FOTOS from '../../../assets/pilas.json'
 
 /** foto ≥ 0: en vez de soltar, carga esa foto de la pila (scripts/snapshots.mjs). */
 export interface Pedido {

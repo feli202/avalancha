@@ -1,7 +1,7 @@
 <script lang="ts">
   // Pulido de la Capa 3, fase 6: el dibujo de cada pieza de la Óptica, en vidrio como las gotas del Horno (ámbar claro con un
   // brillo; la Lente de hielo, celeste y escarchada). SVG quieto: no repinta. Decorativo (el nombre va al lado).
-  import type { PiezaOptica } from '../core'
+  import type { PiezaOptica } from '../../../core'
 
   let { p, apagada = false }: { p: PiezaOptica; apagada?: boolean } = $props()
   const id = $derived(`opt-${p}`)

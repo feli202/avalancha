@@ -9,7 +9,7 @@
   import { CAPAS, RECOMPENSA, RECOMPENSA_C3, SECRETOS, SECRETOS_C3, descLogro, nombreLogro, premioSecreto, secreto, type Cosmetico } from './logros'
   import IconoCapa from './IconoCapa.svelte'
   import Pantalla from './Pantalla.svelte'
-  import ParedBrasas from './ParedBrasas.svelte'
+  import ParedBrasas from '../capas/capa3/pantallas/ParedBrasas.svelte'
   import PestanasCapa, { pestanaVisible, pestanasDeCapas } from './PestanasCapa.svelte'
 
   $effect.pre(() => paletaBase(ajustes.daltonismo))

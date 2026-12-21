@@ -2,9 +2,9 @@
   // Pulido de la Capa 3: Camino a la Ignición (docs/capa3/pulido/motor.md). Un tubo de termómetro de 300 K a 5.778 K: lo
   // lleno es la Temperatura máxima (permanente), la raya clara es la actual, la punteada es la de equilibrio (hasta dónde
   // llegás hoy) y las marcas grabadas son los hitos de la capa (logros de Temperatura, Cristales/s e Ignición).
-  import { CFG3, tEquilibrio } from '../core'
-  import { txt } from '../strings'
-  import { juego } from './juego.svelte'
+  import { CFG3, tEquilibrio } from '../../../core'
+  import { txt } from '../../../strings'
+  import { juego } from '../../../ui/juego.svelte'
 
   const c = txt.fuego.pagina.camino, k = txt.fuego.kelvin
   const T0 = CFG3.temperatura.inicial, IGN = CFG3.temperatura.ignicion

@@ -1,7 +1,7 @@
 // v1.0, bloque 6: el resumen de la partida al terminar la Capa 2, como imagen para compartir (1080×1350).
 // Capa 3, fase 10: el de la Ignición, con la pila en plasma.
 import { DEFECTOS, escalon, type State } from '../core'
-import { sacarFoto } from '../render/marcos'
+import { sacarFoto } from '../capas/capa1/render/marcos'
 import { MARCOS } from '../render/paletas'
 import { SITIO } from '../comunidad'
 import { txt } from '../strings'

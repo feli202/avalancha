@@ -2,11 +2,11 @@
   // La pestaña de fuego de Logros: cada logro es una brasa sobre una pared de piedra oscura; apagada, ceniza; conseguida,
   // encendida, y con cada una la pared entera brilla un poco más. Todo quieto (nada se repinta si no cambia); con Reducir
   // destellos o ahorro, el resplandor es más bajo.
-  import { txt } from '../strings'
-  import { quieto } from './ajustes.svelte'
-  import IconoCapa from './IconoCapa.svelte'
-  import { juego } from './juego.svelte'
-  import { RECOMPENSA_C3, descLogro, nombreLogro } from './logros'
+  import { txt } from '../../../strings'
+  import { quieto } from '../../../ui/ajustes.svelte'
+  import IconoCapa from '../../../ui/IconoCapa.svelte'
+  import { juego } from '../../../ui/juego.svelte'
+  import { RECOMPENSA_C3, descLogro, nombreLogro } from '../../../ui/logros'
 
   let { lista }: { lista: string[] } = $props()
   const brillo = $derived(lista.filter((k) => juego.logros[k]).length / lista.length)

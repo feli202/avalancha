@@ -3,10 +3,10 @@
   // y reliquias), el próximo umbral y el Termostato si ya está. La banda usa los colores de revenido del acero (paja, bronce,
   // violeta, azul): el color que toma el metal según cuánto se templó. Calentar / Enfriar y el medidor del ciclo están en el
   // Corazón (Temple.svelte), debajo del iris.
-  import { UMBRALES_TEMPLE, autoDisponible, proximoUmbralTemple, templadoX } from '../core'
-  import { txt } from '../strings'
-  import { formatoMult } from './formato'
-  import { juego } from './juego.svelte'
+  import { UMBRALES_TEMPLE, autoDisponible, proximoUmbralTemple, templadoX } from '../../../core'
+  import { txt } from '../../../strings'
+  import { formatoMult } from '../../../ui/formato'
+  import { juego } from '../../../ui/juego.svelte'
 
   const p = txt.fuego.pagina.temple, tt = txt.fuego.temple
   const s = $derived(juego.ver)

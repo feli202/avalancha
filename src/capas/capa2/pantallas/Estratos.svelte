@@ -8,19 +8,19 @@
     hornoEncendido, lleno, mejorarEstrato, mejorarHorno, presion, presionEstrato, puedeAbrir, puedeMejorar, puedeMejorarHorno, templadoX, tieneFuego, tiroX,
     vidrioPorSegundo, type MejoraEstrato, type MejoraHorno, PIEZAS, autoActivo, comprarPieza, opticaCargas, costoPieza, fuerzaEspejo, nivelOptica, piezaAbierta,
     prismaX, puedeComprarPieza, type PiezaOptica,
-  } from '../core'
+  } from '../../../core'
   import { EstratosLienzo } from '../render/estratosLienzo'
-  import { COLORES_DALTONISMO, PALETAS } from '../render/paletas'
-  import { txt } from '../strings'
-  import { ajustes, quieto } from './ajustes.svelte'
-  import { ayuda, type Tip } from './ayudas.svelte'
-  import { velocidadEstrato } from './desglose'
-  import { formato, formatoMult } from './formato'
-  import { juego, nombreAuto } from './juego.svelte'
-  import { mantener } from './mantener'
-  import { elegido } from './logros'
-  import * as sonido from './sonido'
-  import PiezaOpticaDibujo from './PiezaOptica.svelte'
+  import { COLORES_DALTONISMO, PALETAS } from '../../../render/paletas'
+  import { txt } from '../../../strings'
+  import { ajustes, quieto } from '../../../ui/ajustes.svelte'
+  import { ayuda, type Tip } from '../../../ui/ayudas.svelte'
+  import { velocidadEstrato } from '../../../ui/desglose'
+  import { formato, formatoMult } from '../../../ui/formato'
+  import { juego, nombreAuto } from '../../../ui/juego.svelte'
+  import { mantener } from '../../../ui/mantener'
+  import { elegido } from '../../../ui/logros'
+  import * as sonido from '../../../ui/sonido'
+  import PiezaOpticaDibujo from '../../capa3/pantallas/PiezaOptica.svelte'
 
   const E = CFG2.estratos
   const t = txt.cristal.estratos

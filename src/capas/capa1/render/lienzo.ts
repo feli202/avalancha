@@ -1,8 +1,8 @@
 // El dibujo de la pila con WebGL2, sin worker ni economía: lo usan la pila del juego (pilaVisual.ts) y las mini pilas
 // de los logros (miniPilas.ts). Dos pasadas: la grilla de 513×513 (color y luz por celda) y la pantalla.
 import { LADO } from './pila'
-import { COLORES_PILA } from './paletas'
-import type { DefectoId } from '../capas/capa2/defectos'
+import { COLORES_PILA } from '../../../render/paletas'
+import type { DefectoId } from '../../capa2/defectos'
 
 const DESTELLO_S = 0.3
 /** Capa 3 (pulido/calor_temple.md): una celda queda incandescente BRASA_S segundos después de derrumbarse; la estela de una

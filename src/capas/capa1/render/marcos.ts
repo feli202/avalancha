@@ -1,6 +1,6 @@
 // Foto del mandala: la pila del juego dibujada de nuevo en un cuadrado de 2048 px, con el marco elegido (recompensa de logros).
 import { Lienzo } from './lienzo'
-import { css } from './paletas'
+import { css } from '../../../render/paletas'
 
 const LADO_FOTO = 2048
 

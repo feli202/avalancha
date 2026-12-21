@@ -4,15 +4,15 @@
   import Decimal from 'break_infinity.js'
   import {
     CFG1, MUTACIONES, aplicar, colorSinEfecto, autoActivo, autoDisponible, comprar, comprarMax, comprarN, comprarTodo, costo, masAlla, mutacionesDisponibles, nivel, type ItemId, type State,
-  } from '../core'
+  } from '../../../core'
   import { ALTURA_DE_COLOR, COLOR_CSS } from '../render/pilaVisual'
-  import { txt } from '../strings'
-  import { ajustes } from './ajustes.svelte'
-  import IconoTipo from './IconoTipo.svelte'
-  import { ayuda, ayudaItem, ayudaSimple, colorDe as color, efecto, maximo, nombre } from './ayudas.svelte'
-  import { formato, hablado } from './formato'
-  import { hayPanel, juego, nombreAuto, vigia } from './juego.svelte'
-  import * as sonido from './sonido'
+  import { txt } from '../../../strings'
+  import { ajustes } from '../../../ui/ajustes.svelte'
+  import IconoTipo from '../../../ui/IconoTipo.svelte'
+  import { ayuda, ayudaItem, ayudaSimple, colorDe as color, efecto, maximo, nombre } from '../../../ui/ayudas.svelte'
+  import { formato, hablado } from '../../../ui/formato'
+  import { hayPanel, juego, nombreAuto, vigia } from '../../../ui/juego.svelte'
+  import * as sonido from '../../../ui/sonido'
 
   type Modo = keyof typeof txt.modos
   let modo = $state<Modo>('x1')

@@ -4,7 +4,7 @@
 // Dibuja cuando llegan celdas nuevas (20 por segundo) o hay una animación (roca que se rompe, veta); nada con la pestaña oculta.
 import { ALTO, ANCHO, BANDAS, FONDO, HORNO, PARED, PORO, ROCA, VIDRIO, armarMuro, banda, type Banda } from './embudo'
 import type { Entrada, Salida } from './estratos.worker'
-import { celdasLlena } from './miniPilas'
+import { celdasLlena } from '../../../render/miniPilas'
 import { Seleccion } from './seleccion'
 
 export interface Datos extends Entrada {

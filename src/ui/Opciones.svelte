@@ -3,7 +3,7 @@
   import { flushSync } from 'svelte'
   import { esBeta, exportar, importar, leerCopias, type Partida } from '../guardado/guardado'
   import { leerAntesDeBeta } from '../guardado/beta'
-  import { marco } from '../render/marcos'
+  import { marco } from '../capas/capa1/render/marcos'
   import { ALTO, ANCHO, RADIO_ENTERA, imagen, miniPila } from '../render/miniPilas'
   import { COLORES_DALTONISMO, EFECTOS, FONDOS, MARCOS, PALETAS, REDES, css } from '../render/paletas'
   import { txt } from '../strings'

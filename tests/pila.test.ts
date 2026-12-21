@@ -1,6 +1,6 @@
 // SPEC 9, hito 2: con G = 10.000 la pila visual coincide con la de referencia (balance/pila.c, modo bulk).
 import { expect, test } from 'vitest'
-import { LADO, LOTE, Pila } from '../src/render/pila'
+import { LADO, LOTE, Pila } from '../src/capas/capa1/render/pila'
 
 /** Port literal de `pila bulk N` (pila LIFO, todos los granos de una, grilla sin borde alcanzable). */
 function referencia(N: number) {

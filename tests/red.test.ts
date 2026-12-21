@@ -5,7 +5,7 @@ import {
   densidad, disponibles, estadoInicial, infinito, maxCascada, tick, valor, type State,
 } from '../src/core'
 import { deserializar, serializar } from '../src/guardado/guardado'
-import { EMBLEMA } from '../src/render/redCaras'
+import { EMBLEMA } from '../src/capas/capa2/render/redCaras'
 
 const conRed = (red: Record<string, number>, extra: Partial<State> = {}): State => {
   const s = estadoInicial()

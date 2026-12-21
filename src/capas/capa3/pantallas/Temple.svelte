@@ -4,11 +4,11 @@
   // Solo en partidas beta con Fundiciones (lo decide quien lo usa).
   import {
     CFG3, autoActivo, cambiarModo, ecoTempleX, enfriando, puedeEnfriar, tEquilibrio, templeCiclo,
-  } from '../core'
-  import { txt } from '../strings'
-  import { formatoMult } from './formato'
-  import { ICONOS } from './iconos'
-  import { juego } from './juego.svelte'
+  } from '../../../core'
+  import { txt } from '../../../strings'
+  import { formatoMult } from '../../../ui/formato'
+  import { ICONOS } from '../../../ui/iconos'
+  import { juego } from '../../../ui/juego.svelte'
 
   let { chico = false }: { chico?: boolean } = $props()
 
