@@ -1,7 +1,12 @@
 // Guardado (SPEC 8): la partida como JSON con versión. Puro: el almacenamiento entra como Almacen.
 import Decimal from 'break_infinity.js'
-import { CARGAS, cargas1, CFG, DEFECTOS, campoInvalido, ESTRATOS, MODOS, MUTACIONES, NIVEL_MAX_RED, NODOS_FUEGO, redConFuego, TIPOS, espacios, estadoInicial, infinito, maxCascada, maxMutacion, migrarRelicario, ordenarDeFuego, ordenarResumen, devolverPulido, relicarioFuego, toparCristales, MEJORAS_HORNO, COMPRAS_ESQUIRLAS, tVieja, brasasEsquirlaFuego, limitarTermostato, CFG2, PIEZAS, SECTORES, ESPEJABLES, esBifurcacion, type Pieza, type State } from '../core'
+import { cargas1, CFG, campoInvalido, ESTRATOS, MUTACIONES, NIVEL_MAX_RED, redConFuego, espacios, estadoInicial, infinito, maxCascada, maxMutacion, ordenarDeFuego, ordenarResumen, devolverPulido, relicarioFuego, toparCristales, type State } from '../core'
 import type { Almacen } from './almacen'
+import { leerFuego } from './lectores/fuego'
+import { leerAutomat } from './lectores/nucleo'
+import { leerDefectos, leerRelicario } from './lectores/cristalizacion'
+import { migrar } from './migraciones'
+import { deDec, ent, pos } from './lectores/comun'
 import { limpiarHistorial, type Historial } from './historial'
 import type { Contadores } from '../ui/secretos'
 import { leerAviso, type AvisoComunidad } from '../ui/avisoComunidad'
@@ -9,7 +14,6 @@ import { leerAviso, type AvisoComunidad } from '../ui/avisoComunidad'
 
 // 3 es el "v2" de SPEC_CAPA1 §13 (el 2 ya lo usó el hito 5b de la Capa 0).
 export const VERSION = 3
-const T0 = CFG2.temperatura.inicial
 export const CLAVE = 'avalancha.guardado'
 /** Copia del último guardado que no se pudo leer. Nunca se borra sola: uno distinto mueve el anterior a RESPALDO.<fecha>. */
 export const RESPALDO = 'avalancha.respaldo'
@@ -58,26 +62,9 @@ const plano = (p: Partida) => ({
   estado: { ...p.estado, energia: dec(p.estado.energia), maxEnergia: dec(p.estado.maxEnergia),
     cristales: dec(p.estado.cristales), cristalesTotales: dec(p.estado.cristalesTotales), fuego: { ...p.estado.fuego, vidrio: dec(p.estado.fuego.vidrio) } },
 })
-type Plano = ReturnType<typeof plano>
+export type Plano = ReturnType<typeof plano>
 
 export const serializar = (p: Partida) => JSON.stringify(plano(p))
-
-/** Lleva un guardado viejo a la versión actual, de a una versión por vez. */
-function migrar(d: any): any {
-  if (d?.version === 1 && typeof d.estado === 'object' && d.estado) {
-    // 2: estadísticas y logros (hito 5b). Los granos de corridas pasadas no se sabían: arranca con los de esta.
-    d.estado = { granosTotales: d.estado.granos, mejorCorrida: 0, compresionesSinAmbar: 0, ...d.estado }
-    d.logros = {}
-    d.version = 2
-  }
-  // Guardados del desarrollo del hito 5b (código a medio recargar): versión 2 sin logros.
-  if (d?.version === 2 && typeof d === 'object' && d.logros === undefined) d.logros = {}
-  // 3: Capa 1. Los campos nuevos los pone completar(); el Infinito de la Capa 0 se cobra en deserializar.
-  if (d?.version === 2) d.version = 3
-  // galaxy.click: la build de de0ebe8 (publicada y sacada el 2026-11-29) tenía Segundo embudo y Resonancia; quedaban en el estado.
-  if (d?.estado && typeof d.estado === 'object') { delete d.estado.embudo; delete d.estado.resonancia }
-  return d
-}
 
 /** x tiene todos los campos de modelo, con los mismos tipos (números finitos). */
 function mismaForma(modelo: unknown, x: unknown): boolean {
@@ -113,34 +100,10 @@ export function deserializar(texto: string): Partida {
   if (Array.isArray(c) && c.length < MODELO.estado.colores.length) d.estado.colores = [...c, ...MODELO.estado.colores.slice(c.length)]
   if (!mismaForma(MODELO, d)) throw new Error('guardado inválido')
   const e = d.estado
-  const deDec = ([m, x]: number[]) => { const v = Decimal.fromMantissaExponent_noNormalize(m, x); return v.lt(0) ? new Decimal(0) : v }
   // M5: rangos posibles (un guardado editado a mano o importado no deja estados imposibles).
-  const ent = (x: number, max = Infinity) => Math.min(max, Math.max(0, Math.floor(x)))
-  const pos = (x: number) => Math.max(0, x)
   // Capa 2 (pública desde la 2.0): el fuego se lee en toda partida. Las de antes no lo tienen: completar() les pone el del modelo, en cero. Se guardan nodos de fuego que la versión todavía no hace.
   const beta = leerMarca((d as any).beta)
-  const f = e.fuego
-  const fuego: State['fuego'] = { brasas: ent(f.brasas), brasasTotales: ent(f.brasasTotales), fundiciones: ent(f.fundiciones), nodos: [...new Set(f.nodos.filter((id) => NODOS_FUEGO.includes(id)))],
-        repartos: MODELO.estado.fuego.repartos.map((m: number[], k: number) => m.map((x, i) => Math.min(1, pos(f.repartos[k]?.[i] ?? x)))), reparto: ent(f.reparto, MODELO.estado.fuego.repartos.length - 1), // fase 3: completar() los pone
-        vidrio: deDec(f.vidrio), horno: Object.fromEntries(MEJORAS_HORNO.map((k) => [k, ent(f.horno[k])])) as State['fuego']['horno'], vuelta: pos(f.vuelta), // fases 4–5: completar() los pone en 0
-        cargas: DEFECTOS.map((_, i) => ent(f.cargas[i] ?? 0, CARGAS)), // fase 8
-        compras: Object.fromEntries(COMPRAS_ESQUIRLAS.map((k) => [k, ent(f.compras[k])])) as State['fuego']['compras'], compresiones: ent(f.compresiones), ultimoInfinitoLog10: pos(f.ultimoInfinitoLog10), // fase 9 y el hito de Cristales/s: completar() los pone en 0
-        anterior: pos(f.anterior), compro: f.compro, soloEscarcha: f.soloEscarcha, hechos: [...new Set(f.hechos.filter((k) => typeof k === 'string'))], // logros de fuego
-        tAct: Math.max(T0, f.tAct), tMax: Math.max(T0, f.tAct, f.tMax), temple: pos(f.temple), // pulido: completar() pone 300 K y Temple 0
-        // el Temple (fase 5): completar() pone Calentar, pico y valle en 300 K, sin ciclos ni Refrigerante. Enfriar pide la Escarcha eterna.
-        enfriando: f.enfriando && f.nodos.includes('frio'), pico: Math.max(T0, f.pico), valle: Math.max(T0, f.valle), // el próximo tick los acomoda
-        alto: f.alto, ciclos: ent(f.ciclos), refrigerante: ent(f.refrigerante),
-        // la Óptica (pulido fase 6): completar() pone los niveles en 0, la Lupa en Pila y el Espejo sin nodo
-        optica: Object.fromEntries(PIEZAS.map((k) => [k, ent(f.optica[k])])) as State['fuego']['optica'],
-        lupa: (SECTORES as readonly string[]).includes(f.lupa) ? f.lupa : 'pila', espejo: ESPEJABLES.includes(f.espejo) && f.nodos.includes(f.espejo) ? f.espejo : '',
-        // las bifurcaciones (pulido fase 7): completar() pone todo del lado de fuego. Capilaridad, Sedimento II y Eco II de fuego
-        // siguen comprados con su efecto nuevo (Corriente térmica, Colada, Eco del temple): ninguna Brasa se pierde ni se devuelve.
-        hielo: [...new Set(f.hielo.filter((id) => esBifurcacion(id) && f.nodos.includes(id)))], fracEnf: Math.min(1, pos(f.fracEnf)) }
-  // Pulido (calor_temple.md): la Temperatura de antes pasa a ser la máxima (nadie pierde nada); la actual arranca en 300 K.
-  // Limpieza: la Esquirla de fuego salió; sus niveles cuentan para esa Temperatura vieja y sus Brasas se devuelven.
-  const esqFuego = ent(crudo.estado?.fuego?.compras?.esquirla_fuego ?? 0)
-  if (crudo.estado?.fuego?.tMax === undefined) fuego.tMax = Math.max(fuego.tMax, tVieja({ ...estadoInicial(), fuego }, esqFuego))
-  fuego.brasas += brasasEsquirlaFuego(esqFuego)
+  const fuego = leerFuego(crudo, e)
   // Capa 2: una partida que pasó el tope de Cristales vuelve a él, con las compras que no entran devueltas (core/tope.ts).
   // Con el fuego ya leído: Fusión del Infinito levanta el tope.
   const leida: State = {
@@ -186,73 +149,6 @@ export function deserializar(texto: string): Partida {
     ...(beta && { beta }),
     // Partidas de antes del historial: no viene, y el juego arranca uno con el comienzo estimado por el tiempo de juego.
     ...((d as any).historial !== undefined && { historial: limpiarHistorial((d as any).historial, d.guardadoEn - e.tiempoTotal * 1000) }),
-  }
-}
-
-/** Bloque 10: la configuración de los autocompradores, con modos que existen e intervalos y esperas posibles. */
-/** Solo Defectos que existen, sin repetir; uno en curso que ya estaba completo no cuenta. */
-function leerDefectos(x: State['defectos']): State['defectos'] {
-  const ok = (id: unknown): id is string => (DEFECTOS as readonly unknown[]).includes(id)
-  const completos = [...new Set(x.completos.filter(ok))]
-  const reintento = Object.fromEntries(Object.entries(x.reintento).filter(([k, v]) => ok(k) && typeof v === 'number' && Number.isFinite(v)))
-  return { completos, actual: ok(x.actual) && !completos.includes(x.actual) ? x.actual : '', reintento }
-}
-
-function leerAutomat(x: State['automat']): State['automat'] {
-  const base = estadoInicial().automat
-  const min = CFG.automatizacion.intervalo_s
-  const pos = (n: number) => Math.max(0, n)
-  const de = <T,>(v: T, ok: readonly T[], d: T) => (ok.includes(v) ? v : d)
-  return {
-    intervalo: Object.fromEntries(Object.keys(base.intervalo).map((k) => [k, Math.max(min, Math.floor(x.intervalo[k]))])),
-    cantidad: Object.fromEntries(Object.keys(base.cantidad).map((k) => [k, de(x.cantidad[k], [0, 1, 10], 0)])) as State['automat']['cantidad'],
-    compresion: { modo: de(x.compresion.modo, ['umbral', 'esperar'], 'umbral'), segundos: pos(x.compresion.segundos) },
-    // v1.0: 'optimo' ya no está en la interfaz; el que lo tenía pasa a "Apenas llegás" (con ×10 en la 1.1 casi no habría Infinitos).
-    infinito: { modo: de(x.infinito.modo, ['llegar', 'multiplicar', 'cristales'], 'llegar'), log10: pos(x.infinito.log10), mult: pos(x.infinito.mult) },
-    fundicion: { modo: de(x.fundicion.modo, ['llegar', 'multiplicar'], 'llegar'), x: Math.max(1, x.fundicion.x) }, // fase 9: completar() la pone
-    termostato: limitarTermostato(x.termostato.alto, x.termostato.bajo), // pulido fase 5: completar() pone los de config
-    segundos: Math.floor(pos(x.segundos)),
-    espera: pos(x.espera),
-  }
-}
-
-const FOTO = /^[A-Za-z0-9+/]{342}==$/ // 256 bytes en base64
-/** Relicario (bloque 8): piezas válidas y sin ids repetidos; engarzadas sin repetir, que existan, hasta los Engarces de la Red.
- * Un Relicario de antes (cantidad por tipo y tipos engarzados) se pasa a piezas sin perder poder (migrarRelicario). */
-function leerRelicario(r: any, infinitos: number, espacios: number): State['relicario'] {
-  const ent = (x: unknown, max = Infinity) => (typeof x === 'number' && Number.isFinite(x) ? Math.min(max, Math.max(0, Math.floor(x))) : 0)
-  // Una foto casi toda en cero es una pila recién reiniciada (bug de la primera versión): mejor la pila genérica.
-  const vacia = (x: string) => [...atob(x)].filter((c) => c === ' ').length > 200
-  const foto = (x: unknown) => (typeof x === 'string' && FOTO.test(x) && !vacia(x) ? x : '')
-  const viejo = typeof r.reliquias === 'object' && r.reliquias !== null && !(Array.isArray(r.piezas) && r.piezas.length)
-  const crudas = viejo
-    ? migrarRelicario(Object.fromEntries(TIPOS.map((t) => [t, ent(r.reliquias[t])])), Array.isArray(r.equipadas) ? r.equipadas.filter((t: unknown) => typeof t === 'string') : [])
-    : { piezas: Array.isArray(r.piezas) ? r.piezas : [], equipadas: Array.isArray(r.equipadas) ? r.equipadas : [] }
-  const ids = new Set<number>()
-  const leer = (lista: unknown) => {
-    const out: Pieza[] = []
-    for (const p of (Array.isArray(lista) ? lista : []) as any[]) {
-      if (typeof p !== 'object' || p === null || !TIPOS.includes(p.tipo) || !Number.isInteger(p.id) || p.id < 1 || ids.has(p.id)) continue
-      ids.add(p.id)
-      out.push({ id: p.id, tipo: p.tipo, nivel: ent(p.nivel, 60), foto: foto(p.foto), inf: ent(p.inf, infinitos) })
-    }
-    return out
-  }
-  const piezas = leer(crudas.piezas)
-  const equipadas = [...new Set(crudas.equipadas as unknown[])].filter((id): id is number => ids.has(id as number)).slice(0, espacios)
-  const espera = leer(r.espera) // las que llegaron con el inventario lleno
-  const g = typeof r.regla === 'object' && r.regla !== null ? r.regla : {}
-  const orden = Array.isArray(g.orden) ? [...new Set(g.orden.filter((t: unknown) => TIPOS.includes(t as string)) as string[])] : []
-  const base = estadoInicial().relicario.regla
-  return {
-    piezas, equipadas,
-    pendiente: ent(r.pendiente, infinitos), faltan: r.pendiente ? Math.max(1, ent(r.faltan, 2)) : 0, espera, foto: foto(r.foto), ultimo: TIPOS.includes(r.ultimo) ? r.ultimo : '',
-    regla: {
-      modo: MODOS.includes(g.modo) ? g.modo : base.modo,
-      orden: [...orden, ...TIPOS.filter((t) => !orden.includes(t))],
-      fusionar: typeof g.fusionar === 'boolean' ? g.fusionar : base.fusionar,
-      equipar: typeof g.equipar === 'boolean' ? g.equipar : base.equipar,
-    },
   }
 }
 

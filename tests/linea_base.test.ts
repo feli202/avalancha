@@ -20,9 +20,9 @@ const huella = (p: ReturnType<typeof deserializar>) => fnv(JSON.stringify(ordena
 // Los reinicios (Compresión, Infinito, Fundición, Defecto) sobre la partida llevada al borde de cada uno, con y sin todo el fuego.
 function prestigios(p: ReturnType<typeof deserializar>) {
   const out: Record<string, string> = {}
-  for (const [nom, fuego] of [['sinFuego', p.estado.fuego], ['conFuego', { ...p.estado.fuego, nodos: [...NODOS_FUEGO], brasas: 50, brasasTotales: 500 }]] as const) {
-    const e = { ...p.estado, energia: INFINITO.mul(10), maxEnergia: INFINITO.mul(10), cristalesTotales: new Decimal('1e309'), cristales: new Decimal('1e300'), infinitos: Math.max(1, p.estado.infinitos), compresiones: 3, fuego }
-    const q = (s: typeof e) => huella({ ...p, estado: s })
+  for (const [nom, fuego] of [['sinFuego', p.estado.fuego], ['conFuego', { ...p.estado.fuego, nodos: [...NODOS_FUEGO], brasas: 50, brasasTotales: 500 }]] as [string, typeof p.estado.fuego][]) {
+    const e: typeof p.estado = { ...p.estado, energia: INFINITO.mul(10), maxEnergia: INFINITO.mul(10), cristalesTotales: new Decimal('1e309'), cristales: new Decimal('1e300'), infinitos: Math.max(1, p.estado.infinitos), compresiones: 3, fuego }
+    const q = (s: typeof p.estado) => huella({ ...p, estado: s })
     out[nom + '.comprimir'] = q(comprimir(e)); out[nom + '.infinito'] = q(infinito(e)); out[nom + '.fundir'] = q(fundir(e))
     out[nom + '.defecto'] = q(entrarDefecto(e, DEFECTOS[0]))
   }
