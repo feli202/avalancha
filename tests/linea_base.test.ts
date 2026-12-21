@@ -15,7 +15,8 @@ const ARCHIVO = 'refactor/baseline/partidas.json'
 const ordenar = (x: any): any => Array.isArray(x) ? x.map(ordenar) : x && typeof x === 'object'
   ? Object.fromEntries(Object.keys(x).sort().map((k) => [k, ordenar(x[k])])) : x
 function fnv(t: string) { let h = 0x811c9dc5; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 0x01000193); return (h >>> 0).toString(16).padStart(8, '0') }
-const huella = (p: ReturnType<typeof deserializar>) => fnv(JSON.stringify(ordenar(JSON.parse(serializar({ ...p, guardadoEn: 0 })))))
+// solo el estado: la versión y las marcas de `vistos` cambian con las migraciones, a propósito
+const huella = (p: ReturnType<typeof deserializar>) => fnv(JSON.stringify(ordenar(JSON.parse(serializar({ ...p, guardadoEn: 0 })).estado)))
 
 // Los reinicios (Compresión, Infinito, Fundición, Defecto) sobre la partida llevada al borde de cada uno, con y sin todo el fuego.
 function prestigios(p: ReturnType<typeof deserializar>) {
@@ -33,7 +34,7 @@ function resumen(p: ReturnType<typeof deserializar>) {
   let s = e
   for (let i = 0; i < 600; i++) s = tick(s, 1)
   return {
-    estado: huella(p), version: JSON.parse(serializar(p)).version,
+    estado: huella(p),
     produccionLog10: produccion(e).log10(), caudal: caudal(e), valor: valor(e).toString(),
     prestigios: prestigios(p),
     despues10min: huella({ ...p, estado: s }), produccion10minLog10: produccion(s).log10(),

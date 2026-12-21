@@ -6,7 +6,7 @@
   import { quieto } from './ajustes.svelte'
   import IconoCapa from './IconoCapa.svelte'
   import { juego } from './juego.svelte'
-  import { RECOMPENSA_C2, descLogro, nombreLogro } from './logros'
+  import { RECOMPENSA_C3, descLogro, nombreLogro } from './logros'
 
   let { lista }: { lista: string[] } = $props()
   const brillo = $derived(lista.filter((k) => juego.logros[k]).length / lista.length)
@@ -20,8 +20,8 @@
         <span class="brasa" aria-hidden="true"><IconoCapa id="brasa" /></span>
         <h3>{nombreLogro(k)}</h3>
         <p>{descLogro(k)}</p>
-        {#if RECOMPENSA_C2[k]}
-          {@const [tipo, id] = RECOMPENSA_C2[k]}
+        {#if RECOMPENSA_C3[k]}
+          {@const [tipo, id] = RECOMPENSA_C3[k]}
           <span class="premio"><span class="tipo">{txt.logros.recompensa[tipo]}</span> {txt.cosmeticos[tipo][id]}</span>
         {/if}
         <span class="sr">{si ? txt.logros.conseguido : txt.logros.pendiente}</span>

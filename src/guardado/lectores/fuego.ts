@@ -1,4 +1,4 @@
-// Lector de la Capa 4 (Fuego): valida y completa la parte `fuego` del guardado. Las partidas de antes no la tienen: el modelo la pone en cero.
+// Lector de la Capa 3 (Fuego): valida y completa la parte `fuego` del guardado. Las partidas de antes no la tienen: el modelo la pone en cero.
 import { CFG3, NODOS_FUEGO, DEFECTOS, MEJORAS_HORNO, COMPRAS_ESQUIRLAS, PIEZAS, SECTORES, ESPEJABLES, esBifurcacion, estadoInicial, tVieja, brasasEsquirlaFuego, CARGAS, type State } from '../../core'
 import { deDec, ent, pos } from './comun'
 import type { Plano } from '../guardado'

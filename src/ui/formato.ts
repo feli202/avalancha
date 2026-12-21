@@ -1,7 +1,7 @@
 import Decimal from 'break_infinity.js'
 import { ajustes } from './ajustes.svelte'
 import { txt } from '../strings'
-import { CFG1 } from '../capas/capa2/config'
+import { CFG1 } from '../capas/capa1/config'
 
 /** v1.0, bloque 4: todas las notaciones (Ajustes → Juego). El orden es el del selector. */
 export const NOTACIONES = ['cientifica', 'ingenieria', 'letras', 'palabras', 'logaritmica', 'mixta',

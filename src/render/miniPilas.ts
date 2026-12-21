@@ -86,7 +86,7 @@ const calor: Trazos = (g, cx, cy, r) => {
   g.fillRect(0, 0, ANCHO, ALTO)
 }
 
-/** La escena de cada logro (claves de LOGROS, LOGROS_C1 y algunos secretos). */
+/** La escena de cada logro (claves de LOGROS, LOGROS_C2 y algunos secretos). */
 export const ESCENAS: Record<string, Escena> = {
   derrumbe: { granos: 4, zoom: 0.5, onda: () => 0.05, t: 0.1, brillos: todo(0.5) },
   granos: { granos: 100, brillos: todo(0.2) },

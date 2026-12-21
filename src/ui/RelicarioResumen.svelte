@@ -47,7 +47,7 @@
 {/snippet}
 
 <section class="resumen" aria-label={txt.cristal.pantallas.relicario}>
-  <div class="banda" data-guia="c2_relicario" role="list" aria-label={rr.titulo}>
+  <div class="banda" data-guia="c3_relicario" role="list" aria-label={rr.titulo}>
     {#each huecos as p, i (p?.id ?? `v${i}`)}
       <figure class="engarce" class:vacio={!p} style:--c={p ? color(p.nivel + (lava ? CFG3.red_fuego.engarces2.niveles : 0)) : undefined} role="listitem"
         aria-label={p ? r.pieza(nombre(p.tipo), grado(p.nivel)) : r.vacio}>

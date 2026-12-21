@@ -2,9 +2,9 @@
 // Fundiciones y no se pierden nunca: salen de `fuego.fundiciones`, que solo sube, así que una partida que ya tiene
 // Fundiciones los tiene al cargar. Sin la marca de beta `fuego` queda en cero y no hay ninguno.
 import Decimal from 'break_infinity.js'
-import { CFG1 } from '../capa2/config'
+import { CFG1 } from '../capa1/config'
 import { CFG3 } from './config'
-import { maxCascada, maxMutacion } from '../capa2/formulas'
+import { maxCascada, maxMutacion } from '../capa1/formulas'
 import type { State } from '../../core/state'
 
 export type Hito = 'red_auto' | 'estratos_auto' | 'escarcha_auto' | 'fundicion_auto' | 'compresiones' | 'cristales_1e50' | 'termostato' | 'lupa_auto' | 'bifurcaciones_auto'

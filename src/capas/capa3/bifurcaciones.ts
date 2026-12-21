@@ -2,7 +2,7 @@
 // además un lado de hielo, que se abre con el Temple (5, 40, 80, 150, 250). `fuego.hielo`: los nodos que están del lado de hielo.
 // Fórmulas de sim_capa3.py (Fuego.lado_ef, dens, flujo_x, esq_log, mods). Sin imports de fuego.ts ni optica.ts (las usan ellos).
 import { CFG3 } from './config'
-import { enfriandoEf } from '../capa3/defectos'
+import { enfriandoEf } from '../capa2/defectos'
 import type { State } from '../../core/state'
 
 const B = CFG3.pulido.bifurcaciones

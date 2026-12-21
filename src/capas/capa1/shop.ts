@@ -4,8 +4,8 @@ import {
   congelada, expCascada, expCaudal, expColor, expMutacion, limiteCascada, limiteMutacion, masAllaDelInfinito, maxCascada, maxMutacion,
   precioArenaLog10,
 } from './formulas'
-import { desborde, extraLiberado, metamorfosis } from '../capa4/fuego'
-import { colorSX, sinMutaciones } from '../capa3/defectos'
+import { desborde, extraLiberado, metamorfosis } from '../capa3/fuego'
+import { colorSX, sinMutaciones } from '../capa2/defectos'
 import type { State } from '../../core/state'
 
 /** `color0`…`color3` siguen el orden de CFG1.colores. */

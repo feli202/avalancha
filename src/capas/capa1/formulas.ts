@@ -1,17 +1,17 @@
 // SPEC.md sección 4. Cada función es una fórmula de la spec, sin estado propio.
 import Decimal from 'break_infinity.js'
 import { CFG1, precioLog10, type MutId } from './config'
-import { CFG3 } from '../capa4/config'
-import { calorProduccionLog10, densidadFuego, desborde, extraSector, metamorfosis, nivelLiberado } from '../capa4/fuego'
+import { CFG3 } from '../capa3/config'
+import { calorProduccionLog10, densidadFuego, desborde, extraSector, metamorfosis, nivelLiberado } from '../capa3/fuego'
 import {
   baseAnillo, cascadaCExtra, cascadaX, colorSinEfecto, coloresX, densidadExtra, densidadFija, densidadX, derrumbesTope, fatigaLog10, hitoColor,
   presionX, sinMutaciones,
-} from '../capa3/defectos'
-import { aporteEscarcha } from '../capa3/escarcha'
-import { prismaX } from '../capa4/optica'
-import { presion } from '../capa3/estratos'
-import { cascadaExtra, densidadRed, ecoLog10, efectoRed, mutacionExtra, nivelRed } from '../capa3/red'
-import { cascadaRel, cauceRel, mutacionesRel } from '../capa3/relicario'
+} from '../capa2/defectos'
+import { aporteEscarcha } from '../capa2/escarcha'
+import { prismaX } from '../capa3/optica'
+import { presion } from '../capa2/estratos'
+import { cascadaExtra, densidadRed, ecoLog10, efectoRed, mutacionExtra, nivelRed } from '../capa2/red'
+import { cascadaRel, cauceRel, mutacionesRel } from '../capa2/relicario'
 import type { State } from '../../core/state'
 
 type Exp = (n: number) => number

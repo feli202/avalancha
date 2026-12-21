@@ -27,7 +27,7 @@
   import { esGuiaCapa2, esGuiaCapa3, guiaEnSuLugar, hayCartel, juego, verAyuda, vista } from './juego.svelte'
 
   const DURA = 9000 // ms que dura el indicador si nadie lo toca
-  const DURA_C2 = 14000 // las tarjetas de la Capa 3 dicen un poco más
+  const DURA_C3 = 14000 // las tarjetas de la Capa 3 dicen un poco más
   const BUSCAR = 60 // vueltas que espera a que aparezca lo que tiene que señalar
   const SEGUIR_MS = 100 // sigue a lo que señala 10 veces por segundo, no en cada cuadro (cada lectura fuerza un layout)
 
@@ -90,7 +90,7 @@
       anillo = { x: r.left, y: r.top, w: r.width, h: r.height, c }
       if (rotulo) ubicar(rotulo, r)
     })
-    const plazo = setTimeout(cerrar, esGuiaCapa3(k) ? DURA_C2 : DURA)
+    const plazo = setTimeout(cerrar, esGuiaCapa3(k) ? DURA_C3 : DURA)
     // Un clic en el texto o en lo señalado lo cierra; un clic en la pila (puñados) no.
     const clic = (e: PointerEvent) => {
       const n = e.target as Node

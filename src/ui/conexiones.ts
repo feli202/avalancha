@@ -5,7 +5,7 @@ import {
   TIPOS, aporteEscarcha, calorPila, tiroX, brasasAlFundir, cristalesAlInfinito, densidad, escarchaEterna, extraSector, hornoEncendido, nivelOptica,
   piezaAbierta, presion, produccion, refrigeranteX, relicarioFuego, reliquiasPorInfinito, sectorAbierto, templadoX, tieneFuego, vidrioPorSegundo, type Sector, type State,
 } from '../core'
-import { descargaPorSegundo } from '../capas/capa4/motorPagina'
+import { descargaPorSegundo } from '../capas/capa3/motorPagina'
 import { txt } from '../strings'
 import { formato, formatoMult } from './formato'
 

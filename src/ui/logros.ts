@@ -42,7 +42,7 @@ export const SECRETOS_ESTADO: Record<string, (s: State) => boolean> = {
 }
 
 /** Capa 2 (C13): el Primer Cristal (ya nombrado por el fondo Hielo) y los 8 de la 1.2. */
-export const LOGROS_C1: Record<string, (s: State) => boolean> = {
+export const LOGROS_C2: Record<string, (s: State) => boolean> = {
   cristal: (s) => s.infinitos > 0,
   escarcha: (s) => s.escarcha.abierta,
   // Romper la Escarcha da Esquirlas; se gastan en mejoras (que quedan) o en el Pulido (pero el logro ya se miró antes).
@@ -54,7 +54,7 @@ export const LOGROS_C1: Record<string, (s: State) => boolean> = {
   vidrio: (s) => completo(s, 'vidrio'),
   finCapa: (s) => finCapa2(s),
 }
-const TODOS: Record<string, (s: State, record: number) => boolean> = { ...LOGROS, ...LOGROS_C1, ...SECRETOS_ESTADO }
+const TODOS: Record<string, (s: State, record: number) => boolean> = { ...LOGROS, ...LOGROS_C2, ...SECRETOS_ESTADO }
 
 // --- Capa 3 (docs/capa3/logros.md): solo en la beta ---
 const L2 = CFG3.logros.normales as Record<string, number>
@@ -87,8 +87,8 @@ const FUEGO: Record<string, (s: State) => boolean> = {
   fenix: hecho('fenix'),
   hieloYFuego: hecho('hieloYFuego'),
 }
-export const LOGROS_C2 = Object.keys(CFG3.logros.normales)
-export const SECRETOS_C2 = Object.keys(CFG3.logros.secretos)
+export const LOGROS_C3 = Object.keys(CFG3.logros.normales)
+export const SECRETOS_C3 = Object.keys(CFG3.logros.secretos)
 
 /** Los que se cumplen ahora y todavía no están en `tiene`. `beta` (esBeta): los de la Capa 3 solo se dan ahí. */
 export const nuevosLogros = (s: State, record: number, tiene: Record<string, boolean>, beta = false) => [
@@ -118,7 +118,7 @@ export const SISTEMA: Record<string, string> = {
   densidadAlta: 'compresion', infinito: 'compresion', piloto: 'auto_caudal', cascada: 'cascada',
   mutacion: 'mutaciones', mutaciones: 'mutaciones',
   // Los de la 1.2, con la Escarcha vista (llega junto con el anillo 3 y Defectos II).
-  ...Object.fromEntries(Object.keys(LOGROS_C1).filter((k) => k !== 'cristal').map((k) => [k, 'c1_escarcha'])),
+  ...Object.fromEntries(Object.keys(LOGROS_C2).filter((k) => k !== 'cristal').map((k) => [k, 'c2_escarcha'])),
 }
 export const secreto = (k: string, logros: Record<string, boolean>, vistos: Record<string, boolean>) =>
   !logros[k] && !!SISTEMA[k] && !vistos[SISTEMA[k]]
@@ -139,7 +139,7 @@ export const RECOMPENSA: Record<string, [Cosmetico, string]> = {
 }
 
 /** Los de fuego que dan un aspecto; los demás no dan nada. */
-export const RECOMPENSA_C2: Record<string, [Cosmetico, string]> = {
+export const RECOMPENSA_C3: Record<string, [Cosmetico, string]> = {
   rojoVivo: ['fondo', 'brasas'], redArdiente: ['red', 'lava'], ignicion: ['paleta', 'plasma'],
 }
 
@@ -150,7 +150,7 @@ export const premioSecreto = (k: string) => CFG1.secretos[k].recompensa as [Cosm
 
 /** [logro, tipo, id]: lo que da cada logro, de los 24, de los secretos y de los fondos (CFG1.fondos). */
 const PREMIOS: [string, string, string][] = [
-  ...Object.entries({ ...RECOMPENSA, ...RECOMPENSA_C2 }).map(([k, [t, id]]): [string, string, string] => [k, t, id]),
+  ...Object.entries({ ...RECOMPENSA, ...RECOMPENSA_C3 }).map(([k, [t, id]]): [string, string, string] => [k, t, id]),
   ...SECRETOS.map((k): [string, string, string] => [k, ...premioSecreto(k)]),
   ...Object.entries(CFG1.fondos).flatMap(([id, k]): [string, string, string][] => (k ? [[k, 'fondo', id]] : [])),
 ]
@@ -158,7 +158,7 @@ const PREMIOS: [string, string, string][] = [
 /** Cursores (cursor.css): el del sistema y el de cada capa, con todos sus logros. La Capa 3 no tiene logros: el suyo llega
  * con la Ignición (`ignicion` en `tiene`, de juego.vistos.capa4: ver `conIgnicion`). */
 export const CURSORES = ['sistema', 'arena', 'cristal', 'brasa']
-export const CURSOR_CAPA: Record<string, string[]> = { arena: Object.keys(LOGROS), cristal: Object.keys(LOGROS_C1), brasa: ['ignicion'] }
+export const CURSOR_CAPA: Record<string, string[]> = { arena: Object.keys(LOGROS), cristal: Object.keys(LOGROS_C2), brasa: ['ignicion'] }
 export const conIgnicion = (logros: Record<string, boolean>, vistos: Record<string, boolean>) => ({ ...logros, ignicion: !!vistos.capa4 })
 
 /** Los cosméticos de un tipo que ya se pueden usar: el de siempre (el primero de la lista) y los de los logros conseguidos. */
@@ -179,19 +179,19 @@ export type CapaId = 'pila' | 'cristalizacion' | 'fuego'
 export const CAPAS: { id: CapaId; logros: string[]; abierta: (s: State) => boolean; beta?: boolean }[] = [
   { id: 'pila', logros: Object.keys(LOGROS), abierta: () => true },
   // La Fundición pone los Infinitos en 0: quien fundió ya pasó por la Capa 2.
-  { id: 'cristalizacion', logros: Object.keys(LOGROS_C1), abierta: (s) => s.infinitos > 0 || s.fuego.fundiciones > 0 },
-  { id: 'fuego', logros: LOGROS_C2, abierta: (s) => s.fuego.fundiciones > 0, beta: true },
+  { id: 'cristalizacion', logros: Object.keys(LOGROS_C2), abierta: (s) => s.infinitos > 0 || s.fuego.fundiciones > 0 },
+  { id: 'fuego', logros: LOGROS_C3, abierta: (s) => s.fuego.fundiciones > 0, beta: true },
 ]
 export const capasVisibles = (beta: boolean) => CAPAS.filter((c) => beta || !c.beta)
 
 /** Secretos que salen de la Capa 2 (los demás de CFG1.secretos son de la Arena). */
-const SECRETOS_DE_C1 = ['tempano', 'terco']
+const SECRETOS_DE_C2 = ['tempano', 'terco']
 /** La capa donde se consigue un cosmético: la de su logro (el de siempre, en la Arena; la Red entera, en la de fuego). */
 export function capaDe(tipo: Cosmetico, id: string): CapaId {
   if (tipo === 'red') return 'fuego' // con el de Hielo al lado, para poder volver
   if (tipo === 'cursor') return ({ cristal: 'cristalizacion', brasa: 'fuego' } as Record<string, CapaId>)[id] ?? 'pila'
   const k = logroDe(tipo, id)
   if (!k) return 'pila'
-  if (k in RECOMPENSA_C2) return 'fuego'
-  return k in LOGROS_C1 || SECRETOS_DE_C1.includes(k) ? 'cristalizacion' : 'pila'
+  if (k in RECOMPENSA_C3) return 'fuego'
+  return k in LOGROS_C2 || SECRETOS_DE_C2.includes(k) ? 'cristalizacion' : 'pila'
 }

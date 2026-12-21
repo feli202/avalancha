@@ -3,13 +3,13 @@
 // y "Qué te frena" (avisos cortos con reglas de config_capa3.json → pulido.frenos).
 import type Decimal from 'break_infinity.js'
 import { CFG3 } from './config'
-import { escarchaEterna, esquirlasPorSegundo } from '../capa3/escarcha'
+import { escarchaEterna, esquirlasPorSegundo } from '../capa2/escarcha'
 import {
   NODOS_FUEGO, SECTORES, brasasAlFundir, calorPila, enfriando, hornoEncendido, nivelesRefrigerante, puedeComprarFuego, puedeComprarRefrigerante,
   puedeEnfriar, puedeFundir, refrigeranteX, repartoActivo, sectorAbierto, tEquilibrio, templeCiclo, ecoTempleX, tieneFuego, tiroX, vidrioPorSegundo,
 } from './fuego'
-import { cristalesAlInfinito, cristalesPorSegundo, hitoCristales } from '../capa3/infinito'
-import { autoActivo } from '../capa2/compress'
+import { cristalesAlInfinito, cristalesPorSegundo, hitoCristales } from '../capa2/infinito'
+import { autoActivo } from '../capa1/compress'
 import { PIEZAS, algunaPieza, fuerzaFuego, nivelOptica, piezaAbierta } from './optica'
 import { BIFURCACIONES, hieloAbierto, templeAlInfinito } from './bifurcaciones'
 import type { State } from '../../core/state'

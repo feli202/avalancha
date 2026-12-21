@@ -1,7 +1,7 @@
 import Decimal from 'break_infinity.js'
-import { CFG1 } from '../capa2/config'
+import { CFG1 } from '../capa1/config'
 import { enDefecto } from './defectos'
-import { INFINITO, produccion } from '../capa2/formulas'
+import { INFINITO, produccion } from '../capa1/formulas'
 import type { State } from '../../core/state'
 import { tick } from '../../core/tick'
 

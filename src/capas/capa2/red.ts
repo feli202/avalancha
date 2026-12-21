@@ -1,12 +1,12 @@
 // SPEC_CAPA1 §6: la Red. Los nodos (posición, efectos por nivel, costo del anillo 3) se leen de config_capa2.json:
 // agregar un nodo no requiere tocar código.
 import Decimal from 'break_infinity.js'
-import { CFG1, precioLog10 } from '../capa2/config'
+import { CFG1, precioLog10 } from '../capa1/config'
 import { CFG2 } from './config'
-import { CFG3 } from '../capa4/config'
+import { CFG3 } from '../capa3/config'
 import { cristalesVidrioLog10, defectosCompletos, enVidrio } from './defectos'
-import { fuerzaFuego } from '../capa4/optica'
-import { ecoFrio } from '../capa4/bifurcaciones'
+import { fuerzaFuego } from '../capa3/optica'
+import { ecoFrio } from '../capa3/bifurcaciones'
 import type { State } from '../../core/state'
 
 /** Un nodo: posición en el rombo y, por cada efecto, un arreglo con el valor de cada nivel (1..4). */

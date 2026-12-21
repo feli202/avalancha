@@ -1,11 +1,11 @@
 // SPEC_CAPA1 §7.1–7.3: los Estratos. Ocho pilas debajo de la principal; cada una guarda s_k (log10 de granos), que no se
 // pierde en el Infinito. Igual que el bloque de estratos de play_arena y Player.mods de balance/sim_capa2.py.
-import { precioLog10 } from '../capa2/config'
+import { precioLog10 } from '../capa1/config'
 import { CFG2 } from './config'
 import { cristalesDe, efectoRed } from './red'
 import { enVidrio } from './defectos'
-import { CFG3 } from '../capa4/config'
-import { flujoFuego, inerciaEterna, magma } from '../capa4/fuego'
+import { CFG3 } from '../capa3/config'
+import { flujoFuego, inerciaEterna, magma } from '../capa3/fuego'
 import type { State } from '../../core/state'
 
 const E = CFG2.estratos

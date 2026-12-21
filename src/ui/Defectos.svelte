@@ -67,7 +67,7 @@
 </script>
 
 {#snippet marcas(id: DefectoId)}
-  <span class="marcas" data-guia="c2_giro" style:--c={COLOR[id]} role="img" aria-label={t.cargas(cargaHecha(s, id), CARGAS)}>
+  <span class="marcas" data-guia="c3_giro" style:--c={COLOR[id]} role="img" aria-label={t.cargas(cargaHecha(s, id), CARGAS)}>
     {#each { length: CARGAS } as _, k}<i class={marca(s, id, k + 1)}></i>{/each}
   </span>
 {/snippet}
@@ -88,7 +88,7 @@
     <div class="lado">
     {#if conGrupo2}
       <div class="grupos" role="group">
-        {#each t.grupos as g, i}<button data-guia={i ? 'c1_defectos2' : undefined} aria-pressed={grupo(foco) === i} onclick={() => verGrupo(i)}>{g}</button>{/each}
+        {#each t.grupos as g, i}<button data-guia={i ? 'c2_defectos2' : undefined} aria-pressed={grupo(foco) === i} onclick={() => verGrupo(i)}>{g}</button>{/each}
       </div>
     {/if}
     <ol class="cadena" aria-label={t.lista}>

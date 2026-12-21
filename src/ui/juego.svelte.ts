@@ -160,29 +160,29 @@ const motor = () => juego.capa === 'motor'
 const arena = () => juego.capa === 'arena'
 const en = (p: string) => () => juego.capa === 'cristalizacion' && juego.pantalla === p
 const fundio = (s: State) => s.fuego.fundiciones > 0
-export const GUIAS_C2: Record<string, { cuando: (s: State) => boolean; donde: () => boolean; ayuda: string }> = {
-  c2_fundicion: { cuando: (s) => puedeFundir(s) || fundio(s), donde: arena, ayuda: 'fundicion' },
-  c2_calor_pila: { cuando: fundio, donde: arena, ayuda: 'temperatura' },
-  c2_liberaciones: { cuando: (s) => ['sedimentacion', 'cascada_plus', 'mutacion_plus'].some((id) => tieneFuego(s, id)), donde: arena, ayuda: 'desborde' },
-  c2_motor: { cuando: fundio, donde: motor, ayuda: 'temperatura' },
-  c2_reparto: { cuando: fundio, donde: motor, ayuda: 'motor' },
-  c2_temple: { cuando: (s) => tieneFuego(s, 'frio'), donde: motor, ayuda: 'temple' },
-  c2_flujo: { cuando: fundio, donde: motor, ayuda: 'flujo' },
-  c2_hitos: { cuando: fundio, donde: motor, ayuda: 'hitos' },
-  c2_bif: { cuando: (s) => BIFURCACIONES.some((id) => tieneFuego(s, id)), donde: motor, ayuda: 'bifurcaciones' },
-  c2_camino: { cuando: fundio, donde: motor, ayuda: 'ignicion' },
-  c2_brasas: { cuando: fundio, donde: en('red'), ayuda: 'red_fuego' },
-  c2_conexiones: { cuando: fundio, donde: en('red'), ayuda: 'flujo' },
-  c2_relicario: { cuando: fundio, donde: en('relicario'), ayuda: 'relicario_fuego' },
-  c2_horno: { cuando: (s) => tieneFuego(s, 'estratos'), donde: en('estratos'), ayuda: 'horno' },
-  c2_optica: { cuando: (s) => tieneFuego(s, 'estratos'), donde: () => en('estratos')() && juego.horno, ayuda: 'optica' },
-  c2_escarcha: { cuando: (s) => tieneFuego(s, 'frio'), donde: en('escarcha'), ayuda: 'escarcha_eterna' },
-  c2_giro: { cuando: (s) => tieneFuego(s, 'defectos') || tieneFuego(s, 'defectos2'), donde: en('defectos'), ayuda: 'cargas' },
+export const GUIAS_C3: Record<string, { cuando: (s: State) => boolean; donde: () => boolean; ayuda: string }> = {
+  c3_fundicion: { cuando: (s) => puedeFundir(s) || fundio(s), donde: arena, ayuda: 'fundicion' },
+  c3_calor_pila: { cuando: fundio, donde: arena, ayuda: 'temperatura' },
+  c3_liberaciones: { cuando: (s) => ['sedimentacion', 'cascada_plus', 'mutacion_plus'].some((id) => tieneFuego(s, id)), donde: arena, ayuda: 'desborde' },
+  c3_motor: { cuando: fundio, donde: motor, ayuda: 'temperatura' },
+  c3_reparto: { cuando: fundio, donde: motor, ayuda: 'motor' },
+  c3_temple: { cuando: (s) => tieneFuego(s, 'frio'), donde: motor, ayuda: 'temple' },
+  c3_flujo: { cuando: fundio, donde: motor, ayuda: 'flujo' },
+  c3_hitos: { cuando: fundio, donde: motor, ayuda: 'hitos' },
+  c3_bif: { cuando: (s) => BIFURCACIONES.some((id) => tieneFuego(s, id)), donde: motor, ayuda: 'bifurcaciones' },
+  c3_camino: { cuando: fundio, donde: motor, ayuda: 'ignicion' },
+  c3_brasas: { cuando: fundio, donde: en('red'), ayuda: 'red_fuego' },
+  c3_conexiones: { cuando: fundio, donde: en('red'), ayuda: 'flujo' },
+  c3_relicario: { cuando: fundio, donde: en('relicario'), ayuda: 'relicario_fuego' },
+  c3_horno: { cuando: (s) => tieneFuego(s, 'estratos'), donde: en('estratos'), ayuda: 'horno' },
+  c3_optica: { cuando: (s) => tieneFuego(s, 'estratos'), donde: () => en('estratos')() && juego.horno, ayuda: 'optica' },
+  c3_escarcha: { cuando: (s) => tieneFuego(s, 'frio'), donde: en('escarcha'), ayuda: 'escarcha_eterna' },
+  c3_giro: { cuando: (s) => tieneFuego(s, 'defectos') || tieneFuego(s, 'defectos2'), donde: en('defectos'), ayuda: 'cargas' },
 }
-export const esGuiaCapa3 = (k: string) => k in GUIAS_C2
+export const esGuiaCapa3 = (k: string) => k in GUIAS_C3
 
 /** Guías de la Capa 2 que no se llaman como su pantalla. */
-const PANTALLA_GUIA: Record<string, string> = { c1_anillo3: 'red', c1_pulido: 'relicario', c1_defectos2: 'defectos' }
+const PANTALLA_GUIA: Record<string, string> = { c2_anillo3: 'red', c2_pulido: 'relicario', c2_defectos2: 'defectos' }
 
 /** SPEC 5: cuándo aparece cada parte. */
 function condiciones(s: State): Record<string, boolean> {
@@ -202,30 +202,30 @@ function condiciones(s: State): Record<string, boolean> {
   // Correcciones, bloque 12: las guías de la Capa 2 salen la primera vez que se mira cada pantalla (así llegan de a una).
   // Defectos y Escarcha salen cuando están abiertas.
   const cris = s.infinitos > 0 && juego.capa === 'cristalizacion' && !!juego.vistos.cristales
-  c.c1_cristales = cris
-  for (const p of ['relicario', 'red']) c[`c1_${p}`] = cris && juego.pantalla === p
-  c.c1_estratos = cris && juego.pantalla === 'estratos' && hayEstratos(s)
-  c.c1_automat = s.infinitos > 0 && juego.capa === 'automatizacion'
+  c.c2_cristales = cris
+  for (const p of ['relicario', 'red']) c[`c2_${p}`] = cris && juego.pantalla === p
+  c.c2_estratos = cris && juego.pantalla === 'estratos' && hayEstratos(s)
+  c.c2_automat = s.infinitos > 0 && juego.capa === 'automatizacion'
   // C6: la presentación de Romper el Infinito sale en la Arena, la primera vez que la Energía pasa de 1e308.
-  c.c1_romper = infinitoRoto(s) && enInfinito(s) && s.infinitos > 0
+  c.c2_romper = infinitoRoto(s) && enInfinito(s) && s.infinitos > 0
   // C7: la de Defectos, una sola vez al desbloquearlos (Defectos nv1); espera en cola a que se mire su pantalla.
-  c.c1_defectos = s.infinitos > 0 && (s.red.defectos ?? 0) >= 1
-  c.c1_escarcha = cris && juego.pantalla === 'escarcha' && s.escarcha.abierta
+  c.c2_defectos = s.infinitos > 0 && (s.red.defectos ?? 0) >= 1
+  c.c2_escarcha = cris && juego.pantalla === 'escarcha' && s.escarcha.abierta
   // C14: lo que la 1.2 suma a pantallas que ya conocías, la primera vez que las mirás con la Escarcha abierta.
   for (const [k, p] of Object.entries(PANTALLA_GUIA)) c[k] = cris && juego.pantalla === p && s.escarcha.abierta
-  for (const [k, g] of Object.entries(GUIAS_C2)) c[k] = g.donde() && g.cuando(s)
+  for (const [k, g] of Object.entries(GUIAS_C3)) c[k] = g.donde() && g.cuando(s)
   return c
 }
 
 /** Las guías de la Capa 2 se muestran fuera de la Arena; las demás, en la Arena. */
-export const esGuiaCapa2 = (k: string) => k.startsWith('c1_')
+export const esGuiaCapa2 = (k: string) => k.startsWith('c2_')
 /** La guía se puede mostrar ahora: la de cada pantalla, solo con esa pantalla al frente (si quedó en cola, espera). */
 export function guiaEnSuLugar(k: string): boolean {
-  if (esGuiaCapa3(k)) return GUIAS_C2[k].donde()
+  if (esGuiaCapa3(k)) return GUIAS_C3[k].donde()
   if (!esGuiaCapa2(k)) return juego.capa === 'arena'
-  if (k === 'c1_automat') return juego.capa === 'automatizacion'
-  if (k === 'c1_romper') return juego.capa === 'arena'
-  return juego.capa === 'cristalizacion' && (k === 'c1_cristales' || juego.pantalla === (PANTALLA_GUIA[k] ?? k.slice(3)))
+  if (k === 'c2_automat') return juego.capa === 'automatizacion'
+  if (k === 'c2_romper') return juego.capa === 'arena'
+  return juego.capa === 'cristalizacion' && (k === 'c2_cristales' || juego.pantalla === (PANTALLA_GUIA[k] ?? k.slice(3)))
 }
 
 /** Nombre de lo que compra cada autocomprador (claves de AUTOS). */
@@ -320,7 +320,7 @@ export function vista(k: string) {
 /** La tarjeta de una guía de la Capa 3 lleva a su página de la Ayuda (ComoFunciona.svelte la abre). */
 export function verAyuda(k: string) {
   vista(k)
-  juego.ayudaEn = GUIAS_C2[k]?.ayuda ?? null
+  juego.ayudaEn = GUIAS_C3[k]?.ayuda ?? null
   juego.panel = 'ayuda'
 }
 

@@ -107,7 +107,7 @@ describe('guías: una sola vez en la vida de la partida (CORRECCIONES 4)', () =>
     juego.capa = 'automatizacion'
     revelar(s)
     vistas.push(...juego.guias)
-    expect(vistas).toEqual(['c1_cristales', 'c1_relicario', 'c1_red', 'c1_estratos', 'c1_automat'])
+    expect(vistas).toEqual(['c2_cristales', 'c2_relicario', 'c2_red', 'c2_estratos', 'c2_automat'])
     // Otra vuelta por todas las pantallas, y un Infinito: ninguna vuelve. Defectos y Escarcha siguen cerradas.
     juego.guias = []
     const nueva = infinito({ ...s, energia: INFINITO })
@@ -116,10 +116,10 @@ describe('guías: una sola vez en la vida de la partida (CORRECCIONES 4)', () =>
       revelar(nueva)
     }
     expect(juego.guias).toEqual([])
-    expect([juego.vistos.c1_defectos, juego.vistos.c1_escarcha]).toEqual([undefined, undefined])
+    expect([juego.vistos.c2_defectos, juego.vistos.c2_escarcha]).toEqual([undefined, undefined])
     // Si quedó en cola, la guía de una pantalla espera a que esa pantalla esté al frente.
     juego.capa = 'cristalizacion'; juego.pantalla = 'relicario'
-    expect([guiaEnSuLugar('c1_estratos'), guiaEnSuLugar('c1_relicario'), guiaEnSuLugar('c1_cristales'), guiaEnSuLugar('tienda')]).toEqual([false, true, true, false])
+    expect([guiaEnSuLugar('c2_estratos'), guiaEnSuLugar('c2_relicario'), guiaEnSuLugar('c2_cristales'), guiaEnSuLugar('tienda')]).toEqual([false, true, true, false])
     juego.capa = 'arena'
   })
 
@@ -127,7 +127,7 @@ describe('guías: una sola vez en la vida de la partida (CORRECCIONES 4)', () =>
     const e = estadoInicial()
     const s = { ...e, infinitos: 1, red: { ...e.red, defectos: 1 }, escarcha: { ...e.escarcha, abierta: true } }
     juego.capa = 'cristalizacion'; juego.pantalla = ''
-    juego.vistos = yaVisto(s, { guias: true, cristales: true, c1_relicario: true, c1_red: true, c1_estratos: true })
+    juego.vistos = yaVisto(s, { guias: true, cristales: true, c2_relicario: true, c2_red: true, c2_estratos: true })
     juego.guias = []
     const vistas: string[] = []
     for (let vuelta = 0; vuelta < 2; vuelta++) for (const p of ['escarcha', 'red', 'relicario', 'defectos']) {
@@ -136,7 +136,7 @@ describe('guías: una sola vez en la vida de la partida (CORRECCIONES 4)', () =>
       vistas.push(...juego.guias.filter((k) => guiaEnSuLugar(k)))
       juego.guias = []
     }
-    expect(vistas).toEqual(['c1_escarcha', 'c1_anillo3', 'c1_pulido', 'c1_defectos2'])
+    expect(vistas).toEqual(['c2_escarcha', 'c2_anillo3', 'c2_pulido', 'c2_defectos2'])
     juego.capa = 'arena'
   })
 })

@@ -1,15 +1,15 @@
 // SPEC_CAPA1 §9: la Escarcha. Un espesor logX (log10) que crece solo hasta el Punto de ruptura P y suma m × logX a log10 V.
 // En P se puede romper (a mano, o sola con Deshielo): da ⌊P / div⌋ Esquirlas y logX vuelve a logX_tras_romper. Si no se
 // rompe, se queda en P. Igual que Player.esc_params y el bloque "escarcha (persiste)" de play_arena en balance/sim_capa2.py.
-import { precioLog10 } from '../capa2/config'
+import { precioLog10 } from '../capa1/config'
 import { CFG2 } from './config'
-import { CFG3 } from '../capa4/config'
+import { CFG3 } from '../capa3/config'
 import { DEFECTOS_11, completo, enVidrio, recExp } from './defectos'
 import { ESTRATOS, presion } from './estratos'
 import { efectoRed } from './red'
-import { enfriando, estratosLlenos, extraSector, geodaX, milesK, tieneFuego } from '../capa4/fuego'
-import { abismoHeladoLog10 } from '../capa4/bifurcaciones'
-import { fuerzaFuego } from '../capa4/optica'
+import { enfriando, estratosLlenos, extraSector, geodaX, milesK, tieneFuego } from '../capa3/fuego'
+import { abismoHeladoLog10 } from '../capa3/bifurcaciones'
+import { fuerzaFuego } from '../capa3/optica'
 import type { MejoraEscarcha, State } from '../../core/state'
 
 const E = CFG2.escarcha, M = E.mejoras, DF = CFG2.defectos, EE = CFG3.escarcha_eterna

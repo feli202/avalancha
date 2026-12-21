@@ -331,7 +331,7 @@
         {#each vistas as v (v.id)}
           <g
               class="nodo {v.modo}" class:elegido={v.id === elegido} class:visto={v.id === hover}
-              class:cae={derrumbe?.id === v.id} transform="translate({v.x} {v.y})" data-guia={v.id === orden3[0] ? 'c1_anillo3' : undefined}
+              class:cae={derrumbe?.id === v.id} transform="translate({v.x} {v.y})" data-guia={v.id === orden3[0] ? 'c2_anillo3' : undefined}
               role="button" tabindex="0" aria-pressed={v.id === elegido} aria-label="{titulo(v.id)}, {r.nivel(v.n)}" data-nodo={v.id}
               onclick={() => (elegido = v.id)} use:apretarNodo={() => comprar(v.id)} onkeydown={(e) => tecla(e, v.id)}
               onpointerenter={() => (hover = v.id)} onpointerleave={() => (hover = null)}
@@ -439,7 +439,7 @@
         <div>
           <h2 class:fuego={conFuegoYa && !enHielo} class:helado={conFuegoYa && enHielo}>{enHielo ? b.nombres[elegido] : conFuegoYa ? f.nombres[elegido] : titulo(elegido)}</h2>
           <p class="nv num">
-            <span class="cuadros" data-guia="c2_brasas">{#each COLORES as c, i}<button style:--c="var({c})" class:lleno={i < n} aria-pressed={verN === i + 1} disabled={oculto(elegido)}
+            <span class="cuadros" data-guia="c3_brasas">{#each COLORES as c, i}<button style:--c="var({c})" class:lleno={i < n} aria-pressed={verN === i + 1} disabled={oculto(elegido)}
               aria-label={r.verNivel(i + 1, txt.colores[i])} title={r.verNivel(i + 1, txt.colores[i])}
               onclick={() => (ver = verN === i + 1 ? null : { id: elegido, n: i + 1 })}><i></i></button>{/each}{#if bifurca}<span class="bif" role="group" aria-label={b.titulo}
               ><button class="llama" class:lleno={!enHielo} aria-pressed={!enHielo} aria-label={b.llama(f.nombres[elegido])} title={b.llama(f.nombres[elegido])} onclick={() => lado(false)}

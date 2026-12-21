@@ -117,25 +117,25 @@
     const g1 = gammaEstrato(s, 0, Math.log10(Math.max(1, caudal(s))))
     const tipos = txt.cristal.relicario.tipos
     return [
-      sec('c1_cristales', [
+      sec('c2_cristales', [
         { r: g.rotulo.cristales, g: `⌊10^(mult + ${d(CFG2.cristales.base_log10)})⌋`,
           v: s.infinitos === 0 ? `= ${CFG2.cristales.primer_infinito}` : `= ⌊10^(${d(mult)} + ${d(CFG2.cristales.base_log10)})⌋ = ${formato(cristalesAlInfinito(s))}` },
         { r: g.rotulo.multRed, g: c1.multRed, v: `= ${d(mult)}` },
         { r: g.rotulo.totales, g: formato(s.cristalesTotales), v: '' },
       ]),
-      sec('c1_romper', [
+      sec('c2_romper', [
         { r: g.rotulo.roto, g: `lc = mult + ${d(CFG2.cristales.base_log10)} + (log₁₀E − ${d(CFG1.infinito_log10)}) / Q · Q = ${CFG2.cristales.Q_ordenes_por_x10} − ${txt.cristal.red.nodos.ruptura2[0]}`,
           v: infinitoRoto(s) ? `Q = ${d(ordenesQ(s))} · lc = ${d(cristalesAlInfinito(s).log10())} → ${formato(cristalesAlInfinito(s))}` : '' },
         { r: g.rotulo.blando, g: `lc > ${CFG2.cristales.blando_desde_log10} → ${CFG2.cristales.blando_desde_log10} + (lc − ${CFG2.cristales.blando_desde_log10}) × ${d(CFG2.cristales.blando_factor)}`, v: '' },
         { r: g.rotulo.softcap, g: `10^(exp(n) + n − n₁ₑ₃₀₈)`, v: '' },
       ]),
-      sec('c1_red', [
+      sec('c2_red', [
         { r: g.rotulo.anillo, g: '|x| + |y|', v: R.costo_anillo_log10.slice(0, 3).map((_, a) => c1.anillo(a, costoAnillo(a))).join(' · ') },
         { r: g.rotulo.costoRed, g: c1.costoRed, v: '' },
         { r: g.rotulo.abre, g: c1.abre, v: '' },
         { r: g.rotulo.completos, g: `nv = ${NIVEL_MAX_RED}`, v: c1.completos(completos, ids.length) },
       ]),
-      sec('c1_relicario', [
+      sec('c2_relicario', [
         { r: `${g.rotulo.efectoRel} · ${tipos.cauce[0]}`, g: c1.cauce(d(RL.cauce_colores_pct_por_nivel, 4)), v: tipos.cauce[1](cauceRel(s)) },
         { r: `${g.rotulo.efectoRel} · ${tipos.cascada[0]}`, g: `c + ${d(RL.cascada_c_por_nivel, 4)} × (n + 1)`, v: tipos.cascada[1](cascadaRel(s)) },
         { r: `${g.rotulo.efectoRel} · ${tipos.mutaciones[0]}`, g: `^(1 + ${d(RL.mutaciones_efecto_por_nivel, 4)} × (n + 1))`, v: tipos.mutaciones[1](mutacionesRel(s)) },
@@ -143,7 +143,7 @@
         { r: g.rotulo.engarces, g: c1.engarces(espacios(s)), v: '' },
         ...(s.escarcha.abierta ? [{ r: g.rotulo.pulido, g: `10^round(${d(EC.pulido.c0)} + ${d(EC.pulido.paso)} × n × pulido_x)`, v: `pulido_x = ${d(efectoRed(s, 'engarces2', 'pulido_x', 1))}` }] : []),
       ]),
-      sec('c1_estratos', [
+      sec('c2_estratos', [
         { r: g.rotulo.presion, g: c1.presion(d(E.w_base_por_profundidad), d(E.presion.suma_w)),
           v: `= ${d(P)} → ×10^(${d(P)} × ${d(D)}) = ×${formato(Decimal.pow10(P * D))}` },
         { r: g.rotulo.velocidad, g: c1.gamma(d(E.gamma_log10_por_s, 5), d(E.permeabilidad.suma_gamma), d(E.empuje_por_estrato_inferior)),
@@ -151,16 +151,16 @@
         { r: g.rotulo.abrir, g: `s₁ = ${d(E.s1_inicial)} · s_k = s_(k−1) − ${d(separacion(s))}`,
           v: s.estratos.abiertos < ESTRATOS ? c1.proximo(s.estratos.abiertos + 1, formato(costoAbrir(s))) : c1.todos },
       ]),
-      sec('c1_automat', [
+      sec('c2_automat', [
         { r: g.rotulo.intervalo, g: c1.intervalo(CFG1.automatizacion.intervalo_s), v: '' },
         { r: g.rotulo.memoria, g: `nv ${nMem} / ${NIVEL_MAX_RED}`, v: nMem ? mem[2](memX, nMem) : '—' },
         { r: g.rotulo.infinitoAuto, g: c1.espera, v: nMem >= NIVEL_MAX_RED ? '✓' : '—' },
       ]),
       // §8: una fila por Defecto: regla → recompensa, y la meta.
-      sec('c1_defectos', DEFECTOS.map((id) => ({
+      sec('c2_defectos', DEFECTOS.map((id) => ({
         r: nombreDef(id), g: `${regla(id)} → ${recompensa(id)}`, v: `${txt.cristal.defectos.meta(metaLog10(id))}${completo(s, id) ? ' ✓' : ''}`,
       }))),
-      sec('c1_escarcha', [
+      sec('c2_escarcha', [
         { r: g.rotulo.gEsc, g: c1.gEsc(d(EC.g_log10_por_s, 4), d(EC.g_por_presion, 4)), v: s.escarcha.abierta ? `= ${d(crecimientoEscarcha(s), 5)}` : '' },
         { r: g.rotulo.aporteEsc, g: c1.aporteEsc, v: s.escarcha.abierta ? `m = ${d(brilloEscarcha(s))} → +${d(aporteEscarcha(s))}` : '' },
         { r: g.rotulo.frenoEsc, g: c1.frenoEsc(d(EC.punto_ruptura)), v: s.escarcha.abierta ? `P = ${d(puntoRuptura(s))}` : '' },
@@ -175,8 +175,8 @@
     pila: () => ['pila'], caudal: () => ['caudal'], anillos: () => ['anillos'], compresion: () => ['compresion'],
     cascada: () => ['cascada'], mutaciones: () => ['mutaciones'], auto: () => ['auto'],
     colores: (s) => CFG1.colores.slice(0, Math.max(1, s.coloresDesbloqueados)).map((_, i) => `color${i}`),
-    cristales: () => ['c1_cristales'], romper: () => ['c1_romper'], red: () => ['c1_red'], relicario: () => ['c1_relicario'],
-    estratos: () => ['c1_estratos'], automat: () => ['c1_automat'], defectos: () => ['c1_defectos'], escarcha: () => ['c1_escarcha'],
+    cristales: () => ['c2_cristales'], romper: () => ['c2_romper'], red: () => ['c2_red'], relicario: () => ['c2_relicario'],
+    estratos: () => ['c2_estratos'], automat: () => ['c2_automat'], defectos: () => ['c2_defectos'], escarcha: () => ['c2_escarcha'],
   }
   function formulasDe(id: string, s: State): Formula[] {
     const ks = FORMULAS[id]?.(s)

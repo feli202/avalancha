@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { DEFECTOS } from '../src/capas/capa3/defectos'
+import { DEFECTOS } from '../src/capas/capa2/defectos'
 import { FRAG_PANTALLA, SKIN_DEFECTO } from '../src/render/lienzo'
 
 describe('skins de los Defectos sobre la pila', () => {

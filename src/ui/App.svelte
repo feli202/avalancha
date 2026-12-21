@@ -151,7 +151,7 @@
       <span class="linea num aparece">{txt.fuego.brasas} <b class="brasa">{formato(s.fuego.brasas)}</b> · <b class="brasa">{s.fuego.tMax - s.fuego.tAct < 1 ? txt.fuego.kelvin(s.fuego.tAct) : txt.fuego.actualMax(txt.fuego.kelvin(s.fuego.tAct), txt.fuego.kelvin(s.fuego.tMax))}</b></span>
       <!-- Pulido fase 5: Calentar / Enfriar sin ir al Motor (con la Escarcha eterna). -->
       <!-- Limpieza: el calor que suben las avalanchas de esta pila, que mueve el Motor (lleva ahí). -->
-      {#if s.fuego.fundiciones > 0}<button class="linea calor num aparece" data-guia="c2_calor_pila" title={txt.fuego.conexiones.que.calorPila} onclick={() => (juego.capa = 'motor')}>{calorArena(s)} <span aria-hidden="true">→</span></button>{/if}
+      {#if s.fuego.fundiciones > 0}<button class="linea calor num aparece" data-guia="c3_calor_pila" title={txt.fuego.conexiones.que.calorPila} onclick={() => (juego.capa = 'motor')}>{calorArena(s)} <span aria-hidden="true">→</span></button>{/if}
       {#if puedeEnfriar(s)}<span class="modo aparece"><Temple chico /></span>{/if}
     {/if}
     {#if def}
@@ -255,7 +255,7 @@
               {#if s.infinitos > 0 && alInf && infinitoRoto(s) && !def}
                 <!-- C6 (§4): con el Infinito roto, cuánto daría y a qué ritmo; brilla cuando el ritmo deja de subir. -->
                 {@const c = cristalesAlInfinito(s)}
-                <b class="hielo cristales-inf" class:optimo={enElOptimo(s)} data-guia="c1_romper">{txt.cristal.alInfinito(formato(c), formatoMult(c.mul(60 / Math.max(1, s.tiempoInfinito))))}</b>
+                <b class="hielo cristales-inf" class:optimo={enElOptimo(s)} data-guia="c2_romper">{txt.cristal.alInfinito(formato(c), formatoMult(c.mul(60 / Math.max(1, s.tiempoInfinito))))}</b>
               {:else if s.infinitos > 0 && (comp.final || alInf)} · <b class="hielo">{txt.cristal.ganados(formato(cristalesAlInfinito(s)))}</b>{/if}
             </span>
           </button>

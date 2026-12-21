@@ -6,7 +6,7 @@ import { en } from '../src/strings/en'
 import { es } from '../src/strings/es'
 import { MECANICAS } from '../src/ui/ayudaCapas'
 vi.mock('../src/ui/ajustes.svelte', () => ({ ajustes: { notacion: 'cientifica', calma: false }, avisoActivo: () => true, quieto: () => false, uiMs: () => 100 }))
-const { GUIAS_C2, guiaEnSuLugar, juego, revelar, verAyuda, vista, yaVisto } = await import('../src/ui/juego.svelte')
+const { GUIAS_C3, guiaEnSuLugar, juego, revelar, verAyuda, vista, yaVisto } = await import('../src/ui/juego.svelte')
 
 const FUENTES = import.meta.glob('../src/ui/*.svelte', { query: '?raw', import: 'default', eager: true }) as Record<string, string>
 const i0 = estadoInicial()
@@ -19,7 +19,7 @@ beforeEach(() => { juego.vistos = { guias: true, cristales: true }; juego.guias 
 describe('guías de la Capa 3', () => {
   it('cada una tiene su tarjeta en los dos idiomas, su página en la Ayuda y algo que señalar', () => {
     const todo = Object.values(FUENTES).join('\n')
-    for (const [k, g] of Object.entries(GUIAS_C2)) {
+    for (const [k, g] of Object.entries(GUIAS_C3)) {
       expect(es.guia.indicador[k], k).toBeTruthy()
       expect(en.guia.indicador[k], k).toBeTruthy()
       expect(MECANICAS.some((m) => m.id === g.ayuda), `${k} → ${g.ayuda}`).toBe(true)
@@ -29,10 +29,10 @@ describe('guías de la Capa 3', () => {
 
   it('una partida que ya las pasó: no se dan por vistas al cargar y salen al entrar a cada lugar, todas en cola', () => {
     ir('arena')
-    expect(Object.keys(yaVisto(avanzada, {})).some((k) => k.startsWith('c2_'))).toBe(false)
+    expect(Object.keys(yaVisto(avanzada, {})).some((k) => k.startsWith('c3_'))).toBe(false)
     ir('motor')
     revelar(avanzada)
-    const motor = ['c2_motor', 'c2_reparto', 'c2_temple', 'c2_flujo', 'c2_hitos', 'c2_bif', 'c2_camino']
+    const motor = ['c3_motor', 'c3_reparto', 'c3_temple', 'c3_flujo', 'c3_hitos', 'c3_bif', 'c3_camino']
     expect(juego.guias).toEqual(motor) // ninguna se pierde aunque salgan siete juntas
     expect(motor.some((k) => juego.vistos[k])).toBe(false) // se anotan recién al cerrarse
     revelar(avanzada)
@@ -42,24 +42,24 @@ describe('guías de la Capa 3', () => {
   it('de a una, en su lugar; al cerrarla queda vista para siempre', () => {
     ir('motor')
     revelar(avanzada)
-    expect(juego.guias.find(guiaEnSuLugar)).toBe('c2_motor')
+    expect(juego.guias.find(guiaEnSuLugar)).toBe('c3_motor')
     ir('arena')
     expect(juego.guias.find(guiaEnSuLugar)).toBeUndefined() // la del Motor espera al Motor
     ir('motor')
-    vista('c2_motor')
-    expect(juego.vistos.c2_motor).toBe(true)
-    expect(juego.guias.find(guiaEnSuLugar)).toBe('c2_reparto')
+    vista('c3_motor')
+    expect(juego.vistos.c3_motor).toBe(true)
+    expect(juego.guias.find(guiaEnSuLugar)).toBe('c3_reparto')
     revelar(avanzada)
-    expect(juego.guias).not.toContain('c2_motor')
+    expect(juego.guias).not.toContain('c3_motor')
   })
 
   it('tocar la tarjeta abre su página de la Ayuda', () => {
     ir('motor')
     revelar(avanzada)
-    verAyuda('c2_hitos')
+    verAyuda('c3_hitos')
     expect(juego.panel).toBe('ayuda')
     expect(juego.ayudaEn).toBe('hitos')
-    expect(juego.vistos.c2_hitos).toBe(true)
+    expect(juego.vistos.c3_hitos).toBe(true)
     juego.panel = null
     juego.ayudaEn = null
   })
@@ -68,17 +68,17 @@ describe('guías de la Capa 3', () => {
     const fundida = { ...i0, infinitos: 1, fuego: { ...i0.fuego, fundiciones: 1 } }
     ir('motor')
     revelar(fundida)
-    expect(juego.guias).toEqual(['c2_motor', 'c2_reparto', 'c2_flujo', 'c2_hitos', 'c2_camino'])
+    expect(juego.guias).toEqual(['c3_motor', 'c3_reparto', 'c3_flujo', 'c3_hitos', 'c3_camino'])
     ir('cristalizacion', 'estratos')
     revelar(fundida)
-    expect(juego.guias.some((k) => k === 'c2_horno' || k === 'c2_optica')).toBe(false)
+    expect(juego.guias.some((k) => k === 'c3_horno' || k === 'c3_optica')).toBe(false)
   })
 
   it('la de Fundir sale en la Arena al llegar a 1e308 Cristales, también sin haber fundido', () => {
     ir('arena')
     revelar(i0)
-    expect(juego.guias).not.toContain('c2_fundicion')
+    expect(juego.guias).not.toContain('c3_fundicion')
     revelar({ ...i0, infinitos: 3, cristalesTotales: INFINITO })
-    expect(juego.guias).toContain('c2_fundicion')
+    expect(juego.guias).toContain('c3_fundicion')
   })
 })

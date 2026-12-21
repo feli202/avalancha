@@ -1,6 +1,6 @@
 // Colores de la arena por altura de celda (0 a 3) y los cosméticos de los logros: paletas, efectos de avalancha y marcos.
 // Son de diseño, no de balance. Los nombres van en es.cosmeticos.
-import { CFG1 } from '../capas/capa2/config'
+import { CFG1 } from '../capas/capa1/config'
 
 /**
  * Colores de la arena por altura, distintos de los de la interfaz: el brillo va al revés de la frecuencia, así se leen
@@ -46,7 +46,7 @@ export const MARCOS = ['ninguno', 'fino', 'doble', 'anillos', 'orbitas', 'muesca
   'galleta', 'polaroid', 'arenaDorada', 'exponent', 'anilloHelado', 'bordesGrano', 'terco']
 
 /** Fondos detrás de la pila, en el orden de CFG1.fondos (el primero, de inicio). lienzo.ts los dibuja en el shader. */
-export const FONDOS = [...Object.keys(CFG1.fondos), 'brasas'] // 'brasas': Capa 3 (logros.ts, RECOMPENSA_C2)
+export const FONDOS = [...Object.keys(CFG1.fondos), 'brasas'] // 'brasas': Capa 3 (logros.ts, RECOMPENSA_C3)
 
 /** El aspecto de la Red (Capa 3): el de siempre y la lava. */
 export const REDES = ['hielo', 'lava']

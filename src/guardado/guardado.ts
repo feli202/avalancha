@@ -12,8 +12,8 @@ import type { Contadores } from '../ui/secretos'
 import { leerAviso, type AvisoComunidad } from '../ui/avisoComunidad'
 
 
-// 3 es el "v2" de SPEC_CAPA1 §13 (el 2 ya lo usó el hito 5b de la Capa 1).
-export const VERSION = 3
+// 4: numeración unificada de capas (migraciones.ts). 3 es el "v2" de SPEC_CAPA1 §13 (el 2 ya lo usó el hito 5b de la Capa 1).
+export const VERSION = 4
 export const CLAVE = 'avalancha.guardado'
 /** Copia del último guardado que no se pudo leer. Nunca se borra sola: uno distinto mueve el anterior a RESPALDO.<fecha>. */
 export const RESPALDO = 'avalancha.respaldo'
