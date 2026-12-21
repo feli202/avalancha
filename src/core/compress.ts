@@ -6,7 +6,8 @@ import { tieneHito } from './hitos'
 import { congelada, infinitoRoto } from './formulas'
 import { lechoInfinito, tieneFuego } from './fuego'
 import { conserva, efectoRed, memoria } from './red'
-import { AUTOS, AUTOS_BETA, estadoInicial, type State } from './state'
+import { AUTOS, AUTOS_BETA, type State } from './state'
+import { reiniciar } from './reinicios'
 
 const U = CFG.compresion.umbrales_log10
 /** log10 del umbral de la próxima Compresión (Infinity si ya no quedan). Con Lecho infinito, la 17 + j pide 295 × 1,25^j. */
@@ -24,12 +25,12 @@ export const puedeComprimir = (s: State) =>
 /** SPEC 4.7: reinicia la corrida y sube la Densidad; si no se llegó al umbral, devuelve el mismo estado. */
 export function comprimir(s: State): State {
   if (!puedeComprimir(s)) return s
-  const { energia, caudal, colores, cascada, tiempoCorrida } = estadoInicial()
+  const { caudal, colores, cascada, ...i } = reiniciar('compresion', s) // lo que reinicia: ver reinicios.ts
   return {
-    ...s, energia, granos: 0, // granos_iniciales es solo para la primera corrida
+    ...i,
     // Sedimentación (SPEC_CAPA1 §6.3): con su nivel, la Compresión deja el Caudal, los colores y la Cascada como estaban.
     caudal: conserva(s, 'caudal') ? s.caudal : caudal, colores: conserva(s, 'colores') ? s.colores : colores,
-    cascada: conserva(s, 'cascada') ? s.cascada : cascada, tiempoCorrida,
+    cascada: conserva(s, 'cascada') ? s.cascada : cascada,
     compresiones: s.compresiones + 1,
     // La corrida hasta la Compresión 1 (umbral bajo, ~5 min) no cuenta: si no, "Corrida relámpago" saldría sola.
     mejorCorrida: s.compresiones === 0 ? s.mejorCorrida : s.mejorCorrida > 0 ? Math.min(s.mejorCorrida, s.tiempoCorrida) : s.tiempoCorrida,

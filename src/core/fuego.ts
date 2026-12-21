@@ -12,7 +12,8 @@ import { cascadaC } from './formulas'
 import { arranqueHitos, cristalesHito } from './hitos'
 import { fuerzaFuego, lupaX, ponerLupa, tEfectiva } from './optica'
 import { densidadHelada, glaciarX } from './bifurcaciones'
-import { estadoInicial, type CompraEsquirla, type MejoraHorno, type State } from './state'
+import { reiniciar } from './reinicios'
+import { type CompraEsquirla, type MejoraHorno, type State } from './state'
 
 const FU = CFG2.fundicion
 const HO = CFG2.horno
@@ -173,12 +174,11 @@ export const avanzarVuelta = (s: State, dt: number) =>
 export function fundir(s: State): State {
   if (!puedeFundir(s)) return s
   const b = brasasAlFundir(s)
-  const i = estadoInicial()
+  const i = reiniciar('fundicion', s) // lo no conservado, en su estado inicial (ver reinicios.ts)
   const t: State = {
-    ...i, granos: 0, // granos_iniciales es solo para la primera partida
-    red: redConFuego(i.red, s.fuego.nodos), auto: s.auto, automat: { ...s.automat, espera: 0 }, relicario: { ...i.relicario, regla: s.relicario.regla },
+    ...i,
+    red: redConFuego(i.red, s.fuego.nodos), automat: { ...s.automat, espera: 0 }, relicario: { ...i.relicario, regla: s.relicario.regla },
     ...(tieneFuego(s, 'frio') && { escarcha: s.escarcha }),
-    tiempoTotal: s.tiempoTotal, granosTotales: s.granosTotales, mejorCorrida: s.mejorCorrida, compresionesSinAmbar: s.compresionesSinAmbar,
     defectos: { ...i.defectos, completos: DEFECTOS.filter((_, k) => s.fuego.cargas[k] > 0) }, // con una carga 2–5 hecha (o la 1 con Fallas), completo desde el inicio
     fuego: { ...s.fuego, brasas: s.fuego.brasas + b, brasasTotales: s.fuego.brasasTotales + b, fundiciones: s.fuego.fundiciones + 1, vuelta: 0, ultimoInfinitoLog10: 0,
       anterior: s.fuego.fundiciones ? s.fuego.vuelta : 0, compro: false, soloEscarcha: true, hechos: hechosAlFundir(s) },

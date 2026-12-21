@@ -1,5 +1,7 @@
 # Progreso
 
+**REFACTOR Y GRAPHIFY en curso (rama `refactor-escalable`, nada en `main`).** Si se llena la conversación: abrir otra y decir "seguí desde PROGRESO.md", sección "Refactor y Graphify" (al final de este archivo). Comprobación después de cada paso: `bash refactor/comprobar.sh rapido` (completo: `completo`).
+
 Historia completa hasta la 1.0: `docs/historial/progreso_hasta_1.0.md` (no leer salvo pedido).
 
 ## Estado (2026-12-02)
@@ -322,3 +324,13 @@ Vueltas 2.ª a 4.ª en el núcleo: 36, 30, 27 min; ninguna de más de 20 min des
 - Feedback de jugadores: anotarlo acá.
 
 **2026-11-29, logros de la Capa 2 y pestañas por capa (rama `julian/logros-capa2`, A MEDIAS, sin push):** hecho: config de los 24 logros de fuego (`config_capa2.json → logros`), condiciones en `logros.ts` (`nuevosLogros(..., beta)`, solo con `esBeta`; se otorgan al cargar porque se miran cada cuadro), estado de vuelta para Relámpago/A fuego lento/Jugar con fuego/Fénix/Hielo y fuego (`fuego.anterior/compro/soloEscarcha/hechos`), Leña al fuego (brasa del Motor, `Vigia.brasa`), `PestanasCapa.svelte` + `IconoCapa.svelte` en Logros y Aspectos (recuerda la pestaña en `ajustes`), `ParedBrasas.svelte`, aspectos fondo Brasas (shader), Red de lava, paleta Plasma; textos es/en. tsc y svelte-check 0 errores, tests existentes en verde. Falta: `docs/capa2/logros.md`, tests nuevos (pestañas, cada logro, retroactivos, público sin cambios), escenas de mini pila de los aspectos nuevos, revisar que los logros secretos de fuego no salgan en la pestaña Secretos del público, verificar en el navegador y capturas 390×844 / 360×640 / 1366×768, docs de interfaz.
+
+
+## Refactor y Graphify
+
+Pedido de Feli (2026-12-21): dejar el proyecto listo para muchas capas. Plan y diagnóstico: `docs/ARQUITECTURA.md`. Línea de base: `refactor/baseline/` (tablas de `sim.py`, `sim_capa1.py`, `sim_capa2.py`, `partidas.json` con estado, producción y reinicios de las partidas reales; `test_capa2.txt`). Todo se compara con `refactor/comprobar.sh`.
+
+- [x] **Paso 0.** Rama `refactor-escalable`. Los docs de diseño (docx/md) se commitearon; `capturas/estrato_foco` y `capturas/pedido` (650 MB) quedan fuera de git (`.gitignore`). Línea de base hecha. **Ya estaba roto antes del refactor** (no se tocó): `npm run test:capa2` da 3 fallos de ritmo (hitos ±30 min, fuente >40 % al fundir, bifurcaciones), igual que en `master`; y `hitos_fundicion.test.ts` agotaba 5 s con la máquina cargada (vitest `testTimeout` ahora 30 s). `archivo/` no se leyó (partida de `archivo/` no entra a la línea de base: la regla del proyecto lo prohíbe).
+- [x] **Paso 1.** Graphify 0.x instalado (`pip install graphifyy`), `graphify install`, grafo por CLI (`graphify update .`, solo AST, sin LLM): 3.366 nodos. `graphify claude install` puso la sección en `CLAUDE.md` y los hooks en `.claude/settings.json` (con `graphify` a secas, sin la ruta de esta máquina). `.graphifyignore` deja afuera `archivo/`, `capturas/`, `marketing/`, `release/`, `dist/`. `.gitignore`: `graphify-out/cache/`.
+- [x] **Paso 2 y 3.** `docs/ARQUITECTURA.md` (diagnóstico por gravedad y arquitectura objetivo).
+- [x] **Paso 4.1 Reinicios por datos:** `src/core/reinicios.ts` (tabla `REINICIOS` + `reiniciar(tipo, s)`); `reiniciarArena`, `comprimir` y `fundir` la usan. Test `tests/reinicios.test.ts`; la línea de base de partidas ahora también aplica comprimir/infinito/fundir/entrarDefecto con y sin fuego. Todo igual.

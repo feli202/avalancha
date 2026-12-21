@@ -2,7 +2,8 @@
 // producción, y avanzan igual 10 min. Regenerar solo a propósito: `$env:LINEA_BASE="1"; npx vitest run tests/linea_base.test.ts`.
 import { describe, expect, it } from 'vitest'
 import { deserializar, importar, serializar } from '../src/guardado/guardado'
-import { produccion, caudal, valor, tick } from '../src/core'
+import Decimal from 'break_infinity.js'
+import { produccion, caudal, valor, tick, comprimir, infinito, fundir, entrarDefecto, INFINITO, NODOS_FUEGO, DEFECTOS } from '../src/core'
 import REAL from '../docs/capa2/partidas/mi_partida_fin_capa1.txt?raw'
 import TRABADA from './fixtures/partida_trabada.txt?raw'
 import MITAD from './fixtures/mitad_capa1.json?raw'
@@ -16,6 +17,17 @@ const ordenar = (x: any): any => Array.isArray(x) ? x.map(ordenar) : x && typeof
 function fnv(t: string) { let h = 0x811c9dc5; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 0x01000193); return (h >>> 0).toString(16).padStart(8, '0') }
 const huella = (p: ReturnType<typeof deserializar>) => fnv(JSON.stringify(ordenar(JSON.parse(serializar({ ...p, guardadoEn: 0 })))))
 
+// Los reinicios (Compresión, Infinito, Fundición, Defecto) sobre la partida llevada al borde de cada uno, con y sin todo el fuego.
+function prestigios(p: ReturnType<typeof deserializar>) {
+  const out: Record<string, string> = {}
+  for (const [nom, fuego] of [['sinFuego', p.estado.fuego], ['conFuego', { ...p.estado.fuego, nodos: [...NODOS_FUEGO], brasas: 50, brasasTotales: 500 }]] as const) {
+    const e = { ...p.estado, energia: INFINITO.mul(10), maxEnergia: INFINITO.mul(10), cristalesTotales: new Decimal('1e309'), cristales: new Decimal('1e300'), infinitos: Math.max(1, p.estado.infinitos), compresiones: 3, fuego }
+    const q = (s: typeof e) => huella({ ...p, estado: s })
+    out[nom + '.comprimir'] = q(comprimir(e)); out[nom + '.infinito'] = q(infinito(e)); out[nom + '.fundir'] = q(fundir(e))
+    out[nom + '.defecto'] = q(entrarDefecto(e, DEFECTOS[0]))
+  }
+  return out
+}
 function resumen(p: ReturnType<typeof deserializar>) {
   const e = p.estado
   let s = e
@@ -23,6 +35,7 @@ function resumen(p: ReturnType<typeof deserializar>) {
   return {
     estado: huella(p), version: JSON.parse(serializar(p)).version,
     produccionLog10: produccion(e).log10(), caudal: caudal(e), valor: valor(e).toString(),
+    prestigios: prestigios(p),
     despues10min: huella({ ...p, estado: s }), produccion10minLog10: produccion(s).log10(),
   }
 }

@@ -5,6 +5,16 @@
   "produccionLog10": 760294.4319296691,
   "caudal": 1e+300,
   "valor": "9.053040554956864e+192016",
+  "prestigios": {
+   "sinFuego.comprimir": "5ccf1ecd",
+   "sinFuego.infinito": "24d50033",
+   "sinFuego.fundir": "d44279c6",
+   "sinFuego.defecto": "cb6326f5",
+   "conFuego.comprimir": "4af4a4d3",
+   "conFuego.infinito": "73d3b17a",
+   "conFuego.fundir": "8bfd4814",
+   "conFuego.defecto": "9f551536"
+  },
   "despues10min": "9a762b86",
   "produccion10minLog10": 762656.5616484315
  },
@@ -14,6 +24,16 @@
   "produccionLog10": 312.72058936612336,
   "caudal": 280159925619463800000,
   "valor": "3.1051193014686778e+87",
+  "prestigios": {
+   "sinFuego.comprimir": "284a3a93",
+   "sinFuego.infinito": "5f915167",
+   "sinFuego.fundir": "b8879407",
+   "sinFuego.defecto": "7363375d",
+   "conFuego.comprimir": "2defeb6a",
+   "conFuego.infinito": "fa481e33",
+   "conFuego.fundir": "a8dd627a",
+   "conFuego.defecto": "7edaee5e"
+  },
   "despues10min": "485e5292",
   "produccion10minLog10": 312.72058936612336
  },
@@ -23,6 +43,16 @@
   "produccionLog10": null,
   "caudal": 5.143893371984511e+45,
   "valor": "5.864642950498331e+405",
+  "prestigios": {
+   "sinFuego.comprimir": "b70a5347",
+   "sinFuego.infinito": "0ef9307b",
+   "sinFuego.fundir": "b77e17f5",
+   "sinFuego.defecto": "01b02eca",
+   "conFuego.comprimir": "6f77ad95",
+   "conFuego.infinito": "f2429e2e",
+   "conFuego.fundir": "6612fac0",
+   "conFuego.defecto": "4e9c9b74"
+  },
   "despues10min": "226ffe8b",
   "produccion10minLog10": null
  },
@@ -32,6 +62,16 @@
   "produccionLog10": null,
   "caudal": 1,
   "valor": "1",
+  "prestigios": {
+   "sinFuego.comprimir": "61235da4",
+   "sinFuego.infinito": "d8e34d3c",
+   "sinFuego.fundir": "9521f638",
+   "sinFuego.defecto": "61235da4",
+   "conFuego.comprimir": "56462b27",
+   "conFuego.infinito": "2a9c98dd",
+   "conFuego.fundir": "6fb6e3d3",
+   "conFuego.defecto": "56462b27"
+  },
   "despues10min": "43687251",
   "produccion10minLog10": 1.4877900353668196
  }
