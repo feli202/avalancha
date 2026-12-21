@@ -3,7 +3,7 @@
 Juego incremental web sobre una pila de arena abeliana. **Capa 1 = Arena, Capa 2 = Cristalización, Capa 3 = Fuego** (en código, carpetas, docs y textos; lo viejo de `PROGRESO.md` usa 0/1/2). Estado: `PROGRESO.md`.
 
 ## Cómo ubicarte (ahorrá créditos)
-- **Primero el grafo** (`graphify-out/`): `graphify query "<pregunta>"`, `graphify def|callers|outline <nombre|archivo>`; abrí archivos solo en las líneas que apunta. Después de cambiar código: `graphify update .`.
+- **Primero el grafo** (`graphify-out/`): `graphify query "<pregunta>"`, `graphify def|callers|outline <nombre|archivo>`; abrí archivos solo en las líneas que apunta. **Obligatorio: al terminar de cambiar código (y antes de commitear), correr `graphify update .`** (sin costo, sin IA) y commitear `graphify-out/` junto con el cambio. Si hay un `graph.json` viejo, actualizalo antes de usarlo.
 - Leé solo los `docs/` del sistema que vas a tocar (mapa en `docs/INDICE.md`, arquitectura en `docs/ARQUITECTURA.md`). `archivo/` y `docs/historial/` no se leen salvo pedido. No leas toda la documentación.
 
 ## Dónde está cada cosa
