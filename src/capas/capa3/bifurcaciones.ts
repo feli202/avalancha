@@ -1,9 +1,9 @@
 // Pulido de la Capa 2, fase 7: las bifurcaciones fuego o hielo (docs/capa2/pulido/bifurcaciones.md). Cinco nodos de fuego tienen
 // además un lado de hielo, que se abre con el Temple (5, 40, 80, 150, 250). `fuego.hielo`: los nodos que están del lado de hielo.
 // Fórmulas de sim_capa2.py (Fuego.lado_ef, dens, flujo_x, esq_log, mods). Sin imports de fuego.ts ni optica.ts (las usan ellos).
-import { CFG2 } from './config2'
-import { enfriandoEf } from './defectos'
-import type { State } from './state'
+import { CFG2 } from './config'
+import { enfriandoEf } from '../capa2/defectos'
+import type { State } from '../../core/state'
 
 const B = CFG2.pulido.bifurcaciones
 /** En el orden de los umbrales de Temple (BIF de sim_capa2.py). */

@@ -1,13 +1,13 @@
 import Decimal from 'break_infinity.js'
 import { CFG } from './config'
-import { CFG2 } from './config2'
-import { metaAlcanzada } from './defectos'
-import { tieneHito } from './hitos'
+import { CFG2 } from '../capa3/config'
+import { metaAlcanzada } from '../capa2/defectos'
+import { tieneHito } from '../capa3/hitos'
 import { congelada, infinitoRoto } from './formulas'
-import { lechoInfinito, tieneFuego } from './fuego'
-import { conserva, efectoRed, memoria } from './red'
-import { AUTOS, AUTOS_BETA, type State } from './state'
-import { reiniciar } from './reinicios'
+import { lechoInfinito, tieneFuego } from '../capa3/fuego'
+import { conserva, efectoRed, memoria } from '../capa2/red'
+import { AUTOS, AUTOS_BETA, type State } from '../../core/state'
+import { reiniciar } from '../../core/reinicios'
 
 const U = CFG.compresion.umbrales_log10
 /** log10 del umbral de la próxima Compresión (Infinity si ya no quedan). Con Lecho infinito, la 17 + j pide 295 × 1,25^j. */

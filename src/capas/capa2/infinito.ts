@@ -1,17 +1,17 @@
 // SPEC_CAPA1 §3 y §4: el Infinito da Cristales y reinicia la Arena.
 import Decimal from 'break_infinity.js'
-import { CFG } from './config'
-import { CFG1 } from './config1'
+import { CFG } from '../capa1/config'
+import { CFG1 } from './config'
 import { compresionesConservadas, conserva, cristalesRedLog10, efectoRed } from './red'
-import { INFINITO, enInfinito, infinitoRoto, produccion } from './formulas'
-import { CFG2 } from './config2'
+import { INFINITO, enInfinito, infinitoRoto, produccion } from '../capa1/formulas'
+import { CFG2 } from '../capa3/config'
 import { DEFECTOS, cargaActual, conReintento, enDefecto, enVidrio, metaAlcanzada, puedeEntrar, type DefectoId } from './defectos'
 import { relicarioFuego, reliquiasDeFuego, reliquiasDelInfinito } from './relicario'
-import { frenoCristales, fusionInfinito, redLog10Motor, vidrioAlInfinito } from './fuego'
-import { templeAlInfinito } from './bifurcaciones'
-import { type State } from './state'
-import { reiniciar } from './reinicios'
-import { arranqueHitos } from './hitos'
+import { frenoCristales, fusionInfinito, redLog10Motor, vidrioAlInfinito } from '../capa3/fuego'
+import { templeAlInfinito } from '../capa3/bifurcaciones'
+import { type State } from '../../core/state'
+import { reiniciar } from '../../core/reinicios'
+import { arranqueHitos } from '../capa3/hitos'
 
 const C = CFG1.cristales
 /** SPEC_CAPA1 §1: el fin de la Capa 1, 1e308 Cristales totales (`infinito_log10`, como el simulador). */

@@ -2,7 +2,7 @@
 // de los logros (miniPilas.ts). Dos pasadas: la grilla de 513×513 (color y luz por celda) y la pantalla.
 import { LADO } from './pila'
 import { COLORES_PILA } from './paletas'
-import type { DefectoId } from '../core/defectos'
+import type { DefectoId } from '../capas/capa2/defectos'
 
 const DESTELLO_S = 0.3
 /** Capa 2 (pulido/calor_temple.md): una celda queda incandescente BRASA_S segundos después de derrumbarse; la estela de una

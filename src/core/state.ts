@@ -1,10 +1,10 @@
 import Decimal from 'break_infinity.js'
-import { CFG, type MutId } from './config'
-import { CFG1 } from './config1'
-import { CFG2 } from './config2'
-import { DEFECTOS } from './defectos'
-import { NODOS } from './red'
-import type { PiezaOptica } from './optica'
+import { CFG, type MutId } from '../capas/capa1/config'
+import { CFG1 } from '../capas/capa2/config'
+import { CFG2 } from '../capas/capa3/config'
+import { DEFECTOS } from '../capas/capa2/defectos'
+import { NODOS } from '../capas/capa2/red'
+import type { PiezaOptica } from '../capas/capa3/optica'
 
 /** Una reliquia del inventario. `foto`: la pila del Infinito en que nació (32×32 celdas, 2 bits, base64; '' = sin foto,
  * las de antes del bloque 8). `inf`: el número de ese Infinito (al fusionar queda la más vieja). */

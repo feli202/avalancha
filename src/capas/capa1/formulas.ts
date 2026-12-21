@@ -1,18 +1,18 @@
 // SPEC.md sección 4. Cada función es una fórmula de la spec, sin estado propio.
 import Decimal from 'break_infinity.js'
 import { CFG, precioLog10, type MutId } from './config'
-import { CFG2 } from './config2'
-import { calorProduccionLog10, densidadFuego, desborde, extraSector, metamorfosis, nivelLiberado } from './fuego'
+import { CFG2 } from '../capa3/config'
+import { calorProduccionLog10, densidadFuego, desborde, extraSector, metamorfosis, nivelLiberado } from '../capa3/fuego'
 import {
   baseAnillo, cascadaCExtra, cascadaX, colorSinEfecto, coloresX, densidadExtra, densidadFija, densidadX, derrumbesTope, fatigaLog10, hitoColor,
   presionX, sinMutaciones,
-} from './defectos'
-import { aporteEscarcha } from './escarcha'
-import { prismaX } from './optica'
-import { presion } from './estratos'
-import { cascadaExtra, densidadRed, ecoLog10, efectoRed, mutacionExtra, nivelRed } from './red'
-import { cascadaRel, cauceRel, mutacionesRel } from './relicario'
-import type { State } from './state'
+} from '../capa2/defectos'
+import { aporteEscarcha } from '../capa2/escarcha'
+import { prismaX } from '../capa3/optica'
+import { presion } from '../capa2/estratos'
+import { cascadaExtra, densidadRed, ecoLog10, efectoRed, mutacionExtra, nivelRed } from '../capa2/red'
+import { cascadaRel, cauceRel, mutacionesRel } from '../capa2/relicario'
+import type { State } from '../../core/state'
 
 type Exp = (n: number) => number
 const curva = (c0: number, g: number, s = 0): Exp => (n) => c0 + g * n + (s * n * n) / 2

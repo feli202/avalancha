@@ -4,9 +4,9 @@ import {
   congelada, expCascada, expCaudal, expColor, expMutacion, limiteCascada, limiteMutacion, masAllaDelInfinito, maxCascada, maxMutacion,
   precioArenaLog10,
 } from './formulas'
-import { desborde, extraLiberado, metamorfosis } from './fuego'
-import { colorSX, sinMutaciones } from './defectos'
-import type { State } from './state'
+import { desborde, extraLiberado, metamorfosis } from '../capa3/fuego'
+import { colorSX, sinMutaciones } from '../capa2/defectos'
+import type { State } from '../../core/state'
 
 /** `color0`…`color3` siguen el orden de CFG.colores. */
 export type ItemId = 'caudal' | 'cascada' | `color${number}` | `mut_${MutId}`

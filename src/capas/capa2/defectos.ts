@@ -2,10 +2,10 @@
 // sin Cristales), se gana al llegar a la meta de Energía (Cristales normales + recompensa permanente + reliquia) y se puede
 // abandonar cuando quieras. Las reglas son las de Arena.logV_parts, Arena.lograte, Arena.D y buy_mut de balance/sim_capa1.py.
 // Este archivo solo dice qué cambia; las fórmulas (formulas.ts, shop.ts, tick.ts) lo consultan.
-import { CFG } from './config'
-import { CFG1 } from './config1'
-import { CFG2 } from './config2'
-import type { State } from './state'
+import { CFG } from '../capa1/config'
+import { CFG1 } from './config'
+import { CFG2 } from '../capa3/config'
+import type { State } from '../../core/state'
 
 const D = CFG1.defectos
 const DC = CFG2.defectos

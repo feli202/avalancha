@@ -1,6 +1,6 @@
 // Colores de la arena por altura de celda (0 a 3) y los cosméticos de los logros: paletas, efectos de avalancha y marcos.
 // Son de diseño, no de balance. Los nombres van en es.cosmeticos.
-import { CFG } from '../core/config'
+import { CFG } from '../capas/capa1/config'
 
 /**
  * Colores de la arena por altura, distintos de los de la interfaz: el brillo va al revés de la frecuencia, así se leen

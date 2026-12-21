@@ -1,16 +1,16 @@
 // SPEC_CAPA1 §9: la Escarcha. Un espesor logX (log10) que crece solo hasta el Punto de ruptura P y suma m × logX a log10 V.
 // En P se puede romper (a mano, o sola con Deshielo): da ⌊P / div⌋ Esquirlas y logX vuelve a logX_tras_romper. Si no se
 // rompe, se queda en P. Igual que Player.esc_params y el bloque "escarcha (persiste)" de play_arena en balance/sim_capa1.py.
-import { precioLog10 } from './config'
-import { CFG1 } from './config1'
-import { CFG2 } from './config2'
+import { precioLog10 } from '../capa1/config'
+import { CFG1 } from './config'
+import { CFG2 } from '../capa3/config'
 import { DEFECTOS_11, completo, enVidrio, recExp } from './defectos'
 import { ESTRATOS, presion } from './estratos'
 import { efectoRed } from './red'
-import { enfriando, estratosLlenos, extraSector, geodaX, milesK, tieneFuego } from './fuego'
-import { abismoHeladoLog10 } from './bifurcaciones'
-import { fuerzaFuego } from './optica'
-import type { MejoraEscarcha, State } from './state'
+import { enfriando, estratosLlenos, extraSector, geodaX, milesK, tieneFuego } from '../capa3/fuego'
+import { abismoHeladoLog10 } from '../capa3/bifurcaciones'
+import { fuerzaFuego } from '../capa3/optica'
+import type { MejoraEscarcha, State } from '../../core/state'
 
 const E = CFG1.escarcha, M = E.mejoras, DF = CFG1.defectos, EE = CFG2.escarcha_eterna
 export const MEJORAS_ESCARCHA: MejoraEscarcha[] = ['crecimiento', 'brillo', 'umbral']

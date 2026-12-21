@@ -1,13 +1,13 @@
 // SPEC_CAPA1 §5 y CORRECCIONES_CAPA1 bloque 8: el Relicario como inventario de piezas. Tipos y números de config_capa1.json.
 // Cada Infinito el jugador elige el tipo; la pieza nueva es Ámbar (nivel 0). 3 del mismo tipo y nivel se fusionan en una
 // del nivel siguiente. Solo las piezas en los Engarces dan efecto, y dos del mismo tipo se suman (igual que sim_capa1.py).
-import { precioLog10 } from './config'
-import { CFG1 } from './config1'
+import { precioLog10 } from '../capa1/config'
+import { CFG1 } from './config'
 import { efectoRed } from './red'
 import { enVidrio } from './defectos'
-import { CFG2 } from './config2'
-import { comprarFuego, extraSector, templadoX, tieneFuego } from './fuego'
-import type { Pieza, Regla, State } from './state'
+import { CFG2 } from '../capa3/config'
+import { comprarFuego, extraSector, templadoX, tieneFuego } from '../capa3/fuego'
+import type { Pieza, Regla, State } from '../../core/state'
 
 const R = CFG1.relicario
 export const TIPOS: string[] = R.tipos

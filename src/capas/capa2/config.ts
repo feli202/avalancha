@@ -1,6 +1,6 @@
 // Única puerta de entrada a las constantes de la Capa 1: nadie más importa config_capa1.json.
 // Se tipa lo que el código ya usa; cada hito agrega lo suyo.
-import crudo from '../../balance/config_capa1.json'
+import crudo from '../../../balance/config_capa1.json'
 import type { Nodo } from './red'
 
 export interface Config1 {

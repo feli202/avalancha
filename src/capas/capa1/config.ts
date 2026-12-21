@@ -1,5 +1,5 @@
 // Única puerta de entrada a las constantes de balance: nadie más importa config.json.
-import crudo from '../../balance/config.json'
+import crudo from '../../../balance/config.json'
 
 export type MutId = 'caudal' | 'colores' | 'expansion' | 'cascada'
 export const MUTACIONES: MutId[] = ['caudal', 'colores', 'expansion', 'cascada']

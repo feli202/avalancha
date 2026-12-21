@@ -2,12 +2,12 @@
 // Cristales (Red, abrir Estratos, Permeabilidad, Presión) de la más cara a la más barata hasta que lo gastado entre en el tope.
 // Lo devuelto no se reembolsa. Las Esquirlas no se compran con Cristales ni cambian todavía: no se tocan.
 import Decimal from 'break_infinity.js'
-import { CFG1 } from './config1'
-import { topeCristales } from './infinito'
-import { NODOS, costoRed, cristalesDe } from './red'
-import { ESTRATOS, costoMejoraLog10, type MejoraEstrato } from './estratos'
-import { precioLog10 } from './config'
-import type { State } from './state'
+import { CFG1 } from '../capa2/config'
+import { topeCristales } from '../capa2/infinito'
+import { NODOS, costoRed, cristalesDe } from '../capa2/red'
+import { ESTRATOS, costoMejoraLog10, type MejoraEstrato } from '../capa2/estratos'
+import { precioLog10 } from '../capa1/config'
+import type { State } from '../../core/state'
 
 type Est = State['estratos']
 /** Una línea de compras: su nivel, el costo del nivel n → n+1 y cómo queda con otro nivel. */

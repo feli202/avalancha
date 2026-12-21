@@ -1,6 +1,6 @@
 // Única puerta de entrada a las constantes de la Capa 2: nadie más importa config_capa2.json.
 // Se tipa lo que el código ya usa; cada fase agrega lo suyo.
-import crudo from '../../balance/config_capa2.json'
+import crudo from '../../../balance/config_capa2.json'
 
 export interface Config2 {
   fundicion: { requisito_log10: number; brasas_desde_log10: number; M_B: number; brasas_exp: number; cristales_soft_exp: number; bot_multiplicar_x: number }

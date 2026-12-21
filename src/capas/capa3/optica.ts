@@ -3,11 +3,11 @@
 // el fuego de un nodo) y Lente de hielo (enfriando, la producción guarda parte del pico). Fórmulas de sim_capa2.py
 // (costo_optica, optica_abierta, Fuego.calor, Fuego.Tef, Fuego.espejo, Arena.D). Sin imports de fuego.ts: la usan fuego.ts y red.ts.
 import Decimal from 'break_infinity.js'
-import { precioLog10 } from './config'
-import { CFG2 } from './config2'
+import { precioLog10 } from '../capa1/config'
+import { CFG2 } from './config'
 import { ladoHielo } from './bifurcaciones'
-import { enfriandoEf, opticaCargas } from './defectos'
-import type { State } from './state'
+import { enfriandoEf, opticaCargas } from '../capa2/defectos'
+import type { State } from '../../core/state'
 
 export type PiezaOptica = 'lupa' | 'prisma' | 'espejo' | 'lente'
 export const PIEZAS: PiezaOptica[] = ['lupa', 'prisma', 'espejo', 'lente']

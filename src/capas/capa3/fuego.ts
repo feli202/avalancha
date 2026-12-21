@@ -2,18 +2,18 @@
 // docs/capa2/fundicion.md, temperatura_motor.md y red_fuego.md; las fórmulas son las de sim_capa2.py (brasas_al_fundir, Fuego.T).
 // La marca de beta vive en la partida, no acá: sin beta `fuego` queda en cero (guardado.ts) y nada de esto cambia el juego.
 import Decimal from 'break_infinity.js'
-import { CFG, precioLog10 } from './config'
-import { CFG1 } from './config1'
-import { CFG2 } from './config2'
-import { DEFECTOS, cargasCompletas, cicloCargas, enfriandoEf, reglaCalor } from './defectos'
-import { NIVEL_MAX_RED, compresionesConservadas, efectoRed, nivelRed } from './red'
-import { lleno } from './estratos'
-import { cascadaC } from './formulas'
+import { CFG, precioLog10 } from '../capa1/config'
+import { CFG1 } from '../capa2/config'
+import { CFG2 } from './config'
+import { DEFECTOS, cargasCompletas, cicloCargas, enfriandoEf, reglaCalor } from '../capa2/defectos'
+import { NIVEL_MAX_RED, compresionesConservadas, efectoRed, nivelRed } from '../capa2/red'
+import { lleno } from '../capa2/estratos'
+import { cascadaC } from '../capa1/formulas'
 import { arranqueHitos, cristalesHito } from './hitos'
 import { fuerzaFuego, lupaX, ponerLupa, tEfectiva } from './optica'
 import { densidadHelada, glaciarX } from './bifurcaciones'
-import { reiniciar } from './reinicios'
-import { type CompraEsquirla, type MejoraHorno, type State } from './state'
+import { reiniciar } from '../../core/reinicios'
+import { type CompraEsquirla, type MejoraHorno, type State } from '../../core/state'
 
 const FU = CFG2.fundicion
 const HO = CFG2.horno

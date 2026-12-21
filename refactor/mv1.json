@@ -1,0 +1,21 @@
+{
+ "src/core/config.ts": "src/capas/capa1/config.ts",
+ "src/core/formulas.ts": "src/capas/capa1/formulas.ts",
+ "src/core/shop.ts": "src/capas/capa1/shop.ts",
+ "src/core/compress.ts": "src/capas/capa1/compress.ts",
+ "src/core/config1.ts": "src/capas/capa2/config.ts",
+ "src/core/infinito.ts": "src/capas/capa2/infinito.ts",
+ "src/core/red.ts": "src/capas/capa2/red.ts",
+ "src/core/relicario.ts": "src/capas/capa2/relicario.ts",
+ "src/core/estratos.ts": "src/capas/capa2/estratos.ts",
+ "src/core/defectos.ts": "src/capas/capa2/defectos.ts",
+ "src/core/escarcha.ts": "src/capas/capa2/escarcha.ts",
+ "src/core/offline.ts": "src/capas/capa2/offline.ts",
+ "src/core/config2.ts": "src/capas/capa3/config.ts",
+ "src/core/fuego.ts": "src/capas/capa3/fuego.ts",
+ "src/core/hitos.ts": "src/capas/capa3/hitos.ts",
+ "src/core/motorPagina.ts": "src/capas/capa3/motorPagina.ts",
+ "src/core/optica.ts": "src/capas/capa3/optica.ts",
+ "src/core/bifurcaciones.ts": "src/capas/capa3/bifurcaciones.ts",
+ "src/core/tope.ts": "src/capas/capa3/tope.ts"
+}

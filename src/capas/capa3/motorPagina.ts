@@ -2,17 +2,17 @@
 // interfaz, puras: el Flujo (de dónde sale y a dónde va cada moneda, con los mismos números por segundo que usa el tick)
 // y "Qué te frena" (avisos cortos con reglas de config_capa2.json → pulido.frenos).
 import type Decimal from 'break_infinity.js'
-import { CFG2 } from './config2'
-import { escarchaEterna, esquirlasPorSegundo } from './escarcha'
+import { CFG2 } from './config'
+import { escarchaEterna, esquirlasPorSegundo } from '../capa2/escarcha'
 import {
   NODOS_FUEGO, SECTORES, brasasAlFundir, calorPila, enfriando, hornoEncendido, nivelesRefrigerante, puedeComprarFuego, puedeComprarRefrigerante,
   puedeEnfriar, puedeFundir, refrigeranteX, repartoActivo, sectorAbierto, tEquilibrio, templeCiclo, ecoTempleX, tieneFuego, tiroX, vidrioPorSegundo,
 } from './fuego'
-import { cristalesAlInfinito, cristalesPorSegundo, hitoCristales } from './infinito'
-import { autoActivo } from './compress'
+import { cristalesAlInfinito, cristalesPorSegundo, hitoCristales } from '../capa2/infinito'
+import { autoActivo } from '../capa1/compress'
 import { PIEZAS, algunaPieza, fuerzaFuego, nivelOptica, piezaAbierta } from './optica'
 import { BIFURCACIONES, hieloAbierto, templeAlInfinito } from './bifurcaciones'
-import type { State } from './state'
+import type { State } from '../../core/state'
 
 const TP = CFG2.temperatura, PT = CFG2.pulido.temperatura
 

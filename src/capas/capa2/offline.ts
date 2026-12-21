@@ -1,9 +1,9 @@
 import Decimal from 'break_infinity.js'
-import { CFG } from './config'
+import { CFG } from '../capa1/config'
 import { enDefecto } from './defectos'
-import { INFINITO, produccion } from './formulas'
-import type { State } from './state'
-import { tick } from './tick'
+import { INFINITO, produccion } from '../capa1/formulas'
+import type { State } from '../../core/state'
+import { tick } from '../../core/tick'
 
 export interface Ausencia {
   s: State
