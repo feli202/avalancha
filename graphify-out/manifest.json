@@ -78,9 +78,9 @@
     "semantic_hash": ""
   },
   "package.json": {
-    "mtime": 1797878933.6688766,
-    "seen": 1797879589.421184,
-    "ast_hash": "452cdf61cf4507e2b9f0b40b18ff04f9",
+    "mtime": 1797880489.8778508,
+    "seen": 1797881094.9013555,
+    "ast_hash": "88c665c0254bcc020d8c440e518bc07e",
     "semantic_hash": ""
   },
   "refactor/comprobar.sh": {
@@ -1260,9 +1260,9 @@
     "semantic_hash": ""
   },
   "PROGRESO.md": {
-    "mtime": 1797879566.062405,
-    "seen": 1797879589.4221942,
-    "ast_hash": "51b768205c9960001b1db1654d0c00bc",
+    "mtime": 1797880996.5279489,
+    "seen": 1797881094.902355,
+    "ast_hash": "85dd5cf0d24b85c46b38e071ff1797b7",
     "semantic_hash": ""
   },
   "README.md": {
@@ -1272,9 +1272,9 @@
     "semantic_hash": ""
   },
   "docs/INDICE.md": {
-    "mtime": 1797879566.062405,
-    "seen": 1797879589.4221942,
-    "ast_hash": "276da59e10f033b38237bde8affb72a4",
+    "mtime": 1797880996.5239272,
+    "seen": 1797881094.902355,
+    "ast_hash": "0a5b4017d11eac7a895de8f757f3e0c0",
     "semantic_hash": ""
   },
   "docs/capa1/interfaz.md": {
@@ -2244,9 +2244,9 @@
     "semantic_hash": ""
   },
   "docs/capa4/supernova.md": {
-    "mtime": 1797879535.8170319,
-    "seen": 1797879589.4221942,
-    "ast_hash": "721862b7e8b7130bd4afdc6baf229071",
+    "mtime": 1797880996.524927,
+    "seen": 1797881094.902355,
+    "ast_hash": "3d6ae11f6f5ea60a25b20fd38540b2e8",
     "semantic_hash": ""
   },
   "docs/capa4/tabla_periodica.md": {
@@ -2261,10 +2261,100 @@
     "ast_hash": "62af697c66453394ef11e844f2371def",
     "semantic_hash": ""
   },
+  "scripts/capturas-capa4.mjs": {
+    "mtime": 1797880729.267135,
+    "seen": 1797881094.9013555,
+    "ast_hash": "cc00244d5fe105738bae3dff598facdc",
+    "semantic_hash": ""
+  },
+  "src/capas/capa4/espectros.json": {
+    "mtime": 1797880615.4404545,
+    "seen": 1797881094.9013555,
+    "ast_hash": "819f368962272cfb2d55a6d3dc4403fb",
+    "semantic_hash": ""
+  },
+  "src/capas/capa4/lamina/Colapso.svelte": {
+    "mtime": 1797880944.123615,
+    "seen": 1797881094.9013555,
+    "ast_hash": "e8725dce37eefc3f67ba83548317e588",
+    "semantic_hash": ""
+  },
+  "src/capas/capa4/lamina/Lamina.svelte": {
+    "mtime": 1797880843.937396,
+    "seen": 1797881094.9013555,
+    "ast_hash": "3d813b0be12a88605e46fddd64f18694",
+    "semantic_hash": ""
+  },
+  "src/capas/capa4/lamina/Tabla.svelte": {
+    "mtime": 1797880996.520912,
+    "seen": 1797881094.9013555,
+    "ast_hash": "bbe0fa6f54a8ed1f8d9f0da7ab8ad528",
+    "semantic_hash": ""
+  },
+  "src/capas/capa4/lamina/Vacio.svelte": {
+    "mtime": 1797880843.942402,
+    "seen": 1797881094.9013555,
+    "ast_hash": "458d7e7dc6ec89507b9249edeba2739c",
+    "semantic_hash": ""
+  },
+  "src/capas/capa4/lamina/lienzo.ts": {
+    "mtime": 1797880728.9670475,
+    "seen": 1797881094.9013555,
+    "ast_hash": "edbcf425d7d3bafc54e90ab9dd33c037",
+    "semantic_hash": ""
+  },
+  "src/capas/capa4/lamina/main.ts": {
+    "mtime": 1797880728.906761,
+    "seen": 1797881094.9013555,
+    "ast_hash": "986189a02a9faf0b9664e0b68cd67f55",
+    "semantic_hash": ""
+  },
+  "src/capas/capa4/render/color.ts": {
+    "mtime": 1797880728.7759347,
+    "seen": 1797881094.9013555,
+    "ast_hash": "37c1f8f963bab4b2778b3e75621097da",
+    "semantic_hash": ""
+  },
+  "src/capas/capa4/render/espectro.ts": {
+    "mtime": 1797880615.7327356,
+    "seen": 1797881094.9013555,
+    "ast_hash": "3c3e2928c3752a9a147371b865e53cc5",
+    "semantic_hash": ""
+  },
+  "src/capas/capa4/render/estrella.ts": {
+    "mtime": 1797880926.0758057,
+    "seen": 1797881094.9013555,
+    "ast_hash": "deccf29c03cfb301d7942fcd6ab17edf",
+    "semantic_hash": ""
+  },
+  "src/capas/capa4/render/tokens.ts": {
+    "mtime": 1797880843.9032226,
+    "seen": 1797881094.9013555,
+    "ast_hash": "24a87d1af5db8cda7abd2682c237e68e",
+    "semantic_hash": ""
+  },
+  "tests/capa4_color.test.ts": {
+    "mtime": 1797880615.8466752,
+    "seen": 1797881094.902355,
+    "ast_hash": "048ebbd8731b10d106a7d171d15830c3",
+    "semantic_hash": ""
+  },
+  "docs/capa4/arte.md": {
+    "mtime": 1797881031.6138034,
+    "seen": 1797881094.902355,
+    "ast_hash": "e924f36be287d798459beb29e56c0367",
+    "semantic_hash": ""
+  },
+  "src/capas/capa4/lamina/index.html": {
+    "mtime": 1797880843.906212,
+    "seen": 1797881094.902355,
+    "ast_hash": "75bf9cacbc7bf4b9b9b1178ee9719812",
+    "semantic_hash": ""
+  },
   "package-lock.json": {
-    "mtime": 1796240293.3361998,
-    "seen": 1797875884.921231,
-    "ast_hash": "7a0f24b7b996bc72c543c58832292732",
+    "mtime": 1797880489.9109883,
+    "seen": 1797881094.902355,
+    "ast_hash": "5cd3aab0e175d74e94f18af1b4bc993a",
     "semantic_hash": ""
   }
 }

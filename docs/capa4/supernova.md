@@ -8,6 +8,8 @@
 
 ### Estética del vacío
 
+Las reglas vigentes están en [arte.md](arte.md), que manda sobre esta lista.
+
 - **Negro profundo.** La única fuente de luz es la pila, que brilla como una estrella: blanco en el centro, azul y celeste hacia afuera.
 - **Lo demás se ilumina por la estrella:** paneles casi invisibles, bordes finos que reflejan su luz, números en blanco frío.
 - **Las capas viejas cambian de piel:** la Arena con granos de luz, la Constelación de estrellas, la Nebulosa de polvo azul, el Horno como núcleo.
