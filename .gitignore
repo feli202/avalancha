@@ -35,3 +35,6 @@ marketing/trailer/final/
 CLAUDE.local.md
 capturas/estrato_foco/
 capturas/pedido/
+
+# graphify: el caché no se sube; el resto de graphify-out/ sí
+graphify-out/cache/

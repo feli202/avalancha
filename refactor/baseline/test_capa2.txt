@@ -1,0 +1,8 @@
+
+> avalancha@2.0.0 test:capa2
+> vitest run tests/balance_capa2.test.ts --mode lento
+
+2:49:48 p.m. [vite-plugin-svelte] no Svelte config found at D:/Avalancha - using default configuration.
+
+ RUN  v5.1.0 D:/Avalancha
+
