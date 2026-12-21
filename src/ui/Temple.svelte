@@ -1,9 +1,9 @@
 <script lang="ts">
-  // Pulido de la Capa 2, fase 5 (docs/capa2/pulido/calor_temple.md 3): Calentar / Enfriar. Grande (en el Motor): los dos
+  // Pulido de la Capa 3, fase 5 (docs/capa3/pulido/calor_temple.md 3): Calentar / Enfriar. Grande (en el Motor): los dos
   // modos y el medidor del ciclo con el pico y el valle. Chico (al lado de la pila, en la Arena): un botón que cambia de modo.
   // Solo en partidas beta con Fundiciones (lo decide quien lo usa).
   import {
-    CFG2, autoActivo, cambiarModo, ecoTempleX, enfriando, puedeEnfriar, tEquilibrio, templeCiclo,
+    CFG3, autoActivo, cambiarModo, ecoTempleX, enfriando, puedeEnfriar, tEquilibrio, templeCiclo,
   } from '../core'
   import { txt } from '../strings'
   import { formatoMult } from './formato'
@@ -13,8 +13,8 @@
   let { chico = false }: { chico?: boolean } = $props()
 
   const tt = txt.fuego.temple
-  const T0 = CFG2.temperatura.inicial
-  const PT = CFG2.pulido.temperatura
+  const T0 = CFG3.temperatura.inicial
+  const PT = CFG3.pulido.temperatura
   // Una llama con el mismo trazo que los íconos de los sectores (viewBox −8…8).
   const LLAMA = 'M0 7C-4 7-5.5 4-4.5 1-3.8-1.2-2-2.4-1.5-6.5 1-4.5 4.5-2 4.5 1.5 4.5 4.8 2.6 7 0 7ZM0 7C-1.4 7-2.2 5.8-1.8 4.4-1.4 3.2-0.4 2.4 0 1 1.2 2.2 2 3.4 1.8 4.6 1.6 6.1 1 7 0 7Z'
 

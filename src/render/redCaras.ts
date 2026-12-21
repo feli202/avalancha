@@ -1,4 +1,4 @@
-// Bloque 9 (v3) de CORRECCIONES_CAPA1: cada nodo de la Red es una mini pila abeliana, su propio mandala, teñido con el
+// Bloque 9 (v3) de CORRECCIONES_CAPA2: cada nodo de la Red es una mini pila abeliana, su propio mandala, teñido con el
 // color de su nivel. Como las caras del Relicario: el brillo va al revés de la frecuencia (3 granos, lo más común, oscuro).
 const G = 41, C = (G - 1) / 2
 const fuera = (x: number, y: number) => Math.hypot(x - C, y - C) > C - 0.5

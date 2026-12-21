@@ -1,4 +1,4 @@
-// Correcciones Capa 1, bloque 11 (en 2D): la escena de los Estratos en canvas 2D, en pixel art como la pila.
+// Correcciones Capa 2, bloque 11 (en 2D): la escena de los Estratos en canvas 2D, en pixel art como la pila.
 // Arriba, la base de la pila principal (la pila llena de verdad, achatada); debajo, el embudo de embudo.ts, que corre en
 // estratos.worker.ts. Se crea al entrar a la pantalla y se destruye al salir: el worker solo corre con la pantalla abierta.
 // Dibuja cuando llegan celdas nuevas (20 por segundo) o hay una animación (roca que se rompe, veta); nada con la pestaña oculta.
@@ -19,7 +19,7 @@ export interface Datos extends Entrada {
   sePuedeAbrir: boolean
   /** Reducir destellos: sin veta que respira, sin grietas que laten ni roca que vuela. */
   quieta: boolean
-  /** Capa 2: rótulo de la derecha del Horno (Vidrio/s); '' sin El Horno. El estrato 9 se puede elegir (foco 8). */
+  /** Capa 3: rótulo de la derecha del Horno (Vidrio/s); '' sin El Horno. El estrato 9 se puede elegir (foco 8). */
   hornoTexto: string
 }
 

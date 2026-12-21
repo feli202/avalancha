@@ -1,7 +1,7 @@
 import Decimal from 'break_infinity.js'
 import { ajustes } from './ajustes.svelte'
 import { txt } from '../strings'
-import { CFG } from '../capas/capa1/config'
+import { CFG1 } from '../capas/capa2/config'
 
 /** v1.0, bloque 4: todas las notaciones (Ajustes → Juego). El orden es el del selector. */
 export const NOTACIONES = ['cientifica', 'ingenieria', 'letras', 'palabras', 'logaritmica', 'mixta',
@@ -12,7 +12,7 @@ const LETRAS = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc'
 /** Granos de arena de todas las playas de la Tierra (estimación común). */
 const ARENA_TIERRA = 7.5e18
 /** "Una banda": desde qué log10 va cada texto de txt.formato.banda (el primero, el Infinito). */
-const BANDA = [CFG.infinito_log10, 60, 20, 9, 4, 1, -1e9, -Infinity]
+const BANDA = [CFG1.infinito_log10, 60, 20, 9, 4, 1, -1e9, -Infinity]
 /** Jade = 0, Violeta = 1, Coral = 2, Ámbar = 3: los cuadraditos de la pila. */
 const CUADROS = ['🟩', '🟪', '🟥', '🟧']
 

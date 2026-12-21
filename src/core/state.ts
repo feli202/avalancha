@@ -1,10 +1,10 @@
 import Decimal from 'break_infinity.js'
-import { CFG, type MutId } from '../capas/capa1/config'
-import { CFG1 } from '../capas/capa2/config'
+import { CFG1, type MutId } from '../capas/capa2/config'
 import { CFG2 } from '../capas/capa3/config'
-import { DEFECTOS } from '../capas/capa2/defectos'
-import { NODOS } from '../capas/capa2/red'
-import type { PiezaOptica } from '../capas/capa3/optica'
+import { CFG3 } from '../capas/capa4/config'
+import { DEFECTOS } from '../capas/capa3/defectos'
+import { NODOS } from '../capas/capa3/red'
+import type { PiezaOptica } from '../capas/capa4/optica'
 
 /** Una reliquia del inventario. `foto`: la pila del Infinito en que nació (32×32 celdas, 2 bits, base64; '' = sin foto,
  * las de antes del bloque 8). `inf`: el número de ese Infinito (al fusionar queda la más vieja). */
@@ -22,9 +22,9 @@ export interface Automat {
   cantidad: Record<string, Cantidad>
   compresion: { modo: 'umbral' | 'esperar'; segundos: number }
   /** v1.0: 'multiplicar' = cuando daría 10^mult veces los Cristales actuales; 'optimo' ya no está en la interfaz (lo usa el
-   * bot del test de balance, como sim_capa1.py). log10 y mult van en log10. */
+   * bot del test de balance, como sim_capa2.py). log10 y mult van en log10. */
   infinito: { modo: 'llegar' | 'multiplicar' | 'cristales' | 'optimo'; log10: number; mult: number }
-  /** Capa 2 (beta, fase 9): la Fundición automática, apenas llega o, con Fusión del Infinito, cuando las Brasas totales
+  /** Capa 3 (beta, fase 9): la Fundición automática, apenas llega o, con Fusión del Infinito, cuando las Brasas totales
    * quedarían ×`x` (un factor, no log10: las Brasas son chicas). */
   fundicion: { modo: 'llegar' | 'multiplicar'; x: number }
   /** Pulido (calor_temple.md 3), Termostato: enfría al llegar a `alto` × T_eq y calienta debajo de `bajo` × T_eq. */
@@ -40,22 +40,22 @@ export interface State {
   /** G: granos en la pila en esta corrida. */
   granos: number
   caudal: number
-  /** Nivel de cada color, en el orden de CFG.colores. */
+  /** Nivel de cada color, en el orden de CFG1.colores. */
   colores: number[]
   cascada: number
   tiempoCorrida: number
-  // --- permanente en la Capa 0 ---
+  // --- permanente en la Capa 1 ---
   compresiones: number
   mutaciones: Record<MutId, number>
   maxEnergia: Decimal
   coloresDesbloqueados: number
-  /** Interruptores de los autocompradores: las claves de CFG.autocompradores más cascada, mutaciones e infinito (AUTOS). */
+  /** Interruptores de los autocompradores: las claves de CFG1.autocompradores más cascada, mutaciones e infinito (AUTOS). */
   auto: Record<string, boolean>
   /** Bloque 10: cómo compra cada autocomprador (se conserva siempre, como los interruptores). */
   automat: Automat
   /** Infinitos hechos (SPEC_CAPA1 §3). */
   infinitos: number
-  // --- Capa 1: se conserva en un Infinito ---
+  // --- Capa 2: se conserva en un Infinito ---
   cristales: Decimal
   /** Nunca bajan. */
   cristalesTotales: Decimal
@@ -74,7 +74,7 @@ export interface State {
   /** SPEC_CAPA1 §9. `abierta`: llegó al hito de la 1.1 (queda para siempre). `logX`: el espesor (log10). `esquirlas`: enteras
    * y chicas (unas decenas por ruptura), así que van como número. `total`: las que dio la Escarcha eterna (Eco frío). `reloj`: segundos desde la última ruptura. */
   escarcha: { abierta: boolean; logX: number; esquirlas: number; total: number; mejoras: Record<MejoraEscarcha, number>; reloj: number; pulido: number }
-  /** Capa 2 (beta, core/fuego.ts): lo permanente, que la Fundición no reinicia. Brasas enteras y chicas (~1e5 en la Ignición),
+  /** Capa 3 (beta, core/fuego.ts): lo permanente, que la Fundición no reinicia. Brasas enteras y chicas (~1e5 en la Ignición),
    * así que van como número. `nodos`: los que tienen su nivel de fuego. La Temperatura sale de `brasasTotales`.
    * `repartos`: los 3 repartos del calor guardados (partes por sector, en el orden de SECTORES); `reparto`: el que se usa.
    * `vidrio`: el del Horno (fase 5); `horno`: nivel de cada mejora del Horno. `vuelta`: segundos de juego desde la última
@@ -109,39 +109,39 @@ export interface State {
 }
 
 /** Autocompradores que compran ítems de la tienda (tienen intervalo y cantidad). */
-export const COMPRAS_AUTO = ['caudal', ...CFG.colores.map((c) => c.id), 'cascada', 'mutaciones']
-/** Autocompradores de la Capa 2 (hitos de Fundición): la Red hasta nv4, Permeabilidad y Presión de los estratos. Solo en partidas
+export const COMPRAS_AUTO = ['caudal', ...CFG1.colores.map((c) => c.id), 'cascada', 'mutaciones']
+/** Autocompradores de la Capa 3 (hitos de Fundición): la Red hasta nv4, Permeabilidad y Presión de los estratos. Solo en partidas
  * beta (la interfaz no los muestra sin la marca); solo un interruptor, sin intervalo ni cantidad. */
 export const AUTOS_BETA = ['red', 'estratos_perm', 'estratos_pres', 'termostato', 'bifurcaciones', 'lupa']
 /** Todos los interruptores, en el orden del panel. `escarcha`: romperla (Deshielo); `escarcha_mejoras`: Deshielo automático (fuego);
  * `fundicion`: la Fundición automática (Memoria eterna). */
 export const AUTOS = [...COMPRAS_AUTO, 'compresion_auto', 'infinito', 'escarcha', 'escarcha_mejoras', 'fundicion', ...AUTOS_BETA]
 export type MejoraEscarcha = 'crecimiento' | 'brillo' | 'umbral'
-export type MejoraHorno = keyof typeof CFG2.horno.mejoras
+export type MejoraHorno = keyof typeof CFG3.horno.mejoras
 export type CompraEsquirla = 'geoda'
 
-const ceros = () => Array<number>(CFG1.estratos.cantidad).fill(0)
+const ceros = () => Array<number>(CFG2.estratos.cantidad).fill(0)
 
 export const estadoInicial =(): State => ({
   energia: new Decimal(0),
-  granos: CFG.granos_iniciales,
+  granos: CFG1.granos_iniciales,
   caudal: 0,
-  colores: CFG.colores.map(() => 0),
+  colores: CFG1.colores.map(() => 0),
   cascada: 0,
   tiempoCorrida: 0,
   compresiones: 0,
   mutaciones: { caudal: 0, colores: 0, expansion: 0, cascada: 0 },
   maxEnergia: new Decimal(0),
-  coloresDesbloqueados: CFG.colores.filter((c) => c.desbloqueo_log10 <= 0).length,
+  coloresDesbloqueados: CFG1.colores.filter((c) => c.desbloqueo_log10 <= 0).length,
   // fundir reinicia dos capas: solo si el jugador la prende; los de los estratos son de la beta: arrancan apagados y sin la marca nadie los prende
   auto: Object.fromEntries(AUTOS.map((k) => [k, k !== 'fundicion' && !AUTOS_BETA.includes(k)])),
   automat: {
-    intervalo: Object.fromEntries(COMPRAS_AUTO.map((k) => [k, CFG.automatizacion.intervalo_s])),
+    intervalo: Object.fromEntries(COMPRAS_AUTO.map((k) => [k, CFG1.automatizacion.intervalo_s])),
     cantidad: Object.fromEntries(COMPRAS_AUTO.map((k): [string, Cantidad] => [k, 0])),
     compresion: { modo: 'umbral', segundos: 0 },
-    infinito: { modo: 'llegar', log10: 0, mult: Math.log10(CFG1.infinito_auto.multiplicar_x) },
-    fundicion: { modo: 'llegar', x: 1 + CFG2.fundicion.bot_multiplicar_x },
-    termostato: { alto: CFG2.pulido.temperatura.termostato.alto, bajo: CFG2.pulido.temperatura.termostato.bajo },
+    infinito: { modo: 'llegar', log10: 0, mult: Math.log10(CFG2.infinito_auto.multiplicar_x) },
+    fundicion: { modo: 'llegar', x: 1 + CFG3.fundicion.bot_multiplicar_x },
+    termostato: { alto: CFG3.pulido.temperatura.termostato.alto, bajo: CFG3.pulido.temperatura.termostato.bajo },
     segundos: 0,
     espera: 0,
   },
@@ -149,15 +149,15 @@ export const estadoInicial =(): State => ({
   cristales: new Decimal(0),
   cristalesTotales: new Decimal(0),
   red: Object.fromEntries(Object.keys(NODOS).map((k) => [k, 0])),
-  relicario: { piezas: [], equipadas: [], pendiente: 0, faltan: 0, espera: [], foto: '', ultimo: '', regla: { modo: 'completar', orden: [...CFG1.relicario.tipos], fusionar: true, equipar: false } },
+  relicario: { piezas: [], equipadas: [], pendiente: 0, faltan: 0, espera: [], foto: '', ultimo: '', regla: { modo: 'completar', orden: [...CFG2.relicario.tipos], fusionar: true, equipar: false } },
   estratos: { abiertos: 0, s: ceros(), perm: ceros(), pres: ceros() },
   defectos: { completos: [], actual: '', reintento: {} },
   escarcha: { abierta: false, logX: 0, esquirlas: 0, total: 0, mejoras: { crecimiento: 0, brillo: 0, umbral: 0 }, reloj: 0, pulido: 0 },
-  fuego: { brasas: 0, brasasTotales: 0, fundiciones: 0, nodos: [], repartos: CFG2.motor.repartos_iniciales.map((r) => [...r]), reparto: 0,
+  fuego: { brasas: 0, brasasTotales: 0, fundiciones: 0, nodos: [], repartos: CFG3.motor.repartos_iniciales.map((r) => [...r]), reparto: 0,
     vidrio: new Decimal(0), horno: { temperatura: 0, tiro: 0, crisol: 0, calor_latente: 0, templado: 0 }, vuelta: 0, cargas: DEFECTOS.map(() => 0),
     compras: { geoda: 0 }, compresiones: 0, ultimoInfinitoLog10: 0, anterior: 0, compro: true, soloEscarcha: false, hechos: [],
-    tAct: CFG2.temperatura.inicial, tMax: CFG2.temperatura.inicial, temple: 0,
-    enfriando: false, pico: CFG2.temperatura.inicial, valle: CFG2.temperatura.inicial, alto: false, ciclos: 0, refrigerante: 0,
+    tAct: CFG3.temperatura.inicial, tMax: CFG3.temperatura.inicial, temple: 0,
+    enfriando: false, pico: CFG3.temperatura.inicial, valle: CFG3.temperatura.inicial, alto: false, ciclos: 0, refrigerante: 0,
     optica: { lupa: 0, prisma: 0, espejo: 0, lente: 0 }, lupa: 'pila', espejo: '', hielo: [], fracEnf: 0 },
   tiempoTotal: 0,
   tiempoInfinito: 0,

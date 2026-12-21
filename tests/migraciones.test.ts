@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import { deserializar, VERSION } from '../src/guardado/guardado'
 import { MIGRACIONES, migrar } from '../src/guardado/migraciones'
-import CAPA0 from './fixtures/guardado_capa0_infinito.json'
+import CAPA1 from './fixtures/guardado_capa1_infinito.json'
 
 describe('migraciones del guardado', () => {
   it('la cadena llega a la versión actual sin saltos', () => {
@@ -11,12 +11,12 @@ describe('migraciones del guardado', () => {
     expect(v).toBe(VERSION)
   })
   it('versión 1: estadísticas y logros nuevos', () => {
-    const d: any = JSON.parse(JSON.stringify(CAPA0)); d.version = 1; delete d.logros; delete d.estado.granosTotales; delete d.estado.mejorCorrida; delete d.estado.compresionesSinAmbar
+    const d: any = JSON.parse(JSON.stringify(CAPA1)); d.version = 1; delete d.logros; delete d.estado.granosTotales; delete d.estado.mejorCorrida; delete d.estado.compresionesSinAmbar
     const p = deserializar(JSON.stringify(d))
     expect(p.logros).toEqual({}); expect(p.estado.granosTotales).toBe(d.estado.granos)
   })
   it('versión 2 sin logros (desarrollo del hito 5b)', () => {
-    const d: any = JSON.parse(JSON.stringify(CAPA0)); delete d.logros
+    const d: any = JSON.parse(JSON.stringify(CAPA1)); delete d.logros
     expect(migrar(d).logros).toEqual({}); expect(d.version).toBe(3)
   })
   it('saca el Segundo embudo y la Resonancia', () => {

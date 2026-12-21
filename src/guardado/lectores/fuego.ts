@@ -1,9 +1,9 @@
-// Lector de la Capa 3 (Fuego): valida y completa la parte `fuego` del guardado. Las partidas de antes no la tienen: el modelo la pone en cero.
-import { CFG2, NODOS_FUEGO, DEFECTOS, MEJORAS_HORNO, COMPRAS_ESQUIRLAS, PIEZAS, SECTORES, ESPEJABLES, esBifurcacion, estadoInicial, tVieja, brasasEsquirlaFuego, CARGAS, type State } from '../../core'
+// Lector de la Capa 4 (Fuego): valida y completa la parte `fuego` del guardado. Las partidas de antes no la tienen: el modelo la pone en cero.
+import { CFG3, NODOS_FUEGO, DEFECTOS, MEJORAS_HORNO, COMPRAS_ESQUIRLAS, PIEZAS, SECTORES, ESPEJABLES, esBifurcacion, estadoInicial, tVieja, brasasEsquirlaFuego, CARGAS, type State } from '../../core'
 import { deDec, ent, pos } from './comun'
 import type { Plano } from '../guardado'
 
-const T0 = CFG2.temperatura.inicial
+const T0 = CFG3.temperatura.inicial
 
 /** `e`: el estado crudo ya completado con el modelo; `crudo`: el guardado tal como llegó (para saber qué campos traía). */
 export function leerFuego(crudo: any, e: Plano['estado']): State['fuego'] {

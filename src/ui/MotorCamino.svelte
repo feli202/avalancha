@@ -1,15 +1,15 @@
 <script lang="ts">
-  // Pulido de la Capa 2: Camino a la Ignición (docs/capa2/pulido/motor.md). Un tubo de termómetro de 300 K a 5.778 K: lo
+  // Pulido de la Capa 3: Camino a la Ignición (docs/capa3/pulido/motor.md). Un tubo de termómetro de 300 K a 5.778 K: lo
   // lleno es la Temperatura máxima (permanente), la raya clara es la actual, la punteada es la de equilibrio (hasta dónde
   // llegás hoy) y las marcas grabadas son los hitos de la capa (logros de Temperatura, Cristales/s e Ignición).
-  import { CFG2, tEquilibrio } from '../core'
+  import { CFG3, tEquilibrio } from '../core'
   import { txt } from '../strings'
   import { juego } from './juego.svelte'
 
   const c = txt.fuego.pagina.camino, k = txt.fuego.kelvin
-  const T0 = CFG2.temperatura.inicial, IGN = CFG2.temperatura.ignicion
+  const T0 = CFG3.temperatura.inicial, IGN = CFG3.temperatura.ignicion
   const MARCAS = [
-    ['rojoVivo', CFG2.logros.normales.rojoVivo!], ['cristales', CFG2.cristales_por_segundo.temperatura], ['rojoBlanco', CFG2.logros.normales.rojoBlanco!], ['ignicion', IGN],
+    ['rojoVivo', CFG3.logros.normales.rojoVivo!], ['cristales', CFG3.cristales_por_segundo.temperatura], ['rojoBlanco', CFG3.logros.normales.rojoBlanco!], ['ignicion', IGN],
   ] as const
   const pos = (t: number) => Math.min(1, Math.max(0, (t - T0) / (IGN - T0)))
   const s = $derived(juego.ver)

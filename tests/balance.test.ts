@@ -1,13 +1,13 @@
-// SPEC.md sección 10: el bot de balance/sim.py jugando con el núcleo real.
+// SPEC.md sección 10: el bot de balance/sim_capa1.py jugando con el núcleo real.
 import { beforeAll, describe, expect, it } from 'vitest'
 import {
-  CFG, aplicar, comprar, comprimir, costo, disponibles, estadoInicial, produccion, puedeComprimir, tick,
+  CFG1, aplicar, comprar, comprimir, costo, disponibles, estadoInicial, produccion, puedeComprimir, tick,
   enInfinito, type ItemId,
 } from '../src/core'
 
 interface Partida { infinito: number; compresiones: number[]; primeraMutacion: number; corridas: number[] }
 
-/** Port de play() de sim.py. Tiempos en minutos. El "humano" revisa cada `revisaCada` segundos y compra
+/** Port de play() de sim_capa1.py. Tiempos en minutos. El "humano" revisa cada `revisaCada` segundos y compra
  *  lo de mejor retorno; los autocompradores y la Compresión automática los hace tick(). */
 function jugar(revisaCada: number, tmax = 30 * 3600): Partida {
   let s = estadoInicial()
@@ -25,7 +25,7 @@ function jugar(revisaCada: number, tmax = 30 * 3600): Partida {
     }
   }
   while (t < tmax) {
-    const dt = s.tiempoCorrida < 300 ? 0.2 : 1 // mismo paso que sim.py
+    const dt = s.tiempoCorrida < 300 ? 0.2 : 1 // mismo paso que sim_capa1.py
     const antes = s.compresiones
     s = tick(s, dt)
     t += dt
@@ -82,8 +82,8 @@ describe('balance: jugador atento (revisa cada 15 s, con autocompradores)', () =
     expect(p.infinito).toBeLessThanOrEqual(215)
   })
   it('ninguna corrida de más de 17 min', () => expect(Math.max(...p.corridas)).toBeLessThanOrEqual(17))
-  it('Infinito a ±5 % del objetivo de config.json', () => {
-    const objetivo = CFG.objetivo_minutos.jugador_activo_revisa_cada_15s
+  it('Infinito a ±5 % del objetivo de config_capa1.json', () => {
+    const objetivo = CFG1.objetivo_minutos.jugador_activo_revisa_cada_15s
     expect(Math.abs(p.infinito / objetivo - 1)).toBeLessThanOrEqual(0.05)
   })
 })

@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Capa 2, fase 4 (beta): el Motor de Brasas (docs/capa2/temperatura_motor.md). Un círculo de piedra que se abre por etapas
+  // Capa 3, fase 4 (beta): el Motor de Brasas (docs/capa3/temperatura_motor.md). Un círculo de piedra que se abre por etapas
   // como un iris; adentro, el fuego sube con la Temperatura; alrededor, el canal del reparto del calor y las Brasas en órbita.
   // Render a demanda: la piedra y el iris son un SVG quieto que cambia solo con el estado; lo que se mueve (llamas, halo,
   // órbita) son capas HTML animadas con transform y opacidad, que se componen sin repintar. Se crea al entrar a la pantalla
@@ -8,7 +8,7 @@
   import { Tween } from 'svelte/motion'
   import { cubicOut } from 'svelte/easing'
   import {
-    CFG2, SECTORES, abiertos, calor, densidadFuego, desenrollar, elegirReparto, etapaMotor, fraccionAngulo, moverBorde, partes, ponerBorde, ponerParte,
+    CFG3, SECTORES, abiertos, calor, densidadFuego, desenrollar, elegirReparto, etapaMotor, fraccionAngulo, moverBorde, partes, ponerBorde, ponerParte,
     ponerReparto, posBorde, puedeEnfriar, frenos, type Sector, autoActivo, nivelOptica, ponerLupa, BIFURCACIONES, tieneFuego,
   } from '../core'
   import { txt } from '../strings'
@@ -30,7 +30,7 @@
   import PiezaOptica from './PiezaOptica.svelte'
 
   const m = txt.fuego.motor
-  const TP = CFG2.temperatura
+  const TP = CFG3.temperatura
   // Qué fuego abre cada sector que no viene con la primera Fundición (para "el iris se abre más con…").
   const ABRE: Partial<Record<Sector, string>> = { estratos: 'estratos', escarcha: 'frio', relicario: 'engarces' }
 
@@ -277,7 +277,7 @@
 
   // Beta: la ficha de un sector cerrado, con lo que falta para abrirlo. Al pasar el mouse por su ícono, al tocarlo (otro toque
   // afuera, Escape o girar la pantalla la cierran) o con el foco del teclado.
-  const beta = true // desde la 2.0 la Capa 2 es pública
+  const beta = true // desde la 2.0 la Capa 3 es pública
   const COLOR = $derived(coloresSector(beta))
   let ficha = $state<{ k: Sector; el: Element } | null>(null)
   const datos = $derived(ficha ? fichaSector(s, ficha.k) : null)
@@ -336,7 +336,7 @@
 
   // Lo que da cada sector ahora (en notación matemática, nunca porcentajes).
   function efecto(k: Sector) {
-    const h = calor(s, k), e = CFG2.motor.efecto[k]
+    const h = calor(s, k), e = CFG3.motor.efecto[k]
     if (k === 'pila') return m.efecto.pila(formatoMult(1 + e * h))
     if (k === 'red') return m.efecto.red(`×${formatoMult(10 ** (e * h))}`)
     return m.efecto[k](`×${formatoMult(1 + e * h)}`)

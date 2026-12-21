@@ -89,7 +89,7 @@
   const copias = (guardarYa(), leerCopias(almacenLocal))
   let recuperar = $state.raw<Partida | null>(null)
   let volver = $state(false)
-  // Capa 2, fase 1B: la partida de antes de entrar a la beta (solo mientras se está en la beta).
+  // Capa 3, fase 1B: la partida de antes de entrar a la beta (solo mientras se está en la beta).
   const antesBeta = esBeta(juego) ? leerAntesDeBeta(almacenLocal) : null
   let volverBeta = $state(false)
   function volverAlRespaldo() {

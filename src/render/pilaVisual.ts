@@ -41,7 +41,7 @@ const FUERZA_CALMA = 0.5
 const ACTIVA_CELDAS = 2000
 const SUBIDAS_ACTIVA_S = 1 / 15
 
-/** Altura de celda de cada color, en el orden de CFG.colores (Ámbar, Coral, Jade, Violeta). */
+/** Altura de celda de cada color, en el orden de CFG1.colores (Ámbar, Coral, Jade, Violeta). */
 export const ALTURA_DE_COLOR = [3, 2, 0, 1]
 /** Color CSS de cada altura de celda (SPEC 6.1; las variables cambian con la paleta para daltonismo). */
 export const COLOR_CSS = ['var(--jade)', 'var(--violeta)', 'var(--coral)', 'var(--ambar)']
@@ -260,7 +260,7 @@ export class PilaVisual {
   }
   private escarchaX = -1
 
-  /** Capa 2, Enfriar (el Temple): la pila escarchada, 0..1. */
+  /** Capa 3, Enfriar (el Temple): la pila escarchada, 0..1. */
   set frio(x: number) {
     if (x === this.frioX) return
     this.frioX = x
@@ -283,7 +283,7 @@ export class PilaVisual {
     this.redibujar = true
   }
 
-  /** Capa 2: la Temperatura actual, 0..1 (0 sin fuego). Las celdas que se derrumban quedan incandescentes. */
+  /** Capa 3: la Temperatura actual, 0..1 (0 sin fuego). Las celdas que se derrumban quedan incandescentes. */
   set calor(x: number) {
     if (x === this.calorX) return
     this.calorX = x
@@ -486,7 +486,7 @@ export class PilaVisual {
     const porGrano = this.avTamano / this.avGranos
     const veces = this.avPromedio ? porGrano / this.avPromedio : 0
     if (this.avCuenta >= AVALANCHAS_PARA_PROMEDIO && veces > AVALANCHA_GRANDE) {
-      // Capa 2: las celdas de esta avalancha dejan una estela de brasas (no con Reducir destellos ni sin fuego).
+      // Capa 3: las celdas de esta avalancha dejan una estela de brasas (no con Reducir destellos ni sin fuego).
       if (this.calorX > 0 && this.conEstela && this.destello) (this.lz.estela = [this.avDesde, this.ahora]), (this.estelaHasta = this.ahora)
       this.alAvalancha?.(Math.round(veces))
     }

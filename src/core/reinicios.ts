@@ -14,8 +14,8 @@ export const REINICIOS: Record<Prestigio, { reinicia: readonly Clave[] } | { con
   compresion: { reinicia: ['energia', 'granos', 'caudal', 'colores', 'cascada', 'tiempoCorrida'] },
   infinito: {
     conserva: ['auto', 'automat', 'tiempoTotal', 'granosTotales', 'mejorCorrida', 'compresionesSinAmbar', // estadísticas y Automatización
-      'red', 'estratos', 'relicario', 'cristales', 'cristalesTotales', 'infinitos', 'defectos', 'escarcha', // Capa 2 (Cristalización)
-      'fuego'], // Capa 3 (Fuego)
+      'red', 'estratos', 'relicario', 'cristales', 'cristalesTotales', 'infinitos', 'defectos', 'escarcha', // Capa 3 (Cristalización)
+      'fuego'], // Capa 4 (Fuego)
   },
   fundicion: {
     // Reinicia la Red, el Relicario (fundir le deja su regla), los Defectos y los Cristales; `escarcha` solo con Escarcha eterna (lo aplica fundir).

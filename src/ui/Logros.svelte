@@ -17,7 +17,7 @@
   const nombre = nombreLogro
   const desc = descLogro
 
-  const beta = true // desde la 2.0 la Capa 2 es pública
+  const beta = true // desde la 2.0 la Capa 3 es pública
   /** Las capas y, al final, los logros secretos. */
   const pestanas = $derived([...pestanasDeCapas(juego.s, beta), { id: 'secretos' }])
   const activa = $derived(pestanaVisible(pestanas, ajustes.pestanaLogros))

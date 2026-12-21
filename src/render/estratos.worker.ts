@@ -8,7 +8,7 @@ export interface Entrada {
   objetivo: number[]
   /** Granos por paso que caen de la pila (ya con tope). */
   chorro: number
-  /** Capa 2: el Horno encendido (el fondo derrite la arena en vidrio). */
+  /** Capa 3: el Horno encendido (el fondo derrite la arena en vidrio). */
   horno: boolean
 }
 export interface Salida { celdas: Uint8Array; cuentas: number[]; poros: boolean[] }

@@ -110,8 +110,8 @@ export const en: typeof es = {
   infinito: '∞',
 
   // Layer 1: Crystallization
-  capas: { barra: 'Layers', arena: 'Sand', cristalizacion: 'Crystal­lization', automatizacion: 'Auto­mation', capa2: 'Smelting', motor: 'Engine', capa3: 'Layer 3', proximamente: 'Coming soon', finCapa1: 'You gathered 1e308 Crystals. Beneath the ice, something burns.',
-    finCapa2: (k: string) => `You reached ${k}. The sand became plasma, and its edge, a circle.` },
+  capas: { barra: 'Layers', arena: 'Sand', cristalizacion: 'Crystal­lization', automatizacion: 'Auto­mation', capa3: 'Smelting', motor: 'Engine', capa4: 'Layer 3', proximamente: 'Coming soon', finCapa2: 'You gathered 1e308 Crystals. Beneath the ice, something burns.',
+    finCapa3: (k: string) => `You reached ${k}. The sand became plasma, and its edge, a circle.` },
   automat: {
     titulo: 'Automation',
     encender: 'Turn all on',
@@ -460,7 +460,7 @@ export const en: typeof es = {
     subtitulo: 'Layer 1 complete',
     tiempo: 'Time played', infinitos: 'Infinities', defectos: 'Defects', avalancha: 'Biggest avalanche', reliquia: 'Best relic',
     descargar: 'Download image', archivo: 'avalancha-layer1.png', alt: 'Summary of your run with a snapshot of your pile',
-    capa2: { subtitulo: 'Layer 2 complete', fundiciones: 'Smeltings', temperatura: 'Peak temperature', vidrio: 'Glass', archivo: 'avalancha-layer2.png', alt: 'Summary of Layer 2 with a snapshot of your pile as plasma' },
+    capa3: { subtitulo: 'Layer 2 complete', fundiciones: 'Smeltings', temperatura: 'Peak temperature', vidrio: 'Glass', archivo: 'avalancha-layer2.png', alt: 'Summary of Layer 2 with a snapshot of your pile as plasma' },
   },
   comunidad: {
     discord: 'Discord', itch: 'itch.io',
@@ -1667,7 +1667,7 @@ What happened: (tell us here)`,
       escena: 'The Ember Engine: a stone circle with the fire inside and the split ring around it',
       vidrio: 'Glass',
     },
-    // Polish: the Engine as the layer's page (docs/capa2/pulido/motor.md)
+    // Polish: the Engine as the layer's page (docs/capa3/pulido/motor.md)
     pagina: {
       secciones: { frenos: 'What holds you back', reparto: 'Heat split', hitos: 'Milestones', bif: 'Forks', temple: 'Temper', flujo: 'Flow', camino: 'Road to Ignition' } as Record<string, string>,
       cortos: { frenos: 'Holds', reparto: 'Split', hitos: 'Milestones', temple: 'Temper', flujo: 'Flow', camino: 'Ignition' } as Record<string, string>,

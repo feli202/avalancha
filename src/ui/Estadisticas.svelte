@@ -2,7 +2,7 @@
   // Pantalla de Estadísticas (Pantalla.svelte): Producción (el desglose de la Energía/s), Corridas, Avalanchas y General.
   // Todos los gráficos son SVG o divs dibujados acá, con la paleta del juego.
   import Decimal from 'break_infinity.js'
-  import { CFG, produccion } from '../core'
+  import { CFG1, produccion } from '../core'
     import { txt } from '../strings'
   import { FUENTES_V, desglose, desgloseV } from './desglose'
   import { formato, formatoMult } from './formato'
@@ -11,7 +11,7 @@
   import Histograma from './Histograma.svelte'
   import Pantalla from './Pantalla.svelte'
 
-  // C8: con la Capa 1 aparece "Valor": log10 V por fuente (SPEC_CAPA1 §10).
+  // C8: con la Capa 2 aparece "Valor": log10 V por fuente (SPEC_CAPA1 §10).
   let activa = $state(0)
   const s = $derived(juego.s)
   const PESTANAS = $derived(s.infinitos > 0 ? ['produccion', 'valor', 'corridas', 'avalanchas', 'general'] : ['produccion', 'corridas', 'avalanchas', 'general'])
@@ -23,7 +23,7 @@
     violeta: 'var(--violeta)', anillos: '#e8e9f3', cascada: '#3cc8e8', mutaciones: '#ff7ad9', presion: 'var(--hielo)', densidad: '#ffe36e',
   }
   // I10: solo los factores de lo que ya apareció (los ocultos valen ×1, la suma no cambia).
-  const VISTO: Record<string, string> = { ...Object.fromEntries(CFG.colores.map((c, i) => [c.id, `color${i}`])), anillos: 'anillos', cascada: 'cascada', mutaciones: 'mutaciones' }
+  const VISTO: Record<string, string> = { ...Object.fromEntries(CFG1.colores.map((c, i) => [c.id, `color${i}`])), anillos: 'anillos', cascada: 'cascada', mutaciones: 'mutaciones' }
   const visible = (id: string) => (id === 'densidad' ? juego.s.compresiones > 0 : !VISTO[id] || !!juego.vistos[VISTO[id]])
   const factores = $derived(desglose(s).filter((f) => visible(f.id)))
   const positivo = $derived(factores.reduce((a, f) => a + Math.max(0, f.log), 0) || 1)
@@ -279,7 +279,7 @@
   .partes { padding: 0 0.5rem 0.75rem 2rem; animation: fundido 0.25s ease-out; }
   .partes li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.25rem 1.625rem 0.25rem 0; font-size: 0.875rem; color: var(--tenue); }
 
-  /* Valor (C8): la Capa 1, en hielo. Barra horizontal sobre una placa y filas fijas (sin desplegar). */
+  /* Valor (C8): la Capa 2, en hielo. Barra horizontal sobre una placa y filas fijas (sin desplegar). */
   .valor-v { display: grid; gap: 1.25rem; }
   .cifra.hielo { color: var(--hielo); text-shadow: 0 0 2rem color-mix(in srgb, var(--hielo) 30%, transparent); }
   .barra-v { display: flex; gap: 2px; height: 1.75rem; padding: 0.375rem; }

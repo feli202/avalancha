@@ -2,7 +2,7 @@
 import Decimal from 'break_infinity.js'
 import { describe, expect, it } from 'vitest'
 import {
-  CFG, CFG1, INFINITO, infinito, anillos, aplicar, autocomprar, cascadaC, caudal, comprar, comprarMax, comprimir, costoCascada,
+  CFG1, CFG2, INFINITO, infinito, anillos, aplicar, autocomprar, cascadaC, caudal, comprar, comprarMax, comprimir, costoCascada,
   costoCaudal, costoColor, costoMutacion, densidad, disponibles, estadoInicial, multAnillos, multCascada,
   multColor, produccion, puedeComprimir, punado, tick, valor, type State,
 } from '../src/core'
@@ -78,7 +78,7 @@ describe('producción', () => {
   })
   it('Energía/s = F × 0,035 × G × V^D', () => {
     expect(produccion(con({ granos: 0 })).toNumber()).toBe(0)
-    cerca(produccion(estadoInicial()), 0.035 * CFG.granos_iniciales) // la primera corrida arranca con granos
+    cerca(produccion(estadoInicial()), 0.035 * CFG1.granos_iniciales) // la primera corrida arranca con granos
     cerca(produccion(con({ granos: 100 })), 3.85) // 1 × 3,5 × 1,1 (un anillo)
     // F = 4, G = 50 (sin anillos), V = 1,25² × 10 = 15,625, D = 1,24
     const s = con({ granos: 50, caudal: 2, colores: [2, 0, 0, 0], compresiones: 2, mutaciones: { caudal: 0, colores: 1, expansion: 0, cascada: 0 } })
@@ -170,12 +170,12 @@ describe('Infinito (SPEC_CAPA1 §3 y §4, sin Romper)', () => {
   })
   it('el primero da primer_infinito; los siguientes, floor(10^base)', () => {
     const uno = infinito(lleno)
-    expect(uno.cristales.toNumber()).toBe(CFG1.cristales.primer_infinito)
+    expect(uno.cristales.toNumber()).toBe(CFG2.cristales.primer_infinito)
     expect(uno.infinitos).toBe(1)
     const dos = infinito({ ...uno, energia: INFINITO })
-    const gana = Math.floor(10 ** CFG1.cristales.base_log10)
+    const gana = Math.floor(10 ** CFG2.cristales.base_log10)
     expect(gana).toBe(2) // SPEC_CAPA1 §4: "2 al principio"
-    expect(dos.cristales.toNumber()).toBe(CFG1.cristales.primer_infinito + gana)
+    expect(dos.cristales.toNumber()).toBe(CFG2.cristales.primer_infinito + gana)
     expect(dos.cristalesTotales.eq(dos.cristales)).toBe(true)
     expect(dos.infinitos).toBe(2)
   })

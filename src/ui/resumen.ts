@@ -1,5 +1,5 @@
-// v1.0, bloque 6: el resumen de la partida al terminar la Capa 1, como imagen para compartir (1080×1350).
-// Capa 2, fase 10: el de la Ignición, con la pila en plasma.
+// v1.0, bloque 6: el resumen de la partida al terminar la Capa 2, como imagen para compartir (1080×1350).
+// Capa 3, fase 10: el de la Ignición, con la pila en plasma.
 import { DEFECTOS, escalon, type State } from '../core'
 import { sacarFoto } from '../render/marcos'
 import { MARCOS } from '../render/paletas'
@@ -11,14 +11,14 @@ import { camara, juego, ultimaFoto } from './juego.svelte'
 import { RADIO_MIN, desdeFoto } from '../render/instantanea'
 import { elegido } from './logros'
 
-/** Las filas del resumen: [rótulo, valor]. Capa 2: la Temperatura nunca baja, así que la de ahora es la máxima. */
+/** Las filas del resumen: [rótulo, valor]. Capa 3: la Temperatura nunca baja, así que la de ahora es la máxima. */
 export function filasResumen(s: State, record: number, capa: 1 | 2 = 1): [string, string][] {
   const r = txt.resumen
   if (capa === 2) return [
     [r.tiempo, txt.duracion(s.tiempoTotal)],
-    [r.capa2.fundiciones, formato(s.fuego.fundiciones)],
-    [r.capa2.temperatura, txt.fuego.kelvin(s.fuego.tMax)],
-    [r.capa2.vidrio, formato(s.fuego.vidrio)],
+    [r.capa3.fundiciones, formato(s.fuego.fundiciones)],
+    [r.capa3.temperatura, txt.fuego.kelvin(s.fuego.tMax)],
+    [r.capa3.vidrio, formato(s.fuego.vidrio)],
   ]
   const mejor = s.relicario.piezas.reduce((m, p) => (p.nivel > m.nivel ? p : m), { nivel: -1, tipo: '' })
   const reliquia = mejor.nivel < 0 ? '—'
@@ -44,7 +44,7 @@ export async function imagenResumen(capa: 1 | 2 = 1, ultimaSiVacia = capa === 2)
   const t = camara.foto?.()
   if (!t) return null
   const filas = filasResumen(juego.s, juego.record, capa) // antes de esperar: la Fundición reinicia el estado mientras tanto
-  // Capa 2: la Ignición llega casi siempre al fundir, con la pila vacía; entonces va la última pila buena (32×32, como las reliquias).
+  // Capa 3: la Ignición llega casi siempre al fundir, con la pila vacía; entonces va la última pila buena (32×32, como las reliquias).
   const vieja = ultimaSiVacia && t.radio < RADIO_MIN ? ultimaFoto() : ''
   const toma = { ...t, ...(capa === 2 && { colores: PLASMA }), ...(vieja && desdeFoto(vieja)) }
   const fuente = getComputedStyle(document.body).fontFamily
@@ -56,7 +56,7 @@ export async function imagenResumen(capa: 1 | 2 = 1, ultimaSiVacia = capa === 2)
   const g = c.getContext('2d')!
   g.fillStyle = '#07080f'
   g.fillRect(0, 0, W, H)
-  // Brasa desde abajo: lo que viene en la Capa 2. Después de la Ignición, la luz blanca y violeta del plasma detrás de la pila.
+  // Brasa desde abajo: lo que viene en la Capa 3. Después de la Ignición, la luz blanca y violeta del plasma detrás de la pila.
   const brasa = capa === 2 ? g.createRadialGradient(W / 2, 550, 0, W / 2, 550, 700) : g.createRadialGradient(W / 2, H + 200, 0, W / 2, H + 200, 900)
   if (capa === 2) { brasa.addColorStop(0, 'rgba(255,246,222,0.3)'); brasa.addColorStop(0.5, 'rgba(156,140,255,0.14)'); brasa.addColorStop(1, 'rgba(90,44,160,0)') }
   else { brasa.addColorStop(0, 'rgba(255,122,46,0.28)'); brasa.addColorStop(1, 'rgba(255,122,46,0)') }
@@ -74,7 +74,7 @@ export async function imagenResumen(capa: 1 | 2 = 1, ultimaSiVacia = capa === 2)
   g.fillText(txt.titulo, W / 2 + (logo ? 38 : 0), 112)
   g.font = `500 30px ${fuente}`
   g.fillStyle = capa === 2 ? '#ffe6a8' : '#9fe3f5'
-  g.fillText(capa === 2 ? txt.resumen.capa2.subtitulo : txt.resumen.subtitulo, W / 2, 150)
+  g.fillText(capa === 2 ? txt.resumen.capa3.subtitulo : txt.resumen.subtitulo, W / 2, 150)
   // Las filas, en dos columnas: rótulo a la izquierda, valor a la derecha.
   filas.forEach(([rot, val], i) => {
     const y = 1000 + i * 52

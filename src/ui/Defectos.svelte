@@ -3,7 +3,7 @@
   // (un átomo que falta, media red corrida, la red reflejada, un átomo ajeno) unidos por escarcha; a la derecha, la ficha del
   // elegido con regla, meta, requisito y recompensa, y el botón para entrar o abandonar.
   import Decimal from 'break_infinity.js'
-  import { CARGAS, CFG1, CFG2, DEFECTOS, cargaHecha, completo, enDefecto, falta, metaLog10, puedeEntrar, volverCon, type DefectoId } from '../core'
+  import { CARGAS, CFG2, CFG3, DEFECTOS, cargaHecha, completo, enDefecto, falta, metaLog10, puedeEntrar, volverCon, type DefectoId } from '../core'
   import { txt } from '../strings'
   import { cambios, cargaVista, grupo, marca, nombre, premioGiro, recompensa, regla, requisito } from './defectos'
   import { formato } from './formato'
@@ -12,7 +12,7 @@
 
   const t = txt.cristal.defectos
   const s = $derived(juego.s)
-  /** Capa 2: las 5 cargas se ven en la beta, desde la primera Fundición. */
+  /** Capa 3: las 5 cargas se ven en la beta, desde la primera Fundición. */
   const conCargas = $derived(s.fuego.fundiciones > 0)
   /** El color de nivel de cada uno (el mismo que pinta su red cuando está superado). */
   const COLOR: Record<DefectoId, string> = {
@@ -56,7 +56,7 @@
     if (f === 'cristales') return t.falta.cristales(cfgRq(id).cristales_totales_log10 ?? 0, formato(s.cristalesTotales))
     return t.entrarQue
   }
-  const cfgRq = (id: DefectoId) => CFG1.defectos.requisitos[id]
+  const cfgRq = (id: DefectoId) => CFG2.defectos.requisitos[id]
 
   function entrar() {
     if (!puedeEntrar(juego.s, foco)) return
@@ -119,7 +119,7 @@
         <div><dt>{t.rotulos.regla}</dt><dd>{regla(foco, nf)}</dd></div>
         <div><dt>{t.rotulos.meta}</dt><dd class="num">{t.meta(metaLog10(foco, nf))}</dd></div>
         <div><dt>{t.rotulos.requisito}</dt><dd>{requisito(foco)}</dd></div>
-        <div><dt>{t.rotulos.recompensa}</dt><dd class="premio num">{recompensa(foco, nf)}{#if nf > 1}<br /><small>{t.porCarga(CFG2.defectos.brasas_por_carga[nf], CFG2.defectos.MB_x_por_carga)}</small>{/if}{#if premioGiro(foco, nf)}<br /><small>{premioGiro(foco, nf)}</small>{/if}</dd></div>
+        <div><dt>{t.rotulos.recompensa}</dt><dd class="premio num">{recompensa(foco, nf)}{#if nf > 1}<br /><small>{t.porCarga(CFG3.defectos.brasas_por_carga[nf], CFG3.defectos.MB_x_por_carga)}</small>{/if}{#if premioGiro(foco, nf)}<br /><small>{premioGiro(foco, nf)}</small>{/if}</dd></div>
       </dl>
 
       <div class="pie">
@@ -219,7 +219,7 @@
   .cambia li { padding: 0.2rem 0.45rem; white-space: nowrap; background: rgb(159 227 245 / 0.06); clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%); }
   .cambia b { font-weight: 600; color: var(--escarcha); }
   .cambia s { margin-left: 0.3rem; color: var(--apagado); }
-  /* Capa 2: las 5 cargas, rombos chicos: hecha llena de su color, disponible con borde, bloqueada apagada. */
+  /* Capa 3: las 5 cargas, rombos chicos: hecha llena de su color, disponible con borde, bloqueada apagada. */
   .marcas { grid-column: 2; display: flex; gap: 0.3rem; padding-top: 0.15rem; }
   .marcas i { width: 7px; height: 7px; rotate: 45deg; border: 1.5px solid rgb(159 227 245 / 0.25); }
   .marcas .hecha { background: var(--c, var(--hielo)); border-color: var(--c, var(--hielo)); }

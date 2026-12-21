@@ -1,633 +1,87 @@
 {
- "_doc": "Constantes de la Capa 1 (Cristalizacion). Costos y valores grandes en log10. Ver SPEC_CAPA1.md.",
- "cristales": {
-  "primer_infinito": 1,
-  "base_log10": 0.35,
-  "Q_ordenes_por_x10": 150,
-  "_formula": "log10(ganancia) = log10(mult) + 0.35 + ((log10E - 308.25) / Q) ^ beta   (solo si log10E > 308.25)",
-  "beta": 1.0,
-  "blando_desde_log10": 50,
-  "blando_factor": 0.3,
-  "_blando": "por encima de 1e50 por Infinito, cada orden de magnitud extra cuenta blando_factor"
- },
- "relicario": {
-  "tipos": [
-   "cauce",
-   "cascada",
-   "mutaciones"
+  "_doc": "Constantes de balance de la Capa 1. Costos en log10. Ver SPEC.md seccion 4.",
+  "K_derrumbes_por_grano": 0.035,
+  "_granos_iniciales": "SPEC 4.1: la primera corrida arranca con estos granos en la pila (las siguientes, vacias). 39 deja el primer Punado al borde de una avalancha de ~20 derrumbes, aunque el Caudal haya soltado hasta 4 granos antes.",
+  "granos_iniciales": 39,
+  "infinito_log10": 308.2547,
+
+  "caudal": { "granos_base": 1, "mult_por_nivel": 2, "c0": 1.0, "g": 0.6, "s": 0.15 },
+
+  "colores": [
+    { "id": "ambar",   "mult_por_nivel": 1.25, "c0": 1.0,  "g": 0.35, "s": 0.04, "desbloqueo_log10": 0 },
+    { "id": "coral",   "mult_por_nivel": 1.5,  "c0": 4.0,  "g": 0.50, "s": 0.08, "desbloqueo_log10": 4 },
+    { "id": "jade",    "mult_por_nivel": 2.0,  "c0": 9.0,  "g": 0.70, "s": 0.15, "desbloqueo_log10": 9 },
+    { "id": "violeta", "mult_por_nivel": 3.0,  "c0": 16.0, "g": 1.00, "s": 0.25, "desbloqueo_log10": 16 }
   ],
-  "casilleros": 42,
-  "cascada_c_por_nivel": 0.02,
-  "mutaciones_efecto_por_nivel": 0.08,
-  "_nivel": "nivel = floor(log3(reliquias del tipo)); escalera Ambar0, Coral0, Jade0, Violeta0, Ambar+1 ...",
-  "cauce_colores_pct_por_nivel": 0.015
- },
- "red": {
-  "abre_con_nivel": 1,
-  "_abre": "un nodo abre a sus vecinos mas lejos del centro cuando llega a este nivel (ademas de su requiere)",
-  "costo_anillo_log10": [
-   0,
-   0,
-   1,
-   40.0
-  ],
-  "paso_nivel_log10": [
-   1,
-   2,
-   3,
-   5
-  ],
-  "_paso": "cada nivel sube al menos un orden entero; un nodo puede tener su propio costo_base_log10 y paso_log10",
-  "nodos": {
-   "memoria": {
-    "pos": [
-     0,
-     0
-    ],
-    "efectos": [
-     "autocompradores y compresion automatica desde el inicio",
-     "Cascada automatica",
-     "Mutaciones automaticas",
-     "Infinito automatico"
-    ],
-    "conservar_compresiones": [
-     5,
-     7,
-     9,
-     11
-    ]
-   },
-   "eco": {
-    "pos": [
-     0,
-     1
-    ],
-    "p": [
-     0.5,
-     1.5,
-     3.0,
-     5.0
-    ]
-   },
-   "sedimentacion": {
-    "pos": [
-     1,
-     0
-    ],
-    "efectos": [
-     "la Compresion no reinicia el Caudal",
-     "ni los niveles de colores",
-     "ni la Cascada",
-     "el Infinito no reinicia las Mutaciones"
-    ],
-    "conserva_caudal": [
-     1,
-     1,
-     1,
-     1
-    ],
-    "conserva_colores": [
-     0,
-     1,
-     1,
-     1
-    ],
-    "conserva_cascada": [
-     0,
-     0,
-     1,
-     1
-    ],
-    "conserva_mutaciones": [
-     0,
-     0,
-     0,
-     1
-    ]
-   },
-   "estratos": {
-    "pos": [
-     0,
-     -1
-    ],
-    "_requiere": "Los Estratos son lo que te deja ir más allá del Infinito: el nodo se abre recién con Ruptura nv1 (Romper el Infinito).",
-    "requiere": {
-     "ruptura": 1
-    },
-    "flujo_x": [
-     1,
-     1.5,
-     2,
-     3
-    ]
-   },
-   "defectos": {
-    "pos": [
-     -1,
-     0
-    ],
-    "_costos": "v1.0: costo de cada nivel (log10), para que cada Defecto se abra cerca de cuando se puede completar (estratos 6, 7 y 8; SPEC_CAPA1 §2).",
-    "costos_log10": [0, 14, 19, 27],
-    "desbloquea": [
-     "vacancia",
-     "dislocacion",
-     "macla",
-     "impureza"
-    ]
-   },
-   "ruptura": {
-    "pos": [
-     0,
-     2
-    ],
-    "cristales_log10": [
-     0,
-     1,
-     2,
-     3
-    ],
-    "_n1": "Romper el Infinito",
-    "costo_base_log10": 0,
-    "paso_log10": 2
-   },
-   "compactacion": {
-    "pos": [
-     2,
-     0
-    ],
-    "densidad": [
-     0.08,
-     0.16,
-     0.24,
-     0.32
-    ],
-    "costo_base_log10": 0
-   },
-   "presion": {
-    "pos": [
-     0,
-     -2
-    ],
-    "w_x": [
-     1.2,
-     1.44,
-     1.73,
-     2.07
-    ]
-   },
-   "engarces": {
-    "pos": [
-     -2,
-     0
-    ],
-    "espacios": [
-     2,
-     3,
-     3,
-     3
-    ],
-    "costo_base_log10": 0,
-    "reliquias_por_infinito": [
-     1,
-     1,
-     2,
-     3
-    ]
-   },
-   "cascada_plus": {
-    "pos": [
-     1,
-     1
-    ],
-    "nivel_max_extra": [
-     5,
-     10,
-     15,
-     20
-    ]
-   },
-   "mutacion_plus": {
-    "pos": [
-     1,
-     -1
-    ],
-    "nivel_max_extra": [
-     1,
-     2,
-     3,
-     5
-    ]
-   },
-   "inercia": {
-    "pos": [
-     -1,
-     -1
-    ],
-    "impulso_x": [
-     1.2,
-     1.4,
-     1.6,
-     2
-    ]
-   },
-   "cristalografia": {
-    "pos": [
-     -1,
-     1
-    ],
-    "cristales_log10": [
-     0.5,
-     1.0,
-     1.5,
-     2.0
-    ],
-    "costo_base_log10": 0,
-    "paso_log10": 2
-   }
+  "hito_colores": { "cada": 25, "mult": 4 },
+
+  "anillos": { "granos_primer_anillo": 64, "mult_por_anillo": 1.10 },
+
+  "cascada": { "compresiones_para_desbloquear": 2, "c0": 40, "g": 6, "c_por_nivel": 0.04, "nivel_max": 10,
+               "exp_G": 0.478, "exp_penal": 0.131 },
+
+  "compresion": {
+    "umbrales_log10": [10, 28, 36, 46, 56, 65, 80, 91, 102, 117, 148, 172, 205, 233, 253, 275, 295],
+    "densidad_por_nivel": 0.12
   },
-  "anillo3_1.2": {
-   "eco2": {
-    "pos": [
-     0,
-     3
-    ],
-    "costo_base_log10": 45,
-    "escarcha_eco": [
-     0.001,
-     0.002,
-     0.003,
-     0.004
-    ]
-   },
-   "germen": {
-    "pos": [
-     1,
-     2
-    ],
-    "escarcha_g_x": [
-     1.5,
-     2.25,
-     3.4,
-     5.1
-    ],
-    "costo_base_log10": 65
-   },
-   "frio": {
-    "pos": [
-     2,
-     1
-    ],
-    "escarcha_P_x": [
-     1.5,
-     2.25,
-     3.4,
-     5.1
-    ],
-    "costo_base_log10": 92
-   },
-   "compactacion2": {
-    "pos": [
-     3,
-     0
-    ],
-    "costo_base_log10": 78,
-    "densidad_por_anillo": [
-     0.0001,
-     0.0002,
-     0.0003,
-     0.0004
-    ]
-   },
-   "sedimento2": {
-    "pos": [
-     2,
-     -1
-    ],
-    "costo_base_log10": 108,
-    "exp_profundidad": [
-     1.05,
-     1.1,
-     1.15,
-     1.2
-    ]
-   },
-   "capilaridad": {
-    "pos": [
-     1,
-     -2
-    ],
-    "costo_base_log10": 126,
-    "separacion": [
-     1.75,
-     1.5,
-     1.25,
-     1
-    ]
-   },
-   "abismo": {
-    "pos": [
-     0,
-     -3
-    ],
-    "costo_base_log10": 168,
-    "lleno_x": [
-     1.1,
-     1.2,
-     1.3,
-     1.4
-    ]
-   },
-   "defectos2": {
-    "pos": [
-     -1,
-     -2
-    ],
-    "desbloquea": [
-     "fatiga",
-     "frontera",
-     "inclusion",
-     "vidrio"
-    ],
-    "costo_base_log10": 55
-   },
-   "engarces2": {
-    "pos": [
-     -2,
-     -1
-    ],
-    "espacios": [
-     3,
-     3,
-     3,
-     3
-    ],
-    "pulido_x": [
-     0.7,
-     0.5,
-     0.35,
-     0.25
-    ],
-    "costo_base_log10": 192
-   },
-   "cristalografia2": {
-    "pos": [
-     -3,
-     0
-    ],
-    "costo_base_log10": 146,
-    "cristales_log10_por_defecto": [
-     0.125,
-     0.25,
-     0.375,
-     0.5
-    ]
-   },
-   "deshielo": {
-    "pos": [
-     -2,
-     1
-    ],
-    "auto_ruptura": [
-     1,
-     1,
-     1,
-     1
-    ],
-    "esquirlas_x": [
-     1,
-     2,
-     4,
-     8
-    ],
-    "costo_base_log10": 220
-   },
-   "ruptura2": {
-    "pos": [
-     -1,
-     2
-    ],
-    "Q_resta": [
-     1,
-     2,
-     3,
-     4
-    ],
-    "costo_base_log10": 250
-   }
+
+  "mutaciones": {
+    "compresiones_para_desbloquear": 5, "energia_para_desbloquear_log10": 120, "nivel_max": 5,
+    "caudal":    { "c0": 120, "g": 18, "por_nivel": 3, "efecto": "caudal x3 por nivel" },
+    "colores":   { "c0": 130, "g": 22, "por_nivel": 10, "efecto": "valor x10 por nivel" },
+    "expansion": { "c0": 125, "g": 20, "por_nivel": 0.02, "efecto": "+0.02 al mult de cada anillo por nivel" },
+    "cascada":   { "c0": 140, "g": 28, "por_nivel": 0.03, "efecto": "+0.03 a c por nivel (si Cascada >= 1)" }
   },
-  "prioridad_bot": {
-   "sedimentacion": 0.7,
-   "estratos": 0.7,
-   "ruptura": 0.6
-  }
- },
- "estratos": {
-  "cantidad": 8,
-  "gamma_log10_por_s": 0.00042,
-  "factor_caudal": {
-   "div": 30,
-   "min": 0.5,
-   "max": 3
+
+  "autocompradores": { "caudal": 2, "ambar": 3, "coral": 3, "jade": 4, "violeta": 4, "compresion_auto": 6 },
+  "_automatizacion": "Bloque 10: los autocompradores compran cada intervalo_s (el mínimo; el jugador lo puede alargar). sim_capa1.py compra en cada paso.",
+  "automatizacion": { "intervalo_s": 1 },
+
+  "_revelado": "SPEC 5: cuándo aparece cada parte de la interfaz (máxima Energía alcanzada). No afecta el balance.",
+  "revelado": { "tienda": 5, "ambar": 8, "compresion_log10": 7 },
+
+  "punado": { "granos": 5, "max_por_segundo": 8 },
+
+  "_fuera_de_linea": "SPEC 8: la ausencia cuenta como mucho tope_horas (lo que pasa no da nada) y ese tiempo vale ×eficiencia (2 h = 12 min de juego), sin Infinitos. Pasos de paso_s hasta max_pasos; con más tiempo, pasos más largos.",
+  "fuera_de_linea": { "paso_s": 1, "max_pasos": 28800, "tope_horas": 2, "eficiencia": 0.1 },
+
+  "_logros": "SPEC 7: umbrales de los logros. No afectan el balance.",
+  "logros": { "granos_pila": 100, "avalancha": 1000, "anillo": 10, "densidad": 2, "anillo_grande": 50,
+              "avalancha_record": 1000000, "infinito_rapido_horas": 2,
+              "alud": 10000, "anillo_medio": 25, "compresiones": 10, "corrida_rapida_min": 8, "densidad_alta": 3 },
+
+  "_secretos": "Logros secretos (cosméticos: sim_capa1.py no los lee). api: nombre del logro oculto en Steam. recompensa: [tipo, id] de paletas.ts o de fondos; 'especial' no se elige.",
+  "secretos": {
+    "infinitoRapido": { "api": "SECRET_INFINITY_SPEEDRUN", "recompensa": ["paleta", "oroViejo"], "_": "era logro visible; se perdía para siempre al pasar 2 h sin Infinito (umbral: logros.infinito_rapido_horas)" },
+    "galleta":     { "api": "SECRET_COOKIE", "icono": "galleta", "clics": 50, "segundos": 10, "recompensa": ["marco", "galleta"] },
+    "paciencia":   { "api": "SECRET_PATIENCE", "minutos": 10, "recompensa": ["fondo", "desierto"] },
+    "anio1987":    { "api": "SECRET_1987", "derrumbes": 1987, "recompensa": ["paleta", "papelViejo"] },
+    "tormenta":    { "api": "SECRET_PERFECT_STORM", "veces_promedio": 300, "muestras_min": 100, "recompensa": ["efecto", "rayo"] },
+    "conmutativo": { "api": "SECRET_COMMUTATIVE", "recompensa": ["efecto", "espejo"] },
+    "minimalista": { "api": "SECRET_MINIMALIST", "recompensa": ["fondo", "vacio"] },
+    "monocromo":   { "api": "SECRET_MONOCHROME", "energia_log10": 12, "recompensa": ["paleta", "todoAmbar"] },
+    "microscopio": { "api": "SECRET_MICROSCOPE", "margen_s": 3, "recompensa": ["efecto", "lupa"] },
+    "fotografo":   { "api": "SECRET_PHOTOGRAPHER", "capturas": 111, "recompensa": ["marco", "polaroid"] },
+    "insomnio":    { "api": "SECRET_INSOMNIA", "recompensa": ["fondo", "aurora"] },
+    "capicua":     { "api": "SECRET_PALINDROME", "distintos_de_cero": 3, "recompensa": ["paleta", "simetria"] },
+    "volviste":    { "api": "SECRET_WELCOME_BACK", "dias": 7, "recompensa": ["marco", "arenaDorada"] },
+    "borde":       { "api": "SECRET_ON_THE_EDGE", "energia_log10": 307, "minutos": 10, "recompensa": ["efecto", "horizonte"] },
+    "konami":      { "api": "SECRET_KONAMI", "teclas": ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "KeyB", "KeyA"], "recompensa": ["efecto", "arcoirisVivo"] },
+    "arena":       { "api": "SECRET_SAND", "palabras": ["arena", "sand"], "lluvia_s": 10, "recompensa": ["especial", "lluvia"] },
+    "firma":       { "api": "SECRET_SIGNATURE", "recompensa": ["marco", "exponent"] },
+    "tempano":     { "api": "SECRET_ICEBERG", "horas": 3, "recompensa": ["fondo", "tempano"] },
+    "terco":       { "api": "SECRET_STUBBORN", "abandonos": 3, "recompensa": ["marco", "terco"] }
   },
-  "separacion_log10": 2,
-  "w_base_por_profundidad": 0.03,
-  "abrir_log10": [
-   0,
-   2,
-   4,
-   7,
-   11,
-   16,
-   22,
-   29
-  ],
-  "permeabilidad": {
-   "c0": 1,
-   "por_profundidad": 1,
-   "paso": 0.6,
-   "suma_gamma": 0.3,
-   "cub": 0.1
-  },
-  "presion": {
-   "c0": 1,
-   "por_profundidad": 1,
-   "paso": 0.6,
-   "suma_w": 0.25,
-   "cub": 0.1
-  },
-  "meta_1_1_estrato8_log10": 100,
-  "exponente_presion": 1.0,
-  "s1_inicial": 25,
-  "empuje_por_estrato_inferior": 0.003,
-  "impulso_s": 600,
-  "_llenado": "al abrir el estrato k se llena de golpe: s_1 = s1_inicial, s_k = s_(k-1) - separacion; el flujo de k se multiplica por (1 + empuje x s_(k+1))"
- },
- "defectos": {
-  "vacancia": {
-   "color_sin_efecto": 3,
-   "recompensa_hito_mult": 6,
-   "regla": "Violeta no multiplica",
-   "meta_log10": 237,
-   "recompensa": "hito de color x4 -> x6"
-  },
-  "dislocacion": {
-   "cascada_x": 0,
-   "presion_x": 0.5,
-   "recompensa_anillo_mult": 1.12,
-   "regla": "la Cascada no funciona y la Presion vale la mitad",
-   "meta_log10": 1347,
-   "recompensa": "anillo x1,10 -> x1,12"
-  },
-  "macla": {
-   "sin_mutaciones": true,
-   "densidad_x": 0.85,
-   "recompensa_color_s_x": 0.9,
-   "regla": "no hay Mutaciones y la Densidad vale x0,85",
-   "meta_log10": 1816,
-   "recompensa": "crecimiento cuadratico de colores x0,9"
-  },
-  "impureza": {
-   "derrumbes_tope_log10": 4,
-   "colores_x": 0.5,
-   "recompensa_cascada_c": 0.1,
-   "regla": "derrumbes por grano tope 1e4 y colores a la mitad",
-   "meta_log10": 3471,
-   "recompensa": "Cascada +0,1 de c"
-  },
-  "fatiga": {
-   "regla": "produccion x10^(-t/600)",
-   "decada_s": 600,
-   "meta_log10": 11464,
-   "recompensa": "crecimiento de Escarcha x2",
-   "recompensa_escarcha_g_x": 2
-  },
-  "frontera": {
-   "regla": "Densidad = 1",
-   "meta_log10": 7067,
-   "recompensa": "Densidad +0,2",
-   "recompensa_densidad": 0.2
-  },
-  "inclusion": {
-   "regla": "la Presion de los Estratos no funciona",
-   "meta_log10": 23500,
-   "recompensa": "Punto de ruptura de la Escarcha x1,5",
-   "recompensa_escarcha_P_x": 1.5
-  },
-  "vidrio": {
-   "regla": "sin Relicario, sin Eco y sin Escarcha",
-   "meta_log10": 41518,
-   "recompensa": "cristales x1e3",
-   "cristales_log10": 3
-  },
-  "abandono_min": 45,
-  "_abandono": "Bots (sim y test): desde abandono_revisar_min de Defecto, si al ritmo de los ultimos abandono_ventana_min la meta queda a mas de abandono_meta_max_min, abandona.",
-  "abandono_revisar_min": 10,
-  "abandono_ventana_min": 3,
-  "abandono_meta_max_min": 30,
-  "reintento_cristales_totales_log10": 1.5,
-  "requisitos": {
-   "vacancia": {
-    "red": [
-     "defectos",
-     1
-    ]
-   },
-   "dislocacion": {
-    "red": [
-     "defectos",
-     2
-    ],
-    "estratos_abiertos": 3
-   },
-   "macla": {
-    "red": [
-     "defectos",
-     3
-    ],
-    "estratos_abiertos": 5
-   },
-   "impureza": {
-    "red": [
-     "defectos",
-     4
-    ],
-    "estratos_abiertos": 7
-   },
-   "fatiga": {
-    "red": [
-     "defectos2",
-     1
-    ],
-    "cristales_totales_log10": 60
-   },
-   "frontera": {
-    "red": [
-     "defectos2",
-     2
-    ],
-    "cristales_totales_log10": 80
-   },
-   "inclusion": {
-    "red": [
-     "defectos2",
-     3
-    ],
-    "cristales_totales_log10": 105
-   },
-   "vidrio": {
-    "red": [
-     "defectos2",
-     4
-    ],
-    "cristales_totales_log10": 150,
-    "_nota": "metas 5-8 calibradas con probe.py (C12) con el estado al entrar"
-   }
-  }
- },
- "escarcha": {
-  "g_log10_por_s": 0.0045,
-  "m": 1.0,
-  "_ruptura": "crece hasta P = punto_ruptura * umbral.x_P^nivel * frio * inclusion; romper da floor(P / div) Esquirlas y logX vuelve a logX_tras_romper",
-  "punto_ruptura": 40,
-  "logX_tras_romper": 1,
-  "esquirlas_por_ruptura_div": 3,
-  "mejoras": {
-   "crecimiento": {
-    "c0": 0,
-    "paso": 0.4,
-    "x": 1.12
-   },
-   "brillo": {
-    "c0": 0,
-    "paso": 1.0,
-    "x_m": 1.6
-   },
-   "umbral": {
-    "c0": 0,
-    "paso": 0.5,
-    "x_P": 1.55
-   }
-  },
-  "_pulido": "Pulido (5): subir una pieza de nivel n a n+1 cuesta 10^round(c0 + paso * n * pulido_x) Esquirlas; calibrado con sim_capa1.py para que no reemplace a la fusion",
-  "pulido": {
-   "c0": 1,
-   "paso": 1.5
-  },
-  "dentro_de_densidad": true,
-  "_g": "g = g_base * (1 + g_por_presion * Presion) * crecimiento.x^nivel * germen * recompensas",
-  "g_por_presion": 0.003
- },
- "objetivos_horas_desde_primer_infinito": {
-  "segundo_infinito": 1.0,
-  "memoria_completa": 1.75,
-  "estratos": 2.0,
-  "vacancia": 2.75,
-  "romper_infinito": 3.25,
-  "fin_1_1_estrato8": 7.0,
-  "escarcha": 7.0,
-  "fin_capa_1e308": 15.0
- },
- "_infinito_auto": "v1.0: modo Multiplicar mis Cristales: el Infinito automático (y el bot de sim_capa1.py y del test) se hace cuando lo que daría es multiplicar_x veces los Cristales actuales.",
- "infinito_auto": { "multiplicar_x": 10 },
- "autocompradores_umbral_log10": 1.0
+
+  "_fondos": "Fondos de la pila (Ajustes > Aspecto), en orden: id -> logro que lo da (null = de inicio). 'cristal' es de la Capa 2: queda bloqueado.",
+  "fondos": { "noche": null, "arenaSeca": "compresion", "milimetrado": "anillo", "desierto": "paciencia", "fractal": "infinito",
+              "hielo": "cristal", "aurora": "insomnio", "vacio": "minimalista",
+              "grietas": "finCapa", "tempano": "tempano" },
+  "_marco": "Marco de la pila (cosmetico): segundos por vuelta; quieto con Reducir movimiento.",
+  "marco": { "segundos_por_vuelta": 90 },
+
+  "_precios": "SPEC 4.11: todo precio es 1eN (exponente redondeado al entero más cercano). Mejoras de la Arena: el primer nivel cuyo exponente normal pasa de softcap_desde_log10 es n_1e308; cada nivel por encima suma 1 al exponente (x10).",
+  "softcap_desde_log10": 308,
+
+  "objetivo_minutos": { "jugador_activo_revisa_cada_15s": 197, "revisa_cada_60s": 227, "revisa_cada_5min": 376 }
 }

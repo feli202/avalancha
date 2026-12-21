@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Capa 2, fase 1B: la puerta de la beta, debajo del mensaje de fin de la Capa 1. Un botón y una tarjeta: entrar con un código
+  // Capa 3, fase 1B: la puerta de la beta, debajo del mensaje de fin de la Capa 2. Un botón y una tarjeta: entrar con un código
   // (se verifica en el juego, sin servidor: guardado/beta.ts) o pedir uno por mail o Discord.
   import { DISCORD, MAIL } from '../comunidad'
   import { BETA_ABIERTA, codigoValido, normalizarCodigo } from '../guardado/beta'

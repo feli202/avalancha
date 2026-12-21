@@ -1,6 +1,6 @@
 // Historial de la partida para Estadísticas: corridas, avalanchas de la pila visual y la Energía en el tiempo.
 // No es parte del núcleo (no afecta la economía): lo lleva la interfaz y va en el guardado. Puro: sin DOM ni reloj.
-import { CFG, densidad, umbralLog10, type State } from '../core'
+import { CFG1, densidad, umbralLog10, type State } from '../core'
 
 export interface Corrida {
   /** s de juego desde la Compresión anterior (o el comienzo). */
@@ -43,7 +43,7 @@ const log10E = (s: State) => (s.energia.gt(1) ? s.energia.log10() : 0)
 /** Un paso del juego, de `antes` a `s` (muta h). Varias compresiones juntas (fuera de línea) no tienen detalle: no se anotan. */
 export function registrar(h: Historial, antes: State, s: State) {
   const granos = s.granosTotales - antes.granosTotales
-  if (granos > 0) h.derrumbes += granos * CFG.K_derrumbes_por_grano * s.granos
+  if (granos > 0) h.derrumbes += granos * CFG1.K_derrumbes_por_grano * s.granos
   if (s.compresiones === antes.compresiones + 1) {
     // El comienzo de cada corrida es tiempoTotal − tiempoCorrida: la resta es exacta aunque la Compresión caiga entre cuadros.
     const ini = (x: State) => x.tiempoTotal - x.tiempoCorrida

@@ -1,4 +1,4 @@
-// Estilo "Cristal" de la pila (Pulido 1). SIN USAR: reservado para la Capa 1, Cristalización.
+// Estilo "Cristal" de la pila (Pulido 1). SIN USAR: reservado para la Capa 2, Cristalización.
 // Es el sombreado de la pasada a pantalla. Para usarlo: reemplazar el bloque de sombreado de FRAG_PANTALLA en
 // pilaVisual.ts por CRISTAL. Espera las mismas variables que ese main(): q (posición en celdas), c, f (posición
 // dentro de la celda, -0,5..0,5), v (texel de u_celdas), e (color lineal de la celda), alt (0..3), aa, forma, rc,

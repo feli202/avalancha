@@ -11,7 +11,7 @@ Procedimientos paso a paso: skills `/publicar-pages` y `/zip-itch` (`.claude/ski
 
 ## Aviso de versión nueva (`src/version.svelte.ts`)
 
-Sin service worker. Cada build deja `version.json` (fecha y commit); se consulta al abrir, al volver a la pestaña y cada 10 min. Si cambió: "Versión 2.0: llega la Capa 2, Fuego…" (`txt.version.hay`; volver a "Hay una versión nueva" en la próxima) → Actualizar (guarda, desregistra service workers, abre `?v=<versión>`). En itch.io no hay `version.json` y no hace nada. `<meta http-equiv="Cache-Control" content="no-cache">`.
+Sin service worker. Cada build deja `version.json` (fecha y commit); se consulta al abrir, al volver a la pestaña y cada 10 min. Si cambió: "Versión 2.0: llega la Capa 3, Fuego…" (`txt.version.hay`; volver a "Hay una versión nueva" en la próxima) → Actualizar (guarda, desregistra service workers, abre `?v=<versión>`). En itch.io no hay `version.json` y no hace nada. `<meta http-equiv="Cache-Control" content="no-cache">`.
 
 ## PWA (`public/manifest.webmanifest`)
 
@@ -22,9 +22,9 @@ Tarjeta "Instalá Avalancha como app" (`Instalar.svelte`): una vez por dispositi
 ## itch.io: detalles técnicos
 
 - itch sirve los gzip con `Content-Encoding: gzip` (por eso `fotos.ts` detecta la firma).
-- `scripts/itch-falso.mjs dist 4180` imita itch (subcarpeta, iframe de otro origen, gzip). Config `itch-falso` en `.claude/launch.json`.
+- `scripts/itch-falso.mjs dist 4180` imita itch (subcarpeta, iframe de otro origen, gzip). Config1 `itch-falso` en `.claude/launch.json`.
 - Diseño apaisado chico para el reproductor de 640×360. El juego no tiene botón propio de pantalla completa.
-- Capturas de la página: `scripts/capturas-itch.mjs` (1.0, `marketing/itch/`) y `scripts/capturas-capa2.mjs` (Capa 2 beta, Playwright + Edge, `marketing/itch/capa2/`). El de la Capa 2 necesita partidas beta reales del bot (`jugar2` de `tests/balance_capa2.test.ts` guardadas con `serializar` y la marca de beta); con `revisar` mide scroll y textos cortados en 390×844, 360×640, 1366×768 y 1920×1080.
+- Capturas de la página: `scripts/capturas-itch.mjs` (1.0, `marketing/itch/`) y `scripts/capturas-capa3.mjs` (Capa 3 beta, Playwright + Edge, `marketing/itch/capa3/`). El de la Capa 3 necesita partidas beta reales del bot (`jugar2` de `tests/balance_capa3.test.ts` guardadas con `serializar` y la marca de beta); con `revisar` mide scroll y textos cortados en 390×844, 360×640, 1366×768 y 1920×1080.
 
 ## Comunidad y estadísticas
 

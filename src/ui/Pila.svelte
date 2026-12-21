@@ -2,7 +2,7 @@
   // La pila ocupa toda la ventana, detrás de la interfaz. Clic, toque o barra espaciadora = Puñado.
   import { onMount } from 'svelte'
   import { Tween } from 'svelte/motion'
-  import { CFG, CFG2, anillos, fatigaLog10, pareja, reglaCalor, caudal, densidad, enfriando, escarchaActiva, golpeCalor, tEquilibrio, puntoRuptura, multAnillos, multColor, punado, type DefectoId } from '../core'
+  import { CFG1, CFG3, anillos, fatigaLog10, pareja, reglaCalor, caudal, densidad, enfriando, escarchaActiva, golpeCalor, tEquilibrio, puntoRuptura, multAnillos, multColor, punado, type DefectoId } from '../core'
   import { ALTURA_DE_COLOR, COLOR_CSS, PilaVisual, brillo } from '../render/pilaVisual'
 import { SKIN_DEFECTO } from '../render/lienzo'
   import { txt } from '../strings'
@@ -142,7 +142,7 @@ import { SKIN_DEFECTO } from '../render/lienzo'
       if (fin()) return
       efecto({ texto: txt.avalancha(n) })
       sonido.avalancha(n)
-      juego.s = golpeCalor(juego.s) // Capa 2: una avalancha gigante da un golpe de calor (sin Fundiciones no hace nada)
+      juego.s = golpeCalor(juego.s) // Capa 3: una avalancha gigante da un golpe de calor (sin Fundiciones no hace nada)
     }
     // I9: el récord (y sus logros) es la avalancha de un grano solo; las tandas suman muchas y no cuentan.
     pila.alMuestra = (n) => {
@@ -181,11 +181,11 @@ import { SKIN_DEFECTO } from '../render/lienzo'
     // Fatiga: las grietas llegan más lejos con cada ÷10 perdido (0 → 1, se cierran con la Compresión).
     $effect(() => { pila.desgaste = fatigaLog10(juego.s) > 0 ? Math.round(200 * (1 - Math.exp(-0.6 * fatigaLog10(juego.s)))) / 200 : 0 })
     // SPEC_CAPA1 §9: la escarcha del borde crece con la barra al Punto de ruptura (logX / P).
-    // Capa 2: la pila incandescente según la Temperatura actual (de 300 K a la Ignición), en centésimos para no redibujar en cada tick.
-    const TP = CFG2.temperatura
+    // Capa 3: la pila incandescente según la Temperatura actual (de 300 K a la Ignición), en centésimos para no redibujar en cada tick.
+    const TP = CFG3.temperatura
     $effect(() => { const f = juego.s.fuego; pila.calor = f.fundiciones > 0 ? Math.round(100 * Math.min(1, Math.max(0, (f.tAct - TP.inicial) / (TP.ignicion - TP.inicial)))) / 100 : 0 })
     $effect(() => { pila.escarcha = escarchaActiva(juego.s) ? Math.round((1000 * juego.s.escarcha.logX) / puntoRuptura(juego.s)) / 1000 : 0 })
-    // Capa 2, Enfriar (el Temple): la pila se escarcha a medida que baja la Temperatura, de la de equilibrio hacia 300 K; al
+    // Capa 3, Enfriar (el Temple): la pila se escarcha a medida que baja la Temperatura, de la de equilibrio hacia 300 K; al
     // calentar se deshiela en ~1,5 s (de golpe con Reducir movimiento o ahorro). En centésimos, para no redibujar en cada cuadro.
     $effect(() => {
       const teq = tEquilibrio(juego.s), hondo = Math.min(1, Math.max(0, (teq - juego.s.fuego.tAct) / Math.max(1, teq - TP.inicial)))
@@ -200,7 +200,7 @@ import { SKIN_DEFECTO } from '../render/lienzo'
     camara.foto = () => pila.foto()
     let entro = juego.titulo ? -1 : 0 // ms en que se tocó Jugar (0: no hubo título)
     let anillosAntes = anillos(juego.s.granos)
-    const coloresVistos = () => CFG.colores.filter((_, i) => juego.vistos[`color${i}`]).length
+    const coloresVistos = () => CFG1.colores.filter((_, i) => juego.vistos[`color${i}`]).length
     let coloresAntes = coloresVistos()
     sonido.fondo(coloresAntes)
     const brillos = [0, 0, 0, 0]
@@ -349,7 +349,7 @@ import { SKIN_DEFECTO } from '../render/lienzo'
   <div class="caja-marco" class:oculto={juego.titulo || juego.cinematica === 'fin' || juego.cinematica === 'fundicion' || juego.cinematica === 'ignicion' || marcoId === 'ninguno'} aria-hidden="true" bind:clientWidth={cajaAncho} bind:clientHeight={cajaAlto}
     style:--foco="{foco * (1 + Math.max(0, 2.6 - (1.6 * radioMarco) / (foco || 1)))}px">
     <!-- Gira despacio alrededor de la pila con una animación CSS de `rotate` (aparte del `transform` de la implosión). -->
-    <canvas class="marco" class:gira={!quieto() && juego.capa === 'arena' && marcoId !== 'ninguno' && !juego.titulo} style:--vuelta="{CFG.marco.segundos_por_vuelta}s" bind:this={lienzoMarco}></canvas>
+    <canvas class="marco" class:gira={!quieto() && juego.capa === 'arena' && marcoId !== 'ninguno' && !juego.titulo} style:--vuelta="{CFG1.marco.segundos_por_vuelta}s" bind:this={lienzoMarco}></canvas>
   </div>
   <div class="efectos" class:quieto={quieto()} aria-hidden="true">
     {#if juego.vistos.compresion && comp.meta !== undefined}
@@ -360,7 +360,7 @@ import { SKIN_DEFECTO } from '../render/lienzo'
       </svg>
     {/if}
     {#if juego.cinematica === 'fin'}
-      <!-- C13, fin de la Capa 1: el hielo cubre la pila entera y se queda; se agrieta desde el centro y por las grietas
+      <!-- C13, fin de la Capa 2: el hielo cubre la pila entera y se queda; se agrieta desde el centro y por las grietas
            sale un resplandor de brasas, como si hubiera calor debajo. Sin texto. -->
       <div class="cine final" style:--r="{Math.max(juego.radioPila, 48) + ANILLO_SEP}px">
         <div class="helada"></div>
@@ -372,7 +372,7 @@ import { SKIN_DEFECTO } from '../render/lienzo'
         </svg>
       </div>
     {:else if juego.cinematica === 'fundicion'}
-      <!-- Capa 2, la Fundición (FUNDICION_MS): el hielo de la Capa 1 cubre la pila; la pila se derrite del centro hacia afuera
+      <!-- Capa 3, la Fundición (FUNDICION_MS): el hielo de la Capa 2 cubre la pila; la pila se derrite del centro hacia afuera
            (un frente de lava que se abre), el hielo se evapora hacia arriba y queda una brasa latiendo en el medio. -->
       <div class="cine fundir" style:--r="{Math.max(juego.radioPila, 48) + ANILLO_SEP}px">
         <div class="helada"></div>
@@ -381,7 +381,7 @@ import { SKIN_DEFECTO } from '../render/lienzo'
         <b class="brasa"></b>
       </div>
     {:else if juego.cinematica === 'ignicion'}
-      <!-- Capa 2, la Ignición (IGNICION_MS; el corte a negro va en App.svelte): el Horno se pone blanco abajo, la pila se ilumina desde
+      <!-- Capa 3, la Ignición (IGNICION_MS; el corte a negro va en App.svelte): el Horno se pone blanco abajo, la pila se ilumina desde
            adentro, los granos se derrumban en cruz y por un instante también en diagonal, el borde (un rombo) se curva en círculo y
            aparece π, apenas un segundo. -->
       <!-- Sin transform en el contenedor: si no, el Horno (fixed) quedaría dentro de él y la luz no se sumaría a la pila (screen). -->
@@ -606,7 +606,7 @@ import { SKIN_DEFECTO } from '../render/lienzo'
   .cristaliza.quieto > canvas { animation: apagar 0.35s 1.8s forwards; }
   @keyframes aparecerHielo { from { opacity: 0; } }
 
-  /* Capa 2, la Fundición (6 s: FUNDICION_MS). 0–0,8 s el hielo cubre la pila; 0,8–3,4 s un frente de lava se abre del centro
+  /* Capa 3, la Fundición (6 s: FUNDICION_MS). 0–0,8 s el hielo cubre la pila; 0,8–3,4 s un frente de lava se abre del centro
      hacia afuera y se lleva la pila; 1,2–3,6 s el hielo se evapora (sube, se desenfoca y se va); desde 3,4 s, la brasa. */
   .fundir .helada { animation: aparecerHielo 0.8s both, evaporar 2.4s 1.2s ease-in forwards; }
   .funde > canvas { animation: apagar 1.6s 1.8s ease-in forwards; }
@@ -639,7 +639,7 @@ import { SKIN_DEFECTO } from '../render/lienzo'
   .quieto .fundir .brasa { animation: aparecer 1.2s 3.4s both; }
   @keyframes aparecer { from { opacity: 0; } to { opacity: 1; } }
 
-  /* Capa 2, la Ignición (10 s: IGNICION_MS; 6,6 s acá y el corte a negro en App.svelte). 0–1,6 s el Horno (abajo) pasa de
+  /* Capa 3, la Ignición (10 s: IGNICION_MS; 6,6 s acá y el corte a negro en App.svelte). 0–1,6 s el Horno (abajo) pasa de
      naranja a blanco; 1–3 s la pila se ilumina desde adentro; 2,4–4,8 s los granos salen en cruz, y entre 3,4 y 4,3 s también en
      diagonal; 4,4–5,6 s el borde, un rombo, se curva hasta ser un círculo; 5,5–6,6 s π, apenas un segundo. */
   .ign { position: absolute; left: 0; top: 0; }
@@ -683,7 +683,7 @@ import { SKIN_DEFECTO } from '../render/lienzo'
   .quieto .ign .borde { border-radius: 50%; scale: 1.414; animation: aparecer 1.2s 4.4s both; }
   @keyframes aparecerTenue { from { opacity: 0; } to { opacity: 0.55; } }
 
-  /* C13, fin de la Capa 1 (6,4 s: FIN_CAPA_MS). 0–2,2 s el hielo sube y se queda; 2,4–3,6 s las grietas se abren desde el
+  /* C13, fin de la Capa 2 (6,4 s: FIN_CAPA_MS). 0–2,2 s el hielo sube y se queda; 2,4–3,6 s las grietas se abren desde el
      centro; desde 3,2 s el calor se enciende en ellas y queda latiendo lento. La pila no se mueve ni se rompe. */
   .final .helada { animation: helar 2.2s cubic-bezier(0.3, 0, 0.5, 1) both; }
   .final svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; clip-path: circle(50%); }

@@ -1,5 +1,5 @@
-// Capturas de todas las pantallas de la Capa 1 en celular, tablet y escritorio, con un control de cada una.
-// Edge headless por CDP, sin dependencias (como capturas-capa1.mjs). El perfil de Edge va en D: (C: se llena).
+// Capturas de todas las pantallas de la Capa 2 en celular, tablet y escritorio, con un control de cada una.
+// Edge headless por CDP, sin dependencias (como capturas-capa2.mjs). El perfil de Edge va en D: (C: se llena).
 // uso: node scripts/capturas-celular.mjs http://localhost:5173 <carpeta-salida> [390x844,360x640,...]
 // Por pantalla anota: si la página scrollea, qué cajas scrollean, qué se sale de la ventana y qué botones miden menos de 44 px.
 import { spawn } from 'node:child_process'

@@ -1,6 +1,6 @@
 #!/bin/bash
 # Contra la línea de base (refactor/baseline/). Uso: bash refactor/comprobar.sh [rapido|completo]
-# rapido: typecheck + tests + partidas + build + sim capa 0.  completo: suma sims de las capas 1 y 2 y los tests de balance lentos.
+# rapido: typecheck + tests + partidas + build + sim capa 1.  completo: suma sims de las capas 1 y 2 y los tests de balance lentos.
 cd "$(dirname "$0")/.." || exit 1
 M=${1:-rapido}; fallo=0
 paso() { echo "== $1"; shift; "$@" > /tmp/cmp.log 2>&1 && echo ok || { echo FALLA; tail -15 /tmp/cmp.log; fallo=1; }; }
@@ -10,7 +10,7 @@ paso svelte-check npx svelte-check --threshold error
 paso tests npm test
 paso partidas npx vitest run tests/linea_base.test.ts
 paso build npm run build
-dif sim_capa0.txt balance/sim.py
-if [ "$M" = completo ]; then dif sim_capa1.txt balance/sim_capa1.py; dif sim_capa2.txt balance/sim_capa2.py; paso balance-capa1 npm run test:lento; echo "== balance-capa2 (baseline: 3 fallos conocidos de ritmo, ver refactor/baseline/test_capa2.txt)"; npm run test:capa2 2>&1 | grep -E "^ FAIL|Tests " | sort -u > /tmp/c2.out; grep -E "^ FAIL|Tests " refactor/baseline/test_capa2.txt | sort -u | diff - /tmp/c2.out && echo igual || fallo=1; fi
+dif sim_capa1.txt balance/sim_capa1.py
+if [ "$M" = completo ]; then dif sim_capa2.txt balance/sim_capa2.py; dif sim_capa3.txt balance/sim_capa3.py; paso balance-capa2 npm run test:lento; echo "== balance-capa3 (baseline: 3 fallos conocidos de ritmo, ver refactor/baseline/test_capa3.txt)"; npm run test:capa3 2>&1 | grep -E "^ FAIL|Tests " | sort -u > /tmp/c2.out; grep -E "^ FAIL|Tests " refactor/baseline/test_capa3.txt | sort -u | diff - /tmp/c2.out && echo igual || fallo=1; fi
 [ $fallo = 0 ] && echo "TODO IGUAL A LA LÍNEA DE BASE" || echo "HAY DIFERENCIAS"
 exit $fallo

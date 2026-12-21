@@ -1,4 +1,4 @@
-// Lectores de la Capa 2 (Cristalización): Defectos y Relicario. Rangos posibles: un guardado editado a mano no deja estados imposibles.
+// Lectores de la Capa 3 (Cristalización): Defectos y Relicario. Rangos posibles: un guardado editado a mano no deja estados imposibles.
 import { DEFECTOS, MODOS, TIPOS, estadoInicial, migrarRelicario, type Pieza, type State } from '../../core'
 
 /** Solo Defectos que existen, sin repetir; uno en curso que ya estaba completo no cuenta. */

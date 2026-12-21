@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Pulido de la Capa 2: el Flujo del Motor (docs/capa2/pulido/motor.md). El mapa de las monedas como cañerías: cada moneda
+  // Pulido de la Capa 3: el Flujo del Motor (docs/capa3/pulido/motor.md). El mapa de las monedas como cañerías: cada moneda
   // es un tramo de caño con lo que entra arriba y lo que sale abajo, con los números por segundo de `flujo` (los mismos del
   // tick; tests/motor_pagina.test.ts). Un caño con algo corriendo está encendido; sin Reducir destellos ni ahorro, además,
   // un brillo baja por él despacio (solo transform: no repinta). La lista scrollea en su caja.

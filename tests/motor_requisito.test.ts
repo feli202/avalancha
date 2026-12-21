@@ -1,6 +1,6 @@
 // Motor (beta): la ficha de cada ícono cerrado dice qué fuego lo abre, el nivel del nodo y las Brasas, con el progreso.
 import { describe, expect, it, vi } from 'vitest'
-import { CFG2, estadoInicial, requisitoSector, type State } from '../src/core'
+import { CFG3, estadoInicial, requisitoSector, type State } from '../src/core'
 import { en } from '../src/strings/en'
 import { es } from '../src/strings/es'
 
@@ -20,7 +20,7 @@ describe('ficha de los sectores cerrados del Motor', () => {
   })
 
   it('Estratos (El Horno): nodo nv 2 / 4 y 3 / 1 Brasas (esa fila ya está)', () => {
-    expect(CFG2.red_fuego.estratos.precio).toBe(1)
+    expect(CFG3.red_fuego.estratos.precio).toBe(1)
     expect(fichaSector(vuelta(), 'estratos', es)).toEqual({
       titulo: 'Estratos',
       que: 'Se abre al encender El Horno: la llama del nodo Estratos de la Red, con el nodo en nivel 4 en esta vuelta.',
@@ -32,12 +32,12 @@ describe('ficha de los sectores cerrados del Motor', () => {
     const f = fichaSector(vuelta(), 'escarcha', es)!
     expect(f.titulo).toBe('Escarcha')
     expect(f.que).toBe('Se abre al encender Escarcha eterna: la llama del nodo Frío de la Red, con el nodo en nivel 4 en esta vuelta.')
-    const precio = CFG2.red_fuego.frio.precio
+    const precio = CFG3.red_fuego.frio.precio
     expect(f.filas).toEqual([{ texto: 'Frío nv 4 / 4', p: 1 }, { texto: `3 / ${precio} Brasas`, p: Math.min(1, 3 / precio) }])
   })
 
   it('Relicario (Relicario de fuego): nodo Engarces en 0, 3 / su precio en Brasas; en inglés también', () => {
-    const pr = CFG2.red_fuego.engarces.precio.toLocaleString('es-AR'), pe = pr // el formato de números no depende del idioma
+    const pr = CFG3.red_fuego.engarces.precio.toLocaleString('es-AR'), pe = pr // el formato de números no depende del idioma
     expect(fichaSector(vuelta(), 'relicario', es)!.filas.map((x) => x.texto)).toEqual(['Engarces nv 0 / 4', `3 / ${pr} Brasas`])
     const f = fichaSector(vuelta(), 'relicario', en)!
     expect(f.titulo).toBe('Reliquary')

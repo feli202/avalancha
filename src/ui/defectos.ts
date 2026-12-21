@@ -2,25 +2,25 @@
 // cambia el Defecto en curso (con y sin la regla), calculados con el núcleo.
 import Decimal from 'break_infinity.js'
 import {
-  CARGAS, CFG, CFG1, CFG2, DEFECTOS, cargaActual, cargaHecha, cargasAbiertas, enDefecto, pareja, aporteEscarcha, densidad, presionX, ecoLog10, fatigaLog10, multCascada, multColor, presion, valor, hitoColor, type DefectoId,
+  CARGAS, CFG1, CFG2, CFG3, DEFECTOS, cargaActual, cargaHecha, cargasAbiertas, enDefecto, pareja, aporteEscarcha, densidad, presionX, ecoLog10, fatigaLog10, multCascada, multColor, presion, valor, hitoColor, type DefectoId,
   type State,
 } from '../core'
 import { txt } from '../strings'
 import { formato, formatoMult } from './formato'
 
-const D = CFG1.defectos
+const D = CFG2.defectos
 const td = () => txt.cristal.defectos
 
-/** La regla de la carga n (Capa 2: más fuerte en Vacancia, Dislocación, Macla, Impureza y Fatiga). */
+/** La regla de la carga n (Capa 3: más fuerte en Vacancia, Dislocación, Macla, Impureza y Fatiga). */
 export const regla = (id: DefectoId, n = 1): string =>
-  [base(id, n), n === 4 ? td().combinada(nombre(parejaDe(id)), minuscula(base(parejaDe(id), 1))) : '', n === 5 ? td().fundida[CFG2.pulido.defectos.calor5[id]] : '']
+  [base(id, n), n === 4 ? td().combinada(nombre(parejaDe(id)), minuscula(base(parejaDe(id), 1))) : '', n === 5 ? td().fundida[CFG3.pulido.defectos.calor5[id]] : '']
     .filter(Boolean).join(' ')
 const minuscula = (t: string) => t.charAt(0).toLowerCase() + t.slice(1)
 /** Pulido: la pareja de la carga 4 (1+5, 2+6, 3+7, 4+8). */
 const parejaDe = (id: DefectoId) => DEFECTOS[(DEFECTOS.indexOf(id) + 4) % DEFECTOS.length]
 /** Premio único de la carga 4 (una pieza de Óptica +1) y de la 5 (una mejora del ciclo); '' en las otras. */
 export function premioGiro(id: DefectoId, n: number) {
-  const PD = CFG2.pulido.defectos
+  const PD = CFG3.pulido.defectos
   if (n === 4) return td().premioOptica(txt.fuego.optica.nombres[PD.optica4[id]])
   if (n === 5) return Object.entries(PD.ciclo5[id]).map(([k, v]) => td().premioCiclo[k](v)).join(' · ')
   return ''
@@ -31,12 +31,12 @@ const base = (id: DefectoId, n: number) =>
     fatiga: D.fatiga.decada_s / n, frontera: 0, inclusion: 0, vidrio: 0,
   }[id], D.impureza.colores_x ** n)
 
-/** La recompensa con la carga n hecha: la de la Capa 1 elevada a 1 + 0,375 × (n − 1) (las que suman, multiplicadas). */
+/** La recompensa con la carga n hecha: la de la Capa 2 elevada a 1 + 0,375 × (n − 1) (las que suman, multiplicadas). */
 export function recompensa(id: DefectoId, n = 1) {
-  const e = 1 + ((CFG2.defectos.recompensa_exp_carga5 - 1) * (n - 1)) / (CARGAS - 1)
+  const e = 1 + ((CFG3.defectos.recompensa_exp_carga5 - 1) * (n - 1)) / (CARGAS - 1)
   const [a, b] = {
-    vacancia: [CFG.hito_colores.mult, D.vacancia.recompensa_hito_mult],
-    dislocacion: [CFG.anillos.mult_por_anillo, D.dislocacion.recompensa_anillo_mult],
+    vacancia: [CFG1.hito_colores.mult, D.vacancia.recompensa_hito_mult],
+    dislocacion: [CFG1.anillos.mult_por_anillo, D.dislocacion.recompensa_anillo_mult],
     macla: [1, D.macla.recompensa_color_s_x],
     impureza: [0, D.impureza.recompensa_cascada_c],
     fatiga: [1, D.fatiga.recompensa_escarcha_g_x],
@@ -87,7 +87,7 @@ export function cambios(s: State): Cambio[] {
       { id: 'mutaciones', dentro: '×1', fuera: '' },
     ],
     impureza: [
-      { id: 'derrumbes', dentro: formato(Math.min(CFG.K_derrumbes_por_grano * s.granos, 10 ** D.impureza.derrumbes_tope_log10)), fuera: formato(CFG.K_derrumbes_por_grano * s.granos) },
+      { id: 'derrumbes', dentro: formato(Math.min(CFG1.K_derrumbes_por_grano * s.granos, 10 ** D.impureza.derrumbes_tope_log10)), fuera: formato(CFG1.K_derrumbes_por_grano * s.granos) },
       { id: 'colores', dentro: colores(s), fuera: colores(f) },
     ],
     fatiga: [ // una carrera: cuánto se perdió y cuánto falta para el próximo ÷10

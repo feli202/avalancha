@@ -1,11 +1,11 @@
 // Lector de lo compartido por todas las capas: la Automatización (se conserva en todos los reinicios).
-import { CFG, estadoInicial, limitarTermostato, type State } from '../../core'
+import { CFG1, estadoInicial, limitarTermostato, type State } from '../../core'
 import { pos } from './comun'
 
 /** Bloque 10: la configuración de los autocompradores, con modos que existen e intervalos y esperas posibles. */
 export function leerAutomat(x: State['automat']): State['automat'] {
   const base = estadoInicial().automat
-  const min = CFG.automatizacion.intervalo_s
+  const min = CFG1.automatizacion.intervalo_s
   const de = <T,>(v: T, ok: readonly T[], d: T) => (ok.includes(v) ? v : d)
   return {
     intervalo: Object.fromEntries(Object.keys(base.intervalo).map((k) => [k, Math.max(min, Math.floor(x.intervalo[k]))])),

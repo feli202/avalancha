@@ -1,138 +1,100 @@
-// Capa 2 (beta): revisión de pantallas y capturas para itch (marketing/itch/capa2/), con Playwright sobre el build de producción.
-// Las partidas son reales: el bot de tests/balance_capa2.test.ts guardadas al llegar a cada Fundición (con la marca de beta).
-// uso: npm run build · npx vite preview --port 4173
-//      node scripts/capturas-capa2.mjs revisar <url> <carpeta-partidas> <salida>   (todas las pantallas en 390×844, 360×640, 1366×768, 1920×1080)
-//      node scripts/capturas-capa2.mjs itch    <url> <carpeta-partidas> <salida>   (PC 1920×1080 es/en, celular 1080×1920, GIF de la Fundición)
-import { chromium } from 'playwright-core'
-import { readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs'
-import { execFileSync } from 'node:child_process'
+// Capturas de la Capa 2 para comparar antes/después (correcciones, bloque 13 y cierre). Edge headless por CDP, sin dependencias.
+// uso: node scripts/capturas-capa2.mjs http://localhost:5173 <carpeta-salida>
+// Saca la Arena con la barra de capas, Red, Estratos, Relicario (con una reliquia por elegir) y Defectos, en 1366×800 y en 390×844.
+import { spawn } from 'node:child_process'
+import { writeFileSync, mkdirSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { tmpdir } from 'node:os'
 
-const [modo, url, dirPartidas, out] = process.argv.slice(2)
-const PARTIDA = process.env.PARTIDA ?? 'f99'
+const [url, out] = process.argv.slice(2)
 mkdirSync(out, { recursive: true })
+const edge = spawn('C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', [
+  '--headless=new', '--remote-debugging-port=9335', `--user-data-dir=${resolve(tmpdir(), 'avalancha-capturas')}`, '--window-size=1366,768',
+  '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--use-angle=d3d11', 'about:blank',
+])
 const espera = (ms) => new Promise((r) => setTimeout(r, ms))
-const browser = await chromium.launch({ channel: 'msedge', args: ['--use-angle=d3d11', '--disable-background-timer-throttling', '--disable-renderer-backgrounding'] })
-const errores = []
-
-/** Página nueva con la partida `nombre` cargada, en el idioma y tamaño pedidos, ya pasada la pantalla de título. */
-async function abrir(nombre, idioma, W, H, dpr = 2, cambiar = (p) => {}) {
-  const movil = W < 768
-  const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: dpr, isMobile: movil, hasTouch: movil })
-  const p = JSON.parse(readFileSync(`${dirPartidas}/${nombre}.json`, 'utf8'))
-  p.guardadoEn = Date.now()
-  cambiar(p)
-  // Las guías de primera vez (txt.guia.indicador): un jugador con esta partida ya las vio.
-  for (const k of 'tienda color0 color1 color2 color3 anillos compresion cascada mutaciones auto_compresion_auto auto c1_cristales c1_relicario c1_red c1_estratos c1_romper c1_automat c1_defectos c1_escarcha c1_anillo3 c1_pulido c1_defectos2'.split(' ')) p.vistos[k] = true
-  // Antes de que cargue el juego: partida, ajustes (sin ahorro de batería para que se vea todo) y sin carteles de instalar/comunidad.
-  await ctx.addInitScript(([partida, ajustes]) => {
-    if (sessionStorage.getItem('cargada')) return
-    sessionStorage.setItem('cargada', '1')
-    localStorage.clear()
-    localStorage.setItem('avalancha.instalar', '1'); localStorage.setItem('avalancha.comunidad', '1')
-    localStorage.setItem('avalancha.ajustes', ajustes)
-    localStorage.setItem('avalancha.guardado', partida)
-  }, [JSON.stringify(p), JSON.stringify({ idioma, bateria: false, marco: 'ninguno' })])
-  const pag = await ctx.newPage()
-  pag.on('pageerror', (e) => errores.push(`${nombre} ${W}: ${e.message}`))
-  pag.on('console', (m) => m.type() === 'error' && errores.push(`${nombre} ${W}: ${m.text()}`))
-  await pag.goto(url); await espera(2500)
-  await pag.click('.titulo button'); await espera(2500)
-  await pag.addStyleTag({ content: '.avisos{display:none!important}' }) // los logros y avisos que salen al cargar
-  await espera(3000) // la pila se llena: el resumen de la Capa 2 toma su foto de ella
-  // Aviso de ausencia u otro cartel con botón: cerrarlo.
-  for (let i = 0; i < 3; i++) { const b = pag.locator('[role=dialog] button').first(); if (await b.count()) { await b.click().catch(() => {}); await espera(600) } }
-  return pag
+let pag
+for (let i = 0; i < 100 && !pag; i++) {
+  await espera(300)
+  try { pag = await (await fetch('http://127.0.0.1:9335/json/new?about:blank', { method: 'PUT' })).json() } catch {}
 }
-
-const PANTALLAS = {
-  arena: (p) => p.click('.capas .arena'),
-  fundicion: (p) => p.click('.capas .capa2'),
-  motor: (p) => p.click('.capas .motor'),
-  ...Object.fromEntries(['red', 'estratos', 'escarcha', 'defectos', 'relicario'].map((k) => [k, async (p) => { await p.click('.capas .cristal'); await espera(800); await p.click(`nav.sistemas [data-guia="c1_${k}"]`) }])),
-  automatizacion: (p) => p.click('.capas .auto'),
+const ws = new WebSocket(pag.webSocketDebuggerUrl)
+await new Promise((r) => (ws.onopen = r))
+let id = 0
+const pend = new Map(), errores = []
+ws.onmessage = (m) => {
+  const d = JSON.parse(m.data)
+  if (d.id && pend.has(d.id)) { pend.get(d.id)(d); pend.delete(d.id) }
+  if (d.method === 'Runtime.exceptionThrown') errores.push(d.params.exceptionDetails.exception?.description ?? d.params.exceptionDetails.text)
+  if (d.method === 'Runtime.consoleAPICalled' && d.params.type === 'error') errores.push(d.params.args.map((a) => a.value ?? a.description).join(' '))
 }
-
-/** Lo que se puede medir: scroll de la página, cajas que scrollean, textos pisados, cortados o fuera de la pantalla, letra chica. */
-const medir = (p) => p.evaluate(() => {
-  const r = { pagina: document.documentElement.scrollHeight > innerHeight + 1 || document.documentElement.scrollWidth > innerWidth + 1, scrollean: [], pisados: [], fuera: [], cortados: [], chicos: [] }
-  const nombre = (e) => (e.tagName.toLowerCase() + (e.className && typeof e.className === 'string' ? '.' + e.className.trim().split(/\s+/)[0] : '')) + ` "${(e.textContent ?? '').trim().slice(0, 30)}"`
-  const vis = (e) => { const s = getComputedStyle(e); return s.visibility !== 'hidden' && s.display !== 'none' && +s.opacity > 0.05 && e.getClientRects().length > 0 }
-  const todos = [...document.querySelectorAll('body *')].filter(vis)
-  for (const e of todos) {
-    const s = getComputedStyle(e)
-    if ((s.overflowY === 'auto' || s.overflowY === 'scroll') && e.scrollHeight > e.clientHeight + 1) r.scrollean.push(nombre(e))
-    if ((s.overflowX === 'hidden' || s.textOverflow === 'ellipsis') && e.scrollWidth > e.clientWidth + 2 && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) r.cortados.push(nombre(e))
-  }
-  // Textos: elementos con texto propio, en la pantalla, que no estén dentro de una caja que scrollea (esos se pueden mover).
-  const textos = todos.filter((e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) && !e.closest('svg'))
-  const cajas = textos.map((e) => { const rg = document.createRange(); rg.selectNodeContents(e); return { e, b: rg.getBoundingClientRect() } }).filter((x) => x.b.width > 0 && x.b.height > 0)
-  for (const { e, b } of cajas) {
-    if (b.right > innerWidth + 1 || b.bottom > innerHeight + 1 || b.left < -1 || b.top < -1) r.fuera.push(nombre(e))
-    const fs = parseFloat(getComputedStyle(e).fontSize); if (fs < 11) r.chicos.push(`${nombre(e)} ${fs}px`)
-  }
-  for (let i = 0; i < cajas.length; i++) for (let j = i + 1; j < cajas.length; j++) {
-    const a = cajas[i], c = cajas[j]
-    if (a.e.contains(c.e) || c.e.contains(a.e)) continue
-    const w = Math.min(a.b.right, c.b.right) - Math.max(a.b.left, c.b.left), h = Math.min(a.b.bottom, c.b.bottom) - Math.max(a.b.top, c.b.top)
-    if (w > 3 && h > 3 && w * h > 0.15 * Math.min(a.b.width * a.b.height, c.b.width * c.b.height)) r.pisados.push(`${nombre(a.e)} ⟷ ${nombre(c.e)}`)
-  }
-  return r
-})
-
-if (modo === 'revisar') {
-  for (const [W, H] of [[390, 844], [360, 640], [1366, 768], [1920, 1080]]) {
-    const pag = await abrir(PARTIDA, process.env.IDIOMA ?? 'es', W, H, W < 768 ? 2 : 1)
-    for (const [k, ir] of Object.entries(PANTALLAS).filter(([k]) => !process.env.SOLO || process.env.SOLO.split(',').includes(k))) {
-      await ir(pag); await espera(k === 'estratos' || k === 'red' ? 3000 : 1500)
-      await pag.screenshot({ path: `${out}/${W}x${H}-${k}.png` })
-      console.log(`${W}x${H} ${k}`, JSON.stringify(await medir(pag)))
-    }
-    await pag.context().close()
-  }
+const cdp = (method, params = {}) => new Promise((r) => { const i = ++id; pend.set(i, r); ws.send(JSON.stringify({ id: i, method, params })) })
+const ev = async (expr) => {
+  const r = (await cdp('Runtime.evaluate', { expression: expr, awaitPromise: true, returnByValue: true })).result
+  if (r?.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description ?? r.exceptionDetails.text)
+  return r?.result?.value
 }
+const foto = async (nombre) => writeFileSync(`${out}/${nombre}.png`, Buffer.from((await cdp('Page.captureScreenshot', { format: 'png' })).result.data, 'base64'))
 
-if (modo === 'itch') {
-  const crudas = `${out}/crudas`; mkdirSync(crudas, { recursive: true })
-  // PC: 1280×720 con densidad 2 (2560×1440), después a 1920×1080 con Pillow (scripts/itch_final.py), como las de la 1.0.
-  // El reparto del bot en el momento de fundir es todo a Pila (los otros sectores en ×1,00); un jugador lo tiene repartido.
-  // Y la pila del bot está casi vacía (acaba de hacer un Infinito): llena, como en las capturas de la 1.0, para la foto del
-  // resumen y la cinemática.
-  const repartido = (p) => { p.estado.fuego.repartos[0] = [0.35, 0.2, 0.2, 0.15, 0.1]; p.estado.fuego.reparto = 0; p.estado.granos = 3e7 }
-  const pc = [['1-fundicion', 'fundicion'], ['2-motor', 'motor'], ['3-horno', 'estratos'], ['4-red-de-fuego', 'red']]
-  for (const idioma of ['es', 'en']) {
-    const pag = await abrir(PARTIDA, idioma, 1280, 720, 2, repartido)
-    for (const [archivo, k] of pc) { await PANTALLAS[k](pag); await espera(3500); await pag.screenshot({ path: `${crudas}/capa2-${idioma}-${archivo}.png` }); console.log(idioma, archivo) }
-    await pag.context().close()
+await cdp('Runtime.enable'); await cdp('Page.enable')
+for (const [W, H] of [[1366, 768], [390, 844]]) {
+  await cdp('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: W < 768 ? 2 : 1, mobile: W < 768 })
+  await cdp('Page.navigate', { url })
+  await espera(3000)
+  await ev(`document.querySelector('.titulo button')?.click()`)
+  await espera(1500)
+  // Estado de prueba: Cristales, tres estratos abiertos, unos nodos de la Red, reliquias y una oferta pendiente.
+  // El mismo módulo que cargó el juego (después de un cambio en caliente Vite lo sirve con `?t=`; otra URL sería otra instancia).
+  // Bloque 8: reliquias con pilas de verdad (una pila abeliana de distintos granos cada una).
+  await ev(`Promise.all([import('/src/render/pila.ts'), import('/src/render/instantanea.ts')]).then(([{ Pila }, { instantanea }]) => {
+    window.__fotos = [300, 900, 1700, 2600, 4100, 6000, 9000, 14000].map((n) => { const p = new Pila(); for (let i = 0; i < n; i += 50) { p.soltar(50); while (!p.estable) p.estabilizar(1e6) } return instantanea(p.h) })
+  })`)
+  await ev(`import(performance.getEntriesByType('resource').map((r) => r.name).find((n) => n.includes('/src/ui/juego.svelte.ts')) ?? '/src/ui/juego.svelte.ts').then(({ juego: j }) => {
+    window.__j = j
+    const s = j.s, ocho = (f) => Array.from({ length: 8 }, (_, k) => f(k))
+    j.vistos = { ...j.vistos, cristales: true, cascada: true, mutaciones: true, c1_cristales: true, c1_relicario: true, c1_red: true, c1_estratos: true, c1_automat: true } // capturas sin guías encima
+    j.s = { ...s, infinitos: 4, granos: 300000, caudal: 12, cristales: s.cristales.mul(0).add(5571), cristalesTotales: s.cristalesTotales.mul(0).add(2.75e6),
+      red: { ...s.red, estratos: 4, presion: 2, engarces: 1, memoria: 4 }, compresiones: 17, estratos: { abiertos: 3, s: ocho((k) => (k < 3 ? 25 - k * 2 : 0)), perm: ocho((k) => (k < 3 ? 6 : 0)), pres: ocho((k) => (k < 3 ? 4 : 0)) },
+      relicario: { ...s.relicario, pendiente: 5, foto: window.__fotos[7], equipadas: [3, 6],
+        // 30 reliquias: el inventario pasa de los 24 casilleros y tiene que scrollear solo la grilla.
+        piezas: Array.from({ length: 30 }, (_, i) => [['cauce', 2], ['cauce', 0], ['cauce', 1], ['cascada', 0], ['cascada', 0], ['mutaciones', 4], ['mutaciones', 0], ['cascada', 1], ['mutaciones', 3], ['cascada', 2]][i % 10])
+          .map(([tipo, nivel], i) => ({ id: i + 1, tipo, nivel, foto: window.__fotos[i % 8], inf: i + 1 })) } }
+    j.capa = 'arena'
+    j.ausencia = null
+  })`)
+  await espera(4000)
+  await foto(`${W}-arena`)
+  // La tienda de la Capa 1 con la pestaña de Mutaciones (los íconos de las reliquias).
+  await ev(`[...document.querySelectorAll('[role=tab]')].find((b) => b.dataset.guia === 'mutaciones')?.click()`)
+  await espera(800)
+  await foto(`${W}-arena-mutaciones`)
+  await ev(`[...document.querySelectorAll('[role=tab]')].find((b) => b.dataset.guia === 'tienda')?.click()`)
+  for (const p of ['red', 'estratos', 'relicario', 'defectos']) {
+    await ev(`(window.__j.capa = 'cristalizacion', window.__j.pantalla = '${p}')`)
+    await espera(p === 'estratos' ? 3500 : 1200)
+    await foto(`${W}-${p}`)
+    // CLAUDE.md: la página no scrollea; si algo se pasa, lo anota.
+    const pasa = await ev(`[...document.querySelectorAll('main, main *')].filter((e) => getComputedStyle(e).overflowY !== 'visible' && e.scrollHeight > e.clientHeight + 1).map((e) => e.className.split(' ')[0])`)
+    console.log(`${W} ${p}: scrollean`, JSON.stringify(pasa))
   }
-  // Celular: 540×960 con densidad 2 = 1080×1920.
-  {
-    const pag = await abrir(PARTIDA, 'es', 540, 960, 2, repartido)
-    for (const [archivo, k] of [['1-fundicion', 'fundicion'], ['2-motor', 'motor'], ['3-horno', 'estratos']]) { await PANTALLAS[k](pag); await espera(3500); await pag.screenshot({ path: `${crudas}/celular-capa2-${archivo}.png` }); console.log('celular', archivo) }
-    await pag.context().close()
-  }
-  // GIF: tocar Fundir y la cinemática entera (6 s), cuadro por cuadro.
-  {
-    const gif = `${crudas}/gif`; rmSync(gif, { recursive: true, force: true }); mkdirSync(gif, { recursive: true })
-    const pag = await abrir(PARTIDA, 'es', 1280, 720, 1, repartido)
-    await PANTALLAS.fundicion(pag); await espera(2500)
-    // Screencast de CDP (cuadros a medida que se pintan; capturas sueltas daban ~4 por segundo): 1 s de la placa, tocar Fundir, la cinemática.
-    const cdp = await pag.context().newCDPSession(pag), cuadros = []
-    cdp.on('Page.screencastFrame', (f) => { cuadros.push({ data: f.data, t: f.metadata.timestamp }); cdp.send('Page.screencastFrameAck', { sessionId: f.sessionId }).catch(() => {}) })
-    await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 92, everyNthFrame: 1 })
-    await espera(1000); await pag.click('.fundicion .gema')
-    await espera(Number(process.env.GIF_MS ?? 6500))
-    await cdp.send('Page.stopScreencast')
-    // Cada cuadro dura hasta el siguiente (ffconcat), así el GIF va a la velocidad real aunque los cuadros lleguen desparejos.
-    const lineas = ['ffconcat version 1.0']
-    cuadros.forEach((c, k) => {
-      const f = `${String(k).padStart(4, '0')}.jpg`; writeFileSync(`${gif}/${f}`, Buffer.from(c.data, 'base64'))
-      lineas.push(`file ${f}`, `duration ${((cuadros[k + 1]?.t ?? c.t + 0.1) - c.t).toFixed(4)}`)
-    })
-    writeFileSync(`${gif}/lista.txt`, lineas.join('\n'))
-    const n = cuadros.length, dur = cuadros.at(-1).t - cuadros[0].t
-    console.log('cuadros del GIF', n, 'en', dur.toFixed(2), 's')
-    await pag.context().close()
-  }
+  // Bloque 10: Automatización (todo desbloqueado con Memoria nv4), con un modo de Infinito y Prioridad para ver sus campos.
+  await ev(`(window.__j.capa = 'automatizacion', window.__j.s = { ...window.__j.s, automat: { ...window.__j.s.automat, infinito: { modo: 'cristales', log10: 6 } }, red: { ...window.__j.s.red, ruptura: 1 }, relicario: { ...window.__j.s.relicario, regla: { ...window.__j.s.relicario.regla, modo: 'prioridad' } } })`)
+  await espera(1200)
+  await foto(`${W}-automatizacion`)
+  const pasaA = await ev(`[...document.querySelectorAll('main, main *')].filter((e) => getComputedStyle(e).overflowY !== 'visible' && e.scrollHeight > e.clientHeight + 1).map((e) => e.tagName + '.' + e.className.split(' ')[0])`)
+  const pagina = await ev(`document.documentElement.scrollHeight > innerHeight + 1`)
+  console.log(`${W} automatizacion: scrollean`, JSON.stringify(pasaA), 'página scrollea:', pagina)
+  // Apagar Caudal con su interruptor y volver a la tienda: la fila tiene que decir MANUAL.
+  await ev(`document.querySelector('.interruptor').click()`)
+  await espera(300)
+  await foto(`${W}-automatizacion-caudal-apagado`)
+  await ev(`window.__j.capa = 'arena'`)
+  await espera(1500)
+  const fila = await ev(`document.querySelector('[data-guia=auto_caudal]')?.textContent.trim()`)
+  console.log(`${W} tienda, fila de Caudal:`, fila, '· s.auto.caudal =', await ev(`window.__j.s.auto.caudal`))
+  await foto(`${W}-arena-caudal-manual`)
+  await ev(`window.__j.s = { ...window.__j.s, auto: { ...window.__j.s.auto, caudal: true } }`)
 }
 console.log('errores', JSON.stringify(errores, null, 1))
-await browser.close()
+await cdp('Browser.close')
+edge.kill()

@@ -1,4 +1,4 @@
-"""Capa 2, fase 1B: genera códigos de beta.
+"""Capa 3, fase 1B: genera códigos de beta.
 
 Agrega N códigos nuevos a privado/codigos_beta.txt (fuera de git: es la lista para repartir) y reescribe
 src/guardado/codigosBeta.ts con el SHA-256 de todos (lo único que va en el juego). Uso: python scripts/codigos_beta.py [N]

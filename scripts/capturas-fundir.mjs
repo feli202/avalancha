@@ -1,5 +1,5 @@
 // Beta: Fundir en la Arena. uso: node scripts/capturas-fundir.mjs url carpeta ancho alto [perfil]
-// (base: capturas-foco.mjs, Edge headless por CDP) Partida beta en la Capa 1: Fundir bloqueado, listo (con y sin Reducir destellos),
+// (base: capturas-foco.mjs, Edge headless por CDP) Partida beta en la Capa 2: Fundir bloqueado, listo (con y sin Reducir destellos),
 // la confirmación con la tabla, el resumen de la primera Fundición y la confirmación corta de la segunda. Imprime scroll, si el botón
 // entra en pantalla y los errores de la consola.
 import { spawn } from 'node:child_process'
@@ -43,10 +43,10 @@ await ev(`document.querySelector('.titulo button')?.click()`); await espera(900)
 await ev(`document.querySelector('.titulo button')?.click()`)
 await espera(1500)
 const modulo = (m) => `import(performance.getEntriesByType('resource').map((r) => r.name).find((n) => n.includes('/src/ui/${m}')) ?? '/src/ui/${m}')`
-// La partida real a mitad de la Capa 1 (tests/fixtures), marcada como beta, con 1e60 Cristales totales; entra por la carga normal.
+// La partida real a mitad de la Capa 2 (tests/fixtures), marcada como beta, con 1e60 Cristales totales; entra por la carga normal.
 await ev(`${modulo('juego.svelte.ts')}.then(async ({ reemplazarPartida }) => {
   const g = await import('/src/guardado/guardado.ts')
-  const p = g.deserializar(await (await fetch('/tests/fixtures/mitad_capa1.json')).text())
+  const p = g.deserializar(await (await fetch('/tests/fixtures/mitad_capa2.json')).text())
   const D = p.estado.cristales.constructor
   p.beta = { codigo: 'ABCD2345', desde: Date.now() }; p.guardadoEn = Date.now()
   p.estado = { ...p.estado, cristalesTotales: new D('1e60') }
@@ -61,7 +61,7 @@ await espera(1500)
 await foto('1-bloqueado'); console.log(`${W}x${H} bloqueado`, await medir(), 'beta', await ev(`!!__j.beta`))
 const tope = `(() => { const D = __j.s.cristales.constructor; __j.s = { ...__j.s, cristales: new D('1.8e308'), cristalesTotales: new D('1.8e308') } })()`
 await ev(tope)
-await espera(8000) // la cinemática del fin de la Capa 1 (6,4 s): en la beta vuelve a la Arena
+await espera(8000) // la cinemática del fin de la Capa 2 (6,4 s): en la beta vuelve a la Arena
 await foto('2-listo-calma'); console.log('listo', await medir(), 'capa', await ev(`__j.capa`))
 await ev(`${modulo('ajustes.svelte.ts')}.then(({ ajustes }) => { ajustes.calma = false })`)
 await espera(1300); await foto('3-listo-sin-calma')

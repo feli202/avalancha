@@ -1,4 +1,4 @@
-// Pulido de la Capa 2, auditoría (fase 10): una partida beta guardada en cada etapa del pulido, y la de la beta 2.1 publicada (antes
+// Pulido de la Capa 3, auditoría (fase 10): una partida beta guardada en cada etapa del pulido, y la de la beta 2.1 publicada (antes
 // del pulido), se carga con el código de hoy en un solo paso: nadie pierde Brasas, Vidrio ni Esquirlas, la Temperatura de antes
 // queda como máxima, lo que se sacó se devuelve una sola vez y se puede seguir jugando y guardando.
 import { describe, expect, it } from 'vitest'
@@ -59,7 +59,7 @@ describe('partidas beta de cada etapa del pulido', () => {
       expect(serializar(deserializar(t))).toBe(t)
     })
   })
-  it('sin la marca de beta el pulido se lee igual: la Capa 2 es pública desde la 2.0', () => {
+  it('sin la marca de beta el pulido se lee igual: la Capa 3 es pública desde la 2.0', () => {
     const d = JSON.parse(serializar({ ...hoy(), beta: undefined }))
     delete d.beta
     const p = deserializar(JSON.stringify(d))

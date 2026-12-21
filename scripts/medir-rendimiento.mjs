@@ -1,6 +1,6 @@
 // Rendimiento y batería: celular de gama media emulado (390×844, densidad 3, CPU 4× más lenta) sobre un build de producción.
 // Edge headless por CDP, sin dependencias (como capturas-celular.mjs).
-//   node scripts/medir-rendimiento.mjs partida http://localhost:5173 <partida.json>   arma una partida a mitad de la Capa 1 (servidor de desarrollo)
+//   node scripts/medir-rendimiento.mjs partida http://localhost:5173 <partida.json>   arma una partida a mitad de la Capa 2 (servidor de desarrollo)
 //   node scripts/medir-rendimiento.mjs medir <carpeta-dist> <partida.json> <salida> [ahorro|normal]
 // Mide 10 s por escenario: cuadros por segundo, CPU del hilo principal y del worker de la pila, tamaño del canvas,
 // dibujos WebGL por segundo (píxeles por segundo ≈ GPU), cuadros con cambios en el DOM por segundo y lo que corre oculta.
@@ -81,7 +81,7 @@ if (modo === 'partida') {
   await espera(3000)
   await ev(`document.querySelector('.titulo button')?.click()`)
   await espera(1500)
-  // Mitad de la Capa 1: 40 Infinitos, cinco estratos, Escarcha, Defectos I hechos, la pila llena (3e6 granos, Caudal alto).
+  // Mitad de la Capa 2: 40 Infinitos, cinco estratos, Escarcha, Defectos I hechos, la pila llena (3e6 granos, Caudal alto).
   await ev(`Promise.all([${modulo('/src/ui/juego.svelte.ts')}, import('/src/ui/logros.ts')]).then(([{ juego: j, guardarYa }, m]) => {
     j.logros = Object.fromEntries([...Object.keys(m.LOGROS), ...Object.keys(m.LOGROS_C1), ...m.SECRETOS].map((k) => [k, 1]))
     const s = j.s, ocho = (f) => Array.from({ length: 8 }, (_, k) => f(k))

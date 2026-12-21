@@ -1,5 +1,5 @@
 {
- "mi_partida_fin_capa1": {
+ "mi_partida_fin_capa2": {
   "estado": "8195f76b",
   "version": 3,
   "produccionLog10": 760294.4319296691,
@@ -37,7 +37,7 @@
   "despues10min": "485e5292",
   "produccion10minLog10": 312.72058936612336
  },
- "mitad_capa1": {
+ "mitad_capa2": {
   "estado": "c9687650",
   "version": 3,
   "produccionLog10": null,
@@ -56,7 +56,7 @@
   "despues10min": "226ffe8b",
   "produccion10minLog10": null
  },
- "guardado_capa0_infinito": {
+ "guardado_capa1_infinito": {
   "estado": "ef1e0826",
   "version": 3,
   "produccionLog10": null,

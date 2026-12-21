@@ -1,14 +1,14 @@
 // C11: el anillo 3 de la Red (SPEC_CAPA1 §6.3) y el Pulido de reliquias (§5). Cada efecto contra su fórmula, con los
-// números de config_capa1.json (como Player.v / esc_params / esq_items de balance/sim_capa1.py).
+// números de config_capa2.json (como Player.v / esc_params / esq_items de balance/sim_capa2.py).
 import Decimal from 'break_infinity.js'
 import { describe, expect, it } from 'vitest'
 import {
-  CFG1, abierto, puntoRuptura, costoPulido, costoPulidoLog10, crecimientoEscarcha, equipadas, espacios, esquirlasAlRomper,
+  CFG2, abierto, puntoRuptura, costoPulido, costoPulidoLog10, crecimientoEscarcha, equipadas, espacios, esquirlasAlRomper,
   estadoInicial, ordenesQ, puedePulir, pulir, tick, type Pieza, type State,
 } from '../src/core'
 
-const A3 = CFG1.red['anillo3_1.2'] as Record<string, Record<string, number[]>>
-const PU = CFG1.escarcha.pulido
+const A3 = CFG2.red['anillo3_1.2'] as Record<string, Record<string, number[]>>
+const PU = CFG2.escarcha.pulido
 const pz = (id: number, tipo: string, nivel: number): Pieza => ({ id, tipo, nivel, foto: '', inf: id })
 const con = (red: Record<string, number>, extra: Partial<State> = {}): State => {
   const s = estadoInicial()
@@ -38,7 +38,7 @@ describe('Anillo 3 de la Red', () => {
   })
 
   it('Deshielo: la rompe sola desde tick al llegar al Punto de ruptura y multiplica las Esquirlas', () => {
-    const E = CFG1.escarcha, base = Math.floor(E.punto_ruptura / E.esquirlas_por_ruptura_div)
+    const E = CFG2.escarcha, base = Math.floor(E.punto_ruptura / E.esquirlas_por_ruptura_div)
     const lista = (red: Record<string, number>) =>
       con(red, { escarcha: { ...estadoInicial().escarcha, abierta: true, logX: E.punto_ruptura, reloj: 600 } })
     expect(esquirlasAlRomper(lista({ deshielo: 3 }))).toBe(base * A3.deshielo.esquirlas_x[2])

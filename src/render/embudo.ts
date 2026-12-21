@@ -1,4 +1,4 @@
-// Correcciones Capa 1, bloque 11 (en 2D): el embudo de los Estratos, simulado de verdad (decorativo, no toca la economía).
+// Correcciones Capa 2, bloque 11 (en 2D): el embudo de los Estratos, simulado de verdad (decorativo, no toca la economía).
 // Una sola grilla de arena que cae: cada grano conserva su color (un índice de la paleta equipada) y se mueve con
 // gravedad y deslizamiento a 45°. Los estratos son bandejas cada vez más angostas, unidas por paredes en diagonal; el piso
 // de cada una tiene poros que se abren cuando la bandeja pasa su nivel, así que la arena gotea a la de abajo, se mezcla
@@ -11,7 +11,7 @@ const ALTO_BANDA = 6 // filas de arena de cada bandeja
 const CAIDA = 4 // por banda la bandeja se angosta 2 × CAIDA columnas; la pared diagonal ocupa CAIDA filas
 const ANCHO_0 = 114
 const PASO_BANDA = ALTO_BANDA + 1 + CAIDA
-/** v1.0: debajo del estrato 8, el fondo cerrado del embudo. Capa 2: el Horno (estrato 9), que derrite la arena en vidrio. */
+/** v1.0: debajo del estrato 8, el fondo cerrado del embudo. Capa 3: el Horno (estrato 9), que derrite la arena en vidrio. */
 export const FONDO = BANDAS
 export const ALTO = ARRIBA + (BANDAS + 1) * PASO_BANDA
 
@@ -69,7 +69,7 @@ export class Embudo {
   /** Fracción de la capacidad que cada bandeja quiere tener; por encima, abre los poros. */
   objetivo = new Array<number>(BANDAS).fill(0)
   abiertos = 0
-  /** Capa 2: el Horno encendido. La arena que cae al fondo no se pierde: se derrite en gotas que se juntan abajo. */
+  /** Capa 3: el Horno encendido. La arena que cae al fondo no se pierde: se derrite en gotas que se juntan abajo. */
   horno = false
   private impar = false
 

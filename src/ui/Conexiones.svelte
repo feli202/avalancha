@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Limpieza de la Capa 2 (pulido/limpieza.md): de qué se alimenta esta pantalla y a qué le da potencia, en dos grupos con
+  // Limpieza de la Capa 3 (pulido/limpieza.md): de qué se alimenta esta pantalla y a qué le da potencia, en dos grupos con
   // palabras ("Se alimenta de: Cristales · calor del Motor (×1,00)" / "Potencia a: la Arena"). Cada chip dice su número con
   // unidad, tiene un tooltip de una frase (mouse o mantener presionado) y tocarlo lleva a esa pantalla. El detalle completo, en
   // el Flujo del Motor.

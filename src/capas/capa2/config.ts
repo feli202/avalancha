@@ -1,56 +1,54 @@
-// Única puerta de entrada a las constantes de la Capa 1: nadie más importa config_capa1.json.
-// Se tipa lo que el código ya usa; cada hito agrega lo suyo.
+// Única puerta de entrada a las constantes de balance: nadie más importa config_capa1.json.
 import crudo from '../../../balance/config_capa1.json'
-import type { Nodo } from './red'
+
+export type MutId = 'caudal' | 'colores' | 'expansion' | 'cascada'
+export const MUTACIONES: MutId[] = ['caudal', 'colores', 'expansion', 'cascada']
+
+/** Costo en log10: c0 + g·n (+ s·n²/2 si hay s). */
+interface Curva { c0: number; g: number }
 
 export interface Config1 {
-  /** v1.0: el modo Multiplicar mis Cristales del Infinito automático, por defecto. */
-  infinito_auto: { multiplicar_x: number }
-  cristales: {
-    primer_infinito: number; base_log10: number; Q_ordenes_por_x10: number; beta: number
-    blando_desde_log10: number; blando_factor: number
+  K_derrumbes_por_grano: number
+  granos_iniciales: number
+  infinito_log10: number
+  caudal: Curva & { s: number; granos_base: number; mult_por_nivel: number }
+  colores: (Curva & { s: number; id: string; mult_por_nivel: number; desbloqueo_log10: number })[]
+  hito_colores: { cada: number; mult: number }
+  anillos: { granos_primer_anillo: number; mult_por_anillo: number }
+  cascada: Curva & {
+    compresiones_para_desbloquear: number; c_por_nivel: number; nivel_max: number
+    exp_G: number; exp_penal: number
   }
-  relicario: {
-    tipos: string[]; casilleros: number
-    cauce_colores_pct_por_nivel: number; cascada_c_por_nivel: number; mutaciones_efecto_por_nivel: number
+  compresion: { umbrales_log10: number[]; densidad_por_nivel: number }
+  mutaciones: {
+    compresiones_para_desbloquear: number; energia_para_desbloquear_log10: number; nivel_max: number
+  } & Record<MutId, Curva & { por_nivel: number }>
+  /** Compresiones necesarias para cada autocomprador (caudal, id de color, compresion_auto). */
+  autocompradores: Record<string, number>
+  /** Bloque 10: intervalo base (y mínimo) de los autocompradores, en s. */
+  automatizacion: { intervalo_s: number }
+  /** SPEC 5: Energía máxima a la que aparece cada parte de la interfaz. */
+  revelado: { tienda: number; ambar: number; compresion_log10: number }
+  punado: { granos: number; max_por_segundo: number }
+  fuera_de_linea: { paso_s: number; max_pasos: number; tope_horas: number; eficiencia: number }
+  /** SPEC 7: umbrales de los logros (sin efecto en el balance). */
+  logros: {
+    granos_pila: number; avalancha: number; anillo: number; densidad: number; anillo_grande: number
+    avalancha_record: number; infinito_rapido_horas: number
+    alud: number; anillo_medio: number; compresiones: number; corrida_rapida_min: number; densidad_alta: number
   }
-  estratos: {
-    cantidad: number; gamma_log10_por_s: number; factor_caudal: { div: number; min: number; max: number }
-    separacion_log10: number; w_base_por_profundidad: number; abrir_log10: number[]; exponente_presion: number
-    s1_inicial: number; meta_1_1_estrato8_log10: number; empuje_por_estrato_inferior: number; impulso_s: number
-    permeabilidad: { c0: number; por_profundidad: number; paso: number; cub: number; suma_gamma: number }
-    presion: { c0: number; por_profundidad: number; paso: number; cub: number; suma_w: number }
-  }
-  red: { abre_con_nivel: number; costo_anillo_log10: number[]; paso_nivel_log10: number[]; nodos: Record<string, Nodo>; 'anillo3_1.2': Record<string, Nodo>; prioridad_bot: Record<string, number> }
-  /** SPEC_CAPA1 §8: reglas, metas y recompensas de los Defectos. */
-  defectos: {
-    vacancia: Defecto & { color_sin_efecto: number; recompensa_hito_mult: number }
-    dislocacion: Defecto & { cascada_x: number; presion_x: number; recompensa_anillo_mult: number }
-    macla: Defecto & { sin_mutaciones: boolean; densidad_x: number; recompensa_color_s_x: number }
-    impureza: Defecto & { derrumbes_tope_log10: number; colores_x: number; recompensa_cascada_c: number }
-    fatiga: Defecto & { decada_s: number; recompensa_escarcha_g_x: number }
-    frontera: Defecto & { recompensa_densidad: number }
-    inclusion: Defecto & { recompensa_escarcha_P_x: number }
-    vidrio: Defecto & { cristales_log10: number }
-    reintento_cristales_totales_log10: number
-    abandono_min: number; abandono_revisar_min: number; abandono_ventana_min: number; abandono_meta_max_min: number
-    requisitos: Record<string, { red: (string | number)[]; estratos_abiertos?: number; cristales_totales_log10?: number }>
-  }
-  /** SPEC_CAPA1 §9: la Escarcha. */
-  escarcha: {
-    g_log10_por_s: number; g_por_presion: number; m: number; punto_ruptura: number; logX_tras_romper: number; esquirlas_por_ruptura_div: number
-    mejoras: {
-      crecimiento: { c0: number; paso: number; x: number }
-      brillo: { c0: number; paso: number; x_m: number }
-      umbral: { c0: number; paso: number; x_P: number }
-    }
-    /** §5: Pulido de una pieza de nivel n, en log10 de Esquirlas. */
-    pulido: { c0: number; paso: number }
-  }
-  /** Memoria: Cascada y Mutaciones automáticas compran solo si cuestan 10^esto veces menos que la Energía. */
-  autocompradores_umbral_log10: number
+  /** Logros secretos (cosméticos): umbrales, nombre para Steam y recompensa [tipo, id]. Los lee src/ui/secretos.ts. */
+  secretos: Record<string, { api: string; recompensa: string[] } & Record<string, unknown>>
+  /** Fondos de la pila en orden: id -> logro que lo da (null = de inicio). */
+  fondos: Record<string, string | null>
+  /** El marco de la pila gira despacio (cosmético). */
+  marco: { segundos_por_vuelta: number }
+  objetivo_minutos: Record<string, number>
+  /** Mejoras de la Arena: por encima de este precio (log10) cada nivel extra multiplica ×10 el siguiente. */
+  softcap_desde_log10: number
 }
 
-type Defecto = { meta_log10: number }
-
 export const CFG1: Config1 = crudo
+
+/** Todo precio del juego es 1eN con N entero: el exponente se redondea al entero más cercano (SPEC §4). */
+export const precioLog10 = (x: number) => Math.floor(x + 0.5 + 1e-9)

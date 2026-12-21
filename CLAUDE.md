@@ -1,6 +1,6 @@
 # Avalancha — instrucciones para Claude Code
 
-Juego incremental web sobre una pila de arena abeliana. Versión 1.0: Capa 0 (Arena) y Capa 1 (Cristalización) completas. Estado actual: `PROGRESO.md`.
+Juego incremental web sobre una pila de arena abeliana. Versión 1.0: Capa 1 (Arena) y Capa 2 (Cristalización) completas. Estado actual: `PROGRESO.md`.
 
 ## Cómo leer la documentación
 
@@ -16,22 +16,22 @@ Juego incremental web sobre una pila de arena abeliana. Versión 1.0: Capa 0 (Ar
 | Guardado, respaldos, migraciones, pase de partida | `docs/general/guardado.md` |
 | fps, batería, modo ahorro | `docs/general/rendimiento.md` |
 | GitHub Pages, itch, PWA, aviso de versión | `docs/general/distribucion.md` |
-| Pila visual, worker, shader, marcos | `docs/capa0/pila.md` |
-| Fórmulas de la Arena, precios, tiempos de la Capa 0 | `docs/capa0/economia.md` |
-| Compresión e Infinito | `docs/capa0/compresion.md` |
-| Tienda, revelado, ajustes, logros | `docs/capa0/interfaz.md` |
-| Tabla de tiempos de la Capa 1, producción completa | `docs/capa1/bucle_y_balance.md` |
-| Cristales / Red / Relicario / Estratos / Defectos / Escarcha | `docs/capa1/<sistema>.md` |
-| Autocompradores y panel de Automatización | `docs/capa1/automatizacion.md` |
-| Offline | `docs/capa1/offline.md` |
-| Barra de capas, estética helada, guías | `docs/capa1/interfaz.md` |
+| Pila visual, worker, shader, marcos | `docs/capa1/pila.md` |
+| Fórmulas de la Arena, precios, tiempos de la Capa 1 | `docs/capa1/economia.md` |
+| Compresión e Infinito | `docs/capa1/compresion.md` |
+| Tienda, revelado, ajustes, logros | `docs/capa1/interfaz.md` |
+| Tabla de tiempos de la Capa 2, producción completa | `docs/capa2/bucle_y_balance.md` |
+| Cristales / Red / Relicario / Estratos / Defectos / Escarcha | `docs/capa2/<sistema>.md` |
+| Autocompradores y panel de Automatización | `docs/capa2/automatizacion.md` |
+| Offline | `docs/capa2/offline.md` |
+| Barra de capas, estética helada, guías | `docs/capa2/interfaz.md` |
 
 ## Reglas de trabajo
 
-- Constantes de balance **solo** en `balance/config.json` (Capa 0) y `balance/config_capa1.json` (Capa 1). Nunca números de balance en el código. Los nodos de la Red, Defectos y reliquias se leen de config.
+- Constantes de balance **solo** en `balance/config_capa1.json` (Capa 1) y `balance/config_capa2.json` (Capa 2). Nunca números de balance en el código. Los nodos de la Red, Defectos y reliquias se leen de config.
 - Si un cambio toca el balance: **simulador → doc del sistema → código**. Nunca al revés (skill `balance`).
 - `src/core/` es puro y determinista: sin DOM, sin `Date.now()`, sin aleatoriedad. Todo lo visual va aparte.
-- Números grandes de la Capa 1 (Cristales, `s_k`, `logX`) en log10 o break_infinity.
+- Números grandes de la Capa 2 (Cristales, `s_k`, `logX`) en log10 o break_infinity.
 - Textos de interfaz en español rioplatense (e inglés) solo en `src/strings/es.ts` y `en.ts`, nunca en los componentes.
 - Valores como multiplicadores o notación matemática (×3, ^1,015, +0,02 a c), nunca porcentajes.
 - **Pantallas sin scroll**: cada pantalla entra entera en 1366×768 y 390×844; una lista larga scrollea solo su caja.
@@ -40,15 +40,15 @@ Juego incremental web sobre una pila de arena abeliana. Versión 1.0: Capa 0 (Ar
 - Al terminar una tarea, actualizá `PROGRESO.md` (corto: estado, hecho, falta, problemas) y el doc de `docs/` del sistema que cambió.
 - `master` = código. `main` = solo la build publicada en GitHub Pages: nunca commitear código ni docs ahí.
 
-## Capa 2
+## Capa 3
 
-- La spec está en `docs/capa2/`; leé solo los archivos que nombra cada fase de `PROGRESO.md`.
-- Antes de cada prompt del pulido leé docs/capa2/pulido/principios.md.
-- Constantes de la Capa 2 solo en `balance/config_capa2.json`.
-- Desde la 2.0 la Capa 2 es pública: lo nuevo de la Capa 2 **no** va detrás de `esBeta`. La marca de beta queda solo para la beta de la Capa 3 (`docs/capa2/beta.md`).
+- La spec está en `docs/capa3/`; leé solo los archivos que nombra cada fase de `PROGRESO.md`.
+- Antes de cada prompt del pulido leé docs/capa3/pulido/principios.md.
+- Constantes de la Capa 3 solo en `balance/config_capa3.json`.
+- Desde la 2.0 la Capa 3 es pública: lo nuevo de la Capa 3 **no** va detrás de `esBeta`. La marca de beta queda solo para la beta de la Capa 4 (`docs/capa3/beta.md`).
 - Las partidas beta pueden estar más adelantadas que lo implementado: cada fase funciona con ellas, y si la partida llega más lejos que lo hecho, muestra "próximamente" sin romperse.
 - Cada cambio de guardado lleva migración y test, también para partidas beta.
-- Si toca el balance: primero `balance/sim_capa2.py`, después `docs/capa2`, después código.
+- Si toca el balance: primero `balance/sim_capa3.py`, después `docs/capa3`, después código.
 - Números grandes en log10 o break_infinity. Nada de análisis largos de balance si no hacen falta.
 - Antes de cada push: decime cómo probarlo en local y esperá mi OK.
 
@@ -56,15 +56,15 @@ Juego incremental web sobre una pila de arena abeliana. Versión 1.0: Capa 0 (Ar
 
 ```bash
 npm run dev            # juego + panel de debug, http://localhost:5173 (preview_start "avalancha")
-npm test               # tests unitarios + balance de la Capa 0
-npm run test:lento     # balance completo de la Capa 1 (~45 s)
-npm run test:capa2     # balance de la Capa 2 de punta a punta en el núcleo (~1,5 min)
+npm test               # tests unitarios + balance de la Capa 1
+npm run test:lento     # balance completo de la Capa 2 (~45 s)
+npm run test:capa3     # balance de la Capa 3 de punta a punta en el núcleo (~1,5 min)
 npm run typecheck      # tsc
 npx svelte-check       # tipos de los .svelte
 npm run build          # dist/
-python balance/sim.py              # Capa 0: atento 3 h 28 min
-python balance/sim_capa1.py --robustez   # Capa 1: tarda minutos
-python balance/sim_capa2.py              # Capa 2: tabla de hitos, fuentes y huecos (~30 s; --rapido ~15 s)
+python balance/sim_capa1.py              # Capa 1: atento 3 h 28 min
+python balance/sim_capa2.py --robustez   # Capa 2: tarda minutos
+python balance/sim_capa3.py              # Capa 3: tabla de hitos, fuentes y huecos (~30 s; --rapido ~15 s)
 ```
 
 ## Skills del proyecto (`.claude/skills/`)

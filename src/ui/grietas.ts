@@ -1,4 +1,4 @@
-// C13: las grietas del hielo al final de la Capa 1 (la cinemática de Pila.svelte y el fondo de la pantalla de la Capa 2).
+// C13: las grietas del hielo al final de la Capa 2 (la cinemática de Pila.svelte y el fondo de la pantalla de la Capa 3).
 // Caminos SVG en un círculo de radio 100 centrado en 0; siempre los mismos (semilla fija).
 let x = 20261118
 const azar = () => (x = (x * 16807) % 2147483647) / 2147483647

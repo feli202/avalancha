@@ -1,9 +1,9 @@
-// Correcciones Capa 1, bloque 10: el panel de Automatización. Cada interruptor, intervalo, cantidad, condición y regla hace
+// Correcciones Capa 2, bloque 10: el panel de Automatización. Cada interruptor, intervalo, cantidad, condición y regla hace
 // lo que dice; la configuración se guarda y se limpia.
 import Decimal from 'break_infinity.js'
 import { describe, expect, it } from 'vitest'
 import {
-  AUTOS, AUTOS_BETA, CFG, INFINITO, autoActivo, autoDisponible, autocomprar, comprarMax, encenderTodo, estadoInicial, tick,
+  AUTOS, AUTOS_BETA, CFG1, INFINITO, autoActivo, autoDisponible, autocomprar, comprarMax, encenderTodo, estadoInicial, tick,
   type Automat, type Pieza, type Regla, type State,
 } from '../src/core'
 import { deserializar, serializar } from '../src/guardado/guardado'
@@ -17,10 +17,10 @@ function apagado(s: State, k: string): State { return { ...s, auto: { ...s.auto,
 // Con todo desbloqueado (Cascada y Mutaciones piden compresiones); sin Compresión automática, que reiniciaría la corrida.
 const rico = apagado(conRed({ memoria: 3 }, {
   energia: new Decimal('1e200'), maxEnergia: new Decimal('1e200'), coloresDesbloqueados: 4,
-  compresiones: Math.max(CFG.cascada.compresiones_para_desbloquear, CFG.mutaciones.compresiones_para_desbloquear),
+  compresiones: Math.max(CFG1.cascada.compresiones_para_desbloquear, CFG1.mutaciones.compresiones_para_desbloquear),
 }), 'compresion_auto')
 /** Solo Cascada y Mutaciones (Caudal y los colores, que van primero, se gastan la Energía: para eso es el margen). */
-const soloMemoria = ['caudal', ...CFG.colores.map((c) => c.id)].reduce(apagado, rico)
+const soloMemoria = ['caudal', ...CFG1.colores.map((c) => c.id)].reduce(apagado, rico)
 /** Un disparo de los autocompradores en el segundo `seg`. */
 const disparo = (s: State, seg = 1) => autocomprar(conAuto(s, { segundos: seg }))
 
@@ -34,7 +34,7 @@ describe('Automatización: interruptores', () => {
     expect(Object.values(mem.mutaciones).some((n) => n > 0)).toBe(true)
 
     expect(disparo(apagado(rico, 'caudal')).caudal).toBe(0)
-    CFG.colores.forEach((c, i) => {
+    CFG1.colores.forEach((c, i) => {
       const t = disparo(apagado(rico, c.id))
       expect(t.colores[i]).toBe(0)
       expect(autoActivo(t, c.id)).toBe(false)
@@ -97,7 +97,7 @@ describe('Automatización: intervalo y cantidad', () => {
 })
 
 describe('Automatización: Compresión', () => {
-  const umbral = Decimal.pow10(CFG.compresion.umbrales_log10[0])
+  const umbral = Decimal.pow10(CFG1.compresion.umbrales_log10[0])
   // Solo la Compresión automática prendida: que los otros no gasten la Energía y la saquen del umbral.
   const lista = { ...encenderTodo(conRed({ memoria: 1 }, { energia: umbral, maxEnergia: umbral }), false), auto: { ...estadoInicial().auto, ...Object.fromEntries(AUTOS.map((k) => [k, k === 'compresion_auto'])) } }
 
@@ -208,7 +208,7 @@ describe('Automatización: guardado', () => {
     const p = plano(s)
     const roto = ida({ ...p, automat: { ...p.automat, intervalo: { ...p.automat.intervalo, caudal: -4, ambar: 2.7 }, cantidad: { ...p.automat.cantidad, coral: 7 },
       compresion: { modo: 'nunca', segundos: -1 }, infinito: { modo: 'ya', log10: -3 } } })
-    expect(roto.automat.intervalo).toMatchObject({ caudal: CFG.automatizacion.intervalo_s, ambar: 2 })
+    expect(roto.automat.intervalo).toMatchObject({ caudal: CFG1.automatizacion.intervalo_s, ambar: 2 })
     expect(roto.automat.cantidad.coral).toBe(0)
     expect(roto.automat.compresion).toEqual({ modo: 'umbral', segundos: 0 })
     expect(roto.automat.infinito).toEqual({ modo: 'llegar', log10: 0, mult: 1 })

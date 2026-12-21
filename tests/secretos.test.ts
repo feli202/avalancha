@@ -1,7 +1,7 @@
 // Logros secretos: la condición de cada uno (secretos.ts) y sus datos (config, cadenas, recompensas).
 import Decimal from 'break_infinity.js'
 import { describe, expect, it } from 'vitest'
-import { CFG, INFINITO, comprar, estadoInicial, tick, type State } from '../src/core'
+import { CFG1, INFINITO, comprar, estadoInicial, tick, type State } from '../src/core'
 import { EFECTOS, FONDOS, MARCOS, PALETAS } from '../src/render/paletas'
 import { en } from '../src/strings/en'
 import { es } from '../src/strings/es'
@@ -22,10 +22,10 @@ describe('datos de los secretos', () => {
     for (const k of SECRETOS) {
       expect(es.logros.secretosLista[k], k).toHaveLength(3)
       expect(en.logros.secretosLista[k], k).toHaveLength(3)
-      expect(CFG.secretos[k].api, k).toMatch(/^[A-Z0-9_]+$/)
+      expect(CFG1.secretos[k].api, k).toMatch(/^[A-Z0-9_]+$/)
       expect(LOGROS[k], `${k} no pisa un logro`).toBeUndefined()
     }
-    expect(new Set(SECRETOS.map((k) => CFG.secretos[k].api)).size).toBe(19)
+    expect(new Set(SECRETOS.map((k) => CFG1.secretos[k].api)).size).toBe(19)
   })
 
   it('cada recompensa existe, tiene nombre y no la da otro logro', () => {
@@ -37,7 +37,7 @@ describe('datos de los secretos', () => {
       expect(es.cosmeticos[tipo][id], `${tipo}:${id}`).toBeDefined()
       expect(usados.has(`${tipo}:${id}`), `${tipo}:${id} repetido`).toBe(false)
       usados.add(`${tipo}:${id}`)
-      if (tipo === 'fondo') expect(CFG.fondos[id], `fondos.${id}`).toBe(k) // config de fondos y de secretos dicen lo mismo
+      if (tipo === 'fondo') expect(CFG1.fondos[id], `fondos.${id}`).toBe(k) // config de fondos y de secretos dicen lo mismo
     }
   })
 
@@ -215,7 +215,7 @@ describe('condiciones', () => {
 
   it('Konami: la secuencia exacta, aunque venga después de otras teclas', () => {
     const { v, ganados } = vigia()
-    const K = CFG.secretos.konami.teclas as string[]
+    const K = CFG1.secretos.konami.teclas as string[]
     v.tecla('KeyX', 'x')
     K.slice(0, -1).forEach((k) => v.tecla(k, ''))
     expect(ganados).toEqual([])

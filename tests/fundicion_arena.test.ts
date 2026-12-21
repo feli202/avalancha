@@ -1,4 +1,4 @@
-// Beta: Fundir en la Arena (sin pantalla de la Fundición) y el resumen de la Capa 1 solo tras la primera Fundición de la partida.
+// Beta: Fundir en la Arena (sin pantalla de la Fundición) y el resumen de la Capa 2 solo tras la primera Fundición de la partida.
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { render } from 'svelte/server'
 import { INFINITO, estadoInicial, type State } from '../src/core'
@@ -37,7 +37,7 @@ describe('botón Fundir en la Arena (beta)', () => {
   })
 })
 
-describe('resumen de la Capa 1 en pop-up', () => {
+describe('resumen de la Capa 2 en pop-up', () => {
   it('sale en la primera Fundición de la partida, con las filas de la vuelta de antes de fundir, y tapa el juego', () => {
     poner({ ...conFundiciones(0), infinitos: 42 })
     fundirHastaElFinal()
@@ -67,7 +67,7 @@ describe('resumen de la Capa 1 en pop-up', () => {
   it('una partida guardada que ya fundió (de antes de este cambio) carga igual y no lo ve al volver a fundir', () => {
     const m = new Map<string, string>()
     const a: Almacen = { leer: (k) => m.get(k) ?? null, escribir: (k, t) => void m.set(k, t) }
-    guardar(a, { estado: conFundiciones(7), guardadoEn: 1.7e12, vistos: { guias: true, capa2: true }, record: 5, logros: {}, beta: MARCA })
+    guardar(a, { estado: conFundiciones(7), guardadoEn: 1.7e12, vistos: { guias: true, capa3: true }, record: 5, logros: {}, beta: MARCA })
     const p = cargar(a, 1.7e12)
     if (!p || p === 'corrupto') throw new Error('no cargó')
     expect(p.estado.fuego.fundiciones).toBe(7)

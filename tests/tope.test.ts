@@ -1,10 +1,10 @@
-// Capa 2, migración (docs/capa2/migracion.md): tope duro de Cristales en 1e308 y partidas que lo pasaron.
+// Capa 3, migración (docs/capa3/migracion.md): tope duro de Cristales en 1e308 y partidas que lo pasaron.
 import Decimal from 'break_infinity.js'
 import { describe, expect, it } from 'vitest'
-import REAL from '../docs/capa2/partidas/mi_partida_fin_capa1.txt?raw'
-import MITAD_CAPA1 from './fixtures/mitad_capa1.json?raw'
+import REAL from '../docs/capa3/partidas/mi_partida_fin_capa2.txt?raw'
+import MITAD_CAPA2 from './fixtures/mitad_capa2.json?raw'
 import {
-  INFINITO, campoInvalido, comprarRed, estadoInicial, finCapa1, gastado, infinito, mejorarEstrato, tick, topeCristales, toparCristales,
+  INFINITO, campoInvalido, comprarRed, estadoInicial, finCapa2, gastado, infinito, mejorarEstrato, tick, topeCristales, toparCristales,
   type State,
 } from '../src/core'
 import type { Almacen } from '../src/guardado/almacen'
@@ -19,20 +19,20 @@ const jsonDe = (base64: string) => new TextDecoder().decode(Uint8Array.from(atob
 const conEstado = (texto: string, cambio: (e: any) => void) => { const d = JSON.parse(texto); cambio(d.estado); return JSON.stringify(d) }
 
 describe('el tope', () => {
-  it('es mayor o igual al umbral del fin de la Capa 1 (si no, el fin no llega nunca: el bug del 99 %)', () => {
+  it('es mayor o igual al umbral del fin de la Capa 2 (si no, el fin no llega nunca: el bug del 99 %)', () => {
     expect(topeCristales(estadoInicial()).gte(INFINITO)).toBe(true)
   })
-  it('un Infinito que lo pasaría deja los Cristales en el tope, y el fin de la Capa 1 llega', () => {
+  it('un Infinito que lo pasaría deja los Cristales en el tope, y el fin de la Capa 2 llega', () => {
     const real = importar(REAL).estado
     const s = infinito({ ...real, cristales: INFINITO.div(10), cristalesTotales: INFINITO.div(10) })
     expect(s.infinitos).toBe(real.infinitos + 1)
     expect(s.cristales.eq(topeCristales(s))).toBe(true)
     expect(s.cristalesTotales.eq(topeCristales(s))).toBe(true)
-    expect(finCapa1(s)).toBe(true)
+    expect(finCapa2(s)).toBe(true)
   })
 })
 
-describe('mi partida real de fin de la Capa 1 (1,4e1672 Cristales)', () => {
+describe('mi partida real de fin de la Capa 2 (1,4e1672 Cristales)', () => {
   const crudo = JSON.parse(jsonDe(REAL)).estado
   const p = importar(REAL)
   const s = p.estado
@@ -41,7 +41,7 @@ describe('mi partida real de fin de la Capa 1 (1,4e1672 Cristales)', () => {
     expect(s.cristales.eq(INFINITO)).toBe(true)
     expect(s.cristalesTotales.eq(INFINITO)).toBe(true)
     expect(gastado(s).lte(INFINITO)).toBe(true)
-    expect(finCapa1(s)).toBe(true)
+    expect(finCapa2(s)).toBe(true)
     expect(campoInvalido(s)).toBe('')
   })
   it('solo baja niveles (nada sube, nada más cambia)', () => {
@@ -103,14 +103,14 @@ describe('mi partida real de fin de la Capa 1 (1,4e1672 Cristales)', () => {
 })
 
 describe('partidas que no llegaron al tope no se tocan', () => {
-  it('mitad de la Capa 1', () => {
-    const p = deserializar(MITAD_CAPA1)
-    const e = JSON.parse(MITAD_CAPA1).estado
+  it('mitad de la Capa 2', () => {
+    const p = deserializar(MITAD_CAPA2)
+    const e = JSON.parse(MITAD_CAPA2).estado
     expect(p.tope).toBeUndefined()
     expect(p.estado.red).toEqual(e.red)
     expect(p.estado.estratos).toEqual(e.estratos)
     expect(p.estado.cristales.eq(Decimal.fromMantissaExponent(e.cristales[0], e.cristales[1]))).toBe(true)
-    const { a, m } = memoria({ [CLAVE]: MITAD_CAPA1 })
+    const { a, m } = memoria({ [CLAVE]: MITAD_CAPA2 })
     cargar(a, 0)
     expect(m.has(COPIA_TOPE)).toBe(false)
   })
@@ -122,18 +122,18 @@ describe('partidas que no llegaron al tope no se tocan', () => {
 
 describe('valores rotos', () => {
   it('1e400 Cristales: al tope', () => {
-    const p = deserializar(conEstado(MITAD_CAPA1, (e) => { e.cristales = [1, 400]; e.cristalesTotales = [1, 400] }))
+    const p = deserializar(conEstado(MITAD_CAPA2, (e) => { e.cristales = [1, 400]; e.cristalesTotales = [1, 400] }))
     expect(p.estado.cristales.eq(INFINITO)).toBe(true)
-    expect(p.tope).toEqual([]) // lo gastado de la mitad de la Capa 1 entra de sobra
+    expect(p.tope).toEqual([]) // lo gastado de la mitad de la Capa 2 entra de sobra
   })
   it('un nivel absurdo (1e9) se devuelve sin recorrerlo de a uno', () => {
-    const p = deserializar(conEstado(MITAD_CAPA1, (e) => { e.cristales = [1, 400]; e.estratos.perm[0] = 1e9 }))
+    const p = deserializar(conEstado(MITAD_CAPA2, (e) => { e.cristales = [1, 400]; e.estratos.perm[0] = 1e9 }))
     expect(p.estado.estratos.perm[0]).toBeLessThan(40)
     expect(gastado(p.estado).lte(INFINITO)).toBe(true)
   })
   it('NaN o Infinity: guardado inválido, el original queda y no se escribe respaldo del tope', () => {
     for (const malo of ['[null, 400]', '["NaN", 400]', '[1, 1e400]']) {
-      const texto = MITAD_CAPA1.replace(/"cristales":\[[^\]]*\]/, `"cristales":${malo}`)
+      const texto = MITAD_CAPA2.replace(/"cristales":\[[^\]]*\]/, `"cristales":${malo}`)
       const { a, m } = memoria({ [CLAVE]: texto })
       expect(cargar(a, 0)).toBe('corrupto')
       expect(m.get(CLAVE)).toBe(texto)

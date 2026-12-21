@@ -2,7 +2,7 @@
   // Lo que flota sobre la pila: "Mientras no estabas" y el guardado dañado. Y Escape y el foco de todas las pantallas.
   // Un solo lenguaje: velo oscuro translúcido, sin cajas, jerarquía por tamaño, números con cifras tabulares.
   import { untrack } from 'svelte'
-  import { CFG, TIPOS, efectoNivel, elegir, fusionables, fusionarTodo, inventarioLleno } from '../core'
+  import { CFG1, TIPOS, efectoNivel, elegir, fusionables, fusionarTodo, inventarioLleno } from '../core'
   import { caraReliquia } from '../render/miniPilas'
   import IconoTipo from './IconoTipo.svelte'
   import * as sonido from './sonido'
@@ -93,7 +93,7 @@
     </div>
   </div>
 {:else if juego.ausencia && juego.ausencia.s.infinitos > 0}
-  <!-- SPEC_CAPA1 §12: desde la Capa 1, una caja con todo lo que ganaste afuera (de todo el juego: la caja de la Arena, no hielo). -->
+  <!-- SPEC_CAPA1 §12: desde la Capa 2, una caja con todo lo que ganaste afuera (de todo el juego: la caja de la Arena, no hielo). -->
   {@const a = juego.ausencia}
   {@const ab = a.s.estratos.abiertos}
   <div class="velo" class:quieto={quieto()} role="presentation" onclick={afuera}>
@@ -119,7 +119,7 @@
           <li>{txt.ausencia.escarcha((a.s.escarcha.logX - a.escarchaAntes).toLocaleString(txt.locale, { maximumFractionDigits: 1 }))}</li>
         {/if}
       </ul>
-      <p class="detalle">{txt.ausencia.regla(CFG.fuera_de_linea.tope_horas, CFG.fuera_de_linea.eficiencia.toLocaleString(txt.locale))}</p>
+      <p class="detalle">{txt.ausencia.regla(CFG1.fuera_de_linea.tope_horas, CFG1.fuera_de_linea.eficiencia.toLocaleString(txt.locale))}</p>
       <button class="accion" use:enfocar onclick={cerrar}>{txt.ausencia.seguir}</button>
     </div>
   </div>
@@ -160,7 +160,7 @@
         <span class="unidad">{txt.ausencia.energia}</span>
       </p>
       <p class="detalle num">
-        {#if a.compresiones > 0}{txt.ausencia.compresiones(a.compresiones)}<span class="sep">·</span>{/if}{txt.ausencia.regla(CFG.fuera_de_linea.tope_horas, CFG.fuera_de_linea.eficiencia.toLocaleString(txt.locale))}
+        {#if a.compresiones > 0}{txt.ausencia.compresiones(a.compresiones)}<span class="sep">·</span>{/if}{txt.ausencia.regla(CFG1.fuera_de_linea.tope_horas, CFG1.fuera_de_linea.eficiencia.toLocaleString(txt.locale))}
       </p>
       <button class="accion" use:enfocar onclick={cerrar}>{txt.ausencia.seguir}</button>
     </div>
@@ -214,7 +214,7 @@
 
   @keyframes fundido { from { opacity: 0; } }
 
-  /* Desde la Capa 1, con más cosas: la misma jerarquía en una caja de la Arena (placa base, hielo.css); es de todo el juego.
+  /* Desde la Capa 2, con más cosas: la misma jerarquía en una caja de la Arena (placa base, hielo.css); es de todo el juego.
      El ancho incluye el relleno y nada se sale de ella (cifras de miles de dígitos, ocho estratos). */
   .ancha { box-sizing: border-box; width: min(34rem, 100% - 2rem); padding: 1.75rem 1.5rem 1.5rem; }
   .ancha > * { max-width: 100%; min-width: 0; }

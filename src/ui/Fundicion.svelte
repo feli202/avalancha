@@ -1,13 +1,13 @@
 <script lang="ts">
-  // Capa 2, fase 3: la Fundición. Pública: en la pantalla de la Capa 2, y la primera vez pregunta con la tabla de qué pasa.
+  // Capa 3, fase 3: la Fundición. Pública: en la pantalla de la Capa 3, y la primera vez pregunta con la tabla de qué pasa.
   // Beta (`arena`): una fila más de la columna de la Arena, debajo del Infinito; bloqueada con su requisito hasta 1e308 Cristales,
-  // siempre pide confirmación, y la primera Fundición de la partida muestra el resumen de la Capa 1 (juego.resumenFundicion).
+  // siempre pide confirmación, y la primera Fundición de la partida muestra el resumen de la Capa 2 (juego.resumenFundicion).
   import { brasasAlFundir, puedeFundir } from '../core'
   import { txt } from '../strings'
   import { ajustes, quieto } from './ajustes.svelte'
   import { entregar } from './foto.svelte'
   import { formato } from './formato'
-  import { caminoCapa2, fundirYa, juego } from './juego.svelte'
+  import { caminoCapa3, fundirYa, juego } from './juego.svelte'
 
   let { arena = false }: { arena?: boolean } = $props()
   const f = txt.fuego
@@ -31,7 +31,7 @@
 <svelte:window onkeydown={(e) => { if (e.key !== 'Escape') return; preguntar = false; if (resumen) cerrarResumen() }} />
 
 {#if arena}
-  <button class="fundir" data-guia="c2_fundicion" class:lista={puede} class:quieto={quieto()} class:calma={ajustes.calma} style:--p={caminoCapa2(s)}
+  <button class="fundir" data-guia="c2_fundicion" class:lista={puede} class:quieto={quieto()} class:calma={ajustes.calma} style:--p={caminoCapa3(s)}
     disabled={!puede || !!juego.cinematica} onclick={fundir}>
     <span class="nombre">
       <svg viewBox="-12 -12 24 24" aria-hidden="true">
@@ -42,7 +42,7 @@
     </span>
     <span class="meta num">
       {#if puede}<b>{f.daria(formato(brasasAlFundir(s)))}</b>{#if !primera}{' · '}{f.hechas(s.fuego.fundiciones)}{/if}
-      {:else}{f.requisitoCorto}{' · '}<b>{txt.progreso(caminoCapa2(s))}</b>{/if}
+      {:else}{f.requisitoCorto}{' · '}<b>{txt.progreso(caminoCapa3(s))}</b>{/if}
     </span>
   </button>
 {:else}
@@ -70,7 +70,7 @@
 {/if}
 
 {#if arena && resumen}
-  <!-- Beta: el resumen de la Capa 1, solo después de la primera Fundición de la partida. -->
+  <!-- Beta: el resumen de la Capa 2, solo después de la primera Fundición de la partida. -->
   <div class="fondo" use:alCuerpo role="presentation" onclick={(e) => e.target === e.currentTarget && cerrarResumen()}>
     <div class="placa fuego tarjeta resumen-pop" role="dialog" aria-modal="true" aria-labelledby="resumen-titulo">
       <h2 id="resumen-titulo">{txt.resumen.subtitulo}</h2>
@@ -136,7 +136,7 @@
   .acciones { display: flex; gap: 0.75rem; flex-wrap: wrap; }
   .acciones .gema { min-height: 2.75rem; padding: 0 1.25rem; font-weight: 600; }
   .secundario { min-height: 2.75rem; padding: 0 1rem; border: 1px solid var(--borde); background: none; color: var(--tenue); font: inherit; cursor: var(--mano, pointer); }
-  /* El resumen de la Capa 1 (el mismo de la pantalla pública de la Capa 2): la foto a la izquierda, las filas a la derecha. */
+  /* El resumen de la Capa 2 (el mismo de la pantalla pública de la Capa 3): la foto a la izquierda, las filas a la derecha. */
   .resumen-pop { width: min(100%, 30rem); }
   .resumen { display: flex; gap: 1rem; align-items: center; }
   .resumen img { width: min(9rem, 30vw); aspect-ratio: 1080 / 1350; object-fit: cover; flex: none; border: 1px solid var(--borde); }

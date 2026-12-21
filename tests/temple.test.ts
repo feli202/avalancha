@@ -1,23 +1,23 @@
-// Pulido de la Capa 2, fase 5 (pulido/calor_temple.md 3): Calentar / Enfriar, ciclos y Temple, Refrigerante, Tiro, Termostato,
-// la Escarcha eterna al enfriar y lo que da el Temple. Contra sim_capa2.py (ref_capa2.py → fixtures/capa2_temple.json).
+// Pulido de la Capa 3, fase 5 (pulido/calor_temple.md 3): Calentar / Enfriar, ciclos y Temple, Refrigerante, Tiro, Termostato,
+// la Escarcha eterna al enfriar y lo que da el Temple. Contra sim_capa3.py (ref_capa3.py → fixtures/capa3_temple.json).
 import Decimal from 'break_infinity.js'
 import { describe, expect, it } from 'vitest'
 import {
-  CFG2, INFINITO, autoDisponible, brasasAlFundir, cambiarModo, comprarRefrigerante, costoRefrigeranteLog10, crecimientoEscarcha, enfriando,
+  CFG3, INFINITO, autoDisponible, brasasAlFundir, cambiarModo, comprarRefrigerante, costoRefrigeranteLog10, crecimientoEscarcha, enfriando,
   estadoInicial, golpeCalor, limitarTermostato, precioFuego, proximoUmbralTemple, puedeEnfriar, tEquilibrio, templadoX, temperar, termostato, tick,
   type State,
 } from '../src/core'
 import { deserializar, serializar, type Partida } from '../src/guardado/guardado'
-import REF from './fixtures/capa2_temple.json'
+import REF from './fixtures/capa3_temple.json'
 
 const i0 = estadoInicial()
-const T0 = CFG2.temperatura.inicial
-const PT = CFG2.pulido.temperatura
+const T0 = CFG3.temperatura.inicial
+const PT = CFG3.pulido.temperatura
 const MARCA = { codigo: 'ABCD2345', desde: 1.71e12 }
 const conFuego = (s: State, f: Partial<State['fuego']>): State => ({ ...s, fuego: { ...s.fuego, fundiciones: 1, ...f } })
 const partida = (estado: State): Partida => ({ estado, guardadoEn: 1.7e12, vistos: {}, record: 0, logros: {}, beta: MARCA })
 
-describe('contra sim_capa2.py', () => {
+describe('contra sim_capa3.py', () => {
   it.each(REF.pasos)('$nombre', (c) => {
     const s = conFuego({ ...i0, granos: 10 ** c.granos_log10, cascada: c.cascada }, {
       brasasTotales: c.Btot, nodos: c.deshielo ? ['frio', 'deshielo'] : ['frio'], horno: { ...i0.fuego.horno, tiro: c.tiro }, refrigerante: c.refrigerante,
@@ -91,23 +91,23 @@ describe('Calentar y Enfriar', () => {
     expect(comprarRefrigerante({ ...s, fuego: { ...s.fuego, nodos: [] } }).fuego.refrigerante).toBe(0)
   })
   it('el próximo umbral de Temple (Lupa y lados de hielo)', () => {
-    const u = CFG2.pulido.temple.umbrales
+    const u = CFG3.pulido.temple.umbrales
     expect(proximoUmbralTemple(conFuego(i0, { temple: 0 }))).toBe(u[0])
     expect(proximoUmbralTemple(conFuego(i0, { temple: u[1] }))).toBe(u[2])
     expect(proximoUmbralTemple(conFuego(i0, { temple: u.at(-1)! }))).toBeUndefined()
   })
   it('la Escarcha eterna cuesta lo del config (más temprano)', () => {
-    expect(precioFuego('frio')).toBe(CFG2.red_fuego.frio.precio)
+    expect(precioFuego('frio')).toBe(CFG3.red_fuego.frio.precio)
   })
 })
 
 describe('Termostato', () => {
   const s0 = conFuego({ ...i0, granos: 1e12, energia: new Decimal(1), colores: [5, 0, 0, 0], caudal: 3 },
-    { brasasTotales: 600, nodos: ['frio'], fundiciones: CFG2.pulido.hitos.termostato })
+    { brasasTotales: 600, nodos: ['frio'], fundiciones: CFG3.pulido.hitos.termostato })
   const prendido = { ...s0, auto: { ...s0.auto, termostato: true } }
   it('se gana con su hito y pide Enfriar', () => {
     expect(autoDisponible(s0, 'termostato')).toBe(true)
-    expect(autoDisponible({ ...s0, fuego: { ...s0.fuego, fundiciones: CFG2.pulido.hitos.termostato - 1 } }, 'termostato')).toBe(false)
+    expect(autoDisponible({ ...s0, fuego: { ...s0.fuego, fundiciones: CFG3.pulido.hitos.termostato - 1 } }, 'termostato')).toBe(false)
     expect(autoDisponible({ ...s0, fuego: { ...s0.fuego, nodos: [] } }, 'termostato')).toBe(false)
   })
   it('alterna solo con los umbrales del jugador y cierra ciclos', () => {

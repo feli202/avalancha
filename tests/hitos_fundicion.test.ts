@@ -1,27 +1,27 @@
-// Pulido de la Capa 2: los hitos de Fundición (docs/capa2/pulido/hitos_autocompradores.md). Uno por hito, el guardado (las
+// Pulido de la Capa 3: los hitos de Fundición (docs/capa3/pulido/hitos_autocompradores.md). Uno por hito, el guardado (las
 // partidas que ya tienen Fundiciones los tienen al cargar) y una vuelta entera jugada solo por los automáticos.
 import Decimal from 'break_infinity.js'
 import { describe, expect, it } from 'vitest'
-import REAL from '../docs/capa2/partidas/mi_partida_fin_capa1.txt?raw'
+import REAL from '../docs/capa3/partidas/mi_partida_fin_capa2.txt?raw'
 import {
-  AUTOS, CFG, CFG1, CFG2, HITOS, LISTA_HITOS, NODOS, NIVEL_MAX_RED, autoDisponible, autocomprar, comprarRedSolo, costoRedLog10, estadoInicial,
+  AUTOS, CFG1, CFG2, CFG3, HITOS, LISTA_HITOS, NODOS, NIVEL_MAX_RED, autoDisponible, autocomprar, comprarRedSolo, costoRedLog10, estadoInicial,
   fundir, infinito, maxCascada, maxMutacion, nivelRed, puedeComprarRed, proximoHito, tick, tieneHito, type Hito, type State,
 } from '../src/core'
 import { deserializar, importar, serializar, type Partida } from '../src/guardado/guardado'
 
 const MARCA = { codigo: 'ABCD2345', desde: 1.71e12 }
-const COMPRESIONES = CFG.compresion.umbrales_log10.length
+const COMPRESIONES = CFG1.compresion.umbrales_log10.length
 const i0 = estadoInicial()
 /** Un estado con `f` Fundiciones hechas (y lo demás de una partida nueva). */
 const con = (f: number, s: State = i0): State => ({ ...s, fuego: { ...s.fuego, fundiciones: f } })
 const prender = (s: State, ...ks: string[]): State => ({ ...s, auto: { ...s.auto, ...Object.fromEntries(ks.map((k) => [k, true])) } })
-/** La partida real de fin de la Capa 1 (1e308 Cristales totales) con `f` Fundiciones: lista para fundir. */
+/** La partida real de fin de la Capa 2 (1e308 Cristales totales) con `f` Fundiciones: lista para fundir. */
 const real = (f: number) => con(f, importar(REAL).estado)
 const partida = (estado: State): Partida => ({ estado, guardadoEn: 1.7e12, vistos: {}, record: 0, logros: {}, beta: MARCA })
 
 describe('Hitos de Fundición: la escalera', () => {
   it('en orden, cada uno con su cantidad de Fundiciones del config', () => {
-    expect(LISTA_HITOS).toEqual(Object.keys(CFG2.pulido.hitos))
+    expect(LISTA_HITOS).toEqual(Object.keys(CFG3.pulido.hitos))
     const n = LISTA_HITOS.map((h) => HITOS[h])
     expect(n).toEqual([...n].sort((a, b) => a - b))
   })
@@ -54,7 +54,7 @@ describe('Hito 1: la Red hasta nv4 y el Infinito automático', () => {
     expect(Object.keys(NODOS).some((id) => puedeComprarRed(s, id))).toBe(false)
   })
   it('en buen orden: lo más barato primero (con la prioridad del bot)', () => {
-    const pr = CFG1.red.prioridad_bot
+    const pr = CFG2.red.prioridad_bot
     const s = { ...con(1), cristales: new Decimal(1e4) }
     const t = comprarRedSolo(s)
     const comprados = Object.keys(NODOS).filter((id) => nivelRed(t, id) > nivelRed(s, id))
@@ -76,7 +76,7 @@ describe('Hito 2: Estratos (Permeabilidad y Presión) y los estratos abiertos', 
   it('con el nodo Estratos, los 8 se abren llenos en el primer tick de la vuelta', () => {
     const s = tick(prender({ ...con(HITOS.estratos_auto), cristales: Decimal.pow10(60), cristalesTotales: Decimal.pow10(60) }, 'red'), 1)
     expect(nivelRed(s, 'estratos')).toBe(NIVEL_MAX_RED)
-    expect(tick(s, 1).estratos.abiertos).toBe(CFG1.estratos.cantidad)
+    expect(tick(s, 1).estratos.abiertos).toBe(CFG2.estratos.cantidad)
   })
 })
 
@@ -122,7 +122,7 @@ describe('Hito 5: compresiones, Cascada y Mutaciones al máximo', () => {
   })
   it('y cada Infinito de la vuelta', () => {
     const s = fundir(real(HITOS.compresiones))
-    const t = infinito({ ...s, energia: Decimal.pow10(CFG.infinito_log10), maxEnergia: Decimal.pow10(CFG.infinito_log10) })
+    const t = infinito({ ...s, energia: Decimal.pow10(CFG1.infinito_log10), maxEnergia: Decimal.pow10(CFG1.infinito_log10) })
     expect(t.infinitos).toBe(s.infinitos + 1)
     al(t)
   })
@@ -130,7 +130,7 @@ describe('Hito 5: compresiones, Cascada y Mutaciones al máximo', () => {
 
 describe('Hito 16: cada vuelta arranca con 1e50 Cristales', () => {
   it('desde la Fundición que lo gana', () => {
-    const e = CFG2.pulido.hitos_cristales_log10
+    const e = CFG3.pulido.hitos_cristales_log10
     expect(fundir(real(HITOS.cristales_1e50 - 2)).cristales.eq(0)).toBe(true)
     const s = fundir(real(HITOS.cristales_1e50 - 1))
     expect(s.cristales.log10()).toBeCloseTo(e, 9)
@@ -167,12 +167,12 @@ describe('Hitos de Fundición: guardado', () => {
 
 describe('Una vuelta completa con los hitos 1–16, solo con los automáticos', () => {
   it('funde, arranca con todo lo de los hitos y vuelve a fundir sola', () => {
-    // La partida real de fin de la Capa 1 con 15 Fundiciones, ningún nodo de fuego y la carga 2 de los Defectos (completos desde
+    // La partida real de fin de la Capa 2 con 15 Fundiciones, ningún nodo de fuego y la carga 2 de los Defectos (completos desde
     // el inicio de la vuelta: así se abre la Escarcha y con ella el anillo 3). Todos los automáticos prendidos.
     const r = real(HITOS.cristales_1e50 - 1)
     let s = fundir(prender({ ...r, fuego: { ...r.fuego, cargas: r.fuego.cargas.map(() => 2) } }, ...AUTOS))
     expect(s.fuego.fundiciones).toBe(HITOS.cristales_1e50)
-    expect(s.cristales.log10()).toBeCloseTo(CFG2.pulido.hitos_cristales_log10, 9)
+    expect(s.cristales.log10()).toBeCloseTo(CFG3.pulido.hitos_cristales_log10, 9)
     expect(s.compresiones).toBe(COMPRESIONES)
     let t = 0, red4 = false, estratos = 0, escarcha = 0
     while (s.fuego.fundiciones === HITOS.cristales_1e50 && t < 6 * 3600) {
@@ -184,10 +184,10 @@ describe('Una vuelta completa con los hitos 1–16, solo con los automáticos', 
     }
     expect(s.fuego.fundiciones).toBe(HITOS.cristales_1e50 + 1) // la Fundición automática
     expect(red4).toBe(true) // la Red llegó entera a nv4
-    expect(estratos).toBe(CFG1.estratos.cantidad)
+    expect(estratos).toBe(CFG2.estratos.cantidad)
     expect(escarcha).toBeGreaterThan(0)
     // La vuelta nueva arranca otra vez con los hitos.
-    expect(s.cristales.log10()).toBeCloseTo(CFG2.pulido.hitos_cristales_log10, 9)
+    expect(s.cristales.log10()).toBeCloseTo(CFG3.pulido.hitos_cristales_log10, 9)
     expect(s.compresiones).toBe(COMPRESIONES)
   })
 })

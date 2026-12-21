@@ -1,14 +1,14 @@
 import Decimal from 'break_infinity.js'
 import { describe, expect, it } from 'vitest'
 import {
-  CFG, CFG1, puntoRuptura, autoActivo, brilloEscarcha, costoMejoraEscarcha, crecerEscarcha, crecimientoEscarcha, densidad,
+  CFG1, CFG2, puntoRuptura, autoActivo, brilloEscarcha, costoMejoraEscarcha, crecerEscarcha, crecimientoEscarcha, densidad,
   INFINITO, estadoInicial, fueraDeLinea, infinito, mejorarEscarcha, produccion, puedeRomperEscarcha, romperEscarcha, tick, type State,
 } from '../src/core'
 import { deserializar, serializar } from '../src/guardado/guardado'
-// Lo escribe `python balance/ref_escarcha.py` con el bloque de escarcha de play_arena y Player.esc_params de sim_capa1.py.
+// Lo escribe `python balance/ref_escarcha.py` con el bloque de escarcha de play_arena y Player.esc_params de sim_capa2.py.
 import SIM from './fixtures/escarcha_sim.json'
 
-const sinAutos = Object.fromEntries(Object.keys(CFG.autocompradores).map((k) => [k, false]))
+const sinAutos = Object.fromEntries(Object.keys(CFG1.autocompradores).map((k) => [k, false]))
 const con = (c: (typeof SIM)[number]): State => {
   const s = estadoInicial()
   return {
@@ -21,7 +21,7 @@ const con = (c: (typeof SIM)[number]): State => {
 
 describe('Escarcha', () => {
   for (const c of SIM)
-    it(`igual que sim_capa1.py tras 1 h con el mismo estado: ${c.nombre} (logX, Esquirlas, g, P, m)`, () => {
+    it(`igual que sim_capa2.py tras 1 h con el mismo estado: ${c.nombre} (logX, Esquirlas, g, P, m)`, () => {
       let s = con(c)
       expect(crecimientoEscarcha(s)).toBeCloseTo(c.g, 12)
       expect(puntoRuptura(s)).toBeCloseTo(c.H, 9) // H del sim = Punto de ruptura
@@ -76,7 +76,7 @@ describe('Escarcha', () => {
     const s = estadoInicial()
     const casi: State = {
       ...s, auto: sinAutos, granos: 1e6,
-      estratos: { ...s.estratos, abiertos: 8, s: [200, 190, 180, 170, 160, 150, 140, CFG1.estratos.meta_1_1_estrato8_log10] },
+      estratos: { ...s.estratos, abiertos: 8, s: [200, 190, 180, 170, 160, 150, 140, CFG2.estratos.meta_1_1_estrato8_log10] },
       defectos: { ...s.defectos, completos: ['vacancia', 'dislocacion', 'macla'] },
     }
     expect(tick(casi, 1).escarcha.abierta).toBe(false)
@@ -87,7 +87,7 @@ describe('Escarcha', () => {
   })
 
   it('romper: solo en el Punto de ruptura, da ⌊P / div⌋ Esquirlas y logX vuelve a logX_tras_romper', () => {
-    const E = CFG1.escarcha, P = E.punto_ruptura
+    const E = CFG2.escarcha, P = E.punto_ruptura
     const s = abierta(P - 1)
     expect(romperEscarcha(s)).toBe(s) // todavía no llegó
     const listo = abierta(P)
@@ -98,7 +98,7 @@ describe('Escarcha', () => {
   })
 
   it('mejoras: cuestan 10^round(c0 + paso × L) Esquirlas', () => {
-    const M = CFG1.escarcha.mejoras, precio = (k: 'crecimiento' | 'brillo' | 'umbral', L: number) => 10 ** Math.round(M[k].c0 + M[k].paso * L)
+    const M = CFG2.escarcha.mejoras, precio = (k: 'crecimiento' | 'brillo' | 'umbral', L: number) => 10 ** Math.round(M[k].c0 + M[k].paso * L)
     const pago = precio('crecimiento', 0) + precio('brillo', 0)
     const s = { ...abierta(0), escarcha: { ...abierta(0).escarcha, esquirlas: pago } }
     expect(costoMejoraEscarcha(s, 'crecimiento')).toBe(precio('crecimiento', 0))
@@ -112,7 +112,7 @@ describe('Escarcha', () => {
   it('fuera de línea crece con el tiempo que cuenta (×eficiencia), y se guarda', () => {
     const s = abierta(10)
     const a = fueraDeLinea(s, 3600)
-    expect(a.s.escarcha.logX).toBeCloseTo(10 + 3600 * CFG.fuera_de_linea.eficiencia * crecimientoEscarcha(s), 6)
+    expect(a.s.escarcha.logX).toBeCloseTo(10 + 3600 * CFG1.fuera_de_linea.eficiencia * crecimientoEscarcha(s), 6)
     expect(a.escarchaAntes).toBe(10)
     const p = deserializar(serializar({ estado: a.s, guardadoEn: 0, vistos: {}, record: 0, logros: {} }))
     expect(p.estado.escarcha).toEqual(a.s.escarcha)

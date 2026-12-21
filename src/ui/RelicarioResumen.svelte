@@ -1,10 +1,10 @@
 <script lang="ts">
-  // Capa 2 (pulido/limpieza.md): desde la primera Fundición el Relicario es un resumen; el inventario se ve (sin tocar: ahí se fusionan). Las
+  // Capa 3 (pulido/limpieza.md): desde la primera Fundición el Relicario es un resumen; el inventario se ve (sin tocar: ahí se fusionan). Las
   // engarzadas son cristales de hielo puestos en una banda de hierro al rojo (el fuego las multiplica); abajo, la cuenta de qué
   // las multiplica (Recocido del Horno, Temple y el sector del Motor, cada fila lleva a su pantalla) y lo que llega a la Arena.
   // Fusionar y engarzar las mejores son automáticos (núcleo, relicarioResumen); el tipo de la reliquia nueva se sigue eligiendo.
   import {
-    CFG2, TIPOS, casilleros, efectoNivel, efectoTipo, elegir, equipadas, escalon, espacios, extraSector, fuegoRelX, relicarioFuego, sectorAbierto, templadoX, tieneFuego,
+    CFG3, TIPOS, casilleros, efectoNivel, efectoTipo, elegir, equipadas, escalon, espacios, extraSector, fuegoRelX, relicarioFuego, sectorAbierto, templadoX, tieneFuego,
   } from '../core'
   import { caraReliquia } from '../render/miniPilas'
   import { txt } from '../strings'
@@ -49,14 +49,14 @@
 <section class="resumen" aria-label={txt.cristal.pantallas.relicario}>
   <div class="banda" data-guia="c2_relicario" role="list" aria-label={rr.titulo}>
     {#each huecos as p, i (p?.id ?? `v${i}`)}
-      <figure class="engarce" class:vacio={!p} style:--c={p ? color(p.nivel + (lava ? CFG2.red_fuego.engarces2.niveles : 0)) : undefined} role="listitem"
+      <figure class="engarce" class:vacio={!p} style:--c={p ? color(p.nivel + (lava ? CFG3.red_fuego.engarces2.niveles : 0)) : undefined} role="listitem"
         aria-label={p ? r.pieza(nombre(p.tipo), grado(p.nivel)) : r.vacio}>
         <span class="gema-rel">{#if p}{@render cara(p)}<span class="emblema"><IconoTipo tipo={p.tipo} halo={color(p.nivel)} /></span>{/if}</span>
         {#if p}
           <figcaption>
             <b>{nombre(p.tipo)}</b>
             <span class="grado" style:color={color(p.nivel)}>{grado(p.nivel)}</span>
-            <small>{r.tipos[p.tipo][1](efectoNivel(p.tipo, p.nivel + (lava ? CFG2.red_fuego.engarces2.niveles : 0)))}</small>
+            <small>{r.tipos[p.tipo][1](efectoNivel(p.tipo, p.nivel + (lava ? CFG3.red_fuego.engarces2.niveles : 0)))}</small>
           </figcaption>
         {/if}
       </figure>
@@ -122,7 +122,7 @@
   small { color: var(--apagado); font-size: 0.8125rem; text-align: center; text-wrap: balance; }
   ul { margin: 0; padding: 0; list-style: none; }
 
-  /* La banda: hierro forjado al rojo con las reliquias engastadas (el hielo de la Capa 1 puesto en el fuego de la Capa 2). */
+  /* La banda: hierro forjado al rojo con las reliquias engastadas (el hielo de la Capa 2 puesto en el fuego de la Capa 3). */
   .banda {
     position: relative; display: flex; justify-content: center; gap: clamp(1rem, 4vw, 3rem); padding: 1.1rem clamp(1.5rem, 5vw, 3.5rem) 0.8rem;
     background:

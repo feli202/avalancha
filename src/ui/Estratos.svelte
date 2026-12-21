@@ -4,7 +4,7 @@
   // física en un worker que solo vive mientras esta pantalla está abierta) y al costado la ficha del estrato elegido.
   import Decimal from 'break_infinity.js'
   import {
-    CFG1, CFG2, ESTRATOS, autoDisponible, MEJORAS_HORNO, abrirEstrato, costoAbrir, costoHorno, costoMejora, cristalesDe, densidad, hayEstratos,
+    CFG2, CFG3, ESTRATOS, autoDisponible, MEJORAS_HORNO, abrirEstrato, costoAbrir, costoHorno, costoMejora, cristalesDe, densidad, hayEstratos,
     hornoEncendido, lleno, mejorarEstrato, mejorarHorno, presion, presionEstrato, puedeAbrir, puedeMejorar, puedeMejorarHorno, templadoX, tieneFuego, tiroX,
     vidrioPorSegundo, type MejoraEstrato, type MejoraHorno, PIEZAS, autoActivo, comprarPieza, opticaCargas, costoPieza, fuerzaEspejo, nivelOptica, piezaAbierta,
     prismaX, puedeComprarPieza, type PiezaOptica,
@@ -22,20 +22,20 @@
   import * as sonido from './sonido'
   import PiezaOpticaDibujo from './PiezaOptica.svelte'
 
-  const E = CFG1.estratos
+  const E = CFG2.estratos
   const t = txt.cristal.estratos
   const h = txt.fuego.horno
   /** Los autocompradores de la ficha (los mismos interruptores que Automatización). */
   const AUTOS_ESTRATOS = ['estratos_perm', 'estratos_pres']
-  const HM = CFG2.horno.mejoras
-  /** Capa 2: el estrato 9 (el Horno) se elige como uno más, debajo del 8. */
+  const HM = CFG3.horno.mejoras
+  /** Capa 3: el estrato 9 (el Horno) se elige como uno más, debajo del 8. */
   const FONDO = ESTRATOS
   const conHorno = $derived(tieneFuego(juego.s, 'estratos'))
   /** Lo que da cada mejora del Horno en el nivel L (para "×a → ×b"). */
   const conNivel = (k: MejoraHorno, L: number) => ({ ...juego.s, fuego: { ...juego.s.fuego, horno: { ...juego.s.fuego.horno, [k]: L } } })
   // Tiro: lo que acelera Calentar (el Temple); Recocido (ex Templado): las reliquias, ya con el Temple.
   const valorHorno = (k: MejoraHorno, L: number) =>
-    k === 'temperatura' ? HM.temperatura.x ** L : k === 'tiro' ? tiroX(conNivel(k, L)) : k === 'crisol' ? CFG2.fundicion.M_B + HM.crisol.suma * L
+    k === 'temperatura' ? HM.temperatura.x ** L : k === 'tiro' ? tiroX(conNivel(k, L)) : k === 'crisol' ? CFG3.fundicion.M_B + HM.crisol.suma * L
       : k === 'calor_latente' ? HM.calor_latente.K * L : templadoX(conNivel(k, L))
   const efectoHorno = (k: MejoraHorno, L: number) => {
     const f = k === 'calor_latente' ? formato : formatoMult // los K, enteros
@@ -43,7 +43,7 @@
   }
   // Pulido fase 6: la Óptica, debajo de las mejoras del Horno. Lo que da cada pieza en el nivel L (para "×a → ×b").
   const o = txt.fuego.optica
-  const OP = CFG2.pulido.optica
+  const OP = CFG3.pulido.optica
   const conPieza = (p: PiezaOptica, L: number) => ({ ...juego.s, fuego: { ...juego.s.fuego, optica: { ...juego.s.fuego.optica, [p]: L - opticaCargas(juego.s, p) } } }) // L: el nivel que rinde (con las cargas 4)
   const valorPieza = (p: PiezaOptica, L: number) =>
     p === 'lupa' ? 1 + OP.lupa.x * Math.sqrt(L) : p === 'prisma' ? prismaX(conPieza(p, L)) : p === 'espejo' ? fuerzaEspejo(conPieza(p, L)) : 1 - OP.lente.q ** L
@@ -54,7 +54,7 @@
       .filter(Boolean).join(' · ')
   }
   const abrePieza = (p: PiezaOptica) =>
-    p === 'lupa' ? o.abre.lupa(formato(CFG2.pulido.temple.umbrales[0])) : o.abre[p]?.(txt.fuego.nombres[p === 'espejo' ? 'ruptura' : 'frio']) ?? ''
+    p === 'lupa' ? o.abre.lupa(formato(CFG3.pulido.temple.umbrales[0])) : o.abre[p]?.(txt.fuego.nombres[p === 'espejo' ? 'ruptura' : 'frio']) ?? ''
   function estadoPieza(p: PiezaOptica) {
     if (!nivelOptica(s, p)) return ''
     const sector = txt.fuego.motor.sectores[s.fuego.lupa]
@@ -231,7 +231,7 @@
             <span class="costo num">{formato(costoMejora(s, 'pres', foco), true)}</span>
           </button>
           {#if autoDisponible(s, AUTOS_ESTRATOS[0])}
-            <!-- Capa 2 (beta): acceso a los autocompradores de la Automatización (el mismo interruptor) -->
+            <!-- Capa 3 (beta): acceso a los autocompradores de la Automatización (el mismo interruptor) -->
             <div class="autos">
               {#each AUTOS_ESTRATOS as k, i (k)}
                 <button class="auto" style:--c={i ? 'var(--ambar)' : 'var(--hielo)'} role="switch" aria-checked={s.auto[k]} aria-label={txt.autoDe(nombreAuto(k))}
@@ -348,7 +348,7 @@
   .abrir { min-height: 3.5rem; font-size: 1.0625rem; }
   .ficha p { text-align: left; }
 
-  /* Capa 2: la ficha del Horno, en brasa. Las 5 mejoras en una lista que scrollea sola si no entra. */
+  /* Capa 3: la ficha del Horno, en brasa. Las 5 mejoras en una lista que scrollea sola si no entra. */
   h2.brasa, dd.brasa { color: #ffb070; }
   h2.brasa { text-shadow: 0 0 14px rgb(255 140 50 / 0.5); }
   ul.horno { display: grid; gap: 0.4rem; margin: 0; padding: 0; list-style: none; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }

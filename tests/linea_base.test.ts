@@ -4,10 +4,10 @@ import { describe, expect, it } from 'vitest'
 import { deserializar, importar, serializar } from '../src/guardado/guardado'
 import Decimal from 'break_infinity.js'
 import { produccion, caudal, valor, tick, comprimir, infinito, fundir, entrarDefecto, INFINITO, NODOS_FUEGO, DEFECTOS } from '../src/core'
-import REAL from '../docs/capa2/partidas/mi_partida_fin_capa1.txt?raw'
+import REAL from '../docs/capa3/partidas/mi_partida_fin_capa2.txt?raw'
 import TRABADA from './fixtures/partida_trabada.txt?raw'
-import MITAD from './fixtures/mitad_capa1.json?raw'
-import CAPA0 from './fixtures/guardado_capa0_infinito.json?raw'
+import MITAD from './fixtures/mitad_capa2.json?raw'
+import CAPA1 from './fixtures/guardado_capa1_infinito.json?raw'
 
 const nodo: any = globalThis as any
 const { readFileSync, writeFileSync } = await import('node:fs' as string)
@@ -40,8 +40,8 @@ function resumen(p: ReturnType<typeof deserializar>) {
   }
 }
 const PARTIDAS: Record<string, () => ReturnType<typeof deserializar>> = {
-  mi_partida_fin_capa1: () => importar(REAL), partida_trabada: () => importar(TRABADA),
-  mitad_capa1: () => deserializar(MITAD), guardado_capa0_infinito: () => deserializar(CAPA0),
+  mi_partida_fin_capa2: () => importar(REAL), partida_trabada: () => importar(TRABADA),
+  mitad_capa2: () => deserializar(MITAD), guardado_capa1_infinito: () => deserializar(CAPA1),
 }
 
 describe('línea de base de partidas', () => {

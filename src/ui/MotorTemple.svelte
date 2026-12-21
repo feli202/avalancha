@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Pulido de la Capa 2: la sección Temple del Motor (docs/capa2/pulido/motor.md). Cuánto Temple hay, qué da (Brasas al fundir
+  // Pulido de la Capa 3: la sección Temple del Motor (docs/capa3/pulido/motor.md). Cuánto Temple hay, qué da (Brasas al fundir
   // y reliquias), el próximo umbral y el Termostato si ya está. La banda usa los colores de revenido del acero (paja, bronce,
   // violeta, azul): el color que toma el metal según cuánto se templó. Calentar / Enfriar y el medidor del ciclo están en el
   // Corazón (Temple.svelte), debajo del iris.

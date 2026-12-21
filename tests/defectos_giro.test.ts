@@ -1,14 +1,14 @@
-// Pulido de la Capa 2: Defectos con giro (docs/capa2/pulido/defectos_giro.md). Carga 4 combinada con su pareja, carga 5
+// Pulido de la Capa 3: Defectos con giro (docs/capa3/pulido/defectos_giro.md). Carga 4 combinada con su pareja, carga 5
 // fundida con una regla de calor, premios de Óptica y del ciclo térmico, y las cargas ya hechas se conservan.
 import { describe, expect, it } from 'vitest'
 import {
-  CFG1, CFG2, DEFECTOS, calorPila, calorProduccionLog10, cascadaX, colorSinEfecto, costoPieza, coloresX, densidadFija, densidadX,
+  CFG2, CFG3, DEFECTOS, calorPila, calorProduccionLog10, cascadaX, colorSinEfecto, costoPieza, coloresX, densidadFija, densidadX,
   derrumbesTope, ecoTempleX, enVidrio, enfriando, estadoInicial, falta, fatigaLog10, nivelOptica, nivelesRefrigerante, pareja,
   presionX, reglaCalor, sinMutaciones, sinPresion, tEquilibrio, type DefectoId, type State,
 } from '../src/core'
 import { deserializar, serializar, type Partida } from '../src/guardado/guardado'
 
-const D = CFG1.defectos, PD = CFG2.pulido.defectos
+const D = CFG2.defectos, PD = CFG3.pulido.defectos
 const i0 = estadoInicial()
 const conCargas = (c: Partial<Record<DefectoId, number>>) => DEFECTOS.map((d) => c[d] ?? 0)
 const beta = (c: Partial<Record<DefectoId, number>> = {}, x: Partial<State['fuego']> = {}): State => ({

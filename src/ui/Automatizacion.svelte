@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Correcciones Capa 1, bloque 10: el panel de Automatización. Organizado como los autocompradores de Antimatter Dimensions
+  // Correcciones Capa 2, bloque 10: el panel de Automatización. Organizado como los autocompradores de Antimatter Dimensions
   // (una fila por autocomprador con su interruptor y sus ajustes; los reinicios aparte). Estética neutra, como la barra de
   // capas (es de todo el juego); cada fila lleva el detalle de lo que automatiza: los de la Arena su color y su ícono, el
   // Infinito y sus reliquias el hielo de la Cristalización.
@@ -7,7 +7,7 @@
   // Aparecen los que el jugador tiene, más el siguiente de la capa como silueta. Pantalla fija: solo scrollea cada lista.
   import { flip } from 'svelte/animate'
   import {
-    AUTOS_BETA, CFG, CFG2, COMPRAS_AUTO, limitarTermostato, HITOS, MODOS, brasasAlFundir, esquirlasAlRomper, cristalesAlInfinito, encenderTodo, fusionAutomatica, fusionInfinito, infinitoRoto, relicarioFuego,
+    AUTOS_BETA, CFG1, CFG3, COMPRAS_AUTO, limitarTermostato, HITOS, MODOS, brasasAlFundir, esquirlasAlRomper, cristalesAlInfinito, encenderTodo, fusionAutomatica, fusionInfinito, infinitoRoto, relicarioFuego,
     type Automat, type Cantidad, type Hito, type Regla,
   } from '../core'
   import { txt } from '../strings'
@@ -35,7 +35,7 @@
     lupa: '#ffd59a', // el vidrio
   }
 
-  const beta = true // desde la 2.0 la Capa 2 es pública
+  const beta = true // desde la 2.0 la Capa 3 es pública
   // "Configurar" de la nota de la primera reliquia automática: abre en la pestaña de la Cristalización.
   if (juego.irReliquia) ajustes.pestanaAutomat = 'cristalizacion'
   const pestanas = $derived(pestanasDeCapas(s, beta))
@@ -43,9 +43,9 @@
   const columnas = $derived(gruposVisibles(s, beta, activa))
   const tiene = (k: string) => tieneAuto(s, beta, k)
   const POR_MEMORIA: Record<string, number> = { cascada: 2, mutaciones: 3, infinito: 4 }
-  // Los de la Capa 2 se abren con su hito de Fundición (core/hitos.ts).
+  // Los de la Capa 3 se abren con su hito de Fundición (core/hitos.ts).
   const HITO_DE: Record<string, Hito> = { red: 'red_auto', estratos_perm: 'estratos_auto', estratos_pres: 'estratos_auto', escarcha_mejoras: 'escarcha_auto', fundicion: 'fundicion_auto', termostato: 'termostato', lupa: 'lupa_auto' }
-  const desbloqueo = (k: string) => (beta && k in HITO_DE ? a.fundiciones(HITOS[HITO_DE[k]]) : k === 'fundicion' ? a.memoriaEterna : k === 'escarcha' ? a.deshielo : k === 'escarcha_mejoras' ? a.deshieloFuego : k in POR_MEMORIA ? a.memoria(POR_MEMORIA[k]) : a.bloqueado(CFG.autocompradores[k]))
+  const desbloqueo = (k: string) => (beta && k in HITO_DE ? a.fundiciones(HITOS[HITO_DE[k]]) : k === 'fundicion' ? a.memoriaEterna : k === 'escarcha' ? a.deshielo : k === 'escarcha_mejoras' ? a.deshieloFuego : k in POR_MEMORIA ? a.memoria(POR_MEMORIA[k]) : a.bloqueado(CFG1.autocompradores[k]))
 
   const alternar = (k: string) => (juego.s = { ...juego.s, auto: { ...juego.s.auto, [k]: !juego.s.auto[k] } })
   const automat = (cambio: Partial<Automat>) => (juego.s = { ...juego.s, automat: { ...juego.s.automat, ...cambio } })
@@ -134,8 +134,8 @@
                       {@render interruptor(k)}
                     {:else if si}
                       <label class="campo">{a.cada}
-                        <input type="number" inputmode="numeric" min={CFG.automatizacion.intervalo_s} max={MAX_S} value={s.automat.intervalo[k]}
-                          onchange={(e) => automat({ intervalo: { ...juego.s.automat.intervalo, [k]: num(e, CFG.automatizacion.intervalo_s) } })} />{a.seg}
+                        <input type="number" inputmode="numeric" min={CFG1.automatizacion.intervalo_s} max={MAX_S} value={s.automat.intervalo[k]}
+                          onchange={(e) => automat({ intervalo: { ...juego.s.automat.intervalo, [k]: num(e, CFG1.automatizacion.intervalo_s) } })} />{a.seg}
                       </label>
                       <div class="cantidad" role="radiogroup" aria-label="{a.cantidad} · {nombreAuto(k)}">
                         {#each CANTIDADES as c (c)}
@@ -176,7 +176,7 @@
                               e.currentTarget.value = verFactor(juego.s.automat.termostato[q as 'alto' | 'bajo']) }} />{a.delEquilibrio}
                         </label>
                       {/each}
-                      <small class="nota">{a.termostatoNota(verFactor(CFG2.pulido.temperatura.alto), verFactor(CFG2.pulido.temperatura.bajo))}</small>
+                      <small class="nota">{a.termostatoNota(verFactor(CFG3.pulido.temperatura.alto), verFactor(CFG3.pulido.temperatura.bajo))}</small>
                     {:else if si && k === 'escarcha_mejoras'}
                       <small class="nota">{a.escarchaMejorasNota}</small>
                     {:else if si && k === 'fundicion'}

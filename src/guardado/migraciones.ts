@@ -8,7 +8,7 @@ export const MIGRACIONES: Migracion[] = [
     // 2: estadísticas y logros (hito 5b). Los granos de corridas pasadas no se sabían: arranca con los de esta.
     if (typeof d.estado === 'object' && d.estado) { d.estado = { granosTotales: d.estado.granos, mejorCorrida: 0, compresionesSinAmbar: 0, ...d.estado }; d.logros = {} }
   } },
-  // 3: Capa 2 (Cristalización). Los campos nuevos los pone completar(); el Infinito de la Capa 1 (Arena) se cobra en deserializar.
+  // 3: Capa 3 (Cristalización). Los campos nuevos los pone completar(); el Infinito de la Capa 2 (Arena) se cobra en deserializar.
   { capa: 2, desde: 2, hasta: 3, paso(d) {
     // Guardados del desarrollo del hito 5b (código a medio recargar): versión 2 sin logros.
     if (d.logros === undefined) d.logros = {}

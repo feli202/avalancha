@@ -1,4 +1,4 @@
-// Los 24 logros de la Capa 0: cada uno con textos, mini pila y una recompensa cosmética; 8 de cada tipo, sin repetir.
+// Los 24 logros de la Capa 1: cada uno con textos, mini pila y una recompensa cosmética; 8 de cada tipo, sin repetir.
 import { describe, expect, it } from 'vitest'
 import { estadoInicial } from '../src/core'
 import { EFECTOS, MARCOS, PALETAS } from '../src/render/paletas'
@@ -36,7 +36,7 @@ describe('logros', () => {
     }
   })
 
-  it('Capa 1: Primer Cristal y los 8 de la 1.2, con textos, escena y recompensa nueva que existe', () => {
+  it('Capa 2: Primer Cristal y los 8 de la 1.2, con textos, escena y recompensa nueva que existe', () => {
     const c1 = Object.keys(LOGROS_C1)
     expect(c1).toHaveLength(9)
     expect(CAPAS[1].logros).toEqual(c1)
@@ -51,7 +51,7 @@ describe('logros', () => {
     }
   })
 
-  it('Capa 1: cada condición', () => {
+  it('Capa 2: cada condición', () => {
     const s = estadoInicial()
     const ganados = (x: typeof s) => nuevosLogros(x, 0, {}).filter((k) => k in LOGROS_C1)
     expect(ganados(s)).toEqual([])
@@ -78,14 +78,14 @@ describe('logros', () => {
     expect(elegido('paleta', Object.keys(PALETAS), 'brasa', {})).toBe('arena') // elegida pero no ganada
   })
 
-  it('el cursor de cada capa llega con todos sus logros; el de la Capa 2, con la Ignición', () => {
+  it('el cursor de cada capa llega con todos sus logros; el de la Capa 3, con la Ignición', () => {
     const todos = (ks: string[]) => Object.fromEntries(ks.map((k) => [k, true]))
-    const capa0 = todos(Object.keys(LOGROS)), capa1 = todos(Object.keys(LOGROS_C1))
-    expect(desbloqueados('cursor', CURSORES, { ...capa0, derrumbe: false })).toEqual(['sistema'])
-    expect(desbloqueados('cursor', CURSORES, capa0)).toEqual(['sistema', 'arena'])
-    expect(desbloqueados('cursor', CURSORES, capa1)).toEqual(['sistema', 'cristal'])
-    expect(desbloqueados('cursor', CURSORES, conIgnicion({}, { capa3: true }))).toEqual(['sistema', 'brasa'])
-    expect(elegido('cursor', CURSORES, 'cristal', capa0)).toBe('sistema')
+    const capa1 = todos(Object.keys(LOGROS)), capa2 = todos(Object.keys(LOGROS_C1))
+    expect(desbloqueados('cursor', CURSORES, { ...capa1, derrumbe: false })).toEqual(['sistema'])
+    expect(desbloqueados('cursor', CURSORES, capa1)).toEqual(['sistema', 'arena'])
+    expect(desbloqueados('cursor', CURSORES, capa2)).toEqual(['sistema', 'cristal'])
+    expect(desbloqueados('cursor', CURSORES, conIgnicion({}, { capa4: true }))).toEqual(['sistema', 'brasa'])
+    expect(elegido('cursor', CURSORES, 'cristal', capa1)).toBe('sistema')
   })
 })
 

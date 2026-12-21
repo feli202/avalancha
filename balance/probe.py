@@ -6,7 +6,7 @@ Saca una foto del jugador de referencia (revisa cada 15 s) a esa hora, le quita 
 siguientes de los completos (para no contar su recompensa) y juega el Defecto sin meta y sin abandonar:
 imprime la mejor log10 E a los 1, 5, 10, 20, 30 y 40 minutos. La meta se elige entre la de 20 y la de 40 min.
 """
-import copy, sys, json, sim_capa1 as S
+import copy, sys, json, sim_capa2 as S
 
 MINUTOS = (1, 5, 10, 20, 30, 40)
 
@@ -27,7 +27,7 @@ def curva(P, defect, minutos=MINUTOS):
     P = copy.deepcopy(P)
     grupo = S.DEFS[S.DEFS.index(defect) // 4 * 4:][:4]
     P.done -= set(grupo[grupo.index(defect):])
-    D = S.L1['defectos']; meta, cap = D[defect]['meta_log10'], D['abandono_min']
+    D = S.L2['defectos']; meta, cap = D[defect]['meta_log10'], D['abandono_min']
     D[defect]['meta_log10'] = 1e9; D['abandono_min'] = max(minutos)
     S.CURVA, S.ABANDONA = [], False
     try: S.play_arena(P, defect, 15, 0, dict(rupturas_escarcha=0))
@@ -45,5 +45,5 @@ if __name__ == '__main__':
     for d, T in plan.items():
         if T not in snaps: print(d, T, 'sin snapshot'); continue
         P = snaps[T]
-        print(f'{d:12s} {T:5.2f} h  estratos {P.est_open}  Defectos nv{P.red["defectos"]}  Ctot 1e{P.Ctot:.1f}  meta {S.L1["defectos"][d]["meta_log10"]}  ',
+        print(f'{d:12s} {T:5.2f} h  estratos {P.est_open}  Defectos nv{P.red["defectos"]}  Ctot 1e{P.Ctot:.1f}  meta {S.L2["defectos"][d]["meta_log10"]}  ',
               '  '.join(f'{m}m {e:.0f}' for m, e in curva(P, d).items()), flush=True)

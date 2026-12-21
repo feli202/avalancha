@@ -1,6 +1,6 @@
 <script lang="ts">
-  // Pulido de la Capa 2: Qué te frena (docs/capa2/pulido/motor.md). Testigos de tablero de horno: una lámpara encendida por
-  // aviso (como mucho 2, reglas en config_capa2.json → pulido.frenos). La luz es fija: nunca parpadea.
+  // Pulido de la Capa 3: Qué te frena (docs/capa3/pulido/motor.md). Testigos de tablero de horno: una lámpara encendida por
+  // aviso (como mucho 2, reglas en config_capa3.json → pulido.frenos). La luz es fija: nunca parpadea.
   import { frenos } from '../core'
   import { txt } from '../strings'
   import { formatoMult } from './formato'

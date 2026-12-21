@@ -1,9 +1,9 @@
-// Capa 2, fase 1B: entrar a la beta y volver a la partida de antes. La pregunta "¿es beta?" es `esBeta` (guardado.ts).
+// Capa 3, fase 1B: entrar a la beta y volver a la partida de antes. La pregunta "¿es beta?" es `esBeta` (guardado.ts).
 import type { Almacen } from './almacen'
 import { CLAVE, CODIGO_BETA, COPIA_BETA, deserializar, guardar, type Partida } from './guardado'
 import { HASHES_BETA } from './codigosBeta'
 
-/** La puerta de la beta (Beta.svelte, en la pantalla de la Capa 3): armada pero apagada. Para abrir la beta de la Capa 3: true. */
+/** La puerta de la beta (Beta.svelte, en la pantalla de la Capa 4): armada pero apagada. Para abrir la beta de la Capa 4: true. */
 export const BETA_ABIERTA = false
 
 /** Como lo escribe la gente: minúsculas, espacios o guiones ("abcd-2345"). */

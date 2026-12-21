@@ -1,7 +1,7 @@
 // v1.0, bloque 8: estadísticas anónimas con GoatCounter (sin cookies ni datos personales). Solo hitos del juego con el
 // tiempo jugado; cada uno se manda una vez por dispositivo. Apagadas si no hay código de cuenta, con Do Not Track, hasta
 // que el jugador elige en la tarjeta del título, o si las desactiva (ahí o en Ajustes).
-import { DEFECTOS, finCapa1, type State } from '../core'
+import { DEFECTOS, finCapa2, type State } from '../core'
 import { GOATCOUNTER } from '../comunidad'
 import { ajustes } from './ajustes.svelte'
 
@@ -21,7 +21,7 @@ export function eventosNuevos(a: State, s: State): string[] {
   if (!a.red.ruptura && s.red.ruptura) ev.push('romper-infinito')
   for (const d of DEFECTOS) if (s.defectos.completos.includes(d) && !a.defectos.completos.includes(d)) ev.push(`defecto-${d}`)
   if (!a.escarcha.abierta && s.escarcha.abierta) ev.push('fin-capa-1-1') // la Escarcha se abre con el hito 1.1
-  if (!finCapa1(a) && finCapa1(s)) ev.push('fin-capa-1')
+  if (!finCapa2(a) && finCapa2(s)) ev.push('fin-capa-1')
   return ev
 }
 

@@ -1,6 +1,6 @@
 // Guardado (SPEC 8): la partida como JSON con versión. Puro: el almacenamiento entra como Almacen.
 import Decimal from 'break_infinity.js'
-import { cargas1, CFG, campoInvalido, ESTRATOS, MUTACIONES, NIVEL_MAX_RED, redConFuego, espacios, estadoInicial, infinito, maxCascada, maxMutacion, ordenarDeFuego, ordenarResumen, devolverPulido, relicarioFuego, toparCristales, type State } from '../core'
+import { cargas1, CFG1, campoInvalido, ESTRATOS, MUTACIONES, NIVEL_MAX_RED, redConFuego, espacios, estadoInicial, infinito, maxCascada, maxMutacion, ordenarDeFuego, ordenarResumen, devolverPulido, relicarioFuego, toparCristales, type State } from '../core'
 import type { Almacen } from './almacen'
 import { leerFuego } from './lectores/fuego'
 import { leerAutomat } from './lectores/nucleo'
@@ -12,7 +12,7 @@ import type { Contadores } from '../ui/secretos'
 import { leerAviso, type AvisoComunidad } from '../ui/avisoComunidad'
 
 
-// 3 es el "v2" de SPEC_CAPA1 §13 (el 2 ya lo usó el hito 5b de la Capa 0).
+// 3 es el "v2" de SPEC_CAPA1 §13 (el 2 ya lo usó el hito 5b de la Capa 1).
 export const VERSION = 3
 export const CLAVE = 'avalancha.guardado'
 /** Copia del último guardado que no se pudo leer. Nunca se borra sola: uno distinto mueve el anterior a RESPALDO.<fecha>. */
@@ -38,9 +38,9 @@ export interface Partida {
   zoomMaxS?: number
   /** Contadores de los logros secretos (secretos.ts): fotos sacadas y horas del reloj jugadas. Opcional: los de antes no lo tienen. */
   secretos?: Contadores
-  /** Solo al leer: la partida pasaba el tope de Cristales y se acaba de llevar a él (Capa 2, migración); lo que se devolvió. */
+  /** Solo al leer: la partida pasaba el tope de Cristales y se acaba de llevar a él (Capa 3, migración); lo que se devolvió. */
   tope?: string[]
-  /** Capa 2, fase 1B: la marca de beta, con el código con que se entró. Sin ella el juego es el público (`esBeta`). */
+  /** Capa 3, fase 1B: la marca de beta, con el código con que se entró. Sin ella el juego es el público (`esBeta`). */
   beta?: MarcaBeta
   /** El pop-up de comunidad: juego activo y cuándo salió (avisoComunidad.ts). Opcional: los de antes no lo tienen. */
   comunidad?: AvisoComunidad
@@ -49,7 +49,7 @@ export interface Partida {
 export interface MarcaBeta { codigo: string; desde: number }
 /** 8 caracteres sin los que se confunden (0 O 1 I L): el mismo alfabeto que `scripts/codigos_beta.py`. */
 export const CODIGO_BETA = /^[2-9A-HJKMNP-Z]{8}$/
-/** ¿Esta partida (o `juego`) está en una beta? Desde la 2.0 la Capa 2 no la mira: queda para la beta de la Capa 3. */
+/** ¿Esta partida (o `juego`) está en una beta? Desde la 2.0 la Capa 3 no la mira: queda para la beta de la Capa 4. */
 export const esBeta = (p: { beta?: MarcaBeta }) => !!p.beta
 const leerMarca = (x: any): MarcaBeta | undefined =>
   typeof x?.codigo === 'string' && CODIGO_BETA.test(x.codigo) && typeof x.desde === 'number' && Number.isFinite(x.desde) ? { codigo: x.codigo, desde: x.desde } : undefined
@@ -80,7 +80,7 @@ MODELO.estado.relicario.regla.orden = []
 /** Completa con el modelo los campos que faltan (un campo nuevo sin migración, un color o autocomprador nuevo). */
 function completar(modelo: any, x: any): any {
   if (typeof modelo !== 'object' || modelo === null || Array.isArray(modelo)) return x === undefined ? modelo : x
-  if (x === undefined) return modelo // un objeto nuevo entero (la Red de la Capa 1)
+  if (x === undefined) return modelo // un objeto nuevo entero (la Red de la Capa 2)
   if (typeof x !== 'object' || x === null || Array.isArray(x)) return x
   const r = { ...x }
   for (const k of Object.keys(modelo)) r[k] = completar(modelo[k], x[k])
@@ -90,7 +90,7 @@ function completar(modelo: any, x: any): any {
 /** Tira un error si el texto no es un guardado válido. Lo que falta se completa; un tipo equivocado se rechaza. */
 export function deserializar(texto: string): Partida {
   const crudo = JSON.parse(texto)
-  const deCapa0 = crudo?.version < 3
+  const deCapa1 = crudo?.version < 3
   let d: Plano = migrar(crudo)
   // Sin estado o sin fecha no es una partida: no se inventa una entera.
   if (d?.version !== VERSION || typeof d.estado !== 'object' || d.estado === null || typeof d.guardadoEn !== 'number') throw new Error('guardado inválido')
@@ -101,10 +101,10 @@ export function deserializar(texto: string): Partida {
   if (!mismaForma(MODELO, d)) throw new Error('guardado inválido')
   const e = d.estado
   // M5: rangos posibles (un guardado editado a mano o importado no deja estados imposibles).
-  // Capa 2 (pública desde la 2.0): el fuego se lee en toda partida. Las de antes no lo tienen: completar() les pone el del modelo, en cero. Se guardan nodos de fuego que la versión todavía no hace.
+  // Capa 3 (pública desde la 2.0): el fuego se lee en toda partida. Las de antes no lo tienen: completar() les pone el del modelo, en cero. Se guardan nodos de fuego que la versión todavía no hace.
   const beta = leerMarca((d as any).beta)
   const fuego = leerFuego(crudo, e)
-  // Capa 2: una partida que pasó el tope de Cristales vuelve a él, con las compras que no entran devueltas (core/tope.ts).
+  // Capa 3: una partida que pasó el tope de Cristales vuelve a él, con las compras que no entran devueltas (core/tope.ts).
   // Con el fuego ya leído: Fusión del Infinito levanta el tope.
   const leida: State = {
     ...estadoInicial(), fuego, cristales: deDec(e.cristales), cristalesTotales: deDec(e.cristalesTotales),
@@ -117,7 +117,7 @@ export function deserializar(texto: string): Partida {
   const infinitos = ent(e.infinitos)
   const relicario = leerRelicario(e.relicario, infinitos, espacios(conRed))
   // Un guardado de antes del Relicario (C1–C2) con Infinitos hechos: le queda una reliquia para elegir.
-  if (crudo.estado.relicario === undefined && !deCapa0) relicario.pendiente = infinitos
+  if (crudo.estado.relicario === undefined && !deCapa1) relicario.pendiente = infinitos
   const estado: State = {
       ...e, energia: deDec(e.energia), maxEnergia: deDec(e.maxEnergia),
       cristales: topada.cristales, cristalesTotales: topada.cristalesTotales,
@@ -126,17 +126,17 @@ export function deserializar(texto: string): Partida {
       escarcha: { ...e.escarcha, logX: pos(e.escarcha.logX), esquirlas: pos(e.escarcha.esquirlas), reloj: pos(e.escarcha.reloj), // con la Escarcha eterna crecen con decimales: no se truncan al cargar
         total: Math.max(pos(e.escarcha.esquirlas), pos(e.escarcha.total)), pulido: ent(e.escarcha.pulido), // Eco frío: de antes, al menos las que tiene
         mejoras: { crecimiento: ent(e.escarcha.mejoras.crecimiento), brillo: ent(e.escarcha.mejoras.brillo), umbral: ent((e.escarcha.mejoras as { aguante?: number }).aguante ?? e.escarcha.mejoras.umbral) } }, // 'aguante' (hasta la 1.0.0) es el Umbral
-      relicario, automat: leerAutomat(e.automat), defectos: leerDefectos(e.defectos), cascada: ent(e.cascada, fuego.nodos.includes('cascada_plus') ? Infinity : maxCascada(conRed)), compresiones: ent(e.compresiones, fuego.nodos.includes('sedimentacion') ? Infinity : CFG.compresion.umbrales_log10.length), fuego, // Lecho infinito
+      relicario, automat: leerAutomat(e.automat), defectos: leerDefectos(e.defectos), cascada: ent(e.cascada, fuego.nodos.includes('cascada_plus') ? Infinity : maxCascada(conRed)), compresiones: ent(e.compresiones, fuego.nodos.includes('sedimentacion') ? Infinity : CFG1.compresion.umbrales_log10.length), fuego, // Lecho infinito
       mutaciones: Object.fromEntries(MUTACIONES.map((m) => [m, ent(e.mutaciones[m], fuego.nodos.includes('mutacion_plus') ? Infinity : maxMutacion(conRed))])) as State['mutaciones'],
-      coloresDesbloqueados: ent(e.coloresDesbloqueados, CFG.colores.length), infinitos,
+      coloresDesbloqueados: ent(e.coloresDesbloqueados, CFG1.colores.length), infinitos,
       tiempoTotal: pos(e.tiempoTotal), tiempoCorrida: pos(e.tiempoCorrida), tiempoInfinito: pos(e.tiempoInfinito),
   }
   return {
-    // SPEC_CAPA1 §13: quien ya tenía el Infinito de la Capa 0 arranca la Capa 1 con ese Infinito cobrado (1 Cristal).
-    // Capa 2, fase 7: con el Relicario de fuego, el Relicario queda ordenado (migración de la regla y lo engarzado, sin perder poder).
+    // SPEC_CAPA1 §13: quien ya tenía el Infinito de la Capa 1 arranca la Capa 2 con ese Infinito cobrado (1 Cristal).
+    // Capa 3, fase 7: con el Relicario de fuego, el Relicario queda ordenado (migración de la regla y lo engarzado, sin perder poder).
     // Fallas: las partidas que ya la tenían reciben la carga 1 de los Defectos al cargar (cargas1).
     // Limpieza: el Pulido de reliquias se va (desde la primera Fundición) y devuelve sus Esquirlas (las gastadas desde que se cuentan).
-    estado: cargas1(deCapa0 && estado.infinitos > 0 ? infinito({ ...estado, infinitos: 0 }) : relicarioFuego(estado) ? ordenarDeFuego(devolverPulido(estado)) : ordenarResumen(devolverPulido(estado))),
+    estado: cargas1(deCapa1 && estado.infinitos > 0 ? infinito({ ...estado, infinitos: 0 }) : relicarioFuego(estado) ? ordenarDeFuego(devolverPulido(estado)) : ordenarResumen(devolverPulido(estado))),
     guardadoEn: d.guardadoEn,
     vistos: d.vistos,
     record: d.record,
@@ -201,11 +201,11 @@ export function guardar(a: Almacen, p: Partida) {
   } catch (e) { console.warn(e) } // sin lugar para los respaldos: el guardado principal ya está
 }
 
-/** Capa 2: la partida tal como estaba antes de llevarla al tope de Cristales. No rota ni se pisa: es la única copia de lo que
+/** Capa 3: la partida tal como estaba antes de llevarla al tope de Cristales. No rota ni se pisa: es la única copia de lo que
  * pasaba de 1e308 (para cuando el fuego de Ruptura levante el tope). Sale al final de los respaldos. */
 export const COPIA_TOPE = 'avalancha.copia.antesDelTope'
 
-/** Capa 2, fase 1B: la partida beta que se dejó al volver a la de antes de la beta (`guardado/beta.ts`). */
+/** Capa 3, fase 1B: la partida beta que se dejó al volver a la de antes de la beta (`guardado/beta.ts`). */
 export const COPIA_BETA = 'avalancha.copia.beta'
 
 /** Los respaldos que se pueden leer, el más nuevo primero (con su clave, para recuperarlo); al final, el de antes del tope. */

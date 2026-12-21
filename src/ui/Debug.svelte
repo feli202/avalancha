@@ -1,7 +1,7 @@
 <script lang="ts">
   // Panel de debug: solo se monta en desarrollo (ver App.svelte).
   import Decimal from 'break_infinity.js'
-  import { CFG, INFINITO, estadoInicial } from '../core'
+  import { CFG1, INFINITO, estadoInicial } from '../core'
   import { txt } from '../strings'
   import { borrarPartida, infinitoYa, juego } from './juego.svelte'
   import { IDS, grabarClips } from './clips'
@@ -15,20 +15,20 @@
     setTimeout(() => grabarClips(pedidos === 'todos' ? IDS : pedidos.split(',')), 2000)
   }
 
-  const umbrales = CFG.compresion.umbrales_log10
+  const umbrales = CFG1.compresion.umbrales_log10
   let n = $state(1)
 
   function darEnergia() {
     juego.s = { ...juego.s, energia: juego.s.energia.mul(1000).add(1000) }
   }
 
-  // Capa 1: al borde del Infinito, con el final de la Arena comprado (compresiones, Cascada y Mutaciones al máximo);
+  // Capa 2: al borde del Infinito, con el final de la Arena comprado (compresiones, Cascada y Mutaciones al máximo);
   // los autocompradores gastan la Energía y la producción llega a 1e308 en unos segundos.
   function casiInfinito() {
-    const energia = Decimal.pow10(Math.floor(CFG.infinito_log10) - 1)
-    const m = CFG.mutaciones.nivel_max
+    const energia = Decimal.pow10(Math.floor(CFG1.infinito_log10) - 1)
+    const m = CFG1.mutaciones.nivel_max
     juego.s = {
-      ...juego.s, energia, maxEnergia: energia, compresiones: umbrales.length, cascada: CFG.cascada.nivel_max,
+      ...juego.s, energia, maxEnergia: energia, compresiones: umbrales.length, cascada: CFG1.cascada.nivel_max,
       mutaciones: { caudal: m, colores: m, expansion: m, cascada: m },
     }
   }
@@ -59,7 +59,7 @@
   function finCapa() {
     listaDefectos2()
     juego.s = { ...juego.s, cristalesTotales: Decimal.pow10(309) }
-    juego.vistos = { ...juego.vistos, capa2: false }
+    juego.vistos = { ...juego.vistos, capa3: false }
   }
 
   function saltar() {

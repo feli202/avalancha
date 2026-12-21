@@ -1,6 +1,6 @@
 // Ayuda integrada: el tooltip global (use:ayuda) y lo que dice cada mejora y número. Los textos, en src/strings.
 import {
-  CFG, aplicar, anillos, caudal, densidad, limite, multAnillos, mutEf, nivel, produccion, umbralLog10, valor,
+  CFG1, aplicar, anillos, caudal, densidad, limite, multAnillos, mutEf, nivel, produccion, umbralLog10, valor,
   type ItemId, type MutId, type State,
 } from '../core'
 import Decimal from 'break_infinity.js'
@@ -8,7 +8,7 @@ import { txt } from '../strings'
 import { valorMejora, type Valor } from './desglose'
 import { formato, formatoMult } from './formato'
 
-/** `desglose`: la cuenta del número (bloque 7); `hielo`: tooltip de la Capa 1. */
+/** `desglose`: la cuenta del número (bloque 7); `hielo`: tooltip de la Capa 2. */
 export interface Tip { titulo: string; que: string; ahora?: string; prox?: string; desglose?: string; hielo?: boolean }
 
 /** El tooltip visible (lo dibuja Ayuda.svelte). `fn` se relee cada cuadro: "ahora" sigue al juego. */
@@ -72,8 +72,8 @@ export function nombre(id: ItemId) {
 export function efecto(s: State, id: ItemId) {
   const m = mutDe(id)
   const n = m ? mutEf(s, m) : nivel(s, id) // pasado el máximo, con el softcap de Metamorfosis
-  if (m === 'expansion') return txt.efectoMutacion[m](formatoMult(CFG.anillos.mult_por_anillo + CFG.mutaciones[m].por_nivel * n))
-  if (m === 'cascada') return txt.efectoMutacion[m](formatoMult(CFG.mutaciones[m].por_nivel * n))
+  if (m === 'expansion') return txt.efectoMutacion[m](formatoMult(CFG1.anillos.mult_por_anillo + CFG1.mutaciones[m].por_nivel * n))
+  if (m === 'cascada') return txt.efectoMutacion[m](formatoMult(CFG1.mutaciones[m].por_nivel * n))
   const v = formatoMult(Decimal.pow10(valorMejora(s, id)!.log))
   if (m) return txt.efectoMutacion[m](v)
   if (id === 'cascada') return txt.mult(v)
@@ -116,7 +116,7 @@ export const ayudaEnergia = (): Tip => ({ titulo: txt.energia, que: txt.guia.que
 export const ayudaProduccion = (s: State): Tip => ({
   titulo: txt.guia.produccion,
   que: s.compresiones > 0 ? txt.guia.que.produccion : txt.guia.que.produccionSinDensidad,
-  ahora: `${formato(caudal(s))} × (${n2(CFG.K_derrumbes_por_grano)} × ${formato(s.granos)}) × ${formatoMult(valor(s))}${s.compresiones > 0 ? `^${n2(densidad(s))}` : ''}`,
+  ahora: `${formato(caudal(s))} × (${n2(CFG1.K_derrumbes_por_grano)} × ${formato(s.granos)}) × ${formatoMult(valor(s))}${s.compresiones > 0 ? `^${n2(densidad(s))}` : ''}`,
 })
 
 export function ayudaDensidad(s: State): Tip {
@@ -131,12 +131,12 @@ export function ayudaDensidad(s: State): Tip {
 
 export function ayudaAnillos(s: State): Tip {
   const a = anillos(s.granos)
-  const paso = CFG.anillos.mult_por_anillo + CFG.mutaciones.expansion.por_nivel * mutEf(s, 'expansion')
+  const paso = CFG1.anillos.mult_por_anillo + CFG1.mutaciones.expansion.por_nivel * mutEf(s, 'expansion')
   return {
     titulo: txt.anillos(a),
     que: txt.guia.que.anillos,
     ahora: txt.guia.ahora(txt.mult(formatoMult(multAnillos(s)))),
-    prox: txt.guia.proximoAnillo(formato(CFG.anillos.granos_primer_anillo * 2 ** a), n2(paso)),
+    prox: txt.guia.proximoAnillo(formato(CFG1.anillos.granos_primer_anillo * 2 ** a), n2(paso)),
   }
 }
 

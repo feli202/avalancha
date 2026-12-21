@@ -1,7 +1,7 @@
 import Decimal from 'break_infinity.js'
 import { describe, expect, it } from 'vitest'
 import {
-  CFG, CFG1, INFINITO, NODOS, abierto, anillo, autoActivo, autoDisponible, comprarRed, costoRed, costoRedLog10, cristalesAlInfinito,
+  CFG1, CFG2, INFINITO, NODOS, abierto, anillo, autoActivo, autoDisponible, comprarRed, costoRed, costoRedLog10, cristalesAlInfinito,
   densidad, disponibles, estadoInicial, infinito, maxCascada, tick, valor, type State,
 } from '../src/core'
 import { deserializar, serializar } from '../src/guardado/guardado'
@@ -16,8 +16,8 @@ const rico = (red: Record<string, number> = {}) => conRed(red, { cristales: new 
 describe('Red', () => {
   it('lee los 25 nodos de config: 13 en los anillos 0–2 y 12 en el anillo 3, en forma de rombo', () => {
     expect(Object.keys(NODOS)).toHaveLength(25)
-    expect(Object.keys(CFG1.red.nodos).every((k) => anillo(k) <= 2)).toBe(true)
-    expect(Object.keys(CFG1.red['anillo3_1.2']).every((k) => anillo(k) === 3)).toBe(true)
+    expect(Object.keys(CFG2.red.nodos).every((k) => anillo(k) <= 2)).toBe(true)
+    expect(Object.keys(CFG2.red['anillo3_1.2']).every((k) => anillo(k) === 3)).toBe(true)
   })
 
   it('costos de §6.2: cada nivel sube al menos un orden entero', () => {
@@ -66,7 +66,7 @@ describe('Red', () => {
   it('Memoria nv1: autocompradores y compresión automática desde el inicio', () => {
     expect(autoActivo(estadoInicial(), 'violeta')).toBe(false)
     const s = conRed({ memoria: 1 })
-    expect(Object.keys(CFG.autocompradores).every((k) => autoActivo(s, k))).toBe(true)
+    expect(Object.keys(CFG1.autocompradores).every((k) => autoActivo(s, k))).toBe(true)
     // Primer tick: el autocomprador de Caudal compra con la Energía que haya.
     const t = tick({ ...s, energia: new Decimal('1e6'), relojAuto: 0.99 }, 0.05)
     expect(t.caudal).toBeGreaterThan(0)
@@ -74,7 +74,7 @@ describe('Red', () => {
 
   // CORRECCIONES 3: la tienda muestra el interruptor "auto" de cada fila con autoDisponible, la misma regla que la economía.
   it('Memoria nv1: al empezar una corrida todas las filas con autocomprador muestran "auto"', () => {
-    const claves = Object.keys(CFG.autocompradores)
+    const claves = Object.keys(CFG1.autocompradores)
     expect(claves.some((k) => autoDisponible(estadoInicial(), k))).toBe(false) // sin Memoria ni compresiones, ninguna
     const corrida = { ...infinito({ ...conRed({ memoria: 1 }), energia: INFINITO }), compresiones: 0 } // ni una Compresión conservada
     expect(claves.every((k) => autoDisponible(corrida, k) && autoActivo(corrida, k))).toBe(true)
@@ -85,12 +85,12 @@ describe('Red', () => {
 
   it('Memoria nv2 y nv3: Cascada y Mutaciones automáticas (con margen de Energía)', () => {
     // Sin los autocompradores de Caudal y colores, que se gastarían la Energía antes.
-    const auto = { ...estadoInicial().auto, ...Object.fromEntries(Object.keys(CFG.autocompradores).map((k) => [k, false])) }
+    const auto = { ...estadoInicial().auto, ...Object.fromEntries(Object.keys(CFG1.autocompradores).map((k) => [k, false])) }
     const base = { energia: new Decimal('1e200'), maxEnergia: new Decimal('1e200'), compresiones: 6, relojAuto: 0.99, auto }
     const t1 = tick(conRed({ memoria: 1 }, base), 0.05)
     expect([t1.cascada, t1.mutaciones.caudal]).toEqual([0, 0])
     const t2 = tick(conRed({ memoria: 2 }, base), 0.05)
-    expect(t2.cascada).toBe(CFG.cascada.nivel_max)
+    expect(t2.cascada).toBe(CFG1.cascada.nivel_max)
     expect(t2.mutaciones.caudal).toBe(0)
     const t3 = tick(conRed({ memoria: 3 }, base), 0.05)
     expect(Object.values(t3.mutaciones).some((n) => n > 0)).toBe(true)
@@ -110,21 +110,21 @@ describe('Red', () => {
 
   it('efectos de la Arena: Compactación, Cascada+, Eco y Cristalografía', () => {
     expect(densidad(conRed({ compactacion: 2 })) - densidad(estadoInicial())).toBeCloseTo(0.16)
-    const c = conRed({ cascada_plus: 1 }, { compresiones: 2, cascada: CFG.cascada.nivel_max })
-    expect(maxCascada(c)).toBe(CFG.cascada.nivel_max + 5)
+    const c = conRed({ cascada_plus: 1 }, { compresiones: 2, cascada: CFG1.cascada.nivel_max })
+    expect(maxCascada(c)).toBe(CFG1.cascada.nivel_max + 5)
     expect(disponibles(c)).toContain('cascada')
     const eco = conRed({ eco: 1 }, { granos: 100, cristalesTotales: new Decimal(100) })
     expect(valor(eco).div(valor({ ...eco, red: estadoInicial().red })).log10()).toBeCloseTo(0.5 * 2)
-    expect(cristalesAlInfinito(conRed({ cristalografia: 2 }, { infinitos: 1 })).toNumber()).toBe(Math.floor(10 ** (1 + CFG1.cristales.base_log10)))
+    expect(cristalesAlInfinito(conRed({ cristalografia: 2 }, { infinitos: 1 })).toNumber()).toBe(Math.floor(10 ** (1 + CFG2.cristales.base_log10)))
   })
 
   it('nodos de la corrección 6: Compactación II, Sedimentación nv4, Eco II y Cristalografía II', () => {
     // Compactación II: Densidad por cada anillo de la corrida (64 granos = 1 anillo, cada ×2 uno más).
-    const g = { granos: CFG.anillos.granos_primer_anillo * 2 ** 99 } // 100 anillos
+    const g = { granos: CFG1.anillos.granos_primer_anillo * 2 ** 99 } // 100 anillos
     expect(densidad(conRed({ compactacion2: 4 }, g)) - densidad(conRed({}, g))).toBeCloseTo(0.04, 9)
     // Sedimentación: la Compresión no reinicia el Caudal (nv1), los colores (nv2) ni la Cascada (nv3); nv4, el Infinito no
     // reinicia las Mutaciones (la Compresión nunca las reinició).
-    const u = CFG.compresion.umbrales_log10
+    const u = CFG1.compresion.umbrales_log10
     const mut = { caudal: 2, colores: 1, expansion: 0, cascada: 3 }
     const comp = (n: number) => {
       const c = tick(conRed({ memoria: 1, sedimentacion: n }, { compresiones: 3, caudal: 9, colores: [5, 4, 0, 0], cascada: 7, mutaciones: mut,
@@ -139,16 +139,16 @@ describe('Red', () => {
     const eco = conRed({ eco: 1, eco2: 4 }, { granos: 100, cristalesTotales: new Decimal(100) })
     expect(valor(eco).div(valor({ ...eco, red: estadoInicial().red })).log10()).toBeCloseTo(0.5 * 2, 9)
     // Cristalografía II crece con los Defectos completos; sin Defectos (llegan en C7) no suma.
-    expect(cristalesAlInfinito(conRed({ cristalografia2: 4 }, { infinitos: 1 })).toNumber()).toBe(Math.floor(10 ** CFG1.cristales.base_log10))
+    expect(cristalesAlInfinito(conRed({ cristalografia2: 4 }, { infinitos: 1 })).toNumber()).toBe(Math.floor(10 ** CFG2.cristales.base_log10))
   })
 
   it('el guardado conserva la Red y no recorta una Cascada subida por Cascada+', () => {
     let s = rico()
     for (const k of ['memoria', 'memoria', 'memoria', 'memoria', 'eco', 'eco', 'eco', 'eco', 'cascada_plus']) s = comprarRed(s, k)
-    s = { ...s, cascada: CFG.cascada.nivel_max + 3, infinitos: 1 }
+    s = { ...s, cascada: CFG1.cascada.nivel_max + 3, infinitos: 1 }
     const p = deserializar(serializar({ estado: s, guardadoEn: 0, vistos: {}, record: 0, logros: {} }))
     expect(p.estado.red).toEqual(s.red)
-    expect(p.estado.cascada).toBe(CFG.cascada.nivel_max + 3)
+    expect(p.estado.cascada).toBe(CFG1.cascada.nivel_max + 3)
   })
 })
 

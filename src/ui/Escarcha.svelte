@@ -4,10 +4,10 @@
   // Punto de ruptura, la barra hasta él, Romper y las tres mejoras.
   import Decimal from 'break_infinity.js'
   import {
-    CFG1, MEJORAS_ESCARCHA, aporteEscarcha, autoActivo, brilloEscarcha, costoMejoraEscarcha, crecimientoEscarcha, densidad,
+    CFG2, MEJORAS_ESCARCHA, aporteEscarcha, autoActivo, brilloEscarcha, costoMejoraEscarcha, crecimientoEscarcha, densidad,
     escarchaActiva, escarchaEterna, esquirlasAlRomper, esquirlasPorSegundo, extraSector, factoresCrecimiento, faltaRuptura, mejorarEscarcha, puedeMejorarEscarcha, puntoRuptura,
     puedeRomperEscarcha, romperEscarcha, type MejoraEscarcha, type State,
-    CFG2, COMPRAS_ESQUIRLAS, comprarEsquirla, costoEsquirla, geodaX, hayComprasEsquirlas, puedeComprarEsquirla, type CompraEsquirla,
+    CFG3, COMPRAS_ESQUIRLAS, comprarEsquirla, costoEsquirla, geodaX, hayComprasEsquirlas, puedeComprarEsquirla, type CompraEsquirla,
     comprarRefrigerante, costoRefrigerante, tieneFuego, nivelesRefrigerante, puedeComprarRefrigerante, puedeEnfriar, refrigeranteX,
   } from '../core'
   import { txt } from '../strings'
@@ -19,11 +19,11 @@
 
   const t = txt.cristal.escarcha
   const te = t.eterna
-  const M = CFG1.escarcha.mejoras, EE = CFG2.escarcha_eterna
+  const M = CFG2.escarcha.mejoras, EE = CFG3.escarcha_eterna
   const s = $derived(juego.s)
   const n2 = (x: number, d = 2) => x.toLocaleString(txt.locale, { maximumFractionDigits: d })
   const esq = (n: number) => txt.cristal.cuantasEsquirlas(formato(n))
-  // Capa 2 (beta), Escarcha eterna: no se rompe, da Esquirlas por segundo y sus mejoras cambian de nombre en el mismo lugar.
+  // Capa 3 (beta), Escarcha eterna: no se rompe, da Esquirlas por segundo y sus mejoras cambian de nombre en el mismo lugar.
   const eterna = $derived(escarchaEterna(s))
   const nombres = () => (escarchaEterna(juego.s) ? te.mejoras : t.mejoras)
 
@@ -46,7 +46,7 @@
   })
   const tipCrece = (): Tip => ({
     titulo: t.crecimiento, que: t.crecimientoQue, hielo: true, ahora: t.porMinuto(n2(crecimientoEscarcha(juego.s) * 60, 3)),
-    desglose: [`${t.factores.base} ${n2(CFG1.escarcha.g_log10_por_s * 60, 3)}/min`, ...Object.entries(factoresCrecimiento(juego.s)).filter(([k, x]) => k !== 'base' && Math.abs(x - 1) > 1e-9).map(([k, x]) => `${t.factores[k]} ×${formatoMult(x)}`)].join(' · '),
+    desglose: [`${t.factores.base} ${n2(CFG2.escarcha.g_log10_por_s * 60, 3)}/min`, ...Object.entries(factoresCrecimiento(juego.s)).filter(([k, x]) => k !== 'base' && Math.abs(x - 1) > 1e-9).map(([k, x]) => `${t.factores[k]} ×${formatoMult(x)}`)].join(' · '),
   })
   /** Efecto de la mejora en el nivel L, ya con su texto ("g ×1,25", "m = 1,4", "P = 65"). */
   const efectoEn = (k: MejoraEscarcha, L: number) => {
@@ -59,15 +59,15 @@
     return { titulo: nombres()[k][0], que: nombres()[k][1], hielo: true, ahora: t.ahora(efectoEn(k, L)), prox: t.siguiente(efectoEn(k, L + 1)) }
   }
 
-  // Capa 2 (beta, fase 9): Geoda, compra permanente con Brasas.
-  const efectoCompra = (k: CompraEsquirla, L: number) => t.fuego[k][2](formatoMult(CFG2.esquirlas_fuego[k].x ** L))
+  // Capa 3 (beta, fase 9): Geoda, compra permanente con Brasas.
+  const efectoCompra = (k: CompraEsquirla, L: number) => t.fuego[k][2](formatoMult(CFG3.esquirlas_fuego[k].x ** L))
   const tipCompra = (k: CompraEsquirla) => (): Tip => {
     const L = juego.s.fuego.compras[k]
-    return { titulo: t.fuego[k][0], que: `${t.fuego[k][1](formatoMult(CFG2.esquirlas_fuego[k].x))} ${t.tenesBrasas(formato(juego.s.fuego.brasas))}`, hielo: true, ahora: t.ahora(efectoCompra(k, L)), prox: t.siguiente(efectoCompra(k, L + 1)) }
+    return { titulo: t.fuego[k][0], que: `${t.fuego[k][1](formatoMult(CFG3.esquirlas_fuego[k].x))} ${t.tenesBrasas(formato(juego.s.fuego.brasas))}`, hielo: true, ahora: t.ahora(efectoCompra(k, L)), prox: t.siguiente(efectoCompra(k, L + 1)) }
   }
 
   // Pulido fase 5: Refrigerante, con Esquirlas (Enfriar más rápido), donde estaba Esquirla de fuego (salió: limpieza.md).
-  const PR = CFG2.pulido
+  const PR = CFG3.pulido
   const tipRefrigerante = (): Tip => {
     const g = tieneFuego(juego.s, 'deshielo') ? t.refrigeranteGratis(String(PR.nodos.deshielo.refrigerante_gratis)) : ''
     const conL = (L: number) => ({ ...juego.s, fuego: { ...juego.s.fuego, refrigerante: L } })
@@ -304,7 +304,7 @@
   .mejora .costo { font-weight: 600; color: var(--hielo); white-space: nowrap; }
   .mejora small { grid-column: 1 / span 2; }
   .mejora[aria-disabled='true'] .costo { color: var(--apagado); }
-  /* Refrigerante y Geoda (Capa 2): de a dos, en dos líneas, con el costo en brasa; el efecto va en su ayuda. */
+  /* Refrigerante y Geoda (Capa 3): de a dos, en dos líneas, con el costo en brasa; el efecto va en su ayuda. */
   .fuego { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
   .fuego .mejora { padding: 0.4rem 0.9rem; font-size: 0.8125rem; }
   .fuego .mejora b { grid-column: 1 / span 2; }

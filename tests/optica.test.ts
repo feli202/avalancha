@@ -1,13 +1,13 @@
-// Pulido de la Capa 2, fase 6 (pulido/optica.md): la Óptica. Costos, Lupa, Prisma, Espejo y Lente contra sim_capa2.py
-// (ref_capa2.py → fixtures/capa2_optica.json); compras, el Espejo apuntado, la Lupa sola (hito), Flujo, Qué te frena y guardado.
+// Pulido de la Capa 3, fase 6 (pulido/optica.md): la Óptica. Costos, Lupa, Prisma, Espejo y Lente contra sim_capa3.py
+// (ref_capa3.py → fixtures/capa3_optica.json); compras, el Espejo apuntado, la Lupa sola (hito), Flujo, Qué te frena y guardado.
 import Decimal from 'break_infinity.js'
 import { describe, expect, it } from 'vitest'
 import {
-  CFG2, ESPEJABLES, HITOS, PIEZAS, SECTORES, apuntarEspejo, autoDisponible, calor, comprarPieza, costoOptica, crecimientoEscarcha, densidadFuego,
+  CFG3, ESPEJABLES, HITOS, PIEZAS, SECTORES, apuntarEspejo, autoDisponible, calor, comprarPieza, costoOptica, crecimientoEscarcha, densidadFuego,
   estadoInicial, flujo, frenos, fuerzaFuego, magma, piezaAbierta, ponerLupa, prismaX, puedeComprarPieza, tEfectiva, tick, type PiezaOptica, type State,
 } from '../src/core'
 import { deserializar, serializar, type Partida } from '../src/guardado/guardado'
-import REF from './fixtures/capa2_optica.json'
+import REF from './fixtures/capa3_optica.json'
 
 const i0 = estadoInicial()
 const MARCA = { codigo: 'ABCD2345', desde: 1.71e12 }
@@ -15,7 +15,7 @@ const conFuego = (s: State, f: Partial<State['fuego']>): State => ({ ...s, fuego
 const niveles = (o: Partial<Record<PiezaOptica, number>>) => ({ ...i0.fuego.optica, ...o })
 const partida = (estado: State): Partida => ({ estado, guardadoEn: 1.7e12, vistos: {}, record: 0, logros: {}, beta: MARCA })
 
-describe('contra sim_capa2.py', () => {
+describe('contra sim_capa3.py', () => {
   it.each(PIEZAS)('costos de %s (Vidrio, Brasas y Esquirlas)', (p) => {
     const c = REF.costos[p].map((_, L) => { const x = costoOptica(p, L); return [x.vidrioLog10, x.brasas, x.esquirlasLog10] })
     expect(c).toEqual(REF.costos[p])
@@ -42,7 +42,7 @@ describe('comprar', () => {
   it('cada pieza se abre con lo suyo: Horno, Temple 5, Fusión del Infinito, Escarcha eterna', () => {
     expect(PIEZAS.map((p) => piezaAbierta(rico, p))).toEqual([false, true, false, false])
     expect(piezaAbierta({ ...i0 }, 'prisma')).toBe(false) // sin El Horno, nada
-    const todo = conFuego(rico, { nodos: ['estratos', 'ruptura', 'frio'], temple: CFG2.pulido.temple.umbrales[0] })
+    const todo = conFuego(rico, { nodos: ['estratos', 'ruptura', 'frio'], temple: CFG3.pulido.temple.umbrales[0] })
     expect(PIEZAS.every((p) => piezaAbierta(todo, p))).toBe(true)
   })
   it('cobra Vidrio, Brasas (Espejo) y Esquirlas (Lente) y sube un nivel', () => {
@@ -74,7 +74,7 @@ describe('Espejo', () => {
     expect(ESPEJABLES).not.toContain('ruptura2')
   })
   it('copia 0,5 + 0,1 × (nivel − 1) del efecto: Magma con nv3', () => {
-    const a = apuntarEspejo(s, 'presion'), f = CFG2.pulido.optica.espejo
+    const a = apuntarEspejo(s, 'presion'), f = CFG3.pulido.optica.espejo
     expect(fuerzaFuego(a, 'presion')).toBeCloseTo(1 + f.base + 2 * f.fuerza_paso, 12)
     expect(magma(a) - 1).toBeCloseTo((magma(s) - 1) * fuerzaFuego(a, 'presion'), 12)
     expect(fuerzaFuego(a, 'germen')).toBe(0)

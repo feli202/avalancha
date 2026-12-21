@@ -1,18 +1,4 @@
-  segundo Infinito                             0.89 h
-  Memoria completa                             2.56 h
-  Estratos                                     1.89 h
-  Defecto vacancia                             2.60 h
-  Romper el Infinito                           1.39 h
-  Defecto dislocacion                          4.27 h
-  Defecto macla                                4.96 h
-  Defecto impureza                             6.00 h
-  FIN 1.1: Estrato 8 lleno -> Escarcha         7.32 h
-  Defecto fatiga                               9.73 h
-  Defecto frontera                            13.23 h
-  Defecto inclusion                           13.44 h
-  Defecto vidrio                              13.89 h
-  FIN CAPA 1: 1e308 Cristales                 14.12 h
-  infinitos 1336  rupturas de escarcha 42  hueco max entre compras de la Capa 1 (desde 1.5 h) 31.0 min
-  abrir estrato (h, k, x produccion = 10^(D*dPresion)): 1.89h E1 x1e2.3  2.54h E2 x1e5.3  2.66h E3 x1e9.2  2.69h E4 x1e13.9  2.74h E5 x1e19.8  4.22h E6 x1e51.4  5.25h E7 x1e83.1  5.99h E8 x1e119.1
-  partes11: D=3.36 colores 19% anillos 2% cascada 4% mutaciones 1% presion 58% eco 13% cauce 3% escarcha 0%
-  partes12: D=3.96 colores 15% anillos 1% cascada 2% mutaciones 0% presion 64% eco 9% cauce 2% escarcha 7%
+revisa cada   5 s: Infinito a los   190 min | 17 compresiones | corridas [5.0, 14.8, 12.6, 13.4, 11.9, 13.0, 10.8, 10.9, 8.1, 11.2, 12.4, 10.5, 11.5, 13.1, 10.9, 7.9, 10.6, 1.7]
+revisa cada  15 s: Infinito a los   197 min | 17 compresiones | corridas [5.3, 16.8, 14.3, 14.6, 12.1, 13.1, 10.9, 11.0, 8.2, 11.3, 12.6, 10.6, 11.7, 13.3, 11.3, 7.8, 10.8, 1.9]
+revisa cada  60 s: Infinito a los   227 min | 17 compresiones | corridas [8.0, 26.0, 20.0, 19.0, 12.0, 14.0, 11.2, 11.0, 8.4, 11.3, 14.3, 11.8, 13.0, 13.9, 12.1, 8.0, 10.8, 2.1]
+revisa cada 300 s: Infinito a los   376 min | 17 compresiones | corridas [20.0, 65.0, 50.0, 40.0, 15.0, 15.0, 13.0, 12.1, 11.3, 12.4, 23.7, 16.8, 19.4, 16.6, 15.5, 11.4, 13.0, 5.9]

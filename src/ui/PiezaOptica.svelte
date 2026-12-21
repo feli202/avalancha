@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Pulido de la Capa 2, fase 6: el dibujo de cada pieza de la Óptica, en vidrio como las gotas del Horno (ámbar claro con un
+  // Pulido de la Capa 3, fase 6: el dibujo de cada pieza de la Óptica, en vidrio como las gotas del Horno (ámbar claro con un
   // brillo; la Lente de hielo, celeste y escarchada). SVG quieto: no repinta. Decorativo (el nombre va al lado).
   import type { PiezaOptica } from '../core'
 

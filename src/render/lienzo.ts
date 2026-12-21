@@ -2,10 +2,10 @@
 // de los logros (miniPilas.ts). Dos pasadas: la grilla de 513×513 (color y luz por celda) y la pantalla.
 import { LADO } from './pila'
 import { COLORES_PILA } from './paletas'
-import type { DefectoId } from '../capas/capa2/defectos'
+import type { DefectoId } from '../capas/capa3/defectos'
 
 const DESTELLO_S = 0.3
-/** Capa 2 (pulido/calor_temple.md): una celda queda incandescente BRASA_S segundos después de derrumbarse; la estela de una
+/** Capa 3 (pulido/calor_temple.md): una celda queda incandescente BRASA_S segundos después de derrumbarse; la estela de una
  * avalancha grande se apaga con constante ESTELA_S (a las 3 constantes, 5 %). */
 export const BRASA_S = 1.5
 export const ESTELA_S = 1.2
@@ -45,7 +45,7 @@ uniform float u_fuerza;       // fuerza del destello de derrumbe (menos con "Red
 uniform sampler2D u_prevC;    // lo de esta pasada en el dibujo anterior (color y luz): cada celda se funde hacia lo nuevo
 uniform sampler2D u_prevL;
 uniform float u_suave;        // 0..1: cuánto se acerca a lo nuevo en este dibujo (1 = de golpe)
-uniform float u_calor;        // Capa 2: Temperatura actual, 0 (sin fuego o 300 K) → 1 (Ignición)
+uniform float u_calor;        // Capa 3: Temperatura actual, 0 (sin fuego o 300 K) → 1 (Ignición)
 uniform vec2 u_estela;        // segundos entre los que se derrumbaron las celdas de la última avalancha grande (vacío: sin estela)
 const vec4 PROPIA = vec4(0.3, 0.55, 0.05, 0.0); // luz propia base por altura: los raros brillan, el común no
 void nueva(ivec2 c) {
@@ -81,14 +81,14 @@ void nueva(ivec2 c) {
   else if (u_efecto == 11) fc = 1.4 * clamp(abs(fract(u_ahora * 0.25 + atan(float(c.y - ${LADO >> 1}), float(c.x - ${LADO >> 1})) / 6.2832 + vec3(0.0, 0.667, 0.333)) * 6.0 - 3.0) - 1.0, 0.0, 1.0);
   else if (u_efecto == 12) fc = u_color[3 - h] * 1.6 + 0.04;
   else if (u_efecto == 13) fc = mix(vec3(1.9, 0.75, 0.2), vec3(0.55, 0.3, 1.5), float(c.y) / ${LADO}.0);
-  // Capa 1. Hielo en pedazos: azul frío en esquirlas de 6 celdas de distinta luz; Latido: late a ~2,5 por segundo mientras
+  // Capa 2. Hielo en pedazos: azul frío en esquirlas de 6 celdas de distinta luz; Latido: late a ~2,5 por segundo mientras
   // se apaga; Burbujas: solo el borde de burbujas de 8 celdas se enciende.
   else if (u_efecto == 14) { fc = vec3(0.75, 1.3, 1.9); f *= 0.3 + 0.9 * hash(floor(vec2(c) / 6.0)); }
   else if (u_efecto == 15) f *= 0.55 + 0.45 * cos((u_ahora - t) * 16.0);
   else if (u_efecto == 16) { float b = length(fract(vec2(c) / 8.0) - 0.5); fc = vec3(1.2, 1.5, 1.7); f *= 0.15 + 1.1 * smoothstep(0.3, 0.38, b) * (1.0 - smoothstep(0.42, 0.48, b)); }
   // WCAG 2.3.1: el destello entra fundido (80 ms) y no de golpe.
   em += u_destello * u_fuerza * f * f * fc * smoothstep(0.0, 0.08, u_ahora - t);
-  // Capa 2: las celdas que se derrumban seguido quedan incandescentes, del rojo al blanco según la Temperatura actual; las de
+  // Capa 3: las celdas que se derrumban seguido quedan incandescentes, del rojo al blanco según la Temperatura actual; las de
   // una avalancha grande dejan una estela de brasas que se apaga despacio. Se funden como todo (fundir), sin destellos.
   if (u_calor > 0.0 && t > 0.0) {
     vec3 brasa = mix(mix(vec3(1.1, 0.12, 0.02), vec3(1.8, 0.6, 0.08), smoothstep(0.0, 0.45, u_calor)), vec3(2.1, 1.8, 1.3), smoothstep(0.45, 1.0, u_calor));
@@ -135,7 +135,7 @@ uniform int u_defecto;     // la skin del Defecto en curso (SKIN_DEFECTO); 0 nin
 uniform int u_defecto2;    // carga 4 combinada: la skin de la pareja, encima; 0 ninguna
 uniform float u_fundida;   // carga 5 fundida: 0 / 1, vetas de metal fundido y borde al rojo
 uniform float u_escarcha;  // SPEC_CAPA1 §9: 0 sin Escarcha → 1 gruesa
-uniform float u_frio;      // Capa 2, Enfriar (el Temple): 0 → 1, la pila se escarcha entera
+uniform float u_frio;      // Capa 3, Enfriar (el Temple): 0 → 1, la pila se escarcha entera
 uniform float u_desgaste;  // Fatiga: 0 al empezar la corrida → 1 (hasta dónde llegan las grietas)
 const float L = ${LADO}.0;
 const vec3 LUZ = vec3(-0.5, 0.55, 0.67); // arriba a la izquierda (sin normalizar)
@@ -387,7 +387,7 @@ vec3 escarchaEn(vec3 col, vec4 a, vec2 q) {
   return col + hielo * 0.16 * u_escarcha * smoothstep(0.05, 0.5, afuera) * (0.5 + brillo);
 }
 
-// Capa 2, Enfriar (pulido/calor_temple.md 3): la arena se aclara hacia el hielo y le salen cristales sueltos que titilan
+// Capa 3, Enfriar (pulido/calor_temple.md 3): la arena se aclara hacia el hielo y le salen cristales sueltos que titilan
 // (quietos con Reducir destellos). Las brasas de las celdas se apagan solas con la Temperatura (u_calor de la pasada de celdas).
 vec3 frioEn(vec3 col, vec4 a, vec2 q) {
   vec3 hielo = vec3(0.62, 0.85, 1.0);
@@ -419,7 +419,7 @@ vec3 fondoEn(vec2 p) {
   }
   if (u_fondo == 5) // Hielo: azul helado con grietas finas (bordes de Voronoi de unos 90 px CSS)
     return (mix(vec3(0.010, 0.022, 0.045), vec3(0.002, 0.005, 0.012), smoothstep(0.0, 0.8, r)) + vec3(0.018, 0.035, 0.06) * grietaEn(css / 90.0, 0.015)) * vin;
-  if (u_fondo == 8) { // Grietas (fin de la Capa 1): hielo oscuro con grietas grandes por las que sale un calor de brasas, más fuerte abajo
+  if (u_fondo == 8) { // Grietas (fin de la Capa 2): hielo oscuro con grietas grandes por las que sale un calor de brasas, más fuerte abajo
     float g = grietaEn(css / 160.0, 0.03), calor = 0.5 + 0.5 * smoothstep(0.9, 0.0, uv.y);
     return (mix(vec3(0.008, 0.016, 0.034), vec3(0.002, 0.004, 0.010), smoothstep(0.0, 0.8, r)) + vec3(0.07, 0.022, 0.004) * g * calor) * vin
       + vec3(0.02, 0.005, 0.0) * smoothstep(0.5, 0.0, uv.y);
@@ -707,7 +707,7 @@ export class Lienzo {
     gl.uniform1f(this.uniP.u_escarcha, x)
   }
 
-  /** Capa 2, Enfriar: cuánto se escarcha la pila, 0..1. */
+  /** Capa 3, Enfriar: cuánto se escarcha la pila, 0..1. */
   set frio(x: number) {
     this.valores.frio = x
     const { gl } = this
@@ -716,7 +716,7 @@ export class Lienzo {
     gl.uniform1f(this.uniP.u_frio, x)
   }
 
-  /** Capa 2: la Temperatura actual, 0..1 (0 sin fuego: la pila de siempre). */
+  /** Capa 3: la Temperatura actual, 0..1 (0 sin fuego: la pila de siempre). */
   set calor(x: number) {
     this.valores.calor = x
     const { gl } = this
@@ -725,7 +725,7 @@ export class Lienzo {
     gl.uniform1f(this.uniC.u_calor, x)
   }
 
-  /** Capa 2: [desde, hasta] en segundos de la pila, las celdas de la avalancha grande que dejan estela ([1, 0]: ninguna). */
+  /** Capa 3: [desde, hasta] en segundos de la pila, las celdas de la avalancha grande que dejan estela ([1, 0]: ninguna). */
   set estela(e: [number, number]) {
     this.valores.estela = e
     const { gl } = this

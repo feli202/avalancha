@@ -3,7 +3,7 @@
   // Pestañas Cascada y Mutaciones cuando aparecen (SPEC 5): ahí se compra de a un nivel, son las decisiones.
   import Decimal from 'break_infinity.js'
   import {
-    CFG, MUTACIONES, aplicar, colorSinEfecto, autoActivo, autoDisponible, comprar, comprarMax, comprarN, comprarTodo, costo, masAlla, mutacionesDisponibles, nivel, type ItemId, type State,
+    CFG1, MUTACIONES, aplicar, colorSinEfecto, autoActivo, autoDisponible, comprar, comprarMax, comprarN, comprarTodo, costo, masAlla, mutacionesDisponibles, nivel, type ItemId, type State,
   } from '../core'
   import { ALTURA_DE_COLOR, COLOR_CSS } from '../render/pilaVisual'
   import { txt } from '../strings'
@@ -20,12 +20,12 @@
 
   const items = $derived<ItemId[]>([
     'caudal',
-    ...CFG.colores.map((_, i): ItemId => `color${i}`).filter((id) => juego.vistos[id]),
+    ...CFG1.colores.map((_, i): ItemId => `color${i}`).filter((id) => juego.vistos[id]),
   ])
   // Cascada y Mutaciones aparecen solo después de haberse abierto una vez; en una corrida nueva vuelven a verse apagadas hasta reabrirse.
   const pestanas = $derived(['tienda', 'cascada', 'mutaciones'].filter((p) => p === 'tienda' || juego.vistos[p]))
   const abierta = (p: string) =>
-    p === 'tienda' || (p === 'cascada' ? juego.ver.compresiones >= CFG.cascada.compresiones_para_desbloquear : mutacionesDisponibles(juego.ver))
+    p === 'tienda' || (p === 'cascada' ? juego.ver.compresiones >= CFG1.cascada.compresiones_para_desbloquear : mutacionesDisponibles(juego.ver))
   let pestana = $state('tienda')
   const cerrada = $derived(!abierta(pestana))
   const filas = $derived<ItemId[]>(
@@ -45,7 +45,7 @@
 
   /** Clave del autocomprador de cada fila (AUTOS del núcleo), si tiene. */
   const claveAuto = (id: ItemId) =>
-    id === 'caudal' || id === 'cascada' ? id : id.startsWith('mut_') ? 'mutaciones' : color(id) >= 0 ? CFG.colores[color(id)].id : null
+    id === 'caudal' || id === 'cascada' ? id : id.startsWith('mut_') ? 'mutaciones' : color(id) >= 0 ? CFG1.colores[color(id)].id : null
 
   /** La fila se compra sola: su autocomprador prendido (la misma regla que tick.ts). */
   const automatica = (s: State, id: ItemId) => {
@@ -71,7 +71,7 @@
     juego.s = modo === 'x1' || !enTienda ? comprar(s, id) : modo === 'x10' ? comprarN(s, id, DIEZ) : comprarMax(s, id)
     if (juego.s === s) return
     // SPEC 6.7: el acorde del hito ×4 de un color o, si no, la campana de la compra. Solo acá: las compras automáticas no suenan.
-    const cada = CFG.hito_colores.cada
+    const cada = CFG1.hito_colores.cada
     if (color(id) >= 0 && Math.floor(nivel(juego.s, id) / cada) > Math.floor(nivel(s, id) / cada)) sonido.hito('milestone')
     else sonido.compra(claveAuto(id) ?? 'other')
     vigia.compraManual(juego.s)
@@ -112,7 +112,7 @@
       {/each}
     </div>
   {:else}
-    <p class="explica">{txt.explicacion[pestana]}{#if cerrada}<span class="requisito">{pestana === 'cascada' ? txt.requisito.cascada(CFG.cascada.compresiones_para_desbloquear, juego.ver.compresiones) : txt.requisito.mutaciones(CFG.mutaciones.compresiones_para_desbloquear, juego.ver.compresiones, formato(Decimal.pow10(CFG.mutaciones.energia_para_desbloquear_log10)))}</span>{/if}</p>
+    <p class="explica">{txt.explicacion[pestana]}{#if cerrada}<span class="requisito">{pestana === 'cascada' ? txt.requisito.cascada(CFG1.cascada.compresiones_para_desbloquear, juego.ver.compresiones) : txt.requisito.mutaciones(CFG1.mutaciones.compresiones_para_desbloquear, juego.ver.compresiones, formato(Decimal.pow10(CFG1.mutaciones.energia_para_desbloquear_log10)))}</span>{/if}</p>
   {/if}
 </div>
 
@@ -194,7 +194,7 @@
   /* §8, Vacancia: Violeta se compra pero no suma. La muestra agrietada y su número tachado. */
   .agrietado .muestra { width: 0.75rem; height: 0.75rem; background: linear-gradient(115deg, var(--c) 0 42%, transparent 42% 52%, var(--c) 52%); clip-path: polygon(0 0, 55% 0, 40% 45%, 62% 55%, 45% 100%, 0 100%, 0 0, 100% 0, 100% 100%, 50% 100%, 68% 52%, 46% 44%, 62% 0); opacity: 0.75; }
   .agrietado .efecto, .agrietado .nombre .nv { text-decoration: line-through; text-decoration-color: var(--c); color: var(--apagado); }
-  /* Softcap (SPEC §4.11): más allá del Infinito cada nivel cuesta ×10 más. Una gema de hielo chica, como la Capa 1. */
+  /* Softcap (SPEC §4.11): más allá del Infinito cada nivel cuesta ×10 más. Una gema de hielo chica, como la Capa 2. */
   .allende {
     display: inline-grid; place-items: center; width: 1.25rem; height: 1rem; margin-left: 0.4rem; vertical-align: 0.05rem;
     clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);

@@ -1,21 +1,21 @@
-// Capa 2, fase 3: la Fundición, las Brasas, la Temperatura, los nodos de fuego que ya funcionan (Memoria eterna, Lecho infinito,
-// Resonancia) y su guardado. Brasas y Temperatura contra sim_capa2.py.
+// Capa 3, fase 3: la Fundición, las Brasas, la Temperatura, los nodos de fuego que ya funcionan (Memoria eterna, Lecho infinito,
+// Resonancia) y su guardado. Brasas y Temperatura contra sim_capa3.py.
 import Decimal from 'break_infinity.js'
 import { describe, expect, it } from 'vitest'
 import {
-  CFG, CFG1, CFG2, INFINITO, NIVEL_MAX_RED, NODOS, NODOS_FUEGO, brasasAlFundir, efectoRed, nivelRed, cristalesAlInfinito, comprarFuego, precioFuego, comprimir, densidad, ecoLog10, estadoInicial, fundir, infinito,
+  CFG1, CFG2, CFG3, INFINITO, NIVEL_MAX_RED, NODOS, NODOS_FUEGO, brasasAlFundir, efectoRed, nivelRed, cristalesAlInfinito, comprarFuego, precioFuego, comprimir, densidad, ecoLog10, estadoInicial, fundir, infinito,
   puedeFundir, tEquilibrio, tick, umbralLog10, type State,
 } from '../src/core'
 import { deserializar, serializar, type Partida } from '../src/guardado/guardado'
-// Lo escribe `python balance/ref_capa2.py`.
-import SIM_JSON from './fixtures/capa2_sim.json'
-import MITAD_CAPA1 from './fixtures/mitad_capa1.json?raw'
+// Lo escribe `python balance/ref_capa3.py`.
+import SIM_JSON from './fixtures/capa3_sim.json'
+import MITAD_CAPA2 from './fixtures/mitad_capa2.json?raw'
 
 const SIM = SIM_JSON as { nombre: string; Ctot: number; Btot: number; temple: number; vuelta: number; fuegos: string[]; nF: number; brasas: number; T: number; dens: number }[]
 const MARCA = { codigo: 'ABCD2345', desde: 1.71e12 }
-const N = CFG.compresion.umbrales_log10.length
+const N = CFG1.compresion.umbrales_log10.length
 const conFuego = (s: State, f: Partial<State['fuego']>): State => ({ ...s, fuego: { ...s.fuego, ...f } })
-const caliente = (s: State): State => ({ ...s, fuego: { ...s.fuego, tAct: tEquilibrio(s), tMax: tEquilibrio(s) } }) // como caliente() de ref_capa2.py
+const caliente = (s: State): State => ({ ...s, fuego: { ...s.fuego, tAct: tEquilibrio(s), tMax: tEquilibrio(s) } }) // como caliente() de ref_capa3.py
 
 const conRed = (s: State, red: Record<string, number>): State => ({ ...s, red: { ...s.red, ...red } })
 /** Fin de una vuelta: Cristales en el tope, la Red entera, Estratos y Escarcha abiertos. */
@@ -26,7 +26,7 @@ const enTope = (): State => ({
 })
 const partida = (estado: State, beta = true): Partida => ({ estado, guardadoEn: 1.7e12, vistos: {}, record: 0, logros: {}, ...(beta && { beta: MARCA }) })
 
-describe('Brasas y Temperatura contra sim_capa2.py', () => {
+describe('Brasas y Temperatura contra sim_capa3.py', () => {
   it.each(SIM)('$nombre: mismas Brasas, Temperatura y Densidad', ({ Ctot, Btot, temple, vuelta, fuegos, nF, brasas, T, dens }) => {
     const s = caliente(conFuego({ ...estadoInicial(), cristalesTotales: Decimal.pow10(Ctot) }, { brasasTotales: Btot, temple, vuelta, nodos: fuegos, fundiciones: nF }))
     expect(brasasAlFundir(s)).toBe(brasas)
@@ -35,8 +35,8 @@ describe('Brasas y Temperatura contra sim_capa2.py', () => {
     expect(densidad(s) - densidad({ ...s, fuego: estadoInicial().fuego })).toBeCloseTo(dens, 9)
   })
   it('sin Brasas la Temperatura es la ambiente y no cambia la Densidad', () => {
-    expect(tEquilibrio(estadoInicial())).toBe(CFG2.temperatura.inicial)
-    expect(densidad({ ...estadoInicial(), compresiones: 5 })).toBeCloseTo(1 + 5 * CFG.compresion.densidad_por_nivel, 12)
+    expect(tEquilibrio(estadoInicial())).toBe(CFG3.temperatura.inicial)
+    expect(densidad({ ...estadoInicial(), compresiones: 5 })).toBeCloseTo(1 + 5 * CFG1.compresion.densidad_por_nivel, 12)
   })
 })
 
@@ -66,12 +66,12 @@ describe('Fundición', () => {
     expect(s.tiempoTotal).toBe(1234)
   })
 
-  it('el primer Infinito de la partida da primer_infinito; el primero de cada vuelta después de fundir, los normales (como sim_capa2.py)', () => {
+  it('el primer Infinito de la partida da primer_infinito; el primero de cada vuelta después de fundir, los normales (como sim_capa3.py)', () => {
     const i = estadoInicial()
-    expect(cristalesAlInfinito({ ...i, energia: INFINITO }).toNumber()).toBe(CFG1.cristales.primer_infinito)
+    expect(cristalesAlInfinito({ ...i, energia: INFINITO }).toNumber()).toBe(CFG2.cristales.primer_infinito)
     const s = fundir(enTope())
     expect(s.infinitos).toBe(0)
-    expect(cristalesAlInfinito({ ...s, energia: INFINITO }).toNumber()).toBe(Math.floor(10 ** CFG1.cristales.base_log10))
+    expect(cristalesAlInfinito({ ...s, energia: INFINITO }).toNumber()).toBe(Math.floor(10 ** CFG2.cristales.base_log10))
   })
 
   it('el Infinito no toca el fuego (solo anota sus Cristales para el hito de Cristales/s)', () => {
@@ -97,8 +97,8 @@ describe('nivel de fuego de los nodos', () => {
   it('Memoria eterna: la vuelta arranca con Memoria nv4 y sus compresiones; autocompradores el doble de seguido', () => {
     const s = fundir(conFuego(enTope(), { nodos: ['memoria'] }))
     expect(s.red.memoria).toBe(4)
-    expect(s.compresiones).toBe((CFG1.red.nodos.memoria.conservar_compresiones as number[])[3])
-    const medio = CFG.automatizacion.intervalo_s / 2
+    expect(s.compresiones).toBe((CFG2.red.nodos.memoria.conservar_compresiones as number[])[3])
+    const medio = CFG1.automatizacion.intervalo_s / 2
     expect(tick(s, medio).automat.segundos).toBe(1)
     expect(tick(fundir(enTope()), medio).automat.segundos).toBe(0)
   })
@@ -124,7 +124,7 @@ describe('nivel de fuego de los nodos', () => {
   })
 
   it('Lecho infinito: compresiones pasadas las 17, la 17 + j pide 295 × 1,25^j y suma 0,03 de Densidad', () => {
-    const u = CFG.compresion.umbrales_log10, L = CFG2.liberaciones
+    const u = CFG1.compresion.umbrales_log10, L = CFG3.liberaciones
     const s = { ...estadoInicial(), compresiones: N }
     expect(umbralLog10(s)).toBe(Infinity)
     const l = conFuego(s, { nodos: ['sedimentacion'] })
@@ -138,8 +138,8 @@ describe('nivel de fuego de los nodos', () => {
 
   it('Resonancia: el Eco suma p × 300 × Brasas totales^0,2', () => {
     const s = conFuego(conRed({ ...estadoInicial(), cristalesTotales: Decimal.pow10(50) }, { eco: 4 }), { brasasTotales: 32 })
-    const p = (CFG1.red.nodos.eco.p as number[])[3]
-    expect(ecoLog10(conFuego(s, { nodos: ['eco'] })) - ecoLog10(s)).toBeCloseTo(p * CFG2.red_fuego.eco.res_x * 32 ** CFG2.red_fuego.eco.res_exp, 9)
+    const p = (CFG2.red.nodos.eco.p as number[])[3]
+    expect(ecoLog10(conFuego(s, { nodos: ['eco'] })) - ecoLog10(s)).toBeCloseTo(p * CFG3.red_fuego.eco.res_x * 32 ** CFG3.red_fuego.eco.res_exp, 9)
   })
 })
 
@@ -164,7 +164,7 @@ describe('guardado del fuego', () => {
   it('sin la marca de beta el fuego se guarda igual (pública desde la 2.0)', () => {
     const p = deserializar(serializar(partida(lleno, false)))
     expect(p.estado.fuego).toEqual(deserializar(serializar(partida(lleno))).estado.fuego)
-    expect(deserializar(MITAD_CAPA1).estado.fuego).toEqual(estadoInicial().fuego)
+    expect(deserializar(MITAD_CAPA2).estado.fuego).toEqual(estadoInicial().fuego)
   })
 
   it('migración: una partida con nodos de fuego en nivel bajo carga con esos nodos en nv4, sin tocar el resto', () => {

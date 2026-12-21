@@ -1,5 +1,5 @@
 // Bucle del juego: lo único que conoce el tiempo real. La economía vive en src/core.
-import { CFG, CFG2, DEFECTOS, cargaActual, abandonarDefecto, anillos, enDefecto, entrarDefecto, metaLog10, type DefectoId, autoDisponible, comprimir, conFoto, cristalesAlInfinito, campoInvalido, enInfinito, estadoInicial, infinitoRoto, fueraDeLineaPasos, finCapa1, hayEstratos, infinito, mutacionesDisponibles, hitoCristales, reliquiasPorInfinito, unaDeCada, tick, topeCristales, ultimaCompresion, umbralLog10, fundir, encenderFuego, relicarioFuego, inventarioLleno, TIPOS, puedeFundir, ignicion, tieneFuego, BIFURCACIONES, type Ausencia, type State } from '../core'
+import { CFG1, CFG3, DEFECTOS, cargaActual, abandonarDefecto, anillos, enDefecto, entrarDefecto, metaLog10, type DefectoId, autoDisponible, comprimir, conFoto, cristalesAlInfinito, campoInvalido, enInfinito, estadoInicial, infinitoRoto, fueraDeLineaPasos, finCapa2, hayEstratos, infinito, mutacionesDisponibles, hitoCristales, reliquiasPorInfinito, unaDeCada, tick, topeCristales, ultimaCompresion, umbralLog10, fundir, encenderFuego, relicarioFuego, inventarioLleno, TIPOS, puedeFundir, ignicion, tieneFuego, BIFURCACIONES, type Ausencia, type State } from '../core'
 import { almacenLocal, type Almacen } from '../guardado/almacen'
 import { cargar, guardar, type MarcaBeta, type Partida } from '../guardado/guardado'
 import { entrarBeta, volverDeBeta } from '../guardado/beta'
@@ -44,9 +44,9 @@ class Juego {
   aviso = $state.raw<{ id: number; texto: string } | null>(null)
   /** La avalancha más grande de la pila visual, en derrumbes. */
   record = $state(0)
-  /** Capa 2, fase 6: el nodo de fuego recién encendido cuya palabra se muestra (Palabra.svelte; '' = ninguna). */
+  /** Capa 3, fase 6: el nodo de fuego recién encendido cuya palabra se muestra (Palabra.svelte; '' = ninguna). */
   palabra = $state('')
-  /** Capa 2, fase 1B: la marca de beta de la partida (preguntar con `esBeta(juego)`). */
+  /** Capa 3, fase 1B: la marca de beta de la partida (preguntar con `esBeta(juego)`). */
   beta = $state.raw<MarcaBeta | undefined>(undefined)
   /** El pop-up de comunidad (avisoComunidad.ts, PopComunidad.svelte). Va al guardado. */
   comunidad = $state.raw<AvisoComunidad>(avisoVacio())
@@ -70,7 +70,7 @@ class Juego {
   panel = $state<'estadisticas' | 'logros' | 'ajustes' | 'ayuda' | null>(null)
   /** Sistemas recién aparecidos que esperan su indicador (Guia.svelte), en orden. Claves de `vistos`. */
   guias = $state.raw<string[]>([])
-  /** La entrada de la Ayuda que se abre al tocar una guía de la Capa 2 (ComoFunciona.svelte la consume). */
+  /** La entrada de la Ayuda que se abre al tocar una guía de la Capa 3 (ComoFunciona.svelte la consume). */
   ayudaEn = $state<string | null>(null)
   /** Pantalla de título (siempre al cargar): la economía espera y el fuera de línea se calcula recién al entrar. */
   titulo = $state(false)
@@ -93,18 +93,18 @@ class Juego {
   /** El último anillo ganado: su aviso va junto al contador de anillos (App.svelte), no sobre la pila. */
   anilloNuevo = $state.raw<{ id: number; texto: string } | null>(null)
   /** SPEC_CAPA1 §11: la capa que se ve. Cristalización aparece con el primer Infinito (Capas.svelte). */
-  capa = $state<'arena' | 'cristalizacion' | 'automatizacion' | 'capa2' | 'motor' | 'capa3'>('arena')
+  capa = $state<'arena' | 'cristalizacion' | 'automatizacion' | 'capa3' | 'motor' | 'capa4'>('arena')
   /** La pantalla de Cristalización que se ve (Capas.svelte; la flecha "↓ Estratos" de la Arena la cambia). */
   pantalla = $state('red')
-  /** La cinemática que corre (Pila.svelte la dibuja): la del primer Infinito, la del fin de la Capa 1, la Fundición o la Ignición (Capa 2). */
+  /** La cinemática que corre (Pila.svelte la dibuja): la del primer Infinito, la del fin de la Capa 2, la Fundición o la Ignición (Capa 3). */
   cinematica = $state<'' | 'infinito' | 'fin' | 'fundicion' | 'ignicion'>('')
   /** El Infinito automático eligió una reliquia por primera vez con la regla por defecto: la nota con "Configurar" (App.svelte). */
   notaReliquia = $state.raw<{ tipo: string } | null>(null)
   /** "Configurar" de esa nota: Automatización abre en la regla de las reliquias. */
   irReliquia = $state(false)
-  /** Capa 2: Estratos mira el Horno (el estrato 9). Las conexiones de otras pantallas lo prenden para llevar directo ahí. */
+  /** Capa 3: Estratos mira el Horno (el estrato 9). Las conexiones de otras pantallas lo prenden para llevar directo ahí. */
   horno = $state(false)
-  /** Beta: el resumen de la Capa 1 (filas e imagen con la pila de antes de derretirse), en pop-up tras la primera Fundición. */
+  /** Beta: el resumen de la Capa 2 (filas e imagen con la pila de antes de derretirse), en pop-up tras la primera Fundición. */
   resumenFundicion = $state.raw<{ filas: [string, string][]; imagen: Blob | null } | null>(null)
 }
 export const juego = new Juego()
@@ -136,9 +136,9 @@ const log10E = (s: State) => (s.energia.gt(1) ? s.energia.log10() : 0)
  * Después de la última Compresión la meta es el Infinito (`final`).
  */
 export function progresoCompresion(s: State) {
-  const final = ultimaCompresion(s) // con Lecho infinito (Capa 2) hay más de 17
+  const final = ultimaCompresion(s) // con Lecho infinito (Capa 3) hay más de 17
   // En un Defecto la meta final es la del Defecto (§8), no el Infinito.
-  const meta = final ? (enDefecto(s) ? metaLog10(s.defectos.actual as DefectoId, cargaActual(s)) : CFG.infinito_log10) : umbralLog10(s)
+  const meta = final ? (enDefecto(s) ? metaLog10(s.defectos.actual as DefectoId, cargaActual(s)) : CFG1.infinito_log10) : umbralLog10(s)
   const desde = s.compresiones > 0 ? umbralLog10({ ...s, compresiones: s.compresiones - 1 }) : 0
   // Llegó al Infinito (la misma condición que el botón): 100 %, sin depender del redondeo del log10.
   const llego = final && !enDefecto(s) && enInfinito(s)
@@ -146,14 +146,14 @@ export function progresoCompresion(s: State) {
 }
 
 /** La barra fina de la izquierda (escala log10): cuánto falta para el Infinito y dónde caen los umbrales de Compresión. */
-/** Con el Infinito roto: log10(Cristales totales) sobre el fin de la Capa 1 (1e308, finCapa1). */
-export const caminoCapa2 = (s: State) => Math.min(1, Math.max(0, s.cristalesTotales.log10()) / CFG.infinito_log10)
+/** Con el Infinito roto: log10(Cristales totales) sobre el fin de la Capa 2 (1e308, finCapa2). */
+export const caminoCapa3 = (s: State) => Math.min(1, Math.max(0, s.cristalesTotales.log10()) / CFG1.infinito_log10)
 
 export function caminoInfinito(s: State) {
-  return { p: enInfinito(s) ? 1 : Math.min(1, log10E(s) / CFG.infinito_log10), marcas: CFG.compresion.umbrales_log10.map((u) => u / CFG.infinito_log10) }
+  return { p: enInfinito(s) ? 1 : Math.min(1, log10E(s) / CFG1.infinito_log10), marcas: CFG1.compresion.umbrales_log10.map((u) => u / CFG1.infinito_log10) }
 }
 
-/** Capa 2: la guía de cada mecánica nueva (tarjeta + su página de la Ayuda), en el orden en que salen. Aparece la primera vez
+/** Capa 3: la guía de cada mecánica nueva (tarjeta + su página de la Ayuda), en el orden en que salen. Aparece la primera vez
  * que estás en su lugar con la mecánica abierta, también en partidas que ya la habían pasado (nunca se dan por vistas al
  * cargar): `cuando` es la mecánica, `donde` el lugar y `ayuda` la entrada de ayudaCapas.ts que abre la tarjeta. */
 const motor = () => juego.capa === 'motor'
@@ -179,9 +179,9 @@ export const GUIAS_C2: Record<string, { cuando: (s: State) => boolean; donde: ()
   c2_escarcha: { cuando: (s) => tieneFuego(s, 'frio'), donde: en('escarcha'), ayuda: 'escarcha_eterna' },
   c2_giro: { cuando: (s) => tieneFuego(s, 'defectos') || tieneFuego(s, 'defectos2'), donde: en('defectos'), ayuda: 'cargas' },
 }
-export const esGuiaCapa2 = (k: string) => k in GUIAS_C2
+export const esGuiaCapa3 = (k: string) => k in GUIAS_C2
 
-/** Guías de la Capa 1 que no se llaman como su pantalla. */
+/** Guías de la Capa 2 que no se llaman como su pantalla. */
 const PANTALLA_GUIA: Record<string, string> = { c1_anillo3: 'red', c1_pulido: 'relicario', c1_defectos2: 'defectos' }
 
 /** SPEC 5: cuándo aparece cada parte. */
@@ -189,17 +189,17 @@ function condiciones(s: State): Record<string, boolean> {
   const e = s.maxEnergia
   const c: Record<string, boolean> = {
     derrumbes: primerDerrumbe(s),
-    tienda: e.gte(CFG.revelado.tienda),
-    color0: e.gte(CFG.revelado.ambar),
+    tienda: e.gte(CFG1.revelado.tienda),
+    color0: e.gte(CFG1.revelado.ambar),
     anillos: anillos(s.granos) > 0 || s.compresiones > 0,
-    compresion: e.log10() >= CFG.revelado.compresion_log10,
-    cascada: s.compresiones >= CFG.cascada.compresiones_para_desbloquear,
+    compresion: e.log10() >= CFG1.revelado.compresion_log10,
+    cascada: s.compresiones >= CFG1.cascada.compresiones_para_desbloquear,
     mutaciones: mutacionesDisponibles(s),
-    cristales_s: hitoCristales(s), // Capa 2: hito de Temperatura
+    cristales_s: hitoCristales(s), // Capa 3: hito de Temperatura
   }
-  for (let i = 1; i < CFG.colores.length; i++) c[`color${i}`] = s.coloresDesbloqueados > i
-  for (const k of Object.keys(CFG.autocompradores)) c[`auto_${k}`] = autoDisponible(s, k)
-  // Correcciones, bloque 12: las guías de la Capa 1 salen la primera vez que se mira cada pantalla (así llegan de a una).
+  for (let i = 1; i < CFG1.colores.length; i++) c[`color${i}`] = s.coloresDesbloqueados > i
+  for (const k of Object.keys(CFG1.autocompradores)) c[`auto_${k}`] = autoDisponible(s, k)
+  // Correcciones, bloque 12: las guías de la Capa 2 salen la primera vez que se mira cada pantalla (así llegan de a una).
   // Defectos y Escarcha salen cuando están abiertas.
   const cris = s.infinitos > 0 && juego.capa === 'cristalizacion' && !!juego.vistos.cristales
   c.c1_cristales = cris
@@ -217,19 +217,19 @@ function condiciones(s: State): Record<string, boolean> {
   return c
 }
 
-/** Las guías de la Capa 1 se muestran fuera de la Arena; las demás, en la Arena. */
-export const esGuiaCapa1 = (k: string) => k.startsWith('c1_')
+/** Las guías de la Capa 2 se muestran fuera de la Arena; las demás, en la Arena. */
+export const esGuiaCapa2 = (k: string) => k.startsWith('c1_')
 /** La guía se puede mostrar ahora: la de cada pantalla, solo con esa pantalla al frente (si quedó en cola, espera). */
 export function guiaEnSuLugar(k: string): boolean {
-  if (esGuiaCapa2(k)) return GUIAS_C2[k].donde()
-  if (!esGuiaCapa1(k)) return juego.capa === 'arena'
+  if (esGuiaCapa3(k)) return GUIAS_C2[k].donde()
+  if (!esGuiaCapa2(k)) return juego.capa === 'arena'
   if (k === 'c1_automat') return juego.capa === 'automatizacion'
   if (k === 'c1_romper') return juego.capa === 'arena'
   return juego.capa === 'cristalizacion' && (k === 'c1_cristales' || juego.pantalla === (PANTALLA_GUIA[k] ?? k.slice(3)))
 }
 
 /** Nombre de lo que compra cada autocomprador (claves de AUTOS). */
-export const nombreAuto = (k: string) => txt.automat.nombres[k] ?? txt.colores[CFG.colores.findIndex((c) => c.id === k)]
+export const nombreAuto = (k: string) => txt.automat.nombres[k] ?? txt.colores[CFG1.colores.findIndex((c) => c.id === k)]
 
 const esAuto = (k: string) => k.startsWith('auto_') && !(k in txt.guia.indicador)
 
@@ -237,7 +237,7 @@ const esAuto = (k: string) => k.startsWith('auto_') && !(k in txt.guia.indicador
  * antes no anotaban la guía de los autocompradores (`vistos.auto`); `vistos.guias` marca que esto ya se hizo. */
 export function yaVisto(s: State, vistos: Record<string, boolean>): Record<string, boolean> {
   const c = condiciones(s)
-  const r = { ...vistos, ...Object.fromEntries(Object.keys(c).filter((k) => c[k] && !esGuiaCapa2(k)).map((k) => [k, true])), guias: true }
+  const r = { ...vistos, ...Object.fromEntries(Object.keys(c).filter((k) => c[k] && !esGuiaCapa3(k)).map((k) => [k, true])), guias: true }
   return Object.keys(r).some(esAuto) ? { ...r, auto: true } : r
 }
 
@@ -295,10 +295,10 @@ export const hayEleccion = (): boolean => juego.s.relicario.pendiente > 1 && !ju
 export function revelar(s: State) {
   const c = condiciones(s)
   const todos = Object.keys(c).filter((k) => c[k] && !juego.vistos[k])
-  // Capa 2: en cola, de a una, y se anotan al cerrarse (vista()): si salen varias juntas no se pierde ninguna.
-  const c2 = todos.filter((k) => esGuiaCapa2(k) && !juego.guias.includes(k))
+  // Capa 3: en cola, de a una, y se anotan al cerrarse (vista()): si salen varias juntas no se pierde ninguna.
+  const c2 = todos.filter((k) => esGuiaCapa3(k) && !juego.guias.includes(k))
   if (c2.length) juego.guias = [...juego.guias, ...c2]
-  const nuevos = todos.filter((k) => !esGuiaCapa2(k))
+  const nuevos = todos.filter((k) => !esGuiaCapa3(k))
   if (!nuevos.length) return
   // La guía de los autocompradores es una sola para todos (`vistos.auto`): con el primero que llega, y nunca más.
   const primerAuto = juego.vistos.auto ? undefined : nuevos.find(esAuto)
@@ -308,16 +308,16 @@ export function revelar(s: State) {
   const frases = nuevos.filter((k) => k in txt.revelado).map((k) => txt.revelado[k])
   if (autos.length) frases.push(txt.autocompradores(autos))
   const guias = nuevos.filter((k) => k in txt.guia.indicador || k === primerAuto)
-  if (guias.length) juego.guias = [...[...juego.guias.filter((k) => !esGuiaCapa2(k)), ...guias].slice(-AVISOS_JUNTOS), ...juego.guias.filter(esGuiaCapa2)]
+  if (guias.length) juego.guias = [...[...juego.guias.filter((k) => !esGuiaCapa3(k)), ...guias].slice(-AVISOS_JUNTOS), ...juego.guias.filter(esGuiaCapa3)]
   if (frases.length) avisar('revelado', frases.slice(-AVISOS_JUNTOS).join(' '))
 }
 
-/** La guía `k` se cerró: sale de la cola y, si es de la Capa 2, recién ahora queda vista para siempre. */
+/** La guía `k` se cerró: sale de la cola y, si es de la Capa 3, recién ahora queda vista para siempre. */
 export function vista(k: string) {
   juego.guias = juego.guias.filter((x) => x !== k)
-  if (esGuiaCapa2(k)) juego.vistos = { ...juego.vistos, [k]: true }
+  if (esGuiaCapa3(k)) juego.vistos = { ...juego.vistos, [k]: true }
 }
-/** La tarjeta de una guía de la Capa 2 lleva a su página de la Ayuda (ComoFunciona.svelte la abre). */
+/** La tarjeta de una guía de la Capa 3 lleva a su página de la Ayuda (ComoFunciona.svelte la abre). */
 export function verAyuda(k: string) {
   vista(k)
   juego.ayudaEn = GUIAS_C2[k]?.ayuda ?? null
@@ -335,14 +335,14 @@ function ganarSecreto(k: string) {
 export const vigia = new Vigia(contadoresVacios(), ganarSecreto)
 /** Logro secreto «e»: el logo del estudio en Créditos. */
 export const tocarLogo = () => ganarSecreto('firma')
-/** Logro secreto de la Capa 2 «Leña al fuego»: la brasa del Motor (solo en la beta). */
+/** Logro secreto de la Capa 3 «Leña al fuego»: la brasa del Motor (solo en la beta). */
 export const tocarBrasa = () => vigia.brasa()
 let lluvias = 0
 let finLluvia: ReturnType<typeof setTimeout>
 function llover() {
   juego.lluvia = { id: lluvias++ }
   clearTimeout(finLluvia)
-  finLluvia = setTimeout(() => (juego.lluvia = null), (CFG.secretos.arena.lluvia_s as number) * 1000)
+  finLluvia = setTimeout(() => (juego.lluvia = null), (CFG1.secretos.arena.lluvia_s as number) * 1000)
 }
 function revisarLogros(s: State) {
   const nuevos = nuevosLogros(s, juego.record, juego.logros, true)
@@ -355,7 +355,7 @@ function revisarLogros(s: State) {
 const fotoPila = () => { const t = camara.foto?.(); return (t && instantanea(t.alturas)) || fotoActual }
 // La última instantánea buena: si la pila de ahora es casi nada (recién reiniciada), queda la anterior.
 let fotoActual = '', fotoEn = 0
-/** Capa 2, fase 10: la última instantánea buena, para la foto del resumen (la Ignición llega al fundir, con la pila vacía). */
+/** Capa 3, fase 10: la última instantánea buena, para la foto del resumen (la Ignición llega al fundir, con la pila vacía). */
 export const ultimaFoto = () => fotoActual
 
 /** El último estado que vio el bucle (el historial compara contra este). */
@@ -416,24 +416,24 @@ function primerInfinito() {
 }
 
 /** SPEC_CAPA1 §1, C13: con 1e308 Cristales totales la pila se cristaliza entera y se agrieta (Pila.svelte); después, la
- * pantalla "Capa 2 próximamente". Se anota en `vistos.capa2` (guardado): una vez por partida; si se cierra antes, se repite. */
+ * pantalla "Capa 3 próximamente". Se anota en `vistos.capa3` (guardado): una vez por partida; si se cierra antes, se repite. */
 export const FIN_CAPA_MS = 6400
 function finDeCapa() {
   juego.capa = 'arena'
   juego.cinematica = 'fin'
   setTimeout(() => {
-    juego.vistos = { ...juego.vistos, capa2: true }
+    juego.vistos = { ...juego.vistos, capa3: true }
     juego.capa = 'arena' // no hay pantalla de la Fundición: el botón está en la Arena
     juego.cinematica = ''
     guardarYa()
   }, FIN_CAPA_MS)
 }
 
-/** Capa 2 (beta): la pila se derrite (Pila.svelte) y al final se funde; si se cierra la página antes, no pasó nada. */
+/** Capa 3 (beta): la pila se derrite (Pila.svelte) y al final se funde; si se cierra la página antes, no pasó nada. */
 export const FUNDICION_MS = 6000
 export function fundirYa() {
   if (!puedeFundir(juego.s) || juego.cinematica) return
-  // Beta: la primera Fundición de la partida (nunca más) muestra el resumen de la Capa 1, tomado antes de que se reinicie.
+  // Beta: la primera Fundición de la partida (nunca más) muestra el resumen de la Capa 2, tomado antes de que se reinicie.
   const primera = juego.s.fuego.fundiciones === 0
   const filas = primera ? filasResumen(juego.s, juego.record) : []
   let imagen: Blob | null = null
@@ -451,21 +451,21 @@ export function fundirYa() {
   }, FUNDICION_MS)
 }
 
-/** Capa 2 (beta), fase 10: a 5.778 K la pila se vuelve plasma (Pila.svelte), corte a negro con "Capa 3 próximamente" (App.svelte)
- * y la pantalla del resumen. Se anota en `vistos.capa3`: una vez por partida; si se cierra antes, se repite. */
+/** Capa 3 (beta), fase 10: a 5.778 K la pila se vuelve plasma (Pila.svelte), corte a negro con "Capa 4 próximamente" (App.svelte)
+ * y la pantalla del resumen. Se anota en `vistos.capa4`: una vez por partida; si se cierra antes, se repite. */
 export const IGNICION_MS = 10_000
 function ignicionYa() {
   juego.capa = 'arena'
   juego.cinematica = 'ignicion'
   setTimeout(() => {
-    juego.vistos = { ...juego.vistos, capa3: true }
-    juego.capa = 'capa3'
+    juego.vistos = { ...juego.vistos, capa4: true }
+    juego.capa = 'capa4'
     juego.cinematica = ''
     guardarYa()
   }, IGNICION_MS)
 }
 
-/** Capa 2 (beta): el nivel de fuego de un nodo, con Brasas. */
+/** Capa 3 (beta): el nivel de fuego de un nodo, con Brasas. */
 export function comprarFuegoYa(id: string) {
   const s = encenderFuego(juego.s, id)
   if (s === juego.s) return
@@ -520,7 +520,7 @@ export function reemplazarPartida(p: Partida | ((a: Almacen) => void)) {
   return true
 }
 
-/** Capa 2, fase 1B: con el código ya verificado y el aviso aceptado. Guarda "Antes de la beta", marca la partida y recarga. */
+/** Capa 3, fase 1B: con el código ya verificado y el aviso aceptado. Guarda "Antes de la beta", marca la partida y recarga. */
 export const entrarALaBeta = (codigo: string) => reemplazarPartida((a) => entrarBeta(a, partidaActual(), codigo, Date.now()))
 export const volverDeLaBeta = () => (guardarYa(), reemplazarPartida((a) => volverDeBeta(a, Date.now())))
 
@@ -575,7 +575,7 @@ export function arrancar() {
   // pestaña oculta el navegador lo espacia solo (una vez por segundo o más): la economía sigue, a bajo ritmo, sin dibujar nada.
   let reloj: ReturnType<typeof setTimeout> | undefined
   const seguir = (ms = uiMs()) => { clearTimeout(reloj); reloj = setTimeout(cuadro, Math.max(0, ms)) }
-  let topada = false // Capa 2: el aviso del tope sale al dejar el título (en el título no se ve)
+  let topada = false // Capa 3: el aviso del tope sale al dejar el título (en el título no se ve)
   let cerrado = false // SPEC_CAPA1 §12: el primer salto tras cargar es tiempo con el juego cerrado (no una pestaña oculta)
   try { p = cargar(almacenLocal, Date.now()) } catch (e) { console.warn(e) } // sin almacenamiento: se juega sin guardar
   if (p === 'corrupto') juego.guardadoRoto = true
@@ -593,7 +593,7 @@ export function arrancar() {
     vigia.c = { ...contadoresVacios(), ...p.secretos }
     if (volviste(Date.now(), p.guardadoEn)) ganarSecreto('volviste')
     historial = p.historial ?? historialVacio(p.guardadoEn - p.estado.tiempoTotal * 1000)
-    // Recién migrado de la Capa 0 (o se cerró antes de leer la presentación): entra por Cristalización.
+    // Recién migrado de la Capa 1 (o se cerró antes de leer la presentación): entra por Cristalización.
     if (p.estado.infinitos > 0 && !p.vistos.cristales) juego.capa = 'cristalizacion'
     antes = p.guardadoEn // el primer cuadro simula lo que pasó desde el guardado
     cerrado = true
@@ -649,7 +649,7 @@ export function arrancar() {
         return
       }
       const a = r.value
-      // Contra el tiempo real (M11): a ×50 un tirón de 1,2 s no es una ausencia. En la Capa 0 no tapa la llegada al primer Infinito.
+      // Contra el tiempo real (M11): a ×50 un tirón de 1,2 s no es una ausencia. En la Capa 1 no tapa la llegada al primer Infinito.
       if (calculo.ausente && calculo.real >= AVISAR_DESDE && (a.s !== s || a.defecto) && !(s.infinitos === 0 && enInfinito(a.s))) juego.ausencia = a
       juego.calculo = null
       calculo = null
@@ -675,12 +675,12 @@ export function arrancar() {
     // Defecto superado (§8): su aviso; si no, el Infinito automático (Memoria nv4) tiene el mismo aviso que el botón.
     const nuevoDef = s.defectos.completos.length > previo.defectos.completos.length ? s.defectos.completos.at(-1)! : ''
     if (nuevoDef) vigia.defectoGanado(nuevoDef)
-    const k = s.fuego.cargas.findIndex((c, i) => c > 1 && c > previo.fuego.cargas[i]) // Capa 2: carga 2–5 superada (la 1 de Fallas no avisa)
-    if (k >= 0) avisar('defectos', txt.cristal.defectos.cargaGanada(txt.cristal.defectos.nombres[DEFECTOS[k]], s.fuego.cargas[k], CFG2.defectos.brasas_por_carga[s.fuego.cargas[k]]))
+    const k = s.fuego.cargas.findIndex((c, i) => c > 1 && c > previo.fuego.cargas[i]) // Capa 3: carga 2–5 superada (la 1 de Fallas no avisa)
+    if (k >= 0) avisar('defectos', txt.cristal.defectos.cargaGanada(txt.cristal.defectos.nombres[DEFECTOS[k]], s.fuego.cargas[k], CFG3.defectos.brasas_por_carga[s.fuego.cargas[k]]))
     else if (nuevoDef) avisar('defectos', txt.cristal.defectos.ganado(txt.cristal.defectos.nombres[nuevoDef], txt.cristal.ganados(formato(s.cristalesTotales.sub(previo.cristalesTotales)))))
     else if (s.infinitos > previo.infinitos) avisoAutomatico(previo, s)
     if (s.infinitos > previo.infinitos && !s.relicario.pendiente) reliquiaAutomatica(s, inventarioLleno(previo))
-    const fundio = s.fuego.fundiciones > previo.fuego.fundiciones // Capa 2: la Fundición automática (la de a mano pasa por fundirYa)
+    const fundio = s.fuego.fundiciones > previo.fuego.fundiciones // Capa 3: la Fundición automática (la de a mano pasa por fundirYa)
     if (fundio) avisar('auto', txt.fuego.fundidaSola(formato(s.fuego.brasasTotales - previo.fuego.brasasTotales)))
     previo = s
     if (Math.floor(s.tiempoTotal) !== Math.floor(juego.s.tiempoTotal)) juego.verHistorial++
@@ -692,8 +692,8 @@ export function arrancar() {
     vigia.cuadro(ahora, s, !hayPanel(), new Date(ahora).getHours())
     mirarStats(juego.s)
     if (s.infinitos === 0 && enInfinito(s) && !juego.cinematica && !hayPanel()) primerInfinito()
-    if (finCapa1(s) && !juego.vistos.capa2 && !juego.cinematica && !hayCartel()) finDeCapa()
-    if (ignicion(s) && !juego.vistos.capa3 && !juego.cinematica && !hayCartel()) ignicionYa()
+    if (finCapa2(s) && !juego.vistos.capa3 && !juego.cinematica && !hayCartel()) finDeCapa()
+    if (ignicion(s) && !juego.vistos.capa4 && !juego.cinematica && !hayCartel()) ignicionYa()
     seguir()
   }
   seguir()

@@ -1,10 +1,10 @@
 <script lang="ts">
-  // SPEC_CAPA1 §6 y bloque 9 (boceto escarcha-v3) de CORRECCIONES_CAPA1: la Red plana, en SVG. Cada nodo es una mini pila
+  // SPEC_CAPA1 §6 y bloque 9 (boceto escarcha-v3) de CORRECCIONES_CAPA2: la Red plana, en SVG. Cada nodo es una mini pila
   // de arena teñida con el color de su nivel; los completos se unen a sus vecinos con escarcha. La red llena su caja
   // (el viewBox se ajusta a los nodos) y la ficha del elegido va al costado (debajo en el celular).
   import {
     ABRE_RED, ANILLO3, NIVEL_MAX_RED, NODOS, abierto, anillo, comprarRed, compraGrande, costoRed, escarchaAbierta, nivelRed, puedeComprarRed, requisitoRed, vecinos,
-    CFG, CFG2, precioFuego, puedeComprarFuego, tieneFuego, apuntarEspejo, fuerzaFuego, puedeApuntar,
+    CFG1, CFG3, precioFuego, puedeComprarFuego, tieneFuego, apuntarEspejo, fuerzaFuego, puedeApuntar,
     autoActivo, cambiarLado, costoCambio, esBifurcacion, hieloAbierto, ladoHielo, puedeCambiarLado, umbralHielo,
   } from '../core'
   import { EMBLEMA, cara, rama, semilla } from '../render/redCaras'
@@ -41,9 +41,9 @@
   // Sorpresa: lo que da un nodo se ve recién cuando se abre. Los del hielo, además, no dicen ni su nombre.
   const oculto = (id: string) => bajoHielo(id) || (!abierto(s, id) && nivelRed(s, id) === 0)
   const titulo = (id: string) => (bajoHielo(id) ? r.bajoHielo : nombre(id, false))
-  // Capa 2 (beta): el quinto cuadro, la llama. Su ficha sale al tocarla o, con el nodo completo, sola.
+  // Capa 3 (beta): el quinto cuadro, la llama. Su ficha sale al tocarla o, con el nodo completo, sola.
   const f = txt.fuego
-  const RF = CFG2.red_fuego, PN = CFG2.pulido.nodos, PB = CFG2.pulido.bifurcaciones
+  const RF = CFG3.red_fuego, PN = CFG3.pulido.nodos, PB = CFG3.pulido.bifurcaciones
   // Pulido fase 7: el lado de hielo de las 5 bifurcaciones (el cuadradito de la llama se parte en llama / cristal).
   const b = txt.fuego.bif
   const ARG_HIELO: Record<string, number> = {
@@ -51,7 +51,7 @@
   }
   // El número que muestra el efecto de cada nivel de fuego ("Con fuego: …"); los que no llevan número reciben 0.
   const ARG_FUEGO: Record<string, number> = {
-    memoria: RF.memoria.autocompradores_x, sedimentacion: CFG.compresion.umbrales_log10.length, cristalografia: RF.cristalografia.vidrio_s_por_infinito,
+    memoria: RF.memoria.autocompradores_x, sedimentacion: CFG1.compresion.umbrales_log10.length, cristalografia: RF.cristalografia.vidrio_s_por_infinito,
     compactacion: RF.compactacion.densidad_x, presion: RF.presion.w_por_kK, germen: RF.germen.g_por_kK, engarces: RF.engarces.reliquias_x,
     capilaridad: PN.capilaridad.flujo_por_logQ, sedimento2: PN.sedimento2.vidrio_log_por_eco, compactacion2: RF.compactacion2.K_por_compresion,
     eco2: PN.eco2.temple_eco, deshielo: PN.deshielo.refrigerante_gratis, abismo: RF.abismo.lleno_x, ruptura2: RF.ruptura2.brasas_exp_x, cristalografia2: RF.cristalografia2.MB_por_carga,
@@ -579,7 +579,7 @@
   .cuadros .lleno[aria-pressed='true'] i { background: var(--c); }
   .cuadros button:not(:disabled):hover i { transform: scale(1.3); }
   .cuadros button:focus-visible { outline: 2px solid var(--hielo); outline-offset: -2px; }
-  /* Capa 2: el quinto cuadro, una llama después de Violeta: apagada es un contorno de brasa; encendida, llena y con brillo. */
+  /* Capa 3: el quinto cuadro, una llama después de Violeta: apagada es un contorno de brasa; encendida, llena y con brillo. */
   .cuadros .llama svg { width: 0.7rem; height: 0.8rem; margin-left: 0.2rem; overflow: visible; transition: transform 0.15s; }
   .cuadros .llama path { fill: rgb(255 138 61 / 0.12); stroke: rgb(255 150 90 / 0.7); stroke-width: 0.9; stroke-linejoin: round; }
   .cuadros .llama[aria-pressed='true'] path { fill: rgb(255 138 61 / 0.45); stroke: #ffb27a; }

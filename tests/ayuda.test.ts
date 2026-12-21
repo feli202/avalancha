@@ -2,7 +2,7 @@
 // los textos no nombran lo que ya no existe.
 import { describe, expect, it } from 'vitest'
 import {
-  AUTOS_BETA, CFG, COMPRAS_ESQUIRLAS, MEJORAS_HORNO, MUTACIONES, NODOS_FUEGO, POR_MEMORIA, SECTORES, estadoInicial, type State,
+  AUTOS_BETA, CFG1, COMPRAS_ESQUIRLAS, MEJORAS_HORNO, MUTACIONES, NODOS_FUEGO, POR_MEMORIA, SECTORES, estadoInicial, type State,
 } from '../src/core'
 import { en } from '../src/strings/en'
 import { es } from '../src/strings/es'
@@ -11,8 +11,8 @@ import { MECANICAS, capasAyuda, entrada, valores } from '../src/ui/ayudaCapas'
 /** Todo lo que el juego tiene, sacado del código: claves de la tienda, autocompradores, pantallas, sectores, nodos de fuego… */
 const DEL_JUEGO = [
   'pila', 'caudal', 'anillos', 'compresion', 'infinito', 'fuera_de_linea',
-  ...CFG.colores.map((_, i) => `color${i}`), ...MUTACIONES.map((m) => `mut_${m}`),
-  ...[...Object.keys(CFG.autocompradores), ...Object.keys(POR_MEMORIA), ...AUTOS_BETA, 'escarcha', 'escarcha_mejoras', 'fundicion'].map((k) => `auto:${k}`),
+  ...CFG1.colores.map((_, i) => `color${i}`), ...MUTACIONES.map((m) => `mut_${m}`),
+  ...[...Object.keys(CFG1.autocompradores), ...Object.keys(POR_MEMORIA), ...AUTOS_BETA, 'escarcha', 'escarcha_mejoras', 'fundicion'].map((k) => `auto:${k}`),
   'cristales', 'automatizacion', 'memoria', 'romper', 'pulido', ...Object.keys(es.cristal.pantallas).map((k) => `pantalla:${k}`),
   'fundicion', 'temperatura', 'temple', 'refrigerante', 'cristales_s', 'ignicion',
   ...NODOS_FUEGO.map((k) => `fuego:${k}`), ...SECTORES.map((k) => `sector:${k}`),
@@ -23,13 +23,13 @@ const DEL_JUEGO = [
 function todo(): State {
   const s = estadoInicial()
   return {
-    ...s, infinitos: 5, coloresDesbloqueados: CFG.colores.length,
+    ...s, infinitos: 5, coloresDesbloqueados: CFG1.colores.length,
     red: { ...s.red, estratos: 1, ruptura: 1, defectos: 1, memoria: 4 },
     escarcha: { ...s.escarcha, abierta: true },
     fuego: { ...s.fuego, fundiciones: 3, nodos: [...NODOS_FUEGO], brasasTotales: 1e9 },
   }
 }
-const vistosTodos = Object.fromEntries(['tienda', 'color0', 'anillos', 'compresion', 'cascada', 'mutaciones', 'auto', 'capa3', 'cristales_s'].map((k) => [k, true]))
+const vistosTodos = Object.fromEntries(['tienda', 'color0', 'anillos', 'compresion', 'cascada', 'mutaciones', 'auto', 'capa4', 'cristales_s'].map((k) => [k, true]))
 
 describe('Ayuda por capas', () => {
   it('cada mecánica del juego tiene su entrada', () => {

@@ -1,13 +1,13 @@
 // Hito 5a: progreso fuera de línea y guardado, con el núcleo real.
 import Decimal from 'break_infinity.js'
 import { describe, expect, it } from 'vitest'
-import { CFG, CFG1, INFINITO, infinito, comprar, comprarTodo, comprimir, disponibles, enDefecto, estadoInicial, fueraDeLinea, tick, type State } from '../src/core'
+import { CFG1, CFG2, INFINITO, infinito, comprar, comprarTodo, comprimir, disponibles, enDefecto, estadoInicial, fueraDeLinea, tick, type State } from '../src/core'
 import type { Almacen } from '../src/guardado/almacen'
 import {
   CLAVE, COPIAS, COPIA_CADA_MS, RESPALDO, VERSION, cargar, deserializar, exportar, guardar, importar, leerCopias, serializar, type Partida,
 } from '../src/guardado/guardado'
-import guardadoCapa0 from './fixtures/guardado_capa0_infinito.json'
-import MITAD_CAPA1 from './fixtures/mitad_capa1.json?raw'
+import guardadoCapa1 from './fixtures/guardado_capa1_infinito.json'
+import MITAD_CAPA2 from './fixtures/mitad_capa2.json?raw'
 
 const partida = (estado: State): Partida =>
   ({ estado, guardadoEn: 1.7e12, vistos: { tienda: true }, record: 12345, logros: { derrumbe: true } })
@@ -26,7 +26,7 @@ describe('fuera de línea', () => {
   // Con todos los autocompradores y la Compresión automática: lo que más puede divergir.
   const desde = (compresiones: number) => ({ ...estadoInicial(), compresiones })
 
-  for (const c of [0, 3, CFG.autocompradores.compresion_auto]) {
+  for (const c of [0, 3, CFG1.autocompradores.compresion_auto]) {
     // Sin reglas de ausencia (la pestaña oculta que se atrasó): la simulación por tramos da lo mismo que el tick normal.
     it(`8 h simuladas por tramos = 8 h de tick normal (±1 %), desde la Compresión ${c}`, () => {
       let normal = desde(c)
@@ -54,17 +54,17 @@ describe('fuera de línea', () => {
   })
 
   it('una ausencia cuenta como mucho tope_horas, a ×eficiencia', () => {
-    const { tope_horas, eficiencia } = CFG.fuera_de_linea
+    const { tope_horas, eficiencia } = CFG1.fuera_de_linea
     const a = fueraDeLinea(desde(3), 10 * tope_horas * 3600)
     expect(a.fuera).toBe(10 * tope_horas * 3600)
     expect(a.segundos).toBeCloseTo(tope_horas * 3600 * eficiencia, 6)
     expect(a.s.tiempoTotal).toBeCloseTo(tope_horas * 3600 * eficiencia, 6)
   })
 
-  // Pedido final: el offline es un empujoncito. Una partida a mitad de la Capa 1 (el bot a las 4 h: Infinito roto, Estratos,
+  // Pedido final: el offline es un empujoncito. Una partida a mitad de la Capa 2 (el bot a las 4 h: Infinito roto, Estratos,
   // Infinito automático prendido) 24 h fuera rinde menos que 30 min jugando, sin ningún Infinito; dentro de un Defecto, nada.
-  it('mitad de la Capa 1: 24 h fuera < 30 min de juego activo, sin Infinitos; en un Defecto no avanza', () => {
-    const s = deserializar(MITAD_CAPA1).estado
+  it('mitad de la Capa 2: 24 h fuera < 30 min de juego activo, sin Infinitos; en un Defecto no avanza', () => {
+    const s = deserializar(MITAD_CAPA2).estado
     expect(s.infinitos).toBeGreaterThan(10)
     const a = fueraDeLinea(s, 24 * 3600)
     expect(a.s.tiempoTotal - s.tiempoTotal).toBeLessThan(30 * 60)
@@ -104,7 +104,7 @@ describe('guardado', () => {
     expect(serializar(partida(jugar(p.estado, 300)))).toBe(serializar(partida(jugar(s, 300))))
   })
 
-  it('Capa 1: ida y vuelta con Cristales (guardar → cargar → igual), también exportando', () => {
+  it('Capa 2: ida y vuelta con Cristales (guardar → cargar → igual), también exportando', () => {
     const s = { ...infinito({ ...jugar(estadoInicial(), 60), energia: INFINITO }), cristales: new Decimal('1.2345678901234e120'), cristalesTotales: new Decimal('9.87e307') }
     const texto = serializar(partida(s))
     const p = deserializar(texto)
@@ -114,17 +114,17 @@ describe('guardado', () => {
     expect(importar(exportar(p))).toEqual(p)
   })
 
-  // Un guardado real de la Capa 0 (versión 2 del archivo), escrito por el código de antes de la Capa 1:
+  // Un guardado real de la Capa 1 (versión 2 del archivo), escrito por el código de antes de la Capa 2:
   // el bot de 15 s jugando el núcleo hasta el Infinito (3,3 h de juego).
-  const capa0 = JSON.stringify(guardadoCapa0)
+  const capa1 = JSON.stringify(guardadoCapa1)
 
-  it('migración: quien ya tenía el Infinito de la Capa 0 arranca la Capa 1 con 1 Cristal y la Arena reiniciada', () => {
-    const viejo = JSON.parse(capa0)
+  it('migración: quien ya tenía el Infinito de la Capa 1 arranca la Capa 2 con 1 Cristal y la Arena reiniciada', () => {
+    const viejo = JSON.parse(capa1)
     expect(viejo.version).toBe(2)
     expect(viejo.estado.infinitos).toBe(1)
-    const p = deserializar(capa0)
+    const p = deserializar(capa1)
     const e = p.estado
-    expect(e.cristales.toNumber()).toBe(CFG1.cristales.primer_infinito)
+    expect(e.cristales.toNumber()).toBe(CFG2.cristales.primer_infinito)
     expect(e.cristalesTotales.toNumber()).toBe(1)
     expect(e.infinitos).toBe(1)
     expect([e.energia.toNumber(), e.granos, e.caudal, e.cascada, e.compresiones, e.maxEnergia.toNumber()]).toEqual([0, 0, 0, 0, 0, 0])
@@ -139,8 +139,8 @@ describe('guardado', () => {
     expect(tick(e, 1).granos).toBeGreaterThan(0)
   })
 
-  it('migración: una partida de la Capa 0 sin Infinito sigue igual, con 0 Cristales', () => {
-    const viejo = JSON.parse(capa0)
+  it('migración: una partida de la Capa 1 sin Infinito sigue igual, con 0 Cristales', () => {
+    const viejo = JSON.parse(capa1)
     viejo.estado = { ...viejo.estado, infinitos: 0, energia: [1, 200], maxEnergia: [1, 200] }
     const e = deserializar(JSON.stringify(viejo)).estado
     expect(e.cristales.toNumber()).toBe(0)
@@ -280,9 +280,9 @@ describe('rangos al importar (M5) y exportar grande (M7)', () => {
   it('granos negativos, 99 compresiones y Energía negativa quedan en rango', () => {
     const e = con((d) => { d.estado.granos = -5; d.estado.compresiones = 99; d.estado.energia = [-3, 10]; d.estado.cascada = 1e9 })
     expect(e.granos).toBe(0)
-    expect(e.compresiones).toBe(CFG.compresion.umbrales_log10.length)
+    expect(e.compresiones).toBe(CFG1.compresion.umbrales_log10.length)
     expect(e.energia.toNumber()).toBe(0)
-    expect(e.cascada).toBe(CFG.cascada.nivel_max)
+    expect(e.cascada).toBe(CFG1.cascada.nivel_max)
   })
   it('un estado válido no cambia', () => { const s = jugar(estadoInicial(), 120); expect(deserializar(serializar(partida(s))).estado).toEqual(s) })
   it('exporta un guardado de 300 KB', () => {

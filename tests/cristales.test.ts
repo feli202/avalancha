@@ -1,8 +1,8 @@
-// C6: la fórmula de Cristales (SPEC_CAPA1 §4) contra infinity_reward de sim_capa1.py, y Romper el Infinito en el tick.
+// C6: la fórmula de Cristales (SPEC_CAPA1 §4) contra infinity_reward de sim_capa2.py, y Romper el Infinito en el tick.
 import Decimal from 'break_infinity.js'
 import { describe, expect, it } from 'vitest'
 import {
-  CFG1, INFINITO, congelada, cristalesAlInfinito, enElOptimo, estadoInicial, infinitoAutoListo, produccion, tick, type State,
+  CFG2, INFINITO, congelada, cristalesAlInfinito, enElOptimo, estadoInicial, infinitoAutoListo, produccion, tick, type State,
 } from '../src/core'
 // Lo escribe `python balance/ref_cristales.py`.
 import SIM_JSON from './fixtures/cristales_sim.json'
@@ -45,7 +45,7 @@ describe('Romper el Infinito', () => {
 
 describe('Infinito automático en el óptimo', () => {
   // El ritmo 10^lc / t deja de subir cuando (P/E) × t × k ≤ Q. Con la Energía creciendo rápido (P/E alto) y mucho tiempo
-  // encima, los Cristales todavía crecen más rápido que el tiempo: conviene esperar. Igual que sim_capa1.py, si al pasar
+  // encima, los Cristales todavía crecen más rápido que el tiempo: conviene esperar. Igual que sim_capa2.py, si al pasar
   // 1e308 el ritmo ya baja, el óptimo es enseguida.
   const FUERTE = { caudal: 60, colores: [600, 600, 600, 600], compresiones: 17, cascada: 20 }
   const lp = produccion(con({}, 0, FUERTE)).log10()
@@ -53,7 +53,7 @@ describe('Infinito automático en el óptimo', () => {
   it('marca el óptimo según el tiempo de Infinito', () => {
     const g = produccion(s(1)).div(s(1).energia).toNumber()
     expect(g).toBeGreaterThan(0)
-    const tOpt = CFG1.cristales.Q_ordenes_por_x10 / g
+    const tOpt = CFG2.cristales.Q_ordenes_por_x10 / g
     expect(enElOptimo(s(tOpt * 0.5))).toBe(true)
     expect(enElOptimo(s(tOpt * 2))).toBe(false)
   })

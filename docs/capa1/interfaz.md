@@ -1,30 +1,57 @@
-# Capa 1 · Interfaz de Cristalización
+# Capa 1 · Interfaz de la Arena
 
-UI: `src/ui/Capas.svelte`, `Paneles.svelte`, `Nevada.svelte`, `hielo.css`, pantallas de cada sistema. Guías: `ayudas.svelte.ts` (`PANTALLA_GUIA` en `juego.svelte.ts`). Estilo general: [../general/estilo.md](../general/estilo.md).
+Componentes: `src/ui/App.svelte`, `Tienda.svelte`, `Pila.svelte`, `Sismografo.svelte`, `Titulo.svelte`, `Paneles.svelte`, `Pantalla.svelte`, `Logros.svelte`, `Estadisticas.svelte`, `Opciones.svelte`, `Ayuda.svelte`, `ComoFunciona.svelte`. Estado y bucle: `juego.svelte.ts`. Textos: `src/strings/es.ts` y `en.ts`. Estilo general: [../general/estilo.md](../general/estilo.md).
 
-## Navegación
+## Revelado progresivo (`revelado` en config)
 
-- **Barra de capas**: escritorio a la izquierda (5 rem, sin caja; sombra desde el borde, la activa con su color, resplandor y marca corta): Arena (mini pila ámbar) → Cristalización (prisma de hielo), nombre debajo del ícono; abajo, separada, **Automatización**. La Capa 2 aparece como silueta gris al final. Celular/tablet vertical: barra de navegación de lado a lado abajo (`--nav`, con safe area).
-- Dentro de Cristalización, segunda barra: **Red · Estratos · Defectos · Escarcha · Relicario**, pestañas rectas con ícono propio y el nombre chico debajo. Cada una a pantalla completa; las cerradas no se muestran (o "???" la siguiente).
-- Cabecera: Cristales grandes; Totales / Energía / Esquirlas en renglones chicos (compacta en el celular).
-- Fila de íconos (foto, logros, estadísticas, ajustes, ayuda) en todas las capas.
+| Cuándo | Aparece |
+| --- | --- |
+| Inicio | Pila, Energía, pista "Tocá la pila" |
+| Primer derrumbe | Derrumbes por grano |
+| 5 de Energía | Tienda con Caudal |
+| 8 de Energía | Ámbar |
+| 1e4 / 1e9 / 1e16 | Coral / Jade / Violeta (animación de su color recorriendo la pila) |
+| Primer anillo | Indicador de anillos |
+| 1e7 por primera vez | Barra de Compresión (bloqueada, meta 1e10) |
+| 1e7 por primera vez | Pestañas Cascada y Mutaciones con candado y su requisito ("Se abre con 2 compresiones (llevás N)") |
+| Compresión 2 | Cascada (sin candado; en cada corrida vuelve el candado si hay menos de 2) |
+| Mutaciones disponibles | Mutaciones (ídem, con 5 compresiones y 1e120 de Energía) |
 
-## Estética helada (`hielo.css`)
+Cada aparición: una frase de una línea, sin modales.
 
-Fondo azul noche, blancos fríos, cian para lo de la capa. Paneles = **placas de hielo** (`.placa`: escarcha en ruido fino, esquinas facetadas a 60° con `clip-path`, arista fría arriba). Botones = **gemas** (`.gema`: biselados, escarcha en las puntas, reflejo lento, se encienden desde adentro en 0,6 s cuando alcanza; hover con brillo frío, apretado se hunde, deshabilitado = hielo opaco). Los paneles de la Capa 2 son `.placa.fuego` (basalto con brasa, arista al rojo; con `.grietas`, grietas de lava) y los de todo el juego `.placa.base`/`.gema.base` (estilo de la Arena, ver `../general/estilo.md`). Los de la Capa 2 usan la variante `.gema.fuego` (metal al rojo, carbón con vetas de brasa, calor que respira, chispas al pasar; deshabilitado = brasa fría). Reflejo, respiración y chispas se apagan con Reducir destellos y Reducir movimiento. Un botón nuevo hereda el material con la clase: nunca teñir una gema de naranja a mano (`tests/botones_capa.test.ts`). Escarcha cayendo detrás (tres capas, solo `transform`). Los 4 colores de la Capa 0 siguen siendo los de nivel. Sin `backdrop-filter`, sin tarjetas con sombra, sin emojis. Automatización y la barra de capas son neutras.
+## Inicio
 
-## En la Arena con la Capa 1
+El título sale siempre ("Continuar" con partida), sobre la pila quieta y lejos; la economía y el offline esperan. Al tocar Jugar la cámara se acerca, cae el primer grano y la interfaz aparece en orden. "Mientras no estabas" se muestra después de entrar.
 
-- **Carámbano hacia la Capa 2**: con el Infinito roto, en lugar del camino al Infinito, un carámbano que baja con log10(Cristales totales) / 308,25; tooltip "Cristales totales 1e142 / 1e308"; en el último 10 % la punta tiene una brasa tenue.
-- Pop-up de reliquia, cartel del Defecto, multiplicadores del Defecto (ver sus docs).
+## Distribución
 
-## Momentos
+- **Escritorio**: Energía y producción arriba a la izquierda (Densidad), pila en el centro exacto de la ventana (en ventanas angostas se achica, no se corre), tienda en columna a la derecha, sismógrafo y contadores (derrumbes/grano, anillos, escala) abajo, barra de Compresión abajo. Barra de capas a la izquierda (ver [../capa2/interfaz.md](../capa2/interfaz.md)).
+- **Celular/tablet en vertical** (hasta 1100 px, `orientation: portrait`): pila arriba, tienda como hoja inferior deslizable apoyada en la barra de capas de abajo (`--nav`), Energía fija arriba. El canvas de la pila llega hasta arriba y hasta la tienda con el fondo difuminado. Un celular acostado usa el diseño de escritorio.
+- **Apaisada chica** (reproductor de itch.io, 640×360): columnas de 12,5 rem, letra al 87,5 %, `--pila-radio-max` ≥ 4 rem.
+- La pila no se mueve nunca por la interfaz. Sin scroll de página (regla general).
 
-- **Primer Infinito**: cinemática (la pila se congela desde abajo, se rompe en cristales, la cámara cae a Cristalización), 3 líneas sobre los Cristales y el primer Relicario.
-- **Fin de la capa** (1e308 Cristales totales): pantalla "Capa 2 próximamente" en una placa de hielo con la brasa asomando; «Juntaste 1e308 Cristales. Debajo del hielo, algo arde.»; resumen de la partida descargable como imagen 1080×1350 (`ui/resumen.ts`) y links de Discord e itch.io.
+## Tienda
 
-## Guías
+Fila: nombre, nivel, efecto, costo, botón. Modo de compra ×1 / ×10 / Máx global; "Comprar todo" con la tecla M. Cada fila muestra su valor final y el tooltip la cuenta ("512 niveles × 27 Mutación × 2,21 Reliquia = 30.490 granos/s"); siempre en multiplicadores, nunca porcentajes. Filas con softcap: gema de hielo "∞".
 
-Cada guía tiene un id y se anota en `vistos`: sale **una sola vez en la vida de la partida**, la primera vez que se mira su pantalla: Cristales (al cerrar la presentación), Relicario, Red, Estratos (ya abiertos), Automatización, Defectos (al desbloquearlos), Escarcha; con la Escarcha abierta: `c1_anillo3`, `c1_pulido`, `c1_defectos2`. Cada sistema tiene su ficha en la pestaña Cristalización de la Ayuda (ver `docs/capa0/interfaz.md`). Las de la Capa 0 salen con la Arena al frente; las de la Capa 1, fuera de ella.
+## Iconos y paneles
 
-**Capa 2** (`GUIAS_C2` en `juego.svelte.ts`, claves `c2_*`): una tarjeta por mecánica (Fundir, calor de la pila, Liberaciones, Motor, Reparto, Temple, Flujo y Qué te frena, Hitos, Bifurcaciones, Camino a la Ignición, fuego de los nodos, barra de conexiones, Relicario, Horno, Óptica, Escarcha eterna, Defectos con giro), cada una con `cuando` (la mecánica abierta), `donde` (capa/pantalla) y `ayuda` (su entrada de `ayudaCapas.ts`, con las fórmulas). Salen la primera vez que estás en su lugar, también en partidas que ya pasaron ese punto: `yaVisto` nunca las da por vistas al cargar. Van en cola sin límite (no las corta `AVISOS_JUNTOS`), de a una, nunca sobre un cartel o una cinemática, y se anotan en `vistos` recién al cerrarse (`vista`). Tocar la tarjeta abre su página de la Ayuda (`verAyuda` → `juego.ayudaEn`). `data-guia` acepta varias claves y vale el primer elemento visible (pestaña en la PC, tarjeta en el celular); si no hay nada que señalar, la tarjeta sale arriba al medio. Test: `tests/guias_capa2.test.ts`.
+Fila de íconos (foto, logros, estadísticas, ajustes, ayuda) en todas las capas. Paneles a pantalla completa con barra fija y cuerpo que scrollea solo. Ajustes: Juego (notaciones, tasa 15/30/60, Reducir destellos, Reducir movimiento, ahorro de batería, idioma, sonido), Aspecto (paletas, efectos, marcos, fondos, cursor), Partida (exportar/importar, respaldos, instalar), Avisos, Créditos (versión `1.0.0 · fecha · commit`, línea de IA, Discord, itch.io).
+
+Tarjeta de comunidad (`PopComunidad.svelte`, para todos): Discord e itch.io a la hora y a las dos horas de juego activo (pestaña visible, fuera del título), dos veces por partida y nunca más; la cuenta va en el guardado (`avisoComunidad.ts`). No tapa el juego ni toma el foco: abajo al centro en PC, arriba de la hoja en el celular; espera si hay otro cartel, cinemática o cálculo de ausencia; se cierra con un toque (× o un link); con Reducir destellos aparece sin animación.
+
+**Notaciones** (`formato.ts`, un solo formateador): científica, ingeniería, letras, en palabras, logarítmica, mixta y raras (pila en base 4, arena de la Tierra, romanos, binario, una banda, ciego). Por defecto hasta 999.999 con separador de miles y después `1,23e45`. NaN/Infinity → "—".
+**Notaciones** (`formato.ts`, un solo formateador): científica, ingeniería, letras, en palabras, logarítmica, mixta y raras (pila en base 4, arena de la Tierra, romanos, binario, una banda, ciego). Por defecto hasta 999.999 con separador de miles y después `1,23e45`. NaN/Infinity → "—" Exponente ≥ 10.000 (estilo Revolution Idle, todas las que usan `cientifica` y la logarítmica): solo el exponente abreviado, `1e87000` → `e8,7e4`, `1e800000` → `e8e5`, `1e1e15` → `e1e15`; si el exponente del exponente pasa de 9.999 se apila otra e (`ee1,2e5`, inalcanzable con break_infinity). Pila: `e` + el exponente en cuadraditos. Lectores de pantalla: `e8,7e4` → "diez a la 8,7 por diez a la 4".
+
+**Foto del mandala**: guarda una imagen de la pila con el marco elegido. **Ayuda**: guías una sola vez por partida + la pantalla Ayuda (tecla H): una pestaña por capa alcanzada (la de Fuego solo en la beta, desde que se puede fundir) y una ficha por mecánica (qué es, cómo se desbloquea, cómo funciona, números que importan, consejo y "Para curiosos" con la fórmula y los valores actuales). Lo no descubierto sale como "???" con su requisito. La lista y los desbloqueos están en `src/ui/ayudaCapas.ts`, los textos en `txt.ayuda` y los números salen de config (`valores`); `tests/ayuda.test.ts` exige que cada mecánica del juego tenga su ficha. En celular se ve la lista o la ficha, una a la vez.
+
+## Logros
+
+- **Cursor** (Aspecto, solo con mouse; en touch el grupo no aparece): del sistema · Arena con todos los logros de la Capa 1 · Cristal con todos los de la Capa 2 · Brasa con la Ignición (la Capa 3 no tiene logros; `vistos.capa4`). `CURSORES` y `CURSOR_CAPA` en `src/ui/logros.ts`, dibujos de `scripts/cursores.mjs`, CSS en `src/ui/cursor.css`.
+- **Capa 1**: 23 logros (grilla 6×4; el lugar 24 era Infinito en < 2 h, ahora secreto), umbrales en `config_capa1.json → logros`; cada uno da un cosmético (paleta, efecto de avalancha o marco, 8 de cada uno). Orden: primer derrumbe · 100 granos · avalancha de 1.000 · los cuatro colores · primer hito ×4 · anillo 10 · hasta el borde · alud (10.000) · primera Compresión · Compresión sin Ámbar · anillo 25 · mandala pleno (4 colores en 25) · Cascada al máximo · 10 Compresiones · corrida relámpago (< 8 min, sin contar la que termina en la Compresión 1) · piloto automático · primera Mutación · Densidad ^2 · anillo 50 · avalancha de 1e6 · Mutaciones al máximo · Densidad ^3 · Infinito.
+- **Capa 2** (pestaña propia desde el primer Infinito, 9): Primer Cristal, Primera helada, Quebrar el hielo, Anillo de hielo, Sin aliento (Fatiga), Grano por grano (Frontera), Burbuja (Inclusión), Amorfo (Vidrio), Cristalización total (1e308). `src/ui/logros.ts`.
+- **Secretos**: 19 (`config_capa1.json → secretos`, `src/ui/secretos.ts`), entre ellos Témpano y Terco. Regla (2026-11-28): un logro que se puede perder para siempre va como secreto con pista tipo proverbio, con el mismo id (quien lo tenía lo conserva). Por eso **Infinito veloz** (Infinito en < 2 h de juego, paleta Oro viejo) es secreto; su condición vive en `SECRETOS_ESTADO` (`logros.ts`). Los demás visibles se pueden conseguir en cualquier corrida posterior (Corrida relámpago, Compresión sin Ámbar…). Sin efecto en el balance; ids de Steam listos.
+
+## Debug (solo `import.meta.env.DEV`)
+
+`Debug.svelte`: velocidad ×1/×10/×50, dar Energía, saltar a la Compresión N, exportar estado. No entra en la build.

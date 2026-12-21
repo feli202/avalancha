@@ -109,7 +109,7 @@ export function marco(g: Ctx, id: string, c: number, r: number, color: string, u
       g.fillText('eˣ', c, c + rr + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2) // centro visual de la tinta en la línea
       break
     }
-    // Capa 1 (C13).
+    // Capa 2 (C13).
     case 'anilloHelado': // anillo fino de hielo con agujas de escarcha hacia afuera, largas y cortas alternadas
       g.strokeStyle = '#bfeaf7'
       circulo(g, c, R(1.05))

@@ -1,4 +1,4 @@
-// Capa 2 (beta): el corazón del Motor en WebGL2 y en pixel art (un píxel del lienzo = ~3 px de pantalla): el fuego, las
+// Capa 3 (beta): el corazón del Motor en WebGL2 y en pixel art (un píxel del lienzo = ~3 px de pantalla): el fuego, las
 // placas de metal que se cierran sobre él y las chispas que saltan al cerrarse. Un solo shader de pantalla completa, sin
 // texturas ni búferes: por cuadro cambian seis uniformes. El ritmo, el tope de cuadros y la vibración los decide Motor.svelte.
 // Es solo dibujo: el azar del shader no toca la economía.

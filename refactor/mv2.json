@@ -1,0 +1,21 @@
+{
+ "src/capas/capa2/compress.ts": "src/capas/capa1/compress.ts",
+ "src/capas/capa2/config.ts": "src/capas/capa1/config.ts",
+ "src/capas/capa2/formulas.ts": "src/capas/capa1/formulas.ts",
+ "src/capas/capa2/shop.ts": "src/capas/capa1/shop.ts",
+ "src/capas/capa3/config.ts": "src/capas/capa2/config.ts",
+ "src/capas/capa3/defectos.ts": "src/capas/capa2/defectos.ts",
+ "src/capas/capa3/escarcha.ts": "src/capas/capa2/escarcha.ts",
+ "src/capas/capa3/estratos.ts": "src/capas/capa2/estratos.ts",
+ "src/capas/capa3/infinito.ts": "src/capas/capa2/infinito.ts",
+ "src/capas/capa3/offline.ts": "src/capas/capa2/offline.ts",
+ "src/capas/capa3/red.ts": "src/capas/capa2/red.ts",
+ "src/capas/capa3/relicario.ts": "src/capas/capa2/relicario.ts",
+ "src/capas/capa4/bifurcaciones.ts": "src/capas/capa3/bifurcaciones.ts",
+ "src/capas/capa4/config.ts": "src/capas/capa3/config.ts",
+ "src/capas/capa4/fuego.ts": "src/capas/capa3/fuego.ts",
+ "src/capas/capa4/hitos.ts": "src/capas/capa3/hitos.ts",
+ "src/capas/capa4/motorPagina.ts": "src/capas/capa3/motorPagina.ts",
+ "src/capas/capa4/optica.ts": "src/capas/capa3/optica.ts",
+ "src/capas/capa4/tope.ts": "src/capas/capa3/tope.ts"
+}

@@ -1,12 +1,12 @@
-/* Estética de la Capa 1 (correcciones, bloque 13): hielo y cristal, de la misma familia que la Arena (misma letra y cifras).
+/* Estética de la Capa 2 (correcciones, bloque 13): hielo y cristal, de la misma familia que la Arena (misma letra y cifras).
    Piezas reutilizables, todas por clase (se ponen sobre el elemento que ya existe, sin envolverlo):
    - .placa            placa de vidrio de hielo: esquinas facetadas a 60°, arista especular, espesor, escarcha fina.
      .placa.grietas    con grietas tenues en una esquina. `--luz`: una capa de luz extra adentro; `--hielo-arista`: la arista.
-     .placa.fuego      la misma placa de basalto con brasa, para los paneles de la Capa 2 (con .grietas, grietas de lava).
+     .placa.fuego      la misma placa de basalto con brasa, para los paneles de la Capa 3 (con .grietas, grietas de lava).
      .placa.base       caja recta de la Arena con una línea de 1 px: paneles y avisos de todo el juego, ni hielo ni fuego.
    - .gema             el botón del juego (hexágono alargado), de hielo. Sin `aria-disabled`/`disabled` = alcanza: se enciende
                        desde adentro. `--c` cambia el color de la luz (por defecto, hielo).
-     .gema.fuego       la misma gema de brasa, para todo lo de la Capa 2.
+     .gema.fuego       la misma gema de brasa, para todo lo de la Capa 3.
      .gema.base        botón de texto con una línea de 1 px, como la tienda y Opciones: lo de todo el juego.
    - .pestanas-hielo   barra de pestañas rectas con ícono propio; la elegida, con una raya de hielo y un cristal sobre la línea.
    - Escarcha.svelte   partículas de escarcha cayendo detrás.
@@ -64,7 +64,7 @@
 }
 .placa.grietas { --grieta: var(--tex-grietas); }
 
-/* Placa de fuego (Capa 2): misma forma; la arista de metal al rojo, el cuerpo de basalto con brasa que sube desde abajo. */
+/* Placa de fuego (Capa 3): misma forma; la arista de metal al rojo, el cuerpo de basalto con brasa que sube desde abajo. */
 .placa.fuego { background: var(--fuego-arista); }
 .placa.fuego::before {
   background:
@@ -86,8 +86,8 @@
 
 /* ---------- Gema: el botón del juego, en dos materiales ---------- */
 /* Misma forma (hexágono alargado), dos variantes, una por capa:
-   - `.gema`        hielo (Capa 1 y lo neutro): vidrio frío, escarcha en las puntas, se enciende desde adentro.
-   - `.gema.fuego`  brasa (Capa 2): metal caliente en la arista, carbón con brasas, un calor que respira y chispas al pasar.
+   - `.gema`        hielo (Capa 2 y lo neutro): vidrio frío, escarcha en las puntas, se enciende desde adentro.
+   - `.gema.fuego`  brasa (Capa 3): metal caliente en la arista, carbón con brasas, un calor que respira y chispas al pasar.
    Estados: normal, hover/foco (más luz), apretado (:active, se hunde) y deshabilitado (`disabled` o `aria-disabled="true"`:
    hielo opaco / brasa fría). `--c` cambia el color de la luz del hielo. Lo animado (reflejo, respiración, chispas) es solo
    opacity/transform de un pseudo-elemento y se apaga con Reducir destellos (`:root.calma`) y Reducir movimiento. */
@@ -159,7 +159,7 @@
 .gema:is([aria-disabled='true'], :disabled)::after { display: none; }
 @keyframes reflejo { 0%, 55% { transform: translateX(-100%); } 100% { transform: translateX(150%); } }
 
-/* ---------- Gema de fuego (Capa 2) ---------- */
+/* ---------- Gema de fuego (Capa 3) ---------- */
 .gema.fuego {
   --c: #ff8a3d;
   /* Metal al rojo: blanco amarillento arriba, naranja, un rojo hondo y el rebote de la brasa abajo. */

@@ -1,4 +1,4 @@
-// Íconos de la app (PWA e iOS): una mini pila de la Capa 0 dibujada con el motor real del juego (Pila + Lienzo, el mismo
+// Íconos de la app (PWA e iOS): una mini pila de la Capa 1 dibujada con el motor real del juego (Pila + Lienzo, el mismo
 // shader de la Arena) sobre el fondo Noche, sin texto. Edge headless por CDP, sin dependencias, como las capturas.
 // uso: npm run dev (en otra terminal) y node scripts/iconos.mjs http://localhost:5173
 import { spawn } from 'node:child_process'
