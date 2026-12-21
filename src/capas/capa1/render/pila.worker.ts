@@ -1,5 +1,6 @@
 // Worker de la pila visual: recibe cuántos granos soltar y devuelve qué se derrumbó.
 import { LADO, LOTE, Pila } from './pila'
+import { grillaPorId, type GrillaId } from './grillas'
 import { leerFotos } from '../../../render/fotos'
 import url from '../../../assets/pilas.bin?url'
 import FOTOS from '../../../assets/pilas.json'
@@ -9,6 +10,8 @@ export interface Pedido {
   granos: number; reiniciar: boolean; gen: number; foto: number
   /** ms de trabajo de este pedido (I11: menos con la pila llena y "Ahorrar batería"). */
   presupuesto: number
+  /** La grilla de la pila (grillas.ts). Sin esto, la cuadrada de 4 vecinos de siempre. */
+  grilla?: GrillaId
   /** El arreglo de alturas de una respuesta anterior, ya usado: se reusa en vez de crear uno nuevo (I11). */
   devuelto?: Uint8Array
 }
@@ -70,7 +73,7 @@ function copiaAlturas() {
 }
 
 onmessage = async (e: MessageEvent<Pedido>) => {
-  const { granos, reiniciar, gen, foto, presupuesto, devuelto } = e.data
+  const { granos, reiniciar, gen, foto, presupuesto, devuelto, grilla } = e.data
   if (devuelto?.length === pila.h.length) libres = [devuelto]
   if (foto >= 0) {
     const t0 = performance.now()
@@ -87,6 +90,7 @@ onmessage = async (e: MessageEvent<Pedido>) => {
     postMessage(r, { transfer: [celdas.buffer, alturas.buffer] })
     return
   }
+  grillaPorId(grilla) // lanza si no está implementada
   if (reiniciar) (pila = new Pila()), (midiendo = false)
   const t0 = performance.now()
   let hechos = 0, tamano = 0, muestreado = false
