@@ -33,3 +33,5 @@ marketing/trailer/final/
 .env.*
 .claude/settings.local.json
 CLAUDE.local.md
+capturas/estrato_foco/
+capturas/pedido/
