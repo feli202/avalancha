@@ -26,7 +26,7 @@ Barra hacia P con % y "rompe en ~X"; botón Romper que se enciende al llegar; fi
 
 ## Balance (2026-11-25)
 
-Calibrada contra el ritmo de la Escarcha vieja tocando solo sus números (barrido con el núcleo real, `npm run test:lento`): Fatiga 9,86 · Frontera 12,98 · Inclusión 13,27 · Vidrio 13,86 · fin 14,01 h (vieja: 10,40 · 12,66 · 13,33 · 13,94 · 14,94). 42 rupturas en la 1.2; la primera llega a los ~20 min de abrirla (con P más alto el jugador esperaba 46 min sin nada que comprar).
+Calibrada contra el ritmo de la Escarcha vieja tocando solo sus números (barrido con el núcleo real, `npm run test:capa2`): Fatiga 9,86 · Frontera 12,98 · Inclusión 13,27 · Vidrio 13,86 · fin 14,01 h (vieja: 10,40 · 12,66 · 13,33 · 13,94 · 14,94). 42 rupturas en la 1.2; la primera llega a los ~20 min de abrirla (con P más alto el jugador esperaba 46 min sin nada que comprar).
 
 - El fin queda ~0,9 h antes que con la vieja y pegado a Vidrio: con la Escarcha prendida los Cristales suben rápido mientras se reintenta Vidrio (donde está apagada) y su recompensa ×1000 cierra la capa. Ajustar solo la Escarcha no separa los dos; hacerla más débil al final atrasa Frontera más de 1 h.
 - Su peso oscila con el ciclo: ~0 % justo después de romper, máximo en P. El Infinito óptimo cae justo al romper (ahí baja la producción), así que el test mide los pesos con `logX = P / 2`.

@@ -11,6 +11,6 @@ paso tests npm test
 paso partidas npx vitest run tests/linea_base.test.ts
 paso build npm run build
 dif sim_capa1.txt balance/sim_capa1.py
-if [ "$M" = completo ]; then dif sim_capa2.txt balance/sim_capa2.py; dif sim_capa3.txt balance/sim_capa3.py; paso balance-capa2 npm run test:lento; echo "== balance-capa3 (baseline: 3 fallos conocidos de ritmo, ver refactor/baseline/test_capa3.txt)"; npm run test:capa3 2>&1 | grep -E "^ FAIL|Tests " | sort -u > /tmp/c2.out; grep -E "^ FAIL|Tests " refactor/baseline/test_capa3.txt | sort -u | diff - /tmp/c2.out && echo igual || fallo=1; fi
+if [ "$M" = completo ]; then dif sim_capa2.txt balance/sim_capa2.py; dif sim_capa3.txt balance/sim_capa3.py; paso balance-capa2 npm run test:capa2; echo "== balance-capa3 (baseline: 3 fallos conocidos de ritmo, ver refactor/baseline/test_capa3.txt)"; npm run test:capa3 2>&1 | grep -E "^ FAIL|Tests " | sort -u > /tmp/c2.out; grep -E "^ FAIL|Tests " refactor/baseline/test_capa3.txt | sort -u | diff - /tmp/c2.out && echo igual || fallo=1; fi
 [ $fallo = 0 ] && echo "TODO IGUAL A LA LÍNEA DE BASE" || echo "HAY DIFERENCIAS"
 exit $fallo

@@ -52,7 +52,7 @@ Estadísticas (estilo AD): desglose de log10 V por fuente (`desglose.ts`).
 | Vidrio | 13,89 h | 15,41 h | 21,99 h |
 | **Fin de la capa** | **14,12 h** | 15,64 h | 22,21 h |
 
-Medida con la Escarcha con Punto de ruptura recalibrada (2026-11-25, [escarcha.md](escarcha.md)): 42 rupturas (39 a 60 s, 37 a 5 min), hueco máximo entre compras 30,2 min (< 40; el de 5 min tiene 100 min, sin test); el núcleo real da 9,86 / 12,98 / 13,27 / 13,86 / 14,01 h. Ganar un Defecto cuenta como compra. 2026-11-28: Defectos nv2/nv3 bajados a 1e14/1e19; la columna de 15 s es la nueva (hueco 31,0 min), las de 60 s y 5 min son de antes (sin volver a medir); el núcleo real (`test:lento`) termina la capa a 13,74 h. 2026-11-30: Engarces nueva (2/3/3/3 engarces; nv3 dos reliquias a elegir, nv4 una de cada tipo): la columna de 15 s es la nueva; una de cada tipo reparte las reliquias y la capa tarda ~14 min más.
+Medida con la Escarcha con Punto de ruptura recalibrada (2026-11-25, [escarcha.md](escarcha.md)): 42 rupturas (39 a 60 s, 37 a 5 min), hueco máximo entre compras 30,2 min (< 40; el de 5 min tiene 100 min, sin test); el núcleo real da 9,86 / 12,98 / 13,27 / 13,86 / 14,01 h. Ganar un Defecto cuenta como compra. 2026-11-28: Defectos nv2/nv3 bajados a 1e14/1e19; la columna de 15 s es la nueva (hueco 31,0 min), las de 60 s y 5 min son de antes (sin volver a medir); el núcleo real (`test:capa2`) termina la capa a 13,74 h. 2026-11-30: Engarces nueva (2/3/3/3 engarces; nv3 dos reliquias a elegir, nv4 una de cada tipo): la columna de 15 s es la nueva; una de cada tipo reparte las reliquias y la capa tarda ~14 min más.
 
 Peso de cada fuente en log10 V:
 
@@ -71,7 +71,7 @@ Notas que siguen vigentes:
 - El softcap casi no mueve la capa (frena Mutaciones y colores altos en Defectos largos, ~0,1 h cada uno).
 - La segunda corrida (~1 h) es intencional: enseña que volver a empezar ahora es rápido.
 
-## Test de balance (`tests/balance_capa2.test.ts`, "lento": `npm run test:lento`)
+## Test de balance (`tests/balance_capa2.test.ts`, "lento": `npm run test:capa2`)
 
 Núcleo real con el bot de `sim_capa2.py` (15 s, pasos 0,5/1/2 s), ±10 %:
 - La columna de 15 s entera; Estratos nunca antes que Romper.

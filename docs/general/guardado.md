@@ -25,3 +25,12 @@ Cristales (break_infinity), Cristales totales, niveles de la Red, inventario de 
 - Código `A<versión>-<FNV-1a del JSON>-<deflate-raw base64url>` en el **hash** (`#import=`, nunca la query). Más de 60.000 caracteres o ventana bloqueada → pasos a mano con Exportar.
 - Al recibir: valida formato, checksum, versión (más nueva → "actualizá esta página") y que se pueda migrar; pregunta antes de reemplazar y guarda respaldo (`RESPALDO_PASE`).
 - iOS: la app instalada tiene almacenamiento propio, separado de Safari. La guía de instalación copia la partida al portapapeles (dentro del toque) y la app sin partida ofrece pegarla (`TraerPartida.svelte`, `leerCodigo`).
+
+
+## Versiones y migraciones (refactor-escalable)
+
+- `VERSION` = 4 (`guardado.ts`). La 4 pasó las marcas de `vistos` con número de capa a la numeración nueva (Arena 1, Cristalización 2, Fuego 3): `capa3`→`capa4` (la cinemática de la Ignición), `capa2`→`capa3`, `capa1`→`capa2` y los ids de guías `c1_*`→`c2_*`, `c2_*`→`c3_*`. Corre una sola vez (versión 3 → 4).
+- Las migraciones están en `guardado/migraciones.ts` (`MIGRACIONES`: `capa`, `desde`, `hasta`, `paso`; `LIMPIEZAS`: campos de builds retiradas). Los campos nuevos no necesitan migración: `completar()` los toma del modelo (`estadoInicial()`).
+- Cada capa valida su parte en `guardado/lectores/` (`fuego.ts`, `cristalizacion.ts`, `nucleo.ts`, `comun.ts`); `deserializar` los llama en orden (el fuego primero: el tope de Cristales y la Red dependen de él).
+- Una capa nueva: sumar su parte al `State` y al `MODELO` (se completa sola), un lector en `lectores/`, y una migración solo si renombra o deriva algo. Cada cambio lleva test en `tests/migraciones.test.ts` o `tests/guardado.test.ts`.
+- Los eventos anónimos (`fin-capa-1`, `fin-capa-1-1`) conservan sus nombres viejos: son claves de GoatCounter, no del guardado.

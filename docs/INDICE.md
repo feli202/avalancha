@@ -1,8 +1,10 @@
 # Índice de la documentación
 
-Leé solo el archivo del sistema que vas a tocar. Lo vigente HOY (versión 1.0 + Escarcha con Punto de ruptura).
+Leé solo el archivo del sistema que vas a tocar. Lo vigente HOY. Numeración: Capa 1 = Arena, Capa 2 = Cristalización, Capa 3 = Fuego (lo escrito en `PROGRESO.md` antes del 2026-12-21 usa 0/1/2). Para ubicar código, primero el grafo (`graphify query`, ver CLAUDE.md).
 
 ## General
+- [ARQUITECTURA.md](ARQUITECTURA.md) — mapa del código por capa, problemas conocidos y arquitectura objetivo (el refactor).
+- [NUEVA_CAPA.md](NUEVA_CAPA.md) — receta paso a paso para agregar una capa.
 - [general/arquitectura.md](general/arquitectura.md) — stack, núcleo puro, configs, bucle, build y carpetas de `src/`.
 - [general/estilo.md](general/estilo.md) — reglas fijas (sin scroll, multiplicadores, textos), colores, sonido, accesibilidad.
 - [general/guardado.md](general/guardado.md) — cuándo se guarda, validación, respaldos, migraciones, pase de partida.

@@ -1,5 +1,5 @@
 // SPEC_CAPA1 §17: el bot de balance/sim_capa2.py jugando la Capa 2 entera con el núcleo real, hasta 1e308 Cristales totales.
-// Lento (unos segundos acá, pero recorre horas de juego): no corre con `npm test`; correrlo con `npm run test:lento` al cerrar cada hito.
+// Lento (unos segundos acá, pero recorre horas de juego): no corre con `npm test`; correrlo con `npm run test:capa2` al cerrar cada hito.
 import { beforeAll, describe, expect, it } from 'vitest'
 import {
   CFG2, DEFECTOS, finCapa2, puedeRomperEscarcha, puntoRuptura, romperEscarcha, INFINITO, abandonarDefecto, colorSinEfecto, comprarConMargen, comprarTodo,
