@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import Decimal from 'break_infinity.js'
-import { CFG, NIVEL_MAX_RED, comprarRed, compraGrande, estadoInicial, nivelRed, type State } from '../src/core'
+import { CFG1, NIVEL_MAX_RED, comprarRed, compraGrande, estadoInicial, nivelRed, type State } from '../src/core'
 import { DOBLE_MS, PASO_MIN_MS, PAUSA_MS, RETARDO_NODO_MS, apretarNodo, espera, mantener } from '../src/ui/mantener'
 
 // Un botón falso: EventTarget con caja de 100×40 en (0, 0).
@@ -100,7 +100,7 @@ function red(s: State, id: string) {
   return o
 }
 // Con todas las compresiones hechas: Memoria no salta la corrida.
-const rica = (red: Record<string, number>, compresiones = CFG.compresion.umbrales_log10.length): State =>
+const rica = (red: Record<string, number>, compresiones = CFG1.compresion.umbrales_log10.length): State =>
   ({ ...estadoInicial(), cristales: new Decimal('1e300'), compresiones, red: { ...estadoInicial().red, ...red } })
 
 describe('botón de mejora de la Red manteniendo apretado', () => {

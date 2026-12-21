@@ -1,16 +1,16 @@
 import Decimal from 'break_infinity.js'
 import { describe, expect, it } from 'vitest'
 import {
-  CFG, CFG1, ESTRATOS, INFINITO, abrirEstrato, costoAbrir, costoAbrirLog10, costoMejoraLog10, densidad, enInfinito, estadoInicial, factorCaudal,
+  CFG1, CFG2, ESTRATOS, INFINITO, abrirEstrato, costoAbrir, costoAbrirLog10, costoMejoraLog10, densidad, enInfinito, estadoInicial, factorCaudal,
   infinito, mejorarEstrato, presion, presionEstrato, produccion, tick, valor, type State,
 } from '../src/core'
 import { deserializar, serializar } from '../src/guardado/guardado'
 import { desglose } from '../src/ui/desglose'
-// Lo escribe `python balance/ref_estratos.py` con el bloque de estratos de play_arena y Player.mods de sim_capa1.py.
+// Lo escribe `python balance/ref_estratos.py` con el bloque de estratos de play_arena y Player.mods de sim_capa2.py.
 import SIM from './fixtures/estratos_sim.json'
 
-const E = CFG1.estratos
-const sinAutos = Object.fromEntries(Object.keys(CFG.autocompradores).map((k) => [k, false]))
+const E = CFG2.estratos
+const sinAutos = Object.fromEntries(Object.keys(CFG1.autocompradores).map((k) => [k, false]))
 const con = (red: Record<string, number>, estratos: Partial<State['estratos']>, extra: Partial<State> = {}): State => {
   const s = estadoInicial()
   return { ...s, auto: sinAutos, ...extra, red: { ...s.red, ...red }, estratos: { ...s.estratos, ...estratos } }
@@ -18,7 +18,7 @@ const con = (red: Record<string, number>, estratos: Partial<State['estratos']>, 
 
 describe('Estratos', () => {
   for (const c of SIM)
-    it(`igual que sim_capa1.py tras ${c.segundos} s de Arena: ${c.nombre} (s_k y Presión, ±1 %)`, () => {
+    it(`igual que sim_capa2.py tras ${c.segundos} s de Arena: ${c.nombre} (s_k y Presión, ±1 %)`, () => {
       // Misma Red (sin Memoria: no cambia los estratos y así la Arena del test no compra ni comprime sola) y el mismo Caudal.
       let s = con({ ...(c.red as Record<string, number>), memoria: 0 }, { abiertos: c.abiertos, s: c.s0, perm: c.perm, pres: c.pres }, { caudal: c.caudal_nivel })
       for (let t = 0; t < c.segundos; t++) s = tick(s, 1)
@@ -82,7 +82,7 @@ describe('Estratos', () => {
   })
 
   it('al abrir un estrato se llena de golpe hasta su tope y multiplica la producción por ×100 o más', () => {
-    // Densidad del jugador cuando abre el primero (sim_capa1.py: 17 compresiones, D ≈ 3).
+    // Densidad del jugador cuando abre el primero (sim_capa2.py: 17 compresiones, D ≈ 3).
     let s = con({ estratos: 1 }, {}, { cristales: new Decimal('1e40'), granos: 1e6, compresiones: 17 })
     const tope = [E.s1_inicial]
     for (let k = 0; k < ESTRATOS; k++) {

@@ -1,0 +1,74 @@
+{
+ "mi_partida_fin_capa2": {
+  "estado": "193acf94",
+  "produccionLog10": 760294.4319296691,
+  "caudal": 1e+300,
+  "valor": "9.053040554956864e+192016",
+  "prestigios": {
+   "sinFuego.comprimir": "7d0bdd94",
+   "sinFuego.infinito": "1561e030",
+   "sinFuego.fundir": "7df3d153",
+   "sinFuego.defecto": "f4b3eb18",
+   "conFuego.comprimir": "299d35f4",
+   "conFuego.infinito": "bed45bdd",
+   "conFuego.fundir": "a97d632f",
+   "conFuego.defecto": "911d0e1d"
+  },
+  "despues10min": "99837d99",
+  "produccion10minLog10": 762656.5616484315
+ },
+ "partida_trabada": {
+  "estado": "85a2e9ad",
+  "produccionLog10": 312.72058936612336,
+  "caudal": 280159925619463800000,
+  "valor": "3.1051193014686778e+87",
+  "prestigios": {
+   "sinFuego.comprimir": "2739a0fc",
+   "sinFuego.infinito": "bb976b10",
+   "sinFuego.fundir": "8b194a46",
+   "sinFuego.defecto": "46fbab10",
+   "conFuego.comprimir": "a5da6c79",
+   "conFuego.infinito": "b896f780",
+   "conFuego.fundir": "b0a436f5",
+   "conFuego.defecto": "ec6ab2eb"
+  },
+  "despues10min": "85a2e9ad",
+  "produccion10minLog10": 312.72058936612336
+ },
+ "mitad_capa2": {
+  "estado": "e7bc4e0e",
+  "produccionLog10": null,
+  "caudal": 5.143893371984511e+45,
+  "valor": "5.864642950498331e+405",
+  "prestigios": {
+   "sinFuego.comprimir": "5d7aa24b",
+   "sinFuego.infinito": "6f3ad5af",
+   "sinFuego.fundir": "1ff01949",
+   "sinFuego.defecto": "bb5ebd8e",
+   "conFuego.comprimir": "2903da2b",
+   "conFuego.infinito": "d1476b68",
+   "conFuego.fundir": "dbf52b32",
+   "conFuego.defecto": "9a9bb066"
+  },
+  "despues10min": "cf2b9b15",
+  "produccion10minLog10": null
+ },
+ "guardado_capa1_infinito": {
+  "estado": "662c05a5",
+  "produccionLog10": null,
+  "caudal": 1,
+  "valor": "1",
+  "prestigios": {
+   "sinFuego.comprimir": "de119d5b",
+   "sinFuego.infinito": "0706001d",
+   "sinFuego.fundir": "3fe2f02b",
+   "sinFuego.defecto": "de119d5b",
+   "conFuego.comprimir": "cc888e74",
+   "conFuego.infinito": "489929e0",
+   "conFuego.fundir": "5d63c31a",
+   "conFuego.defecto": "cc888e74"
+  },
+  "despues10min": "ddb360f0",
+  "produccion10minLog10": 1.4877900353668196
+ }
+}

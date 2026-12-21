@@ -1,6 +1,6 @@
 <script lang="ts">
   // Interfaz principal (SPEC 6.4). Cada parte aparece recién cuando juego.vistos lo dice (SPEC 5).
-  import { CFG, cargaActual, anillos, autoDisponible, congelada, cristalesAlInfinito, densidad, enElOptimo, enInfinito, infinitoRoto, metaLog10, multAnillos, produccion, puedeComprimir, puedeFundir, puedeEnfriar, lechoInfinito, type DefectoId } from '../core'
+  import { CFG1, cargaActual, anillos, autoDisponible, congelada, cristalesAlInfinito, densidad, enElOptimo, enInfinito, infinitoRoto, metaLog10, multAnillos, produccion, puedeComprimir, puedeFundir, puedeEnfriar, lechoInfinito, type DefectoId } from '../core'
   import { cambios, nombre as nombreDef } from './defectos'
   import { txt } from '../strings'
   import { ajustes, quieto } from './ajustes.svelte'
@@ -13,10 +13,10 @@
   import Estadisticas from './Estadisticas.svelte'
   import Logros from './Logros.svelte'
   import Paneles from './Paneles.svelte'
-  import Pila from './Pila.svelte'
-  import Temple from './Temple.svelte'
+  import Pila from '../capas/capa1/pantallas/Pila.svelte'
+  import Temple from '../capas/capa3/pantallas/Temple.svelte'
   import Sismografo from './Sismografo.svelte'
-  import Tienda from './Tienda.svelte'
+  import Tienda from '../capas/capa1/pantallas/Tienda.svelte'
   import Titulo from './Titulo.svelte'
   import { formato, formatoMult, hablado } from './formato'
   import { calorArena } from './conexiones'
@@ -27,9 +27,9 @@
   import PaseItch from './PaseItch.svelte'
   import TraerPartida from './TraerPartida.svelte'
   import Palabra from './Palabra.svelte'
-  import Fundicion from './Fundicion.svelte'
-  import { abandonarDefectoYa, caminoCapa2, caminoInfinito, comprimirYa, hayCartel, hayPanel, infinitoYa, invitaTocar, juego, ponerZoomT, progresoCompresion, zoomT } from './juego.svelte'
-  import { PX_MAX } from '../render/pilaVisual'
+  import Fundicion from '../capas/capa3/pantallas/Fundicion.svelte'
+  import { abandonarDefectoYa, caminoCapa3, caminoInfinito, comprimirYa, hayCartel, hayPanel, infinitoYa, invitaTocar, juego, ponerZoomT, progresoCompresion, zoomT } from './juego.svelte'
+  import { PX_MAX } from '../capas/capa1/render/pilaVisual'
   import { crearRefresco } from './limite'
   import { foto, guardarImagen } from './foto.svelte'
   import { CURSORES, conIgnicion, elegido } from './logros'
@@ -60,7 +60,7 @@
   const separada = $derived(infinitoRoto(s) && (comp.final || alInf))
   const lista = $derived(separada ? infinitoListo : puedeComprimir(s) || infinitoListo)
   const accion = () => (infinitoListo ? infinitoYa() : comprimirYa())
-  const metaInf = $derived(def ? metaLog10(def, cargaActual(s)) : CFG.infinito_log10)
+  const metaInf = $derived(def ? metaLog10(def, cargaActual(s)) : CFG1.infinito_log10)
   const fin = $derived(juego.cinematica)
   const conFundir = $derived((s.infinitos > 0 || s.fuego.fundiciones > 0))
   const alternarAutoComp = () =>
@@ -128,9 +128,9 @@
       <span aria-hidden="true">∞</span>
     </div>
   {:else if v.compresion}
-    <!-- Hacia la Capa 2: en el lugar del camino, un carámbano que crece hacia abajo con log10(Cristales totales) / 308.
+    <!-- Hacia la Capa 3: en el lugar del camino, un carámbano que crece hacia abajo con log10(Cristales totales) / 308.
          En el último décimo la punta toma un resplandor de brasa (lo que hay debajo del hielo). -->
-    {@const p = caminoCapa2(s)}
+    {@const p = caminoCapa3(s)}
     {@const valor = txt.carambano.valor(formato(s.cristalesTotales))}
     <div class="carambano aparece tocable" role="meter" aria-valuemin={0} aria-valuemax={1} aria-valuenow={p} aria-label={valor}
       use:ayuda={() => ayudaSimple(txt.carambano.nombre, valor)} style:--p={p} style:--brasa={Math.max(0, (p - 0.9) / 0.1)}>
@@ -147,11 +147,11 @@
     {/if}
     {#if s.infinitos > 0}<span class="linea num aparece">{txt.cristal.cristales} <b class="hielo">{formato(s.cristales)}</b></span>{/if}
     {#if (s.fuego.fundiciones > 0 || puedeFundir(s))}
-      <!-- Capa 2 (beta): las Brasas y la Temperatura actual (con la máxima solo si es más alta). -->
+      <!-- Capa 3 (beta): las Brasas y la Temperatura actual (con la máxima solo si es más alta). -->
       <span class="linea num aparece">{txt.fuego.brasas} <b class="brasa">{formato(s.fuego.brasas)}</b> · <b class="brasa">{s.fuego.tMax - s.fuego.tAct < 1 ? txt.fuego.kelvin(s.fuego.tAct) : txt.fuego.actualMax(txt.fuego.kelvin(s.fuego.tAct), txt.fuego.kelvin(s.fuego.tMax))}</b></span>
       <!-- Pulido fase 5: Calentar / Enfriar sin ir al Motor (con la Escarcha eterna). -->
       <!-- Limpieza: el calor que suben las avalanchas de esta pila, que mueve el Motor (lleva ahí). -->
-      {#if s.fuego.fundiciones > 0}<button class="linea calor num aparece" data-guia="c2_calor_pila" title={txt.fuego.conexiones.que.calorPila} onclick={() => (juego.capa = 'motor')}>{calorArena(s)} <span aria-hidden="true">→</span></button>{/if}
+      {#if s.fuego.fundiciones > 0}<button class="linea calor num aparece" data-guia="c3_calor_pila" title={txt.fuego.conexiones.que.calorPila} onclick={() => (juego.capa = 'motor')}>{calorArena(s)} <span aria-hidden="true">→</span></button>{/if}
       {#if puedeEnfriar(s)}<span class="modo aparece"><Temple chico /></span>{/if}
     {/if}
     {#if def}
@@ -240,7 +240,7 @@
             <button class="comprimir aparte aparece" class:encendida={puedeComprimir(s)} disabled={!puedeComprimir(s)} onclick={comprimirYa} aria-keyshortcuts="C">
               <span class="nombre">{txt.comprimir}</span>
               <span class="meta num">
-                {txt.compresionesHechas(s.compresiones, lechoInfinito(s) ? 0 : CFG.compresion.umbrales_log10.length)}
+                {txt.compresionesHechas(s.compresiones, lechoInfinito(s) ? 0 : CFG1.compresion.umbrales_log10.length)}
                 {#if !comp.final}{' · '}{txt.compresion(s.compresiones + 1)} · {txt.meta(comp.meta)} · <b>{txt.progreso(comp.p)}</b>{:else}{' · '}{txt.compresionesTodas}{/if}
               </span>
             </button>
@@ -255,7 +255,7 @@
               {#if s.infinitos > 0 && alInf && infinitoRoto(s) && !def}
                 <!-- C6 (§4): con el Infinito roto, cuánto daría y a qué ritmo; brilla cuando el ritmo deja de subir. -->
                 {@const c = cristalesAlInfinito(s)}
-                <b class="hielo cristales-inf" class:optimo={enElOptimo(s)} data-guia="c1_romper">{txt.cristal.alInfinito(formato(c), formatoMult(c.mul(60 / Math.max(1, s.tiempoInfinito))))}</b>
+                <b class="hielo cristales-inf" class:optimo={enElOptimo(s)} data-guia="c2_romper">{txt.cristal.alInfinito(formato(c), formatoMult(c.mul(60 / Math.max(1, s.tiempoInfinito))))}</b>
               {:else if s.infinitos > 0 && (comp.final || alInf)} · <b class="hielo">{txt.cristal.ganados(formato(cristalesAlInfinito(s)))}</b>{/if}
             </span>
           </button>
@@ -270,9 +270,9 @@
 
 <Capas />
 <Palabra />
-<!-- Capa 2, fase 10: el corte a negro de la Ignición, después del plasma (Pila.svelte); IGNICION_MS lleva a la pantalla del resumen. -->
+<!-- Capa 3, fase 10: el corte a negro de la Ignición, después del plasma (Pila.svelte); IGNICION_MS lleva a la pantalla del resumen. -->
 {#if juego.cinematica === 'ignicion'}
-  <div class="negro" class:quieto={quieto()} role="status"><p>{txt.capas.capa3}</p><p class="chico">{txt.capas.proximamente}</p></div>
+  <div class="negro" class:quieto={quieto()} role="status"><p>{txt.capas.capa4}</p><p class="chico">{txt.capas.proximamente}</p></div>
 {/if}
 <AvisoVersion />
 <Instalar />
@@ -376,7 +376,7 @@
   .camino i { position: absolute; left: -3px; bottom: calc(var(--m) * 100%); width: 8px; height: 1px; background: rgb(232 233 243 / 0.2); }
   .camino i.pasada { background: rgb(232 233 243 / 0.65); }
   .camino span { position: absolute; left: 50%; top: -1.4rem; translate: -50%; font-size: 0.8125rem; line-height: 1; color: var(--apagado); }
-  /* El carámbano: hielo translúcido de la Capa 1 con brillo frío en el borde; la caja es más ancha que el hielo para tocarlo. */
+  /* El carámbano: hielo translúcido de la Capa 2 con brillo frío en el borde; la caja es más ancha que el hielo para tocarlo. */
   .carambano {
     position: fixed; left: calc(var(--barra, 0px) + 0.75rem - 11px); width: 24px; outline-offset: 2px;
     top: max(22vh, calc(var(--margen) + var(--izq-alto) + 1rem)); bottom: 22vh;

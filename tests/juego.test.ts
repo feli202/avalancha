@@ -1,6 +1,6 @@
 // El bucle del juego (src/ui/juego.svelte.ts), sin DOM.
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { CFG, INFINITO, estadoInicial, infinito } from '../src/core'
+import { CFG1, INFINITO, estadoInicial, infinito } from '../src/core'
 // formato lee los ajustes, que tocan el DOM al cargar.
 vi.mock('../src/ui/ajustes.svelte', () => ({ ajustes: { notacion: 'cientifica' }, avisoActivo: () => true }))
 const { avisoAutomatico, guardarYa, guiaEnSuLugar, juego, partidaActual, reemplazarPartida, revelar, tomarCandado, yaVisto } = await import('../src/ui/juego.svelte')
@@ -56,7 +56,7 @@ describe('guardado que falla (I3)', () => {
 
 describe('guías: una sola vez en la vida de la partida (CORRECCIONES 4)', () => {
   const en = (compresiones: number) => ({ ...estadoInicial(), compresiones })
-  const A = CFG.autocompradores
+  const A = CFG1.autocompradores
 
   it('la guía de los autocompradores sale con el primero y no vuelve con los siguientes ni después de un Infinito', () => {
     juego.vistos = { guias: true }
@@ -69,10 +69,10 @@ describe('guías: una sola vez en la vida de la partida (CORRECCIONES 4)', () =>
     expect(juego.vistos.auto_violeta).toBe(true)
     expect(juego.guias.some((k) => k !== 'cascada' && k !== 'mutaciones' && k !== 'auto_compresion_auto')).toBe(false)
     // Infinito: la corrida arranca de cero y todo se vuelve a desbloquear. Nada de lo visto se vuelve a mostrar.
-    const vistos = (juego.vistos = yaVisto(en(CFG.compresion.umbrales_log10.length), juego.vistos))
+    const vistos = (juego.vistos = yaVisto(en(CFG1.compresion.umbrales_log10.length), juego.vistos))
     juego.guias = []
-    const nueva = infinito({ ...en(CFG.compresion.umbrales_log10.length), energia: INFINITO })
-    for (let c = nueva.compresiones; c <= CFG.compresion.umbrales_log10.length; c++) revelar({ ...nueva, compresiones: c })
+    const nueva = infinito({ ...en(CFG1.compresion.umbrales_log10.length), energia: INFINITO })
+    for (let c = nueva.compresiones; c <= CFG1.compresion.umbrales_log10.length; c++) revelar({ ...nueva, compresiones: c })
     expect(juego.guias).toEqual([])
     expect(juego.vistos).toEqual(vistos)
   })
@@ -89,8 +89,8 @@ describe('guías: una sola vez en la vida de la partida (CORRECCIONES 4)', () =>
     expect(juego.guias).toEqual([])
   })
 
-  it('bloque 12: cada guía de la Capa 1 sale la primera vez que se mira su pantalla, y nunca más', () => {
-    const s = { ...estadoInicial(), infinitos: 1, compresiones: CFG.compresion.umbrales_log10.length, red: { estratos: 1 } }
+  it('bloque 12: cada guía de la Capa 2 sale la primera vez que se mira su pantalla, y nunca más', () => {
+    const s = { ...estadoInicial(), infinitos: 1, compresiones: CFG1.compresion.umbrales_log10.length, red: { estratos: 1 } }
     juego.vistos = yaVisto(s, { guias: true }) // las de la Arena ya vistas
     juego.guias = []
     juego.capa = 'cristalizacion'
@@ -107,7 +107,7 @@ describe('guías: una sola vez en la vida de la partida (CORRECCIONES 4)', () =>
     juego.capa = 'automatizacion'
     revelar(s)
     vistas.push(...juego.guias)
-    expect(vistas).toEqual(['c1_cristales', 'c1_relicario', 'c1_red', 'c1_estratos', 'c1_automat'])
+    expect(vistas).toEqual(['c2_cristales', 'c2_relicario', 'c2_red', 'c2_estratos', 'c2_automat'])
     // Otra vuelta por todas las pantallas, y un Infinito: ninguna vuelve. Defectos y Escarcha siguen cerradas.
     juego.guias = []
     const nueva = infinito({ ...s, energia: INFINITO })
@@ -116,10 +116,10 @@ describe('guías: una sola vez en la vida de la partida (CORRECCIONES 4)', () =>
       revelar(nueva)
     }
     expect(juego.guias).toEqual([])
-    expect([juego.vistos.c1_defectos, juego.vistos.c1_escarcha]).toEqual([undefined, undefined])
+    expect([juego.vistos.c2_defectos, juego.vistos.c2_escarcha]).toEqual([undefined, undefined])
     // Si quedó en cola, la guía de una pantalla espera a que esa pantalla esté al frente.
     juego.capa = 'cristalizacion'; juego.pantalla = 'relicario'
-    expect([guiaEnSuLugar('c1_estratos'), guiaEnSuLugar('c1_relicario'), guiaEnSuLugar('c1_cristales'), guiaEnSuLugar('tienda')]).toEqual([false, true, true, false])
+    expect([guiaEnSuLugar('c2_estratos'), guiaEnSuLugar('c2_relicario'), guiaEnSuLugar('c2_cristales'), guiaEnSuLugar('tienda')]).toEqual([false, true, true, false])
     juego.capa = 'arena'
   })
 
@@ -127,7 +127,7 @@ describe('guías: una sola vez en la vida de la partida (CORRECCIONES 4)', () =>
     const e = estadoInicial()
     const s = { ...e, infinitos: 1, red: { ...e.red, defectos: 1 }, escarcha: { ...e.escarcha, abierta: true } }
     juego.capa = 'cristalizacion'; juego.pantalla = ''
-    juego.vistos = yaVisto(s, { guias: true, cristales: true, c1_relicario: true, c1_red: true, c1_estratos: true })
+    juego.vistos = yaVisto(s, { guias: true, cristales: true, c2_relicario: true, c2_red: true, c2_estratos: true })
     juego.guias = []
     const vistas: string[] = []
     for (let vuelta = 0; vuelta < 2; vuelta++) for (const p of ['escarcha', 'red', 'relicario', 'defectos']) {
@@ -136,7 +136,7 @@ describe('guías: una sola vez en la vida de la partida (CORRECCIONES 4)', () =>
       vistas.push(...juego.guias.filter((k) => guiaEnSuLugar(k)))
       juego.guias = []
     }
-    expect(vistas).toEqual(['c1_escarcha', 'c1_anillo3', 'c1_pulido', 'c1_defectos2'])
+    expect(vistas).toEqual(['c2_escarcha', 'c2_anillo3', 'c2_pulido', 'c2_defectos2'])
     juego.capa = 'arena'
   })
 })

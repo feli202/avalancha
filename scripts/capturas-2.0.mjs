@@ -1,5 +1,5 @@
-// Marketing de la 2.0 (Capa 2: Fuego): capturas de cada pantalla nueva, GIFs y las piezas para el banner y el avatar.
-// Partidas reales del bot de tests/balance_capa2.test.ts (jugar2), guardadas en varias Fundiciones.
+// Marketing de la 2.0 (Capa 3: Fuego): capturas de cada pantalla nueva, GIFs y las piezas para el banner y el avatar.
+// Partidas reales del bot de tests/balance_capa3.test.ts (jugar2), guardadas en varias Fundiciones.
 // uso: npm run build · npx vite preview --port 4173
 //      node scripts/capturas-2.0.mjs <url> <carpeta-partidas> <salida>
 import { chromium } from 'playwright-core'
@@ -60,7 +60,7 @@ const IR = {
   defectos: (p) => cristal(p, 'defectos'),
   relicario: (p) => cristal(p, 'relicario'),
   automatizacion: async (p) => { await p.click('.capas .auto'); await espera(800); await p.getByRole('tab', { name: 'Fire' }).click().catch(() => p.getByText('Fire', { exact: true }).first().click().catch(() => {})) },
-  ignicion: (p) => p.click('.capas .capa3'),
+  ignicion: (p) => p.click('.capas .capa4'),
 }
 /** Cierra las guías que el juego haya puesto en cola (no se ven, pero bloquean clics). */
 const sinGuias = (p) => p.evaluate(() => document.activeElement?.blur()) // sin el marco de foco del último clic
@@ -87,8 +87,8 @@ if (quiero('cel')) for (const [nombre, xs] of porPartida(CEL)) {
 }
 // Las pilas de cada capa, solas (para el banner y el avatar): el canvas de la Arena en cada etapa.
 if (quiero('pilas')) for (const [archivo, nombre, cambiar] of [
-  ['pila-capa2', 'f330', () => {}],
-  ['pila-capa2-fria', 'f3', () => {}],
+  ['pila-capa3', 'f330', () => {}],
+  ['pila-capa3-fria', 'f3', () => {}],
 ]) {
   const pag = await abrir(nombre, 1080, 1080, 1, cambiar)
   await IR.arena(pag); await espera(5000)
@@ -98,7 +98,7 @@ if (quiero('pilas')) for (const [archivo, nombre, cambiar] of [
   await pag.context().close()
 }
 
-// El círculo de plasma de la Capa 3, sin la placa de encima (para el banner y el avatar).
+// El círculo de plasma de la Capa 4, sin la placa de encima (para el banner y el avatar).
 if (quiero('plasma')) {
   const pag = await abrir('final', 1280, 720)
   await IR.ignicion(pag); await espera(3000)

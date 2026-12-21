@@ -2,7 +2,7 @@
   // "Cómo funciona": una pila de arena de 15×15 que se juega con clics. Un derrumbe por paso, en cámara lenta.
   // Es solo para mirar: no toca la economía. El borde es el sumidero (los granos que salen se pierden).
   import { onDestroy } from 'svelte'
-  import { COLOR_CSS } from '../render/pilaVisual'
+  import { COLOR_CSS } from '../capas/capa1/render/pilaVisual'
   import { txt } from '../strings'
 
   const N = 15

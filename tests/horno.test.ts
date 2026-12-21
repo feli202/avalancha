@@ -1,12 +1,12 @@
-// Capa 2, fase 5: el Horno y el Vidrio (docs/capa2/horno.md). Mismo estado que balance/ref_capa2.py => mismo Vidrio/s.
+// Capa 3, fase 5: el Horno y el Vidrio (docs/capa3/horno.md). Mismo estado que balance/ref_capa3.py => mismo Vidrio/s.
 import Decimal from 'break_infinity.js'
 import { describe, expect, it } from 'vitest'
 import {
-  CFG1, CFG2, INFINITO, MEJORAS_HORNO, brasasAlFundir, cascadaRel, costoHornoLog10, flujoFuego, fundir, hornoEncendido, infinito, mejorarHorno,
+  CFG2, CFG3, INFINITO, MEJORAS_HORNO, brasasAlFundir, cascadaRel, costoHornoLog10, flujoFuego, fundir, hornoEncendido, infinito, mejorarHorno,
   puedeAbrir, puedeMejorarHorno, tEquilibrio, tick, vidrioLog10, vidrioPorSegundo, estadoInicial, etapaMotor, type State,
 } from '../src/core'
 import { deserializar, serializar, type Partida } from '../src/guardado/guardado'
-import REF from './fixtures/capa2_horno.json'
+import REF from './fixtures/capa3_horno.json'
 
 const MARCA = { codigo: 'ABCD2345', desde: 1.71e12 }
 type Ref = (typeof REF)[number]
@@ -18,16 +18,16 @@ function desde(c: Ref): State {
     estratos: { ...i.estratos, abiertos: 8, s: [...Array(7).fill(0), c.s8] },
     fuego: { ...i.fuego, fundiciones: 1, brasasTotales: c.Btot, nodos: ['estratos'], repartos: [[1 - c.estratos, 0, c.estratos, 0, 0], ...i.fuego.repartos.slice(1)], horno: c.horno },
   }
-  return { ...s, fuego: { ...s.fuego, tAct: tEquilibrio(s), tMax: tEquilibrio(s) } } // caliente, como en ref_capa2.py
+  return { ...s, fuego: { ...s.fuego, tAct: tEquilibrio(s), tMax: tEquilibrio(s) } } // caliente, como en ref_capa3.py
 }
 
-describe('contra sim_capa2.py', () => {
+describe('contra sim_capa3.py', () => {
   for (const c of REF) it(c.nombre, () => {
     const s = desde(c)
     expect(vidrioLog10(s)).toBeCloseTo(c.vidrio_log, 9)
     expect(tEquilibrio(s)).toBeCloseTo(c.T, 9)
     expect(flujoFuego(s)).toBeCloseTo(c.flujo_x, 9)
-    expect(CFG2.fundicion.M_B + CFG2.horno.mejoras.crisol.suma * s.fuego.horno.crisol).toBe(c.MB)
+    expect(CFG3.fundicion.M_B + CFG3.horno.mejoras.crisol.suma * s.fuego.horno.crisol).toBe(c.MB)
     for (const k of MEJORAS_HORNO) expect(costoHornoLog10(k, s.fuego.horno[k])).toBe(c.costos[k])
     // Templado: el efecto de las reliquias engarzadas por relic_x (sin el sector Relicario, que no está abierto)
     const pz = { id: 1, tipo: 'cascada', nivel: 2, foto: '', inf: 1 }
@@ -57,7 +57,7 @@ describe('el Horno', () => {
     const s = { ...desde(c), energia: INFINITO, infinitos: 2 }
     expect(infinito(s).fuego.vidrio.eq(0)).toBe(true)
     const f = { ...s, fuego: { ...s.fuego, nodos: ['estratos', 'cristalografia'] } }
-    expect(infinito(f).fuego.vidrio.div(vidrioPorSegundo(f)).toNumber()).toBeCloseTo(CFG2.red_fuego.cristalografia.vidrio_s_por_infinito, 6)
+    expect(infinito(f).fuego.vidrio.div(vidrioPorSegundo(f)).toNumber()).toBeCloseTo(CFG3.red_fuego.cristalografia.vidrio_s_por_infinito, 6)
   })
   it('las mejoras se pagan con Vidrio (1eN) y suben su nivel; sin Vidrio, nada', () => {
     const s = desde(REF[0])
@@ -72,7 +72,7 @@ describe('el Horno', () => {
   it('Crisol sube las Brasas al fundir; Calor latente, la Temperatura', () => {
     const s = { ...desde(c), cristalesTotales: INFINITO }
     expect(brasasAlFundir(s)).toBe(1 + c.horno.crisol)
-    expect(tEquilibrio(s) - tEquilibrio({ ...s, fuego: { ...s.fuego, horno: { ...s.fuego.horno, calor_latente: 0 } } })).toBeCloseTo(c.horno.calor_latente * CFG2.horno.mejoras.calor_latente.K, 9)
+    expect(tEquilibrio(s) - tEquilibrio({ ...s, fuego: { ...s.fuego, horno: { ...s.fuego.horno, calor_latente: 0 } } })).toBeCloseTo(c.horno.calor_latente * CFG3.horno.mejoras.calor_latente.K, 9)
   })
   it('Motor etapa 2 con El Horno', () => expect(etapaMotor(desde(c))).toBe(2))
 })
@@ -82,10 +82,10 @@ describe('estratos llenos (desde la primera Fundición)', () => {
     const i = estadoInicial()
     const s: State = { ...i, red: { ...i.red, estratos: 1 }, fuego: { ...i.fuego, fundiciones: 1 } }
     const e = tick(s, 0.1).estratos
-    const sep = CFG1.estratos.separacion_log10
+    const sep = CFG2.estratos.separacion_log10
     expect(e.abiertos).toBe(8)
-    expect(e.s[7]).toBeGreaterThanOrEqual(CFG2.escalado.estratos_llenos_s8)
-    expect(e.s[0]).toBeGreaterThanOrEqual(CFG2.escalado.estratos_llenos_s8 + 7 * sep)
+    expect(e.s[7]).toBeGreaterThanOrEqual(CFG3.escalado.estratos_llenos_s8)
+    expect(e.s[0]).toBeGreaterThanOrEqual(CFG3.escalado.estratos_llenos_s8 + 7 * sep)
   })
   it('después de fundir no se abren de a uno (aunque alcancen los Cristales): los llena el tick', () => {
     const i = estadoInicial()
@@ -93,7 +93,7 @@ describe('estratos llenos (desde la primera Fundición)', () => {
     expect(puedeAbrir(s)).toBe(false)
     expect(puedeAbrir({ ...s, fuego: { ...s.fuego, fundiciones: 0 } })).toBe(true)
   })
-  it('sin Fundición (Capa 1) no', () => {
+  it('sin Fundición (Capa 2) no', () => {
     const i = estadoInicial()
     expect(tick({ ...i, red: { ...i.red, estratos: 1 } }, 0.1).estratos.abiertos).toBe(0)
   })

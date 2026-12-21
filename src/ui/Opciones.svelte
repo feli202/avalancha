@@ -3,7 +3,7 @@
   import { flushSync } from 'svelte'
   import { esBeta, exportar, importar, leerCopias, type Partida } from '../guardado/guardado'
   import { leerAntesDeBeta } from '../guardado/beta'
-  import { marco } from '../render/marcos'
+  import { marco } from '../capas/capa1/render/marcos'
   import { ALTO, ANCHO, RADIO_ENTERA, imagen, miniPila } from '../render/miniPilas'
   import { COLORES_DALTONISMO, EFECTOS, FONDOS, MARCOS, PALETAS, REDES, css } from '../render/paletas'
   import { txt } from '../strings'
@@ -89,7 +89,7 @@
   const copias = (guardarYa(), leerCopias(almacenLocal))
   let recuperar = $state.raw<Partida | null>(null)
   let volver = $state(false)
-  // Capa 2, fase 1B: la partida de antes de entrar a la beta (solo mientras se está en la beta).
+  // Capa 3, fase 1B: la partida de antes de entrar a la beta (solo mientras se está en la beta).
   const antesBeta = esBeta(juego) ? leerAntesDeBeta(almacenLocal) : null
   let volverBeta = $state(false)
   function volverAlRespaldo() {

@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { estadoInicial, tEquilibrio, tick, type State } from '../src/core'
 vi.mock('../src/ui/ajustes.svelte', () => ({ ajustes: { notacion: 'cientifica', calma: false }, avisoActivo: () => true, quieto: () => false, uiMs: () => 100 }))
 const { juego } = await import('../src/ui/juego.svelte')
-const { default: MotorFlujo } = await import('../src/ui/MotorFlujo.svelte')
+const { default: MotorFlujo } = await import('../src/capas/capa3/pantallas/MotorFlujo.svelte')
 
 const i0 = estadoInicial()
 const fundida = (tAct: number): State => ({ ...i0, granos: 1e6, fuego: { ...i0.fuego, fundiciones: 3, brasasTotales: 400, tAct, tMax: tAct } })

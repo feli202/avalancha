@@ -1,4 +1,4 @@
-// Íconos de la app (PWA e iOS): una mini pila de la Capa 0 dibujada con el motor real del juego (Pila + Lienzo, el mismo
+// Íconos de la app (PWA e iOS): una mini pila de la Capa 1 dibujada con el motor real del juego (Pila + Lienzo, el mismo
 // shader de la Arena) sobre el fondo Noche, sin texto. Edge headless por CDP, sin dependencias, como las capturas.
 // uso: npm run dev (en otra terminal) y node scripts/iconos.mjs http://localhost:5173
 import { spawn } from 'node:child_process'
@@ -38,8 +38,8 @@ const ev = async (expr) => {
 await cdp('Page.navigate', { url })
 await espera(3000)
 const pngs = await ev(`(async () => {
-  const { Pila, LADO } = await import('/src/render/pila.ts')
-  const { Lienzo } = await import('/src/render/lienzo.ts')
+  const { Pila, LADO } = await import('/src/capas/capa1/render/pila.ts')
+  const { Lienzo } = await import('/src/capas/capa1/render/lienzo.ts')
   const { COLORES_PILA } = await import('/src/render/paletas.ts')
   const p = new Pila()
   for (let n = 0; n < ${GRANOS}; n++) { p.soltar(1); while (!p.estable) p.estabilizar(1e6) }

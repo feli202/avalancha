@@ -2,15 +2,15 @@
 import Decimal from 'break_infinity.js'
 import { describe, expect, it } from 'vitest'
 import { relicarioResumen,
-  CFG, CFG1, INFINITO, TIPOS, cascadaC, cauceRel, caudal, conFoto, desequipar, efectoNivel, elegir, elegirSola, equipar,
+  CFG1, CFG2, INFINITO, TIPOS, cascadaC, cauceRel, caudal, conFoto, desequipar, efectoNivel, elegir, elegirSola, equipar,
   equiparMejores, escalon, espacios, estadoInicial, fusionables, fusionar, fusionarTodo, infinito, mutacionesRel, tick,
   tipoAutomatico, valor, disolver, costoPulido, fundir, NODOS, fusionSola, entrarDefecto, abandonarDefecto, enDefecto, type Pieza, type Regla, type State,
 } from '../src/core'
 import { deserializar, serializar } from '../src/guardado/guardado'
-import { LADO } from '../src/render/pila'
+import { LADO } from '../src/capas/capa1/render/pila'
 import { desdeFoto, instantanea } from '../src/render/instantanea'
 
-const R = CFG1.relicario
+const R = CFG2.relicario
 const FOTO = (n: number) => btoa(String.fromCharCode(...new Uint8Array(256).fill(n + 1)))
 let id = 0
 const pz = (tipo: string, nivel = 0, inf = ++id, foto = ''): Pieza => ({ id: ++id, tipo, nivel, foto, inf })
@@ -179,8 +179,8 @@ describe('Relicario: engarces y efectos', () => {
     expect(cascadaC(eq('cascada')) - cascadaC(base)).toBeCloseTo(R.cascada_c_por_nivel * 3)
     expect(cascadaC({ ...eq('cascada'), cascada: 0 })).toBe(0)
     const m = 1 + R.mutaciones_efecto_por_nivel * 3
-    expect(Math.log10(caudal(eq('mutaciones')) / caudal(base))).toBeCloseTo(2 * (m - 1) * Math.log10(CFG.mutaciones.caudal.por_nivel))
-    expect(valor(eq('mutaciones')).div(valor(base)).log10()).toBeCloseTo(2 * (m - 1) * Math.log10(CFG.mutaciones.colores.por_nivel))
+    expect(Math.log10(caudal(eq('mutaciones')) / caudal(base))).toBeCloseTo(2 * (m - 1) * Math.log10(CFG1.mutaciones.caudal.por_nivel))
+    expect(valor(eq('mutaciones')).div(valor(base)).log10()).toBeCloseTo(2 * (m - 1) * Math.log10(CFG1.mutaciones.colores.por_nivel))
     // Dos del mismo tipo: Jade (3) + Ámbar (1) = 4 pasos; una tercera fuera de los espacios no cuenta.
     const [j, a, b] = [pz('mutaciones', 2), pz('mutaciones'), pz('mutaciones')]
     const dos = con({ piezas: [j, a, b], equipadas: [j.id, a.id, b.id] }, { red: { ...estadoInicial().red, engarces: 1 } })
@@ -273,7 +273,7 @@ describe('Relicario: fusión automática en el bucle', () => {
     const s = infinito({ ...tres(true), ...lleno })
     expect(s.relicario.regla.fusionar).toBe(true)
     // Fundir (fin de vuelta) conserva el interruptor; con Engarces II comprado otra vez, el bucle fusiona.
-    const tope: State = { ...tres(true), infinitos: 40, compresiones: CFG.compresion.umbrales_log10.length, cristales: INFINITO, cristalesTotales: INFINITO,
+    const tope: State = { ...tres(true), infinitos: 40, compresiones: CFG1.compresion.umbrales_log10.length, cristales: INFINITO, cristalesTotales: INFINITO,
       red: Object.fromEntries(Object.keys(NODOS).map((k) => [k, 4])) }
     const f = fundir(tope)
     expect(f).not.toBe(tope)
@@ -286,7 +286,7 @@ describe('Relicario: fusión automática en el bucle', () => {
   // Regresión (2026-11-29): Fundir reinicia la Red y la fusión automática miraba el nivel de Engarces II de ese momento:
   // el interruptor seguía tildado (gris) y no fusionaba nada hasta volver a comprarlo.
   it('regresión: sigue fusionando en cada caso (prendida, recargada, tras fundir, en un desafío y al salir), nunca apagada', () => {
-    const tope: State = { ...tres(true), infinitos: 40, compresiones: CFG.compresion.umbrales_log10.length, cristales: INFINITO, cristalesTotales: INFINITO,
+    const tope: State = { ...tres(true), infinitos: 40, compresiones: CFG1.compresion.umbrales_log10.length, cristales: INFINITO, cristalesTotales: INFINITO,
       red: Object.fromEntries(Object.keys(NODOS).map((k) => [k, 4])) }
     const piezas = tres(true).relicario.piezas
     const conTres = (x: State, fusionar = true): State => ({ ...x, relicario: { ...x.relicario, piezas, regla: regla({ fusionar }) } })

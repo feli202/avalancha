@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Capa 2 (beta), fase 6: la palabra de cada liberación (liberaciones.md), grande y una sola vez, al encender su nivel de
+  // Capa 3 (beta), fase 6: la palabra de cada liberación (liberaciones.md), grande y una sola vez, al encender su nivel de
   // fuego (la compra es permanente: no vuelve a salir). Encima de todo y sin tocar nada (pointer-events: none).
   import { txt } from '../strings'
   import { quieto } from './ajustes.svelte'

@@ -1,11 +1,11 @@
-// Los 24 logros de la Capa 0: cada uno con textos, mini pila y una recompensa cosmética; 8 de cada tipo, sin repetir.
+// Los 24 logros de la Capa 1: cada uno con textos, mini pila y una recompensa cosmética; 8 de cada tipo, sin repetir.
 import { describe, expect, it } from 'vitest'
 import { estadoInicial } from '../src/core'
 import { EFECTOS, MARCOS, PALETAS } from '../src/render/paletas'
 import { ESCENAS } from '../src/render/miniPilas'
 import { en } from '../src/strings/en'
 import { es } from '../src/strings/es'
-import { CAPAS, CURSORES, LOGROS, LOGROS_C1, RECOMPENSA, conIgnicion, desbloqueados, elegido, nuevosLogros } from '../src/ui/logros'
+import { CAPAS, CURSORES, LOGROS, LOGROS_C2, RECOMPENSA, conIgnicion, desbloqueados, elegido, nuevosLogros } from '../src/ui/logros'
 import { ANILLO3, INFINITO, NIVEL_MAX_RED } from '../src/core'
 import { FONDOS } from '../src/render/paletas'
 
@@ -19,7 +19,7 @@ describe('logros', () => {
       expect(ESCENAS[k], k).toBeDefined()
       expect(RECOMPENSA[k], k).toBeDefined()
     }
-    expect(Object.keys(RECOMPENSA).sort()).toEqual([...claves, ...Object.keys(LOGROS_C1)].sort())
+    expect(Object.keys(RECOMPENSA).sort()).toEqual([...claves, ...Object.keys(LOGROS_C2)].sort())
   })
 
   it('las recompensas son 7 paletas (la octava, la de Infinito veloz, ahora es de un secreto), 8 efectos y 8 marcos, todas distintas y existentes', () => {
@@ -36,8 +36,8 @@ describe('logros', () => {
     }
   })
 
-  it('Capa 1: Primer Cristal y los 8 de la 1.2, con textos, escena y recompensa nueva que existe', () => {
-    const c1 = Object.keys(LOGROS_C1)
+  it('Capa 2: Primer Cristal y los 8 de la 1.2, con textos, escena y recompensa nueva que existe', () => {
+    const c1 = Object.keys(LOGROS_C2)
     expect(c1).toHaveLength(9)
     expect(CAPAS[1].logros).toEqual(c1)
     const todos: Record<string, string[]> = { paleta: Object.keys(PALETAS), efecto: EFECTOS, marco: MARCOS, fondo: FONDOS }
@@ -51,9 +51,9 @@ describe('logros', () => {
     }
   })
 
-  it('Capa 1: cada condición', () => {
+  it('Capa 2: cada condición', () => {
     const s = estadoInicial()
-    const ganados = (x: typeof s) => nuevosLogros(x, 0, {}).filter((k) => k in LOGROS_C1)
+    const ganados = (x: typeof s) => nuevosLogros(x, 0, {}).filter((k) => k in LOGROS_C2)
     expect(ganados(s)).toEqual([])
     expect(CAPAS[1].abierta(s)).toBe(false)
     expect(ganados({ ...s, infinitos: 1 })).toContain('cristal')
@@ -78,14 +78,14 @@ describe('logros', () => {
     expect(elegido('paleta', Object.keys(PALETAS), 'brasa', {})).toBe('arena') // elegida pero no ganada
   })
 
-  it('el cursor de cada capa llega con todos sus logros; el de la Capa 2, con la Ignición', () => {
+  it('el cursor de cada capa llega con todos sus logros; el de la Capa 3, con la Ignición', () => {
     const todos = (ks: string[]) => Object.fromEntries(ks.map((k) => [k, true]))
-    const capa0 = todos(Object.keys(LOGROS)), capa1 = todos(Object.keys(LOGROS_C1))
-    expect(desbloqueados('cursor', CURSORES, { ...capa0, derrumbe: false })).toEqual(['sistema'])
-    expect(desbloqueados('cursor', CURSORES, capa0)).toEqual(['sistema', 'arena'])
-    expect(desbloqueados('cursor', CURSORES, capa1)).toEqual(['sistema', 'cristal'])
-    expect(desbloqueados('cursor', CURSORES, conIgnicion({}, { capa3: true }))).toEqual(['sistema', 'brasa'])
-    expect(elegido('cursor', CURSORES, 'cristal', capa0)).toBe('sistema')
+    const capa1 = todos(Object.keys(LOGROS)), capa2 = todos(Object.keys(LOGROS_C2))
+    expect(desbloqueados('cursor', CURSORES, { ...capa1, derrumbe: false })).toEqual(['sistema'])
+    expect(desbloqueados('cursor', CURSORES, capa1)).toEqual(['sistema', 'arena'])
+    expect(desbloqueados('cursor', CURSORES, capa2)).toEqual(['sistema', 'cristal'])
+    expect(desbloqueados('cursor', CURSORES, conIgnicion({}, { capa4: true }))).toEqual(['sistema', 'brasa'])
+    expect(elegido('cursor', CURSORES, 'cristal', capa1)).toBe('sistema')
   })
 })
 
@@ -99,7 +99,7 @@ describe('en.ts', () => {
 describe('logros secretos (I10)', async () => {
   const { SISTEMA, secreto } = await import('../src/ui/logros')
   it('todo SISTEMA apunta a logros que existen', () => for_(Object.keys(SISTEMA)))
-  const for_ = (ks: string[]) => ks.forEach((k) => expect(LOGROS[k] ?? LOGROS_C1[k], k).toBeDefined())
+  const for_ = (ks: string[]) => ks.forEach((k) => expect(LOGROS[k] ?? LOGROS_C2[k], k).toBeDefined())
   it('Infinito veloz (se perdía para siempre) es secreto con pista y mismo id: se gana igual y quien lo tenía lo conserva', async () => {
     const { SECRETOS, premioSecreto } = await import('../src/ui/logros')
     expect(SECRETOS).toContain('infinitoRapido')

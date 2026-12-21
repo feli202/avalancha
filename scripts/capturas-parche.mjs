@@ -1,5 +1,5 @@
 // Capturas del mini parche (Defectos, Relicario lleno, Red, Estratos, zoom, Compresión, aviso de versión).
-// Edge headless por CDP, sin dependencias, como capturas-capa1.mjs.
+// Edge headless por CDP, sin dependencias, como capturas-capa2.mjs.
 // uso: node scripts/capturas-parche.mjs http://localhost:5173 <carpeta-salida>
 import { spawn } from 'node:child_process'
 import { writeFileSync, mkdirSync } from 'node:fs'

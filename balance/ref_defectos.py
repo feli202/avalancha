@@ -1,6 +1,6 @@
 """Referencia de los Defectos para tests/defectos.test.ts.
 
-Arma una Arena fija de sim_capa1.py (sin copiar sus fórmulas) dentro de cada Defecto y con distintas recompensas, y escribe
+Arma una Arena fija de sim_capa2.py (sin copiar sus fórmulas) dentro de cada Defecto y con distintas recompensas, y escribe
 Arena.D(), la suma de Arena.logV_parts() y Arena.lograte() en tests/fixtures/defectos_sim.json.
 
     python balance/ref_defectos.py
@@ -8,7 +8,7 @@ Arena.D(), la suma de Arena.logV_parts() y Arena.lograte() en tests/fixtures/def
 Volver a correrlo si cambian las reglas o las recompensas de los Defectos.
 """
 import json, os
-import sim_capa1 as S
+import sim_capa2 as S
 
 # Arena de mitad de la 1.1: los 4 colores (Violeta con hitos), Cascada, Mutaciones, anillos, 3 estratos y Eco.
 ARENA = dict(caudal=40, colores=[60, 55, 50, 30], cascada=12, mut=[3, 4, 2, 2], compresiones=17, log_granos=14.37, tiempo_corrida=900.0)

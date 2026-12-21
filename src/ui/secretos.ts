@@ -1,8 +1,8 @@
-// Logros secretos (CFG.secretos): las condiciones. Sin DOM ni reloj propio: el tiempo (ms) entra como argumento.
+// Logros secretos (CFG1.secretos): las condiciones. Sin DOM ni reloj propio: el tiempo (ms) entra como argumento.
 // juego.svelte.ts las conecta con el bucle, la pila, la tienda, el teclado y la cámara.
-import { CFG, CFG2, type State , enInfinito } from '../core'
+import { CFG1, CFG3, type State , enInfinito } from '../core'
 
-const S = CFG.secretos
+const S = CFG1.secretos
 const num = (k: string, campo: string) => S[k][campo] as number
 const MIN = 60_000
 
@@ -91,8 +91,8 @@ export class Vigia {
     if (s.escarcha.reloj >= num('tempano', 'horas') * 3600) this.ganar('tempano')
   }
 
-  /** Leña al fuego (Capa 2): un toque a la brasa del Motor. */
-  brasa() { if (++this.c.brasa >= CFG2.logros.secretos.lenaAlFuego!) this.ganar('lenaAlFuego') }
+  /** Leña al fuego (Capa 3): un toque a la brasa del Motor. */
+  brasa() { if (++this.c.brasa >= CFG3.logros.secretos.lenaAlFuego!) this.ganar('lenaAlFuego') }
 
   /** Terco: se abandonó un Defecto (a mano: es la única forma) y, más tarde, se lo superó. */
   abandono(id: string) { this.c.abandonos[id] = (this.c.abandonos[id] ?? 0) + 1 }

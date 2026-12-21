@@ -3,7 +3,7 @@ import Decimal from 'break_infinity.js'
 import TRABADA from './fixtures/partida_trabada.txt?raw'
 import { describe, expect, it } from 'vitest'
 import {
-  CFG, INFINITO, campoInvalido, comprar, congelada, cristalesAlInfinito, enInfinito, estadoInicial, infinito, maxCascada, nivel,
+  CFG1, INFINITO, campoInvalido, comprar, congelada, cristalesAlInfinito, enInfinito, estadoInicial, infinito, maxCascada, nivel,
   produccion, tick, type State,
 } from '../src/core'
 import { importar, serializar, deserializar } from '../src/guardado/guardado'
@@ -70,6 +70,6 @@ describe('campoInvalido', () => {
     expect(campoInvalido({ ...estadoInicial(), granos: NaN })).toBe('estado.granos')
     expect(campoInvalido({ ...estadoInicial(), energia: new Decimal(NaN) })).toBe('estado.energia')
     expect(campoInvalido({ ...estadoInicial(), tiempoTotal: Infinity })).toBe('estado.tiempoTotal')
-    expect(CFG.infinito_log10).toBeGreaterThan(308)
+    expect(CFG1.infinito_log10).toBeGreaterThan(308)
   })
 })

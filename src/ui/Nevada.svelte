@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Correcciones Capa 1, bloque 13: escarcha que cae muy lenta detrás de Cristalización. Tres capas de puntos en mosaico
+  // Correcciones Capa 2, bloque 13: escarcha que cae muy lenta detrás de Cristalización. Tres capas de puntos en mosaico
   // que bajan con `transform` (solo composición, sin repintar). Con Reducir movimiento (y con ahorro) no se muestra.
   // Bajan unos 7 px por segundo: una animación CSS componía las tres capas (enormes) 60 veces por segundo; con 10 basta.
   import { onMount } from 'svelte'

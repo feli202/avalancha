@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Limpieza de la Capa 2 (pulido/limpieza.md): de qué se alimenta esta pantalla y a qué le da potencia, en dos grupos con
+  // Limpieza de la Capa 3 (pulido/limpieza.md): de qué se alimenta esta pantalla y a qué le da potencia, en dos grupos con
   // palabras ("Se alimenta de: Cristales · calor del Motor (×1,00)" / "Potencia a: la Arena"). Cada chip dice su número con
   // unidad, tiene un tooltip de una frase (mouse o mantener presionado) y tocarlo lleva a esa pantalla. El detalle completo, en
   // el Flujo del Motor.
@@ -41,7 +41,7 @@
 {/snippet}
 
 {#if dice}
-  <div class="conexiones" data-guia="c2_conexiones" role="group" aria-label={c.titulo}>
+  <div class="conexiones" data-guia="c3_conexiones" role="group" aria-label={c.titulo}>
     {#if lados.entra.length}{@render grupo(c.entra, lados.entra)}{/if}
     {#if lados.sale.length}{@render grupo(c.sale, lados.sale)}{/if}
   </div>

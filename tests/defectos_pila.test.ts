@@ -5,13 +5,13 @@ import { describe, expect, it } from 'vitest'
 import {
   DEFECTOS, NODOS_FUEGO, anillos, comprimir, entrarDefecto, metaAlcanzada, metaLog10, puedeComprimir, tick, umbralLog10,
   type DefectoId, type State,
-  CFG2,
+  CFG3,
 } from '../src/core'
 import { deserializar } from '../src/guardado/guardado'
-import MITAD_CAPA1 from './fixtures/mitad_capa1.json?raw'
+import MITAD_CAPA2 from './fixtures/mitad_capa2.json?raw'
 
-const base = deserializar(MITAD_CAPA1).estado as State
-/** La partida de mitad de la Capa 1 con los Defectos anteriores a `id` hechos y sus requisitos, comprimiendo sola al umbral. */
+const base = deserializar(MITAD_CAPA2).estado as State
+/** La partida de mitad de la Capa 2 con los Defectos anteriores a `id` hechos y sus requisitos, comprimiendo sola al umbral. */
 function avanzada(id: DefectoId, x: Partial<State> = {}): State {
   const s: State = {
     ...base, ...x, red: { ...base.red, defectos: 4, defectos2: 4 }, estratos: { ...base.estratos, abiertos: 8 },
@@ -25,7 +25,7 @@ function avanzada(id: DefectoId, x: Partial<State> = {}): State {
 }
 /** Con Lecho infinito y mucho fuego: siempre hay un umbral más y la Energía de un tick pasa la meta. */
 const conFuego = (id: DefectoId) =>
-  avanzada(id, { fuego: { ...base.fuego, fundiciones: 3, brasasTotales: 1e5, tAct: CFG2.temperatura.ignicion, tMax: CFG2.temperatura.ignicion, nodos: NODOS_FUEGO.filter((n) => !n.startsWith('defectos')) } })
+  avanzada(id, { fuego: { ...base.fuego, fundiciones: 3, brasasTotales: 1e5, tAct: CFG3.temperatura.ignicion, tMax: CFG3.temperatura.ignicion, nodos: NODOS_FUEGO.filter((n) => !n.startsWith('defectos')) } })
 
 describe('desafíos de Defecto con la Compresión automática', () => {
   it('con la meta alcanzada no se comprime, ni sola ni a mano', () => {

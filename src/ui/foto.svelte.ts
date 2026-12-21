@@ -1,6 +1,6 @@
 // "Guardar imagen": la foto del mandala en PNG de 2048 px. En móvil, el menú de compartir del sistema; si no, descarga.
 import { anillos, densidad, enInfinito } from '../core'
-import { sacarFoto } from '../render/marcos'
+import { sacarFoto } from '../capas/capa1/render/marcos'
 import { MARCOS } from '../render/paletas'
 import { txt } from '../strings'
 import { ajustes } from './ajustes.svelte'

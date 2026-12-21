@@ -4,7 +4,7 @@
 // Byte por celda: granos (0..3), o 4 = adentro de la pila con 0 granos (se derrumbó alguna vez).
 import { writeFileSync, mkdirSync } from 'node:fs'
 import { gzipSync } from 'node:zlib'
-import { LADO, LOTE, Pila } from '../src/render/pila.ts'
+import { LADO, LOTE, Pila } from '../src/capas/capa1/render/pila.ts'
 
 /** Al llenarse, la pila natural tiene lados planos (7 celdas cortos en los ejes); con un 12 % más de granos llena el círculo. */
 const RELLENO = 1.12

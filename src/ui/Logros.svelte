@@ -6,10 +6,10 @@
   import { txt } from '../strings'
   import { ajustes, quieto } from './ajustes.svelte'
   import { juego } from './juego.svelte'
-  import { CAPAS, RECOMPENSA, RECOMPENSA_C2, SECRETOS, SECRETOS_C2, descLogro, nombreLogro, premioSecreto, secreto, type Cosmetico } from './logros'
+  import { CAPAS, RECOMPENSA, RECOMPENSA_C3, SECRETOS, SECRETOS_C3, descLogro, nombreLogro, premioSecreto, secreto, type Cosmetico } from './logros'
   import IconoCapa from './IconoCapa.svelte'
   import Pantalla from './Pantalla.svelte'
-  import ParedBrasas from './ParedBrasas.svelte'
+  import ParedBrasas from '../capas/capa3/pantallas/ParedBrasas.svelte'
   import PestanasCapa, { pestanaVisible, pestanasDeCapas } from './PestanasCapa.svelte'
 
   $effect.pre(() => paletaBase(ajustes.daltonismo))
@@ -17,18 +17,18 @@
   const nombre = nombreLogro
   const desc = descLogro
 
-  const beta = true // desde la 2.0 la Capa 2 es pública
+  const beta = true // desde la 2.0 la Capa 3 es pública
   /** Las capas y, al final, los logros secretos. */
   const pestanas = $derived([...pestanasDeCapas(juego.s, beta), { id: 'secretos' }])
   const activa = $derived(pestanaVisible(pestanas, ajustes.pestanaLogros))
   const enSecretos = $derived(activa === 'secretos')
-  const secretos = $derived(beta ? [...SECRETOS, ...SECRETOS_C2] : SECRETOS)
+  const secretos = $derived(beta ? [...SECRETOS, ...SECRETOS_C3] : SECRETOS)
   const lista = $derived(enSecretos ? secretos : CAPAS.find((c) => c.id === activa)!.logros)
   const hechos = $derived(lista.filter((k) => juego.logros[k]).length)
   /** Lo que da un logro; los de fuego, casi todos, nada. */
   const premio = (k: string): [Cosmetico | 'especial', string] | undefined =>
-    SECRETOS.includes(k) ? premioSecreto(k) : (RECOMPENSA[k] ?? RECOMPENSA_C2[k])
-  const deFuego = (k: string) => CAPAS[2].logros.includes(k) || SECRETOS_C2.includes(k)
+    SECRETOS.includes(k) ? premioSecreto(k) : (RECOMPENSA[k] ?? RECOMPENSA_C3[k])
+  const deFuego = (k: string) => CAPAS[2].logros.includes(k) || SECRETOS_C3.includes(k)
 
   // Notificación: las tarjetas en miniatura de lo último conseguido (hasta 3), se van solas.
   const avisar = $derived(ajustes.aviso_logros && juego.logro && juego.panel !== 'logros' && !juego.guardadoRoto ? juego.logro : null)

@@ -1,13 +1,13 @@
-// Pulido de la Capa 2: el Motor como página (docs/capa2/pulido/motor.md). El Flujo muestra los mismos números por segundo que
-// mueve el tick, y "Qué te frena" sigue las reglas de config_capa2.json (orden de prioridad, como mucho 2).
+// Pulido de la Capa 3: el Motor como página (docs/capa3/pulido/motor.md). El Flujo muestra los mismos números por segundo que
+// mueve el tick, y "Qué te frena" sigue las reglas de config_capa3.json (orden de prioridad, como mucho 2).
 import Decimal from 'break_infinity.js'
 import { describe, expect, it } from 'vitest'
-import REAL from '../docs/capa2/partidas/mi_partida_fin_capa1.txt?raw'
-import { CFG2, brasasAlFundir, estadoInicial, flujo, frenos, ponerReparto, tEquilibrio, templeCiclo, tick, type State } from '../src/core'
+import REAL from '../docs/capa3/partidas/mi_partida_fin_capa2.txt?raw'
+import { CFG3, brasasAlFundir, estadoInicial, flujo, frenos, ponerReparto, tEquilibrio, templeCiclo, tick, type State } from '../src/core'
 import { importar } from '../src/guardado/guardado'
 
-const PT = CFG2.pulido.temperatura
-/** La partida real de fin de la Capa 1 con fuego: Horno encendido, Escarcha eterna, hito de Cristales/s; sin automáticos que
+const PT = CFG3.pulido.temperatura
+/** La partida real de fin de la Capa 2 con fuego: Horno encendido, Escarcha eterna, hito de Cristales/s; sin automáticos que
  * cierren el paso (Infinito, Fundición, Termostato) y con los Cristales lejos del tope, para que el tick los sume. */
 function partida(f: Partial<State['fuego']> = {}): State {
   const e = importar(REAL).estado
@@ -63,11 +63,11 @@ describe('Qué te frena', () => {
     expect(frenos(estadoInicial())).toEqual([])
   })
   it('como mucho 2, en el orden de la config', () => {
-    expect(CFG2.pulido.frenos.max).toBe(2)
+    expect(CFG3.pulido.frenos.max).toBe(2)
     // Horno frío, Escarcha sin calor, Brasas para un nodo y Esquirlas para Refrigerante a la vez: salen los dos primeros.
     const s = partida({ tAct: 400, brasas: 1e9 })
     const todos = ['horno_frio', 'escarcha_sin_calor', 'nodo_fuego', 'refrigerante']
-    expect(ids(s)).toEqual(todos.filter((k) => CFG2.pulido.frenos.reglas.some((r) => r.id === k)).slice(0, 2))
+    expect(ids(s)).toEqual(todos.filter((k) => CFG3.pulido.frenos.reglas.some((r) => r.id === k)).slice(0, 2))
   })
   it('cada regla salta en su caso', () => {
     const teq = tEquilibrio(partida())

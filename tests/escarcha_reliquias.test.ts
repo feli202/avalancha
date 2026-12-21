@@ -1,15 +1,15 @@
-// Capa 2, fase 7: la Escarcha eterna, Hielo y fuego, Deshielo automático, el Relicario de fuego y Engaste de lava
-// (docs/capa2/escarcha_reliquias.md). Mismo estado que balance/ref_capa2.py => mismos g, P, m, Esquirlas/s, costos y reliquias.
+// Capa 3, fase 7: la Escarcha eterna, Hielo y fuego, Deshielo automático, el Relicario de fuego y Engaste de lava
+// (docs/capa3/escarcha_reliquias.md). Mismo estado que balance/ref_capa3.py => mismos g, P, m, Esquirlas/s, costos y reliquias.
 import Decimal from 'break_infinity.js'
 import { describe, expect, it } from 'vitest'
 import {
-  CFG, CFG1, CFG2, INFINITO, MEJORAS_ESCARCHA, TIPOS, autoDisponible, brilloEscarcha, cascadaRel, casilleros, cauceRel, costoMejoraEscarchaLog10,
+  CFG1, CFG2, CFG3, INFINITO, MEJORAS_ESCARCHA, TIPOS, autoDisponible, brilloEscarcha, cascadaRel, casilleros, cauceRel, costoMejoraEscarchaLog10,
   crecimientoEscarcha, encenderFuego, equipadas, espacios, esquirlasPorSegundo, estadoInicial, etapaMotor, fueraDeLinea, fundir, infinito,
   puedeRomperEscarcha, puntoRuptura, redConFuego, tick, type Pieza, type State,
   tEquilibrio,
 } from '../src/core'
 import { deserializar, serializar, type Partida } from '../src/guardado/guardado'
-import REF from './fixtures/capa2_escarcha.json'
+import REF from './fixtures/capa3_escarcha.json'
 
 const MARCA = { codigo: 'ABCD2345', desde: 1.71e12 }
 const i0 = estadoInicial()
@@ -26,12 +26,12 @@ function desde(c: Ref, red: Record<string, number> = {}): State {
 }
 const pieza = (id: number, tipo: string, nivel: number, inf = 1): Pieza => ({ id, tipo, nivel, foto: '', inf })
 const conRel = (s: State, rel: Partial<State['relicario']>): State => ({ ...s, relicario: { ...s.relicario, ...rel } })
-const caliente = (s: State): State => ({ ...s, fuego: { ...s.fuego, tAct: tEquilibrio(s), tMax: tEquilibrio(s) } }) // como caliente() de ref_capa2.py
+const caliente = (s: State): State => ({ ...s, fuego: { ...s.fuego, tAct: tEquilibrio(s), tMax: tEquilibrio(s) } }) // como caliente() de ref_capa3.py
 const conFuego = (s: State, nodos: string[]): State => caliente({ ...s, fuego: { ...s.fuego, fundiciones: Math.max(1, s.fuego.fundiciones), nodos } })
 /** Cuántas Ámbar vale todo el Relicario de un tipo (3^nivel cada pieza, también las que esperan). */
 const ambares = (s: State, t: string) => [...s.relicario.piezas, ...s.relicario.espera].reduce((a, p) => a + (p.tipo === t ? 3 ** p.nivel : 0), 0)
 
-describe('contra sim_capa2.py', () => {
+describe('contra sim_capa3.py', () => {
   for (const c of REF) it(c.nombre, () => {
     const s = desde(c)
     expect(crecimientoEscarcha(s) / c.g).toBeCloseTo(1, 10)
@@ -57,13 +57,13 @@ describe('Escarcha eterna', () => {
     expect(n.escarcha.logX - s.escarcha.logX).toBeCloseTo(2 * crecimientoEscarcha(s), 9)
     expect(n.escarcha.esquirlas - s.escarcha.esquirlas).toBeCloseTo(2 * esquirlasPorSegundo(s), 9)
     // sin fuego, la misma Escarcha se queda en P y no da nada
-    const capa1 = conFuego(s, [])
-    expect(tick(capa1, 2).escarcha.logX).toBe(puntoRuptura(capa1))
-    expect(esquirlasPorSegundo(capa1)).toBe(0)
-    expect(puedeRomperEscarcha(capa1)).toBe(true)
+    const capa2 = conFuego(s, [])
+    expect(tick(capa2, 2).escarcha.logX).toBe(puntoRuptura(capa2))
+    expect(esquirlasPorSegundo(capa2)).toBe(0)
+    expect(puedeRomperEscarcha(capa2)).toBe(true)
   })
   it('las mejoras cuestan con el paso ×3,86 y la Escarcha queda entera al fundir', () => {
-    const s = { ...desde(c), cristalesTotales: Decimal.pow10(CFG2.fundicion.requisito_log10) }
+    const s = { ...desde(c), cristalesTotales: Decimal.pow10(CFG3.fundicion.requisito_log10) }
     expect(costoMejoraEscarchaLog10('brillo', 9, true)).toBeGreaterThan(costoMejoraEscarchaLog10('brillo', 9))
     expect(fundir(s).escarcha).toEqual(s.escarcha)
     expect(fundir(conFuego(s, ['germen'])).escarcha).toEqual(i0.escarcha)
@@ -81,16 +81,16 @@ describe('Escarcha eterna', () => {
     expect(autoDisponible(s, 'escarcha')).toBe(false)
     expect(autoDisponible(s, 'escarcha_mejoras')).toBe(false)
     expect(autoDisponible(conFuego(s, [...c.fuegos, 'deshielo']), 'escarcha_mejoras')).toBe(false) // Deshielo de fuego ahora da Refrigerante
-    const d = { ...s, fuego: { ...s.fuego, fundiciones: CFG2.pulido.hitos.escarcha_auto } }
+    const d = { ...s, fuego: { ...s.fuego, fundiciones: CFG3.pulido.hitos.escarcha_auto } }
     expect(autoDisponible(d, 'escarcha_mejoras')).toBe(true)
-    const n = tick(d, CFG.automatizacion.intervalo_s)
+    const n = tick(d, CFG1.automatizacion.intervalo_s)
     const sube = MEJORAS_ESCARCHA.map((k) => n.escarcha.mejoras[k] - d.escarcha.mejoras[k])
     expect(sube.reduce((a, b) => a + b, 0)).toBeGreaterThan(0)
     expect(n.escarcha.esquirlas).toBeLessThan(d.escarcha.esquirlas)
     // también con la Arena frenada en 1e308, esperando la Fundición
     const frenada = { ...d, energia: INFINITO, auto: { ...d.auto, infinito: false } }
     expect(tick(frenada, 0.1).escarcha.mejoras).not.toEqual(d.escarcha.mejoras)
-    expect(tick({ ...d, auto: { ...d.auto, escarcha_mejoras: false } }, CFG.automatizacion.intervalo_s).escarcha.mejoras).toEqual(d.escarcha.mejoras)
+    expect(tick({ ...d, auto: { ...d.auto, escarcha_mejoras: false } }, CFG1.automatizacion.intervalo_s).escarcha.mejoras).toEqual(d.escarcha.mejoras)
   })
 })
 
@@ -107,7 +107,7 @@ describe('Relicario de fuego', () => {
     expect(infinito(base([])).relicario.pendiente).toBe(6)
   })
   it('inventario doble; lo que no entra espera y vuelve, nunca se pierde ni se traba', () => {
-    expect(casilleros(base())).toBe(CFG1.relicario.casilleros * CFG2.red_fuego.engarces.casilleros_x)
+    expect(casilleros(base())).toBe(CFG2.relicario.casilleros * CFG3.red_fuego.engarces.casilleros_x)
     // inventario lleno sin nada que fusionar: dos de cada (tipo, nivel)
     const llenas = TIPOS.flatMap((t, i) => Array.from({ length: casilleros(base()) / TIPOS.length }, (_, k) => pieza(i * 100 + k + 1, t, Math.floor(k / 2))))
     let s = conRel(base(), { piezas: llenas })
@@ -117,7 +117,7 @@ describe('Relicario de fuego', () => {
     for (const t of TIPOS) expect(ambares(s, t)).toBe(llenas.filter((p) => p.tipo === t).reduce((a, p) => a + 3 ** p.nivel, 0) + 30)
   })
   it('al encenderlo migra la configuración sin perder poder: elige la pendiente, trae la espera y solo cambia por mejores', () => {
-    const antes = conRel({ ...base([]), fuego: { ...base([]).fuego, brasas: CFG2.red_fuego.engarces.precio }, red: { ...i0.red, engarces: 4 } }, {
+    const antes = conRel({ ...base([]), fuego: { ...base([]).fuego, brasas: CFG3.red_fuego.engarces.precio }, red: { ...i0.red, engarces: 4 } }, {
       piezas: [pieza(1, 'cauce', 2), pieza(2, 'cascada', 1), pieza(3, 'mutaciones', 3), pieza(4, 'mutaciones', 0), pieza(5, 'mutaciones', 0)],
       equipadas: [1, 2], pendiente: 5, faltan: 1, espera: [pieza(6, 'mutaciones', 0)],
       regla: { ...i0.relicario.regla, modo: 'fijo', orden: ['mutaciones', 'cauce', 'cascada'] },
@@ -131,7 +131,7 @@ describe('Relicario de fuego', () => {
     const nivel = (x: State) => equipadas(x).reduce((a, p) => a + p.nivel + 1, 0)
     expect(nivel(s)).toBeGreaterThanOrEqual(nivel(antes))
     for (const p of equipadas(antes)) expect(equipadas(s).some((q) => q.id === p.id) || equipadas(s).every((q) => q.nivel > p.nivel)).toBe(true)
-    expect(cauceRel(s)).toBeCloseTo(cauceRel(antes) * CFG2.red_fuego.engarces.reliquias_x) // el Relicario de fuego las multiplica
+    expect(cauceRel(s)).toBeCloseTo(cauceRel(antes) * CFG3.red_fuego.engarces.reliquias_x) // el Relicario de fuego las multiplica
   })
   it('una partida beta con el Relicario de fuego se ordena al cargar; con o sin la marca de beta', () => {
     const s = conRel(base(), { piezas: [pieza(1, 'cauce', 0), pieza(2, 'cauce', 0), pieza(3, 'cauce', 0)], pendiente: 5, faltan: 1 })
@@ -158,7 +158,7 @@ describe('Engaste de lava y el Motor', () => {
   it('Engaste: un espacio más y las engarzadas cuentan un nivel más', () => {
     const s = conRel(conFuego({ ...i0 }, ['engarces']), { piezas: [pieza(1, 'cascada', 0)], equipadas: [1] })
     const l = conFuego(s, ['engarces', 'engarces2'])
-    expect(espacios(l)).toBe(espacios(s) + CFG2.red_fuego.engarces2.espacios)
+    expect(espacios(l)).toBe(espacios(s) + CFG3.red_fuego.engarces2.espacios)
     expect(cascadaRel(l)).toBeCloseTo(2 * cascadaRel(s), 12)
     // al encenderlo, el espacio nuevo se llena en el acto
     const tres = conRel({ ...s, red: { ...i0.red, engarces2: 4 }, fuego: { ...s.fuego, brasas: 9999 } }, { piezas: [pieza(1, 'cascada', 0), pieza(2, 'cauce', 0)], equipadas: [1] })

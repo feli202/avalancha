@@ -1,6 +1,6 @@
 // Colores de la arena por altura de celda (0 a 3) y los cosméticos de los logros: paletas, efectos de avalancha y marcos.
 // Son de diseño, no de balance. Los nombres van en es.cosmeticos.
-import { CFG } from '../core/config'
+import { CFG1 } from '../capas/capa1/config'
 
 /**
  * Colores de la arena por altura, distintos de los de la interfaz: el brillo va al revés de la frecuencia, así se leen
@@ -26,14 +26,14 @@ export const PALETAS: Record<string, number[]> = {
   tinta: [0x6aa0ff, 0xf2e6c8, 0x34407a, 0x14182e],
   negativo: COLORES_PILA.map((c) => 0xffffff ^ c),
   oroViejo: [0xffd36b, 0xfff6d6, 0xb07a2a, 0x4a3210],
-  // Logros secretos (CFG.secretos).
+  // Logros secretos (CFG1.secretos).
   papelViejo: [0xc9a46c, 0xf6ead0, 0x8f6c42, 0x3d2c1a],
   todoAmbar: [0xffb347, 0xffe0a0, 0xc97a22, 0x5c3610],
   simetria: [0x5fd3e6, 0xfaf4ff, 0xe65f9e, 0x26213d],
-  // Capa 1 (C13).
+  // Capa 2 (C13).
   escarcha: [0x9fe3f5, 0xf4fbff, 0x4f8fb8, 0x16324a],
   vidrio: [0xa9c4cf, 0xe9f2f5, 0x6f8792, 0x26333b],
-  // Capa 2 (Ignición): blanco caliente y violeta eléctrico, como la pila del resumen.
+  // Capa 3 (Ignición): blanco caliente y violeta eléctrico, como la pila del resumen.
   plasma: [0xd8ccff, 0xfffaf0, 0x8a5cff, 0x3a1670],
 }
 
@@ -45,10 +45,10 @@ export const EFECTOS = ['normal', 'blanco', 'estela', 'chispas', 'cascada', 'rel
 export const MARCOS = ['ninguno', 'fino', 'doble', 'anillos', 'orbitas', 'muescas', 'denso', 'rosa', 'infinito',
   'galleta', 'polaroid', 'arenaDorada', 'exponent', 'anilloHelado', 'bordesGrano', 'terco']
 
-/** Fondos detrás de la pila, en el orden de CFG.fondos (el primero, de inicio). lienzo.ts los dibuja en el shader. */
-export const FONDOS = [...Object.keys(CFG.fondos), 'brasas'] // 'brasas': Capa 2 (logros.ts, RECOMPENSA_C2)
+/** Fondos detrás de la pila, en el orden de CFG1.fondos (el primero, de inicio). lienzo.ts los dibuja en el shader. */
+export const FONDOS = [...Object.keys(CFG1.fondos), 'brasas'] // 'brasas': Capa 3 (logros.ts, RECOMPENSA_C3)
 
-/** El aspecto de la Red (Capa 2): el de siempre y la lava. */
+/** El aspecto de la Red (Capa 3): el de siempre y la lava. */
 export const REDES = ['hielo', 'lava']
 
 export const css = (c: number) => `#${c.toString(16).padStart(6, '0')}`

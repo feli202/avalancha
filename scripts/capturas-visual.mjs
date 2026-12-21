@@ -1,5 +1,5 @@
 // Capturas de las mejoras visuales (marcos de la pila, barra al Infinito, fondo difuminado en el borde, barra de capas).
-// Edge headless por CDP, sin dependencias, como capturas-capa1.mjs.
+// Edge headless por CDP, sin dependencias, como capturas-capa2.mjs.
 // uso: node scripts/capturas-visual.mjs http://localhost:5173 <carpeta-salida>
 import { spawn } from 'node:child_process'
 import { writeFileSync, mkdirSync } from 'node:fs'
@@ -53,7 +53,7 @@ for (const [W, H] of [[1366, 768], [390, 844]]) {
   await espera(2500)
   await ev(`Promise.all([${modulo('/src/ui/juego.svelte.ts')}, ${modulo('/src/ui/ajustes.svelte.ts')}, import('/src/ui/logros.ts'), import('/src/core/index.ts')]).then(([{ juego: j }, { ajustes: a }, m, c]) => {
     window.__j = j; window.__a = a
-    const o = {}; for (const k of [...Object.keys(m.RECOMPENSA), ...m.SECRETOS, ...Object.values(c.CFG.fondos).filter(Boolean)]) o[k] = 1
+    const o = {}; for (const k of [...Object.keys(m.RECOMPENSA), ...m.SECRETOS, ...Object.values(c.CFG1.fondos).filter(Boolean)]) o[k] = 1
     j.logros = o
     j.vistos = { ...j.vistos, compresion: true, tienda: true, derrumbes: true, punado: true }
     j.s = { ...j.s, granos: 400000, compresiones: 3, energia: j.s.energia.mul(0).add('1e60') }
@@ -108,11 +108,11 @@ for (const [W, H] of [[1366, 768], [390, 844]]) {
   await foto(`${W}-ajustes-juego`)
   await ev(`window.__j.panel = null`)
   await espera(800)
-  // Capa 1: la barra de capas en la Arena y en Cristalización.
+  // Capa 2: la barra de capas en la Arena y en Cristalización.
   await ev(`(window.__j.vistos = { ...window.__j.vistos, cristales: true, c1_cristales: true, c1_relicario: true, c1_red: true, c1_estratos: true, c1_automat: true },
     window.__j.s = { ...window.__j.s, infinitos: 3, cristales: window.__j.s.cristales.mul(0).add(5571), compresiones: 3, energia: window.__j.s.energia.mul(0).add('1e100') })`)
   await espera(1500)
-  await foto(`${W}-arena-capa1`)
+  await foto(`${W}-arena-capa2`)
   console.log(W, 'arena con capas', JSON.stringify(await medidas()))
   for (const p of ['red', 'relicario']) {
     await ev(`(window.__j.capa = 'cristalizacion', window.__j.pantalla = '${p}')`)

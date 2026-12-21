@@ -1,15 +1,15 @@
 import Decimal from 'break_infinity.js'
 import { describe, expect, it } from 'vitest'
 import {
-  CFG, CFG1, DEFECTOS, INFINITO, abandonarDefecto, autocomprar, cascadaC, comprar, costo, cristalesAlInfinito, densidad, disponibles,
+  CFG1, CFG2, DEFECTOS, INFINITO, abandonarDefecto, autocomprar, cascadaC, comprar, costo, cristalesAlInfinito, densidad, disponibles,
   energiaPorGrano, enDefecto, entrarDefecto, estadoInicial, falta, infinito, multAnillos, produccion, puedeComprar, tick, valor,
   type DefectoId, type State,
 } from '../src/core'
 import { deserializar, serializar } from '../src/guardado/guardado'
-// Lo escribe `python balance/ref_defectos.py` con Arena.D, Arena.logV_parts y Arena.lograte de sim_capa1.py.
+// Lo escribe `python balance/ref_defectos.py` con Arena.D, Arena.logV_parts y Arena.lograte de sim_capa2.py.
 import SIM from './fixtures/defectos_sim.json'
 
-const DF = CFG1.defectos
+const DF = CFG2.defectos
 const conDef = (s: State, actual: string, completos: string[] = []): State => ({ ...s, defectos: { completos, actual, reintento: {} } })
 
 /** La Arena del fixture, con los nombres del núcleo. */
@@ -23,7 +23,7 @@ function arena(): State {
   }
 }
 
-describe('Defectos: las reglas y las recompensas hacen lo mismo que sim_capa1.py', () => {
+describe('Defectos: las reglas y las recompensas hacen lo mismo que sim_capa2.py', () => {
   for (const c of SIM.casos)
     it(`${c.nombre}: Densidad, log10 V y log10 de la producción`, () => {
       const s = conDef(arena(), c.defecto, c.hechos)
@@ -62,7 +62,7 @@ describe('Defectos: cada regla', () => {
   })
   it('Impureza: derrumbes por grano con tope 1e4 y colores a la mitad', () => {
     const i = conDef(s0, 'impureza')
-    expect(CFG.K_derrumbes_por_grano * s0.granos).toBeGreaterThan(1e4)
+    expect(CFG1.K_derrumbes_por_grano * s0.granos).toBeGreaterThan(1e4)
     expect(energiaPorGrano(i).log10()).toBeCloseTo(DF.impureza.derrumbes_tope_log10 + valor(i).log10() * densidad(i), 6)
     const sinCol = (s: State) => ({ ...s, colores: [0, 0, 0, 0] })
     const col = valor(s0).log10() - valor(sinCol(s0)).log10()
@@ -73,18 +73,18 @@ describe('Defectos: cada regla', () => {
 describe('Defectos: cada recompensa (permanente, también fuera del Defecto)', () => {
   const s0 = arena()
   it('Vacancia: el hito de color ×4 → ×6', () => {
-    const hitos = s0.colores.reduce((n, c) => n + Math.floor(c / CFG.hito_colores.cada), 0)
+    const hitos = s0.colores.reduce((n, c) => n + Math.floor(c / CFG1.hito_colores.cada), 0)
     const pura = (s: State) => ({ ...s, cascada: 0 }) // la Cascada no depende de los colores; se saca para que la cuenta sea exacta
     const dif = valor(conDef(pura(s0), '', ['vacancia'])).log10() - valor(pura(s0)).log10()
-    expect(dif).toBeCloseTo(hitos * Math.log10(DF.vacancia.recompensa_hito_mult / CFG.hito_colores.mult) * (1 + 0), 9)
+    expect(dif).toBeCloseTo(hitos * Math.log10(DF.vacancia.recompensa_hito_mult / CFG1.hito_colores.mult) * (1 + 0), 9)
   })
   it('Dislocación: cada anillo ×1,10 → ×1,12', () => {
     const r = conDef({ ...s0, mutaciones: { ...s0.mutaciones, expansion: 0 } }, '', ['dislocacion'])
-    const n = Math.floor(Math.log2(s0.granos / CFG.anillos.granos_primer_anillo)) + 1
+    const n = Math.floor(Math.log2(s0.granos / CFG1.anillos.granos_primer_anillo)) + 1
     expect(multAnillos(r).log10()).toBeCloseTo(n * Math.log10(DF.dislocacion.recompensa_anillo_mult), 9)
   })
   it('Macla: el término cuadrático de los colores ×0,9 (más baratos)', () => {
-    const c = CFG.colores[2], n = s0.colores[2]
+    const c = CFG1.colores[2], n = s0.colores[2]
     const exp = Math.round(c.c0 + c.g * n + (c.s * DF.macla.recompensa_color_s_x * n * n) / 2)
     expect(costo(conDef(s0, '', ['macla']), 'color2').log10()).toBe(exp)
     expect(costo(conDef(s0, '', ['macla']), 'color2').lt(costo(s0, 'color2'))).toBe(true)
@@ -157,7 +157,7 @@ describe('Defectos: entrar, abandonar y ganar', () => {
   })
   it('Cristalografía II cuenta los Defectos completos', () => {
     const s = lista({ cristalografia2: 4 })
-    const k = (CFG1.red['anillo3_1.2'].cristalografia2.cristales_log10_por_defecto as number[])[3]
+    const k = (CFG2.red['anillo3_1.2'].cristalografia2.cristales_log10_por_defecto as number[])[3]
     const l = (n: number) => cristalesAlInfinito(conDef(s, '', DEFECTOS.slice(0, n) as unknown as DefectoId[])).log10()
     expect(l(2) - l(0)).toBeCloseTo(2 * k, 1)
   })

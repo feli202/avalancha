@@ -1,4 +1,4 @@
-// Pulido de la Capa 2: el Motor como página de la capa (pulido/motor.md). Con la partida real de fin de la Capa 1 marcada beta y fuego
+// Pulido de la Capa 3: el Motor como página de la capa (pulido/motor.md). Con la partida real de fin de la Capa 2 marcada beta y fuego
 // de prueba: recién fundida (sin Escarcha eterna), con Temple y Termostato, enfriando, con Reducir destellos apagado (caños que corren)
 // y cada tarjeta del celular. Edge headless por CDP, sin dependencias.
 // uso: node scripts/capturas-motor-pagina.mjs url carpeta ancho alto
@@ -51,11 +51,11 @@ const modulo = (m) => `import(performance.getEntriesByType('resource').map((r) =
 await ev(`${modulo('ui/ajustes.svelte.ts')}.then(({ ajustes }) => { ajustes.calma = false; ajustes.bateria = false; ajustes.reducirDestellos = false; window.__a = ajustes })`)
 await ev(`Promise.all([${modulo('ui/juego.svelte.ts')}, ${modulo('guardado/guardado.ts')}, ${modulo('core/index.ts')}]).then(async ([{ juego: j }, g, c]) => {
   window.__j = j; window.__c = c
-  const e = g.importar(await (await fetch('/docs/capa2/partidas/mi_partida_fin_capa1.txt')).text()).estado
+  const e = g.importar(await (await fetch('/docs/capa3/partidas/mi_partida_fin_capa2.txt')).text()).estado
   j.beta = { codigo: 'ABCDEFGH', desde: Date.now() }
-  // Sin la cinemática del fin de la Capa 1 ni la Fundición automática (la partida está en 1e308): que no salte a la Arena.
+  // Sin la cinemática del fin de la Capa 2 ni la Fundición automática (la partida está en 1e308): que no salte a la Arena.
   window.__e = { ...e, auto: { ...e.auto, fundicion: false } }
-  j.vistos = { ...j.vistos, capa2: true, cristales: true }
+  j.vistos = { ...j.vistos, capa3: true, cristales: true }
   j.s = { ...window.__e, fuego: { ...e.fuego, fundiciones: 3, brasas: 5, brasasTotales: 12, nodos: ['estratos'] } }
 })`)
 await espera(1500)

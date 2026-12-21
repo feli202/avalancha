@@ -1,24 +1,24 @@
-// Pulido de la Capa 2, fase 4 (pulido/calor_temple.md 1–2, brasas.md): el calor de la pila, la Temperatura actual, máxima y de
-// equilibrio, el golpe de las avalanchas gigantes y la migración de la Temperatura vieja. Contra sim_capa2.py (ref_capa2.py).
+// Pulido de la Capa 3, fase 4 (pulido/calor_temple.md 1–2, brasas.md): el calor de la pila, la Temperatura actual, máxima y de
+// equilibrio, el golpe de las avalanchas gigantes y la migración de la Temperatura vieja. Contra sim_capa3.py (ref_capa3.py).
 import Decimal from 'break_infinity.js'
 import { describe, expect, it } from 'vitest'
 import {
-  CFG, CFG2, INFINITO, calentar, calorPila, cascadaC, densidad, estadoInicial, golpeCalor, ignicion, milesK, produccion, tEquilibrio, tVieja, tick,
+  CFG1, CFG3, INFINITO, calentar, calorPila, cascadaC, densidad, estadoInicial, golpeCalor, ignicion, milesK, produccion, tEquilibrio, tVieja, tick,
   type State,
 } from '../src/core'
 import { deserializar, serializar, type Partida } from '../src/guardado/guardado'
-import REF from './fixtures/capa2_calor.json'
+import REF from './fixtures/capa3_calor.json'
 
 const i0 = estadoInicial()
-const T0 = CFG2.temperatura.inicial
+const T0 = CFG3.temperatura.inicial
 const MARCA = { codigo: 'ABCD2345', desde: 1.71e12 }
 const conFuego = (s: State, f: Partial<State['fuego']>): State => ({ ...s, fuego: { ...s.fuego, fundiciones: 1, ...f } })
 const partida = (estado: State): Partida => ({ estado, guardadoEn: 1.7e12, vistos: {}, record: 0, logros: {}, beta: MARCA })
 
-describe('calor de la pila contra sim_capa2.py', () => {
+describe('calor de la pila contra sim_capa3.py', () => {
   it.each(REF)('G 1e$granos_log10, Cascada $cascada: mismo Calor/s y misma Temperatura actual tras $dt s', (c) => {
     const s = conFuego({ ...i0, granos: 10 ** c.granos_log10, cascada: c.cascada }, { brasasTotales: c.Btot, tAct: c.Ta0, tMax: c.Tmax0 })
-    expect(cascadaC(s)).toBeCloseTo(c.cascada * CFG.cascada.c_por_nivel, 12)
+    expect(cascadaC(s)).toBeCloseTo(c.cascada * CFG1.cascada.c_por_nivel, 12)
     expect(tEquilibrio(s)).toBeCloseTo(c.Teq, 9)
     expect(calorPila(s)).toBeCloseTo(c.calor, 9)
     const t = calentar(s, c.dt)
@@ -47,15 +47,15 @@ describe('las tres temperaturas', () => {
     // todo el calor a la Red, para que el sector Pila no mueva la producción
     const t = { ...caliente, fuego: { ...caliente.fuego, tAct: 2300, tMax: 2300, repartos: [[0, 1, 0, 0, 0], [0, 1, 0, 0, 0], [0, 1, 0, 0, 0]] } }
     expect(milesK(t)).toBeCloseTo(2, 12)
-    expect(produccion(t).div(produccion({ ...t, fuego: { ...t.fuego, tAct: T0 } })).log10()).toBeCloseTo(CFG2.pulido.temperatura.prod_exp * 2, 9)
-    expect(densidad(t) - densidad({ ...t, fuego: { ...t.fuego, tMax: T0 } })).toBeCloseTo(2 * CFG2.temperatura.densidad_por_K * 1000, 9)
+    expect(produccion(t).div(produccion({ ...t, fuego: { ...t.fuego, tAct: T0 } })).log10()).toBeCloseTo(CFG3.pulido.temperatura.prod_exp * 2, 9)
+    expect(densidad(t) - densidad({ ...t, fuego: { ...t.fuego, tMax: T0 } })).toBeCloseTo(2 * CFG3.temperatura.densidad_por_K * 1000, 9)
     expect(densidad(t)).toBe(densidad({ ...t, fuego: { ...t.fuego, tAct: T0 } })) // la Densidad no baja al enfriar
-    expect(ignicion({ ...t, fuego: { ...t.fuego, tMax: CFG2.temperatura.ignicion } })).toBe(true)
-    expect(ignicion({ ...t, fuego: { ...t.fuego, tAct: CFG2.temperatura.ignicion } })).toBe(false)
+    expect(ignicion({ ...t, fuego: { ...t.fuego, tMax: CFG3.temperatura.ignicion } })).toBe(true)
+    expect(ignicion({ ...t, fuego: { ...t.fuego, tAct: CFG3.temperatura.ignicion } })).toBe(false)
   })
   it('una avalancha gigante da un golpe de golpe_s segundos de calor al instante', () => {
     const g = golpeCalor(caliente)
-    expect(g.fuego.tAct).toBeCloseTo(calentar(caliente, CFG2.pulido.calor.golpe_s).tAct, 12)
+    expect(g.fuego.tAct).toBeCloseTo(calentar(caliente, CFG3.pulido.calor.golpe_s).tAct, 12)
     expect(g.fuego.tAct).toBeGreaterThan(T0)
     expect(golpeCalor(conFuego(i0, { fundiciones: 0 }))).toEqual(conFuego(i0, { fundiciones: 0 }))
   })

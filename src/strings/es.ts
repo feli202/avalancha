@@ -52,7 +52,7 @@ export const es = {
   caudal: 'Caudal',
   efectoCaudal: (f: string) => (f === '1' ? '1 grano/s' : `${f} granos/s`),
   colores: ['Ámbar', 'Coral', 'Jade', 'Violeta'],
-  /** Qué altura de celda mejora cada color (orden de CFG.colores). */
+  /** Qué altura de celda mejora cada color (orden de CFG1.colores). */
   alturaColor: ['celdas con 3 granos', 'celdas con 2 granos', 'celdas vacías', 'celdas con 1 grano'],
   mult: (m: string) => `×${m}`,
   /** Bloque 7: nombre de cada factor de un desglose ("8 base × 3 Red × 1,2 Reliquia = 28,8"). */
@@ -92,8 +92,8 @@ export const es = {
   haciaInfinito: 'Infinito',
   /** La barra fina de la izquierda: log10(Energía) sobre el del Infinito. */
   caminoInfinito: (p: string) => `Camino al Infinito: ${p}`,
-  /** Con el Infinito roto, el carámbano de la izquierda: log10(Cristales totales) sobre el fin de la Capa 1. */
-  carambano: { nombre: 'Hacia la Capa 2', valor: (n: string) => `Cristales totales ${n} / 1e308` },
+  /** Con el Infinito roto, el carámbano de la izquierda: log10(Cristales totales) sobre el fin de la Capa 2. */
+  carambano: { nombre: 'Hacia la Capa 3', valor: (n: string) => `Cristales totales ${n} / 1e308` },
 
   // Autocompradores (SPEC 4.8)
   auto: 'auto',
@@ -126,10 +126,10 @@ export const es = {
   // Infinito (SPEC 6.6)
   infinito: '∞',
 
-  // Capa 1: Cristalización (SPEC_CAPA1 §11)
-  capas: { barra: 'Capas', arena: 'Arena', cristalizacion: 'Crista­lización', automatizacion: 'Automati­zación', capa2: 'Fun­dición', motor: 'Motor', capa3: 'Capa 3', proximamente: 'Próximamente', finCapa1: 'Juntaste 1e308 Cristales. Debajo del hielo, algo arde.',
-    finCapa2: (k: string) => `Llegaste a ${k}. La arena se volvió plasma, y su borde, un círculo.` }, // guion blando: en la barra angosta del móvil corta ahí
-  // Correcciones Capa 1, bloque 10: el panel de Automatización
+  // Capa 2: Cristalización (SPEC_CAPA1 §11)
+  capas: { barra: 'Capas', arena: 'Arena', cristalizacion: 'Crista­lización', automatizacion: 'Automati­zación', capa3: 'Fun­dición', motor: 'Motor', capa4: 'Capa 4', proximamente: 'Próximamente', finCapa2: 'Juntaste 1e308 Cristales. Debajo del hielo, algo arde.',
+    finCapa3: (k: string) => `Llegaste a ${k}. La arena se volvió plasma, y su borde, un círculo.` }, // guion blando: en la barra angosta del móvil corta ahí
+  // Correcciones Capa 2, bloque 10: el panel de Automatización
   automat: {
     titulo: 'Automatización',
     encender: 'Encender todo',
@@ -168,7 +168,7 @@ export const es = {
     termostatoNota: (a: string, b: string) => `Un ciclo pide pasar ${a} y bajar de ${b}: más amplio da más Temple pero tarda más.`,
     escarchaMejorasNota: 'Compra Cristalización continua, Fulgor y Templanza, la más barata primero.',
     reliquiaFuego: 'Relicario de fuego: cada Infinito trae una reliquia de cada tipo; se fusionan y se engarzan solas.',
-    // Capa 2 (beta, fase 9): la Fundición automática
+    // Capa 3 (beta, fase 9): la Fundición automática
     memoriaEterna: 'Con Memoria eterna (fuego)',
     fundicion: { llegar: 'Apenas llegás', multiplicar: 'Multiplicar mis Brasas' } as Record<string, string>,
     brasasX: 'Brasas ×',
@@ -176,7 +176,7 @@ export const es = {
     fundicionApenas: 'Funde apenas llegás a 1e308 Cristales totales (fuera de un Defecto).',
     fundicionMejora: 'Con Fusión del Infinito puede esperar a multiplicar tus Brasas totales.',
     fundicionNota: (x: string) => `Funde cuando tus Brasas totales quedarían ×${x}.`,
-    // Capa 2 (beta): Permeabilidad y Presión de los estratos
+    // Capa 3 (beta): Permeabilidad y Presión de los estratos
     fundiciones: (n: number) => (n === 1 ? 'Fundí 1 vez' : `Fundí ${n} veces`),
   },
   cristal: {
@@ -217,7 +217,7 @@ export const es = {
       } as Record<string, [string, string, (a: string) => string, (x: string) => string]>,
       nv: (n: number) => `nv ${n}`,
       que: 'Crece sola hasta su Punto de ruptura y, mientras crece, multiplica la producción. Al llegar, rompela: da Esquirlas y vuelve a empezar (si no, espera en el tope sin perder nada). Con Esquirlas: Crecimiento llega antes, Brillo multiplica más y Umbral sube el tope.',
-      // Capa 2 (beta): la Escarcha eterna (Frío de fuego)
+      // Capa 3 (beta): la Escarcha eterna (Frío de fuego)
       eterna: {
         total: (x: string, v: string) => `Escarcha eterna: espesor ${x}, multiplica la producción ×${v}`,
         ruptura: 'Templanza',
@@ -235,7 +235,7 @@ export const es = {
         } as Record<string, [string, string, (a: string) => string, (x: string) => string]>,
         que: 'La Escarcha eterna no se rompe: crece siempre (más lento pasada la Templanza), multiplica la producción y da Esquirlas por segundo. Sus mejoras son permanentes.',
       },
-      // Capa 2: compras con Brasas, permanentes, desde la primera Fundición
+      // Capa 3: compras con Brasas, permanentes, desde la primera Fundición
       fuego: {
         geoda: ['Geoda', (x: string) => `Las Esquirlas por segundo de la Escarcha eterna ×${x} por nivel. Se paga con Brasas y es para siempre.`, (a: string) => `Esquirlas/s ×${a}`],
       } as Record<string, [string, (x: string) => string, (a: string) => string]>,
@@ -252,8 +252,8 @@ export const es = {
     vacia: 'Todavía no hay nada acá.',
     ganados: (x: string) => (x === '1' ? '+1 Cristal' : `+${x} Cristales`),
     ganadosVarios: (x: string, n: number) => `+${x} Cristales en ${n} Infinitos`,
-    // Capa 2, migración: la partida pasaba el tope de Cristales (docs/capa2/migracion.md).
-    topada: 'Avalancha se actualizó. Tu partida llegó al límite de la Capa 1 (1e308 Cristales): quedó en el tope, lista para la Capa 2.',
+    // Capa 3, migración: la partida pasaba el tope de Cristales (docs/capa3/migracion.md).
+    topada: 'Avalancha se actualizó. Tu partida llegó al límite de la Capa 2 (1e308 Cristales): quedó en el tope, lista para la Capa 3.',
     // C6: con el Infinito roto, en la Arena; brilla en el momento óptimo (§4).
     alInfinito: (x: string, y: string) => `Cristales al hacer Infinito: ${x} (${y}/min)`,
     intro: [
@@ -308,7 +308,7 @@ export const es = {
       total: 'Lo engarzado suma',
       nada: 'Nada engarzado: las reliquias no dan efecto.',
       engarzar: (t: string) => `Engarzar ${t}`,
-      // Capa 2 (pulido/limpieza.md): desde la primera Fundición el Relicario es un resumen; el inventario se ve, sin tocar.
+      // Capa 3 (pulido/limpieza.md): desde la primera Fundición el Relicario es un resumen; el inventario se ve, sin tocar.
       resumen: {
         titulo: 'Engarzadas',
         solas: (n: number) => `${n === 1 ? 'Una reliquia guardada' : `${n} reliquias guardadas`}: se fusionan y se engarzan solas las mejores.`,
@@ -338,7 +338,7 @@ export const es = {
         equipar: 'Engarzar siempre las mejores',
       },
       hay: 'Hay una reliquia para elegir',
-      // Capa 2 (beta): el Relicario de fuego
+      // Capa 3 (beta): el Relicario de fuego
       fuego: 'Relicario de fuego: llega una reliquia de cada tipo cada pocos segundos. Se fusionan solas y se engarza la mejor de cada tipo.',
       todoAuto: 'Todo automático',
     },
@@ -400,7 +400,7 @@ export const es = {
       emblema: (n: string, estado: string) => `${n}: ${estado}`,
       lista: 'Los cuatro Defectos, en orden',
       grupos: ['Defectos', 'Defectos II'],
-      // Capa 2: las 5 cargas de cada Defecto
+      // Capa 3: las 5 cargas de cada Defecto
       carga: (n: number, de: number) => `Carga ${n} de ${de}`,
       cargas: (hechas: number, de: number) => `${hechas} de ${de} cargas superadas`,
       porCarga: (b: number, mb: number) => `Una vez: +${b} Brasas y M_B ×${f4(mb)} para siempre`,
@@ -498,13 +498,13 @@ export const es = {
   },
 
   // Fuera de línea y guardado (SPEC 8)
-  // v1.0, bloque 6: el resumen al terminar la Capa 1.
+  // v1.0, bloque 6: el resumen al terminar la Capa 2.
   resumen: {
-    subtitulo: 'Capa 1 completa',
+    subtitulo: 'Capa 2 completa',
     tiempo: 'Tiempo jugado', infinitos: 'Infinitos', defectos: 'Defectos', avalancha: 'Mayor avalancha', reliquia: 'Reliquia más alta',
-    descargar: 'Descargar imagen', archivo: 'avalancha-capa1.png', alt: 'Resumen de tu partida con la foto de tu pila',
-    // Capa 2, fase 10: el resumen de la Ignición.
-    capa2: { subtitulo: 'Capa 2 completa', fundiciones: 'Fundiciones', temperatura: 'Temperatura máxima', vidrio: 'Vidrio', archivo: 'avalancha-capa2.png', alt: 'Resumen de la Capa 2 con la foto de tu pila en plasma' },
+    descargar: 'Descargar imagen', archivo: 'avalancha-capa2.png', alt: 'Resumen de tu partida con la foto de tu pila',
+    // Capa 3, fase 10: el resumen de la Ignición.
+    capa3: { subtitulo: 'Capa 3 completa', fundiciones: 'Fundiciones', temperatura: 'Temperatura máxima', vidrio: 'Vidrio', archivo: 'avalancha-capa3.png', alt: 'Resumen de la Capa 3 con la foto de tu pila en plasma' },
   },
   // v1.0, bloque 7.
   comunidad: {
@@ -516,7 +516,7 @@ export const es = {
   ausencia: {
     calculando: 'Calculando lo que pasó mientras no estabas…',
     titulo: 'Mientras no estabas',
-    /** "Estuviste 1 día fuera · cuenta como 12 min de juego" (offline.ts: tope y eficiencia de balance/config.json). */
+    /** "Estuviste 1 día fuera · cuenta como 12 min de juego" (offline.ts: tope y eficiencia de balance/config_capa1.json). */
     fuera: (seg: number) => {
       const d = Math.floor(seg / 86400)
       return d >= 1 ? (d === 1 ? '1 día' : `${d.toLocaleString('es-AR')} días`) : seg < 60 ? `${Math.ceil(seg)} s` : seg < 3600 ? `${Math.floor(seg / 60)} min` : `${Math.floor(seg / 3600)} h ${Math.floor((seg % 3600) / 60)} min`
@@ -527,7 +527,7 @@ export const es = {
     energia: 'de Energía',
     compresiones: (n: number) => (n === 1 ? '1 compresión' : `${n.toLocaleString('es-AR')} compresiones`),
     seguir: 'Seguir',
-    // SPEC_CAPA1 §12: la tarjeta de hielo de la Capa 1.
+    // SPEC_CAPA1 §12: la tarjeta de hielo de la Capa 2.
     sinInfinito: 'Sin Infinitos fuera de línea: la Energía te espera en el umbral',
     estratos: 'Estratos',
     estrato: (k: number) => `E${k}`,
@@ -674,7 +674,7 @@ export const es = {
       relampago: ['Corrida relámpago', (n) => `Comprimir en menos de ${n} minutos de corrida.`],
       piloto: ['Piloto automático', () => 'Todos los autocompradores desbloqueados y encendidos a la vez.'],
       densidadAlta: [(n) => `Densidad ^${n}`, (n) => `Llegar a Densidad ^${n}.`],
-      /** Capa 1 (todavía no existe): lo nombra el fondo Hielo. */
+      /** Capa 2 (todavía no existe): lo nombra el fondo Hielo. */
       cristal: ['Primer Cristal', () => 'Conseguir el primer Cristal.'],
       // 1.2 (C13)
       escarcha: ['Primera helada', () => 'Abrir la Escarcha.'],
@@ -685,7 +685,7 @@ export const es = {
       inclusion: ['Burbuja', () => 'Superar el Defecto Inclusión.'],
       vidrio: ['Amorfo', () => 'Superar el Defecto Vidrio.'],
       finCapa: ['Cristalización total', () => 'Juntar 1e308 Cristales totales.'],
-      // Capa 2 (solo beta)
+      // Capa 3 (solo beta)
       chispa: ['Primera chispa', () => 'Fundir por primera vez.'],
       puntoFusion: ['Punto de fusión', (n) => `Hacer ${n} Fundiciones.`],
       fragua: ['Fragua', (n) => `Hacer ${n} Fundiciones.`],
@@ -706,7 +706,7 @@ export const es = {
       relampagoFuego: ['Relámpago', (n) => `Fundir en una vuelta de menos de ${n} minutos.`],
       ignicion: ['Ignición', (n) => `Llegar a ${n} K.`],
     } as Record<string, [string | ((n: string) => string), (n: string) => string]>,
-    /** Logros secretos (CFG.secretos): nombre, descripción y la pista que se ve mientras están ocultos. */
+    /** Logros secretos (CFG1.secretos): nombre, descripción y la pista que se ve mientras están ocultos. */
     secretos: 'Secretos',
     secretosLista: {
       aFuegoLento: ['A fuego lento', 'Fundir después de una vuelta de más de 3 horas.', 'Lo bueno se cocina…'],
@@ -767,7 +767,7 @@ export const es = {
     especial: { lluvia: 'Lluvia de granos al escribir «arena»' },
   } as Record<string, Record<string, string>>,
   // Aviso de versión nueva (src/version.svelte.ts) y el número en Créditos.
-  version: { hay: 'Versión 2.0: llega la Capa 2, Fuego. Actualizá para jugarla', actualizar: 'Actualizar', rotulo: 'Versión' },
+  version: { hay: 'Versión 2.0: llega la Capa 3, Fuego. Actualizá para jugarla', actualizar: 'Actualizar', rotulo: 'Versión' },
   opciones: {
     creditos: [['Hecho por', 'feli202'], ['Inspirado en', 'Antimatter Dimensions y Revolution Idle'], ['IA', 'Código y texto: asistidos por IA · Gráficos, recursos y música: hechos por nosotros']] as [string, string][],
     pestanas: { aspecto: 'Aspecto', juego: 'Juego', partida: 'Partida', teclado: 'Teclado', creditos: 'Créditos' } as Record<string, string>,
@@ -782,8 +782,8 @@ export const es = {
     fondoDesc: 'Lo que se ve detrás de la pila.',
     cursor: 'Cursor',
     cursorDesc: 'El puntero del mouse. Se enciende al pasar sobre lo que se puede tocar.',
-    /** Qué pide cada cursor (el de cada capa, con todos sus logros; la Capa 2, con la Ignición). */
-    cursorPide: { arena: 'Todos los logros de la Capa 0', cristal: 'Todos los logros de la Capa 1', brasa: 'La Ignición' } as Record<string, string>,
+    /** Qué pide cada cursor (el de cada capa, con todos sus logros; la Capa 3, con la Ignición). */
+    cursorPide: { arena: 'Todos los logros de la Capa 1', cristal: 'Todos los logros de la Capa 2', brasa: 'La Ignición' } as Record<string, string>,
     red: 'Red',
     redDesc: 'Cómo se ve la Red de Cristalización.',
     /** Créditos: el logo del estudio (logro secreto «e»). */
@@ -923,7 +923,7 @@ Qué pasó: (contalo acá)`,
     volver: 'Mecánicas',
     descubiertas: (a: number, b: number) => `${a} de ${b}`,
     m: {
-      // ---- Capa 0 · Arena ----
+      // ---- Capa 1 · Arena ----
       pila: {
         titulo: 'La pila',
         req: () => '',
@@ -1005,7 +1005,7 @@ Qué pasó: (contalo acá)`,
         consejo: () => 'Es un empujoncito: dejá los autocompradores prendidos antes de cerrar.',
       },
 
-      // ---- Capa 1 · Cristalización ----
+      // ---- Capa 2 · Cristalización ----
       cristales: {
         titulo: 'Cristales',
         req: () => 'Llegá al Infinito',
@@ -1079,7 +1079,7 @@ Qué pasó: (contalo acá)`,
         consejo: () => 'Pulí las engarzadas; las demás, fusionalas.',
       },
 
-      // ---- Capa 2 · Fuego ----
+      // ---- Capa 3 · Fuego ----
       fundicion: {
         titulo: 'Fundición',
         req: (n) => `Juntá ${n.fundReq} Cristales en la vuelta`,
@@ -1235,7 +1235,7 @@ Qué pasó: (contalo acá)`,
       ignicion: {
         titulo: 'Ignición',
         req: (n) => `Llegá a ${n.ign} K`,
-        que: () => 'El fin de la Capa 2.',
+        que: () => 'El fin de la Capa 3.',
         como: (n) => `Al llegar a ${n.ign} K, la pila arde en plasma. Pasa una sola vez por partida.`,
         numeros: (n) => [`Ignición: ${n.ign} K`, `Te faltan ${n.falta} K`],
         consejo: () => 'Todo lo que sube la Temperatura la acerca: Brasas, Compresión térmica, Calor latente, los ciclos al calentar.',
@@ -1255,37 +1255,37 @@ Qué pasó: (contalo acá)`,
       cascada: 'Pestaña nueva: la Cascada.',
       mutaciones: 'Pestaña nueva: las Mutaciones, que no se pierden.',
       auto_compresion_auto: 'Prendelo y la pila comprime sola al llegar a la meta.',
-      // Capa 1 (correcciones, bloque 12): salen la primera vez que mirás cada pantalla.
-      c1_cristales: 'Tus Cristales: cada Infinito te da más. Se gastan en la Red y en los Estratos.',
-      c1_relicario: 'Cada Infinito te deja una reliquia con la pila de esa corrida. Elegí qué hace: tres iguales se fusionan, y solo dan efecto las engarzadas.',
-      c1_red: 'Cada nodo tiene cuatro niveles. Con el primero, se derrumba y despierta a sus vecinos.',
-      c1_estratos: 'Más allá del Infinito: los estratos aprietan la pila desde abajo y cada derrumbe vale más. Cada estrato que abrís llega lleno y te destraba.',
-      c1_romper: 'Rompiste el Infinito: la Energía sigue de largo y cuanto más pasa de 1e308, más Cristales. Brilla cuando conviene hacer Infinito. Arriba de 1e308 las mejoras se encarecen (∞), y en la Red ya podés abrir los Estratos.',
-      c1_automat: 'Acá elegís todo lo que se hace solo: cada cuánto compra cada autocomprador, cuándo comprimir y cuándo hacer Infinito.',
-      c1_defectos: 'Un Defecto es un Infinito con una regla rota. Llegá a la meta y la recompensa queda para siempre. Se hacen en orden y podés abandonar cuando quieras.',
+      // Capa 2 (correcciones, bloque 12): salen la primera vez que mirás cada pantalla.
+      c2_cristales: 'Tus Cristales: cada Infinito te da más. Se gastan en la Red y en los Estratos.',
+      c2_relicario: 'Cada Infinito te deja una reliquia con la pila de esa corrida. Elegí qué hace: tres iguales se fusionan, y solo dan efecto las engarzadas.',
+      c2_red: 'Cada nodo tiene cuatro niveles. Con el primero, se derrumba y despierta a sus vecinos.',
+      c2_estratos: 'Más allá del Infinito: los estratos aprietan la pila desde abajo y cada derrumbe vale más. Cada estrato que abrís llega lleno y te destraba.',
+      c2_romper: 'Rompiste el Infinito: la Energía sigue de largo y cuanto más pasa de 1e308, más Cristales. Brilla cuando conviene hacer Infinito. Arriba de 1e308 las mejoras se encarecen (∞), y en la Red ya podés abrir los Estratos.',
+      c2_automat: 'Acá elegís todo lo que se hace solo: cada cuánto compra cada autocomprador, cuándo comprimir y cuándo hacer Infinito.',
+      c2_defectos: 'Un Defecto es un Infinito con una regla rota. Llegá a la meta y la recompensa queda para siempre. Se hacen en orden y podés abandonar cuando quieras.',
       // La 1.2 (C14): la Escarcha y lo que suma a pantallas que ya conocías.
-      c1_escarcha: 'La Escarcha crece sola hasta su Punto de ruptura y, mientras crece, multiplica tu producción. Al llegar, rompela: te da Esquirlas y vuelve a empezar (si no, espera en el tope sin perder nada). Con Esquirlas comprás Crecimiento (llega antes), Brillo (multiplica más) y Umbral (tope más alto, más Esquirlas).',
-      c1_anillo3: 'Se derritió el anillo 3: doce nodos nuevos. Varios hacen crecer la Escarcha, Deshielo la rompe sola y Defectos II abre cuatro Defectos más.',
-      c1_pulido: 'Con Esquirlas podés pulir: tocá una reliquia y subila un color sin fusionar. Si está engarzada, sigue en su lugar.',
-      c1_defectos2: 'Defectos II: cuatro Defectos nuevos, más duros. Se abren de a uno con el nodo Defectos II del anillo 3.',
-      // Capa 2: una tarjeta por mecánica nueva, la primera vez que estás en su lugar (juego.svelte.ts, GUIAS_C2).
-      c2_fundicion: 'Fundir: con 1e308 Cristales en la vuelta derretís la Arena y la Cristalización a cambio de Brasas, que quedan para siempre.',
-      c2_calor_pila: 'Las avalanchas de la pila calientan el Motor: cuanto más grandes, más calor. Este número dice cuánto suben ahora.',
-      c2_liberaciones: 'Con tus nodos de fuego, la Cascada, las Mutaciones o las Compresiones pasan su tope: cada nivel extra rinde menos, pero ya no hay techo.',
-      c2_motor: 'La Temperatura actual sube con las avalanchas hacia tu equilibrio, que sale de las Brasas. La máxima nunca baja y suma a la Densidad.',
-      c2_reparto: 'Repartí el calor entre los sectores: cada uno multiplica su sistema según cuánto recibe. No hay reparto perfecto; cambialo según qué te frena.',
-      c2_temple: 'Calentar o Enfriar: enfriando, el calor se va a la Escarcha. Cada ciclo amplio, de caliente a frío, te da Temple.',
-      c2_flujo: 'El Flujo dice de dónde viene y a dónde va cada moneda, por segundo. Arriba, «Qué te frena» avisa lo que conviene hacer ahora.',
-      c2_hitos: 'Hitos de Fundición: cada tantas Fundiciones ganás algo para siempre, casi siempre un automático nuevo.',
-      c2_bif: 'Algunos nodos de fuego se bifurcan: con Temple se abre su lado de hielo. Elegí fuego o hielo; al empezar la vuelta, cambiar es gratis.',
-      c2_camino: 'El Camino a la Ignición: la meta de la capa es que la Temperatura máxima llegue a la Ignición. Las marcas dicen qué se abre en el camino.',
-      c2_brasas: 'El quinto cuadradito es el fuego del nodo: con el nodo al máximo, encendelo con Brasas. Queda encendido para siempre.',
-      c2_conexiones: 'Esta barra dice de qué se alimenta esta pantalla y a qué le da potencia. Pasá el mouse o mantené presionado un chip para ver cuánto.',
-      c2_relicario: 'Desde la Fundición, el Relicario se arma solo: fusiona y engarza las mejores reliquias por vos.',
-      c2_horno: 'Abajo de todo está el Horno, el estrato 9: con el calor del Motor funde Vidrio, que paga sus mejoras y la Óptica.',
-      c2_optica: 'La Óptica: piezas de vidrio con niveles. La Lupa concentra el calor, el Prisma potencia los colores, el Espejo copia un fuego y la Lente guarda calor al enfriar.',
-      c2_escarcha: 'Escarcha eterna: ya no se rompe. Crece para siempre y da Esquirlas por segundo; enfriar el Motor la hace crecer más rápido.',
-      c2_giro: 'Las cargas 4 y 5 tienen giro: la 4 suma la regla de su pareja y la 5, una regla de calor. Dan niveles de Óptica y mejoras del Temple.',
+      c2_escarcha: 'La Escarcha crece sola hasta su Punto de ruptura y, mientras crece, multiplica tu producción. Al llegar, rompela: te da Esquirlas y vuelve a empezar (si no, espera en el tope sin perder nada). Con Esquirlas comprás Crecimiento (llega antes), Brillo (multiplica más) y Umbral (tope más alto, más Esquirlas).',
+      c2_anillo3: 'Se derritió el anillo 3: doce nodos nuevos. Varios hacen crecer la Escarcha, Deshielo la rompe sola y Defectos II abre cuatro Defectos más.',
+      c2_pulido: 'Con Esquirlas podés pulir: tocá una reliquia y subila un color sin fusionar. Si está engarzada, sigue en su lugar.',
+      c2_defectos2: 'Defectos II: cuatro Defectos nuevos, más duros. Se abren de a uno con el nodo Defectos II del anillo 3.',
+      // Capa 3: una tarjeta por mecánica nueva, la primera vez que estás en su lugar (juego.svelte.ts, GUIAS_C3).
+      c3_fundicion: 'Fundir: con 1e308 Cristales en la vuelta derretís la Arena y la Cristalización a cambio de Brasas, que quedan para siempre.',
+      c3_calor_pila: 'Las avalanchas de la pila calientan el Motor: cuanto más grandes, más calor. Este número dice cuánto suben ahora.',
+      c3_liberaciones: 'Con tus nodos de fuego, la Cascada, las Mutaciones o las Compresiones pasan su tope: cada nivel extra rinde menos, pero ya no hay techo.',
+      c3_motor: 'La Temperatura actual sube con las avalanchas hacia tu equilibrio, que sale de las Brasas. La máxima nunca baja y suma a la Densidad.',
+      c3_reparto: 'Repartí el calor entre los sectores: cada uno multiplica su sistema según cuánto recibe. No hay reparto perfecto; cambialo según qué te frena.',
+      c3_temple: 'Calentar o Enfriar: enfriando, el calor se va a la Escarcha. Cada ciclo amplio, de caliente a frío, te da Temple.',
+      c3_flujo: 'El Flujo dice de dónde viene y a dónde va cada moneda, por segundo. Arriba, «Qué te frena» avisa lo que conviene hacer ahora.',
+      c3_hitos: 'Hitos de Fundición: cada tantas Fundiciones ganás algo para siempre, casi siempre un automático nuevo.',
+      c3_bif: 'Algunos nodos de fuego se bifurcan: con Temple se abre su lado de hielo. Elegí fuego o hielo; al empezar la vuelta, cambiar es gratis.',
+      c3_camino: 'El Camino a la Ignición: la meta de la capa es que la Temperatura máxima llegue a la Ignición. Las marcas dicen qué se abre en el camino.',
+      c3_brasas: 'El quinto cuadradito es el fuego del nodo: con el nodo al máximo, encendelo con Brasas. Queda encendido para siempre.',
+      c3_conexiones: 'Esta barra dice de qué se alimenta esta pantalla y a qué le da potencia. Pasá el mouse o mantené presionado un chip para ver cuánto.',
+      c3_relicario: 'Desde la Fundición, el Relicario se arma solo: fusiona y engarza las mejores reliquias por vos.',
+      c3_horno: 'Abajo de todo está el Horno, el estrato 9: con el calor del Motor funde Vidrio, que paga sus mejoras y la Óptica.',
+      c3_optica: 'La Óptica: piezas de vidrio con niveles. La Lupa concentra el calor, el Prisma potencia los colores, el Espejo copia un fuego y la Lente guarda calor al enfriar.',
+      c3_escarcha: 'Escarcha eterna: ya no se rompe. Crece para siempre y da Esquirlas por segundo; enfriar el Motor la hace crecer más rápido.',
+      c3_giro: 'Las cargas 4 y 5 tienen giro: la 4 suma la regla de su pareja y la 5, una regla de calor. Dan niveles de Óptica y mejoras del Temple.',
     } as Record<string, string>,
     auto: 'Este interruptor prende y apaga el autocomprador.',
     cerrar: 'Cerrar',
@@ -1347,7 +1347,7 @@ Qué pasó: (contalo acá)`,
     curiosos: 'Para curiosos',
     /** Nombres de las variables en las fórmulas. */
     v: { nivel: 'nivel', mut: 'mutación', anillos: 'anillos', comp: 'compresiones', expansion: 'Expansión' },
-    /** Capa 1: piezas de las fórmulas de "Cómo funciona". */
+    /** Capa 2: piezas de las fórmulas de "Cómo funciona". */
     c1: {
       abre: 'un vecino más cerca de Memoria en nv 1',
       multRed: 'mult = Ruptura + Cristalografía + Cristalografía II × Defectos completos',
@@ -1413,7 +1413,7 @@ Qué pasó: (contalo acá)`,
     darCristales: 'Cristales ×10 (+10)',
     listaDefectos: 'Lista para los Defectos (mitad de la 1.1)',
     listaDefectos2: 'Lista para Defectos II (1.2)',
-    finCapa: 'Fin de la Capa 1',
+    finCapa: 'Fin de la Capa 2',
     infinitoYa: 'Infinito ya',
     saltar: 'Saltar a la Compresión',
     ir: 'Ir',
@@ -1509,11 +1509,11 @@ Qué pasó: (contalo acá)`,
     volver: 'Volver a esa',
     volverConfirma: 'Tu partida actual pasa a ser la copia, así que podés volver a cambiar.',
   },
-  // Capa 2, fase 1B: la puerta de la beta (pantalla de la Capa 2 y Ajustes → Partida)
+  // Capa 3, fase 1B: la puerta de la beta (pantalla de la Capa 3 y Ajustes → Partida)
   beta: {
     jugar: 'Jugar beta',
     cerrada: 'La beta todavía no está abierta',
-    titulo: 'Beta de la Capa 2',
+    titulo: 'Beta de la Capa 3',
     codigo: 'Código de beta',
     entrar: 'Entrar',
     codigoMal: 'Ese código no es válido. Revisalo en el mail.',
@@ -1521,11 +1521,11 @@ Qué pasó: (contalo acá)`,
     comoPedir: 'Pedilo por mail o en el canal de la beta en Discord. Te mandamos uno en cuanto podamos.',
     porMail: 'Pedir por mail',
     asunto: 'Código para la beta de Avalancha',
-    cuerpo: 'Hola, quiero probar la beta de la Capa 2 de Avalancha.\n\nNombre o usuario de Discord (opcional): ',
+    cuerpo: 'Hola, quiero probar la beta de la Capa 3 de Avalancha.\n\nNombre o usuario de Discord (opcional): ',
     mailA: (m: string) => `Tu mail se usa solo para mandarte el código (${m}).`,
     privacidad: 'Privacidad',
     avisoTitulo: 'Antes de entrar',
-    aviso: 'La beta puede cambiar y reiniciar tu progreso de la Capa 2. Tu partida de ahora queda guardada como «Antes de la beta»: volvés a ella cuando quieras en Ajustes → Partida.',
+    aviso: 'La beta puede cambiar y reiniciar tu progreso de la Capa 3. Tu partida de ahora queda guardada como «Antes de la beta»: volvés a ella cuando quieras en Ajustes → Partida.',
     confirmar: 'Entrar a la beta',
     cancelar: 'Cancelar',
     cerrar: 'Cerrar',
@@ -1535,12 +1535,12 @@ Qué pasó: (contalo acá)`,
     volver: 'Volver',
     volverConfirma: 'Tu partida beta queda en los respaldos de arriba, así que podés volver a ella.',
   },
-  // Capa 2 (beta), fase 3: la Fundición, las Brasas, la Temperatura y el nivel de fuego de los nodos
+  // Capa 3 (beta), fase 3: la Fundición, las Brasas, la Temperatura y el nivel de fuego de los nodos
   fuego: {
     brasas: 'Brasas',
     kelvin: (k: number) => `${Math.floor(k).toLocaleString('es-AR')} K`,
     actualMax: (a: string, m: string) => `${a} (máx ${m})`,
-    // Limpieza (pulido/limpieza.md): en cada pantalla de la Capa 2, de dónde viene lo que usa y a dónde va lo que da.
+    // Limpieza (pulido/limpieza.md): en cada pantalla de la Capa 3, de dónde viene lo que usa y a dónde va lo que da.
     conexiones: {
       titulo: 'Cómo se conecta',
       entra: 'Se alimenta de:',
@@ -1764,7 +1764,7 @@ Qué pasó: (contalo acá)`,
       escena: 'El Motor de Brasas: un círculo de piedra con el fuego adentro y el anillo del reparto alrededor',
       vidrio: 'Vidrio',
     },
-    // Pulido: el Motor como página de la capa (docs/capa2/pulido/motor.md)
+    // Pulido: el Motor como página de la capa (docs/capa3/pulido/motor.md)
     pagina: {
       secciones: { frenos: 'Qué te frena', reparto: 'Reparto del calor', hitos: 'Hitos', bif: 'Bifurcaciones', temple: 'Temple', flujo: 'Flujo', camino: 'Camino a la Ignición' } as Record<string, string>,
       cortos: { frenos: 'Frena', reparto: 'Reparto', hitos: 'Hitos', temple: 'Temple', flujo: 'Flujo', camino: 'Ignición' } as Record<string, string>,

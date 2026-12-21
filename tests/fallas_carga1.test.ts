@@ -1,8 +1,8 @@
 // Fallas (fuego de Defectos): además de abrir las cargas 2–5 de los Defectos 1–4, deja hecha para siempre la carga 1 de los 8
-// (los 5–8, apenas se abren). docs/capa2/defectos_cargas.md.
+// (los 5–8, apenas se abren). docs/capa3/defectos_cargas.md.
 import Decimal from 'break_infinity.js'
 import { describe, expect, it } from 'vitest'
-import { CFG2, DEFECTOS, cargaActual, cargaHecha, cargas1, entrarDefecto, estadoInicial, falta, fundir, tick, type DefectoId, type State } from '../src/core'
+import { CFG3, DEFECTOS, cargaActual, cargaHecha, cargas1, entrarDefecto, estadoInicial, falta, fundir, tick, type DefectoId, type State } from '../src/core'
 import { deserializar, serializar, type Partida } from '../src/guardado/guardado'
 
 const i0 = estadoInicial()
@@ -13,7 +13,7 @@ const partida = (nodos = ['defectos'], defectos2 = 0, ctotLog10 = 0, x: Partial<
   estratos: { ...i0.estratos, abiertos: 8 }, ...x, fuego: { ...i0.fuego, fundiciones: 1, nodos },
 })
 const c = (s: State, id: DefectoId) => s.fuego.cargas[DEFECTOS.indexOf(id)]
-const enFundir = (s: State) => ({ ...s, cristalesTotales: Decimal.pow10(CFG2.fundicion.requisito_log10) })
+const enFundir = (s: State) => ({ ...s, cristalesTotales: Decimal.pow10(CFG3.fundicion.requisito_log10) })
 
 describe('Fallas: carga 1 permanente', () => {
   it('los Defectos 1–4 quedan con la carga 1; los 5–8 cerrados, no; sin Fallas, nada', () => {

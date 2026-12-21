@@ -1,6 +1,6 @@
 """Referencia de los Estratos para tests/estratos.test.ts.
 
-Corre el bloque de estratos de play_arena (sim_capa1.py, sin copiarlo) durante 600 s de una Arena sin Energia (asi no comprime ni llega al Infinito) con un estado inicial fijo y
+Corre el bloque de estratos de play_arena (sim_capa2.py, sin copiarlo) durante 600 s de una Arena sin Energia (asi no comprime ni llega al Infinito) con un estado inicial fijo y
 escribe los s_k y la Presión (Player.mods) en tests/fixtures/estratos_sim.json.
 
     python balance/ref_estratos.py
@@ -8,7 +8,7 @@ escribe los s_k y la Presión (Player.mods) en tests/fixtures/estratos_sim.json.
 Volver a correrlo si cambian las fórmulas o las constantes de los estratos.
 """
 import json, math, os
-import sim_capa1 as S
+import sim_capa2 as S
 
 SEG = 600
 

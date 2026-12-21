@@ -1,20 +1,20 @@
-// Capa 2, fase 6: las liberaciones (docs/capa2/liberaciones.md). Mismo estado que balance/ref_capa2.py => mismos números.
+// Capa 3, fase 6: las liberaciones (docs/capa3/liberaciones.md). Mismo estado que balance/ref_capa3.py => mismos números.
 import Decimal from 'break_infinity.js'
 import { describe, expect, it } from 'vitest'
 import {
-  CFG, MUTACIONES, autocomprar, cascadaC, comprarMax, costo, densidad, densidadFuego, disponibles, efectoRed, estadoInicial,
+  CFG1, MUTACIONES, autocomprar, cascadaC, comprarMax, costo, densidad, densidadFuego, disponibles, efectoRed, estadoInicial,
   extraLiberado, fundir, impulso, magma, nivelLiberado, tick, umbralLog10, type MutId, type State,
   tEquilibrio,
 } from '../src/core'
 import { deserializar, serializar, type Partida } from '../src/guardado/guardado'
-import REF from './fixtures/capa2_liberaciones.json'
+import REF from './fixtures/capa3_liberaciones.json'
 
 const MARCA = { codigo: 'ABCD2345', desde: 1.71e12 }
 const i0 = estadoInicial()
-const caliente = (s: State): State => ({ ...s, fuego: { ...s.fuego, tAct: tEquilibrio(s), tMax: tEquilibrio(s) } }) // como caliente() de ref_capa2.py
+const caliente = (s: State): State => ({ ...s, fuego: { ...s.fuego, tAct: tEquilibrio(s), tMax: tEquilibrio(s) } }) // como caliente() de ref_capa3.py
 const con = (nodos: string[], x: Partial<State> = {}): State => caliente({ ...i0, ...x, fuego: { ...i0.fuego, ...x.fuego, fundiciones: 1, nodos } })
 
-describe('contra sim_capa2.py', () => {
+describe('contra sim_capa3.py', () => {
   it('el softcap común: nivel efectivo y órdenes de más', () => {
     for (const c of REF.softcap) {
       expect(nivelLiberado(c.n, c.tope)).toBeCloseTo(c.efectivo, 12)
@@ -49,25 +49,25 @@ describe('contra sim_capa2.py', () => {
 
 describe('las liberaciones en el juego', () => {
   const rica = (nodos: string[]): State => con(nodos, {
-    compresiones: 17, cascada: CFG.cascada.nivel_max, mutaciones: { caudal: 5, colores: 5, expansion: 5, cascada: 5 },
+    compresiones: 17, cascada: CFG1.cascada.nivel_max, mutaciones: { caudal: 5, colores: 5, expansion: 5, cascada: 5 },
     energia: Decimal.pow10(300), maxEnergia: Decimal.pow10(300), red: { ...i0.red, memoria: 3 },
   })
   it('sin el nodo de fuego, todo igual que antes: tope y efecto', () => {
     const s = rica([])
     expect(disponibles(s)).not.toContain('cascada')
-    expect(autocomprar(s).cascada).toBe(CFG.cascada.nivel_max)
-    expect(cascadaC({ ...s, cascada: 12 })).toBeCloseTo(CFG.cascada.c_por_nivel * 12 + CFG.mutaciones.cascada.por_nivel * 5, 12)
+    expect(autocomprar(s).cascada).toBe(CFG1.cascada.nivel_max)
+    expect(cascadaC({ ...s, cascada: 12 })).toBeCloseTo(CFG1.cascada.c_por_nivel * 12 + CFG1.mutaciones.cascada.por_nivel * 5, 12)
   })
   it('los autocompradores de Cascada y Mutaciones siguen pasado el tope viejo (y el "Máx" de la tienda)', () => {
     const s = rica(['cascada_plus', 'mutacion_plus'])
     const a = autocomprar(s)
-    expect(a.cascada).toBeGreaterThan(CFG.cascada.nivel_max)
-    for (const m of MUTACIONES) expect(a.mutaciones[m]).toBeGreaterThan(CFG.mutaciones.nivel_max)
-    expect(comprarMax(s, 'cascada').cascada).toBeGreaterThan(CFG.cascada.nivel_max)
+    expect(a.cascada).toBeGreaterThan(CFG1.cascada.nivel_max)
+    for (const m of MUTACIONES) expect(a.mutaciones[m]).toBeGreaterThan(CFG1.mutaciones.nivel_max)
+    expect(comprarMax(s, 'cascada').cascada).toBeGreaterThan(CFG1.cascada.nivel_max)
   })
   it('pasado el tope, cada nivel rinde la mitad', () => {
     const s = { ...rica(['cascada_plus']), cascada: 14, mutaciones: i0.mutaciones }
-    expect(cascadaC(s)).toBeCloseTo(CFG.cascada.c_por_nivel * 12, 12)
+    expect(cascadaC(s)).toBeCloseTo(CFG1.cascada.c_por_nivel * 12, 12)
   })
   it('la vuelta cuenta el tiempo y la Fundición la vuelve a 0', () => {
     const s = tick(con([], { fuego: { ...i0.fuego, vuelta: 100 } }), 1)
@@ -91,7 +91,7 @@ describe('guardado de las liberaciones', () => {
     expect(e.cascada).toBe(m.cascada)
     expect(e.mutaciones.colores).toBe(m.mutaciones.colores)
     const sin = deserializar(serializar(partida({ ...s, fuego: { ...s.fuego, nodos: [] } }))).estado
-    expect(sin.cascada).toBe(CFG.cascada.nivel_max)
+    expect(sin.cascada).toBe(CFG1.cascada.nivel_max)
   })
   it('una partida de la fase 5 (sin reloj de la vuelta) migra en cero', () => {
     const viejo = JSON.parse(serializar(partida(s)))

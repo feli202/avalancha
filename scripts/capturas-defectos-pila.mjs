@@ -1,4 +1,4 @@
-// Desafíos de Defecto con una partida avanzada (mitad de la Capa 1 + Lecho infinito, "Comprimir sola al llegar a la meta"
+// Desafíos de Defecto con una partida avanzada (mitad de la Capa 2 + Lecho infinito, "Comprimir sola al llegar a la meta"
 // tildada): entra a cada Defecto por la interfaz y mira que la ráfaga de compresiones de la entrada termine, que la pila crezca
 // y que la skin se vea. Captura a 1 s (en la ráfaga) y a 7 s, también con Reducir destellos.
 // uso: node scripts/capturas-defectos-pila.mjs url carpeta ancho alto [perfil]
@@ -44,7 +44,7 @@ await espera(1500)
 const modulo = (m) => `import(performance.getEntriesByType('resource').map((r) => r.name).find((n) => n.includes('/src/ui/${m}')) ?? '/src/ui/${m}')`
 await ev(`${modulo('juego.svelte.ts')}.then(async ({ reemplazarPartida }) => {
   const g = await import('/src/guardado/guardado.ts')
-  const p = g.deserializar(await (await fetch('/tests/fixtures/mitad_capa1.json')).text())
+  const p = g.deserializar(await (await fetch('/tests/fixtures/mitad_capa2.json')).text())
   p.guardadoEn = Date.now()
   reemplazarPartida(p)
 })`)

@@ -1,5 +1,5 @@
 // Pulido fase 5, el Temple (beta): Calentar / Enfriar en la Arena y en el Motor, el medidor del ciclo, el Termostato, Refrigerante
-// en la Escarcha y la fila del Termostato en Automatización. Con la partida real de fin de la Capa 1 marcada beta y fuego de prueba
+// en la Escarcha y la fila del Termostato en Automatización. Con la partida real de fin de la Capa 2 marcada beta y fuego de prueba
 // (200 Fundiciones: el hito del Termostato). Edge headless por CDP, sin dependencias.
 // uso: node scripts/capturas-temple.mjs url carpeta ancho alto
 // Imprime el scroll de cada pantalla, los ms por cuadro con la pila caliente y escarchada, y los errores de la consola.
@@ -51,7 +51,7 @@ const modulo = (m) => `import(performance.getEntriesByType('resource').map((r) =
 await ev(`${modulo('ui/ajustes.svelte.ts')}.then(({ ajustes }) => { ajustes.calma = false; ajustes.bateria = false; ajustes.reducirDestellos = false; window.__a = ajustes })`)
 await ev(`Promise.all([${modulo('ui/juego.svelte.ts')}, ${modulo('guardado/guardado.ts')}, ${modulo('core/index.ts')}]).then(async ([{ juego: j }, g, c]) => {
   window.__j = j; window.__c = c
-  const e = g.importar(await (await fetch('/docs/capa2/partidas/mi_partida_fin_capa1.txt')).text()).estado
+  const e = g.importar(await (await fetch('/docs/capa3/partidas/mi_partida_fin_capa2.txt')).text()).estado
   j.beta = { codigo: 'ABCDEFGH', desde: Date.now() }
   j.s = { ...e, fuego: { ...e.fuego, fundiciones: 200, brasas: 40, brasasTotales: 600, nodos: ['estratos', 'frio', 'memoria', 'deshielo'], temple: 12.4, ciclos: 5, refrigerante: 2 },
     escarcha: { ...e.escarcha, esquirlas: 1e6 } }

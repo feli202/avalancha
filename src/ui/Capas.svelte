@@ -6,28 +6,28 @@
   import { formato } from './formato'
   import { hayCartel, juego } from './juego.svelte'
   import Nevada from './Nevada.svelte'
-  import Escarcha from './Escarcha.svelte'
-  import Defectos from './Defectos.svelte'
-  import Estratos from './Estratos.svelte'
+  import Escarcha from '../capas/capa2/pantallas/Escarcha.svelte'
+  import Defectos from '../capas/capa2/pantallas/Defectos.svelte'
+  import Estratos from '../capas/capa2/pantallas/Estratos.svelte'
   import './hielo.css'
-  import Red from './Red.svelte'
-  import Relicario from './Relicario.svelte'
+  import Red from '../capas/capa2/pantallas/Red.svelte'
+  import Relicario from '../capas/capa2/pantallas/Relicario.svelte'
   import Automatizacion from './Automatizacion.svelte'
   import { GRIETAS } from './grietas'
   import { filasResumen, imagenResumen } from './resumen'
   import { entregar } from './foto.svelte'
   import Comunidad from './Comunidad.svelte'
   import Beta from './Beta.svelte'
-  import Fundicion from './Fundicion.svelte'
+  import Fundicion from '../capas/capa3/pantallas/Fundicion.svelte'
   import { ICONOS } from './iconos'
-  import Motor from './Motor.svelte'
+  import Motor from '../capas/capa3/pantallas/Motor.svelte'
   import Conexiones from './Conexiones.svelte'
-  import RelicarioResumen from './RelicarioResumen.svelte'
-  import { CFG2, cristalesPorSegundo, etapaMotor, hitoCristales, relicarioResumen } from '../core'
+  import RelicarioResumen from '../capas/capa2/pantallas/RelicarioResumen.svelte'
+  import { CFG3, cristalesPorSegundo, etapaMotor, hitoCristales, relicarioResumen } from '../core'
 
   const PANTALLAS = ['relicario', 'red', 'estratos', 'defectos', 'escarcha']
   const s = $derived(juego.s)
-  // Capa 2 (beta): el Motor de Brasas, desde la primera Fundición. Con él, la barra queda aunque la vuelta no tenga Infinitos.
+  // Capa 3 (beta): el Motor de Brasas, desde la primera Fundición. Con él, la barra queda aunque la vuelta no tenga Infinitos.
   const motor = $derived(etapaMotor(s) > 0)
   // La presentación de tres líneas, hasta que se toca Seguir (queda en el guardado).
   const visto = () => {
@@ -35,23 +35,23 @@
     if (hayOferta) juego.pantalla = 'relicario' // la primera oferta, al llegar
   }
   const hayOferta = $derived(s.relicario.pendiente > 0)
-  // v1.0, bloque 6: la imagen del resumen, armada al entrar a la pantalla de la Capa 2 (fin de la Capa 1) o a la de la Capa 3
-  // (fin de la Capa 2, fase 10).
+  // v1.0, bloque 6: la imagen del resumen, armada al entrar a la pantalla de la Capa 3 (fin de la Capa 2) o a la de la Capa 4
+  // (fin de la Capa 3, fase 10).
   let resumenes = $state<Record<string, { blob: Blob; url: string }>>({})
-  const capaFin = $derived(juego.capa === 'capa3' ? 2 : 1)
+  const capaFin = $derived(juego.capa === 'capa4' ? 2 : 1)
   $effect(() => {
     const c = juego.capa
-    if ((c !== 'capa2' && c !== 'capa3') || resumenes[c]) return
-    imagenResumen(c === 'capa3' ? 2 : 1).then((b) => b && (resumenes = { ...resumenes, [c]: { blob: b, url: URL.createObjectURL(b) } })).catch((e) => console.warn(e))
+    if ((c !== 'capa3' && c !== 'capa4') || resumenes[c]) return
+    imagenResumen(c === 'capa4' ? 2 : 1).then((b) => b && (resumenes = { ...resumenes, [c]: { blob: b, url: URL.createObjectURL(b) } })).catch((e) => console.warn(e))
   })
   const resumen = $derived(resumenes[juego.capa] ?? null)
-  const descargar = () => resumen && entregar(new File([resumen.blob], capaFin === 2 ? txt.resumen.capa2.archivo : txt.resumen.archivo, { type: 'image/png' }))
+  const descargar = () => resumen && entregar(new File([resumen.blob], capaFin === 2 ? txt.resumen.capa3.archivo : txt.resumen.archivo, { type: 'image/png' }))
 </script>
 
 <!-- v1.0, bloque 6: el resumen de la partida, descargable como imagen para compartir; abajo, Discord e itch.io. -->
 {#snippet cierre()}
   <div class="resumen">
-    {#if resumen}<img src={resumen.url} alt={capaFin === 2 ? txt.resumen.capa2.alt : txt.resumen.alt} />{/if}
+    {#if resumen}<img src={resumen.url} alt={capaFin === 2 ? txt.resumen.capa3.alt : txt.resumen.alt} />{/if}
     <dl class="num">{#each filasResumen(s, juego.record, capaFin) as [rot, val]}<div><dt>{rot}</dt><dd>{val}</dd></div>{/each}</dl>
   </div>
   <button class="gema" disabled={!resumen} onclick={descargar}>{txt.resumen.descargar}</button>
@@ -71,12 +71,12 @@
 {/snippet}
 
 {#if (s.infinitos > 0 || motor) && !juego.titulo}
-  <div class="capa1" class:quieto={quieto()} class:calma={ajustes.calma} inert={hayCartel()}>
+  <div class="capa2" class:quieto={quieto()} class:calma={ajustes.calma} inert={hayCartel()}>
     {#if juego.capa === 'cristalizacion'}
       <main class="cristalizacion" class:llega={!juego.vistos.cristales} class:fija={juego.vistos.cristales}>
         <Nevada />
         <dl class="contadores num">
-          <div class="principal" data-guia="c1_cristales">{@render cristal('emblema')}<div><dt>{txt.cristal.cristales}</dt><dd class="cristales">{formato(s.cristales)}</dd>{#if hitoCristales(s)}<small class="porSeg" title={txt.cristal.porSegundoQue}>{txt.cristal.porSegundo(formato(cristalesPorSegundo(s)))}</small>{/if}</div></div>
+          <div class="principal" data-guia="c2_cristales">{@render cristal('emblema')}<div><dt>{txt.cristal.cristales}</dt><dd class="cristales">{formato(s.cristales)}</dd>{#if hitoCristales(s)}<small class="porSeg" title={txt.cristal.porSegundoQue}>{txt.cristal.porSegundo(formato(cristalesPorSegundo(s)))}</small>{/if}</div></div>
           <div><dt>{txt.cristal.totales}</dt><dd>{formato(s.cristalesTotales)}</dd></div>
           <div><dt>{txt.energia} · {txt.capas.arena}</dt><dd>{formato(s.energia)}</dd></div>
           {#if s.escarcha.abierta}<div class="esquirlas"><dt>{txt.cristal.esquirlas}</dt><dd>{formato(s.escarcha.esquirlas)}</dd></div>{/if}
@@ -85,10 +85,10 @@
           <div class="barra" class:con-tira={motor}>
           <nav class="sistemas pestanas-hielo" aria-label={txt.cristal.sistemas}>
             {#each PANTALLAS as p}
-              <button data-guia="c1_{p}" aria-current={juego.pantalla === p ? 'page' : undefined} onclick={() => (juego.pantalla = p)}><svg viewBox="-8 -8 16 16" aria-hidden="true"><path d={ICONOS[p]} /></svg><span class="nombre">{txt.cristal.pantallas[p]}</span>{#if p === 'relicario' && hayOferta}<i class="punto" title={txt.cristal.relicario.hay}></i>{/if}</button>
+              <button data-guia="c2_{p}" aria-current={juego.pantalla === p ? 'page' : undefined} onclick={() => (juego.pantalla = p)}><svg viewBox="-8 -8 16 16" aria-hidden="true"><path d={ICONOS[p]} /></svg><span class="nombre">{txt.cristal.pantallas[p]}</span>{#if p === 'relicario' && hayOferta}<i class="punto" title={txt.cristal.relicario.hay}></i>{/if}</button>
             {/each}
           </nav>
-          <!-- Limpieza de la Capa 2: de dónde viene y a dónde va lo de cada pantalla (beta, con fuego). -->
+          <!-- Limpieza de la Capa 3: de dónde viene y a dónde va lo de cada pantalla (beta, con fuego). -->
           {#if motor}<Conexiones pantalla={juego.pantalla} />{/if}
           </div>
           {#key juego.pantalla}
@@ -107,8 +107,8 @@
           </section>
         {/if}
       </main>
-    {:else if juego.capa === 'capa2'}
-      <!-- C13: la Capa 2 todavía no existe. Solo se sabe que es de fuego: calor que sube por las grietas del hielo. -->
+    {:else if juego.capa === 'capa3'}
+      <!-- C13: la Capa 3 todavía no existe. Solo se sabe que es de fuego: calor que sube por las grietas del hielo. -->
       <main class="proxima">
         <svg class="grietas" viewBox="-100 -100 200 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
           {#each GRIETAS as d}<path {d} />{/each}
@@ -116,21 +116,21 @@
         <div class="chispas" aria-hidden="true">
           {#each { length: 16 } as _, i}<i style:left="{8 + ((i * 53) % 84)}%" style:--d="{-((i * 1.37) % 11)}s" style:--v="{9 + ((i * 0.83) % 5)}s" style:--x="{((i * 29) % 40) - 20}px"></i>{/each}
         </div>
-        <!-- C14: el cierre de la Capa 1 en una placa de su mismo hielo, con la brasa asomando desde abajo. -->
+        <!-- C14: el cierre de la Capa 2 en una placa de su mismo hielo, con la brasa asomando desde abajo. -->
         <div class="placa cierre">
-          <h1>{txt.capas.capa2}</h1>
-          <p class="lema">{txt.capas.finCapa1}</p>
+          <h1>{txt.capas.capa3}</h1>
+          <p class="lema">{txt.capas.finCapa2}</p>
           <Fundicion />
           {@render cierre()}
         </div>
       </main>
-    {:else if juego.capa === 'capa3'}
-      <!-- Capa 2, fase 10: después de la Ignición. La Capa 3 todavía no existe: solo un círculo de plasma detrás de la placa. -->
+    {:else if juego.capa === 'capa4'}
+      <!-- Capa 3, fase 10: después de la Ignición. La Capa 4 todavía no existe: solo un círculo de plasma detrás de la placa. -->
       <main class="proxima plasma">
         <div class="circulo" aria-hidden="true"></div>
         <div class="placa cierre">
-          <h1>{txt.capas.capa3}</h1>
-          <p class="lema">{txt.capas.finCapa2(txt.fuego.kelvin(CFG2.temperatura.ignicion))}</p>
+          <h1>{txt.capas.capa4}</h1>
+          <p class="lema">{txt.capas.finCapa3(txt.fuego.kelvin(CFG3.temperatura.ignicion))}</p>
           <p>{txt.capas.proximamente}</p>
           <Beta />
           {@render cierre()}
@@ -162,7 +162,7 @@
         {#if hayOferta}<i class="punto" title={txt.cristal.relicario.hay}></i>{/if}
       </button>
       {#if motor}
-        <!-- Capa 2, fase 4: el Motor de Brasas. Una brasa: carbón con el núcleo encendido y vetas oscuras. -->
+        <!-- Capa 3, fase 4: el Motor de Brasas. Una brasa: carbón con el núcleo encendido y vetas oscuras. -->
         <button class="motor" aria-current={juego.capa === 'motor' ? 'page' : undefined} onclick={() => (juego.capa = 'motor')}>
           <svg viewBox="-12 -12 24 24" aria-hidden="true">
             <defs><radialGradient id="capa-brasa" cx="0.45" cy="0.6" r="0.6"><stop offset="0" stop-color="#ffe2a0" /><stop offset="0.45" stop-color="#ff7a2e" /><stop offset="1" stop-color="#7a1c08" /></radialGradient></defs>
@@ -172,18 +172,18 @@
           <span>{txt.capas.motor}</span>
         </button>
       {/if}
-      {#if juego.vistos.capa3}
-        <!-- Capa 2, fase 10: la Capa 3 como silueta, un círculo oscuro con el borde apenas encendido de plasma. -->
-        <button class="capa3" aria-current={juego.capa === 'capa3' ? 'page' : undefined} onclick={() => (juego.capa = 'capa3')}>
+      {#if juego.vistos.capa4}
+        <!-- Capa 3, fase 10: la Capa 4 como silueta, un círculo oscuro con el borde apenas encendido de plasma. -->
+        <button class="capa4" aria-current={juego.capa === 'capa4' ? 'page' : undefined} onclick={() => (juego.capa = 'capa4')}>
           <svg viewBox="-12 -12 24 24" aria-hidden="true">
             <circle r="9.5" fill="#0d0c14" stroke="#26232f" stroke-width="0.8" />
             <circle class="plasma-borde" r="9.5" fill="none" stroke="#e8e0ff" stroke-width="0.9" />
           </svg>
-          <span>{txt.capas.capa3}</span>
+          <span>{txt.capas.capa4}</span>
         </button>
       {/if}
       <!-- Bloque 10: no es una capa sino de todas; va abajo, separada por una línea. Ícono: dos engranajes de cristal. -->
-      <button class="auto" data-guia="c1_automat" aria-current={juego.capa === 'automatizacion' ? 'page' : undefined} onclick={() => (juego.capa = 'automatizacion')}>
+      <button class="auto" data-guia="c2_automat" aria-current={juego.capa === 'automatizacion' ? 'page' : undefined} onclick={() => (juego.capa = 'automatizacion')}>
         <svg viewBox="-12 -12 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round">
           <path d="M-3.5-10.5h3l.6 2.4 2 1.2 2.4-.7 1.5 2.6-1.8 1.7v2.3l1.8 1.7-1.5 2.6-2.4-.7-2 1.2-.6 2.4h-3l-.6-2.4-2-1.2-2.4.7-1.5-2.6 1.8-1.7v-2.3l-1.8-1.7 1.5-2.6 2.4.7 2-1.2Z" />
           <circle cx="-2" cy="-3" r="2.6" />
@@ -216,11 +216,11 @@
   .capas .cristal { --c: var(--hielo); }
   .capas .auto { --c: var(--tinta); }
   .capas .motor { --c: #ff8a3d; }
-  .capas .capa3 { --c: #d8ccff; }
+  .capas .capa4 { --c: #d8ccff; }
   .capas .brasa { filter: drop-shadow(0 0 1.5px #ff5a1f); animation: brasa 4.5s ease-in-out infinite alternate; }
   @keyframes brasa { from { opacity: 0.35; } to { opacity: 0.95; } }
   .quieto .capas .brasa { animation: none; opacity: 0.7; }
-  .capas .capa3 svg { filter: none; opacity: 1; }
+  .capas .capa4 svg { filter: none; opacity: 1; }
   .capas .plasma-borde { filter: drop-shadow(0 0 1.5px #b9a4ff); animation: brasa 5.5s ease-in-out infinite alternate; }
   .quieto .capas .plasma-borde { animation: none; opacity: 0.7; }
   .capas .auto { margin-top: 0.5rem; }
@@ -256,7 +256,7 @@
   /* Reducir movimiento: nada se mueve. Reducir destellos: el destello del cristal queda fijo (no titila). */
   .quieto .capas .grano { animation: none; }
   :is(.quieto, .calma) .capas [aria-current] .destello { animation: none; opacity: 0.6; }
-  /* C13, Capa 2 próximamente: el azul helado de Cristalización con un resplandor tenue de brasas desde abajo, grietas
+  /* C13, Capa 3 próximamente: el azul helado de Cristalización con un resplandor tenue de brasas desde abajo, grietas
      apenas encendidas y chispas que suben despacio (solo transform y opacidad). */
   .proxima {
     position: fixed; inset: 0; z-index: 4; display: grid; place-content: center; justify-items: center; gap: 0.75rem;
@@ -283,7 +283,7 @@
   .resumen dt { color: var(--tenue); }
   .resumen dt, .resumen dd { font-size: 0.875rem; line-height: 1.3; }
   .resumen dd { margin: 0; color: var(--escarcha); font-weight: 600; text-align: right; }
-  /* Capa 3 próximamente: casi negro, con un círculo de plasma (blanco caliente que pasa a violeta) detrás de la placa. */
+  /* Capa 4 próximamente: casi negro, con un círculo de plasma (blanco caliente que pasa a violeta) detrás de la placa. */
   .plasma { background: radial-gradient(70% 55% at 50% 45%, rgb(120 90 220 / 0.16), transparent 70%), radial-gradient(120% 80% at 50% 0%, #120f1f, #05040a 70%); }
   .plasma h1 { color: #f4f1ff; text-shadow: 0 0.2em 1.2em rgb(185 164 255 / 0.35); }
   .plasma p { color: #d8ccff; }
@@ -346,7 +346,7 @@
 
   .sistemas { margin-top: 1.75rem; }
   .barra { display: grid; gap: 0.4rem; min-width: 0; }
-  /* Con la tira de conexiones (Capa 2), las pestañas suben un poco: la pantalla no pierde alto. */
+  /* Con la tira de conexiones (Capa 3), las pestañas suben un poco: la pantalla no pierde alto. */
   @media (min-width: 761px) { .con-tira .sistemas { margin-top: 1rem; } }
 
   .pantalla { position: relative; display: grid; place-content: center; justify-items: center; gap: 0.5rem; min-height: 16rem; text-align: center; animation: entrar 0.3s ease-out; }
@@ -361,7 +361,7 @@
 
   /* Vertical (móvil, tablet): la barra de capas va a la esquina de arriba de la región de la pila, que la pila redonda deja libre. */
   /* Vertical (celular, tablet): la barra de capas pasa abajo, de lado a lado, como la navegación de un juego de celular.
-     --nav (index.html) es su alto: la hoja de la tienda y las pantallas de la Capa 1 terminan arriba de ella. */
+     --nav (index.html) es su alto: la hoja de la tienda y las pantallas de la Capa 2 terminan arriba de ella. */
   @media (orientation: portrait) and (max-width: 1100px) {
     .capas {
       top: auto; bottom: 0; left: 0; right: 0; translate: none; display: flex; gap: 0; padding: 0 0.5rem env(safe-area-inset-bottom);
@@ -398,8 +398,8 @@
     .contadores > div:not(.principal) dd { font-size: 0.8125rem; }
     .contadores dt { font-size: 0.75rem; }
     .sistemas { margin-top: 0.4rem; }
-    /* La placa de la Capa 2 (con la Fundición en la beta) entera, sin cortar los botones: sin la miniatura ni el lema.
-       La de la Capa 3 es más corta y entra con los dos. */
+    /* La placa de la Capa 3 (con la Fundición en la beta) entera, sin cortar los botones: sin la miniatura ni el lema.
+       La de la Capa 4 es más corta y entra con los dos. */
     .proxima:not(.plasma) .cierre { gap: 0.4rem; padding: 1.25rem 1rem; }
     .proxima:not(.plasma) h1 { font-size: 2.25rem; }
     .proxima:not(.plasma) :is(.lema, .resumen img) { display: none; }

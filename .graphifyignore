@@ -1,0 +1,13 @@
+node_modules/
+dist/
+archivo/
+capturas/
+marketing/
+release/
+privado/
+public/
+refactor/baseline/
+__pycache__/
+docs/historial/
+*.zip
+*.docx

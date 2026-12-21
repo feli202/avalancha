@@ -1,8 +1,8 @@
-// Capa 2 (beta): autocomprador de Permeabilidad y Presión de los estratos. Se abre en la 2.ª Fundición, un interruptor por
+// Capa 3 (beta): autocomprador de Permeabilidad y Presión de los estratos. Se abre en la 2.ª Fundición, un interruptor por
 // mejora, deja Cristales para la Red y las partidas de antes lo reciben al cargar sin perder nada.
 import Decimal from 'break_infinity.js'
 import { describe, expect, it } from 'vitest'
-import { CFG1, HITOS, autoActivo, autoDisponible, autocomprar, costoMejoraLog10, encenderTodo, estadoInicial, type State } from '../src/core'
+import { CFG2, HITOS, autoActivo, autoDisponible, autocomprar, costoMejoraLog10, encenderTodo, estadoInicial, type State } from '../src/core'
 import { deserializar, serializar, type Partida } from '../src/guardado/guardado'
 
 const MARCA = { codigo: 'ABCD2345', desde: 1.71e12 }
@@ -42,7 +42,7 @@ describe('Autocomprador de Estratos: interruptores', () => {
     expect(s.estratos.pres).toEqual(vuelta(N).estratos.pres)
     // paró por el margen: lo próximo más barato cuesta más que Cristales / 10^umbral
     const prox = Math.min(...s.estratos.perm.map((L, k) => costoMejoraLog10('perm', k, L)))
-    expect(prox + CFG1.autocompradores_umbral_log10).toBeGreaterThan(s.cristales.log10())
+    expect(prox + CFG2.autocompradores_umbral_log10).toBeGreaterThan(s.cristales.log10())
     expect(s.cristales.log10()).toBeGreaterThan(59) // gastó menos de una décima por compra
   })
   it('Presión prendida sube solo Presión', () => {

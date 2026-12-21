@@ -4,7 +4,7 @@
 git clone <url-del-repo> && cd Avalancha
 git checkout master && npm install
 npm run dev        # juego + debug en http://localhost:5173
-npm test           # tests unitarios + balance Capa 0
+npm test           # tests unitarios + balance Capa 1
 npm run typecheck && npx svelte-check
 ```
 

@@ -1,0 +1,806 @@
+{
+ "_doc": "Constantes de la Capa 3 (Fuego). Valores grandes en log10. Formulas en docs/capa3/ y balance/sim_capa3.py.",
+ "fundicion": {
+  "requisito_log10": 308.25,
+  "brasas_desde_log10": 308,
+  "M_B": 1,
+  "_brasas": "Brasas = floor(M_B * (log10 C / 308)^brasas_exp); M_B = (1 + Crisol) * x_carga^cargas * (1 + Facetas * cargas)",
+  "espera_fuego_max_min": 30,
+  "_espera": "bot: en el tope espera hasta espera_fuego_max_min a que el proximo nodo de fuego que puede pagar llegue a nv4; con Fusion del Infinito funde cuando la Fundicion suma bot_multiplicar_x a las Brasas totales (Fundicion automatica 'multiplicar mis Brasas'), como mucho espera_fuego_max_min despues de llegar al tope",
+  "brasas_exp": 5.2,
+  "cristales_soft_exp": 0.55,
+  "_soft": "con Fusion del Infinito, los Cristales de un Infinito pasado el tope (log10 1,8e308) cuentan tope + (lc - tope)^cristales_soft_exp",
+  "bot_multiplicar_x": 0.223,
+  "bot_espera_fusion_min": 2
+ },
+ "temperatura": {
+  "inicial": 300,
+  "ignicion": 5778,
+  "por_brasa": 700,
+  "exp_brasas": 0.12,
+  "_T": "Temperatura de equilibrio (pulido/calor_temple.md): T_eq = 300 + por_brasa * Brasas_totales^exp_brasas + Compresion termica + Calor latente. La actual sube hacia ella; la maxima es el pico de la actual",
+  "vieja": {
+   "por_brasa": 815,
+   "exp_brasas": 0.165,
+   "esquirla": {
+    "costo0": 1,
+    "costo_x": 2,
+    "x": 1.02
+   }
+  },
+  "_vieja": "solo para migrar: la Temperatura de antes del pulido (300 + 815 * B^0,165 * esquirla.x^L + Compresion termica + Calor latente) pasa a ser la maxima; la Esquirla de fuego salio (pulido/limpieza.md) y al cargar se devuelven sus Brasas (nivel i costaba round(costo0 * costo_x^i))",
+  "densidad_por_K": 0.001
+ },
+ "motor": {
+  "_efecto": "calor del sector h = parte * (T - 300) / 1000; extra = 1 + efecto * h (Red: + efecto * h en log10 de Cristales)",
+  "efecto": {
+   "pila": 1.2,
+   "red": 1.0,
+   "estratos": 0.5,
+   "estratos_vidrio": 0.5,
+   "escarcha": 0.5,
+   "relicario": 0.3
+  },
+  "reparto_bot": {
+   "pila": 0.866,
+   "red": 0.3,
+   "estratos": 0.1,
+   "escarcha": 0.05,
+   "relicario": 0.05
+  },
+  "_reparto": "bot: hasta el primer Infinito de cada vuelta todo a Pila; despues Pila se lleva w_pila (arranca en reparto_bot.pila y se ajusta al fundir segun el desglose: si colores o cauce pasan bot_objetivo_fuente, x0,85; si otra fuente pasa, /0,85 + 0,05) y el resto va a los otros sectores abiertos segun reparto_bot (Estratos nada mientras la Presion pase el objetivo)",
+  "bot_objetivo_fuente": 0.35,
+  "repartos_iniciales": [
+   [1, 0, 0, 0, 0],
+   [0.5, 0.5, 0, 0, 0],
+   [0, 1, 0, 0, 0]
+  ],
+  "_repartos": "los 3 repartos guardados de una partida nueva; partes de [pila, red, estratos, escarcha, relicario], solo cuentan los sectores abiertos"
+ },
+ "horno": {
+  "v0": 0.001,
+  "exp_s8": 0.01,
+  "_vidrio": "log10(Vidrio/s) = log10(v0) + exp_s8 * s8 * Sedimento fundido + Temperatura del Horno + sector Estratos + Abismo + Eco del Horno",
+  "mejoras": {
+   "temperatura": {
+    "c0": 1,
+    "paso": 1,
+    "cub": 0.1,
+    "x": 2
+   },
+   "tiro": {
+    "c0": 2,
+    "paso": 1.5,
+    "cub": 0.2,
+    "suma": 0.1
+   },
+   "crisol": {
+    "c0": 3,
+    "paso": 2,
+    "cub": 0.3,
+    "suma": 1
+   },
+   "calor_latente": {
+    "c0": 3,
+    "paso": 2,
+    "cub": 0.2,
+    "K": 50
+   },
+   "templado": {
+    "c0": 4,
+    "paso": 2,
+    "cub": 0.2,
+    "suma": 0.1
+   }
+  },
+  "_costo": "costo (log10 de Vidrio) del nivel L = c0 + paso * L + cub * L^3 / 6"
+ },
+ "red_fuego": {
+  "memoria": {
+   "nombre": "Memoria eterna",
+   "precio": 1,
+   "autocompradores_x": 2,
+   "_auto": "Memoria eterna: los autocompradores compran autocompradores_x veces mas seguido (el simulador ya compra cada segundo, no lo usa)"
+  },
+  "sedimentacion": {
+   "nombre": "Lecho infinito",
+   "precio": 2
+  },
+  "cascada_plus": {
+   "nombre": "Desborde",
+   "precio": 118
+  },
+  "estratos": {
+   "nombre": "El Horno",
+   "precio": 1
+  },
+  "mutacion_plus": {
+   "nombre": "Metamorfosis",
+   "precio": 1184
+  },
+  "eco": {
+   "nombre": "Resonancia",
+   "precio": 5,
+   "res_x": 300,
+   "res_exp": 0.2,
+   "_res": "Eco += p * res_x * Brasas_totales^res_exp"
+  },
+  "compactacion": {
+   "nombre": "Densidad ignea",
+   "precio": 3,
+   "densidad_x": 1.5
+  },
+  "defectos": {
+   "nombre": "Fallas",
+   "precio": 1184
+  },
+  "frio": {
+   "nombre": "Escarcha eterna",
+   "precio": 2
+  },
+  "inercia": {
+   "nombre": "Inercia eterna",
+   "precio": 1545,
+   "impulso_por_raiz_h": 1
+  },
+  "presion": {
+   "nombre": "Magma",
+   "precio": 1184,
+   "w_por_kK": 0.1
+  },
+  "ruptura": {
+   "nombre": "Fusion del Infinito",
+   "precio": 1545
+  },
+  "cristalografia": {
+   "nombre": "Cristal fundido",
+   "precio": 1545,
+   "vidrio_s_por_infinito": 10
+  },
+  "germen": {
+   "nombre": "Hielo y fuego",
+   "precio": 1545,
+   "g_por_kK": 0.5
+  },
+  "engarces": {
+   "nombre": "Relicario de fuego",
+   "precio": 1704,
+   "casilleros_x": 2,
+   "reliquias_x": 1.5,
+   "cada_s": 5,
+   "_engarces": "inventario x casilleros_x; reliquias engarzadas x reliquias_x; una reliquia de cada tipo cada cada_s segundos, fusion y engarce solos (una de cada tipo)"
+  },
+  "capilaridad": {
+   "nombre": "Conveccion",
+   "precio": 1545,
+   "flujo_por_kK": 0.5
+  },
+  "sedimento2": {
+   "nombre": "Sedimento fundido",
+   "precio": 1704,
+   "exp_s8_x": 1.5
+  },
+  "defectos2": {
+   "nombre": "Fallas profundas",
+   "precio": 2568
+  },
+  "compactacion2": {
+   "nombre": "Compresion termica",
+   "precio": 2976,
+   "K_por_compresion": 0.05
+  },
+  "eco2": {
+   "nombre": "Eco del Horno",
+   "precio": 1545,
+   "vidrio_log_por_eco": 0.001
+  },
+  "deshielo": {
+   "nombre": "Deshielo",
+   "precio": 2976
+  },
+  "cristalografia2": {
+   "nombre": "Facetas de fuego",
+   "precio": 3501,
+   "MB_por_carga": 0.05
+  },
+  "engarces2": {
+   "nombre": "Engaste de lava",
+   "precio": 6726,
+   "espacios": 1,
+   "niveles": 1,
+   "_engaste": "espacios de reliquia mas; las engarzadas cuentan niveles mas"
+  },
+  "abismo": {
+   "nombre": "Abismo ardiente",
+   "precio": 2188,
+   "lleno_x": 2
+  },
+  "ruptura2": {
+   "nombre": "Fusion",
+   "precio": 40826,
+   "brasas_exp_x": 1.387
+  }
+ },
+ "liberaciones": {
+  "rinde": 0.5,
+  "paso_extra": 1,
+  "_softcap": "pasado el tope cada nivel rinde x rinde (la raiz cuadrada del multiplicador) y su costo suma paso_extra * j(j+1)/2 ordenes (j = niveles pasados el tope)",
+  "lecho_densidad": 0.03,
+  "lecho_umbral_x": 1.25,
+  "_lecho": "compresion 17+j pide 295 * lecho_umbral_x^j de Energia (log10) y suma lecho_densidad"
+ },
+ "escarcha_eterna": {
+  "M": 8,
+  "_esq": "Esquirlas/s = M * (logX / esq_d)^esq_exp * Geoda * sector Escarcha",
+  "softcap_exp": 5.33,
+  "paso_x": 3.86,
+  "_paso_x": "con la Escarcha eterna, el paso de costo de Cristalizacion continua, Fulgor y Templanza es el de la Capa 2 por paso_x",
+  "_softcap": "pasado el Punto de ruptura P (Templanza = Umbral) crece g * (P / logX)^softcap_exp",
+  "esq_d": 103.7,
+  "esq_exp": 2
+ },
+ "esquirlas_fuego": {
+  "geoda": {
+   "costo0": 1,
+   "costo_x": 5,
+   "x": 2
+  },
+  "_costo": "el nivel L cuesta round(costo0 * costo_x^L) Brasas"
+ },
+ "cristales_por_segundo": {
+  "temperatura": 3000,
+  "x": 1,
+  "_doc": "hito de Temperatura: desde T >= temperatura (fuera de los Defectos, en linea) los Cristales crecen x * (los del ultimo Infinito) por segundo"
+ },
+ "_logros": "Logros de la Capa 3 (solo beta; docs/capa3/logros.md), en el orden de la pantalla. El numero es el umbral (null: no tiene). relampagoFuego y fenix en minutos; aFuegoLento en horas",
+ "logros": {
+  "normales": {
+   "chispa": 1, "puntoFusion": 10, "fragua": 100, "rojoVivo": 1000, "rojoBlanco": 4000, "brasero": 100,
+   "primerVidrio": null, "soplador": 1000000, "lava": 1, "redArdiente": 25, "sinLimites": 4, "inviernoEterno": null,
+   "manosLibres": null, "aFondo": 5, "todoFalla": 40, "masAlla": null, "e1000": 1000, "relampagoFuego": 5, "ignicion": 5778
+  },
+  "secretos": { "aFuegoLento": 3, "jugarConFuego": null, "lenaAlFuego": 100, "fenix": 10, "hieloYFuego": null },
+  "fenix_fundiciones": 3
+ },
+ "defectos": {
+  "_carga": "carga n: regla mas fuerte (Vacancia: n colores sin efecto; Dislocacion presion_x^n; Macla densidad_x^n; Impureza colores_x^n; Fatiga decada_s / n; Frontera, Inclusion y Vidrio igual) y meta_n = meta_1 + k * (n - 1)",
+  "k": {
+   "vacancia": 181000,
+   "dislocacion": 152000,
+   "macla": 143000,
+   "impureza": 309000,
+   "fatiga": 292000,
+   "frontera": 14000,
+   "inclusion": 104000,
+   "vidrio": 181000
+  },
+  "recompensa_exp_carga5": 2.5,
+  "brasas_por_carga": [
+   0,
+   0,
+   2,
+   3,
+   7,
+   14
+  ],
+  "MB_x_por_carga": 1.002,
+  "abandono_revisar_min": 2,
+  "abandono_ventana_min": 1,
+  "abandono_meta_max_min": 5,
+  "reintento_T_x": 1.05,
+  "bot_cargas_por_vuelta": 2,
+  "abandono_min": 10,
+  "_bot": "bot: como mucho bot_cargas_por_vuelta intentos de carga por vuelta, en el tope antes de fundir; abandona como en la Capa 2 pero con estos minutos; reintenta cuando la Temperatura subio reintento_T_x"
+ },
+ "escalado": {
+  "estratos_por_fundicion": 0.3,
+  "softcap_fundiciones": 20,
+  "estratos_llenos_s8": 290.9,
+  "_llenos": "desde la primera Fundicion los 8 estratos se abren juntos con el nodo Estratos nv1, llenos: s8 = estratos_llenos_s8 y cada uno separacion mas que el de abajo",
+  "_estratos": "cada nivel de Permeabilidad rinde x(1 + estratos_por_fundicion * F) (softcap: pasadas softcap_fundiciones cuenta la raiz); la Presion no escala"
+ },
+ "objetivos": [
+  [
+   "Primera Fundicion",
+   0,
+   0,
+   "Fundicion 1"
+  ],
+  [
+   "Memoria eterna (primera vuelta)",
+   0,
+   1,
+   "fuego memoria"
+  ],
+  [
+   "Fin de la primera vuelta (2.a Fundicion)",
+   1,
+   1,
+   "Fundicion 2"
+  ],
+  [
+   "El Horno",
+   1,
+   2,
+   "fuego estratos"
+  ],
+  [
+   "Lecho infinito (LECHO)",
+   1,
+   2,
+   "fuego sedimentacion"
+  ],
+  [
+   "DESBORDE",
+   1.5,
+   1.5,
+   "fuego cascada_plus"
+  ],
+  [
+   "METAMORFOSIS",
+   2.5,
+   2.5,
+   "fuego mutacion_plus"
+  ],
+  [
+   "Motor etapa 2 (Horno)",
+   2.5,
+   2.5,
+   "fuego estratos"
+  ],
+  [
+   "Fallas (cargas 2-5 de los Defectos 1-4)",
+   3.5,
+   3.5,
+   "fuego defectos"
+  ],
+  [
+   "Escarcha eterna (Motor etapa 3)",
+   4,
+   4,
+   "fuego frio"
+  ],
+  [
+   "INERCIA ETERNA",
+   4,
+   4,
+   "fuego inercia"
+  ],
+  [
+   "Fusion del Infinito",
+   5,
+   5,
+   "fuego ruptura"
+  ],
+  [
+   "Relicario de fuego (Motor etapa 4)",
+   6.5,
+   6.5,
+   "fuego engarces"
+  ],
+  [
+   "Fallas profundas",
+   8,
+   8,
+   "fuego defectos2"
+  ],
+  [
+   "3.000 K",
+   8,
+   8,
+   "3000 K"
+  ],
+  [
+   "Vueltas de 3-5 min",
+   9,
+   11,
+   "vuelta <= 5 min"
+  ],
+  [
+   "Cargas 5 de todos los Defectos",
+   9,
+   11,
+   "cargas 5 completas"
+  ],
+  [
+   "Abismo ardiente",
+   9,
+   11,
+   "fuego abismo"
+  ],
+  [
+   "Fusion (Ruptura II)",
+   9,
+   11,
+   "fuego ruptura2"
+  ],
+  [
+   "Ignicion 5.778 K",
+   10,
+   12,
+   "Ignicion"
+  ]
+ ],
+ "_objetivos": "[hito, desde h, hasta h, evento]; entra si cae en [desde - 0,5 h, hasta + 0,5 h] (docs/capa3/ritmo_balance.md)",
+ "tolerancia_h": 0.5,
+ "fuente_max": 0.4,
+ "hueco_max_min": 30,
+ "vuelta_max_min_desde_la_6": 20,
+ "bot_infinito_s": 60,
+ "_bot_infinito": "bot: el Infinito se hace al llegar al tope (sin Fusion) o, pasados bot_infinito_s de corrida, si ya multiplica x10 los Cristales",
+ "primeras_vueltas_min": [
+  20,
+  30
+ ],
+ "dt_compresion_s": 0.1,
+ "_dt_compresion": "simulador: paso de tiempo despues de una compresion (con Lecho infinito hay decenas por Infinito y en el juego son instantaneas)",
+ "pulido": {
+  "_doc": "Pulido de la Capa 3 (docs/capa3/pulido/), calibrado con sim_capa3.py el 2026-11-29 contra pulido/ritmo.md (22/25; fuera: Espejo, 1.a carga 5, vueltas <= 5 min; la 2.a vuelta con Presion 47,5 %, aceptada). El juego lee calor, temperatura, horno y brasas desde la fase 4; el resto, cada fase lo suyo. 'sobre' pisa claves viejas de este config solo en el simulador (cada fase las mueve a su clave y las borra de aca).",
+  "sobre": {},
+  "calor": {
+   "k": 0.5,
+   "golpe_s": 10
+  },
+  "temperatura": {
+   "prod_exp": 0.5,
+   "alto": 0.7,
+   "bajo": 0.3,
+   "enfriar_k": 0.004,
+   "escarcha_enfriar_x": 1.0,
+   "frac_enf_s": 300,
+   "bot_tmax": 0.95,
+   "termostato": {
+    "alto": 0.9,
+    "bajo": 0.3,
+    "alto_max": 0.99,
+    "bajo_min": 0.05
+   },
+   "_termostato": "umbrales del Termostato (fraccion de la T de equilibrio): enfria al llegar a alto y calienta debajo de bajo; el jugador mueve alto entre temperatura.alto y alto_max, y bajo entre bajo_min y temperatura.bajo (un ciclo pide pasar el 70 % y bajar del 30 %)"
+  },
+  "temple": {
+   "exp": 2,
+   "M": 0.45,
+   "umbrales": [
+    5,
+    40,
+    80,
+    150,
+    250
+   ],
+   "recocido": 0.5,
+   "reliquias": 3
+  },
+  "refrigerante": {
+   "c0": 1,
+   "paso": 1.5,
+   "suma": 0.3
+  },
+  "tiro": {
+   "calor": 0.15,
+   "flujo_por_kK": 0.25
+  },
+  "brasas": {
+   "primera_min": 3,
+   "V_max": 3,
+   "V_max_sin_fusion": 1
+  },
+  "optica": {
+   "lupa": {
+    "c0": 7.4,
+    "paso": 1.5,
+    "cub": 0.2,
+    "x": 0.3,
+    "otros": 0.1
+   },
+   "prisma": {
+    "c0": 7.7,
+    "paso": 2,
+    "cub": 0.3,
+    "x": 0.01
+   },
+   "espejo": {
+    "c0": 9,
+    "paso": 3,
+    "cub": 0.4,
+    "brasas0": 20,
+    "brasas_x": 2,
+    "brasas_max_frac": 0.25,
+    "base": 0.5,
+    "fuerza_paso": 0.1
+   },
+   "lente": {
+    "c0": 17.0,
+    "paso": 3,
+    "cub": 0.4,
+    "esq0": 6,
+    "esq_paso": 2,
+    "q": 0.8
+   }
+  },
+  "bifurcaciones": {
+   "compactacion": {
+    "densidad_por_logX": 0.0003
+   },
+   "presion": {
+    "glaciar_x": 0.3
+   },
+   "eco": {
+    "fr_x": 300,
+    "fr_exp": 1
+   },
+   "cristalografia": {
+    "temple_por_infinito": 1
+   },
+   "abismo": {
+    "lleno_x": 2
+   },
+   "cambio_gratis_s": 60,
+   "cambio_brasas_frac": 0.02,
+   "_cambio": "cambiar de lado es gratis en los primeros cambio_gratis_s segundos de la vuelta (al fundir); despues cuesta ceil(cambio_brasas_frac * Brasas totales) Brasas (el bot del simulador solo cambia al fundir)"
+  },
+  "nodos": {
+   "capilaridad": {
+    "flujo_por_logQ": 0.05
+   },
+   "eco2": {
+    "temple_eco": 0.1
+   },
+   "sedimento2": {
+    "vidrio_log_por_eco": 0.001
+   },
+   "deshielo": {
+    "refrigerante_gratis": 5
+   }
+  },
+  "defectos": {
+   "k_x": {
+    "4": {"vacancia": 0.6, "dislocacion": 0.3, "macla": 0.6, "impureza": 0.6, "fatiga": 0.6, "frontera": 0.6, "inclusion": 0.6, "vidrio": 0.6},
+    "5": {"vacancia": 2, "dislocacion": 2, "macla": 2, "impureza": 1.7, "fatiga": 3.5, "frontera": 2.5, "inclusion": 5, "vidrio": 1.7}
+   },
+   "calor5": {
+    "vacancia": "sin_enfriar",
+    "dislocacion": "siempre_frio",
+    "macla": "sin_calor_pila",
+    "impureza": "horno_apagado",
+    "fatiga": "sin_enfriar",
+    "frontera": "siempre_frio",
+    "inclusion": "sin_calor_pila",
+    "vidrio": "horno_apagado"
+   },
+   "optica4": {
+    "vacancia": "lupa",
+    "dislocacion": "prisma",
+    "macla": "espejo",
+    "impureza": "lente",
+    "fatiga": "lupa",
+    "frontera": "prisma",
+    "inclusion": "espejo",
+    "vidrio": "lente"
+   },
+   "ciclo5": {
+    "vacancia": {
+     "temple_x": 1.25
+    },
+    "dislocacion": {
+     "teq_K": 100
+    },
+    "macla": {
+     "refrig": 3
+    },
+    "impureza": {
+     "calor_x": 1.5
+    },
+    "fatiga": {
+     "temple_x": 1.25
+    },
+    "frontera": {
+     "teq_K": 100
+    },
+    "inclusion": {
+     "refrig": 3
+    },
+    "vidrio": {
+     "calor_x": 1.5
+    }
+   }
+  },
+  "hitos": {
+   "red_auto": 1,
+   "estratos_auto": 2,
+   "escarcha_auto": 3,
+   "fundicion_auto": 4,
+   "compresiones": 5,
+   "cristales_1e50": 16,
+   "termostato": 164,
+   "lupa_auto": 321,
+   "bifurcaciones_auto": 370
+  },
+  "hitos_cristales_log10": 50,
+  "control": {
+   "nunca_enfria_x": 1.4
+  },
+  "objetivos": [
+   [
+    "Primera Fundicion",
+    0,
+    0,
+    "Fundicion 1"
+   ],
+   [
+    "Memoria eterna",
+    0,
+    0,
+    "fuego memoria"
+   ],
+   [
+    "Fundicion 2 (autocomprador de Estratos)",
+    0.75,
+    0.75,
+    "Fundicion 2"
+   ],
+   [
+    "El Horno (Vidrio, T actual)",
+    0.75,
+    0.75,
+    "fuego estratos"
+   ],
+   [
+    "Escarcha eterna (Temple a mano)",
+    1.25,
+    1.25,
+    "fuego frio"
+   ],
+   [
+    "Temple 5 (primera bifurcacion)",
+    1.75,
+    1.75,
+    "Temple 5"
+   ],
+   [
+    "Lupa",
+    1.75,
+    1.75,
+    "optica lupa"
+   ],
+   [
+    "Fundicion automatica (hito 4)",
+    2,
+    2,
+    "hito fundicion_auto"
+   ],
+   [
+    "DESBORDE",
+    2.5,
+    2.5,
+    "fuego cascada_plus"
+   ],
+   [
+    "Prisma",
+    2.5,
+    2.5,
+    "optica prisma"
+   ],
+   [
+    "Hito: cada vuelta arranca con 1e50",
+    2.5,
+    2.5,
+    "hito cristales_1e50"
+   ],
+   [
+    "METAMORFOSIS",
+    3.5,
+    3.5,
+    "fuego mutacion_plus"
+   ],
+   [
+    "Fallas",
+    3.5,
+    3.5,
+    "fuego defectos"
+   ],
+   [
+    "Termostato",
+    4,
+    4,
+    "hito termostato"
+   ],
+   [
+    "Temple 40",
+    4,
+    4,
+    "Temple 40"
+   ],
+   [
+    "Fusion del Infinito",
+    5,
+    5,
+    "fuego ruptura"
+   ],
+   [
+    "Espejo",
+    5,
+    5,
+    "optica espejo"
+   ],
+   [
+    "INERCIA ETERNA",
+    5,
+    5,
+    "fuego inercia"
+   ],
+   [
+    "Cargas 4 combinadas",
+    6,
+    6,
+    "carga 4"
+   ],
+   [
+    "Temple 150",
+    7.5,
+    7.5,
+    "Temple 150"
+   ],
+   [
+    "Lente de hielo",
+    7.5,
+    7.5,
+    "optica lente"
+   ],
+   [
+    "Fallas profundas",
+    7.5,
+    7.5,
+    "fuego defectos2"
+   ],
+   [
+    "Cargas 5 fundidas",
+    9,
+    9,
+    "carga 5"
+   ],
+   [
+    "Vueltas de 3-5 min",
+    9,
+    9,
+    "vuelta <= 5 min"
+   ],
+   [
+    "Ignicion 5.778 K",
+    10,
+    12,
+    "Ignicion"
+   ]
+  ],
+  "horno": {
+   "vidrio_por_kK": 3
+  },
+  "bot_margen_fuente": 0.0,
+  "_calor": "Calor/s = k * L^2 * calor_x; L = log10 del tamano medio de avalancha (derrumbes por grano, x (1 + c de Cascada)). golpe_s: una avalancha gigante de la pila (la de Avalancha xN) calienta al instante lo de golpe_s segundos; el sim no lo modela (la pila visual no esta en el nucleo y con flujo alto casi no salen)",
+  "_temperatura": "T actual sube hacia T_eq a Calor/s * Tiro / (T_eq - 300) por s y baja hacia 300 K a enfriar_k * Refrigerante por s; ciclo: pasar alto * T_eq y bajar de bajo * T_eq; produccion x 10^(prod_exp * (T - 300) / 1000); enfriando, la Escarcha crece x (1 + escarcha_enfriar_x * (T - 300) / 1000). frac_enf_s y bot_tmax: solo el bot",
+  "_temple": "Temple += M * (salto / 1000)^exp por ciclo; umbrales: lados de hielo (orden de pulido/bifurcaciones.md) y Lupa (el primero); reliquias: + reliquias * log10(1 + Temple) al multiplicador de las reliquias engarzadas; recocido: refuerzo del Recocido",
+  "_refrigerante": "nivel L cuesta 10^round(c0 + paso * L) Esquirlas; enfriar x (1 + suma * niveles)",
+  "_tiro": "calor: Calentar x (1 + calor * nivel de Tiro); flujo_por_kK: Conveccion (desde Tiro nv1, flujo x (1 + flujo_por_kK * (T - 300) / 1000))",
+  "_brasas": "Brasas x raiz(1 + Temple) x V; V = 60 / minutos de la vuelta, entre 1 y V_max (V_max_sin_fusion antes de la Fusion del Infinito); la 1.a Fundicion da al menos primera_min",
+  "_horno": "Vidrio/s x 10^(vidrio_por_kK * (T actual - 300) / 1000)",
+  "_optica": "costo (log10 de Vidrio) del nivel L = c0 + paso * L + cub * L^3 / 6; Espejo ademas round(brasas0 * brasas_x^L) Brasas, Lente 10^round(esq0 + esq_paso * L) Esquirlas. Lupa: sector x (1 + x * raiz(nivel)), los otros x (1 - otros); Prisma: colores x (1 + x * nivel * (1 + (T - 300) / 1000)); Espejo: base + fuerza_paso * (nivel - 1) del fuego copiado; Lente: guarda 1 - q^nivel del pico al enfriar",
+  "_hitos": "hito -> cantidad de Fundiciones (en este orden); hitos_cristales_log10: con cristales_1e50, cada vuelta arranca con 10^esto Cristales",
+  "_defectos": "carga n (4 y 5): meta + k * (n - 1) * k_x[n]; carga 4 suma la regla de carga 1 de la pareja (+4 en el orden de DEFECTOS); calor5: regla de calor de la carga 5; optica4 y ciclo5: premios",
+  "_bot": "control, bot_margen_fuente y objetivos: solo el simulador (objetivos = filas de pulido/ritmo.md: [hito, desde h, hasta h, evento])",
+  "frenos": {
+   "max": 2,
+   "reglas": [
+    {"id": "fundir_da", "x": 3},
+    {"id": "cerrar_ciclo", "alto": 0.95},
+    {"id": "recalentar"},
+    {"id": "horno_frio", "bajo": 0.3},
+    {"id": "escarcha_sin_calor", "bajo": 0.001},
+    {"id": "espejo_suelto"},
+    {"id": "lupa_sin_calor", "bajo": 0.001},
+    {"id": "nodo_fuego"},
+    {"id": "optica"},
+    {"id": "refrigerante"}
+   ]
+  },
+  "_frenos": "Que te frena (Motor, pulido/motor.md): avisos por reglas, en este orden de prioridad, como mucho max a la vez. fundir_da: la proxima Fundicion multiplica las Brasas totales por x o mas; cerrar_ciclo: calentando a mano con T actual >= alto * T_eq; recalentar: enfriando con el ciclo ya cerrado; horno_frio: Horno encendido con T actual < bajo * T_eq; escarcha_sin_calor: sector Escarcha abierto con parte < bajo; espejo_suelto: el Espejo comprado sin apuntar a un nodo; lupa_sin_calor: la Lupa sobre un sector con parte < bajo; nodo_fuego: Brasas para un fuego en nv4; optica: Vidrio (y lo demas) para una pieza de la Optica; refrigerante: Esquirlas para un nivel. Solo interfaz: el simulador no los usa"
+ }
+}

@@ -1,7 +1,7 @@
 // Estadísticas · Producción: Energía/s = F × (K × G) × V^D partida en factores, cada uno en log10 (así se suman).
 // Usa las fórmulas del núcleo; los factores con partes internas las traen en `partes`.
 import {
-  CFG, CFG1, anillos, cascadaC, cascadaEf, mutEf, cascadaRel, caudal, cauceRel, densidad, efectoRed, empuje, factorCaudal, hayEstratos, impulso, multAnillos,
+  CFG1, CFG2, anillos, cascadaC, cascadaEf, mutEf, cascadaRel, caudal, cauceRel, densidad, efectoRed, empuje, factorCaudal, hayEstratos, impulso, multAnillos,
   multCascada, multColor, mutacionesRel, presion, presionEstrato, valor, ecoLog10, aporteEscarcha, type State,
 } from '../core'
 
@@ -15,12 +15,12 @@ export interface Factor {
 const lg = (x: number) => Math.log10(x)
 
 export function desglose(s: State): Factor[] {
-  const F = CFG.caudal, M = CFG.mutaciones, H = CFG.hito_colores
+  const F = CFG1.caudal, M = CFG1.mutaciones, H = CFG1.hito_colores
   const colores = s.colores.map((n, i) => ({
-    id: CFG.colores[i].id,
+    id: CFG1.colores[i].id,
     log: multColor(i, n).log10(),
     partes: [
-      { id: 'niveles', log: n * lg(CFG.colores[i].mult_por_nivel), n },
+      { id: 'niveles', log: n * lg(CFG1.colores[i].mult_por_nivel), n },
       { id: 'hitos', log: Math.floor(n / H.cada) * lg(H.mult), n: Math.floor(n / H.cada) },
     ],
   }))
@@ -31,14 +31,14 @@ export function desglose(s: State): Factor[] {
       { id: 'base', log: lg(F.granos_base) },
       { id: 'niveles', log: s.caudal * lg(F.mult_por_nivel), n: s.caudal },
     ] },
-    { id: 'derrumbes', log: s.granos > 0 ? lg(CFG.K_derrumbes_por_grano * s.granos) : 0, partes: [
-      { id: 'k', log: lg(CFG.K_derrumbes_por_grano) },
+    { id: 'derrumbes', log: s.granos > 0 ? lg(CFG1.K_derrumbes_por_grano * s.granos) : 0, partes: [
+      { id: 'k', log: lg(CFG1.K_derrumbes_por_grano) },
       { id: 'granos', log: s.granos > 0 ? lg(s.granos) : 0 },
     ] },
     ...colores,
     { id: 'anillos', log: multAnillos(s).log10(), partes: [
-      { id: 'cantidad', log: nAnillos * lg(CFG.anillos.mult_por_anillo), n: nAnillos },
-      { id: 'expansion', log: multAnillos(s).log10() - nAnillos * lg(CFG.anillos.mult_por_anillo), n: mutEf(s, 'expansion') },
+      { id: 'cantidad', log: nAnillos * lg(CFG1.anillos.mult_por_anillo), n: nAnillos },
+      { id: 'expansion', log: multAnillos(s).log10() - nAnillos * lg(CFG1.anillos.mult_por_anillo), n: mutEf(s, 'expansion') },
     ] },
     { id: 'cascada', log: multCascada(s).log10(), partes: [{ id: 'c', log: multCascada(s).log10(), n: cascadaC(s) }] },
     { id: 'mutaciones', log: mutEf(s, 'caudal') * lg(M.caudal.por_nivel) + mutEf(s, 'colores') * lg(M.colores.por_nivel), partes: [
@@ -67,23 +67,23 @@ const valorDe = (partes: Parte[]): Valor => ({ log: partes.reduce((a, p) => a + 
 /** Cuánto multiplica cada mejora: Caudal en granos/s; el resto, a la Energía/s (las de V, elevadas a la Densidad).
  * null: la mejora muestra un número que no lleva multiplicadores de afuera (Mutación de Expansión y de Cascada). */
 export function valorMejora(s: State, id: string): Valor | null {
-  const M = CFG.mutaciones, rel = mutacionesRel(s), D1 = densidad(s) - 1
+  const M = CFG1.mutaciones, rel = mutacionesRel(s), D1 = densidad(s) - 1
   const conD = (partes: Parte[]) => { const l = valorDe(partes).log; return valorDe([...partes, { id: 'densidad', log: D1 * l, n: D1 + 1 }]) }
   if (id === 'caudal') {
     const m = mutEf(s, 'caudal') * lg(M.caudal.por_nivel)
     return valorDe([
-      { id: 'base', log: lg(CFG.caudal.granos_base) }, { id: 'niveles', log: s.caudal * lg(CFG.caudal.mult_por_nivel) },
+      { id: 'base', log: lg(CFG1.caudal.granos_base) }, { id: 'niveles', log: s.caudal * lg(CFG1.caudal.mult_por_nivel) },
       { id: 'mutacion', log: m }, { id: 'reliquia', log: m * rel },
     ])
   }
   if (id.startsWith('color')) {
-    const i = Number(id.slice(5)), n = s.colores[i], H = CFG.hito_colores
-    const niv = n * lg(CFG.colores[i].mult_por_nivel), hit = Math.floor(n / H.cada) * lg(H.mult)
+    const i = Number(id.slice(5)), n = s.colores[i], H = CFG1.hito_colores
+    const niv = n * lg(CFG1.colores[i].mult_por_nivel), hit = Math.floor(n / H.cada) * lg(H.mult)
     return conD([{ id: 'niveles', log: niv }, { id: 'hitos', log: hit }, { id: 'cauce', log: (niv + hit) * cauceRel(s) }])
   }
   if (id === 'cascada') {
     // multCascada = 10^(c × X): cada fuente de c aporta su parte del exponente.
-    const l = multCascada(s).log10(), c = cascadaC(s), cN = CFG.cascada.c_por_nivel * cascadaEf(s), cR = s.cascada >= 1 ? cascadaRel(s) : 0
+    const l = multCascada(s).log10(), c = cascadaC(s), cN = CFG1.cascada.c_por_nivel * cascadaEf(s), cR = s.cascada >= 1 ? cascadaRel(s) : 0
     const k = c > 0 ? l / c : 0
     return conD([{ id: 'niveles', log: cN * k }, { id: 'mutacion', log: (c - cN - cR) * k }, { id: 'reliquia', log: cR * k }])
   }
@@ -98,7 +98,7 @@ export function valorMejora(s: State, id: string): Valor | null {
 /** Velocidad local del estrato k (γ_k, log10 por segundo) partida en factores: base × Estratos × Inercia × Permeabilidad ×
  * Caudal (solo el primero) × empuje del de abajo. `x` = lo que multiplica cada uno. */
 export function velocidadEstrato(s: State, k: number) {
-  const E = CFG1.estratos
+  const E = CFG2.estratos
   const factores = [
     { id: 'estratos', x: efectoRed(s, 'estratos', 'flujo_x') },
     { id: 'inercia', x: impulso(s) },
@@ -121,7 +121,7 @@ export function desgloseV(s: State): FuenteV[] {
   const colores = s0.colores.reduce((a, n, i) => a + multColor(i, n).log10(), 0)
   const casc = multCascada(s0).log10(), c = cascadaC(s0), cR = s0.cascada >= 1 ? cascadaRel(s0) : 0
   const cascRel = c > 0 ? (casc * cR) / c : 0
-  const mut = mutEf(s0, 'colores') * lg(CFG.mutaciones.colores.por_nivel)
+  const mut = mutEf(s0, 'colores') * lg(CFG1.mutaciones.colores.por_nivel)
   const rel = [
     { id: 'cauce', log: colores * cauceRel(s0) },
     { id: 'cascada', log: cascRel },

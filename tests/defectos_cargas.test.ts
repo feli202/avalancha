@@ -1,15 +1,15 @@
-// Capa 2, fase 8: los Defectos con 5 cargas (docs/capa2/defectos_cargas.md). Reglas, metas, recompensas, Brasas y guardado.
+// Capa 3, fase 8: los Defectos con 5 cargas (docs/capa3/defectos_cargas.md). Reglas, metas, recompensas, Brasas y guardado.
 import Decimal from 'break_infinity.js'
 import { describe, expect, it } from 'vitest'
 import {
-  CFG1, CFG2, DEFECTOS, abandonarDefecto, baseAnillo, brasasAlFundir, cargaActual, cargaHecha, cargasCompletas, cascadaCExtra,
+  CFG2, CFG3, DEFECTOS, abandonarDefecto, baseAnillo, brasasAlFundir, cargaActual, cargaHecha, cargasCompletas, cascadaCExtra,
   colorSinEfecto, colorSX, coloresX, crecimientoEscarcha, cristalesVidrioLog10, densidadExtra, densidadFija, densidadX, enVidrio,
   entrarDefecto, estadoInicial, falta, fatigaLog10, fundir, ganarDefecto, hitoColor, metaLog10, multBrasas, presionX, puntoRuptura,
   sinPresion, type DefectoId, type State,
 } from '../src/core'
 import { deserializar, serializar, type Partida } from '../src/guardado/guardado'
 
-const D = CFG1.defectos, DC = CFG2.defectos
+const D = CFG2.defectos, DC = CFG3.defectos
 const MARCA = { codigo: 'ABCD2345', desde: 1.71e12 }
 const i0 = estadoInicial()
 const conCargas = (c: Partial<Record<DefectoId, number>>) => DEFECTOS.map((d) => c[d] ?? 0)
@@ -26,14 +26,14 @@ const enCarga = (id: DefectoId, n: number, x: Partial<State> = {}): State => {
 
 describe('reglas de la carga n', () => {
   it('la meta sube k por carga (log10 de Energía), × k_x en las cargas 4 y 5', () => {
-    const kx = CFG2.pulido.defectos.k_x
+    const kx = CFG3.pulido.defectos.k_x
     for (const d of DEFECTOS) for (let n = 1; n <= 5; n++) expect(metaLog10(d, n)).toBe(D[d].meta_log10 + DC.k[d] * (n - 1) * (n >= 4 ? kx[n][d] : 1))
   })
   it('se entra a la carga siguiente a la hecha', () => {
     for (let n = 2; n <= 5; n++) expect(cargaActual(enCarga('macla', n))).toBe(n)
     expect(cargaActual(beta())).toBe(0)
     const c1 = { ...beta(), defectos: { completos: [], actual: 'macla', reintento: {} } }
-    expect(cargaActual(c1)).toBe(1) // la de la Capa 1
+    expect(cargaActual(c1)).toBe(1) // la de la Capa 2
   })
   it('Vacancia: los n colores más caros no multiplican', () => {
     for (let n = 1; n <= 5; n++) {
@@ -81,7 +81,7 @@ describe('abrir, ganar, conservar', () => {
     expect(abandonarDefecto(enCarga('macla', 3)).defectos.reintento).toEqual({})
   })
   it('al fundir: las cargas quedan, los Defectos con carga 2+ arrancan completos y la carga 1 se rehace', () => {
-    const s = { ...beta({ vacancia: 3, vidrio: 2 }, ['defectos2']), cristalesTotales: Decimal.pow10(CFG2.fundicion.requisito_log10) }
+    const s = { ...beta({ vacancia: 3, vidrio: 2 }, ['defectos2']), cristalesTotales: Decimal.pow10(CFG3.fundicion.requisito_log10) }
     const f = fundir(s)
     expect(f.fuego.cargas).toEqual(s.fuego.cargas)
     expect(f.defectos.completos).toEqual(['vacancia', 'vidrio'])
@@ -91,7 +91,7 @@ describe('abrir, ganar, conservar', () => {
 
 describe('recompensas', () => {
   const e = (n: number) => 1 + (DC.recompensa_exp_carga5 - 1) * (n - 1) / 4
-  it('la recompensa de la Capa 1 se eleva a 1 + 0,375 (n − 1); las que suman, multiplicadas', () => {
+  it('la recompensa de la Capa 2 se eleva a 1 + 0,375 (n − 1); las que suman, multiplicadas', () => {
     for (let n = 1; n <= 5; n++) {
       const s = beta(Object.fromEntries(DEFECTOS.map((d) => [d, n > 1 ? n : 0])))
       expect(hitoColor(s)).toBeCloseTo(D.vacancia.recompensa_hito_mult ** e(n), 9)
@@ -110,7 +110,7 @@ describe('recompensas', () => {
     expect(cargasCompletas(s)).toBe(6)
     expect(multBrasas(s)).toBeCloseTo(DC.MB_x_por_carga ** 6, 12)
     const f = beta({ vacancia: 5, fatiga: 3 }, ['defectos', 'cristalografia2'])
-    expect(multBrasas(f)).toBeCloseTo(DC.MB_x_por_carga ** 6 * (1 + CFG2.red_fuego.cristalografia2.MB_por_carga * 6), 12)
+    expect(multBrasas(f)).toBeCloseTo(DC.MB_x_por_carga ** 6 * (1 + CFG3.red_fuego.cristalografia2.MB_por_carga * 6), 12)
     expect(brasasAlFundir({ ...f, cristalesTotales: Decimal.pow10(308) })).toBe(1) // ⌊1,31⌋
   })
 })

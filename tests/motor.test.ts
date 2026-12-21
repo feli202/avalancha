@@ -1,8 +1,8 @@
-// Capa 2, fase 4: el Motor de Brasas, el reparto del calor y sus efectos (sectores Pila y Red), contra temperatura_motor.md.
+// Capa 3, fase 4: el Motor de Brasas, el reparto del calor y sus efectos (sectores Pila y Red), contra temperatura_motor.md.
 import Decimal from 'break_infinity.js'
 import { describe, expect, it } from 'vitest'
 import {
-  CFG2, INFINITO, SECTORES, abiertos, calor, cristalesAlInfinito, elegirReparto, estadoInicial, etapaMotor, extraSector, moverBorde,
+  CFG3, INFINITO, SECTORES, abiertos, calor, cristalesAlInfinito, elegirReparto, estadoInicial, etapaMotor, extraSector, moverBorde,
   desenrollar, fraccionAngulo, partes, ponerBorde, ponerParte, posBorde, ponerReparto, redLog10Motor, tEquilibrio, valor, type State,
 } from '../src/core'
 import { deserializar, serializar, type Partida } from '../src/guardado/guardado'
@@ -101,10 +101,10 @@ describe('sectores y etapas', () => {
   })
 })
 
-describe('efectos desde config_capa2.json', () => {
+describe('efectos desde config_capa3.json', () => {
   it('Pila: colores y cauce en log10 V × (1 + 1,2 h)', () => {
     const fria = vuelta([0, 1, 0, 0, 0]), pila = vuelta([1, 0, 0, 0, 0])
-    const x = 1 + CFG2.motor.efecto.pila * calor(pila, 'pila')
+    const x = 1 + CFG3.motor.efecto.pila * calor(pila, 'pila')
     expect(extraSector(pila, 'pila')).toBeCloseTo(x, 12)
     expect(valor(pila).log10()).toBeCloseTo(valor(fria).log10() * x, 6) // sin anillos, cascada ni Eco: V son solo los colores
   })
@@ -112,7 +112,7 @@ describe('efectos desde config_capa2.json', () => {
     const grande = (s: State): State => ({ ...s, red: { ...s.red, ruptura: 4, cristalografia: 4, cristalografia2: 4 }, defectos: { completos: ['vacancia', 'dislocacion', 'macla', 'impureza'], actual: '', reintento: {} } }) // pasado 1e6: sin redondeo a enteros
     const fria = grande(vuelta([1, 0, 0, 0, 0])), red = grande(vuelta([0, 1, 0, 0, 0]))
     expect(cristalesAlInfinito(fria).log10()).toBeGreaterThan(6)
-    expect(redLog10Motor(red)).toBeCloseTo(CFG2.motor.efecto.red * calor(red, 'red'), 12)
+    expect(redLog10Motor(red)).toBeCloseTo(CFG3.motor.efecto.red * calor(red, 'red'), 12)
     expect(cristalesAlInfinito(red).log10() - cristalesAlInfinito(fria).log10()).toBeCloseTo(redLog10Motor(red), 6)
   })
   it('sin fuego (el juego público) nada cambia', () => {
@@ -132,7 +132,7 @@ describe('guardado del reparto', () => {
     const viejo = JSON.parse(serializar(partida(vuelta([1, 0, 0, 0, 0]))))
     delete viejo.estado.fuego.repartos; delete viejo.estado.fuego.reparto
     const f = deserializar(JSON.stringify(viejo)).estado.fuego
-    expect(f.repartos).toEqual(CFG2.motor.repartos_iniciales)
+    expect(f.repartos).toEqual(CFG3.motor.repartos_iniciales)
     expect(f.reparto).toBe(0)
     expect(f.brasasTotales).toBe(32)
   })

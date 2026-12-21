@@ -1,6 +1,6 @@
 # Rendimiento y batería
 
-Medición: `scripts/medir-rendimiento.mjs` (build de producción, Edge headless por CDP, 390×844 densidad 3, CPU ×4 más lenta, partida a mitad de la Capa 1). Medidas crudas en `capturas/rendimiento/`. Estratos: `scripts/medir-estratos.mjs`.
+Medición: `scripts/medir-rendimiento.mjs` (build de producción, Edge headless por CDP, 390×844 densidad 3, CPU ×4 más lenta, partida a mitad de la Capa 2). Medidas crudas en `capturas/rendimiento/`. Estratos: `scripts/medir-estratos.mjs`.
 
 ## Reglas vigentes
 

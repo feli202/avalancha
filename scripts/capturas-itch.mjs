@@ -127,7 +127,7 @@ await entrar()
 // Solo la pila (sin interfaz ni panel de debug), grande y centrada.
 await ev(`document.head.insertAdjacentHTML('beforeend', '<style>body *{visibility:hidden!important} .pila,.pila *{visibility:visible!important} details{display:none!important} .juego{--pila-radio-max:100vw!important}</style>')`); await espera(1500)
 const lado = 600, clip = { x: (900 - lado) / 2, y: (700 - lado) / 2, width: lado, height: lado }
-await ev(`Promise.all([import('/src/ui/grabacion.ts'), import('/src/render/pilaVisual.ts')]).then(([g, p]) => { window.__echar = () => g.grabacion.pila?.echar(p.RITMO_MAX) })`)
+await ev(`Promise.all([import('/src/ui/grabacion.ts'), import('/src/capas/capa1/render/pilaVisual.ts')]).then(([g, p]) => { window.__echar = () => g.grabacion.pila?.echar(p.RITMO_MAX) })`)
 mkdirSync(`${out}/crudas/gif`, { recursive: true })
 const t0 = Date.now()
 let n = 0

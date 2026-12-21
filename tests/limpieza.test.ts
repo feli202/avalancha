@@ -1,4 +1,4 @@
-// Pulido de la Capa 2, limpieza (docs/capa2/pulido/limpieza.md): se van el Pulido de reliquias y la Esquirla de fuego, con lo
+// Pulido de la Capa 3, limpieza (docs/capa3/pulido/limpieza.md): se van el Pulido de reliquias y la Esquirla de fuego, con lo
 // gastado devuelto, y desde la primera Fundición el Relicario es un resumen (fusionar y engarzar las mejores, solos).
 import { describe, expect, it, vi } from 'vitest'
 import { brasasEsquirlaFuego, elegir, equiparMejores, estadoInicial, fusionarSolas, pulir, relicarioResumen, type Pieza, type State } from '../src/core'
@@ -65,7 +65,7 @@ describe('Relicario resumen', () => {
     expect(f.relicario.piezas.map((p) => p.nivel).sort()).toEqual([1, 2])
     expect(f.relicario.equipadas).toEqual(equiparMejores(f).relicario.equipadas) // las mejores (con la Red en 0, un espacio)
     expect(f.relicario.piezas.find((p) => p.id === f.relicario.equipadas[0])!.nivel).toBe(2)
-    expect(fusionarSolas(s.fuego.fundiciones ? { ...s, fuego: { ...s.fuego, fundiciones: 0 } } : s).relicario.piezas.length).toBe(4) // en la Capa 1, como siempre
+    expect(fusionarSolas(s.fuego.fundiciones ? { ...s, fuego: { ...s.fuego, fundiciones: 0 } } : s).relicario.piezas.length).toBe(4) // en la Capa 2, como siempre
   })
   it('elegir el tipo sigue siendo del jugador y la nueva se engarza si es mejor', () => {
     const s = fund({ ...base, relicario: { ...base.relicario, pendiente: 9, faltan: 1, foto: '' } })

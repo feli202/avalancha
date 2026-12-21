@@ -1,7 +1,7 @@
 // El estrato elegido (render/seleccion.ts y Embudo.rociar): el salto y la lluvia se disparan una vez por selección.
 import { expect, test } from 'vitest'
-import { Embudo, banda } from '../src/render/embudo'
-import { SALTO_MS, Seleccion } from '../src/render/seleccion'
+import { Embudo, banda } from '../src/capas/capa2/render/embudo'
+import { SALTO_MS, Seleccion } from '../src/capas/capa2/render/seleccion'
 
 test('el salto se dispara una vez por selección, y no al entrar a la pantalla', () => {
   const s = new Seleccion()

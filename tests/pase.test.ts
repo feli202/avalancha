@@ -76,7 +76,7 @@ describe('pase de partida por URL', () => {
     expect(await motivo(decodificarPase(await codigoDe(json.replace(`"version":${VERSION}`, `"version":${VERSION + 1}`))))).toBe('nueva')
   })
 
-  it('una partida vieja (versión 2, Capa 0) se migra', async () => {
+  it('una partida vieja (versión 2, Capa 1) se migra', async () => {
     const d = JSON.parse(serializar(partida(tick(estadoInicial(), 30))))
     d.version = 2
     const p = await decodificarPase(await codigoDe(JSON.stringify(d), 2))

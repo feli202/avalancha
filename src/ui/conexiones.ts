@@ -1,11 +1,11 @@
-// Limpieza de la Capa 2 (docs/capa2/pulido/limpieza.md): cada pantalla de la Capa 2 muestra de dónde viene lo que usa y a
+// Limpieza de la Capa 3 (docs/capa3/pulido/limpieza.md): cada pantalla de la Capa 3 muestra de dónde viene lo que usa y a
 // dónde va lo que da, con el número de ahora y un toque que lleva a esa pantalla (Conexiones.svelte). Solo lecturas del núcleo.
 import Decimal from 'break_infinity.js'
 import {
   TIPOS, aporteEscarcha, calorPila, tiroX, brasasAlFundir, cristalesAlInfinito, densidad, escarchaEterna, extraSector, hornoEncendido, nivelOptica,
   piezaAbierta, presion, produccion, refrigeranteX, relicarioFuego, reliquiasPorInfinito, sectorAbierto, templadoX, tieneFuego, vidrioPorSegundo, type Sector, type State,
 } from '../core'
-import { descargaPorSegundo } from '../core/motorPagina'
+import { descargaPorSegundo } from '../capas/capa3/motorPagina'
 import { txt } from '../strings'
 import { formato, formatoMult } from './formato'
 

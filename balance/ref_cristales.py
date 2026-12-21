@@ -1,6 +1,6 @@
 """Referencia de los Cristales para tests/cristales.test.ts.
 
-Llama a infinity_reward de sim_capa1.py (sin copiarla) con cinco casos y escribe el log10 de los Cristales
+Llama a infinity_reward de sim_capa2.py (sin copiarla) con cinco casos y escribe el log10 de los Cristales
 en tests/fixtures/cristales_sim.json.
 
     python balance/ref_cristales.py
@@ -8,7 +8,7 @@ en tests/fixtures/cristales_sim.json.
 Volver a correrlo si cambia la fórmula o las constantes de los Cristales.
 """
 import json, os
-import sim_capa1 as S
+import sim_capa2 as S
 
 class A:  # lo único que infinity_reward lee de la Arena
     def __init__(s, E): s.E = E

@@ -1,6 +1,6 @@
 """Referencia de la Escarcha para tests/escarcha.test.ts.
 
-Corre el bloque "escarcha (persiste)" de play_arena (sim_capa1.py, sin copiarlo) durante 1 h de una Arena sin Energia
+Corre el bloque "escarcha (persiste)" de play_arena (sim_capa2.py, sin copiarlo) durante 1 h de una Arena sin Energia
 (asi no comprime ni llega al Infinito: g queda fijo con la Presion del comienzo) con un estado fijo, y escribe logX,
 las Esquirlas, las rupturas y g, H y m (Player.esc_params) en tests/fixtures/escarcha_sim.json.
 
@@ -9,7 +9,7 @@ las Esquirlas, las rupturas y g, H y m (Player.esc_params) en tests/fixtures/esc
 Volver a correrlo si cambian las formulas o las constantes de la Escarcha.
 """
 import json, os
-import sim_capa1 as S
+import sim_capa2 as S
 
 SEG = 3600
 CHECK = 15.0  # el jugador de referencia: rompe a mano en la primera revision despues de llegar al Punto de ruptura

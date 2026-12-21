@@ -4,8 +4,8 @@
 import { describe, expect, it, vi } from 'vitest'
 vi.mock('../src/ui/ajustes.svelte', () => ({ ajustes: { notacion: 'cientifica' } }))
 import { importar } from '../src/guardado/guardado'
-import REAL from '../docs/capa2/partidas/mi_partida_fin_capa1.txt?raw'
-import { CFG2, TIPOS, efectoTipo, equipadas, equiparMejores, estadoInicial, ordenarResumen, tick, type Pieza, type State } from '../src/core'
+import REAL from '../docs/capa3/partidas/mi_partida_fin_capa2.txt?raw'
+import { CFG3, TIPOS, efectoTipo, equipadas, equiparMejores, estadoInicial, ordenarResumen, tick, type Pieza, type State } from '../src/core'
 
 const i0 = estadoInicial()
 const pz = (id: number, tipo: string, nivel: number): Pieza => ({ id, tipo, nivel, foto: '', inf: 1 })
@@ -30,7 +30,7 @@ describe('Engarces nv4: una de cada tipo', () => {
 })
 
 describe('Relicario de fuego', () => {
-  const C = CFG2.red_fuego.engarces
+  const C = CFG3.red_fuego.engarces
   it('cada cada_s segundos llega una reliquia de cada tipo', () => {
     const s = conDosCauce(true)
     const n = s.relicario.piezas.length + s.relicario.espera.length
@@ -54,7 +54,7 @@ describe('Relicario de fuego', () => {
 describe('Relicario: "Potencia a: la Arena"', async () => {
   const { aporteReliquias } = await import('../src/ui/conexiones')
   it('dice cuánto multiplican las engarzadas la producción, no ×1,00', () => {
-    const real = importar(REAL).estado // la partida real de fin de la Capa 1, con sus reliquias
+    const real = importar(REAL).estado // la partida real de fin de la Capa 2, con sus reliquias
     const s = equiparMejores({ ...real, red: { ...real.red, engarces: 4 }, fuego: { ...real.fuego, fundiciones: 3, nodos: ['engarces'] } })
     expect(aporteReliquias({ ...s, relicario: { ...s.relicario, equipadas: [] } })).toBe('×1,00')
     expect(aporteReliquias(s)).not.toBe('×1,00')

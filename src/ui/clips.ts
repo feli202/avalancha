@@ -4,7 +4,7 @@
 // el servidor de Vite lo pasa a MP4 H.264 en marketing/clips/ (vite.config.ts). La economía no se toca.
 import FOTOS from '../assets/pilas.json'
 import { COLORES_PILA, PALETAS, css } from '../render/paletas'
-import { RITMO_MAX, type PilaVisual } from '../render/pilaVisual'
+import { RITMO_MAX, type PilaVisual } from '../capas/capa1/render/pilaVisual'
 import { txt } from '../strings'
 import { en } from '../strings/en'
 import { es } from '../strings/es'

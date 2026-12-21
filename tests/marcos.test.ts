@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { marco } from '../src/render/marcos'
+import { marco } from '../src/capas/capa1/render/marcos'
 
 // Contexto 2D falso: anota las llamadas que importan para el marco "exponent".
 function ctxFalso() {

@@ -1,5 +1,5 @@
-// Capturas de todas las pantallas de la Capa 1 en celular, tablet y escritorio, con un control de cada una.
-// Edge headless por CDP, sin dependencias (como capturas-capa1.mjs). El perfil de Edge va en D: (C: se llena).
+// Capturas de todas las pantallas de la Capa 2 en celular, tablet y escritorio, con un control de cada una.
+// Edge headless por CDP, sin dependencias (como capturas-capa2.mjs). El perfil de Edge va en D: (C: se llena).
 // uso: node scripts/capturas-celular.mjs http://localhost:5173 <carpeta-salida> [390x844,360x640,...]
 // Por pantalla anota: si la página scrollea, qué cajas scrollean, qué se sale de la ventana y qué botones miden menos de 44 px.
 import { spawn } from 'node:child_process'
@@ -64,7 +64,7 @@ for (const [W, H] of TAMANOS) {
   await espera(3000)
   await ev(`document.querySelector('.titulo button')?.click()`)
   await espera(1500)
-  await ev(`Promise.all([import('/src/render/pila.ts'), import('/src/render/instantanea.ts')]).then(([{ Pila }, { instantanea }]) => {
+  await ev(`Promise.all([import('/src/capas/capa1/render/pila.ts'), import('/src/render/instantanea.ts')]).then(([{ Pila }, { instantanea }]) => {
     window.__fotos = [300, 900, 1700, 2600, 4100, 6000, 9000, 14000].map((n) => { const p = new Pila(); for (let i = 0; i < n; i += 50) { p.soltar(50); while (!p.estable) p.estabilizar(1e6) } return instantanea(p.h) })
   })`)
   // Estado de una partida avanzada de la 1.2: Escarcha abierta, cinco estratos, Defectos I completos, reliquias de sobra.

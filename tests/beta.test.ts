@@ -1,11 +1,11 @@
-// Capa 2, fase 1B: la marca de beta en el guardado, entrar y volver, y la verificación de códigos.
+// Capa 3, fase 1B: la marca de beta en el guardado, entrar y volver, y la verificación de códigos.
 import { describe, expect, it } from 'vitest'
 import { campoInvalido, estadoInicial, tick } from '../src/core'
 import type { Almacen } from '../src/guardado/almacen'
 import { COPIA_ANTES_BETA, codigoValido, entrarBeta, hashCodigo, leerAntesDeBeta, normalizarCodigo, volverDeBeta } from '../src/guardado/beta'
 import { HASHES_BETA } from '../src/guardado/codigosBeta'
 import { CLAVE, COPIA_BETA, cargar, deserializar, esBeta, guardar, leerCopias, serializar, type Partida } from '../src/guardado/guardado'
-import MITAD_CAPA1 from './fixtures/mitad_capa1.json?raw'
+import MITAD_CAPA2 from './fixtures/mitad_capa2.json?raw'
 
 const partida = (extra: Partial<Partida> = {}): Partida => ({ estado: tick(estadoInicial(), 30), guardadoEn: 1.7e12, vistos: { guias: true }, record: 5, logros: {}, ...extra })
 const memoria = () => {
@@ -19,8 +19,8 @@ describe('marca de beta en la partida', () => {
   it('sin la marca el guardado no cambia: ni el campo aparece, y una partida real de antes no es beta', () => {
     expect(serializar(partida())).not.toContain('beta')
     expect(esBeta(partida())).toBe(false)
-    expect(esBeta(deserializar(MITAD_CAPA1))).toBe(false)
-    expect(deserializar(MITAD_CAPA1).beta).toBeUndefined()
+    expect(esBeta(deserializar(MITAD_CAPA2))).toBe(false)
+    expect(deserializar(MITAD_CAPA2).beta).toBeUndefined()
   })
 
   it('ida y vuelta con la marca', () => {

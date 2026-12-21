@@ -3,7 +3,7 @@
   // Cauce: dos corrientes que se juntan en una. Cascada: un derrumbe abeliano que se abre en anillos de granos.
   // Mutaciones: una doble hélice con un cristal en el centro. Se dibujan con currentColor; con `halo` (un color), van en
   // blanco de escarcha con un halo de ese color debajo (el centro de las reliquias).
-  // `centro`: las cuatro Mutaciones de la Capa 0 cambian el cristal del centro de la hélice por lo que mutan:
+  // `centro`: las cuatro Mutaciones de la Capa 1 cambian el cristal del centro de la hélice por lo que mutan:
   // Caudal un grano hueco, Colores los cuatro colores, Expansión dos anillos, Cascada un derrumbe en cruz.
   let { tipo, halo = '', centro = '' }: { tipo: string; halo?: string; centro?: string } = $props()
   const ANILLO_8 = [0, 45, 90, 135, 180, 225, 270, 315].map((a) => [8 * Math.sin((a * Math.PI) / 180), -8 * Math.cos((a * Math.PI) / 180)])

@@ -1,18 +1,18 @@
-// Capa 2, fase 9: Fusión del Infinito y Fusión, Cristales y Energía pasados 1e308, el escalado (Permeabilidad, Esquirla de
-// fuego, Geoda), los 25 nodos de fuego y la Fundición automática (docs/capa2/escalado_ignicion.md, fundicion.md, red_fuego.md).
-// Mismo estado que balance/ref_capa2.py => mismo freno, Brasas, Temperatura, Esquirlas/s, costos, escalado y Vidrio/s.
+// Capa 3, fase 9: Fusión del Infinito y Fusión, Cristales y Energía pasados 1e308, el escalado (Permeabilidad, Esquirla de
+// fuego, Geoda), los 25 nodos de fuego y la Fundición automática (docs/capa3/escalado_ignicion.md, fundicion.md, red_fuego.md).
+// Mismo estado que balance/ref_capa3.py => mismo freno, Brasas, Temperatura, Esquirlas/s, costos, escalado y Vidrio/s.
 import Decimal from 'break_infinity.js'
 import { describe, expect, it, vi } from 'vitest'
-import REAL from '../docs/capa2/partidas/mi_partida_fin_capa1.txt?raw'
+import REAL from '../docs/capa3/partidas/mi_partida_fin_capa2.txt?raw'
 import {
-  CFG, CFG1, CFG2, COMPRAS_ESQUIRLAS, INFINITO, NIVEL_MAX_RED, NODOS_FUEGO, autoDisponible, brasasAlFundir, campoInvalido, comprarEsquirla,
+  CFG1, CFG2, CFG3, COMPRAS_ESQUIRLAS, INFINITO, NIVEL_MAX_RED, NODOS_FUEGO, autoDisponible, brasasAlFundir, campoInvalido, comprarEsquirla,
   comprarFuego, comprimir, costoEsquirlaNivel, cristalesAlInfinito, cristalesPorSegundo, densidadFuego, hitoCristales, ecoLog10, escaladoPermeabilidad, escarchaEterna, espacios,
   esquirlasPorSegundo, estadoInicial, factoresCrecimiento, flujoFuego, frenoCristales, fueraDeLinea, fundir, gammaEstrato, hornoEncendido, inerciaEterna,
   infinito, limiteCascada, limiteMutacion, magma, multBrasas, presionEstrato, puedeComprarEsquirla, puedeComprarFuego, refrigeranteX, relicarioFuego, tEquilibrio,
   ecoTempleX, tick, topeCristales, toparCristales, umbralLog10, vidrioAlInfinito, vidrioLog10, cargasAbiertas, type CompraEsquirla, type State,
 } from '../src/core'
 import { deserializar, importar, serializar, type Partida } from '../src/guardado/guardado'
-import REF from './fixtures/capa2_escalado.json'
+import REF from './fixtures/capa3_escalado.json'
 
 const ajustes = vi.hoisted(() => ({ notacion: 'cientifica' }))
 vi.mock('../src/ui/ajustes.svelte', () => ({ ajustes }))
@@ -21,12 +21,12 @@ const { desglose, desgloseV } = await import('../src/ui/desglose')
 
 const MARCA = { codigo: 'ABCD2345', desde: 1.71e12 }
 const i0 = estadoInicial()
-const caliente = (s: State): State => ({ ...s, fuego: { ...s.fuego, tAct: tEquilibrio(s), tMax: tEquilibrio(s) } }) // como caliente() de ref_capa2.py
+const caliente = (s: State): State => ({ ...s, fuego: { ...s.fuego, tAct: tEquilibrio(s), tMax: tEquilibrio(s) } }) // como caliente() de ref_capa3.py
 const conFuego = (s: State, f: Partial<State['fuego']>): State => caliente({ ...s, fuego: { ...s.fuego, fundiciones: Math.max(1, s.fuego.fundiciones), ...f } })
 const partida = (estado: State, b = true): Partida => ({ estado, guardadoEn: 1.7e12, vistos: {}, record: 0, logros: {}, ...(b && { beta: MARCA }) })
-const E = CFG1.estratos
+const E = CFG2.estratos
 
-describe('contra sim_capa2.py', () => {
+describe('contra sim_capa3.py', () => {
   it('el freno de los Cristales pasado el tope', () => {
     for (const c of REF.freno) expect(frenoCristales(c.lc)).toBeCloseTo(c.freno, 9)
   })
@@ -72,10 +72,10 @@ describe('Fusión del Infinito', () => {
     expect(topeCristales(sin).eq(INFINITO)).toBe(true)
     expect(topeCristales(con).gt(Decimal.pow10(1e6))).toBe(true)
     const e = Decimal.pow10(1e6) // Energía muy pasada: el Infinito da más de 1e308 Cristales (con 1e5000 da 1e44, por el blando)
-    expect(cristalesAlInfinito({ ...sin, energia: e }).log10()).toBeGreaterThan(CFG.infinito_log10 + 2)
+    expect(cristalesAlInfinito({ ...sin, energia: e }).log10()).toBeGreaterThan(CFG1.infinito_log10 + 2)
     const a = infinito({ ...sin, energia: e }), b = infinito({ ...con, energia: e })
     expect(a.cristalesTotales.eq(INFINITO)).toBe(true)
-    expect(b.cristalesTotales.log10()).toBeGreaterThan(CFG.infinito_log10 + 1)
+    expect(b.cristalesTotales.log10()).toBeGreaterThan(CFG1.infinito_log10 + 1)
     expect(cristalesAlInfinito({ ...con, energia: e }).log10()).toBeCloseTo(frenoCristales(cristalesAlInfinito({ ...sin, energia: e }).log10()), 9)
   })
   it('las Brasas escalan con los Cristales; Fusión (Ruptura II) las sube', () => {
@@ -124,7 +124,7 @@ describe('Cristales y Energía pasados 1e308: nada da Infinity ni NaN', () => {
   })
 })
 
-// Fase 11 (auditoría): pasada la Ignición el juego sigue (la Capa 3 es "próximamente"): Brasas, Temperatura, Vidrio, Esquirlas,
+// Fase 11 (auditoría): pasada la Ignición el juego sigue (la Capa 4 es "próximamente"): Brasas, Temperatura, Vidrio, Esquirlas,
 // Fundiciones y compresiones de fuego mucho más allá de lo que llega la tabla, sin Infinity ni NaN.
 describe('pasada la Ignición: valores enormes de fuego', () => {
   const real = importar(REAL).estado
@@ -185,7 +185,7 @@ describe('los 25 nodos de fuego funcionan', () => {
   }
   it('son 25, todos con prueba', () => expect(Object.keys(MIDE).sort()).toEqual([...NODOS_FUEGO].sort()))
   for (const id of NODOS_FUEGO) it(id, () => {
-    const s = { ...base, red: { ...base.red, [id]: NIVEL_MAX_RED }, fuego: { ...base.fuego, brasas: CFG2.red_fuego[id].precio } }
+    const s = { ...base, red: { ...base.red, [id]: NIVEL_MAX_RED }, fuego: { ...base.fuego, brasas: CFG3.red_fuego[id].precio } }
     expect(puedeComprarFuego(s, id)).toBe(true) // ninguno queda "próximamente"
     const con = comprarFuego(s, id)
     expect(con.fuego.nodos).toContain(id)
@@ -222,12 +222,12 @@ describe('el escalado', () => {
     expect(hitoCristales(u)).toBe(false)
     expect(cristalesPorSegundo(u).toNumber()).toBe(0)
     let b = 1
-    while (tEquilibrio(conFuego(u, { brasasTotales: b })) < CFG2.cristales_por_segundo.temperatura) b *= 2
+    while (tEquilibrio(conFuego(u, { brasasTotales: b })) < CFG3.cristales_por_segundo.temperatura) b *= 2
     const h0 = conFuego(u, { brasasTotales: b })
     const h = { ...h0, auto: { ...h0.auto, infinito: false } } // con el hito 1 de Fundición el Infinito automático haría el Infinito
     expect(hitoCristales(h)).toBe(true)
-    expect(cristalesPorSegundo(h).toNumber() / 1e20).toBeCloseTo(CFG2.cristales_por_segundo.x, 9)
-    expect(tick(h, 1).cristales.sub(h.cristales).toNumber() / 1e20).toBeCloseTo(CFG2.cristales_por_segundo.x, 6)
+    expect(cristalesPorSegundo(h).toNumber() / 1e20).toBeCloseTo(CFG3.cristales_por_segundo.x, 9)
+    expect(tick(h, 1).cristales.sub(h.cristales).toNumber() / 1e20).toBeCloseTo(CFG3.cristales_por_segundo.x, 6)
     expect(tick(h, 1, false).cristales.eq(h.cristales)).toBe(true) // fuera de línea, no
     const c = cristalesAlInfinito(h)
     expect(infinito(h).fuego.ultimoInfinitoLog10).toBeCloseTo(c.log10(), 9) // el Infinito lo anota
@@ -241,7 +241,7 @@ describe('el escalado', () => {
     const t = conFuego({ ...i0, energia: Decimal.pow10(umbralLog10(i0) + 1) }, { nodos: ['compactacion2'] })
     const u = comprimir(t)
     expect(u.fuego.compresiones).toBe(1)
-    expect(tEquilibrio(u) - tEquilibrio(t)).toBeCloseTo(CFG2.red_fuego.compactacion2.K_por_compresion, 12)
+    expect(tEquilibrio(u) - tEquilibrio(t)).toBeCloseTo(CFG3.red_fuego.compactacion2.K_por_compresion, 12)
     expect(comprimir(conFuego(t, { nodos: [] })).fuego.compresiones).toBe(0)
     expect(fundir({ ...u, cristalesTotales: Decimal.pow10(309) }).fuego.compresiones).toBe(1)
   })

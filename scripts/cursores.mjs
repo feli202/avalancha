@@ -18,7 +18,7 @@ const caraIzq = `M${A} L${C} L${D} Z`
 const destello = `<path d="M11.5 -1.6Q11.9 0.6 13.6 1Q11.9 1.4 11.5 3.6Q11.1 1.4 9.4 1Q11.1 0.6 11.5 -1.6Z" fill="#fff"/>`
 
 const MATERIALES = {
-  // Cristal: la gema de la Capa 1 (#0f3a4d con caras de hielo y aristas de escarcha). Encendido: blanco frío.
+  // Cristal: la gema de la Capa 2 (#0f3a4d con caras de hielo y aristas de escarcha). Encendido: blanco frío.
   cristal: (vivo) => `
     <path d="${silueta}" fill="#0f3a4d"/>
     <path d="${caraIzq}" fill="#9fe3f5" opacity="${vivo ? 0.75 : 0.38}"/>
@@ -33,7 +33,7 @@ const MATERIALES = {
       .map(([x, y]) => `<circle cx="${x}" cy="${y}" r="0.42"/>`).join('')}</g>
     <g fill="#fff3d6" opacity="0.7">${[[4.6, 3.6], [8.2, 5.3], [2.4, 7.4], [11, 7.6]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="0.38"/>`).join('')}</g>
     <path d="${silueta} M${A} L${C}" fill="none" stroke="#ffe2a8" stroke-width="0.7" stroke-linejoin="round" opacity="0.85"/>`,
-  // Brasa: roca de la Capa 2 con grietas de lava. Encendida: fundida por dentro, como el ícono del Motor.
+  // Brasa: roca de la Capa 3 con grietas de lava. Encendida: fundida por dentro, como el ícono del Motor.
   brasa: (vivo) => `
     <path d="${silueta}" fill="${vivo ? 'url(#fundida)' : '#1a1316'}"/>
     <path d="${caraArriba}" fill="#ffffff" opacity="${vivo ? 0.12 : 0.07}"/>

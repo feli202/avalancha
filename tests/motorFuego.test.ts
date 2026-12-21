@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { CERRADA, CIERRA, ABRE, ciclo, periodo, vibracion } from '../src/render/motorFuego'
+import { CERRADA, CIERRA, ABRE, ciclo, periodo, vibracion } from '../src/capas/capa3/render/motorFuego'
 
 describe('placas del Motor (beta, solo dibujo)', () => {
   it('se cierran de golpe, quedan cerradas y vuelven a abrirse antes de la vuelta siguiente', () => {

@@ -1,5 +1,5 @@
 <script lang="ts">
-  // v1.0, bloque 7: los links a Discord e itch.io con sus íconos (Créditos, final de la Capa 1, pop-up de comunidad).
+  // v1.0, bloque 7: los links a Discord e itch.io con sus íconos (Créditos, final de la Capa 2, pop-up de comunidad).
   import { DISCORD, ITCH } from '../comunidad'
   import { txt } from '../strings'
   let { onclick }: { onclick?: () => void } = $props()
