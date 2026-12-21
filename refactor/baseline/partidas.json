@@ -1,0 +1,38 @@
+{
+ "mi_partida_fin_capa1": {
+  "estado": "8195f76b",
+  "version": 3,
+  "produccionLog10": 760294.4319296691,
+  "caudal": 1e+300,
+  "valor": "9.053040554956864e+192016",
+  "despues10min": "9a762b86",
+  "produccion10minLog10": 762656.5616484315
+ },
+ "partida_trabada": {
+  "estado": "485e5292",
+  "version": 3,
+  "produccionLog10": 312.72058936612336,
+  "caudal": 280159925619463800000,
+  "valor": "3.1051193014686778e+87",
+  "despues10min": "485e5292",
+  "produccion10minLog10": 312.72058936612336
+ },
+ "mitad_capa1": {
+  "estado": "c9687650",
+  "version": 3,
+  "produccionLog10": null,
+  "caudal": 5.143893371984511e+45,
+  "valor": "5.864642950498331e+405",
+  "despues10min": "226ffe8b",
+  "produccion10minLog10": null
+ },
+ "guardado_capa0_infinito": {
+  "estado": "ef1e0826",
+  "version": 3,
+  "produccionLog10": null,
+  "caudal": 1,
+  "valor": "1",
+  "despues10min": "43687251",
+  "produccion10minLog10": 1.4877900353668196
+ }
+}

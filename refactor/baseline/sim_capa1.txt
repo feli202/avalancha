@@ -1,0 +1,18 @@
+  segundo Infinito                             0.89 h
+  Memoria completa                             2.56 h
+  Estratos                                     1.89 h
+  Defecto vacancia                             2.60 h
+  Romper el Infinito                           1.39 h
+  Defecto dislocacion                          4.27 h
+  Defecto macla                                4.96 h
+  Defecto impureza                             6.00 h
+  FIN 1.1: Estrato 8 lleno -> Escarcha         7.32 h
+  Defecto fatiga                               9.73 h
+  Defecto frontera                            13.23 h
+  Defecto inclusion                           13.44 h
+  Defecto vidrio                              13.89 h
+  FIN CAPA 1: 1e308 Cristales                 14.12 h
+  infinitos 1336  rupturas de escarcha 42  hueco max entre compras de la Capa 1 (desde 1.5 h) 31.0 min
+  abrir estrato (h, k, x produccion = 10^(D*dPresion)): 1.89h E1 x1e2.3  2.54h E2 x1e5.3  2.66h E3 x1e9.2  2.69h E4 x1e13.9  2.74h E5 x1e19.8  4.22h E6 x1e51.4  5.25h E7 x1e83.1  5.99h E8 x1e119.1
+  partes11: D=3.36 colores 19% anillos 2% cascada 4% mutaciones 1% presion 58% eco 13% cauce 3% escarcha 0%
+  partes12: D=3.96 colores 15% anillos 1% cascada 2% mutaciones 0% presion 64% eco 9% cauce 2% escarcha 7%

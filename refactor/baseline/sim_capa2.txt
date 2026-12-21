@@ -1,0 +1,48 @@
+Capa 2 (pulido): 9:45 h, 356 Fundiciones, T max 6031 K (equilibrio 6033), Temple 714 (215 ciclos), Brasas totales 9751232
+  Hito                                            Objetivo    Sim    Dif
+  Primera Fundicion                                   0:00   0:00  +0:00  ok
+  Memoria eterna                                      0:00   0:16  +0:16  ok
+  Fundicion 2 (autocomprador de Estratos)             0:45   0:58  +0:13  ok
+  El Horno (Vidrio, T actual)                         0:45   0:16  -0:29  ok
+  Escarcha eterna (Temple a mano)                     1:15   1:01  -0:14  ok
+  Temple 5 (primera bifurcacion)                      1:45   2:05  +0:20  ok
+  Lupa                                                1:45   2:06  +0:21  ok
+  Fundicion automatica (hito 4)                       2:00   2:00  +0:00  ok
+  DESBORDE                                            2:30   2:13  -0:17  ok
+  Prisma                                              2:30   2:41  +0:11  ok
+  Hito: cada vuelta arranca con 1e50                  2:30   2:12  -0:18  ok
+  METAMORFOSIS                                        3:30   3:04  -0:26  ok
+  Fallas                                              3:30   3:39  +0:09  ok
+  Termostato                                          4:00   3:46  -0:14  ok
+  Temple 40                                           4:00   4:02  +0:02  ok
+  Fusion del Infinito                                 5:00   5:20  +0:20  ok
+  Espejo                                              5:00   5:26  +0:26  ok
+  INERCIA ETERNA                                      5:00   4:57  -0:03  ok
+  Cargas 4 combinadas                                 6:00   5:30  -0:30  ok
+  Temple 150                                          7:30   7:23  -0:07  ok
+  Lente de hielo                                      7:30   7:05  -0:25  ok
+  Fallas profundas                                    7:30   7:16  -0:14  ok
+  Cargas 5 fundidas                                   9:00   8:16  -0:44  FUERA
+  Vueltas de 3-5 min                                  9:00   9:19  +0:19  ok
+  Ignicion 5.778 K                             10:00-12:00   9:45  -0:15  ok
+  en rango: 24/25
+  fuente mas pesada al fundir (desde la 2.a vuelta): cauce 51.8% (vuelta 334)  [max 40%]  FUERA
+      0:58 F1   D=4.91 (T +0.95) colores 13% anillos 0% cascada 1% mutaciones 0% presion 34% eco 6% cauce 2% escarcha 44%
+      2:31 F45  D=7.13 (T +2.57) colores 10% anillos 0% cascada 6% mutaciones 0% presion 26% eco 25% cauce 2% escarcha 31%
+      2:56 F89  D=7.34 (T +2.74) colores 16% anillos 0% cascada 6% mutaciones 0% presion 23% eco 25% cauce 4% escarcha 27%
+      3:22 F133 D=7.48 (T +2.85) colores 19% anillos 2% cascada 9% mutaciones 1% presion 19% eco 22% cauce 5% escarcha 22%
+      3:59 F177 D=7.85 (T +2.99) colores 13% anillos 2% cascada 9% mutaciones 1% presion 17% eco 21% cauce 4% escarcha 33%
+      4:27 F221 D=7.93 (T +3.07) colores 11% anillos 2% cascada 9% mutaciones 1% presion 17% eco 23% cauce 3% escarcha 34%
+      5:04 F265 D=8.33 (T +3.42) colores 23% anillos 2% cascada 8% mutaciones 1% presion 12% eco 17% cauce 8% escarcha 29%
+      6:33 F309 D=10.09 (T +5.09) colores 15% anillos 1% cascada 8% mutaciones 1% presion 13% eco 18% cauce 13% escarcha 31%
+      9:41 F353 D=19.16 (T +13.49) colores 19% anillos 0% cascada 9% mutaciones 5% presion 3% eco 6% cauce 32% escarcha 26%
+  hueco maximo entre compras que se sienten: 26.1 min (desde 1:31)  [max 30]  ok
+  hitos de Fundicion: red_auto F1 0:00, estratos_auto F2 0:58, escarcha_auto F3 1:58, fundicion_auto F4 2:00, compresiones F5 2:01, cristales_1e50 F16 2:12, termostato F164 3:46, lupa_auto F321 7:13, bifurcaciones_auto F370
+  lados al final: compactacion h, presion f, eco f, cristalografia f, abismo f; Optica {'lupa': 8, 'prisma': 7, 'espejo': 5, 'lente': 4} (+{'lupa': 2, 'prisma': 2, 'espejo': 2, 'lente': 2}); Refrigerante nv8
+  nunca enfria: Ignicion >= x1.4 del principal          > 14:10 (1.45x)  ok
+  siempre fuego: Ignicion mas tarde que el principal      10:39 (1.09x)  ok
+  bifurcacion compactacion: ganan los dos lados                     f+h  ok
+  bifurcacion presion: ganan los dos lados                          f+h  ok
+  bifurcacion eco: ganan los dos lados                              f+h  ok
+  bifurcacion cristalografia: ganan los dos lados                   f+h  ok
+  bifurcacion abismo: ganan los dos lados                           f+h  ok
