@@ -55,6 +55,19 @@ Leé solo el archivo del sistema que vas a tocar. Lo vigente HOY. Numeración: C
 - [capa3/pulido/motor.md](capa3/pulido/motor.md) — el Motor como página de la capa: secciones en PC y celular.
 - [capa3/pulido/ritmo.md](capa3/pulido/ritmo.md) — tabla de ritmo nueva y reglas del simulador (bots de control).
 
+## Capa 4 · Vacío (spec de diseño, todo detrás de la beta; leer solo el archivo del sistema que tocás)
+- [capa4/mapa.md](capa4/mapa.md) — resumen y decisiones, y cómo se entrelazan los recursos (fuentes y gastos).
+- [capa4/colapso.md](capa4/colapso.md) — entrada, Gravedad, Colapso con requisito creciente y Masa solar.
+- [capa4/tabla_periodica.md](capa4/tabla_periodica.md) — Núcleo, los 26 elementos, familias y qué da cada uno.
+- [capa4/vacio_pi.md](capa4/vacio_pi.md) — el Vacío, π, Radianes, las 5 geometrías y las reglas anti-trampas.
+- [capa4/espacio_tiempo.md](capa4/espacio_tiempo.md) — Pozo gravitatorio, velocidad de la luz y tiempo guardado.
+- [capa4/planetas.md](capa4/planetas.md) — 4 planetas sin inventario, órbitas de Kepler, resonancias y Cometa.
+- [capa4/nebulosa_constelacion.md](capa4/nebulosa_constelacion.md) — Nebulosa (Polvo, Vidrio, Telescopio) y Constelación (nivel estelar).
+- [capa4/endgame.md](capa4/endgame.md) — Criticalidad, Antiarena, Materia oscura y Expansión.
+- [capa4/logros.md](capa4/logros.md) — logros con recompensa en todas las capas: tipos y reglas.
+- [capa4/supernova.md](capa4/supernova.md) — Supernova, estética del vacío y puente a la Capa 5.
+- [capa4/ritmo.md](capa4/ritmo.md) — ritmo objetivo (15–20 h), reglas de balance y plan de implementación.
+
 ## No leer salvo pedido
 - `historial/` — PROGRESO viejo completo hasta la 1.0.
-- `../archivo/` — `DISENO_CAPA3.md` (diseño original entero de la Capa 3), `PULIDO_CAPA3.md` (pulido original sin adaptar), SPEC originales, guías, correcciones y actualizaciones ya aplicadas.
+- `../archivo/` — `DISENO_CAPA3.md` (diseño original entero de la Capa 3), `DISENO_CAPA4.md` (diseño entero de la Capa 4, ya partido en `capa4/`), `PULIDO_CAPA3.md` (pulido original sin adaptar), SPEC originales, guías, correcciones y actualizaciones ya aplicadas.

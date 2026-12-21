@@ -4,6 +4,25 @@
 
 Historia completa hasta la 1.0: `docs/historial/progreso_hasta_1.0.md` (no leer salvo pedido).
 
+## Capa 4 (Vacío, detrás de la beta; numeración 1/2/3/4)
+
+Diseño en `docs/capa4/` (mapa en `docs/INDICE.md`). Un prompt por conversación, en orden, probando con la partida real; la guía completa con cada prompt está en `Avalancha — Guía Capa 4.md` (raíz). Cada prompt: leer CLAUDE.md, PROGRESO.md y el doc del sistema; grafo primero; `graphify update .` al final.
+
+- [x] **0 · Diseño al repo** (Sonnet, medium): carpeta `src/capas/capa4/` vacía (sin entrada en `CAPAS` todavía: la suma el prompt 4 con su prestigio y estado), diseño partido en `docs/capa4/`, `DISENO_CAPA4.md` a `archivo/`.
+- [ ] **1 · Lámina de arte** (Opus, high): `docs/capa4/arte.md`, color de cuerpo negro, espectros, 3 maquetas de prueba; esperar OK.
+- [ ] **2 · Logros con recompensa, Capas 1–3** (Opus, xhigh): para todos; tabla de logros aprobada, simuladores recalibrados.
+- [ ] **3 · Simulador de la Capa 4** (Opus, xhigh): `sim_capa4.py` + config, geometrías medidas, bots de control y tramposos, tabla contra `ritmo.md`.
+- [ ] **4 · Entrada, Colapso y Gravedad** (Opus, xhigh): guardado con migración, cinemática, pantalla del Colapso.
+- [ ] **5 · Núcleo y tabla periódica** (Opus, xhigh): los 26 elementos.
+- [ ] **6 · Reskin de Capas 1–3, Constelación y Nebulosa** (Opus, high).
+- [ ] **7 · Planetas** (Opus, high): Kepler, resonancias, Cometa.
+- [ ] **8 · El Vacío, π y geometrías** (Opus, xhigh): reglas anti-trampas con test.
+- [ ] **9 · Espacio-tiempo** (Opus, xhigh): Pozo, luz, tiempo guardado.
+- [ ] **10 · Criticalidad y Antiarena** (Opus, high).
+- [ ] **11 · Materia oscura y Expansión** (Opus, high): y Colapso automático con el Cromo.
+- [ ] **12 · Supernova, logros, guías y balance** (Opus, xhigh): test de punta a punta contra `ritmo.md`.
+- [ ] **13 · Auditoría y publicación**: 13A auditoría (Opus, xhigh), 13B revisión visual y capturas (Opus, high), 13C abrir la capa a todos, changelog 3.0 y push a `main` (Sonnet, medium).
+
 ## Estado (2026-12-02)
 
 **2026-12-02, tres correcciones de la Capa 2 (rama `felipe/capa2-guias-barra`, sin push, esperando OK):** (1) la barra «VIENE DE … VA A» pasa a dos grupos con palabras («Se alimenta de: Cristales · Brasas · calor del Motor (×1,00)» / «Potencia a: la Arena»), números con unidad, tooltip de una frase por chip; no va si no tiene ningún número; capturas en `capturas/conexiones/`. (2) Hitos del Motor no abría en la PC: la tarjeta de la columna tapaba las pestañas (z-index); `tests/motor_hitos.test.ts`. (3) Guías de la Capa 2: 17 tarjetas `c2_*` (`GUIAS_C2` en `juego.svelte.ts`) con su página en la Ayuda (nuevas: Flujo, Hitos, Bifurcaciones, Óptica); las partidas avanzadas las ven al entrar a cada lugar, de a una; `tests/guias_capa3.test.ts`. Además: el calor de la pila ya corría en el núcleo en cualquier pantalla; el «0,00 K/s» era el ritmo pegado al equilibrio → ahora «en equilibrio (T_eq)»; y la Arena decía «Avalanchas +0 K/s» abajo de 1 K/s (formato sin decimales). Lo de la Capa 2 no pregunta `esBeta` (CLAUDE.md, desde la 2.0). `npm test` 912 en verde menos 1 timeout que ya falla igual en `master` en esta máquina (`hitos_fundicion` «vuelta completa», 5 s); tsc/svelte-check 0; build ok. Mirado en 1366×768 y 390×844, sin errores de consola. Falta: los golpes de calor de las avalanchas gigantes salen de la pila visual, que se pausa fuera de la Arena (bono chico; decidir si se modela en el núcleo).
