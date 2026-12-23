@@ -1260,9 +1260,9 @@
     "semantic_hash": ""
   },
   "PROGRESO.md": {
-    "mtime": 1798052641.8362222,
-    "seen": 1798052654.0825164,
-    "ast_hash": "a991895436c79a668a9794145b2e0d1e",
+    "mtime": 1798053601.798606,
+    "seen": 1798053611.6281767,
+    "ast_hash": "6bd227a07c32023b8afceb221e3f6937",
     "semantic_hash": ""
   },
   "README.md": {
@@ -2412,9 +2412,9 @@
     "semantic_hash": ""
   },
   "balance/config_capa4.json": {
-    "mtime": 1798052631.5669649,
-    "seen": 1798052654.0815167,
-    "ast_hash": "6ee850fdaf0dfdbac35627382da76529",
+    "mtime": 1798053597.8308475,
+    "seen": 1798053611.6266682,
+    "ast_hash": "5818f410f284d1cbe1676bd2009fecc8",
     "semantic_hash": ""
   },
   "balance/sim_capa4.py": {

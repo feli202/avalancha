@@ -294,8 +294,8 @@
   "vacio_exp": 0.5,
   "techo_tiempo_s": 3600,
   "tiempo_por_pulso_s": 60,
-  "suelta_N": 10,
-  "suelta_s": 120,
+  "suelta_N": 2,
+  "suelta_s": 8,
   "geometria_mult": {
    "cruz": 1.0,
    "espiral": 1.5,
