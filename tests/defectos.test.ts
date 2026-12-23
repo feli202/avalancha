@@ -16,7 +16,8 @@ const conDef = (s: State, actual: string, completos: string[] = []): State => ({
 function arena(): State {
   const s = estadoInicial(), a = SIM.arena
   return {
-    ...s, caudal: a.caudal, colores: [...a.colores], cascada: a.cascada, compresiones: a.compresiones, granos: 10 ** a.log_granos, tiempoCorrida: a.tiempo_corrida,
+    ...s, logros: Object.keys(CFG1.recompensas).filter((k) => k !== 'sinAmbar'), // los de la Arena, como el Player de sim_capa2.py
+    caudal: a.caudal, colores: [...a.colores], cascada: a.cascada, compresiones: a.compresiones, granos: 10 ** a.log_granos, tiempoCorrida: a.tiempo_corrida,
     mutaciones: { caudal: a.mut[0], colores: a.mut[1], expansion: a.mut[2], cascada: a.mut[3] },
     red: { ...s.red, ...SIM.red }, cristalesTotales: Decimal.pow10(SIM.ctot_log10),
     estratos: { ...s.estratos, abiertos: SIM.estratos.abiertos, s: [...SIM.estratos.s, 0, 0, 0, 0, 0], pres: [...SIM.estratos.pres, 0, 0, 0, 0, 0] },
@@ -35,7 +36,7 @@ describe('Defectos: las reglas y las recompensas hacen lo mismo que sim_capa2.py
 })
 
 describe('Defectos: cada regla', () => {
-  const s0 = arena()
+  const s0 = { ...arena(), logros: [] }
   it('Vacancia: Violeta se compra pero no suma, y el autocomprador no lo compra', () => {
     const v = conDef({ ...s0, energia: Decimal.pow10(300), coloresDesbloqueados: 4 }, 'vacancia')
     expect(valor(v).log10()).toBeCloseTo(valor({ ...s0, colores: [...s0.colores.slice(0, 3), 0] }).log10(), 9)
@@ -71,7 +72,7 @@ describe('Defectos: cada regla', () => {
 })
 
 describe('Defectos: cada recompensa (permanente, también fuera del Defecto)', () => {
-  const s0 = arena()
+  const s0 = { ...arena(), logros: [] }
   it('Vacancia: el hito de color ×4 → ×6', () => {
     const hitos = s0.colores.reduce((n, c) => n + Math.floor(c / CFG1.hito_colores.cada), 0)
     const pura = (s: State) => ({ ...s, cascada: 0 }) // la Cascada no depende de los colores; se saca para que la cuenta sea exacta

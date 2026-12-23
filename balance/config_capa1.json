@@ -5,32 +5,32 @@
   "granos_iniciales": 39,
   "infinito_log10": 308.2547,
 
-  "caudal": { "granos_base": 1, "mult_por_nivel": 2, "c0": 1.0, "g": 0.6, "s": 0.15 },
+  "caudal": { "granos_base": 1, "mult_por_nivel": 2, "c0": 1.0, "g": 0.6, "s": 0.18 },
 
   "colores": [
     { "id": "ambar",   "mult_por_nivel": 1.25, "c0": 1.0,  "g": 0.35, "s": 0.04, "desbloqueo_log10": 0 },
     { "id": "coral",   "mult_por_nivel": 1.5,  "c0": 4.0,  "g": 0.50, "s": 0.08, "desbloqueo_log10": 4 },
     { "id": "jade",    "mult_por_nivel": 2.0,  "c0": 9.0,  "g": 0.70, "s": 0.15, "desbloqueo_log10": 9 },
-    { "id": "violeta", "mult_por_nivel": 3.0,  "c0": 16.0, "g": 1.00, "s": 0.25, "desbloqueo_log10": 16 }
+    { "id": "violeta", "mult_por_nivel": 3.0,  "c0": 18.0, "g": 1.00, "s": 0.25, "desbloqueo_log10": 18 }
   ],
   "hito_colores": { "cada": 25, "mult": 4 },
 
   "anillos": { "granos_primer_anillo": 64, "mult_por_anillo": 1.10 },
 
-  "cascada": { "compresiones_para_desbloquear": 2, "c0": 40, "g": 6, "c_por_nivel": 0.04, "nivel_max": 10,
+  "cascada": { "compresiones_para_desbloquear": 2, "c0": 45, "g": 6, "c_por_nivel": 0.04, "nivel_max": 10,
                "exp_G": 0.478, "exp_penal": 0.131 },
 
   "compresion": {
-    "umbrales_log10": [10, 28, 36, 46, 56, 65, 80, 91, 102, 117, 148, 172, 205, 233, 253, 275, 295],
+    "umbrales_log10": [9, 26, 37, 46, 54, 63, 79, 89, 101, 111, 144, 167, 192, 228, 249, 281, 300],
     "densidad_por_nivel": 0.12
   },
 
   "mutaciones": {
     "compresiones_para_desbloquear": 5, "energia_para_desbloquear_log10": 120, "nivel_max": 5,
-    "caudal":    { "c0": 120, "g": 18, "por_nivel": 3, "efecto": "caudal x3 por nivel" },
-    "colores":   { "c0": 130, "g": 22, "por_nivel": 10, "efecto": "valor x10 por nivel" },
-    "expansion": { "c0": 125, "g": 20, "por_nivel": 0.02, "efecto": "+0.02 al mult de cada anillo por nivel" },
-    "cascada":   { "c0": 140, "g": 28, "por_nivel": 0.03, "efecto": "+0.03 a c por nivel (si Cascada >= 1)" }
+    "caudal":    { "c0": 123, "g": 18, "por_nivel": 3, "efecto": "caudal x3 por nivel" },
+    "colores":   { "c0": 133, "g": 22, "por_nivel": 10, "efecto": "valor x10 por nivel" },
+    "expansion": { "c0": 128, "g": 20, "por_nivel": 0.02, "efecto": "+0.02 al mult de cada anillo por nivel" },
+    "cascada":   { "c0": 143, "g": 28, "por_nivel": 0.03, "efecto": "+0.03 a c por nivel (si Cascada >= 1)" }
   },
 
   "autocompradores": { "caudal": 2, "ambar": 3, "coral": 3, "jade": 4, "violeta": 4, "compresion_auto": 6 },
@@ -49,6 +49,35 @@
   "logros": { "granos_pila": 100, "avalancha": 1000, "anillo": 10, "densidad": 2, "anillo_grande": 50,
               "avalancha_record": 1000000, "infinito_rapido_horas": 2,
               "alud": 10000, "anillo_medio": 25, "compresiones": 10, "corrida_rapida_min": 8, "densidad_alta": 3 },
+
+  "_recompensas": "lo que da cada logro (docs/capa1/interfaz.md): {efecto: valor}. _x y entre.*: multiplican; el resto suma; div.*: ordenes de magnitud que se restan al precio (o al umbral). Se leen con src/core/recompensas.ts y balance/recompensas.py",
+  "recompensas": {
+    "derrumbe": { "punado_granos": 5 },
+    "granos": { "produccion_x": 1.5 },
+    "avalancha": { "granos_arranque": 64 },
+    "colores": { "div.color3": 2 },
+    "hito": { "div.caudal": 1 },
+    "anillo": { "anillos": 1 },
+    "llena": { "caudal_x": 1.25 },
+    "alud": { "punado_mantener": 1 },
+    "compresion": { "auto_caudal": 1 },
+    "sinAmbar": { "div.color0": 2 },
+    "anilloMedio": { "div.cascada": 3 },
+    "mandala": { "produccion_x": 1.5 },
+    "cascada": { "cascada_c": 0.01 },
+    "diez": { "div.mutaciones": 3 },
+    "relampago": { "div.umbrales": 3 },
+    "piloto": { "ritmo_auto_x": 2 },
+    "mutacion": { "div.color1": 1 },
+    "densidad": { "densidad": 0.005 },
+    "anilloGrande": { "anillo_mult": 0.005 },
+    "record": { "fuera_horas": 2 },
+    "mutaciones": { "mutacion_max": 1 },
+    "densidadAlta": { "densidad": 0.005 },
+    "infinito": { "produccion_x": 1.5 }
+  },
+  "_umbrales_desde": "div.umbrales baja los umbrales de esta Compresion en adelante",
+  "umbrales_desde": 11,
 
   "_secretos": "Logros secretos (cosméticos: sim_capa1.py no los lee). api: nombre del logro oculto en Steam. recompensa: [tipo, id] de paletas.ts o de fondos; 'especial' no se elige.",
   "secretos": {

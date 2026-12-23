@@ -5,6 +5,7 @@ import Decimal from 'break_infinity.js'
 import { CFG1 } from '../capa1/config'
 import { CFG3 } from './config'
 import { maxCascada, maxMutacion } from '../capa1/formulas'
+import { bono } from '../../core/recompensas'
 import type { State } from '../../core/state'
 
 export type Hito = 'red_auto' | 'estratos_auto' | 'escarcha_auto' | 'fundicion_auto' | 'compresiones' | 'cristales_1e50' | 'termostato' | 'lupa_auto' | 'bifurcaciones_auto'
@@ -30,5 +31,8 @@ export function arranqueHitos(s: State): State {
 }
 
 /** Hito 16: cada vuelta arranca con 1e50 Cristales (también cuentan como totales de la vuelta, como en el simulador). */
-export const cristalesHito = (s: State): Partial<State> =>
-  tieneHito(s, 'cristales_1e50') ? { cristales: Decimal.pow10(CFG3.pulido.hitos_cristales_log10), cristalesTotales: Decimal.pow10(CFG3.pulido.hitos_cristales_log10) } : {}
+export const cristalesHito = (s: State): Partial<State> => {
+  if (!tieneHito(s, 'cristales_1e50')) return {}
+  const c = Decimal.pow10(CFG3.pulido.hitos_cristales_log10 + bono(s, 'cristales_arranque')) // Ignición: 1e100
+  return { cristales: c, cristalesTotales: c }
+}

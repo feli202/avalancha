@@ -10,6 +10,8 @@ import { ANILLO3, INFINITO, NIVEL_MAX_RED } from '../src/core'
 import { FONDOS } from '../src/render/paletas'
 
 const claves = Object.keys(LOGROS)
+/** Los de Cristalización sin aspecto. */
+const NUEVOS = ['romperInfinito', 'diezInfinitos', 'vacancia', 'dislocacion', 'macla', 'impureza']
 
 describe('logros', () => {
   it('son 23 (Infinito veloz pasó a secreto), con textos, escena y recompensa', () => {
@@ -19,7 +21,7 @@ describe('logros', () => {
       expect(ESCENAS[k], k).toBeDefined()
       expect(RECOMPENSA[k], k).toBeDefined()
     }
-    expect(Object.keys(RECOMPENSA).sort()).toEqual([...claves, ...Object.keys(LOGROS_C2)].sort())
+    expect(Object.keys(RECOMPENSA).sort()).toEqual([...claves, ...Object.keys(LOGROS_C2).filter((k) => !NUEVOS.includes(k))].sort())
   })
 
   it('las recompensas son 7 paletas (la octava, la de Infinito veloz, ahora es de un secreto), 8 efectos y 8 marcos, todas distintas y existentes', () => {
@@ -36,14 +38,15 @@ describe('logros', () => {
     }
   })
 
-  it('Capa 2: Primer Cristal y los 8 de la 1.2, con textos, escena y recompensa nueva que existe', () => {
+  it('Capa 2: Primer Cristal, los seis del comienzo y los 8 de la 1.2, con textos, escena y recompensa nueva que existe', () => {
     const c1 = Object.keys(LOGROS_C2)
-    expect(c1).toHaveLength(9)
+    expect(c1).toHaveLength(15)
     expect(CAPAS[1].logros).toEqual(c1)
     const todos: Record<string, string[]> = { paleta: Object.keys(PALETAS), efecto: EFECTOS, marco: MARCOS, fondo: FONDOS }
     const usados = new Set(claves.map((k) => RECOMPENSA[k].join(':')))
     for (const k of c1) {
       expect([es.logros.lista[k], en.logros.lista[k], ESCENAS[k]], k).not.toContain(undefined)
+      if (NUEVOS.includes(k)) continue // dan solo un efecto en el juego (tests/recompensas.test.ts)
       const [tipo, id] = RECOMPENSA[k]
       expect(todos[tipo], `${k}: ${tipo}:${id}`).toContain(id)
       expect(usados.has(`${tipo}:${id}`), `${tipo}:${id} repetido`).toBe(false)
@@ -65,8 +68,13 @@ describe('logros', () => {
     const red = Object.fromEntries([...ANILLO3].map((id) => [id, NIVEL_MAX_RED]))
     expect(ganados({ ...s, red: { ...s.red, ...red } })).toContain('anillo3')
     expect(ganados({ ...s, red: { ...s.red, ...red, [[...ANILLO3][0]]: NIVEL_MAX_RED - 1 } })).not.toContain('anillo3')
-    for (const d of ['fatiga', 'frontera', 'inclusion', 'vidrio'])
+    for (const d of ['vacancia', 'dislocacion', 'macla', 'impureza', 'fatiga', 'frontera', 'inclusion', 'vidrio'])
       expect(ganados({ ...s, defectos: { ...s.defectos, completos: [d] } })).toEqual([d])
+    expect(ganados({ ...s, red: { ...s.red, ruptura: 1 } })).toEqual(['romperInfinito'])
+    expect(ganados({ ...s, infinitos: 9 })).not.toContain('diezInfinitos')
+    expect(ganados({ ...s, infinitos: 10 })).toContain('diezInfinitos')
+    // Quien ya fundió (la Fundición reinicia la Capa 2) recibe los nuevos igual.
+    expect(ganados({ ...s, fuego: { ...s.fuego, fundiciones: 1 } })).toEqual(NUEVOS)
     expect(ganados({ ...s, cristalesTotales: INFINITO.div(10) })).not.toContain('finCapa')
     expect(ganados({ ...s, cristalesTotales: INFINITO })).toContain('finCapa')
   })

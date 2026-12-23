@@ -16,7 +16,7 @@ export interface Capa {
   sim: string
 }
 
-export const NUCLEO: readonly Clave[] = ['auto', 'automat', 'tiempoTotal', 'granosTotales', 'mejorCorrida', 'compresionesSinAmbar', 'relojAuto']
+export const NUCLEO: readonly Clave[] = ['auto', 'automat', 'logros', 'tiempoTotal', 'granosTotales', 'mejorCorrida', 'compresionesSinAmbar', 'relojAuto']
 
 export const CAPAS: readonly Capa[] = [
   { id: 1, nombre: 'Arena', prestigio: 'compresion', config: 'balance/config_capa1.json', docs: 'docs/capa1', sim: 'balance/sim_capa1.py',

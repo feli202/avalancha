@@ -72,7 +72,7 @@ for nombre, s8, Btot, pe, niveles in HORNO:
     F.horno.update(niveles); caliente(F)
     horno.append({'nombre': nombre, 's8': s8, 'Btot': Btot, 'estratos': pe, 'horno': dict(F.horno), 'vidrio_log': S3.vidrio_log(F, PH(s8)),
                   'T': F.T(), 'MB': F.MB(), 'flujo_x': F.flujo_x(), 'relic_x': F.relic_x(),
-                  'costos': {k: S3.costo_horno(k, F.horno[k]) for k in F.horno}})
+                  'costos': {k: S3.costo_horno(F, k, F.horno[k]) for k in F.horno}})
 ruta = os.path.join(os.path.dirname(__file__), '..', 'tests', 'fixtures', 'capa3_horno.json')
 with open(ruta, 'w', encoding='utf8') as f: json.dump(horno, f, ensure_ascii=False, indent=1)
 for c in horno: print(f"{c['nombre']:18s} log10 Vidrio/s {c['vidrio_log']:9.4f}  T {c['T']:8.2f}  M_B {c['MB']}  flujo x{c['flujo_x']:.4f}")

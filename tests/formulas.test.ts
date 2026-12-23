@@ -12,8 +12,8 @@ const cerca = (d: Decimal | number, esperado: number) =>
   expect(new Decimal(d).div(esperado).toNumber()).toBeCloseTo(1, 3)
 
 describe('costos', () => {
-  it('Caudal: 10, 100, 1000, 1000, 1e5, 1e6 (SPEC 4.2: exponente redondeado al entero más cercano)', () => {
-    const esperados = [10, 100, 1000, 1000, 1e5, 1e6]
+  it('Caudal: 10, 100, 1000, 1e4, 1e5, 1e6 (SPEC 4.2: exponente redondeado al entero más cercano)', () => {
+    const esperados = [10, 100, 1000, 1e4, 1e5, 1e6]
     esperados.forEach((e, n) => cerca(costoCaudal(n), e))
   })
   it('colores: 10^(c0 + g·n + s·n²/2)', () => {
@@ -22,26 +22,26 @@ describe('costos', () => {
     cerca(costoColor(0, 2), 100) // 1,78 → 1e2
     cerca(costoColor(1, 0), 1e4)
     cerca(costoColor(2, 2), 1e11) // 9 + 1,4 + 0,15·4/2 = 10,7 → 1e11
-    cerca(costoColor(3, 4), 1e22) // 16 + 4 + 0,25·16/2
+    cerca(costoColor(3, 4), 1e24) // 18 + 4 + 0,25·16/2
   })
   it('softcap más allá del Infinito (SPEC 4.11): por encima de 1e308 cada nivel ×10 el siguiente', async () => {
     const { costoMutacion, masAlla } = await import('../src/core')
-    // Mutación Colores: 130 + 22n. n = 8 → 1e306 (normal); n = 9 → 328 > 308 es n_1e308 (sin extra); después +1, +2…
-    expect([8, 9, 10, 11].map((n) => costoMutacion('colores', n).log10())).toEqual([306, 328, 351, 374])
-    expect(masAlla(con({ mutaciones: { caudal: 0, colores: 8, expansion: 0, cascada: 0 } }), 'mut_colores')).toBe(false)
-    expect(masAlla(con({ mutaciones: { caudal: 0, colores: 9, expansion: 0, cascada: 0 } }), 'mut_colores')).toBe(true)
-    expect(costoCaudal(40).log10()).toBe(Math.floor(1 + 0.6 * 40 + 0.075 * 1600 + 0.5)) // 145: por debajo, sin extra
+    // Mutación Colores: 133 + 22n. n = 7 → 1e287 (normal); n = 8 → 309 > 308 es n_1e308 (sin extra); después +1, +2…
+    expect([7, 8, 9, 10].map((n) => costoMutacion('colores', n).log10())).toEqual([287, 309, 332, 355])
+    expect(masAlla(con({ mutaciones: { caudal: 0, colores: 7, expansion: 0, cascada: 0 } }), 'mut_colores')).toBe(false)
+    expect(masAlla(con({ mutaciones: { caudal: 0, colores: 8, expansion: 0, cascada: 0 } }), 'mut_colores')).toBe(true)
+    expect(costoCaudal(40).log10()).toBe(Math.floor(1 + 0.6 * 40 + 0.09 * 1600 + 0.5)) // 169: por debajo, sin extra
   })
-  it('Cascada: 10^(40 + 6n)', () => {
-    cerca(costoCascada(0), 1e40)
-    cerca(costoCascada(3), 1e58)
+  it('Cascada: 10^(45 + 6n)', () => {
+    cerca(costoCascada(0), 1e45)
+    cerca(costoCascada(3), 1e63)
   })
   it('Mutaciones (SPEC 4.6)', () => {
-    cerca(costoMutacion('caudal', 0), 1e120)
-    cerca(costoMutacion('caudal', 1), 1e138)
-    cerca(costoMutacion('colores', 2), 1e174)
-    cerca(costoMutacion('expansion', 1), 1e145)
-    cerca(costoMutacion('cascada', 4), 1e252)
+    cerca(costoMutacion('caudal', 0), 1e123)
+    cerca(costoMutacion('caudal', 1), 1e141)
+    cerca(costoMutacion('colores', 2), 1e177)
+    cerca(costoMutacion('expansion', 1), 1e148)
+    cerca(costoMutacion('cascada', 4), 1e255)
   })
 })
 
@@ -96,7 +96,7 @@ describe('tienda', () => {
     cerca(s.energia, 2)
   })
   it('comprarMax compra todo lo que alcanza', () => {
-    const s = comprarMax(con({ energia: new Decimal(1200) }), 'caudal') // 10 + 100 + 1000 = 1110; el siguiente es otro 1000
+    const s = comprarMax(con({ energia: new Decimal(1200) }), 'caudal') // 10 + 100 + 1000 = 1110; el siguiente es 1e4
     expect(s.caudal).toBe(3)
     cerca(s.energia, 90)
   })
@@ -193,9 +193,9 @@ describe('Infinito (SPEC_CAPA1 §3 y §4, sin Romper)', () => {
 
 describe('Compresión', () => {
   it('umbrales fijos; después de la 17 no hay más', () => {
-    expect(puedeComprimir(con({ energia: new Decimal('9.9e9') }))).toBe(false)
-    expect(puedeComprimir(con({ energia: new Decimal('1e10') }))).toBe(true)
-    expect(puedeComprimir(con({ energia: new Decimal('1e27'), compresiones: 1 }))).toBe(false)
+    expect(puedeComprimir(con({ energia: new Decimal('9.9e8') }))).toBe(false)
+    expect(puedeComprimir(con({ energia: new Decimal('1e9') }))).toBe(true)
+    expect(puedeComprimir(con({ energia: new Decimal('1e25'), compresiones: 1 }))).toBe(false)
     expect(puedeComprimir(con({ energia: new Decimal('1e300'), compresiones: 17 }))).toBe(false)
   })
   it('reinicia la corrida y conserva lo permanente (SPEC 4.7)', () => {
@@ -210,7 +210,7 @@ describe('Compresión', () => {
       ...antes, compresiones: 2, energia: new Decimal(0), granos: 0, caudal: 0, colores: [0, 0, 0, 0], tiempoCorrida: 0,
       mejorCorrida: 600, // estadística: la corrida más corta hasta ahora
     })
-    const sinLlegar = con({ energia: new Decimal(9e9) })
+    const sinLlegar = con({ energia: new Decimal(9e8) })
     expect(comprimir(sinLlegar)).toBe(sinLlegar)
   })
 })

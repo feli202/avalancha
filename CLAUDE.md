@@ -22,7 +22,7 @@ Juego incremental web sobre una pila de arena abeliana. **Capa 1 = Arena, Capa 2
 - Somos dos: `git pull` al empezar, rama propia. `master` = código; `main` = solo la build publicada (skill `publicar-pages`). **Antes de cada push: decile a Feli cómo probarlo en local y esperá su OK.**
 
 ## Comandos (en esta máquina es `python`, no `python3`)
-`npm run dev` (http://localhost:5173) · `npm test` · `npm run test:capa2` (~45 s) · `npm run test:capa3` (~1,5 min; 3 fallos de ritmo conocidos) · `npm run typecheck` · `npx svelte-check` · `npm run build` · `python balance/sim_capa1.py|sim_capa2.py|sim_capa3.py`
+`npm run dev` (http://localhost:5173) · `npm test` · `npm run test:capa2` (~45 s) · `npm run test:capa3` (~10 min; 2 fallos de ritmo conocidos) · `npm run typecheck` · `npx svelte-check` · `npm run build` · `python balance/sim_capa1.py|sim_capa2.py|sim_capa3.py`
 
 Skills: `balance`, `publicar-pages`, `zip-itch` (`.claude/skills/`).
 

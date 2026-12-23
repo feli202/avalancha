@@ -37,29 +37,31 @@ Estadísticas (estilo AD): desglose de log10 V por fuente (`desglose.ts`).
 
 | Hito | 15 s | 60 s | 5 min |
 |---|---|---|---|
-| Segundo Infinito | 0,89 h | 1,03 h | 2,00 h |
-| Romper el Infinito | 1,39 h | 1,70 h | 3,67 h |
-| Estratos (primero abierto) | 1,89 h | 2,55 h | 6,17 h |
-| Memoria completa | 2,56 h | 3,71 h | 10,51 h |
-| Vacancia | 2,60 h | 3,74 h | 10,54 h |
-| Dislocación | 4,27 h | 5,10 h | 11,68 h |
-| Macla | 4,96 h | 5,75 h | 12,28 h |
-| Impureza | 6,00 h | 7,04 h | 13,54 h |
-| **Fin 1.1** | **7,32 h** | 8,50 h | 14,98 h |
-| Fatiga | 9,73 h | 10,81 h | 17,29 h |
-| Frontera | 13,23 h | 14,29 h | 20,83 h |
-| Inclusión | 13,44 h | 14,37 h | 20,93 h |
-| Vidrio | 13,89 h | 15,41 h | 21,99 h |
-| **Fin de la capa** | **14,12 h** | 15,64 h | 22,21 h |
+| Segundo Infinito | 0,38 h | 0,57 h | 1,50 h |
+| Romper el Infinito | 0,38 h | 0,57 h | 1,50 h |
+| Estratos (primero abierto) | 0,61 h | 1,00 h | 2,83 h |
+| Memoria completa | 1,18 h | 1,82 h | 5,09 h |
+| Vacancia | 1,29 h | 1,92 h | 5,17 h |
+| Dislocación | 4,68 h | 5,30 h | 8,48 h |
+| Macla | 4,70 h | 5,31 h | 8,50 h |
+| Impureza | 6,41 h | 7,02 h | 10,18 h |
+| **Fin 1.1** | **7,37 h** | 7,99 h | 11,14 h |
+| Fatiga | 11,01 h | 11,47 h | 14,63 h |
+| Frontera | 13,87 h | 14,43 h | 17,76 h |
+| Inclusión | 13,87 h | 14,43 h | 17,76 h |
+| Vidrio | 13,87 h | 14,43 h | 17,86 h |
+| **Fin de la capa** | **14,16 h** | 14,71 h | 17,90 h |
 
-Medida con la Escarcha con Punto de ruptura recalibrada (2026-11-25, [escarcha.md](escarcha.md)): 42 rupturas (39 a 60 s, 37 a 5 min), hueco máximo entre compras 30,2 min (< 40; el de 5 min tiene 100 min, sin test); el núcleo real da 9,86 / 12,98 / 13,27 / 13,86 / 14,01 h. Ganar un Defecto cuenta como compra. 2026-11-28: Defectos nv2/nv3 bajados a 1e14/1e19; la columna de 15 s es la nueva (hueco 31,0 min), las de 60 s y 5 min son de antes (sin volver a medir); el núcleo real (`test:capa2`) termina la capa a 13,74 h. 2026-11-30: Engarces nueva (2/3/3/3 engarces; nv3 dos reliquias a elegir, nv4 una de cada tipo): la columna de 15 s es la nueva; una de cada tipo reparte las reliquias y la capa tarda ~14 min más.
+**2026-12-23, con las recompensas de los logros** (tabla de arriba): 34 rupturas a 15 s, hueco máximo entre compras 31,5 min (80 min a los 5 min); el núcleo real da 10,85 / 13,32 / 13,32 / 13,32 / 13,62 h de Fatiga al fin. El arranque es más rápido a propósito (decisión de Feli: Cristales ×2 y el anillo 2 ÷10 no dejan estirarlo sin romper el resto) y Frontera, Inclusión y Vidrio caen casi juntos: con la Escarcha y Defectos II los logros los abren en cadena.
+
+Medida anterior, con la Escarcha con Punto de ruptura recalibrada (2026-11-25, [escarcha.md](escarcha.md)): 42 rupturas (39 a 60 s, 37 a 5 min), hueco máximo entre compras 30,2 min (< 40; el de 5 min tiene 100 min, sin test); el núcleo real da 9,86 / 12,98 / 13,27 / 13,86 / 14,01 h. Ganar un Defecto cuenta como compra. 2026-11-28: Defectos nv2/nv3 bajados a 1e14/1e19; la columna de 15 s es la nueva (hueco 31,0 min), las de 60 s y 5 min son de antes (sin volver a medir); el núcleo real (`test:capa2`) termina la capa a 13,74 h. 2026-11-30: Engarces nueva (2/3/3/3 engarces; nv3 dos reliquias a elegir, nv4 una de cada tipo): la columna de 15 s es la nueva; una de cada tipo reparte las reliquias y la capa tarda ~14 min más.
 
 Peso de cada fuente en log10 V:
 
 | | Colores | Anillos | Cascada | Mutaciones | **Presión** | Eco | Cauce | Escarcha |
 |---|---|---|---|---|---|---|---|---|
-| Fin 1.1 | 19 % | 2 % | 4 % | 0 % | **58 %** | 13 % | 5 % | — |
-| Fin capa | 13 % | 1 % | 2 % | 0 % | **66 %** | 9 % | 4 % | 5 % |
+| Fin 1.1 | 20 % | 2 % | 4 % | 1 % | **58 %** | 13 % | 2 % | — |
+| Fin capa | 17 % | 1 % | 2 % | 0 % | **64 %** | 6 % | 4 % | 6 % |
 
 (La Escarcha medida en el instante del último Infinito, justo después de romperse; a mitad de su ciclo pesa mucho más, ver [escarcha.md](escarcha.md).)
 
@@ -69,13 +71,13 @@ Notas que siguen vigentes:
 - El jugador de 5 min queda muy atrás porque hasta Memoria nv4 cada Infinito espera a que mire (decisión del usuario: no hay Memoria más barata).
 - Abrir un estrato multiplica la producción al instante: E1 ×1e2,3 … E8 ×1e113,4 (mínimo pedido ×100).
 - El softcap casi no mueve la capa (frena Mutaciones y colores altos en Defectos largos, ~0,1 h cada uno).
-- La segunda corrida (~1 h) es intencional: enseña que volver a empezar ahora es rápido.
+- La segunda corrida (~25 min; ~1 h antes de los logros) es intencional: enseña que volver a empezar ahora es rápido.
 
 ## Test de balance (`tests/balance_capa2.test.ts`, "lento": `npm run test:capa2`)
 
 Núcleo real con el bot de `sim_capa2.py` (15 s, pasos 0,5/1/2 s), ±10 %:
-- La columna de 15 s entera; Estratos nunca antes que Romper.
-- Fin de la capa en 14–16 h; ninguna fuente de log V > 65 % al final.
+- La columna de 15 s entera (los de Dislocación en adelante, contra los tiempos de antes de los logros); Estratos nunca antes que Romper.
+- Fin de la capa en 13,5–16 h; ninguna fuente de log V > 65 % al final.
 - El bot rompe la Escarcha al llegar al Punto de ruptura (o Deshielo) y gasta Esquirlas en lo más barato entre Crecimiento, Brillo, Umbral y pulir una pieza engarzada.
 - Hueco máximo entre compras (desde la hora 1,5) < 40 min.
 - 12 h offline < 12 h activas.
@@ -99,7 +101,7 @@ El bot del Infinito automático usa el modo "óptimo" (salió de la interfaz; el
 
 - El bot elige con reglas simples; una persona irá algo más rápido o más lento.
 - Corridas del final de 30–60 min. Si se sienten largas: bajar `cristales.blando_factor` y recalibrar `escarcha.g_por_presion`.
-- Frontera e Inclusión quedan a ~30 min una de otra (se separan subiendo el requisito de Inclusión).
+- Frontera, Inclusión y Vidrio caen casi a la vez (se separan subiendo el requisito de Inclusión y Vidrio).
 
 ## Ganchos para la Capa 3
 

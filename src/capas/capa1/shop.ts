@@ -6,6 +6,7 @@ import {
 } from './formulas'
 import { desborde, extraLiberado, metamorfosis } from '../capa3/fuego'
 import { colorSX, sinMutaciones } from '../capa2/defectos'
+import { bono } from '../../core/recompensas'
 import type { State } from '../../core/state'
 
 /** `color0`…`color3` siguen el orden de CFG1.colores. */
@@ -34,7 +35,7 @@ const maxDe = (s: State, id: ItemId) => (id === 'cascada' && desborde(s) ? maxCa
 export const limite = (s: State, id: ItemId) => (id === 'cascada' ? limiteCascada(s) : mutDe(id) ? limiteMutacion(s) : Infinity)
 
 export const costo = (s: State, id: ItemId): Decimal =>
-  Decimal.pow10(precioArenaLog10(expDe(s, id), nivel(s, id)) + extraLiberado(nivel(s, id), maxDe(s, id)))
+  Decimal.pow10(precioArenaLog10(expDe(s, id), nivel(s, id), bono(s, `div.${mutDe(id) ? 'mutaciones' : id}`)) + extraLiberado(nivel(s, id), maxDe(s, id)))
 
 /** El próximo nivel ya cuesta más de 1e308: corre el softcap (cada nivel más, ×10). La tienda lo marca. */
 export const masAlla = (s: State, id: ItemId) => masAllaDelInfinito(expDe(s, id), nivel(s, id))
@@ -70,11 +71,14 @@ export const puedeComprar = (s: State, id: ItemId) =>
 export const comprar = (s: State, id: ItemId): State =>
   puedeComprar(s, id) ? aplicar({ ...s, energia: s.energia.sub(costo(s, id)) }, id) : s
 
+/** Niveles de una compra al máximo, como mucho: con Energía sin límite (muy pasada la Ignición) no se traba; lo que falta, en la próxima. */
+export const MAX_COMPRAS = 5000
+
 /** Compra todos los niveles que se puedan pagar ("Máx"). */
 export function comprarMax(s: State, id: ItemId): State {
   if (!puedeComprar(s, id)) return s
   // Lo único que cambia la disponibilidad al subir niveles es el nivel máximo: se revisa una vez, no por nivel (I8).
-  const tope = limite(s, id)
+  const tope = Math.min(limite(s, id), nivel(s, id) + MAX_COMPRAS)
   let energia = s.energia
   let t = s
   for (let c = costo(t, id); nivel(t, id) < tope && energia.gte(c); c = costo(t, id)) {

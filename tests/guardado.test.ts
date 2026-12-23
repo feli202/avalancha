@@ -10,7 +10,7 @@ import guardadoCapa1 from './fixtures/guardado_capa1_infinito.json'
 import MITAD_CAPA2 from './fixtures/mitad_capa2.json?raw'
 
 const partida = (estado: State): Partida =>
-  ({ estado, guardadoEn: 1.7e12, vistos: { tienda: true }, record: 12345, logros: { derrumbe: true } })
+  ({ estado: { ...estado, logros: ['derrumbe'] }, guardadoEn: 1.7e12, vistos: { tienda: true }, record: 12345, logros: { derrumbe: true } })
 
 /** Un jugador que compra todo lo que puede cada 15 s, con pasos de 50 ms como el juego. */
 function jugar(s: State, segundos: number): State {
@@ -236,7 +236,7 @@ describe('versión 2 sin logros', () => {
     const d = JSON.parse(serializar(p))
     delete d.logros
     d.version = 2
-    expect(deserializar(JSON.stringify(d))).toEqual({ ...p, logros: {} })
+    expect(deserializar(JSON.stringify(d))).toEqual({ ...p, logros: {}, estado: { ...p.estado, logros: [] } })
   })
 })
 
@@ -284,7 +284,7 @@ describe('rangos al importar (M5) y exportar grande (M7)', () => {
     expect(e.energia.toNumber()).toBe(0)
     expect(e.cascada).toBe(CFG1.cascada.nivel_max)
   })
-  it('un estado válido no cambia', () => { const s = jugar(estadoInicial(), 120); expect(deserializar(serializar(partida(s))).estado).toEqual(s) })
+  it('un estado válido no cambia', () => { const s = jugar(estadoInicial(), 120); expect(deserializar(serializar(partida(s))).estado).toEqual({ ...s, logros: ['derrumbe'] }) })
   it('exporta un guardado de 300 KB', () => {
     const grande = { ...p, vistos: Object.fromEntries(Array.from({ length: 20000 }, (_, i) => [`clave${i}`, true])) }
     expect(importar(exportar(grande))).toEqual(grande)

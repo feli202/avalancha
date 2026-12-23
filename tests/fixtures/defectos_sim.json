@@ -43,54 +43,54 @@
    "nombre": "sin Defecto",
    "defecto": "",
    "hechos": [],
-   "D": 3.12,
-   "logV": 85.68762554876237,
-   "lograte": 293.7319597564889,
+   "D": 3.13,
+   "logV": 85.89363631969451,
+   "lograte": 295.8588335151692,
    "costo_violeta_log10": 159
   },
   {
    "nombre": "en vacancia",
    "defecto": "vacancia",
    "hechos": [],
-   "D": 3.12,
-   "logV": 70.77192791584454,
-   "lograte": 247.19498314178526,
+   "D": 3.13,
+   "logV": 70.97793868677668,
+   "lograte": 249.17269992413637,
    "costo_violeta_log10": 159
   },
   {
    "nombre": "en dislocacion",
    "defecto": "dislocacion",
    "hechos": [],
-   "D": 3.12,
-   "logV": 78.13418114876237,
-   "lograte": 270.1652132284889,
+   "D": 3.13,
+   "logV": 78.2728133196945,
+   "lograte": 272.00565752516917,
    "costo_violeta_log10": 159
   },
   {
    "nombre": "en macla",
    "defecto": "macla",
    "hechos": [],
-   "D": 2.652,
-   "logV": 81.68762554876237,
-   "lograte": 243.02215099966807,
+   "D": 2.6605,
+   "logV": 81.89363631969451,
+   "lograte": 244.8897712630726,
    "costo_violeta_log10": 159
   },
   {
    "nombre": "en impureza",
    "defecto": "impureza",
    "hechos": [],
-   "D": 3.12,
-   "logV": 61.14803685244711,
-   "lograte": 208.254374979635,
+   "D": 3.13,
+   "logV": 61.35404762337925,
+   "lograte": 210.13585285135215,
    "costo_violeta_log10": 159
   },
   {
    "nombre": "en fatiga",
    "defecto": "fatiga",
    "hechos": [],
-   "D": 3.12,
-   "logV": 85.68762554876237,
-   "lograte": 292.2319597564889,
+   "D": 3.13,
+   "logV": 85.89363631969451,
+   "lograte": 294.3588335151692,
    "costo_violeta_log10": 159
   },
   {
@@ -98,26 +98,26 @@
    "defecto": "frontera",
    "hechos": [],
    "D": 1.0,
-   "logV": 85.68762554876237,
-   "lograte": 112.07419359311265,
+   "logV": 85.89363631969451,
+   "lograte": 112.90538815421988,
    "costo_violeta_log10": 159
   },
   {
    "nombre": "en inclusion",
    "defecto": "inclusion",
    "hechos": [],
-   "D": 3.12,
-   "logV": 77.85762554876237,
-   "lograte": 269.3023597564889,
+   "D": 3.13,
+   "logV": 78.06363631969451,
+   "lograte": 271.3509335151692,
    "costo_violeta_log10": 159
   },
   {
    "nombre": "en vidrio",
    "defecto": "vidrio",
    "hechos": [],
-   "D": 3.12,
-   "logV": 66.93762554876237,
-   "lograte": 235.23195975648886,
+   "D": 3.13,
+   "logV": 67.14363631969451,
+   "lograte": 237.17133351516918,
    "costo_violeta_log10": 159
   },
   {
@@ -126,9 +126,9 @@
    "hechos": [
     "vacancia"
    ],
-   "D": 3.12,
-   "logV": 86.92026436215214,
-   "lograte": 297.57779285426494,
+   "D": 3.13,
+   "logV": 87.12627513308428,
+   "lograte": 299.7169930010792,
    "costo_violeta_log10": 159
   },
   {
@@ -137,9 +137,9 @@
    "hechos": [
     "dislocacion"
    ],
-   "D": 3.12,
-   "logV": 86.0048573401611,
-   "lograte": 294.7217229456529,
+   "D": 3.13,
+   "logV": 86.21701518319814,
+   "lograte": 296.8710093579356,
    "costo_violeta_log10": 159
   },
   {
@@ -148,9 +148,9 @@
    "hechos": [
     "macla"
    ],
-   "D": 3.12,
-   "logV": 85.68762554876237,
-   "lograte": 293.7319597564889,
+   "D": 3.13,
+   "logV": 85.89363631969451,
+   "lograte": 295.8588335151692,
    "costo_violeta_log10": 147
   },
   {
@@ -159,9 +159,9 @@
    "hechos": [
     "impureza"
    ],
-   "D": 3.12,
-   "logV": 86.36141154876238,
-   "lograte": 295.83417207648887,
+   "D": 3.13,
+   "logV": 86.56742231969451,
+   "lograte": 297.9677836951692,
    "costo_violeta_log10": 159
   },
   {
@@ -170,9 +170,9 @@
    "hechos": [
     "fatiga"
    ],
-   "D": 3.12,
-   "logV": 85.68762554876237,
-   "lograte": 293.7319597564889,
+   "D": 3.13,
+   "logV": 85.89363631969451,
+   "lograte": 295.8588335151692,
    "costo_violeta_log10": 159
   },
   {
@@ -181,9 +181,9 @@
    "hechos": [
     "frontera"
    ],
-   "D": 3.3200000000000003,
-   "logV": 85.68762554876237,
-   "lograte": 310.86948486624135,
+   "D": 3.33,
+   "logV": 85.89363631969451,
+   "lograte": 313.0375607791081,
    "costo_violeta_log10": 159
   },
   {
@@ -192,9 +192,9 @@
    "hechos": [
     "inclusion"
    ],
-   "D": 3.12,
-   "logV": 85.68762554876237,
-   "lograte": 293.7319597564889,
+   "D": 3.13,
+   "logV": 85.89363631969451,
+   "lograte": 295.8588335151692,
    "costo_violeta_log10": 159
   },
   {
@@ -203,9 +203,9 @@
    "hechos": [
     "vidrio"
    ],
-   "D": 3.12,
-   "logV": 85.68762554876237,
-   "lograte": 293.7319597564889,
+   "D": 3.13,
+   "logV": 85.89363631969451,
+   "lograte": 295.8588335151692,
    "costo_violeta_log10": 159
   },
   {
@@ -216,9 +216,9 @@
     "macla",
     "vacancia"
    ],
-   "D": 3.12,
-   "logV": 62.081588050540724,
-   "lograte": 211.16705471768705,
+   "D": 3.13,
+   "logV": 62.29374589357777,
+   "lograte": 213.07710843707352,
    "costo_violeta_log10": 147
   },
   {
@@ -227,9 +227,9 @@
    "hechos": [
     "frontera"
    ],
-   "D": 2.822,
-   "logV": 81.68762554876237,
-   "lograte": 256.9090473429577,
+   "D": 2.8305,
+   "logV": 81.89363631969451,
+   "lograte": 258.8116894374207,
    "costo_violeta_log10": 159
   }
  ]

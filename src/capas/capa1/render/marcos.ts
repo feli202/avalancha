@@ -151,6 +151,17 @@ export function marco(g: Ctx, id: string, c: number, r: number, color: string, u
         g.beginPath(); g.arc(c, c, R(1.07), m + 0.03, a1); g.stroke()
       }
       break
+    case 'alas': // «Fénix»: un círculo y, a cada lado, siete plumas que se abren hacia arriba, más largas las del medio
+      circulo(g, c, R(1.05))
+      for (const lado of [-1, 1])
+        for (let j = 0; j < 7; j++) {
+          const a = -Math.PI / 2 + lado * (0.75 + j * 0.2), l = 0.1 + 0.16 * Math.sin(((j + 1) / 8) * Math.PI), b = a - lado * 0.22
+          g.lineWidth = 2.5 - j * 0.2
+          g.beginPath(); g.moveTo(c + Math.cos(a) * R(1.07), c + Math.sin(a) * R(1.07))
+          g.quadraticCurveTo(c + Math.cos(a) * R(1.07 + l * 0.7), c + Math.sin(a) * R(1.07 + l * 0.7), c + Math.cos(b) * R(1.07 + l), c + Math.sin(b) * R(1.07 + l))
+          g.stroke()
+        }
+      break
   }
 
   g.globalAlpha = 1

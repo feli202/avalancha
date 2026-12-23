@@ -19,7 +19,7 @@ import {
 } from '../src/core'
 import { deserializar, importar, serializar } from '../src/guardado/guardado'
 import L2 from '../balance/config_capa3.json'
-import { esquirlas, tienda } from './bot'
+import { LOGROS_ARENA, conLogros, esquirlas, tienda } from './bot'
 
 const lento = import.meta.env.MODE !== 'lento'
 const H = 3600
@@ -46,9 +46,9 @@ function pesos(p: Record<string, number>): Record<string, number> {
 }
 
 /** siguiente_fuego: el nodo de fuego más barato que falta (empate: el orden de la tabla). */
-const siguienteFuego = (s: State) => NODOS_FUEGO.filter((k) => !tieneFuego(s, k)).sort((a, b) => precioFuego(a) - precioFuego(b))[0] as string | undefined
+const siguienteFuego = (s: State) => NODOS_FUEGO.filter((k) => !tieneFuego(s, k)).sort((a, b) => precioFuego(a, s) - precioFuego(b, s))[0] as string | undefined
 /** Hay un nodo de fuego pagable esperando que su nodo llegue a nv4 en esta vuelta. */
-const pendiente = (s: State) => { const k = siguienteFuego(s); return !!k && precioFuego(k) <= s.fuego.brasas && nivelRed(s, k) < 4 }
+const pendiente = (s: State) => { const k = siguienteFuego(s); return !!k && precioFuego(k, s) <= s.fuego.brasas && nivelRed(s, k) < 4 }
 
 export type Bot = 'normal' | 'nunca_enfria' | 'siempre_fuego'
 export interface Vuelta { nF: number; t0: number; dur: number }
@@ -81,7 +81,7 @@ function picoObjetivo(s: State, qm: number) {
  * (pico_objetivo; sin Termostato solo cuando mira), la Lupa, el Espejo en Densidad ígnea, los lados de las bifurcaciones (al fundir,
  * gratis), Horno y Óptica con Vidrio, Geoda y Refrigerante. `bot`: el principal o los de control del simulador. */
 export function jugar2(revisa = 15, tmax = 14 * H, antesDeFundir?: (s: State, t: number) => void, bot: Bot = 'normal'): Partida2 {
-  let s: State = importar(REAL).estado
+  let s: State = { ...importar(REAL).estado, logros: [...LOGROS_ARENA, ...Object.keys(CFG2.recompensas)] } // como sim_capa3.py
   s = {
     ...s,
     // las mejoras de la Escarcha las compra el bot; Calentar / Enfriar y la Lupa también (el Termostato y la Lupa solos del juego usan
@@ -131,7 +131,7 @@ export function jugar2(revisa = 15, tmax = 14 * H, antesDeFundir?: (s: State, t:
   const lados = (x: State): string[] => {
     const B = PU.bifurcaciones
     const espera = (costo: number, tengo: number, ritmo: number) => (ritmo > -Infinity ? costo - Math.max(tengo, ritmo) : Infinity)
-    const cv = Math.min(...MEJORAS_HORNO.map((k) => costoHornoLog10(k, x.fuego.horno[k])), ...PIEZAS.filter((p) => piezaAbierta(x, p)).map((p) => costoPieza(x, p).vidrioLog10))
+    const cv = Math.min(...MEJORAS_HORNO.map((k) => costoHornoLog10(k, x.fuego.horno[k], x)), ...PIEZAS.filter((p) => piezaAbierta(x, p)).map((p) => costoPieza(x, p).vidrioLog10))
     const ce = Math.min(costoRefrigeranteLog10(x.fuego.refrigerante), ...(x.escarcha.abierta ? MEJORAS_ESCARCHA.map((k) => costoMejoraEscarchaLog10(k, x.escarcha.mejoras[k], escarchaEterna(x))) : []))
     const valor: Record<Bifurcacion, [number, number]> = {
       compactacion: [(RF.compactacion.densidad_x - 1) * (x.fuego.tMax - 300) * TP.densidad_por_K, B.compactacion.densidad_por_logX * x.escarcha.logX],
@@ -170,7 +170,7 @@ export function jugar2(revisa = 15, tmax = 14 * H, antesDeFundir?: (s: State, t:
   vuelta: while (t < tmax) {
     // ---- fundir (y, gratis al empezar la vuelta, los lados elegidos al final de la anterior)
     antesDeFundir?.(s, t)
-    s = fundir(s)
+    s = conLogros(fundir(conLogros(s)))
     marca(`Fundicion ${s.fuego.fundiciones}`)
     for (const [h, n] of Object.entries(HITOS)) if (n === s.fuego.fundiciones) marca(`hito ${h}`)
     for (const k of BIFURCACIONES) if (ladoHielo(s, k) !== hielo.includes(k)) s = cambiarLado(s, k)
@@ -238,19 +238,19 @@ export function jugar2(revisa = 15, tmax = 14 * H, antesDeFundir?: (s: State, t:
       if (!abandono && n <= 1 && (!ultima || !def || ultimaDefecto)) { ultima = antes; ultimaDefecto = !!def } // para el desglose: mejor una corrida sin Defecto
       if (s.relicario.pendiente) s = elegirSola(s)
       if (!fusionAutomatica(s)) s = equiparMejores(fusionarTodo(s))
-      s = tienda(s, t, [])
+      s = conLogros(tienda(s, t, []))
       const m0 = Object.values(s.escarcha.mejoras).reduce((a, b) => a + b, 0)
       s = esquirlas(s, t, [], (w.escarcha ?? 0) > OBJ) // sin Fulgor si la escarcha ya pesa de más
       if (tieneFuego(s, 'frio') && Object.values(s.escarcha.mejoras).reduce((a, b) => a + b, 0) > m0) sentidas.push(t) // eternas: se sienten
       if (primero) { s = lupa(repartoBot(s), false); primero = false }
       // comprar: nodos de fuego (con el nodo en nv4), Horno y Óptica con Vidrio (lo más barato primero; el Espejo con una parte de
       // las Brasas), Geoda con las Brasas que sobran y Refrigerante con hasta la mitad de las Esquirlas
-      for (let k = siguienteFuego(s); k && precioFuego(k) <= s.fuego.brasas && nivelRed(s, k) >= 4; k = siguienteFuego(s)) {
-        s = comprarFuego(s, k)
+      for (let k = siguienteFuego(s); k && precioFuego(k, s) <= s.fuego.brasas && nivelRed(s, k) >= 4; k = siguienteFuego(s)) {
+        s = conLogros(comprarFuego(s, k))
         marca(`fuego ${k}`)
       }
       for (;;) {
-        const ops: { c: number; nombre: string; hacer: (x: State) => State }[] = MEJORAS_HORNO.map((k) => ({ c: costoHornoLog10(k, s.fuego.horno[k]), nombre: `Horno ${k}`, hacer: (x: State) => mejorarHorno(x, k) }))
+        const ops: { c: number; nombre: string; hacer: (x: State) => State }[] = MEJORAS_HORNO.map((k) => ({ c: costoHornoLog10(k, s.fuego.horno[k], s), nombre: `Horno ${k}`, hacer: (x: State) => mejorarHorno(x, k) }))
         for (const p of PIEZAS) {
           if (!piezaAbierta(s, p)) continue
           const c = costoPieza(s, p)
@@ -266,7 +266,7 @@ export function jugar2(revisa = 15, tmax = 14 * H, antesDeFundir?: (s: State, t:
         marca(o.nombre)
       }
       if (nivelOptica(s, 'espejo') && tieneFuego(s, 'compactacion')) s = apuntarEspejo(s, 'compactacion') // el bot copia Densidad ígnea
-      const sig = siguienteFuego(s), guarda = sig ? precioFuego(sig) : 0
+      const sig = siguienteFuego(s), guarda = sig ? precioFuego(sig, s) : 0
       while (s.escarcha.abierta && s.fuego.brasas - costoEsquirla(s, 'geoda') >= guarda) {
         s = comprarEsquirla(s, 'geoda')
         marca(`Esquirlas geoda nv${s.fuego.compras.geoda}`)

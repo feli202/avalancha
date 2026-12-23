@@ -3,7 +3,7 @@
 import {
   AUTOS_BETA, CFG1, CFG2, CFG3, CARGAS, COMPRAS_ESQUIRLAS, HITOS, DEFECTOS, DEFECTOS_11, ESTRATOS, MEJORAS_HORNO, MUTACIONES, NIVEL_MAX_RED,
   NODOS, NODOS_FUEGO, POR_MEMORIA, SECTORES, TIPOS, baseAnillo, hayEstratos, hitoColor, hitoCristales, ignicion,
-  infinitoRoto, metaLog10, puedeFundir, tieneFuego, BIFURCACIONES, LISTA_HITOS, proximoHito, type State,
+  bono, infinitoRoto, metaLog10, precioFuego, puedeFundir, topeHoras, umbralDe, tieneFuego, BIFURCACIONES, LISTA_HITOS, proximoHito, type State,
 } from '../core'
 import { txt } from '../strings'
 import { capasVisibles, type CapaId } from './logros'
@@ -95,19 +95,19 @@ const lista = (xs: string[]) => xs.join(' · ')
 /** Los números de los textos, ya escritos: todos de config o del núcleo. */
 export function valores(s: State): Record<string, string> {
   const C = CFG1, R1 = CFG2, F = CFG3, M = C.mutaciones, U = C.compresion.umbrales_log10
-  const precios = NODOS_FUEGO.map((id) => F.red_fuego[id].precio)
+  const precios = NODOS_FUEGO.map((id) => precioFuego(id, s))
   const metas = DEFECTOS.map((id) => metaLog10(id))
   const autos = Object.values(C.autocompradores)
   const brasasCarga = F.defectos.brasas_por_carga.slice(2)
   return {
     // Capa 1
-    k: d(C.K_derrumbes_por_grano), punado: d(C.punado.granos), punadoS: d(C.punado.max_por_segundo),
+    k: d(C.K_derrumbes_por_grano), punado: d(C.punado.granos + bono(s, 'punado_granos')), punadoS: d(C.punado.max_por_segundo),
     tienda: d(C.revelado.tienda), caudalX: d(C.caudal.mult_por_nivel), caudalBase: d(C.caudal.granos_base),
     ambarE: d(C.revelado.ambar), hitoCada: d(C.hito_colores.cada), hitoX: d(hitoColor(s)),
     colores: lista(C.colores.slice(0, Math.max(1, s.coloresDesbloqueados)).map((c, i) => `${txt.colores[i]} ×${d(c.mult_por_nivel)}`)),
     anilloG: d(C.anillos.granos_primer_anillo), anilloX: d(baseAnillo(s)),
     compE: e(C.revelado.compresion_log10), densComp: d(C.compresion.densidad_por_nivel), metas: d(U.length),
-    meta0: e(U[0]), metaN: e(U[U.length - 1]),
+    meta0: e(umbralDe(s, 0)), metaN: e(umbralDe(s, U.length - 1)),
     cascComp: d(C.cascada.compresiones_para_desbloquear), cascC: d(C.cascada.c_por_nivel), cascMax: d(C.cascada.nivel_max),
     cascEG: d(C.cascada.exp_G), cascEP: d(C.cascada.exp_penal),
     mutComp: d(M.compresiones_para_desbloquear), mutE: e(M.energia_para_desbloquear_log10), mutMax: d(M.nivel_max),
@@ -115,7 +115,7 @@ export function valores(s: State): Record<string, string> {
     mutExp: d(M.expansion.por_nivel), mutCasc: d(M.cascada.por_nivel),
     autoPrimero: d(Math.min(...autos)), autoComp: d(C.autocompradores.compresion_auto), autoS: d(C.automatizacion.intervalo_s),
     inf: e(C.infinito_log10),
-    offH: d(C.fuera_de_linea.tope_horas), offX: d(C.fuera_de_linea.eficiencia), offMin: d(C.fuera_de_linea.tope_horas * 60 * C.fuera_de_linea.eficiencia),
+    offH: d(topeHoras(s)), offX: d(C.fuera_de_linea.eficiencia), offMin: d(topeHoras(s) * 60 * C.fuera_de_linea.eficiencia),
     // Capa 2
     crisPrimero: d(R1.cristales.primer_infinito), crisBase: d(R1.cristales.base_log10), tope: e(C.infinito_log10),
     nodosRed: d(Object.keys(NODOS).length), nvRed: d(NIVEL_MAX_RED), pasoRed: d(10 ** Math.min(...R1.red.paso_nivel_log10)),
@@ -135,7 +135,7 @@ export function valores(s: State): Record<string, string> {
     fundReq: e(F.fundicion.requisito_log10), brD: d(F.fundicion.brasas_desde_log10), brQ: d(F.fundicion.brasas_exp), mb: d(F.fundicion.M_B),
     t0: d(F.temperatura.inicial), porBrasa: d(F.temperatura.por_brasa), expBrasas: d(F.temperatura.exp_brasas), densK: d(F.temperatura.densidad_por_K),
     calorPila: d(F.pulido.calor.k), prodExp: d(F.pulido.temperatura.prod_exp), hornoKK: d(F.pulido.horno.vidrio_por_kK),
-    primeraMin: d(F.pulido.brasas.primera_min), vMax: d(F.pulido.brasas.V_max),
+    primeraMin: d(F.pulido.brasas.primera_min), vMax: d(F.pulido.brasas.V_max + bono(s, 'v_max')),
     nodoFrio: txt.fuego.nombres.frio, alto: d(F.pulido.temperatura.alto), bajo: d(F.pulido.temperatura.bajo), termostatoF: d(HITOS.termostato),
     templeM: d(F.pulido.temple.M), templeExp: d(F.pulido.temple.exp), enfK: d(F.pulido.temperatura.enfriar_k), refSuma: d(F.pulido.refrigerante.suma),
     tiroCalor: d(F.pulido.tiro.calor), escEnf: d(F.pulido.temperatura.escarcha_enfriar_x), reliq: d(F.pulido.temple.reliquias), umbrales: lista(F.pulido.temple.umbrales.map(d)),

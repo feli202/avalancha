@@ -6,6 +6,7 @@ import { cristalesDe, efectoRed } from './red'
 import { enVidrio } from './defectos'
 import { CFG3 } from '../capa3/config'
 import { flujoFuego, inerciaEterna, magma } from '../capa3/fuego'
+import { bono, rebajado } from '../../core/recompensas'
 import type { State } from '../../core/state'
 
 const E = CFG2.estratos
@@ -17,7 +18,7 @@ export const hayEstratos = (s: State) => efectoRed(s, 'estratos', 'flujo_x') > 0
 export const impulso = (s: State) =>
   1 + (efectoRed(s, 'inercia', 'impulso_x', 1) * inerciaEterna(s) - 1) * Math.min(1, s.tiempoInfinito / E.impulso_s) // Inercia eterna
 /** flujo (log10/s) = γ × Estratos × Impulso × fuego (Tiro y sector Estratos del Motor; 1 sin fuego). */
-export const flujoEstratos = (s: State) => E.gamma_log10_por_s * efectoRed(s, 'estratos', 'flujo_x') * impulso(s) * flujoFuego(s)
+export const flujoEstratos = (s: State) => E.gamma_log10_por_s * efectoRed(s, 'estratos', 'flujo_x') * impulso(s) * flujoFuego(s) * bono(s, 'flujo_x')
 /** Separación: un estrato llega como mucho a s_(k−1) − esto (Capilaridad la achica). */
 export const separacion = (s: State) => efectoRed(s, 'capilaridad', 'separacion', E.separacion_log10)
 /** Empuje: el estrato de abajo acelera al de arriba, × (1 + empuje × s_(k+1)). El último abierto no tiene. */
@@ -78,14 +79,15 @@ export const presion = (s: State) => s.estratos.s.reduce((p, _, k) => p + presio
 export type MejoraEstrato = 'perm' | 'pres'
 const CURVA = { perm: E.permeabilidad, pres: E.presion }
 /** log10 del costo de abrir el próximo estrato (Infinity si ya están todos). */
-export const costoAbrirLog10 = (s: State) => precioLog10(E.abrir_log10[s.estratos.abiertos] ?? Infinity)
-/** log10 del costo del nivel L → L+1 de Permeabilidad o Presión del estrato k: c0 + k + paso × L + cub × L³ / 6. */
-export function costoMejoraLog10(que: MejoraEstrato, k: number, L: number) {
+export const costoAbrirLog10 = (s: State) => rebajado(precioLog10(E.abrir_log10[s.estratos.abiertos] ?? Infinity), bono(s, 'div.abrir'))
+/** log10 del costo del nivel L → L+1 de Permeabilidad o Presión del estrato k: c0 + k + paso × L + cub × L³ / 6;
+ * con `s`, lo que cuesta en esa partida (un logro los abarata). */
+export function costoMejoraLog10(que: MejoraEstrato, k: number, L: number, s?: State) {
   const c = CURVA[que]
-  return precioLog10(c.c0 + c.por_profundidad * k + c.paso * L + (c.cub * L ** 3) / 6)
+  return rebajado(precioLog10(c.c0 + c.por_profundidad * k + c.paso * L + (c.cub * L ** 3) / 6), s ? bono(s, 'div.estratos') : 0)
 }
 export const costoAbrir = (s: State) => cristalesDe(costoAbrirLog10(s))
-export const costoMejora = (s: State, que: MejoraEstrato, k: number) => cristalesDe(costoMejoraLog10(que, k, s.estratos[que][k]))
+export const costoMejora = (s: State, que: MejoraEstrato, k: number) => cristalesDe(costoMejoraLog10(que, k, s.estratos[que][k], s))
 
 /** Desde la primera Fundición no se abren de a uno: los abre abrirLlenos, juntos y llenos (si no, comprando el nodo y las 8 aperturas
  * en la misma pasada, antes del tick, quedaban abiertos sin llenar para toda la vuelta). */
@@ -108,7 +110,7 @@ export function mejorarEstratosSolo(s: State, que: MejoraEstrato): State {
   for (;;) {
     let k = 0
     for (let i = 1; i < s.estratos.abiertos; i++) if (costoMejoraLog10(que, i, s.estratos[que][i]) < costoMejoraLog10(que, k, s.estratos[que][k])) k = i
-    if (!puedeMejorar(s, que, k) || s.cristales.log10() < costoMejoraLog10(que, k, s.estratos[que][k]) + CFG2.autocompradores_umbral_log10) return s
+    if (!puedeMejorar(s, que, k) || s.cristales.log10() < costoMejoraLog10(que, k, s.estratos[que][k], s) + CFG2.autocompradores_umbral_log10) return s
     s = mejorarEstrato(s, que, k)
   }
 }

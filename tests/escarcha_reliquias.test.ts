@@ -3,7 +3,7 @@
 import Decimal from 'break_infinity.js'
 import { describe, expect, it } from 'vitest'
 import {
-  CFG1, CFG2, CFG3, INFINITO, MEJORAS_ESCARCHA, TIPOS, autoDisponible, brilloEscarcha, cascadaRel, casilleros, cauceRel, costoMejoraEscarchaLog10,
+  CFG1, CFG2, CFG3, INFINITO, MEJORAS_ESCARCHA, TIPOS, autoDisponible, bono, brilloEscarcha, cascadaRel, casilleros, cauceRel, costoMejoraEscarchaLog10,
   crecimientoEscarcha, encenderFuego, equipadas, espacios, esquirlasPorSegundo, estadoInicial, etapaMotor, fueraDeLinea, fundir, infinito,
   puedeRomperEscarcha, puntoRuptura, redConFuego, tick, type Pieza, type State,
   tEquilibrio,
@@ -41,8 +41,8 @@ describe('contra sim_capa3.py', () => {
     for (const k of MEJORAS_ESCARCHA) expect(costoMejoraEscarchaLog10(k, c.mejoras[k as keyof typeof c.mejoras], true)).toBe(c.costos[k as keyof typeof c.costos])
     expect(espacios(s)).toBe(c.slots)
     // Las reliquias del simulador: Cascada Jade y Cauce Ámbar engarzadas (con Engarces nv1 entran las dos)
-    const r = conRel(desde(c, { engarces: 1 }), { piezas: [pieza(1, 'cascada', 2), pieza(2, 'cauce', 0)], equipadas: [1, 2] })
-    expect(cascadaRel(r)).toBeCloseTo(c.cBonus, 12)
+    const r = conRel({ ...desde(c, { engarces: 1 }), logros: ['cascada'] }, { piezas: [pieza(1, 'cascada', 2), pieza(2, 'cauce', 0)], equipadas: [1, 2] })
+    expect(cascadaRel(r) + bono(r, 'cascada_c')).toBeCloseTo(c.cBonus, 12) // el simulador suma ahí el logro Cascada al tope
     expect(cauceRel(r)).toBeCloseTo(c.cauceX, 12)
   })
 })
@@ -161,7 +161,7 @@ describe('Engaste de lava y el Motor', () => {
     expect(espacios(l)).toBe(espacios(s) + CFG3.red_fuego.engarces2.espacios)
     expect(cascadaRel(l)).toBeCloseTo(2 * cascadaRel(s), 12)
     // al encenderlo, el espacio nuevo se llena en el acto
-    const tres = conRel({ ...s, red: { ...i0.red, engarces2: 4 }, fuego: { ...s.fuego, brasas: 9999 } }, { piezas: [pieza(1, 'cascada', 0), pieza(2, 'cauce', 0)], equipadas: [1] })
+    const tres = conRel({ ...s, red: { ...i0.red, engarces2: 4 }, fuego: { ...s.fuego, brasas: 99999 } }, { piezas: [pieza(1, 'cascada', 0), pieza(2, 'cauce', 0)], equipadas: [1] })
     expect(equipadas(encenderFuego(tres, 'engarces2')).length).toBe(2)
   })
   it('etapa 3 con la Escarcha eterna, etapa 4 con el Relicario de fuego (el Motor abierto del todo)', () => {

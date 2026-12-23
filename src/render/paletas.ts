@@ -35,18 +35,19 @@ export const PALETAS: Record<string, number[]> = {
   vidrio: [0xa9c4cf, 0xe9f2f5, 0x6f8792, 0x26333b],
   // Capa 3 (Ignición): blanco caliente y violeta eléctrico, como la pila del resumen.
   plasma: [0xd8ccff, 0xfffaf0, 0x8a5cff, 0x3a1670],
+  fuegoYHielo: [0x7fd6ff, 0xf2fbff, 0xe0582a, 0x3a1410], // «Hielo y fuego» (secreto): celeste sobre brasa
 }
 
 /** Efectos de avalancha: el índice es el u_efecto del shader (lienzo.ts). */
 export const EFECTOS = ['normal', 'blanco', 'estela', 'chispas', 'cascada', 'relampago', 'mutante', 'arcoiris', 'oro',
-  'rayo', 'lupa', 'arcoirisVivo', 'espejo', 'horizonte', 'hexagonos', 'latido', 'burbujas']
+  'rayo', 'lupa', 'arcoirisVivo', 'espejo', 'horizonte', 'hexagonos', 'latido', 'burbujas', 'llamarada']
 
 /** Marcos para la foto del mandala (marco.ts los dibuja). */
 export const MARCOS = ['ninguno', 'fino', 'doble', 'anillos', 'orbitas', 'muescas', 'denso', 'rosa', 'infinito',
-  'galleta', 'polaroid', 'arenaDorada', 'exponent', 'anilloHelado', 'bordesGrano', 'terco']
+  'galleta', 'polaroid', 'arenaDorada', 'exponent', 'anilloHelado', 'bordesGrano', 'terco', 'alas']
 
 /** Fondos detrás de la pila, en el orden de CFG1.fondos (el primero, de inicio). lienzo.ts los dibuja en el shader. */
-export const FONDOS = [...Object.keys(CFG1.fondos), 'brasas'] // 'brasas': Capa 3 (logros.ts, RECOMPENSA_C3)
+export const FONDOS = [...Object.keys(CFG1.fondos), 'brasas', 'rescoldo'] // 'brasas' y 'rescoldo': Capa 3 (logros.ts, RECOMPENSA_C3)
 
 /** El aspecto de la Red (Capa 3): el de siempre y la lava. */
 export const REDES = ['hielo', 'lava']

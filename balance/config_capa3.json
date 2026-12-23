@@ -63,31 +63,31 @@
   "_vidrio": "log10(Vidrio/s) = log10(v0) + exp_s8 * s8 * Sedimento fundido + Temperatura del Horno + sector Estratos + Abismo + Eco del Horno",
   "mejoras": {
    "temperatura": {
-    "c0": 1,
+    "c0": 3,
     "paso": 1,
     "cub": 0.1,
     "x": 2
    },
    "tiro": {
-    "c0": 2,
+    "c0": 4,
     "paso": 1.5,
     "cub": 0.2,
     "suma": 0.1
    },
    "crisol": {
-    "c0": 3,
+    "c0": 5,
     "paso": 2,
     "cub": 0.3,
     "suma": 1
    },
    "calor_latente": {
-    "c0": 3,
+    "c0": 5,
     "paso": 2,
     "cub": 0.2,
     "K": 50
    },
    "templado": {
-    "c0": 4,
+    "c0": 6,
     "paso": 2,
     "cub": 0.2,
     "suma": 0.1
@@ -104,11 +104,11 @@
   },
   "sedimentacion": {
    "nombre": "Lecho infinito",
-   "precio": 2
+   "precio": 4
   },
   "cascada_plus": {
    "nombre": "Desborde",
-   "precio": 118
+   "precio": 236
   },
   "estratos": {
    "nombre": "El Horno",
@@ -116,11 +116,11 @@
   },
   "mutacion_plus": {
    "nombre": "Metamorfosis",
-   "precio": 1184
+   "precio": 2368
   },
   "eco": {
    "nombre": "Resonancia",
-   "precio": 5,
+   "precio": 10,
    "res_x": 300,
    "res_exp": 0.2,
    "_res": "Eco += p * res_x * Brasas_totales^res_exp"
@@ -132,39 +132,39 @@
   },
   "defectos": {
    "nombre": "Fallas",
-   "precio": 1184
+   "precio": 2368
   },
   "frio": {
    "nombre": "Escarcha eterna",
-   "precio": 2
+   "precio": 4
   },
   "inercia": {
    "nombre": "Inercia eterna",
-   "precio": 1545,
+   "precio": 2400,
    "impulso_por_raiz_h": 1
   },
   "presion": {
    "nombre": "Magma",
-   "precio": 1184,
+   "precio": 1600,
    "w_por_kK": 0.1
   },
   "ruptura": {
    "nombre": "Fusion del Infinito",
-   "precio": 1545
+   "precio": 3000
   },
   "cristalografia": {
    "nombre": "Cristal fundido",
-   "precio": 1545,
+   "precio": 2400,
    "vidrio_s_por_infinito": 10
   },
   "germen": {
    "nombre": "Hielo y fuego",
-   "precio": 1545,
+   "precio": 2400,
    "g_por_kK": 0.5
   },
   "engarces": {
    "nombre": "Relicario de fuego",
-   "precio": 1704,
+   "precio": 8520,
    "casilleros_x": 2,
    "reliquias_x": 1.5,
    "cada_s": 5,
@@ -172,52 +172,52 @@
   },
   "capilaridad": {
    "nombre": "Conveccion",
-   "precio": 1545,
+   "precio": 2400,
    "flujo_por_kK": 0.5
   },
   "sedimento2": {
    "nombre": "Sedimento fundido",
-   "precio": 1704,
+   "precio": 4260,
    "exp_s8_x": 1.5
   },
   "defectos2": {
    "nombre": "Fallas profundas",
-   "precio": 2568
+   "precio": 12840
   },
   "compactacion2": {
    "nombre": "Compresion termica",
-   "precio": 2976,
+   "precio": 7440,
    "K_por_compresion": 0.05
   },
   "eco2": {
    "nombre": "Eco del Horno",
-   "precio": 1545,
+   "precio": 2400,
    "vidrio_log_por_eco": 0.001
   },
   "deshielo": {
    "nombre": "Deshielo",
-   "precio": 2976
+   "precio": 7440
   },
   "cristalografia2": {
    "nombre": "Facetas de fuego",
-   "precio": 3501,
+   "precio": 8750,
    "MB_por_carga": 0.05
   },
   "engarces2": {
    "nombre": "Engaste de lava",
-   "precio": 6726,
+   "precio": 16820,
    "espacios": 1,
    "niveles": 1,
    "_engaste": "espacios de reliquia mas; las engarzadas cuentan niveles mas"
   },
   "abismo": {
    "nombre": "Abismo ardiente",
-   "precio": 2188,
+   "precio": 5470,
    "lleno_x": 2
   },
   "ruptura2": {
    "nombre": "Fusion",
-   "precio": 40826,
+   "precio": 327000,
    "brasas_exp_x": 1.387
   }
  },
@@ -252,7 +252,29 @@
   "x": 1,
   "_doc": "hito de Temperatura: desde T >= temperatura (fuera de los Defectos, en linea) los Cristales crecen x * (los del ultimo Infinito) por segundo"
  },
- "_logros": "Logros de la Capa 3 (solo beta; docs/capa3/logros.md), en el orden de la pantalla. El numero es el umbral (null: no tiene). relampagoFuego y fenix en minutos; aFuegoLento en horas",
+ "_recompensas": "lo que da cada logro de la capa: ver config_capa1.json. entre.<nodo>: divide el precio en Brasas de ese nodo de fuego (los precios de abajo son sin el logro); brasas: se suma a cada Fundicion; teq_K, refrigerante, v_max: se suman; cristales_arranque: ordenes que suma al hito cristales_1e50; div.horno: ordenes menos de las Mejoras del Horno",
+ "recompensas": {
+  "chispa": { "brasas": 1 },
+  "lava": { "entre.sedimentacion": 2, "entre.frio": 2, "entre.eco": 2 },
+  "primerVidrio": { "vidrio_x": 2 },
+  "soplador": { "div.horno": 1 },
+  "rojoVivo": { "calor_x": 1.25 },
+  "inviernoEterno": { "refrigerante": 1 },
+  "relampagoFuego": { "v_max": 0.5 },
+  "puntoFusion": { "entre.cascada_plus": 2 },
+  "brasero": { "brasas_x": 1.25 },
+  "fragua": { "entre.mutacion_plus": 2, "entre.defectos": 2 },
+  "sinLimites": { "entre.ruptura": 2 },
+  "masAlla": { "entre.engarces": 2 },
+  "manosLibres": { "entre.defectos2": 2 },
+  "aFondo": { "entre.ruptura2": 2 },
+  "redArdiente": { "brasas_x": 1.5 },
+  "rojoBlanco": { "teq_K": 100 },
+  "ignicion": { "cristales_arranque": 50 },
+  "todoFalla": { "reliquias_x": 1.25 },
+  "e1000": { "cristales_x": 1e10 }
+ },
+ "_logros": "Logros de la Capa 3, en el orden de la pantalla. El numero es el umbral (null: no tiene). relampagoFuego y fenix en minutos; aFuegoLento en horas",
  "logros": {
   "normales": {
    "chispa": 1, "puntoFusion": 10, "fragua": 100, "rojoVivo": 1000, "rojoBlanco": 4000, "brasero": 100,
@@ -459,7 +481,7 @@
   },
   "temple": {
    "exp": 2,
-   "M": 0.45,
+   "M": 0.41,
    "umbrales": [
     5,
     40,
@@ -554,8 +576,8 @@
   },
   "defectos": {
    "k_x": {
-    "4": {"vacancia": 0.6, "dislocacion": 0.3, "macla": 0.6, "impureza": 0.6, "fatiga": 0.6, "frontera": 0.6, "inclusion": 0.6, "vidrio": 0.6},
-    "5": {"vacancia": 2, "dislocacion": 2, "macla": 2, "impureza": 1.7, "fatiga": 3.5, "frontera": 2.5, "inclusion": 5, "vidrio": 1.7}
+    "4": {"vacancia": 1, "dislocacion": 0.5, "macla": 1, "impureza": 1, "fatiga": 1, "frontera": 1, "inclusion": 1, "vidrio": 1},
+    "5": {"vacancia": 2.18, "dislocacion": 2.18, "macla": 2.18, "impureza": 1.86, "fatiga": 3.82, "frontera": 2.73, "inclusion": 5.46, "vidrio": 1.86}
    },
    "calor5": {
     "vacancia": "sin_enfriar",

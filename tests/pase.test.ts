@@ -8,7 +8,7 @@ import {
   FalloPase, RESPALDO_PASE, codificarPase, decodificarPase, leerCodigo, leerRespaldoPase, paseDeHash, reemplazarConRespaldo, restaurarRespaldo, urlConPase,
 } from '../src/guardado/pase'
 
-const partida = (estado = estadoInicial(), extra: Partial<Partida> = {}): Partida => ({ estado, guardadoEn: 1_700_000_000_000, vistos: { guias: true }, record: 12, logros: { granos: true }, ...extra })
+const partida = (estado = estadoInicial(), extra: Partial<Partida> = {}): Partida => ({ estado: { ...estado, logros: ['granos'] }, guardadoEn: 1_700_000_000_000, vistos: { guias: true }, record: 12, logros: { granos: true }, ...extra })
 const conCristales = () => partida({ ...infinito({ ...tick(estadoInicial(), 60), energia: INFINITO }), cristalesTotales: new Decimal('3.3e142') })
 const memoria = (inicial: Record<string, string> = {}) => {
   const m = new Map(Object.entries(inicial))

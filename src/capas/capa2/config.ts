@@ -4,6 +4,9 @@ import crudo from '../../../balance/config_capa2.json'
 import type { Nodo } from './red'
 
 export interface Config2 {
+  /** Lo que da cada logro (core/recompensas.ts) y sus umbrales. */
+  recompensas: Record<string, Record<string, number>>
+  logros: { infinitos: number }
   /** v1.0: el modo Multiplicar mis Cristales del Infinito automático, por defecto. */
   infinito_auto: { multiplicar_x: number }
   cristales: {

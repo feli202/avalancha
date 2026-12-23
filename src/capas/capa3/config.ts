@@ -3,6 +3,8 @@
 import crudo from '../../../balance/config_capa3.json'
 
 export interface Config3 {
+  /** Lo que da cada logro (core/recompensas.ts). */
+  recompensas: Record<string, Record<string, number>>
   fundicion: { requisito_log10: number; brasas_desde_log10: number; M_B: number; brasas_exp: number; cristales_soft_exp: number; bot_multiplicar_x: number }
   temperatura: { inicial: number; ignicion: number; por_brasa: number; exp_brasas: number; densidad_por_K: number; vieja: { por_brasa: number; exp_brasas: number; esquirla: { costo0: number; costo_x: number; x: number } } }
   motor: { efecto: Record<'pila' | 'red' | 'estratos' | 'escarcha' | 'relicario' | 'estratos_vidrio', number>; repartos_iniciales: number[][] }

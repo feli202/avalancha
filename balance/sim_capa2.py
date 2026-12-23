@@ -11,6 +11,7 @@ El tiempo cuenta desde el primer Infinito (la Capa 1 completa dura ~3 h y no cam
 Todo numero grande vive en log10.
 """
 import collections, json, math, os, sys
+from recompensas import CAPA, bonos
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 def _load(name):
@@ -30,17 +31,17 @@ def addlog(a, b):
     return a if b == NEG or b < a - 30 else a + math.log10(1 + 10 ** (b - a))
 def sublog(a, b): return a + math.log10(1 - 10 ** (b - a)) if b < a - 1e-12 else NEG
 def precio(x): return math.floor(x + 0.5 + 1e-9)  # todo precio es 1eN con N entero (al mas cercano)
-def costo_arena(f, L):
+def costo_arena(f, L, div=0):
     """mejoras de la Arena: exp_normal(L) + max(0, L - L308), L308 = primer nivel cuyo exp_normal pasa de 1e308"""
     e = f(L); S = L1['softcap_desde_log10']
-    if e <= S: return precio(e)
+    if e <= S: return max(0, precio(e) - div)
     n = L
     lo = 0
     while lo < n:  # biseccion: primer nivel cuyo exponente normal pasa del tope (f es creciente)
         mid = (lo + n) // 2
         if f(mid) > S: n = mid
         else: lo = mid + 1
-    return precio(e + L - n)
+    return max(0, precio(e + L - n) - div)  # div: lo que baja un logro
 
 # ------------------------------------------------------------------ Red
 RED = dict(L2['red']['nodos']); RED.update(L2['red']['anillo3_1.2'])
@@ -48,10 +49,11 @@ RING3 = set(L2['red']['anillo3_1.2'])
 POS = {k: tuple(v['pos']) for k, v in RED.items()}
 BYPOS = {v: k for k, v in POS.items()}
 def ring(k): x, y = POS[k]; return abs(x) + abs(y)
-def red_cost(k, lvl):
-    if 'costos_log10' in RED[k]: return precio(RED[k]['costos_log10'][lvl])  # v1.0: costo por nivel explicito (Defectos)
+def red_cost(k, lvl, b=bonos(())):
+    div = b[f'div.red.{k}'] + b[f'div.red.{k}.{lvl + 1}'] + b[f'div.anillo{ring(k)}']  # lo que bajan los logros
+    if 'costos_log10' in RED[k]: return max(0, precio(RED[k]['costos_log10'][lvl]) - div)  # v1.0: costo por nivel explicito (Defectos)
     r = ring(k); base = RED[k].get('costo_base_log10', L2['red']['costo_anillo_log10'][r])
-    return precio(base + RED[k].get('paso_log10', L2['red']['paso_nivel_log10'][r]) * lvl)
+    return max(0, precio(base + RED[k].get('paso_log10', L2['red']['paso_nivel_log10'][r]) * lvl) - div)
 DFX = L2['defectos']
 DEFS = [k for k, v in DFX.items() if isinstance(v, dict) and 'meta_log10' in v]
 DEF_REQ = {'vacancia': ('defectos', 1), 'dislocacion': ('defectos', 2), 'macla': ('defectos', 3), 'impureza': ('defectos', 4),
@@ -66,8 +68,16 @@ class Player:
         s.done = set(); s.retry_at = {}
         s.esc_on = False; s.logX = 0.0; s.esq = NEG; s.escup = {k: 0 for k in L2['escarcha']['mejoras']}; s.polish = {t: 0 for t in s.relic}
         s.last_D = 1.0
+        s.rompio = False; s.tiene = set(CAPA[1]) - {'sinAmbar'}; s.b = bonos(s.tiene)  # logros: los de la Arena (menos Sin Ambar, que es a proposito)
         s.last_logG = 10.0; s.last_mut = [0, 0, 0, 0]; s.last_pres = 0.0
 
+    def logros(s):
+        """los logros de Cristalizacion que se cumplen ahora (logros.ts)"""
+        n0 = len(s.tiene)
+        for k, ok in (('cristal', s.ninf > 0), ('romperInfinito', s.broken()), ('diezInfinitos', s.ninf >= L2['logros']['infinitos']), *((d, d in s.done) for d in DEFS),
+                      ('escarcha', s.esc_on), ('romper', s.rompio), ('anillo3', all(s.red[k] >= 4 for k in RING3)), ('finCapa', s.Ctot >= 308.25)):
+            if ok: s.tiene.add(k)
+        if len(s.tiene) > n0: s.b = bonos(s.tiene)
     def v(s, node, key, default=0):
         lv = s.red[node]
         return RED[node][key][lv - 1] if lv > 0 and key in RED[node] else default
@@ -115,8 +125,8 @@ class Player:
         if 'impureza' in s.done: m['cBonus'] += DFX['impureza']['recompensa_cascada_c']
         if 'frontera' in s.done: m['dAdd'] += DFX['frontera']['recompensa_densidad']
         if not noRed:
-            m['dAdd'] += s.v('compactacion', 'densidad')
-            m['cascMax'] = s.v('cascada_plus', 'nivel_max_extra'); m['mutMax'] = s.v('mutacion_plus', 'nivel_max_extra')
+            m['dAdd'] += s.v('compactacion', 'densidad') + s.b['densidad']
+            m['cascMax'] = s.v('cascada_plus', 'nivel_max_extra'); m['mutMax'] = s.v('mutacion_plus', 'nivel_max_extra') + s.b['mutacion_max']; m['cBonus'] += s.b['cascada_c']; m['ringBase'] += s.b['anillo_mult']
             m['keep'] = s.v('memoria', 'conservar_compresiones')
             p = s.v('eco', 'p')
             m['eco'] = 0.0 if defect == 'vidrio' else p * max(0.0, s.Ctot)
@@ -129,8 +139,8 @@ class Player:
         m['extraV'] = m['presion'] + m['eco'] + m['cauce']
         return m
     def crys_mult(s, defect):
-        if defect == 'vidrio': return 0.0
-        x = s.v('ruptura', 'cristales_log10') + s.v('cristalografia', 'cristales_log10') + s.v('cristalografia2', 'cristales_log10_por_defecto') * len(s.done)
+        if defect == 'vidrio': return l10(s.b['cristales_x'])
+        x = l10(s.b['cristales_x']) + s.v('ruptura', 'cristales_log10') + s.v('cristalografia', 'cristales_log10') + s.v('cristalografia2', 'cristales_log10_por_defecto') * len(s.done)
         if 'vidrio' in s.done: x += L2['defectos']['vidrio']['cristales_log10']
         return x
     def Q(s): return L2['cristales']['Q_ordenes_por_x10'] - s.v('ruptura2', 'Q_resta')
@@ -166,7 +176,7 @@ class Arena:
         d = 1 + L1['compresion']['densidad_por_nivel'] * s.tier + s.m['dAdd'] + s.P.v('compactacion2', 'densidad_por_anillo') * s.rings()
         return DFX['macla']['densidad_x'] * d if s.defect == 'macla' else d
     def flow(s): return CAU['granos_base'] * 2 ** s.Lf * 3 ** (s.mut[0] * (1 + s.m['mutEff']))
-    def lF(s): return min(GRANOS_MAX_LOG10, s.Lf * 0.30103 + s.mut[0] * (1 + s.m['mutEff']) * 0.4771)  # el juego guarda F y G como number: tope 1e300
+    def lF(s): return min(GRANOS_MAX_LOG10, s.Lf * 0.30103 + s.mut[0] * (1 + s.m['mutEff']) * 0.4771 + l10(s.P.b['caudal_x']))  # el juego guarda F y G como number: tope 1e300
     def rings(s):
         g0 = l10(L1['anillos']['granos_primer_anillo'])
         r = int(math.floor((s.lG - g0) / 0.30103)) + 1 if s.lG >= g0 else 0
@@ -181,7 +191,7 @@ class Arena:
             if s.defect == 'vacancia' and i == DFX['vacancia']['color_sin_efecto']: continue  # se compra, pero no suma
             col += s.Lc[i] * l10(c['mult_por_nivel']) + (s.Lc[i] // h['cada']) * l10(s.m['hito'])
         cauce = col * s.m['cauceX']
-        rg = s.rings() * l10(s.m['ringBase'] + 0.02 * s.mut[2])
+        rg = (s.rings() + s.P.b['anillos']) * l10(s.m['ringBase'] + 0.02 * s.mut[2])
         lg = max(0.0, s.lG)
         cs = max(0.0, s.casc_c() * (CAS['exp_G'] * lg - CAS['exp_penal']))
         mu = s.mut[1] * (1 + s.m['mutEff'])
@@ -200,16 +210,16 @@ class Arena:
         lg = s.lG
         tpg = l10(L1['K_derrumbes_por_grano']) + lg
         if s.defect == 'impureza': tpg = min(tpg, DFX['impureza']['derrumbes_tope_log10'])
-        r = s.lF() + tpg + s.D() * sum(s.logV_parts().values())
+        r = s.lF() + tpg + s.D() * sum(s.logV_parts().values()) + l10(s.P.b['produccion_x'])
         P = s.P
         if s.defect == 'fatiga': r -= s.rt / DFX['fatiga']['decada_s']
         return r
     # ---- tienda de la Arena
     def color_cost(s, i):
         c = COLS[i]; sx = c['s'] * s.m['colorS']
-        return costo_arena(lambda n: quad(c['c0'], c['g'], sx, n), s.Lc[i])
+        return costo_arena(lambda n: quad(c['c0'], c['g'], sx, n), s.Lc[i], s.P.b[f'div.color{i}'])
     def flow_cost(s):
-        return costo_arena(lambda n: quad(CAU['c0'], CAU['g'], CAU['s'], n), s.Lf)
+        return costo_arena(lambda n: quad(CAU['c0'], CAU['g'], CAU['s'], n), s.Lf, s.P.b['div.caudal'])
     def buy_basic(s, which):
         """compra Caudal/colores lo mas barato primero (como un autocomprador o una persona atenta)"""
         n = 0
@@ -228,7 +238,7 @@ class Arena:
     def buy_casc(s):
         if s.tier < CAS['compresiones_para_desbloquear']: return
         mx = CAS['nivel_max'] + s.m['cascMax']
-        cost = lambda: costo_arena(lambda n: CAS['c0'] + CAS['g'] * n, s.Lk)
+        cost = lambda: costo_arena(lambda n: CAS['c0'] + CAS['g'] * n, s.Lk, s.P.b['div.cascada'])
         while s.Lk < mx and cost() <= s.E - L2['autocompradores_umbral_log10']:
             s.E = sublog(s.E, cost()); s.Lk += 1
     def buy_mut(s):
@@ -238,7 +248,7 @@ class Arena:
             best = None
             for j, name in enumerate(['caudal', 'colores', 'expansion', 'cascada']):
                 if s.mut[j] >= mx: continue
-                c = costo_arena(lambda n: MUT[name]['c0'] + MUT[name]['g'] * n, s.mut[j])
+                c = costo_arena(lambda n: MUT[name]['c0'] + MUT[name]['g'] * n, s.mut[j], s.P.b['div.mutaciones'])
                 if c <= s.E - L2['autocompradores_umbral_log10'] and (best is None or c < best[1]): best = (j, c)
             if not best: return
             s.E = sublog(s.E, best[1]); s.mut[best[0]] += 1
@@ -259,13 +269,13 @@ def play_arena(P, defect, check, t_now, stats):
     meta = L2['defectos'][defect]['meta_log10'] if defect else None
     cap_t = L2['defectos']['abandono_min'] * 60 if defect else 6 * 3600
     t = 0.0; next_check = 0.0; next_auto = 0.0; best_rate = NEG; best_t = 0; est = L2['estratos']; hist = collections.deque()
-    gam0 = est['gamma_log10_por_s'] * P.v('estratos', 'flujo_x', 0)
+    gam0 = est['gamma_log10_por_s'] * P.v('estratos', 'flujo_x', 0) * P.b['flujo_x']
     imp = P.v('inercia', 'impulso_x', 1); sep = P.sep(); emp = est['empuje_por_estrato_inferior']
     while True:
         dt = A.__dict__.pop('dt_comp', None) or (0.5 if A.rt < 30 else 1.0 if A.rt < 300 else 2.0)  # dt_comp: sim_capa3, paso corto tras comprimir
         r = A.lograte()
         if r > NEG: A.E = addlog(A.E, r + l10(dt))
-        A.lG = min(GRANOS_MAX_LOG10, addlog(A.lG, A.lF() + l10(dt))); A.rt += dt; t += dt
+        A.lG = min(GRANOS_MAX_LOG10, addlog(max(A.lG, l10(P.b['granos_arranque'])), A.lF() + l10(dt))); A.rt += dt; t += dt
         A.maxE = max(A.maxE, A.E); A.maxE_ever = max(A.maxE_ever, A.E)
         while A.unl_colors < 4 and A.maxE_ever >= COLS[A.unl_colors]['desbloqueo_log10']: A.unl_colors += 1
         # estratos (persisten entre Infinitos)
@@ -288,7 +298,7 @@ def play_arena(P, defect, check, t_now, stats):
             g, H, m = P.esc_params(); P.logX = min(H, P.logX + g * dt)  # crece hasta el Punto de ruptura H y ahi se queda
             EC = L2['escarcha']
             if P.logX >= H - 1e-9 and (human or P.red['deshielo'] >= 1):
-                gain = math.floor(H / EC['esquirlas_por_ruptura_div']) * P.v('deshielo', 'esquirlas_x', 1)
+                gain = math.floor(H / EC['esquirlas_por_ruptura_div']) * P.v('deshielo', 'esquirlas_x', 1) * P.b['esquirlas_x']; P.rompio = True
                 P.esq = addlog(P.esq, l10(gain)) if gain > 0 else P.esq; P.logX = EC['logX_tras_romper']; stats['rupturas_escarcha'] += 1
         if autos or human:
             which = ''
@@ -303,7 +313,7 @@ def play_arena(P, defect, check, t_now, stats):
         if defect and A.E >= meta:
             return t, A, True
         # compresion
-        if A.tier < len(COMP) and A.E >= COMP[A.tier] and (human or auto_all or A.tier >= au['compresion_auto']):
+        if A.tier < len(COMP) and A.E >= COMP[A.tier] - (P.b['div.umbrales'] if A.tier + 1 >= L1['umbrales_desde'] else 0) and (human or auto_all or A.tier >= au['compresion_auto']):
             A.tier += 1; A.reset_run(); A.m = P.mods(defect)
             continue
         if CURVA is not None: CURVA.append((t, A.E))
@@ -344,14 +354,14 @@ def infinity_reward(P, A, defect, ganado=False):
 # ------------------------------------------------------------------ compras de la Capa 2
 def shop_items(P):
     it = []
-    for k in P.open_nodes(): it.append(('red', k, red_cost(k, P.red[k])))
+    for k in P.open_nodes(): it.append(('red', k, red_cost(k, P.red[k], P.b)))
     E = L2['estratos']
     if P.red['estratos'] >= 1:
-        if P.est_open < E['cantidad']: it.append(('abrir', P.est_open, precio(E['abrir_log10'][P.est_open])))
+        if P.est_open < E['cantidad']: it.append(('abrir', P.est_open, max(0, precio(E['abrir_log10'][P.est_open]) - P.b['div.abrir'])))
         for k in range(P.est_open):
             pe, pr = E['permeabilidad'], E['presion']
-            it.append(('perm', k, precio(pe['c0'] + pe['por_profundidad'] * k + pe['paso'] * P.perm[k] + pe['cub'] * P.perm[k] ** 3 / 6)))
-            it.append(('pres', k, precio(pr['c0'] + pr['por_profundidad'] * k + pr['paso'] * P.pres[k] + pr['cub'] * P.pres[k] ** 3 / 6)))
+            it.append(('perm', k, max(0, precio(pe['c0'] + pe['por_profundidad'] * k + pe['paso'] * P.perm[k] + pe['cub'] * P.perm[k] ** 3 / 6) - P.b['div.estratos'])))
+            it.append(('pres', k, max(0, precio(pr['c0'] + pr['por_profundidad'] * k + pr['paso'] * P.pres[k] + pr['cub'] * P.pres[k] ** 3 / 6) - P.b['div.estratos'])))
     return it
 def esq_items(P):
     if not P.esc_on: return []
@@ -362,7 +372,7 @@ def esq_items(P):
         out.append(('pul', i, precio(PU['c0'] + PU['paso'] * n * px)))
     return out
 def do_shop(P, t, log, stats):
-    bought = 0
+    bought = 0; P.logros()
     for _ in range(400):
         items = [x for x in shop_items(P) if x[2] <= P.C]
         if not items: break
@@ -370,7 +380,7 @@ def do_shop(P, t, log, stats):
         kind, k, c = min(items, key=lambda x: x[2] - (pr.get(x[1], 0) if x[0] == 'red' else 0))
         P.C = sublog(P.C, c); bought += 1
         if kind == 'red':
-            P.red[k] += 1; nm = f'Red {k} nv{P.red[k]}'
+            P.red[k] += 1; P.logros(); nm = f'Red {k} nv{P.red[k]}'
         elif kind == 'abrir':
             p0 = P.presion(); k = P.est_open; E = L2['estratos']
             P.s[k] = E['s1_inicial'] if k == 0 else P.s[k - 1] - P.sep()  # se llena de golpe hasta su tope
@@ -455,7 +465,7 @@ def simulate(check=15.0, tmax=24 * 3600, verbose=False, horizon_end=True):
         if P.broken(): mark(t, 'Romper el Infinito')
         if P.est_open >= 1: mark(t, 'Estratos')
         if P.s[7] >= L2['estratos']['meta_1_1_estrato8_log10'] and 'impureza' in P.done and not P.esc_on:
-            P.esc_on = True; mark(t, 'FIN 1.1: Estrato 8 lleno -> Escarcha')
+            P.esc_on = True; P.logros(); mark(t, 'FIN 1.1: Estrato 8 lleno -> Escarcha')
             stats['partes11'] = (A.logV_parts(), A.D(), t)
         if P.Ctot >= 308.25:
             mark(t, 'FIN CAPA 2: 1e308 Cristales'); stats['partes12'] = (A.logV_parts(), A.D(), t); break

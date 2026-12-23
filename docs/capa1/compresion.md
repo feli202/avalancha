@@ -11,7 +11,8 @@ Al alcanzar el umbral del siguiente nivel se puede comprimir.
 
 ```
 D = 1 + 0,12 × compresiones          (+ Compactación, Compactación II, Frontera en la Capa 2)
-umbrales (log10 E) = 10, 28, 36, 46, 56, 65, 80, 91, 102, 117, 148, 172, 205, 233, 253, 275, 295
+umbrales (log10 E) = 9, 26, 37, 46, 54, 63, 79, 89, 101, 111, 144, 167, 192, 228, 249, 281, 300
+                     (de la 11 en adelante, ÷1e3 con el logro Corrida relámpago)
 ```
 
 Con 17 compresiones D = 3,04; después no hay más umbrales y la corrida llega sola al Infinito. Umbrales fijos: comprimir temprano o tarde no rompe el balance.

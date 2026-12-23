@@ -7,6 +7,7 @@ import { CFG3 } from '../capa3/config'
 import { cristalesVidrioLog10, defectosCompletos, enVidrio } from './defectos'
 import { fuerzaFuego } from '../capa3/optica'
 import { ecoFrio } from '../capa3/bifurcaciones'
+import { bono, rebajado } from '../../core/recompensas'
 import type { State } from '../../core/state'
 
 /** Un nodo: posición en el rombo y, por cada efecto, un arreglo con el valor de cada nivel (1..4). */
@@ -45,26 +46,27 @@ export const abierto = (s: State, id: string) =>
   ((!ANILLO3.has(id) || escarchaAbierta(s)) && requisitoRed(s, id) &&
     vecinos(id).some((v) => anillo(v) < anillo(id) && nivelRed(s, v) >= ABRE_RED))
 
-/** log10 del costo del nivel n → n+1 (§6.2). */
-export function costoRedLog10(id: string, n: number) {
+/** log10 del costo del nivel n → n+1 (§6.2); con `s`, lo que cuesta en esa partida (los logros abaratan nodos, niveles y anillos). */
+export function costoRedLog10(id: string, n: number, s?: State) {
   const r = anillo(id)
+  const div = s ? bono(s, `div.red.${id}`) + bono(s, `div.red.${id}.${n + 1}`) + bono(s, `div.anillo${r}`) : 0
   const lista = NODOS[id].costos_log10 // v1.0: costo por nivel explícito (Defectos)
-  if (lista) return precioLog10(lista[n])
-  return precioLog10((NODOS[id].costo_base_log10 ?? CFG2.red.costo_anillo_log10[r]) + (NODOS[id].paso_log10 ?? CFG2.red.paso_nivel_log10[r]) * n)
+  if (lista) return rebajado(precioLog10(lista[n]), div)
+  return rebajado(precioLog10((NODOS[id].costo_base_log10 ?? CFG2.red.costo_anillo_log10[r]) + (NODOS[id].paso_log10 ?? CFG2.red.paso_nivel_log10[r]) * n), div)
 }
 
 // Los Cristales son enteros: un costo chico se redondea para arriba (10^0,15 = 1,41 → 2), como los Cristales del Infinito (§4).
 export const cristalesDe = (l: number) => (l < 6 ? new Decimal(Math.ceil(10 ** l - 1e-9)) : Decimal.pow10(l))
-export const costoRed = (id: string, n: number) => cristalesDe(costoRedLog10(id, n))
+export const costoRed = (id: string, n: number, s?: State) => cristalesDe(costoRedLog10(id, n, s))
 
 export const puedeComprarRed = (s: State, id: string) =>
-  id in NODOS && nivelRed(s, id) < NIVEL_MAX_RED && abierto(s, id) && s.cristales.gte(costoRed(id, nivelRed(s, id)))
+  id in NODOS && nivelRed(s, id) < NIVEL_MAX_RED && abierto(s, id) && s.cristales.gte(costoRed(id, nivelRed(s, id), s))
 
 /** Compra un nivel; si no se puede, devuelve el mismo estado. */
 export function comprarRed(s: State, id: string): State {
   if (!puedeComprarRed(s, id)) return s
   const n = nivelRed(s, id)
-  const t = { ...s, cristales: s.cristales.sub(costoRed(id, n)), red: { ...s.red, [id]: n + 1 } }
+  const t = { ...s, cristales: s.cristales.sub(costoRed(id, n, s)), red: { ...s.red, [id]: n + 1 } }
   // Memoria: si la corrida está más abajo de lo que el nodo conserva, salta ahí ya (como sim_capa2.py,
   // que compra antes de armar la corrida). La corrida sigue con lo que tenía; solo sube la Densidad (la pila implosiona).
   const tope = Math.min(compresionesConservadas(t), CFG1.compresion.umbrales_log10.length)
@@ -75,7 +77,7 @@ export function comprarRed(s: State, id: string): State {
  * (do_shop de sim_capa2.py), mientras alcancen los Cristales. */
 export function comprarRedSolo(s: State): State {
   const pr = CFG2.red.prioridad_bot
-  const c = (x: State, id: string) => costoRedLog10(id, nivelRed(x, id)) - (pr[id] ?? 0)
+  const c = (x: State, id: string) => costoRedLog10(id, nivelRed(x, id), x) - (pr[id] ?? 0)
   for (;;) {
     const ids = Object.keys(NODOS).filter((id) => puedeComprarRed(s, id))
     if (!ids.length) return s
@@ -110,6 +112,6 @@ export const mutacionExtra = (s: State) => efectoRed(s, 'mutacion_plus', 'nivel_
 export const ecoLog10 = (s: State) => (enVidrio(s) ? 0 : efectoRed(s, 'eco', 'p') * (Math.max(0, s.cristalesTotales.log10()) +
   CFG3.red_fuego.eco.res_x * s.fuego.brasasTotales ** CFG3.red_fuego.eco.res_exp * fuerzaFuego(s, 'eco') + ecoFrio(s)))
 /** Multiplicador de Cristales en log10 (Ruptura, Cristalografía y Cristalografía II, que crece con los Defectos completos). */
-export const cristalesRedLog10 = (s: State) => enVidrio(s) ? 0 : // Vidrio: sin bonos de Cristales (como crys_mult del simulador)
+export const cristalesRedLog10 = (s: State) => Math.log10(bono(s, 'cristales_x')) + (enVidrio(s) ? 0 : // Vidrio: sin bonos de Cristales (como crys_mult del simulador), salvo los de los logros
   cristalesVidrioLog10(s) + efectoRed(s, 'ruptura', 'cristales_log10') + efectoRed(s, 'cristalografia', 'cristales_log10') +
-  efectoRed(s, 'cristalografia2', 'cristales_log10_por_defecto') * defectosCompletos(s)
+  efectoRed(s, 'cristalografia2', 'cristales_log10_por_defecto') * defectosCompletos(s))

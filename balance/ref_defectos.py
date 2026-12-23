@@ -23,7 +23,7 @@ def caso(nombre, defecto, hechos):
     A = S.Arena(P, defecto)
     A.tier = ARENA['compresiones']; A.Lf = ARENA['caudal']; A.Lc = list(ARENA['colores']); A.Lk = ARENA['cascada']
     A.mut = list(ARENA['mut']); A.lG = ARENA['log_granos']; A.rt = ARENA['tiempo_corrida']  # Fatiga
-    color3 = S.costo_arena(lambda n: S.quad(S.COLS[3]['c0'], S.COLS[3]['g'], S.COLS[3]['s'] * A.m['colorS'], n), A.Lc[3])
+    color3 = S.costo_arena(lambda n: S.quad(S.COLS[3]['c0'], S.COLS[3]['g'], S.COLS[3]['s'] * A.m['colorS'], n), A.Lc[3], P.b['div.color3'])
     return dict(nombre=nombre, defecto=defecto or '', hechos=sorted(hechos), D=A.D(), logV=sum(A.logV_parts().values()),
                 lograte=A.lograte(), costo_violeta_log10=color3)
 

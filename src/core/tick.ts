@@ -11,7 +11,8 @@ import { avanzarVuelta, fundicionAutoLista, fundir, fundirVidrio, hornoEncendido
 import { autoActivo, comprimir, puedeComprimir } from '../capas/capa1/compress'
 import { ladosSolos } from '../capas/capa3/bifurcaciones'
 import { GRANOS_MAX, INFINITO, caudal, congelada, enInfinito, energiaPorGrano, infinitoRoto, produccion } from '../capas/capa1/formulas'
-import { comprar, comprarMax, comprarN, costo, puedeComprar, type ItemId } from '../capas/capa1/shop'
+import { MAX_COMPRAS, comprar, comprarMax, comprarN, costo, puedeComprar, type ItemId } from '../capas/capa1/shop'
+import { bono } from './recompensas'
 import type { State } from './state'
 
 /** SPEC 4.8 y bloque 10: cada autocomprador encendido compra, cada `intervalo` segundos, su `cantidad` (×1, ×10 o el máximo). */
@@ -41,7 +42,7 @@ const deshieloSolo = (s: State) => (autoActivo(s, 'escarcha_mejoras') ? mejorarE
 
 const MARGEN = Decimal.pow10(CFG2.autocompradores_umbral_log10)
 export function comprarConMargen(s: State, ids: ItemId[], max: number): State {
-  for (let i = 0; i < max; i++) {
+  for (let i = 0; i < Math.min(max, MAX_COMPRAS); i++) {
     const ok = ids.filter((id) => puedeComprar(s, id) && s.energia.gte(costo(s, id).mul(MARGEN)))
     if (!ok.length) return s
     s = comprar(s, ok.reduce((a, b) => (costo(s, b).lt(costo(s, a)) ? b : a)))
@@ -85,7 +86,7 @@ export function tick(s: State, dt: number, autoInfinito = true): State {
   let n: State = {
     ...s,
     energia,
-    granos: Math.min(GRANOS_MAX, s.granos + granos),
+    granos: Math.min(GRANOS_MAX, Math.max(bono(s, 'granos_arranque'), s.granos) + granos), // la corrida arranca con los del logro
     granosTotales: Math.min(GRANOS_MAX, s.granosTotales + granos),
     tiempoCorrida: s.tiempoCorrida + dt,
     tiempoTotal: s.tiempoTotal + dt,
@@ -107,7 +108,7 @@ export function tick(s: State, dt: number, autoInfinito = true): State {
   if (autoActivo(n, 'escarcha') && puedeRomperEscarcha(n)) n = romperEscarcha(n) // Deshielo
   n = deshieloSolo(n)
   if (congelada(n)) return n
-  const paso = CFG1.automatizacion.intervalo_s / ritmoAuto(n) // Memoria eterna: el doble de seguido
+  const paso = CFG1.automatizacion.intervalo_s / ritmoAuto(n) // Memoria eterna y Piloto automático: más seguido
   if (n.relojAuto >= paso) {
     n.relojAuto %= paso
     n = autocomprar({ ...n, automat: { ...n.automat, segundos: n.automat.segundos + 1 } })
@@ -118,14 +119,15 @@ export function tick(s: State, dt: number, autoInfinito = true): State {
 /** SPEC 4.10: suelta un puñado de granos; cada uno rinde como un grano del Caudal. */
 export function punado(s: State): State {
   if (congelada(s) || s.enfriamientoPunado > 0) return s
-  const suma = s.energia.add(energiaPorGrano(s).mul(CFG1.punado.granos))
+  const n = CFG1.punado.granos + bono(s, 'punado_granos')
+  const suma = s.energia.add(energiaPorGrano(s).mul(n))
   const energia = infinitoRoto(s) ? suma : Decimal.min(INFINITO, suma)
   return {
     ...s,
     energia,
     maxEnergia: Decimal.max(s.maxEnergia, energia),
-    granos: s.granos + CFG1.punado.granos,
-    granosTotales: s.granosTotales + CFG1.punado.granos,
+    granos: s.granos + n,
+    granosTotales: s.granosTotales + n,
     enfriamientoPunado: 1 / CFG1.punado.max_por_segundo,
   }
 }

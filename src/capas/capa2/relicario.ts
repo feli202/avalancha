@@ -7,6 +7,7 @@ import { efectoRed } from './red'
 import { enVidrio } from './defectos'
 import { CFG3 } from '../capa3/config'
 import { comprarFuego, extraSector, templadoX, tieneFuego } from '../capa3/fuego'
+import { bono } from '../../core/recompensas'
 import type { Pieza, Regla, State } from '../../core/state'
 
 const R = CFG2.relicario
@@ -251,7 +252,7 @@ export function reliquiasPorTiempo(s: State, antes: number, dt: number): State {
   return reliquiasDeFuego(s, s.infinitos, Math.floor((antes + dt) / c) - Math.floor(antes / c))
 }
 /** Relicario de fuego: las engarzadas rinden × reliquias_x. */
-export const fuegoRelX = (s: State) => (relicarioFuego(s) ? CFG3.red_fuego.engarces.reliquias_x : 1)
+export const fuegoRelX = (s: State) => (relicarioFuego(s) ? CFG3.red_fuego.engarces.reliquias_x : 1) * bono(s, 'reliquias_x')
 /** Encender un nivel de fuego desde la interfaz: con el Relicario de fuego (o su Engaste) el Relicario se ordena en el acto. */
 export function encenderFuego(s: State, id: string): State {
   const n = comprarFuego(s, id)

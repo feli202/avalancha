@@ -8,7 +8,7 @@ import {
   type DefectoId, type ItemId, type State,
 } from '../src/core'
 import { desgloseV } from '../src/ui/desglose'
-import { esquirlas, tienda } from './bot'
+import { LOGROS_ARENA, conLogros, esquirlas, tienda } from './bot'
 
 const lento = import.meta.env.MODE !== 'lento'
 const H = 3600
@@ -19,7 +19,7 @@ export interface Partida1 { eventos: Record<string, number>; hueco: number; t: n
  * los autocompradores, la Compresión y el Infinito automáticos (en el óptimo) los hace tick(). Las reliquias las elige la regla
  * del panel de Automatización (Completar fusiones); el bot fusiona y engarza las mejores como haría una persona. */
 export function jugar1(revisa = 15, tmax = 17 * H, hasta: 'fin11' | 'fin' = 'fin'): Partida1 {
-  let s: State = { ...estadoInicial(), energia: INFINITO }
+  let s: State = { ...estadoInicial(), logros: LOGROS_ARENA, energia: INFINITO }
   s = elegirSola(infinito(s)) // el primer Infinito
   s = {
     ...s,
@@ -39,7 +39,7 @@ export function jugar1(revisa = 15, tmax = 17 * H, hasta: 'fin11' | 'fin' = 'fin
     if (x.relicario.pendiente) x = elegirSola(x)
     if (!fusionAutomatica(x)) x = equiparMejores(fusionarTodo(x))
     x = tienda(x, t, compras)
-    x = esquirlas(x, t, compras)
+    x = conLogros(esquirlas(x, t, compras))
     if (memoria(x) >= 4) marca('memoria', t)
     if (x.red.ruptura >= 1) marca('romper', t)
     if (x.estratos.abiertos >= 1) marca('estratos', t)
@@ -102,7 +102,7 @@ export function jugar1(revisa = 15, tmax = 17 * H, hasta: 'fin11' | 'fin' = 'fin
 
 // SPEC_CAPA1 §2 (revisa cada 15 s), en horas.
 const TABLA: [string, number][] = [
-  ['segundo', 0.89], ['memoria', 2.56], ['romper', 1.39], ['estratos', 1.89], ['vacancia', 2.60],
+  ['segundo', 0.38], ['memoria', 1.18], ['romper', 0.38], ['estratos', 0.61], ['vacancia', 1.29],
   ['dislocacion', 4.03], ['macla', 4.69], ['impureza', 5.81], ['fin11', 7.25],
   ['fatiga', 10.40], ['frontera', 12.66], ['inclusion', 13.33], ['vidrio', 13.94], ['fin', 14.94],
 ]

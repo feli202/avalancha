@@ -40,7 +40,7 @@ describe('Hitos de Fundición: la escalera', () => {
 })
 
 describe('Hito 1: la Red hasta nv4 y el Infinito automático', () => {
-  const rica = (f: number) => ({ ...con(f), cristales: Decimal.pow10(300), cristalesTotales: Decimal.pow10(300), escarcha: { ...i0.escarcha, abierta: true } })
+  const rica = (f: number) => ({ ...con(f), cristales: Decimal.pow10(308), cristalesTotales: Decimal.pow10(308), escarcha: { ...i0.escarcha, abierta: true } })
   it('antes de la primera Fundición no hay ninguno de los dos', () => {
     expect(autoDisponible(con(0), 'red')).toBe(false)
     expect(autoDisponible(con(0), 'infinito')).toBe(false) // sin Memoria nv4

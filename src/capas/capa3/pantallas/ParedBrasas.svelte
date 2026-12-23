@@ -7,19 +7,22 @@
   import IconoCapa from '../../../ui/IconoCapa.svelte'
   import { juego } from '../../../ui/juego.svelte'
   import { RECOMPENSA_C3, descLogro, nombreLogro } from '../../../ui/logros'
+  import { daLogro } from '../../../ui/recompensas'
 
-  let { lista }: { lista: string[] } = $props()
+  /** `ver`: los que pasan el filtro; el brillo de la pared sale de todos (`lista`). */
+  let { lista, ver }: { lista: string[]; ver: string[] } = $props()
   const brillo = $derived(lista.filter((k) => juego.logros[k]).length / lista.length)
 </script>
 
 <div class="pared" class:quieto={quieto()} style:--brillo={brillo}>
   <ol>
-    {#each lista as k (k)}
+    {#each ver as k (k)}
       {@const si = !!juego.logros[k]}
       <li class:si>
         <span class="brasa" aria-hidden="true"><IconoCapa id="brasa" /></span>
         <h3>{nombreLogro(k)}</h3>
         <p>{descLogro(k)}</p>
+        <span class="premio da">{txt.logros.da} <span class="tipo">{txt.logros.recompensa[daLogro(k)![0]]}</span> {daLogro(k)![1]}</span>
         {#if RECOMPENSA_C3[k]}
           {@const [tipo, id] = RECOMPENSA_C3[k]}
           <span class="premio"><span class="tipo">{txt.logros.recompensa[tipo]}</span> {txt.cosmeticos[tipo][id]}</span>
@@ -53,9 +56,9 @@
   li.si h3 { color: #ffb067; }
   p { margin: 0; font-size: 0.8125rem; line-height: 1.35; color: #8f8580; text-wrap: balance; }
   li.si p { color: #e6d6cc; }
-  .premio { font-size: 0.75rem; color: var(--tenue); }
+  .premio { font-size: 0.75rem; line-height: 1.3; text-wrap: balance; color: var(--tenue); }
   .tipo { color: #ff8a3d; }
-  li:not(.si) .premio { filter: grayscale(1) brightness(0.65); }
+  li:not(.si) .premio:not(.da) { filter: grayscale(1) brightness(0.65); }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   @media (max-width: 1023px) { ol { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
   @media (max-width: 767px) {

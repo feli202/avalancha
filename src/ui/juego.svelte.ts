@@ -1,5 +1,5 @@
 // Bucle del juego: lo único que conoce el tiempo real. La economía vive en src/core.
-import { CFG1, CFG3, DEFECTOS, cargaActual, abandonarDefecto, anillos, enDefecto, entrarDefecto, metaLog10, type DefectoId, autoDisponible, comprimir, conFoto, cristalesAlInfinito, campoInvalido, enInfinito, estadoInicial, infinitoRoto, fueraDeLineaPasos, finCapa2, hayEstratos, infinito, mutacionesDisponibles, hitoCristales, reliquiasPorInfinito, unaDeCada, tick, topeCristales, ultimaCompresion, umbralLog10, fundir, encenderFuego, relicarioFuego, inventarioLleno, TIPOS, puedeFundir, ignicion, tieneFuego, BIFURCACIONES, type Ausencia, type State } from '../core'
+import { CFG1, CFG3, DEFECTOS, cargaActual, abandonarDefecto, anillos, enDefecto, entrarDefecto, metaLog10, type DefectoId, autoDisponible, comprimir, conFoto, cristalesAlInfinito, campoInvalido, enInfinito, estadoInicial, logrosConPremio, infinitoRoto, fueraDeLineaPasos, finCapa2, hayEstratos, infinito, mutacionesDisponibles, hitoCristales, reliquiasPorInfinito, unaDeCada, tick, topeCristales, ultimaCompresion, umbralDe, umbralLog10, fundir, encenderFuego, relicarioFuego, inventarioLleno, TIPOS, puedeFundir, ignicion, tieneFuego, BIFURCACIONES, type Ausencia, type State } from '../core'
 import { almacenLocal, type Almacen } from '../guardado/almacen'
 import { cargar, guardar, type MarcaBeta, type Partida } from '../guardado/guardado'
 import { entrarBeta, volverDeBeta } from '../guardado/beta'
@@ -150,7 +150,7 @@ export function progresoCompresion(s: State) {
 export const caminoCapa3 = (s: State) => Math.min(1, Math.max(0, s.cristalesTotales.log10()) / CFG1.infinito_log10)
 
 export function caminoInfinito(s: State) {
-  return { p: enInfinito(s) ? 1 : Math.min(1, log10E(s) / CFG1.infinito_log10), marcas: CFG1.compresion.umbrales_log10.map((u) => u / CFG1.infinito_log10) }
+  return { p: enInfinito(s) ? 1 : Math.min(1, log10E(s) / CFG1.infinito_log10), marcas: CFG1.compresion.umbrales_log10.map((_, i) => umbralDe(s, i) / CFG1.infinito_log10) }
 }
 
 /** Capa 3: la guía de cada mecánica nueva (tarjeta + su página de la Ayuda), en el orden en que salen. Aparece la primera vez
@@ -348,6 +348,7 @@ function revisarLogros(s: State) {
   const nuevos = nuevosLogros(s, juego.record, juego.logros, true)
   if (!nuevos.length) return
   juego.logros = { ...juego.logros, ...Object.fromEntries(nuevos.map((k) => [k, true])) }
+  juego.s = { ...juego.s, logros: logrosConPremio(juego.logros) } // lo que dan vale desde ya
   juego.logro = { id: logrosAvisados++, claves: nuevos }
 }
 

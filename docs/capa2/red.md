@@ -27,13 +27,15 @@ Costo del nivel L (0..3) = `base + paso × L` (por anillo, o por nodo con `costo
 |---|---|---|---|
 | Memoria | 0 | 1 | 1 / 10 / 100 / 1000 |
 | Anillo 1 (Eco, Sedimentación, Estratos) | 0 | 2 | 1 / 1e2 / 1e4 / 1e6 |
-| Defectos | — | — | 1 / 1e14 / 1e19 / 1e27 (`costos_log10`; 2026-11-28 bajado de 1e15 / 1e20: cada nivel se compra con ~40 Infinitos de ahorro del jugador del simulador) |
+| Defectos | — | — | 1 / 1e14 / 1e22 / 1e30 (`costos_log10`; sin los logros Huecos, Fuera de lugar y Espejada, que los dejan en 1e12 / 1e19 / 1e27; 2026-11-28 bajado de 1e15 / 1e20: cada nivel se compra con ~40 Infinitos de ahorro del jugador del simulador) |
 | Ruptura, Cristalografía | 0 | 2 | 1 / 1e2 / 1e4 / 1e6 |
 | Compactación, Engarces | 0 | 3 | 1 / 1e3 / 1e6 / 1e9 |
-| Resto anillo 2 (Presión, Cascada+, Mutación+, Inercia) | 1 | 3 | 10 / 1e4 / 1e7 / 1e10 |
+| Resto anillo 2 (Presión, Cascada+, Mutación+, Inercia) | 2 | 3 | 1e2 / 1e5 / 1e8 / 1e11 |
 | Anillo 3 | del nodo | 5 | |
 
-Bases del anillo 3: Eco II 45, Defectos II 55, Germen 65, Compactación II 78, Frío 92, Sedimento II 108, Capilaridad 126, Cristalografía II 146, Abismo 168, Engarces II 192, Deshielo 220, Ruptura II 250.
+Bases del anillo 3: Eco II 45, Defectos II 77, Germen 95, Compactación II 120, Frío 118, Sedimento II 182, Capilaridad 200, Cristalografía II 218, Abismo 236, Engarces II 254, Deshielo 272, Ruptura II 292.
+
+Son precios de lista: los logros los dividen (tabla en [../capa1/interfaz.md](../capa1/interfaz.md)) y la Red muestra el ya rebajado.
 
 ## Nodos
 

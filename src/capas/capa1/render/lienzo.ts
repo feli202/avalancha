@@ -10,7 +10,7 @@ const DESTELLO_S = 0.3
 export const BRASA_S = 1.5
 export const ESTELA_S = 1.2
 /** El número de cada fondo en el shader (fondoEn). Un fondo que no está acá se dibuja como Noche. */
-const FONDO: Record<string, number> = { noche: 0, arenaSeca: 1, milimetrado: 2, desierto: 3, fractal: 4, hielo: 5, aurora: 6, vacio: 7, grietas: 8, tempano: 9, brasas: 10 }
+const FONDO: Record<string, number> = { noche: 0, arenaSeca: 1, milimetrado: 2, desierto: 3, fractal: 4, hielo: 5, aurora: 6, vacio: 7, grietas: 8, tempano: 9, brasas: 10, rescoldo: 11 }
 
 /** La skin de cada Defecto sobre la pila (u_defecto en marcaDefecto y deforma): 1 huecos que parpadean (Vacancia), 2 franja
  * corrida (Dislocación), 3 espejo con costura de luz (Macla), 4 granos de otro color (Impureza), 5 grietas que se extienden
@@ -86,6 +86,8 @@ void nueva(ivec2 c) {
   else if (u_efecto == 14) { fc = vec3(0.75, 1.3, 1.9); f *= 0.3 + 0.9 * hash(floor(vec2(c) / 6.0)); }
   else if (u_efecto == 15) f *= 0.55 + 0.45 * cos((u_ahora - t) * 16.0);
   else if (u_efecto == 16) { float b = length(fract(vec2(c) / 8.0) - 0.5); fc = vec3(1.2, 1.5, 1.7); f *= 0.15 + 1.1 * smoothstep(0.3, 0.38, b) * (1.0 - smoothstep(0.42, 0.48, b)); }
+  // Llamarada («Jugar con fuego»): entra casi blanca y se apaga por naranja hasta el rojo, en lenguas que suben.
+  else if (u_efecto == 17) { fc = mix(vec3(1.5, 0.22, 0.03), vec3(1.9, 1.25, 0.5), f * f); f *= 0.55 + 0.45 * hash(vec2(floor(float(c.x) / 3.0), floor(float(c.y) / 7.0 - u_ahora * 6.0))); }
   // WCAG 2.3.1: el destello entra fundido (80 ms) y no de golpe.
   em += u_destello * u_fuerza * f * f * fc * smoothstep(0.0, 0.08, u_ahora - t);
   // Capa 3: las celdas que se derrumban seguido quedan incandescentes, del rojo al blanco según la Temperatura actual; las de
@@ -427,6 +429,11 @@ vec3 fondoEn(vec2 p) {
   if (u_fondo == 9) { // Témpano: azul hondo con capas de hielo horizontales, más claro arriba
     float capas = smoothstep(0.92, 1.0, fract(uv.y * 14.0 + 0.04 * sin(uv.x * 5.0 + floor(uv.y * 14.0))));
     return (mix(vec3(0.004, 0.010, 0.022), vec3(0.016, 0.034, 0.062), clamp(uv.y, 0.0, 1.0)) + vec3(0.01, 0.022, 0.036) * capas) * vin;
+  }
+  if (u_fondo == 11) { // Rescoldo («A fuego lento»): ceniza casi negra con carbones que apenas respiran (quietos con Reducir destellos)
+    float g = grietaEn(css / 60.0, 0.05), t = u_ahora * u_destello;
+    float vivo = smoothstep(0.55, 1.0, hash(floor(css / 180.0))) * (0.8 + 0.2 * sin(t * 0.5 + 6.283 * hash(floor(css / 180.0) + 5.0)));
+    return (mix(vec3(0.011, 0.008, 0.008), vec3(0.003, 0.002, 0.002), smoothstep(0.0, 0.8, r)) + vec3(0.075, 0.014, 0.002) * g * (0.25 + vivo) * smoothstep(1.1, 0.1, uv.y)) * vin;
   }
   // Noche: azul noche (#07080F), un poco más claro e índigo en el centro, esquinas casi negras. Base de los demás.
   vec3 col = mix(vec3(0.0110, 0.0125, 0.0330), vec3(0.0021, 0.0024, 0.0048), smoothstep(0.0, 0.75, r)) * vin;

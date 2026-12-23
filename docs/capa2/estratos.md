@@ -26,9 +26,9 @@ lleno_k = Abismo.lleno_x si está en su tope (el 1 siempre), si no 1
 
 ## Compras (log10 de Cristales, redondeado)
 
-- Abrir el estrato k: 0, 2, 4, 7, 11, 16, 22, 29.
-- Permeabilidad del estrato k (k = 0..7), nivel L: `1 + k + 0,6×L + 0,1×L³/6`.
-- Presión del estrato k: misma fórmula (`presion` en config).
+- Abrir el estrato k: 0, 5, 9, 13, 19, 26, 32, 48 (÷10 con el logro Sin techo).
+- Permeabilidad del estrato k (k = 0..7), nivel L: `2 + k + 0,6×L + 0,1×L³/6`.
+- Presión del estrato k: misma fórmula (`presion` en config). Las dos, ÷1e3 con el logro Cristalización total.
 
 El término cúbico hace que se suban parejos.
 

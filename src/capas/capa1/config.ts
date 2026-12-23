@@ -37,6 +37,9 @@ export interface Config1 {
     avalancha_record: number; infinito_rapido_horas: number
     alud: number; anillo_medio: number; compresiones: number; corrida_rapida_min: number; densidad_alta: number
   }
+  /** Lo que da cada logro (core/recompensas.ts). `umbrales_desde`: div.umbrales baja los de esta Compresión en adelante. */
+  recompensas: Record<string, Record<string, number>>
+  umbrales_desde: number
   /** Logros secretos (cosméticos): umbrales, nombre para Steam y recompensa [tipo, id]. Los lee src/ui/secretos.ts. */
   secretos: Record<string, { api: string; recompensa: string[] } & Record<string, unknown>>
   /** Fondos de la pila en orden: id -> logro que lo da (null = de inicio). */

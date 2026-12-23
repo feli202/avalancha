@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import REAL from '../docs/capa3/partidas/mi_partida_fin_capa2.txt?raw'
 import MITAD_CAPA2 from './fixtures/mitad_capa2.json?raw'
 import {
-  INFINITO, campoInvalido, comprarRed, estadoInicial, finCapa2, gastado, infinito, mejorarEstrato, tick, topeCristales, toparCristales,
+  INFINITO, campoInvalido, comprarRed, estadoInicial, finCapa2, gastado, infinito, mejorarEstrato, ritmoAuto, tick, topeCristales, toparCristales,
   type State,
 } from '../src/core'
 import type { Almacen } from '../src/guardado/almacen'
@@ -73,13 +73,13 @@ describe('mi partida real de fin de la Capa 2 (1,4e1672 Cristales)', () => {
     // se reinicia antes del primer segundo de autocompra)
     let u: State = { ...s, caudal: 0, auto: { ...s.auto, infinito: false } }
     for (let i = 0; i < 20 * 10; i++) u = tick(u, 0.05)
-    expect(u.automat.segundos).toBe(s.automat.segundos + 10)
+    expect(u.automat.segundos).toBe(s.automat.segundos + 10 * ritmoAuto(s)) // Piloto automático: ×2 más seguido
     expect(u.caudal).toBeGreaterThan(0)
     // con los Cristales del tope se vuelve a comprar algo de lo devuelto, y no se pasa de lo que hay
     const compras = [...Object.keys(t.red).map((id) => comprarRed(t, id)),
       ...[0, 1, 2, 3, 4, 5, 6, 7].flatMap((k) => [mejorarEstrato(t, 'perm', k), mejorarEstrato(t, 'pres', k)])].filter((c) => c !== t)
     expect(compras.length).toBeGreaterThan(0)
-    for (const c of compras) expect(c.cristales.gte(0) && gastado(c).lte(INFINITO)).toBe(true)
+    for (const c of compras) expect(c.cristales.gte(0) && gastado(c).lte(gastado(t).add(t.cristales))).toBe(true)
   })
   it('una ya migrada no migra dos veces', () => {
     const otra = deserializar(serializar(p))

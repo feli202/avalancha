@@ -484,15 +484,15 @@
         {:else}
           {#if n < NIVEL_MAX_RED}<p class="estado fuego">{f.pideNv4}</p>{/if}
           <button class="compra gema fuego" aria-disabled={!puedeComprarFuego(s, elegido)} onclick={encender}
-            aria-label="{f.encender} {f.nombres[elegido]}. {f.precio(precioFuego(elegido))}">
-            <span>{f.encender}</span><span class="num costo">{f.precio(precioFuego(elegido))}</span>
+            aria-label="{f.encender} {f.nombres[elegido]}. {f.precio(precioFuego(elegido, s))}">
+            <span>{f.encender}</span><span class="num costo">{f.precio(precioFuego(elegido, s))}</span>
           </button>
         {/if}
       {/if}
       {#if n < NIVEL_MAX_RED && !oculto(elegido)}
         <button class="compra gema" style:--c="var({COLORES[n]})" aria-disabled={!puedeComprarRed(s, elegido)} use:mantener={() => comprar()}
-          aria-label="{r.comprar(n + 1)}. {r.costo(formato(costoRed(elegido, n), true))}">
-          <span>{r.comprar(n + 1)}</span><span class="num costo">{formato(costoRed(elegido, n), true)}</span>
+          aria-label="{r.comprar(n + 1)}. {r.costo(formato(costoRed(elegido, n, s), true))}">
+          <span>{r.comprar(n + 1)}</span><span class="num costo">{formato(costoRed(elegido, n, s), true)}</span>
         </button>
       {/if}
       <p class="que">{r.que}</p>

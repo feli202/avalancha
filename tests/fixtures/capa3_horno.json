@@ -17,11 +17,11 @@
   "flujo_x": 1.0,
   "relic_x": 1.0,
   "costos": {
-   "temperatura": 1,
-   "tiro": 2,
-   "crisol": 3,
-   "calor_latente": 3,
-   "templado": 4
+   "temperatura": 3,
+   "tiro": 4,
+   "crisol": 5,
+   "calor_latente": 5,
+   "templado": 6
   }
  },
  {
@@ -42,11 +42,11 @@
   "flujo_x": 1.042456524991042,
   "relic_x": 1.0,
   "costos": {
-   "temperatura": 2,
-   "tiro": 2,
-   "crisol": 3,
-   "calor_latente": 3,
-   "templado": 4
+   "temperatura": 4,
+   "tiro": 4,
+   "crisol": 5,
+   "calor_latente": 5,
+   "templado": 6
   }
  },
  {
@@ -67,11 +67,11 @@
   "flujo_x": 2.1152779013674468,
   "relic_x": 1.1,
   "costos": {
-   "temperatura": 11,
-   "tiro": 7,
-   "crisol": 7,
-   "calor_latente": 7,
-   "templado": 6
+   "temperatura": 13,
+   "tiro": 9,
+   "crisol": 9,
+   "calor_latente": 9,
+   "templado": 8
   }
  },
  {
@@ -92,11 +92,11 @@
   "flujo_x": 5.229871933860327,
   "relic_x": 1.4,
   "costos": {
-   "temperatura": 42,
-   "tiro": 24,
-   "crisol": 14,
-   "calor_latente": 17,
-   "templado": 14
+   "temperatura": 44,
+   "tiro": 26,
+   "crisol": 16,
+   "calor_latente": 19,
+   "templado": 16
   }
  }
 ]

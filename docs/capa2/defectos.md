@@ -17,9 +17,9 @@ Núcleo: `src/core/defectos.ts`. UI: `src/ui/Defectos.svelte`, `src/ui/defectos.
 | 3 | **Macla** | Sin Mutaciones, Densidad ×0,85 | 1816 | Crecimiento cuadrático de colores ×0,9 | Defectos nv3, 5 estratos |
 | 4 | **Impureza** | Derrumbes por grano con tope 1e4, colores ^0,5 (Cauce incluido) | 3471 | Cascada +0,1 de c | Defectos nv4, 7 estratos |
 | 5 | **Fatiga** | Producción ÷10 cada 10 min de corrida (`−t/600`; la Compresión reinicia el reloj) | 11464 | Escarcha crece ×2 | Defectos II nv1, 1e60 Cristales totales |
-| 6 | **Frontera** | Densidad = 1 | 7067 | Densidad +0,2 | Defectos II nv2, 1e80 |
+| 6 | **Frontera** | Densidad = 1 | 17500 | Densidad +0,2 | Defectos II nv2, 1e80 |
 | 7 | **Inclusión** | La Presión no funciona | 23500 | Punto de ruptura de la Escarcha ×1,5 | Defectos II nv3, 1e105 |
-| 8 | **Vidrio** | Sin Relicario, Eco, Escarcha, estratos quietos, sin bonos de Cristales de la Red | 41518 | Cristales ×1000 | Defectos II nv4, 1e150 |
+| 8 | **Vidrio** | Sin Relicario, Eco, Escarcha, estratos quietos, sin bonos de Cristales de la Red | 28000 | Cristales ×1000 | Defectos II nv4, 1e130 |
 
 ## Cómo se calibraron las metas
 

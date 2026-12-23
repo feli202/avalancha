@@ -247,6 +247,8 @@
   const pasoPct = (i: number, d: number) => ponerPct(i, Math.round(actual()[i] * 100 / 5) * 5 + d)
 
   let svg = $state<SVGSVGElement>()
+  let chispeo = $state(0)
+  const tocar = () => { tocarBrasa(); if (juego.logros.lenaAlFuego) chispeo++ }
   let arrastrando = $state<number | null>(null)
   function fraccion(e: PointerEvent) {
     const q = svg!.createSVGPoint()
@@ -440,8 +442,14 @@
         {/if}
         <circle r={RI} class="aro-iris" />
         <!-- Logro secreto «Leña al fuego»: la brasa del centro se puede tocar. -->
-        <circle class="tocar-brasa" r={RI * 0.5} role="button" tabindex="0" aria-label={m.brasa} onclick={tocarBrasa}
-          onkeydown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), tocarBrasa())} />
+        <circle class="tocar-brasa" r={RI * 0.5} role="button" tabindex="0" aria-label={m.brasa} onclick={tocar}
+          onkeydown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), tocar())} />
+        <!-- Lo que da ese secreto: la brasa chispea. -->
+        {#key chispeo}
+          {#if chispeo && !quieto()}
+            {#each { length: 9 } as _, i}<circle class="chispa" r={RI * 0.045} style:--a="{i * 40 + chispeo * 17}deg" style:--l="{RI * (0.55 + 0.12 * (i % 4))}px" />{/each}
+          {/if}
+        {/key}
 
         <!-- Manijas: los bordes entre sectores, para arrastrar (o con las flechas). -->
         {#each bordes as b (b.n)}
@@ -556,6 +564,11 @@
 </main>
 
 <style>
+  .chispa { fill: #ffc46b; pointer-events: none; opacity: 0; animation: chispear 0.6s ease-out; }
+  @keyframes chispear {
+    from { opacity: 1; transform: rotate(var(--a)) translateX(0); }
+    to { opacity: 0; transform: rotate(var(--a)) translateX(var(--l)); }
+  }
   .tocar-brasa { fill: transparent; cursor: pointer; outline: none; }
   .tocar-brasa:focus-visible { stroke: var(--brasa); stroke-width: 1; stroke-dasharray: 3 3; }
   /* Basalto y brasa: casi negro con un calor rojizo que sube desde el centro. Nada de hielo ni de tarjetas: piedra tallada,

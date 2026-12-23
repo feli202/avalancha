@@ -8,7 +8,7 @@ describe('reinicios por datos', () => {
     for (const r of Object.values(REINICIOS)) for (const k of 'conserva' in r ? r.conserva : r.reinicia) expect(todas).toContain(k)
   })
   it('lo permanente: Automatización, estadísticas y todo el fuego', () => {
-    expect(permanentes().sort()).toEqual(['auto', 'automat', 'compresionesSinAmbar', 'fuego', 'granosTotales', 'mejorCorrida', 'tiempoTotal'])
+    expect(permanentes().sort()).toEqual(['auto', 'automat', 'compresionesSinAmbar', 'fuego', 'granosTotales', 'logros', 'mejorCorrida', 'tiempoTotal'])
   })
   it('la Compresión conserva casi todo; la Fundición, poco', () => {
     expect(conservadas('compresion').length).toBe(todas.length - 6)

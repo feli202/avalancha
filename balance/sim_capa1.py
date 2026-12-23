@@ -10,8 +10,9 @@ y un bot que juega como un jugador atento. Sirve para verificar el balance:
 Todo numero grande vive en log10 (un double no alcanza para 1e308 con margen).
 """
 import json, math, os, sys
+from recompensas import bonos
 
-CFG = json.load(open(os.path.join(os.path.dirname(__file__), 'config_capa1.json')))
+CFG = json.load(open(os.path.join(os.path.dirname(__file__), 'config_capa1.json'), encoding='utf-8'))
 def setp(d, path, v):
     ks = path.split('.')
     for k in ks[:-1]: d = d[int(k)] if isinstance(d, list) else d[k]
@@ -45,52 +46,69 @@ class State:
         # permanente en la Capa 1
         s.tier = 0; s.mut = {k: 0 for k in ('caudal', 'colores', 'expansion', 'cascada')}
         s.max_ever = -math.inf; s.unlocked_colors = 1
+        s.tiene = set(); s.b = bonos(())  # logros conseguidos y lo que dan
         s.reset_run(); s.G = float(CFG['granos_iniciales'])  # solo la primera corrida
     def reset_run(s):
         s.E = -math.inf; s.G = 0.0; s.Lf = 0; s.Lc = [0, 0, 0, 0]; s.Lk = 0; s.run_t = 0.0
 
     # ---------- formulas (SPEC 4) ----------
-    def D(s): return 1 + CFG['compresion']['densidad_por_nivel'] * s.tier
+    def D(s): return 1 + CFG['compresion']['densidad_por_nivel'] * s.tier + s.b['densidad']
     def flow(s):
-        c = CFG['caudal']; return c['granos_base'] * c['mult_por_nivel'] ** s.Lf * CFG['mutaciones']['caudal']['por_nivel'] ** s.mut['caudal']
+        c = CFG['caudal']; return c['granos_base'] * c['mult_por_nivel'] ** s.Lf * CFG['mutaciones']['caudal']['por_nivel'] ** s.mut['caudal'] * s.b['caudal_x']
     def rings(s):
         g0 = CFG['anillos']['granos_primer_anillo']
         return int(math.floor(math.log2(s.G / g0))) + 1 if s.G >= g0 else 0
     def casc_c(s):
-        k = CFG['cascada']; return s.Lk * k['c_por_nivel'] + (CFG['mutaciones']['cascada']['por_nivel'] * s.mut['cascada'] if s.Lk > 0 else 0)
+        k = CFG['cascada']; return s.Lk * k['c_por_nivel'] + (CFG['mutaciones']['cascada']['por_nivel'] * s.mut['cascada'] + s.b['cascada_c'] if s.Lk > 0 else 0)
     def logV(s):
         t = 0.0; h = CFG['hito_colores']
         for i, col in enumerate(CFG['colores']):
             t += s.Lc[i] * l10(col['mult_por_nivel']) + (s.Lc[i] // h['cada']) * l10(h['mult'])
-        t += s.rings() * l10(CFG['anillos']['mult_por_anillo'] + CFG['mutaciones']['expansion']['por_nivel'] * s.mut['expansion'])
+        t += (s.rings() + s.b['anillos']) * l10(CFG['anillos']['mult_por_anillo'] + s.b['anillo_mult'] + CFG['mutaciones']['expansion']['por_nivel'] * s.mut['expansion'])
         if s.G > 1:
             k = CFG['cascada']; t += max(0.0, s.casc_c() * (k['exp_G'] * l10(s.G) - k['exp_penal']))
         return t + s.mut['colores'] * l10(CFG['mutaciones']['colores']['por_nivel'])
     def lograte(s):
         if s.G <= 0: return -math.inf
-        return l10(s.flow()) + l10(CFG['K_derrumbes_por_grano'] * s.G) + s.D() * s.logV()
+        return l10(s.flow()) + l10(CFG['K_derrumbes_por_grano'] * s.G) + s.D() * s.logV() + l10(s.b['produccion_x'])
 
     # ---------- tienda ----------
     def shop(s):
-        o = [('caudal', quad(**{k: CFG['caudal'][k] for k in ('c0', 'g', 's')}, L=s.Lf))]
+        o = [('caudal', quad(**{k: CFG['caudal'][k] for k in ('c0', 'g', 's')}, L=s.Lf) - s.b['div.caudal'])]
         for i, col in enumerate(CFG['colores'][:s.unlocked_colors]):
-            o.append((f'color{i}', quad(col['c0'], col['g'], col['s'], s.Lc[i])))
+            o.append((f'color{i}', quad(col['c0'], col['g'], col['s'], s.Lc[i]) - s.b[f'div.color{i}']))
         k = CFG['cascada']
         if s.tier >= k['compresiones_para_desbloquear'] and s.Lk < k['nivel_max']:
-            o.append(('cascada', soft(lambda n: k['c0'] + k['g'] * n, s.Lk)))
+            o.append(('cascada', soft(lambda n: k['c0'] + k['g'] * n, s.Lk) - s.b['div.cascada']))
         m = CFG['mutaciones']
         if s.tier >= m['compresiones_para_desbloquear'] and s.max_ever >= m['energia_para_desbloquear_log10']:
             for name in s.mut:
-                if s.mut[name] < m['nivel_max']: o.append((f'mut_{name}', soft(lambda n: m[name]['c0'] + m[name]['g'] * n, s.mut[name])))
-        return o
+                if s.mut[name] < m['nivel_max'] + s.b['mutacion_max']: o.append((f'mut_{name}', soft(lambda n: m[name]['c0'] + m[name]['g'] * n, s.mut[name]) - s.b['div.mutaciones']))
+        return [(it, max(0, c)) for it, c in o]  # un divisor nunca baja de 1
     def apply(s, it):
         if it == 'caudal': s.Lf += 1
         elif it == 'cascada': s.Lk += 1
         elif it.startswith('color'): s.Lc[int(it[5])] += 1
         else: s.mut[it[4:]] += 1
     def next_threshold(s):
-        u = CFG['compresion']['umbrales_log10']; return u[s.tier] if s.tier < len(u) else math.inf
+        u = CFG['compresion']['umbrales_log10']
+        return u[s.tier] - (s.b['div.umbrales'] if s.tier + 1 >= CFG['umbrales_desde'] else 0) if s.tier < len(u) else math.inf
+    def logros(s, comps_t):
+        """los logros que se cumplen ahora (logros.ts). Los de avalancha dependen de la pila visual: Avalancha de 1.000 se da por
+        conseguida en la Compresion 1; Alud y el de 1e6 no cambian la economia activa. Sin Ambar es a proposito: el bot no lo hace."""
+        L = CFG['logros']; h = CFG['hito_colores']['cada']; r = s.rings(); n0 = len(s.tiene)
+        for k, ok in (('granos', s.G >= L['granos_pila']), ('colores', min(s.Lc) > 0), ('hito', max(s.Lc) >= h), ('anillo', r >= L['anillo']),
+                      ('llena', s.G >= PILA_LLENA), ('compresion', s.tier > 0), ('avalancha', s.tier > 0), ('anilloMedio', r >= L['anillo_medio']),
+                      ('mandala', min(s.Lc) >= h), ('cascada', s.Lk >= CFG['cascada']['nivel_max']), ('diez', s.tier >= L['compresiones']),
+                      ('relampago', any(b - a < L['corrida_rapida_min'] * 60 for a, b in zip(comps_t, comps_t[1:]))),
+                      ('mutacion', max(s.mut.values()) > 0), ('densidad', s.D() >= L['densidad']), ('anilloGrande', r >= L['anillo_grande']),
+                      ('mutaciones', min(s.mut.values()) >= CFG['mutaciones']['nivel_max']), ('densidadAlta', s.D() >= L['densidad_alta'])):
+            if ok and k not in s.tiene: s.tiene.add(k)
+        nuevos = len(s.tiene) - n0
+        if nuevos: s.b = bonos(s.tiene)
+        return nuevos
 
+PILA_LLENA = 463296  # capacidad de src/assets/pilas.json: la pila de pantalla toca el borde
 AUTO = {'caudal': 'caudal', 'color0': 'ambar', 'color1': 'coral', 'color2': 'jade', 'color3': 'violeta'}
 
 def play(check_every=15.0, use_auto=True, tmax=30 * 3600, timeline=False, cada_compra=False):
@@ -105,7 +123,7 @@ def play(check_every=15.0, use_auto=True, tmax=30 * 3600, timeline=False, cada_c
         dt = 0.2 if st.run_t < 300 else 1.0
         r = st.lograte()
         if r > -math.inf: st.E = addlog(st.E, r + l10(dt))
-        st.G += st.flow() * dt; t += dt; st.run_t += dt
+        st.G = max(st.G, st.b['granos_arranque']) + st.flow() * dt; t += dt; st.run_t += dt
         st.max_ever = max(st.max_ever, st.E)
         while st.unlocked_colors < 4 and st.max_ever >= CFG['colores'][st.unlocked_colors]['desbloqueo_log10']:
             st.unlocked_colors += 1; log(f'desbloquea color {CFG["colores"][st.unlocked_colors - 1]["id"]}')
@@ -115,12 +133,15 @@ def play(check_every=15.0, use_auto=True, tmax=30 * 3600, timeline=False, cada_c
             lg = CFG['logros']
             for clave, ok in ((f'anillo {st.rings()}', st.rings() in (1, lg['anillo'], lg['anillo_medio'])),
                               ('logro: los cuatro colores', min(st.Lc) >= 1), ('logro: primer hito x4', max(st.Lc) >= CFG['hito_colores']['cada']),
-                              ('logro: hasta el borde (pila llena)', st.G >= 463250),
+                              ('logro: hasta el borde (pila llena)', st.G >= PILA_LLENA),
                               ('aparece la barra de Compresion', st.max_ever >= CFG['revelado']['compresion_log10'])):
                 if ok and clave not in seen: seen.add(clave); log(clave)
+        antes = set(st.tiene) if timeline else None
+        if st.logros(comps_t) and timeline:
+            for k in sorted(st.tiene - antes): log(f'logro {k}')
         human = t >= next_check
         if human: next_check = t + check_every
-        auto = {it for it, key in AUTO.items() if use_auto and st.tier >= CFG['autocompradores'][key]}
+        auto = {it for it, key in AUTO.items() if use_auto and st.tier >= (1 if it == 'caudal' and st.b['auto_caudal'] else CFG['autocompradores'][key])}
         while True:
             best = None; r0 = st.lograte()
             for it, cost in st.shop():

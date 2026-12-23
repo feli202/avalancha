@@ -12,6 +12,7 @@ import { cascadaC } from '../capa1/formulas'
 import { arranqueHitos, cristalesHito } from './hitos'
 import { fuerzaFuego, lupaX, ponerLupa, tEfectiva } from './optica'
 import { densidadHelada, glaciarX } from './bifurcaciones'
+import { bono, rebajado } from '../../core/recompensas'
 import { reiniciar } from '../../core/reinicios'
 import { type CompraEsquirla, type MejoraHorno, type State } from '../../core/state'
 
@@ -24,13 +25,14 @@ const RF = CFG3.red_fuego
 export const NODOS_FUEGO = Object.keys(RF)
 
 export const tieneFuego = (s: State, id: string) => s.fuego.nodos.includes(id)
-export const precioFuego = (id: string) => CFG3.red_fuego[id].precio
+/** Brasas de un nodo de fuego; con `s`, lo que cuesta en esa partida (los logros dividen algunos). */
+export const precioFuego = (id: string, s?: State) => Math.ceil(CFG3.red_fuego[id].precio / (s ? bono(s, `entre.${id}`) : 1))
 
 // --- Las tres temperaturas (pulido/calor_temple.md 1–2; Fuego.Teq, calor_pila y tick de sim_capa3.py) ---
 const PU = CFG3.pulido
 const sinCompras = (s: State) => RF.compactacion2.K_por_compresion * s.fuego.compresiones * Math.max(1, fuerzaFuego(s, 'compactacion2')) + HO.mejoras.calor_latente.K * s.fuego.horno.calor_latente
-/** Temperatura de equilibrio en K, el techo de la actual: 300 + 700 × Brasas totales^0,12 + Compresión térmica + Calor latente + cargas 5. */
-export const tEquilibrio = (s: State) => TP.inicial + TP.por_brasa * s.fuego.brasasTotales ** TP.exp_brasas + sinCompras(s) + cicloCargas(s, 'teq_K')
+/** Temperatura de equilibrio en K, el techo de la actual: 300 + 700 × Brasas totales^0,12 + Compresión térmica + Calor latente + cargas 5 + logros. */
+export const tEquilibrio = (s: State) => TP.inicial + TP.por_brasa * s.fuego.brasasTotales ** TP.exp_brasas + sinCompras(s) + cicloCargas(s, 'teq_K') + bono(s, 'teq_K')
 /** La Temperatura de antes del pulido (con `esq` niveles de Esquirla de fuego): al cargar una partida vieja pasa a ser la máxima. */
 export const tVieja = (s: State, esq = 0) =>
   TP.inicial + TP.vieja.por_brasa * s.fuego.brasasTotales ** TP.vieja.exp_brasas * TP.vieja.esquirla.x ** esq + sinCompras(s)
@@ -55,7 +57,7 @@ export const densidadFuego = (s: State) =>
 export const calorPila = (s: State) => {
   if (reglaCalor(s) === 'sin_calor_pila') return 0 // carga 5 fundida
   const L = Math.max(0, Math.log10(CFG1.K_derrumbes_por_grano * s.granos)) * (1 + Math.max(0, cascadaC(s)))
-  return PU.calor.k * L * L * cicloCargas(s, 'calor_x')
+  return PU.calor.k * L * L * cicloCargas(s, 'calor_x') * bono(s, 'calor_x')
 }
 /** dt segundos calentando: la actual se acerca a la de equilibrio a Calor/s × Tiro × (T_eq − T) / (T_eq − 300) y la máxima la sigue. */
 export function calentar(s: State, dt: number): Pick<State['fuego'], 'tAct' | 'tMax'> {
@@ -74,7 +76,7 @@ export const enfriando = enfriandoEf
 export const cambiarModo = (s: State, enfriar: boolean): State =>
   enfriar === s.fuego.enfriando || (enfriar && !puedeEnfriar(s)) ? s : { ...s, fuego: { ...s.fuego, enfriando: enfriar } }
 /** Niveles de Refrigerante que cuentan: los comprados con Esquirlas y los gratis de Deshielo (fuego) y los de las cargas 5. */
-export const nivelesRefrigerante = (s: State) => s.fuego.refrigerante + (tieneFuego(s, 'deshielo') ? PU.nodos.deshielo.refrigerante_gratis : 0) + cicloCargas(s, 'refrig')
+export const nivelesRefrigerante = (s: State) => s.fuego.refrigerante + (tieneFuego(s, 'deshielo') ? PU.nodos.deshielo.refrigerante_gratis : 0) + cicloCargas(s, 'refrig') + bono(s, 'refrigerante')
 /** Enfriar × (1 + 0,3 × niveles de Refrigerante). */
 export const refrigeranteX = (s: State) => 1 + PU.refrigerante.suma * nivelesRefrigerante(s)
 /** Tiro (Horno, con Vidrio): Calentar × (1 + 0,15 × nivel). */
@@ -134,14 +136,14 @@ export function multBrasas(s: State) {
 }
 /** Vuelta rápida: 60 / minutos de la vuelta, entre ×1 y ×3 (×1 antes de la Fusión del Infinito). */
 export const vueltaRapida = (s: State) =>
-  s.fuego.vuelta > 0 ? Math.min(tieneFuego(s, 'ruptura') ? PU.brasas.V_max : PU.brasas.V_max_sin_fusion, Math.max(1, 3600 / s.fuego.vuelta)) : 1
+  s.fuego.vuelta > 0 ? Math.min(tieneFuego(s, 'ruptura') ? PU.brasas.V_max + bono(s, 'v_max') : PU.brasas.V_max_sin_fusion, Math.max(1, 3600 / s.fuego.vuelta)) : 1
 /** Brasas = max(3 la primera, ⌊M_B × (log10 C / 308)^q × √(1 + Temple) × V⌋), q = 5,2 (×1,387 con Fusión, Ruptura II de fuego)
  * (pulido/brasas.md). Con los Cristales frenados en el tope da M_B; con Fusión del Infinito pasan de 1e308 y las Brasas escalan. */
 export function brasasAlFundir(s: State) {
   const mb = multBrasas(s), q = FU.brasas_exp * (tieneFuego(s, 'ruptura2') ? RF.ruptura2.brasas_exp_x : 1)
   const x = Math.min(300, Math.log10(mb) + q * Math.log10(Math.max(1, s.cristalesTotales.log10() / FU.brasas_desde_log10)) +
-    0.5 * Math.log10(1 + s.fuego.temple) + Math.log10(vueltaRapida(s)))
-  const b = Math.floor(10 ** x + 1e-9)
+    0.5 * Math.log10(1 + s.fuego.temple) + Math.log10(vueltaRapida(s)) + Math.log10(bono(s, 'brasas_x')))
+  const b = Math.floor(10 ** x + 1e-9) + bono(s, 'brasas')
   return s.fuego.fundiciones ? b : Math.max(PU.brasas.primera_min, b)
 }
 
@@ -191,10 +193,10 @@ export function fundir(s: State): State {
 
 /** El nivel de fuego se compra con Brasas, con el nodo en nv4 en esta vuelta; es permanente. */
 export const puedeComprarFuego = (s: State, id: string) =>
-  id in RF && !tieneFuego(s, id) && nivelRed(s, id) >= NIVEL_MAX_RED && s.fuego.brasas >= precioFuego(id)
+  id in RF && !tieneFuego(s, id) && nivelRed(s, id) >= NIVEL_MAX_RED && s.fuego.brasas >= precioFuego(id, s)
 
 export const comprarFuego = (s: State, id: string): State =>
-  puedeComprarFuego(s, id) ? { ...s, fuego: { ...s.fuego, brasas: s.fuego.brasas - precioFuego(id), nodos: [...s.fuego.nodos, id], compro: true } } : s
+  puedeComprarFuego(s, id) ? { ...s, fuego: { ...s.fuego, brasas: s.fuego.brasas - precioFuego(id, s), nodos: [...s.fuego.nodos, id], compro: true } } : s
 
 /** Lecho infinito (Sedimentación de fuego): compresiones sin el tope de 17. */
 export const lechoInfinito = (s: State) => tieneFuego(s, 'sedimentacion')
@@ -217,8 +219,8 @@ export function extraLiberado(n: number, tope: number) {
   return j > 0 ? (LIB.paso_extra * j * (j + 1)) / 2 : 0
 }
 
-/** Memoria eterna: los autocompradores, el doble de rápido. */
-export const ritmoAuto = (s: State) => 1 + (CFG3.red_fuego.memoria.autocompradores_x - 1) * fuerzaFuego(s, 'memoria')
+/** Memoria eterna y el logro Piloto automático: los autocompradores, el doble de rápido cada uno. */
+export const ritmoAuto = (s: State) => bono(s, 'ritmo_auto_x') * (1 + (CFG3.red_fuego.memoria.autocompradores_x - 1) * fuerzaFuego(s, 'memoria'))
 
 // --- Motor de Brasas y reparto del calor (fase 4, temperatura_motor.md) ---
 
@@ -235,7 +237,7 @@ export const abiertos = (s: State) => SECTORES.map((k) => sectorAbierto(s, k))
 export function requisitoSector(s: State, k: Sector) {
   const id = ABRE[k]
   if (!id || sectorAbierto(s, k)) return null
-  return { id, nivel: Math.min(nivelRed(s, id), NIVEL_MAX_RED), nivelMax: NIVEL_MAX_RED, brasas: s.fuego.brasas, precio: precioFuego(id) }
+  return { id, nivel: Math.min(nivelRed(s, id), NIVEL_MAX_RED), nivelMax: NIVEL_MAX_RED, brasas: s.fuego.brasas, precio: precioFuego(id, s) }
 }
 /** Etapa del iris: 0 cerrado; 1 Pila y Red; 2 el Horno (Estratos); 3 Escarcha eterna; 4 Relicario de fuego, abierto del todo. */
 export const etapaMotor = (s: State) => abiertos(s).filter(Boolean).length - (s.fuego.fundiciones > 0 ? 1 : 0)
@@ -308,7 +310,7 @@ export const estratosLlenos = (s: State) => s.estratos.s.filter((_, k) => k < s.
  * + Abismo ardiente (×2 por estrato lleno) + Colada (Sedimento II de fuego: el ×1,5 de s_8 y 0,001 × p del Eco × log10 C).
  * −∞ con el Horno apagado. */
 export const vidrioLog10 = (s: State) => !hornoEncendido(s) ? -Infinity
-  : Math.log10(HO.v0) + HO.exp_s8 * Math.max(0, s.estratos.s[CFG2.estratos.cantidad - 1]) * (1 + (RF.sedimento2.exp_s8_x - 1) * fuerzaFuego(s, 'sedimento2')) +
+  : Math.log10(HO.v0) + Math.log10(bono(s, 'vidrio_x')) + HO.exp_s8 * Math.max(0, s.estratos.s[CFG2.estratos.cantidad - 1]) * (1 + (RF.sedimento2.exp_s8_x - 1) * fuerzaFuego(s, 'sedimento2')) +
     s.fuego.horno.temperatura * Math.log10(HO.mejoras.temperatura.x) + Math.log10(1 + CFG3.motor.efecto.estratos_vidrio * calor(s, 'estratos')) +
     estratosLlenos(s) * Math.log10(RF.abismo.lleno_x) * fuerzaFuego(s, 'abismo') +
     PU.nodos.sedimento2.vidrio_log_por_eco * efectoRed(s, 'eco', 'p') * Math.max(0, s.cristalesTotales.log10()) * fuerzaFuego(s, 'sedimento2') +
@@ -321,12 +323,12 @@ export const fundirVidrio = (s: State, dt: number): State['fuego'] =>
 export const vidrioAlInfinito = (s: State): State['fuego'] =>
   tieneFuego(s, 'cristalografia') ? fundirVidrio(s, CFG3.red_fuego.cristalografia.vidrio_s_por_infinito * fuerzaFuego(s, 'cristalografia')) : s.fuego
 
-/** log10 del costo del nivel L → L+1: c0 + paso × L + cub × L³ / 6, al exponente entero. */
-export const costoHornoLog10 = (k: MejoraHorno, L: number) => {
+/** log10 del costo del nivel L → L+1: c0 + paso × L + cub × L³ / 6, al exponente entero; con `s`, menos lo que baja un logro. */
+export const costoHornoLog10 = (k: MejoraHorno, L: number, s?: State) => {
   const q = HO.mejoras[k]
-  return precioLog10(q.c0 + q.paso * L + (q.cub * L ** 3) / 6)
+  return rebajado(precioLog10(q.c0 + q.paso * L + (q.cub * L ** 3) / 6), s ? bono(s, 'div.horno') : 0)
 }
-export const costoHorno = (s: State, k: MejoraHorno) => Decimal.pow10(costoHornoLog10(k, s.fuego.horno[k]))
+export const costoHorno = (s: State, k: MejoraHorno) => Decimal.pow10(costoHornoLog10(k, s.fuego.horno[k], s))
 export const puedeMejorarHorno = (s: State, k: MejoraHorno) => tieneFuego(s, 'estratos') && s.fuego.vidrio.gte(costoHorno(s, k))
 export const mejorarHorno = (s: State, k: MejoraHorno): State =>
   puedeMejorarHorno(s, k)

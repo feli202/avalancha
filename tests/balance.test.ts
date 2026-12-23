@@ -4,6 +4,7 @@ import {
   CFG1, aplicar, comprar, comprimir, costo, disponibles, estadoInicial, produccion, puedeComprimir, tick,
   enInfinito, type ItemId,
 } from '../src/core'
+import { conLogros } from './bot'
 
 interface Partida { infinito: number; compresiones: number[]; primeraMutacion: number; corridas: number[] }
 
@@ -33,6 +34,7 @@ function jugar(revisaCada: number, tmax = 30 * 3600): Partida {
     if (s.compresiones > antes) comps.push(t)
     if (t < proxima) continue
     proxima = t + revisaCada
+    s = conLogros(s, s.compresiones ? CFG1.logros.avalancha : 0) // como sim_capa1.py: Avalancha de 1.000, por conseguida en la Compresión 1
     for (;;) {
       const r0 = produccion(s).log10()
       let mejor: { pago: number; id: ItemId } | null = null

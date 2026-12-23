@@ -27,7 +27,7 @@ Energía/s = F × (0,035 × G) × V^D
 
 ```
 F = 2^nivel × 3^(mutación Caudal)
-costo = 10^(1 + 0,6·nivel + 0,075·nivel²)
+costo = 10^(1 + 0,6·nivel + 0,09·nivel²)
 ```
 
 ## Colores
@@ -39,7 +39,7 @@ El color más raro en la pila es el más caro y el más fuerte.
 | Ámbar | 3 | 59 % | ×1,25 | 1 | 0,35 | 0,04 | inicio (8 de Energía) |
 | Coral | 2 | 22 % | ×1,5 | 4 | 0,50 | 0,08 | 1e4 |
 | Jade | 0 | 14 % | ×2 | 9 | 0,70 | 0,15 | 1e9 |
-| Violeta | 1 | 5 % | ×3 | 16 | 1,00 | 0,25 | 1e16 |
+| Violeta | 1 | 5 % | ×3 | 18 | 1,00 | 0,25 | 1e18 |
 
 ```
 costo = 10^(c0 + g·nivel + s·nivel²/2)
@@ -60,7 +60,7 @@ mult. = (1,10 + 0,02 × mutación Expansión)^anillos           (base ×1,12 con
 ```
 c = 0,04 × nivel + (nivel ≥ 1 ? 0,03 × mutación Cascada : 0)   (+ reliquias Cascada, + Impureza)
 mult. = G^(0,478·c) / 10^(0,131·c)   (mínimo ×1)
-costo = 10^(40 + 6·nivel), nivel máximo 10 (+5/10/15/20 con Cascada+)
+costo = 10^(45 + 6·nivel), nivel máximo 10 (+5/10/15/20 con Cascada+)
 ```
 
 ## Mutaciones (5 compresiones y haber llegado a 1e120)
@@ -69,10 +69,10 @@ Permanentes entre compresiones; nivel máximo 5 (+ Mutación+).
 
 | Mutación | Efecto/nivel | Costo n → n+1 |
 | --- | --- | --- |
-| Caudal | Caudal ×3 | 10^(120 + 18n) |
-| Colores | V ×10 | 10^(130 + 22n) |
-| Expansión | +0,02 al mult. de cada anillo | 10^(125 + 20n) |
-| Cascada | +0,03 a c (si Cascada ≥ 1) | 10^(140 + 28n) |
+| Caudal | Caudal ×3 | 10^(123 + 18n) |
+| Colores | V ×10 | 10^(133 + 22n) |
+| Expansión | +0,02 al mult. de cada anillo | 10^(128 + 20n) |
+| Cascada | +0,03 a c (si Cascada ≥ 1) | 10^(143 + 28n) |
 
 ## Autocompradores
 
@@ -87,20 +87,22 @@ Viven dentro de `tick` (con reloj en el estado). Configuración y Cascada/Mutaci
 
 ## Puñado
 
-Clic/toque sobre la pila o barra espaciadora: 5 granos (suman a G), máximo 8 por segundo (`punado` en config). Sin efecto en el balance pasado el minuto 2.
+Clic/toque sobre la pila o barra espaciadora: 5 granos (suman a G), máximo 8 por segundo (`punado` en config). Sin efecto en el balance pasado el minuto 2. El logro Primer derrumbe suma 5 granos por toque y el Alud deja mantener apretado.
 
 ## Duración objetivo (medida con `python balance/sim_capa1.py`)
 
 | Jugador | Primer Infinito | Compresiones |
 | --- | --- | --- |
-| Muy activo (5 s) | 3 h 10 min | 17 |
-| **Atento (15 s), referencia** | **3 h 17 min** | 17 |
-| Cada minuto | 3 h 47 min | 17 |
-| Casi idle (5 min) | 6 h 16 min | 17 |
+| Muy activo (5 s) | 3 h 07 min | 17 |
+| **Atento (15 s), referencia** | **3 h 12 min** | 17 |
+| Cada minuto | 3 h 40 min | 17 |
+| Casi idle (5 min) | 6 h 05 min | 17 |
 
-Línea de tiempo (`--timeline`): 0:15 Caudal y Ámbar · 1:25 Coral · 3:00 barra de Compresión · 4:15 Jade · 5:20 Compresión 1 · 14:15 Violeta · 22 C2 (Cascada, auto Caudal) · 36 C3 · 51 C4 · 76 C6 (Compresión automática) · 117 C10 y 1e120 → Mutaciones · 196 C17 · 197 **Infinito**. Primera corrida de 5 min; después corridas de 15–17 min bajando a ~11; ninguna > 17 min.
+Línea de tiempo (`--timeline`): 0:20 Caudal y Ámbar · 1:25 Coral · 4:30 Jade · 5:05 Compresión 1 · 17 Violeta · 21 C2 (Cascada, auto Caudal) · 35 C3 · 52 C4 · 73 C6 (Compresión automática) · 116 C10, y enseguida 1e120 → Mutaciones · 192 C17 e **Infinito**. Primera corrida de 5 min; después corridas de 14–16 min bajando a ~8; ninguna > 17 min.
 
-**Arranque (galaxy.click, 2026-11-29: "el arranque es lento")**: la primera Compresión bajó de 1e17 a 1e10 (16:05 → 5:20) y la barra aparece en 1e7 (antes 1e12). Las corridas 2 a 18 no cambian (misma Densidad y mismos umbrales; los colores desbloqueados no adelantan nada porque su primer nivel cuesta lo mismo que su desbloqueo): el Infinito llega 11 min antes solo por la primera corrida. `python balance/sim_capa1.py --arranque [min]` muestra cada compra, desbloqueo y logro visible de los primeros minutos y el hueco más largo sin nada nuevo (hoy 5,7 min, de la Compresión 1 al anillo 10, y 3,2 min hasta Violeta). El Segundo embudo y la Resonancia, que llenaban ese hueco, se probaron (build de de0ebe8) y se sacaron el 2026-11-29: no convencieron. La migración borra sus campos de las partidas guardadas.
+**Los logros dan recompensas** (`config_capa1.json → recompensas`, tabla en [interfaz.md](interfaz.md)): el simulador los gana cuando se cumplen (`P.logros()`), todos menos Compresión sin Ámbar, que es a propósito. Para que el ritmo no se mueva subieron el Caudal, Violeta, la Cascada, las Mutaciones y los umbrales de Compresión.
+
+**Arranque (galaxy.click, 2026-11-29: "el arranque es lento")**: la primera Compresión bajó de 1e17 a 1e10 (16:05 → 5:20; hoy 1e9) y la barra aparece en 1e7 (antes 1e12). Las corridas 2 a 18 no cambian (misma Densidad y mismos umbrales; los colores desbloqueados no adelantan nada porque su primer nivel cuesta lo mismo que su desbloqueo): el Infinito llega 11 min antes solo por la primera corrida. `python balance/sim_capa1.py --arranque [min]` muestra cada compra, desbloqueo y logro visible de los primeros minutos y el hueco más largo sin nada nuevo (hoy 5,7 min, de la Compresión 1 al anillo 10, y 3,2 min hasta Violeta). El Segundo embudo y la Resonancia, que llenaban ese hueco, se probaron (build de de0ebe8) y se sacaron el 2026-11-29: no convencieron. La migración borra sus campos de las partidas guardadas.
 
 ## Test de balance (`tests/balance.test.ts`, núcleo real, jugador de 15 s)
 

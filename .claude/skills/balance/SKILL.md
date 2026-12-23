@@ -13,13 +13,15 @@ En esta máquina es `python`, no `python3`. Constantes solo en `balance/config_c
 
 | Qué | Comando | Debe dar |
 |---|---|---|
-| Capa 1 | `python balance/sim_capa1.py` (`--timeline` para la línea de tiempo) | Atento 3 h 28 min, 17 compresiones (tabla de `docs/capa1/economia.md`) |
+| Capa 1 | `python balance/sim_capa1.py` (`--timeline` para la línea de tiempo) | Atento 3 h 12 min, 17 compresiones (tabla de `docs/capa1/economia.md`) |
 | Capa 1 en el núcleo | `npx vitest run tests/balance.test.ts --reporter=verbose` | rangos del test (entra en `npm test`) |
-| Capa 2 | `python balance/sim_capa2.py --robustez` (tarda minutos: correr en segundo plano) | tabla de `docs/capa2/bucle_y_balance.md` ±0,1 h (fin 1.1 7,25 h, fin de la capa 13,88 h, hueco < 40 min) |
+| Capa 2 | `python balance/sim_capa2.py --robustez` (tarda minutos: correr en segundo plano) | tabla de `docs/capa2/bucle_y_balance.md` ±0,1 h (fin 1.1 7,37 h, fin de la capa 14,16 h, hueco < 40 min) |
 | Capa 2, solo 15 s | `python balance/sim_capa2.py` | columna de 15 s |
 | Primeros Infinitos | `python balance/sim_capa2.py --primeros 12` | qué compra el bot en cada Infinito |
 | Capa 2 en el núcleo | `npm run test:capa2` (~45 s, no entra en `npm test`) | 20/20, ±10 % |
 | Capa 3 | `python balance/sim_capa3.py` (`--rapido` solo 15 s; ajustar con `python balance/tune_capa3.py '{...}'`) | tabla de `docs/capa3/ritmo_balance.md` (20/20, ±30 min) |
+
+**Los logros dan recompensas** (`recompensas` en cada config; `balance/recompensas.py` las lee): los simuladores y los bots de los tests los ganan cuando se cumplen y pagan los precios ya rebajados. Si cambiás una, corré los tres simuladores.
 
 ## Metas de Defectos
 

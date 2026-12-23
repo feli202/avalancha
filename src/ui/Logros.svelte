@@ -7,6 +7,7 @@
   import { ajustes, quieto } from './ajustes.svelte'
   import { juego } from './juego.svelte'
   import { CAPAS, RECOMPENSA, RECOMPENSA_C3, SECRETOS, SECRETOS_C3, descLogro, nombreLogro, premioSecreto, secreto, type Cosmetico } from './logros'
+  import { daLogro } from './recompensas'
   import IconoCapa from './IconoCapa.svelte'
   import Pantalla from './Pantalla.svelte'
   import ParedBrasas from '../capas/capa3/pantallas/ParedBrasas.svelte'
@@ -25,7 +26,9 @@
   const secretos = $derived(beta ? [...SECRETOS, ...SECRETOS_C3] : SECRETOS)
   const lista = $derived(enSecretos ? secretos : CAPAS.find((c) => c.id === activa)!.logros)
   const hechos = $derived(lista.filter((k) => juego.logros[k]).length)
-  /** Lo que da un logro; los de fuego, casi todos, nada. */
+  let soloPendientes = $state(false)
+  const ver = $derived(soloPendientes ? lista.filter((k) => !juego.logros[k]) : lista)
+  /** El aspecto que da un logro, si da alguno. */
   const premio = (k: string): [Cosmetico | 'especial', string] | undefined =>
     SECRETOS.includes(k) ? premioSecreto(k) : (RECOMPENSA[k] ?? RECOMPENSA_C3[k])
   const deFuego = (k: string) => CAPAS[2].logros.includes(k) || SECRETOS_C3.includes(k)
@@ -33,6 +36,11 @@
   // Notificación: las tarjetas en miniatura de lo último conseguido (hasta 3), se van solas.
   const avisar = $derived(ajustes.aviso_logros && juego.logro && juego.panel !== 'logros' && !juego.guardadoRoto ? juego.logro : null)
 </script>
+
+{#snippet efecto(k: string)}
+  {@const da = daLogro(k)}
+  {#if da}<span class="premio da"><span>{txt.logros.da} <span class="tipo">{txt.logros.recompensa[da[0]]}</span> {da[1]}</span></span>{/if}
+{/snippet}
 
 {#snippet recompensa(k: string)}
   {#if premio(k)}
@@ -48,7 +56,7 @@
       </svg>
     {/if}
 
-    <span><span class="tipo">{txt.logros.recompensa[tipo]}</span> {txt.cosmeticos[tipo][id]}</span>
+    <span>{#if !daLogro(k)}{txt.logros.da}{' '}{/if}<span class="tipo">{txt.logros.recompensa[tipo]}</span> {txt.cosmeticos[tipo][id]}</span>
   </span>
   {/if}
 {/snippet}
@@ -57,17 +65,20 @@
   <Pantalla titulo={txt.logros.titulo}>
     {#snippet cabecera()}<PestanasCapa {pestanas} {activa} elegir={(id) => (ajustes.pestanaLogros = id)} />{/snippet}
     {#snippet extra()}
+      <button class="filtro" aria-pressed={soloPendientes} onclick={() => (soloPendientes = !soloPendientes)}>{txt.logros.soloPendientes}</button>
       <div class="cuenta">
         <span class="num"><b>{hechos}</b> / {lista.length}</span>
         <span class="barrita" aria-hidden="true"><i style:width="{(hechos / Math.max(lista.length, 1)) * 100}%"></i></span>
       </div>
     {/snippet}
     {#key activa}
-    {#if activa === 'fuego'}
-      <ParedBrasas {lista} />
+    {#if !ver.length}
+      <p class="nada">{txt.logros.sinPendientes}</p>
+    {:else if activa === 'fuego'}
+      <ParedBrasas {lista} {ver} />
     {:else}
     <ol class="grilla">
-      {#each lista as k, i (k)}
+      {#each ver as k, i (k)}
         {@const si = !!juego.logros[k]}
         {@const oculto = enSecretos ? !si : secreto(k, juego.logros, juego.vistos)}
         <li class="tarjeta" class:si class:oculto data-tarjeta style:--i={i}>
@@ -77,7 +88,9 @@
             {#if !oculto}<p>{desc(k)}</p>
             {:else if enSecretos}<p class="pista">{txt.logros.secretosLista[k][2]}</p>{/if}
           </div>
-          {#if !oculto}{@render recompensa(k)}{/if}
+          {@render efecto(k)}
+          {#if !oculto}{@render recompensa(k)}
+          {:else if enSecretos}<span class="premio da">{txt.logros.da} {txt.logros.daOculto}</span>{/if}
           <span class="sr">{si ? txt.logros.conseguido : txt.logros.pendiente}</span>
         </li>
       {/each}
@@ -97,6 +110,7 @@
           <div>
             <p class="rotulo">{txt.logros.nuevo}</p>
             <p class="nombre">{nombre(k)}</p>
+            {@render efecto(k)}
           </div>
         </div>
       {/each}
@@ -123,14 +137,22 @@
   .tarjeta.si h3 { color: var(--ambar); }
   h3 { margin: 0 0 0.25rem; font-size: 0.9375rem; font-weight: 600; line-height: 1.25; }
   .texto p { margin: 0; font-size: 0.8125rem; line-height: 1.4; color: var(--tenue); text-wrap: pretty; }
-  .premio { display: flex; align-items: center; gap: 0.5rem; font-size: 0.75rem; color: var(--tenue); }
+  .premio { display: flex; align-items: center; gap: 0.5rem; font-size: 0.75rem; line-height: 1.35; color: var(--tenue); }
+  .premio.da { margin-bottom: 0.25rem; }
+  .filtro {
+    flex: none; padding: 0.4375rem 0.75rem; border: 1px solid var(--borde); border-radius: 99rem; background: none;
+    font: inherit; font-size: 0.8125rem; color: var(--tenue); cursor: pointer;
+  }
+  .filtro:hover { color: var(--tinta); }
+  .filtro[aria-pressed='true'] { border-color: var(--ambar); color: var(--ambar); }
+  .nada { padding: 3rem 1rem; text-align: center; color: var(--tenue); }
   .tipo { color: var(--ambar); }
   .muestras { display: flex; flex: none; }
   .muestras i { width: 0.625rem; height: 0.625rem; border-radius: 50%; margin-right: -0.1875rem; box-shadow: 0 0 0 1.5px rgb(14 16 30); }
   .icono-premio { flex: none; color: var(--ambar); }
 
   /* Sin conseguir: escala de grises y oscurecida; la descripción se sigue leyendo. */
-  .tarjeta:not(.si) .imagen, .tarjeta:not(.si) .premio { filter: grayscale(1) brightness(0.5); }
+  .tarjeta:not(.si) .imagen, .tarjeta:not(.si) .premio:not(.da) { filter: grayscale(1) brightness(0.5); }
   .tarjeta:not(.si) h3 { color: var(--tenue); }
   .tarjeta:not(.si) .texto p { color: var(--apagado); }
   .tarjeta.oculto .imagen { opacity: 0.4; filter: grayscale(1) brightness(0.5) blur(6px); } /* silueta borrosa hasta conseguirlo */

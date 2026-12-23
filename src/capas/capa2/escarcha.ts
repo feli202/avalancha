@@ -10,6 +10,7 @@ import { efectoRed } from './red'
 import { enfriando, estratosLlenos, extraSector, geodaX, milesK, tieneFuego } from '../capa3/fuego'
 import { abismoHeladoLog10 } from '../capa3/bifurcaciones'
 import { fuerzaFuego } from '../capa3/optica'
+import { bono } from '../../core/recompensas'
 import type { MejoraEscarcha, State } from '../../core/state'
 
 const E = CFG2.escarcha, M = E.mejoras, DF = CFG2.defectos, EE = CFG3.escarcha_eterna
@@ -79,7 +80,7 @@ export const puedeRomperEscarcha = (s: State) => escarchaActiva(s) && !escarchaE
 /** Deshielo: la rompe sola (con el interruptor del panel de Automatización) y multiplica las Esquirlas. */
 export const deshielo = (s: State) => efectoRed(s, 'deshielo', 'auto_ruptura') > 0
 export const esquirlasAlRomper = (s: State) =>
-  Math.floor(puntoRuptura(s) / E.esquirlas_por_ruptura_div) * efectoRed(s, 'deshielo', 'esquirlas_x', 1)
+  Math.floor(puntoRuptura(s) / E.esquirlas_por_ruptura_div) * efectoRed(s, 'deshielo', 'esquirlas_x', 1) * bono(s, 'esquirlas_x')
 /** Da Esquirlas y logX vuelve a logX_tras_romper; si no llegó a P, devuelve el mismo estado. */
 export function romperEscarcha(s: State): State {
   if (!puedeRomperEscarcha(s)) return s

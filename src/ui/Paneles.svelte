@@ -2,7 +2,7 @@
   // Lo que flota sobre la pila: "Mientras no estabas" y el guardado dañado. Y Escape y el foco de todas las pantallas.
   // Un solo lenguaje: velo oscuro translúcido, sin cajas, jerarquía por tamaño, números con cifras tabulares.
   import { untrack } from 'svelte'
-  import { CFG1, TIPOS, efectoNivel, elegir, fusionables, fusionarTodo, inventarioLleno } from '../core'
+  import { CFG1, TIPOS, efectoNivel, elegir, fusionables, fusionarTodo, inventarioLleno, topeHoras } from '../core'
   import { caraReliquia } from '../render/miniPilas'
   import IconoTipo from './IconoTipo.svelte'
   import * as sonido from './sonido'
@@ -119,7 +119,7 @@
           <li>{txt.ausencia.escarcha((a.s.escarcha.logX - a.escarchaAntes).toLocaleString(txt.locale, { maximumFractionDigits: 1 }))}</li>
         {/if}
       </ul>
-      <p class="detalle">{txt.ausencia.regla(CFG1.fuera_de_linea.tope_horas, CFG1.fuera_de_linea.eficiencia.toLocaleString(txt.locale))}</p>
+      <p class="detalle">{txt.ausencia.regla(topeHoras(a.s), CFG1.fuera_de_linea.eficiencia.toLocaleString(txt.locale))}</p>
       <button class="accion" use:enfocar onclick={cerrar}>{txt.ausencia.seguir}</button>
     </div>
   </div>
@@ -160,7 +160,7 @@
         <span class="unidad">{txt.ausencia.energia}</span>
       </p>
       <p class="detalle num">
-        {#if a.compresiones > 0}{txt.ausencia.compresiones(a.compresiones)}<span class="sep">·</span>{/if}{txt.ausencia.regla(CFG1.fuera_de_linea.tope_horas, CFG1.fuera_de_linea.eficiencia.toLocaleString(txt.locale))}
+        {#if a.compresiones > 0}{txt.ausencia.compresiones(a.compresiones)}<span class="sep">·</span>{/if}{txt.ausencia.regla(topeHoras(a.s), CFG1.fuera_de_linea.eficiencia.toLocaleString(txt.locale))}
       </p>
       <button class="accion" use:enfocar onclick={cerrar}>{txt.ausencia.seguir}</button>
     </div>

@@ -4,7 +4,7 @@ Núcleo: `src/core/offline.ts` (`fueraDeLinea`, `Ausencia`). Detección: `src/ui
 
 Vigente desde 2026-11-23: un empujoncito.
 
-- La ausencia cuenta como mucho **2 h** y vale **×0,1**: 2 h fuera = 12 min de juego; lo que pasa de 2 h no da nada.
+- La ausencia cuenta como mucho **2 h** (4 h con el logro Avalancha de 1e6; `topeHoras`) y vale **×0,1**: 2 h fuera = 12 min de juego; lo que pasa de 2 h no da nada.
 - Se simula con el mismo `tick` en pasos de 1 s (hasta 28.800; si hay más, pasos más largos) con `reglas = false`: autocompradores y compresión automática dentro de la corrida, **sin Infinitos** (tampoco el automático). La Energía se frena en el umbral (o donde estaba, con el Infinito roto) y espera. Sin Cristales ni reliquias.
 - Estratos y Escarcha crecen con el mismo tiempo reducido. La Escarcha se rompe sola solo con Deshielo.
 - **Dentro de un Defecto no avanza nada** (`Ausencia.defecto`).

@@ -2,8 +2,12 @@ import Decimal from 'break_infinity.js'
 import { CFG1 } from '../capa1/config'
 import { enDefecto } from './defectos'
 import { INFINITO, produccion } from '../capa1/formulas'
+import { bono } from '../../core/recompensas'
 import type { State } from '../../core/state'
 import { tick } from '../../core/tick'
+
+/** Horas que cuentan como mucho fuera de línea (un logro las alarga). */
+export const topeHoras = (s: State) => CFG1.fuera_de_linea.tope_horas + bono(s, 'fuera_horas')
 
 export interface Ausencia {
   s: State
@@ -22,7 +26,7 @@ export interface Ausencia {
   escarchaAntes: number
 }
 
-/** SPEC 8 y SPEC_CAPA1 §12: la ausencia es un empujoncito, nunca la forma de avanzar. Cuenta como mucho `tope_horas`
+/** SPEC 8 y SPEC_CAPA1 §12: la ausencia es un empujoncito, nunca la forma de avanzar. Cuenta como mucho `topeHoras`
  * (lo que pasa de ahí no da nada) y ese tiempo vale `eficiencia` (2 h fuera = 12 min de juego con 0,1). Se simula con el
  * mismo tick pero sin Infinitos: la Energía se frena en el umbral del Infinito (o donde estaba, si ya lo pasó con el
  * Infinito roto) y espera; sin Cristales, reliquias ni Infinitos automáticos. Estratos y Escarcha crecen con el mismo
@@ -35,10 +39,10 @@ export function fueraDeLinea(s: State, segundos: number, reglas = true): Ausenci
 
 /** Lo mismo, de a tramos (la interfaz lo reparte en cuadros y muestra la barra): cada tantos pasos cede la fracción hecha. */
 export function* fueraDeLineaPasos(s: State, segundos: number, reglas = true, cada = 250): Generator<number, Ausencia> {
-  const { paso_s, max_pasos, tope_horas, eficiencia } = CFG1.fuera_de_linea
+  const { paso_s, max_pasos, eficiencia } = CFG1.fuera_de_linea
   const fuera = Math.max(segundos, 0)
   const defecto = reglas && enDefecto(s)
-  const t = defecto ? 0 : reglas ? Math.min(fuera, tope_horas * 3600) * eficiencia : fuera
+  const t = defecto ? 0 : reglas ? Math.min(fuera, topeHoras(s) * 3600) * eficiencia : fuera
   const pasos = Math.min(Math.ceil(t / paso_s), max_pasos)
   const dt = t / pasos
   const antes = s

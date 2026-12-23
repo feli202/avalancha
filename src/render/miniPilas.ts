@@ -114,6 +114,13 @@ export const ESCENAS: Record<string, Escena> = {
   infinitoRapido: { granos: 30000, onda: espiral, t: 0.8, efecto: 'blanco', trazos: resplandor(0.9, 0.6) },
   // Capa 2 (C13)
   cristal: { granos: 30000, colores: () => PALETAS.glaciar, trazos: resplandor(0.6, 0.8) },
+  romperInfinito: { granos: 10000, entera: true, brillos: todo(0.4), colores: () => PALETAS.glaciar, trazos: resplandor(0.9, 1.3) },
+  diezInfinitos: { granos: 30000, entera: true, colores: () => PALETAS.glaciar, trazos: anillos(10) },
+  // Los Defectos del primer grupo, cada uno con lo suyo: huecos, un plano corrido, un espejo y granos ajenos.
+  vacancia: { granos: 10000, zoom: 0.6, onda: lluvia, t: 0.6, brillos: todo(0.4), colores: (b) => [b[0], b[1], 0x1a1c26, b[3]] },
+  dislocacion: { granos: 10000, onda: (d, a) => (Math.abs(Math.sin(a)) < 0.12 ? d / 45 : null), t: 0.6, efecto: 'blanco', brillos: todo(0.3) },
+  macla: { granos: 10000, onda: (_, a) => (Math.abs(Math.sin(a - Math.PI / 4)) < 0.06 ? 0 : null), t: 0.1, efecto: 'espejo', brillos: todo(0.4), colores: () => PALETAS.simetria },
+  impureza: { granos: 10000, zoom: 0.6, brillos: todo(0.4), colores: (b) => [b[0], 0xffe14a, b[2], b[3]] },
   escarcha: { granos: -1, entera: true, brillos: todo(0.4), colores: () => PALETAS.escarcha },
   romper: { granos: 10000, onda: expansiva(45), t: 0.45, efecto: 'hexagonos', colores: () => PALETAS.escarcha },
   anillo3: { granos: 30000, entera: true, colores: () => PALETAS.escarcha, trazos: conMarco('anilloHelado') },

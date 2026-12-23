@@ -25,9 +25,9 @@ describe('Red', () => {
     expect([0, 1, 2, 3].map((n) => costoRedLog10('eco', n))).toEqual([0, 2, 4, 6])
     expect([0, 1, 2, 3].map((n) => costoRedLog10('ruptura', n))).toEqual([0, 2, 4, 6]) // paso_log10 propio
     expect([0, 1, 2, 3].map((n) => costoRedLog10('compactacion', n))).toEqual([0, 3, 6, 9]) // base propia, paso del anillo
-    expect([0, 1, 2, 3].map((n) => costoRedLog10('presion', n))).toEqual([1, 4, 7, 10])
+    expect([0, 1, 2, 3].map((n) => costoRedLog10('presion', n))).toEqual([2, 5, 8, 11])
     expect([0, 3].map((n) => costoRedLog10('eco2', n))).toEqual([45, 60])
-    expect([0, 3].map((n) => costoRedLog10('ruptura2', n))).toEqual([250, 265])
+    expect([0, 3].map((n) => costoRedLog10('ruptura2', n))).toEqual([292, 307])
     for (const id of Object.keys(NODOS)) for (let n = 0; n < 3; n++) expect(costoRedLog10(id, n + 1) - costoRedLog10(id, n)).toBeGreaterThanOrEqual(1)
     expect([0, 1, 2, 3].map((n) => costoRed('memoria', n).toNumber())).toEqual([1, 10, 100, 1000])
   })

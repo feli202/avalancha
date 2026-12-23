@@ -1,6 +1,6 @@
 // Guardado (SPEC 8): la partida como JSON con versión. Puro: el almacenamiento entra como Almacen.
 import Decimal from 'break_infinity.js'
-import { cargas1, CFG1, campoInvalido, ESTRATOS, MUTACIONES, NIVEL_MAX_RED, redConFuego, espacios, estadoInicial, infinito, maxCascada, maxMutacion, ordenarDeFuego, ordenarResumen, devolverPulido, relicarioFuego, toparCristales, type State } from '../core'
+import { cargas1, CFG1, campoInvalido, ESTRATOS, MUTACIONES, NIVEL_MAX_RED, redConFuego, espacios, estadoInicial, infinito, logrosConPremio, maxCascada, maxMutacion, ordenarDeFuego, ordenarResumen, devolverPulido, relicarioFuego, toparCristales, type State } from '../core'
 import type { Almacen } from './almacen'
 import { leerFuego } from './lectores/fuego'
 import { leerAutomat } from './lectores/nucleo'
@@ -106,21 +106,22 @@ export function deserializar(texto: string): Partida {
   const fuego = leerFuego(crudo, e)
   // Capa 3: una partida que pasó el tope de Cristales vuelve a él, con las compras que no entran devueltas (core/tope.ts).
   // Con el fuego ya leído: Fusión del Infinito levanta el tope.
+  const logros = logrosConPremio(d.logros) // las partidas de antes reciben lo que dan los que ya tenían
   const leida: State = {
-    ...estadoInicial(), fuego, cristales: deDec(e.cristales), cristalesTotales: deDec(e.cristalesTotales),
+    ...estadoInicial(), logros, fuego, cristales: deDec(e.cristales), cristalesTotales: deDec(e.cristalesTotales),
     red: Object.fromEntries(Object.keys(MODELO.estado.red).map((k) => [k, ent(e.red[k], NIVEL_MAX_RED)])),
     estratos: { abiertos: ent(e.estratos.abiertos, ESTRATOS), s: e.estratos.s.map(pos), perm: e.estratos.perm.map((n) => ent(n)), pres: e.estratos.pres.map((n) => ent(n)) },
   }
   const { estado: topada, devueltas } = toparCristales(leida)
   const red = redConFuego(topada.red, fuego.nodos) // después del tope: subir a nv4 no devuelve Cristales
-  const conRed = { ...estadoInicial(), red, fuego } // los topes de Cascada y Mutaciones dependen de la Red; los Engarces, también del Engaste de lava
+  const conRed = { ...estadoInicial(), red, fuego, logros } // los topes de Cascada y Mutaciones dependen de la Red (y de un logro); los Engarces, también del Engaste de lava
   const infinitos = ent(e.infinitos)
   const relicario = leerRelicario(e.relicario, infinitos, espacios(conRed))
   // Un guardado de antes del Relicario (C1–C2) con Infinitos hechos: le queda una reliquia para elegir.
   if (crudo.estado.relicario === undefined && !deCapa1) relicario.pendiente = infinitos
   const estado: State = {
       ...e, energia: deDec(e.energia), maxEnergia: deDec(e.maxEnergia),
-      cristales: topada.cristales, cristalesTotales: topada.cristalesTotales,
+      cristales: topada.cristales, cristalesTotales: topada.cristalesTotales, logros,
       granos: pos(e.granos), granosTotales: pos(e.granosTotales), caudal: ent(e.caudal), colores: e.colores.map((n) => ent(n)),
       red, estratos: topada.estratos,
       escarcha: { ...e.escarcha, logX: pos(e.escarcha.logX), esquirlas: pos(e.escarcha.esquirlas), reloj: pos(e.escarcha.reloj), // con la Escarcha eterna crecen con decimales: no se truncan al cargar

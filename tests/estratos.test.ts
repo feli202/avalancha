@@ -83,7 +83,7 @@ describe('Estratos', () => {
 
   it('al abrir un estrato se llena de golpe hasta su tope y multiplica la producción por ×100 o más', () => {
     // Densidad del jugador cuando abre el primero (sim_capa2.py: 17 compresiones, D ≈ 3).
-    let s = con({ estratos: 1 }, {}, { cristales: new Decimal('1e40'), granos: 1e6, compresiones: 17 })
+    let s = con({ estratos: 1 }, {}, { cristales: new Decimal('1e60'), granos: 1e6, compresiones: 17 })
     const tope = [E.s1_inicial]
     for (let k = 0; k < ESTRATOS; k++) {
       const antes = produccion(s)
@@ -93,35 +93,35 @@ describe('Estratos', () => {
       expect(produccion(s).div(antes).log10()).toBeGreaterThanOrEqual(2)
     }
     // Con Capilaridad el tope queda más cerca del de arriba.
-    const c = abrirEstrato(abrirEstrato(con({ estratos: 1, capilaridad: 1 }, {}, { cristales: new Decimal(1000) })))
+    const c = abrirEstrato(abrirEstrato(con({ estratos: 1, capilaridad: 1 }, {}, { cristales: new Decimal(1e6) })))
     expect(c.estratos.s.slice(0, 2)).toEqual([E.s1_inicial, E.s1_inicial - 1.75])
   })
 
-  it('compras de §7.3: abrir 0/2/4/7/11/16/22/29 y Permeabilidad/Presión con costo cúbico', () => {
-    expect(E.abrir_log10).toEqual([0, 2, 4, 7, 11, 16, 22, 29])
-    expect(costoMejoraLog10('perm', 0, 0)).toBe(1)
-    expect(costoMejoraLog10('perm', 3, 0)).toBe(4)
-    expect(costoMejoraLog10('pres', 2, 6)).toBe(10) // 1 + 2 + 0,6·6 + 0,1·216/6 = 10,2 → 1e10
-    expect(costoMejoraLog10('perm', 0, 1)).toBe(2) // 1,617 → 1e2
+  it('compras de §7.3: abrir 0/5/9/13/19/26/32/48 y Permeabilidad/Presión con costo cúbico', () => {
+    expect(E.abrir_log10).toEqual([0, 5, 9, 13, 19, 26, 32, 48])
+    expect(costoMejoraLog10('perm', 0, 0)).toBe(2)
+    expect(costoMejoraLog10('perm', 3, 0)).toBe(5)
+    expect(costoMejoraLog10('pres', 2, 6)).toBe(11) // 2 + 2 + 0,6·6 + 0,1·216/6 = 11,2 → 1e11
+    expect(costoMejoraLog10('perm', 0, 1)).toBe(3) // 2,617 → 1e3
     let s = con({}, {}, { cristales: new Decimal(1000) })
     expect(abrirEstrato(s)).toBe(s) // hace falta el nodo Estratos
-    s = con({ estratos: 1 }, {}, { cristales: new Decimal(1000) })
+    s = con({ estratos: 1 }, {}, { cristales: new Decimal(102000) })
     expect(mejorarEstrato(s, 'perm', 0)).toBe(s) // sin abrir
     s = abrirEstrato(s)
-    expect([s.estratos.abiertos, s.cristales.toNumber()]).toEqual([1, 999]) // 10^0 = 1 Cristal
-    expect(costoAbrirLog10(s)).toBe(2)
+    expect([s.estratos.abiertos, s.cristales.toNumber()]).toEqual([1, 101999]) // 10^0 = 1 Cristal
+    expect(costoAbrirLog10(s)).toBe(5)
     s = abrirEstrato(s)
-    expect([s.estratos.abiertos, s.cristales.toNumber()]).toEqual([2, 899])
-    s = mejorarEstrato(s, 'perm', 0) // 10^1
-    s = mejorarEstrato(s, 'pres', 1) // 10^2
-    expect([s.estratos.perm[0], s.estratos.pres[1], s.cristales.toNumber()]).toEqual([1, 1, 789])
+    expect([s.estratos.abiertos, s.cristales.toNumber()]).toEqual([2, 1999])
+    s = mejorarEstrato(s, 'perm', 0) // 10^2
+    s = mejorarEstrato(s, 'pres', 1) // 10^3
+    expect([s.estratos.perm[0], s.estratos.pres[1], s.cristales.toNumber()]).toEqual([1, 1, 899])
     expect(mejorarEstrato(s, 'pres', 2)).toBe(s) // el tercero no está abierto
     const pobre = { ...s, cristales: new Decimal(3) }
     expect(mejorarEstrato(pobre, 'perm', 0)).toBe(pobre)
     expect(abrirEstrato(pobre)).toBe(pobre)
     const todos = con({ estratos: 1 }, { abiertos: 8 }, { cristales: new Decimal('1e300') })
     expect(abrirEstrato(todos)).toBe(todos)
-    expect(costoAbrir(con({ estratos: 1 }, { abiertos: 7 })).log10()).toBeCloseTo(29)
+    expect(costoAbrir(con({ estratos: 1 }, { abiertos: 7 })).log10()).toBeCloseTo(48)
   })
 
   it('persisten en el Infinito y en el guardado', () => {

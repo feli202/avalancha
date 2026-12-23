@@ -62,10 +62,10 @@ describe('el Horno', () => {
   it('las mejoras se pagan con Vidrio (1eN) y suben su nivel; sin Vidrio, nada', () => {
     const s = desde(REF[0])
     expect(puedeMejorarHorno(s, 'temperatura')).toBe(false)
-    const rico = { ...s, fuego: { ...s.fuego, vidrio: new Decimal(25) } }
+    const rico = { ...s, fuego: { ...s.fuego, vidrio: new Decimal(2500) } }
     const n = mejorarHorno(rico, 'temperatura')
     expect(n.fuego.horno.temperatura).toBe(1)
-    expect(n.fuego.vidrio.toNumber()).toBeCloseTo(25 - 10 ** costoHornoLog10('temperatura', 0), 9)
+    expect(n.fuego.vidrio.toNumber()).toBeCloseTo(2500 - 10 ** costoHornoLog10('temperatura', 0), 9)
     expect(vidrioLog10(n) - vidrioLog10(rico)).toBeCloseTo(Math.log10(2), 12)
     expect(mejorarHorno(s, 'crisol')).toBe(s)
   })

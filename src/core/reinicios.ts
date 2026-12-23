@@ -13,13 +13,13 @@ export type Prestigio = 'compresion' | 'infinito' | 'fundicion'
 export const REINICIOS: Record<Prestigio, { reinicia: readonly Clave[] } | { conserva: readonly Clave[] }> = {
   compresion: { reinicia: ['energia', 'granos', 'caudal', 'colores', 'cascada', 'tiempoCorrida'] },
   infinito: {
-    conserva: ['auto', 'automat', 'tiempoTotal', 'granosTotales', 'mejorCorrida', 'compresionesSinAmbar', // estadísticas y Automatización
+    conserva: ['auto', 'automat', 'logros', 'tiempoTotal', 'granosTotales', 'mejorCorrida', 'compresionesSinAmbar', // estadísticas y Automatización
       'red', 'estratos', 'relicario', 'cristales', 'cristalesTotales', 'infinitos', 'defectos', 'escarcha', // Capa 2 (Cristalización)
       'fuego'], // Capa 3 (Fuego)
   },
   fundicion: {
     // Reinicia la Red, el Relicario (fundir le deja su regla), los Defectos y los Cristales; `escarcha` solo con Escarcha eterna (lo aplica fundir).
-    conserva: ['auto', 'automat', 'tiempoTotal', 'granosTotales', 'mejorCorrida', 'compresionesSinAmbar', 'fuego'],
+    conserva: ['auto', 'automat', 'logros', 'tiempoTotal', 'granosTotales', 'mejorCorrida', 'compresionesSinAmbar', 'fuego'],
   },
 }
 

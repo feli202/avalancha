@@ -93,6 +93,8 @@ export interface State {
    * Bifurcaciones (pulido fase 7, core/bifurcaciones.ts): `hielo`, los nodos del lado de hielo; `fracEnf`, fracción del tiempo
    * enfriando en los últimos ~5 min (Glaciar). */
   fuego: { brasas: number; brasasTotales: number; fundiciones: number; nodos: string[]; repartos: number[][]; reparto: number; vidrio: Decimal; horno: Record<MejoraHorno, number>; vuelta: number; cargas: number[]; compras: Record<CompraEsquirla, number>; compresiones: number; ultimoInfinitoLog10: number; anterior: number; compro: boolean; soloEscarcha: boolean; hechos: string[]; tAct: number; tMax: number; temple: number; enfriando: boolean; pico: number; valle: number; alto: boolean; ciclos: number; refrigerante: number; optica: Record<PiezaOptica, number>; lupa: string; espejo: string; hielo: string[]; fracEnf: number }
+  /** Logros conseguidos que dan algo (recompensas.ts). Ningún reinicio los toca; al cargar salen de `Partida.logros`. */
+  logros: string[]
   tiempoTotal: number
   /** Segundos de Arena desde el último Infinito (no se reinicia con la Compresión): el Impulso de Inercia. */
   tiempoInfinito: number
@@ -159,6 +161,7 @@ export const estadoInicial =(): State => ({
     tAct: CFG3.temperatura.inicial, tMax: CFG3.temperatura.inicial, temple: 0,
     enfriando: false, pico: CFG3.temperatura.inicial, valle: CFG3.temperatura.inicial, alto: false, ciclos: 0, refrigerante: 0,
     optica: { lupa: 0, prisma: 0, espejo: 0, lente: 0 }, lupa: 'pila', espejo: '', hielo: [], fracEnf: 0 },
+  logros: [],
   tiempoTotal: 0,
   tiempoInfinito: 0,
   granosTotales: 0,

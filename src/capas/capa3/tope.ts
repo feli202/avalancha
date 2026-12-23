@@ -2,11 +2,9 @@
 // Cristales (Red, abrir Estratos, Permeabilidad, Presión) de la más cara a la más barata hasta que lo gastado entre en el tope.
 // Lo devuelto no se reembolsa. Las Esquirlas no se compran con Cristales ni cambian todavía: no se tocan.
 import Decimal from 'break_infinity.js'
-import { CFG2 } from '../capa2/config'
 import { topeCristales } from '../capa2/infinito'
 import { NODOS, costoRed, cristalesDe } from '../capa2/red'
-import { ESTRATOS, costoMejoraLog10, type MejoraEstrato } from '../capa2/estratos'
-import { precioLog10 } from '../capa1/config'
+import { ESTRATOS, costoAbrirLog10, costoMejoraLog10, type MejoraEstrato } from '../capa2/estratos'
 import type { State } from '../../core/state'
 
 type Est = State['estratos']
@@ -16,12 +14,12 @@ interface Linea { nombre: string; nivel: number; costo: (n: number) => Decimal; 
 const conEst = (s: State, e: Partial<Est>): State => ({ ...s, estratos: { ...s.estratos, ...e } })
 const lineas = (s: State): Linea[] => [
   ...Object.keys(NODOS).map((id): Linea => ({
-    nombre: `red.${id}`, nivel: s.red[id] ?? 0, costo: (n) => costoRed(id, n), con: (t, n) => ({ ...t, red: { ...t.red, [id]: n } }),
+    nombre: `red.${id}`, nivel: s.red[id] ?? 0, costo: (n) => costoRed(id, n, s), con: (t, n) => ({ ...t, red: { ...t.red, [id]: n } }),
   })),
-  { nombre: 'estratos.abiertos', nivel: s.estratos.abiertos, costo: (n) => cristalesDe(precioLog10(CFG2.estratos.abrir_log10[n] ?? Infinity)),
+  { nombre: 'estratos.abiertos', nivel: s.estratos.abiertos, costo: (n) => cristalesDe(costoAbrirLog10({ ...s, estratos: { ...s.estratos, abiertos: n } })),
     con: (t, n) => conEst(t, { abiertos: n }) },
   ...(['perm', 'pres'] as MejoraEstrato[]).flatMap((que) => Array.from({ length: ESTRATOS }, (_, k): Linea => ({
-    nombre: `estratos.${que}[${k}]`, nivel: s.estratos[que][k], costo: (n) => cristalesDe(costoMejoraLog10(que, k, n)),
+    nombre: `estratos.${que}[${k}]`, nivel: s.estratos[que][k], costo: (n) => cristalesDe(costoMejoraLog10(que, k, n, s)),
     con: (t, n) => conEst(t, { [que]: t.estratos[que].map((v, i) => (i === k ? n : v)) }),
   }))),
 ]

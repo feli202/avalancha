@@ -2,7 +2,7 @@
   // La pila ocupa toda la ventana, detrás de la interfaz. Clic, toque o barra espaciadora = Puñado.
   import { onMount } from 'svelte'
   import { Tween } from 'svelte/motion'
-  import { CFG1, CFG3, anillos, fatigaLog10, pareja, reglaCalor, caudal, densidad, enfriando, escarchaActiva, golpeCalor, tEquilibrio, puntoRuptura, multAnillos, multColor, punado, type DefectoId } from '../../../core'
+  import { CFG1, CFG3, anillos, bono, fatigaLog10, pareja, reglaCalor, caudal, densidad, enfriando, escarchaActiva, golpeCalor, tEquilibrio, puntoRuptura, multAnillos, multColor, punado, type DefectoId } from '../../../core'
   import { ALTURA_DE_COLOR, COLOR_CSS, PilaVisual, brillo } from '../render/pilaVisual'
 import { SKIN_DEFECTO } from '../render/lienzo'
   import { txt } from '../../../strings'
@@ -113,7 +113,17 @@ import { SKIN_DEFECTO } from '../render/lienzo'
     dedos.set(e.pointerId, e)
     canvas.setPointerCapture(e.pointerId)
     if (dedos.size === 2) pellizco = { d: distancia(), z: zoomActual() }
-    else if (dedos.size === 1) soltar() // el segundo dedo de un pellizco no es un Puñado
+    else if (dedos.size === 1) { soltar(); mantener() } // el segundo dedo de un pellizco no es un Puñado
+  }
+  /** Logro Alud: con la pila apretada caen Puñados seguidos, al ritmo máximo. No cuentan como clics (galleta). */
+  let repetir: ReturnType<typeof setInterval> | undefined
+  function mantener() {
+    clearInterval(repetir)
+    if (!bono(juego.s, 'punado_mantener')) return
+    repetir = setInterval(() => {
+      if (dedos.size !== 1 || hayPanel()) clearInterval(repetir)
+      else juego.s = punado(juego.s)
+    }, 1000 / CFG1.punado.max_por_segundo)
   }
   function mover(e: PointerEvent) {
     if (!dedos.has(e.pointerId)) return
@@ -323,6 +333,7 @@ import { SKIN_DEFECTO } from '../render/lienzo'
     return () => {
       cancelAnimationFrame(raf)
       clearTimeout(espera)
+      clearInterval(repetir)
       for (const ev of ['pointerdown', 'keydown', 'wheel'] as const) removeEventListener(ev, tocar, { capture: true })
       pila.destruir()
     }
@@ -349,7 +360,7 @@ import { SKIN_DEFECTO } from '../render/lienzo'
   <div class="caja-marco" class:oculto={juego.titulo || juego.cinematica === 'fin' || juego.cinematica === 'fundicion' || juego.cinematica === 'ignicion' || marcoId === 'ninguno'} aria-hidden="true" bind:clientWidth={cajaAncho} bind:clientHeight={cajaAlto}
     style:--foco="{foco * (1 + Math.max(0, 2.6 - (1.6 * radioMarco) / (foco || 1)))}px">
     <!-- Gira despacio alrededor de la pila con una animación CSS de `rotate` (aparte del `transform` de la implosión). -->
-    <canvas class="marco" class:gira={!quieto() && juego.capa === 'arena' && marcoId !== 'ninguno' && !juego.titulo} style:--vuelta="{CFG1.marco.segundos_por_vuelta}s" bind:this={lienzoMarco}></canvas>
+    <canvas class="marco" class:gira={!quieto() && juego.capa === 'arena' && marcoId !== 'ninguno' && marcoId !== 'alas' && !juego.titulo} style:--vuelta="{CFG1.marco.segundos_por_vuelta}s" bind:this={lienzoMarco}></canvas>
   </div>
   <div class="efectos" class:quieto={quieto()} aria-hidden="true">
     {#if juego.vistos.compresion && comp.meta !== undefined}

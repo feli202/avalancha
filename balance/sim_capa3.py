@@ -15,6 +15,7 @@ claves viejas del config solo en el simulador, hasta que cada fase del pulido la
 """
 import base64, json, math, os, sys
 import sim_capa2 as S
+from recompensas import CAPA, bonos
 from sim_capa2 import L1, L2, INF, NEG, l10, addlog, sublog, precio, DEFS
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -28,6 +29,7 @@ MUTS = ['caudal', 'colores', 'expansion', 'cascada']
 ABANDONO = ('abandono_min', 'abandono_revisar_min', 'abandono_ventana_min', 'abandono_meta_max_min')
 BIF = ['compactacion', 'presion', 'eco', 'cristalografia', 'abismo']  # orden de los umbrales de Temple
 OPT = ['lupa', 'prisma', 'espejo', 'lente']
+LIBRES = ['sedimentacion', 'cascada_plus', 'mutacion_plus', 'inercia']  # LIBERACIONES de logros.ts
 PU = {}  # L3['pulido'], se lee en simular (tune_capa3 lo puede cambiar en memoria)
 
 def setp(d, path, v):
@@ -66,14 +68,27 @@ class Fuego:
         F.pesos = {}; F.lado = {}; F.usados = {k: set() for k in BIF}
         F.pareja = F.regla5 = None
         F.bon = dict(temple_x=1.0, teq_K=0.0, refrig=0, calor_x=1.0)
+        F.log = set(CAPA[1]) - {'sinAmbar'} | set(CAPA[2]); F.b = bonos(F.log)  # logros: los de las capas de abajo ya estan
         F.eventos = []; F.t0 = 0.0  # eventos de dentro de una corrida (Temple), con su hora
     def tiene(F, k): return k in F.fuego
+    def precio(F, k): return math.ceil(RF[k]['precio'] / F.b[f'entre.{k}'])  # Brasas de un nodo, con lo que baja su logro
+    def logros(F, P, tv=None):
+        """los logros de Fuego que se cumplen ahora (logros.ts)"""
+        N = L3['logros']['normales']; n0 = len(F.log); cg = F.cargas.values()
+        for k, ok in (('chispa', F.nF >= N['chispa']), ('puntoFusion', F.nF >= N['puntoFusion']), ('fragua', F.nF >= N['fragua']), ('rojoVivo', F.Tmax >= N['rojoVivo']),
+                      ('rojoBlanco', F.Tmax >= N['rojoBlanco']), ('brasero', F.Btot >= N['brasero']), ('primerVidrio', F.vid_tot > NEG), ('soplador', F.vidrio >= l10(N['soplador'])),
+                      ('lava', len(F.fuego) >= N['lava']), ('redArdiente', len(F.fuego) >= N['redArdiente']), ('sinLimites', sum(F.tiene(k) for k in LIBRES) >= N['sinLimites']),
+                      ('inviernoEterno', F.tiene('frio')), ('manosLibres', F.tiene('engarces')), ('aFondo', max(cg) >= N['aFondo']), ('todoFalla', sum(cg) >= N['todoFalla']),
+                      ('masAlla', P.Ctot > INF + 1e-9), ('e1000', P.Ctot >= N['e1000']), ('relampagoFuego', tv is not None and tv <= 60 * N['relampagoFuego']), ('ignicion', F.Tmax >= N['ignicion'])):
+            if ok: F.log.add(k)
+        if len(F.log) > n0: F.b = bonos(F.log)
+        P.b = F.b
     def hito(F, nombre): return F.nF >= PU['hitos'][nombre]
     def Teq(F):
         """Temperatura de equilibrio (el techo): la formula de antes sin Esquirla de fuego"""
         TP = L3['temperatura']
         return (TP['inicial'] + TP['por_brasa'] * F.Btot ** TP['exp_brasas'] + F.Tcomp
-                + HOR['mejoras']['calor_latente']['K'] * F.horno['calor_latente'] + F.bon['teq_K'])
+                + HOR['mejoras']['calor_latente']['K'] * F.horno['calor_latente'] + F.bon['teq_K'] + F.b['teq_K'])
     T = Teq  # ref_capa3.py
     def Tef(F):
         """la que rinde (reparto, Horno, Magma, produccion): la actual; enfriando, la Lente de hielo guarda parte del pico"""
@@ -121,9 +136,9 @@ class Fuego:
     def relic_x(F):
         rec = HOR['mejoras']['templado']['suma'] * F.horno['templado'] * (1 + PU['temple']['recocido'] * l10(1 + F.temple))  # Recocido
         x = (1 + rec + PU['temple']['reliquias'] * l10(1 + F.temple)) * (1 + MOT['efecto']['relicario'] * F.calor('relicario'))  # el Temple refuerza las reliquias engarzadas
-        return x * (RF['engarces']['reliquias_x'] if F.tiene('engarces') else 1)  # Relicario de fuego: reliquias x2
+        return x * F.b['reliquias_x'] * (RF['engarces']['reliquias_x'] if F.tiene('engarces') else 1)  # Relicario de fuego: reliquias x2
     def refrig_x(F):
-        n = F.refrig + F.bon['refrig'] + (PU['nodos']['deshielo']['refrigerante_gratis'] if F.tiene('deshielo') else 0)
+        n = F.refrig + F.bon['refrig'] + F.b['refrigerante'] + (PU['nodos']['deshielo']['refrigerante_gratis'] if F.tiene('deshielo') else 0)
         return 1 + PU['refrigerante']['suma'] * n
     def tiro_x(F): return 1 + PU['tiro']['calor'] * F.horno['tiro']
     def sumar_temple(F, d, t):
@@ -140,7 +155,7 @@ def calor_pila(F, A):
     """Calor/s = k * L^2 * M: L = log10 del tamano medio de avalancha (derrumbes por grano, agrandado por la c de la Cascada)"""
     if A.lG == NEG: return 0.0
     L = max(0.0, l10(L1['K_derrumbes_por_grano']) + A.lG) * (1 + max(0.0, A.casc_c()))
-    return PU['calor']['k'] * L * L * F.bon['calor_x']
+    return PU['calor']['k'] * L * L * F.bon['calor_x'] * F.b['calor_x']
 
 def pico_objetivo(F, Teq):
     """el bot calienta hasta ~bot_tmax del equilibrio si eso sube la T maxima; si no, hasta el pico que da mas Temple por segundo"""
@@ -188,7 +203,7 @@ def tick(A, dt, human, t):
 class Jugador(S.Player):
     """Las Capas 0 y 1 de una vuelta, con los efectos de fuego."""
     def __init__(s, F):
-        super().__init__(); s.F = F; s.last_mut_raw = [0] * 4
+        super().__init__(); s.F = F; s.tiene = F.log; s.b = F.b; s.last_mut_raw = [0] * 4
         for k in F.fuego:  # un nodo con fuego arranca cada vuelta en nv4 (Memoria eterna incluida), como redConFuego del juego
             if k in s.red: s.red[k] = 4
         s.done = {d for d in DEFS if F.cargas[d] >= 2 or d in F.c1}  # las cargas 2-5 son permanentes; con Fallas, tambien la 1
@@ -239,10 +254,10 @@ class Jugador(S.Player):
     def slots(s): return super().slots() + (RF['engarces2']['espacios'] if s.F.tiene('engarces2') else 0)
 
 _N308 = {}
-def costo(c0, g, s_, L):
+def costo(c0, g, s_, L, div=0):
     """S.costo_arena para una cuadratica c0 + g L + s L^2 / 2, con el primer nivel pasado 1e308 guardado (costo_arena lo busca en cada llamada)"""
     e = S.quad(c0, g, s_, L); tope = L1['softcap_desde_log10']
-    if e <= tope: return precio(e)
+    if e <= tope: return max(0, precio(e) - div)
     k = (c0, g, s_)
     if k not in _N308:
         lo, hi = 0, 1
@@ -252,7 +267,7 @@ def costo(c0, g, s_, L):
             if S.quad(c0, g, s_, mid) > tope: hi = mid
             else: lo = mid + 1
         _N308[k] = lo
-    return precio(e + L - _N308[k])
+    return max(0, precio(e + L - _N308[k]) - div)
 
 class Arena(S.Arena):
     """La Arena de la Capa 2 con Lecho infinito, Desborde, Metamorfosis, sector Pila, Prisma, produccion por T actual,
@@ -302,27 +317,27 @@ class Arena(S.Arena):
         return r
     def buy_basic(s, which):
         """Caudal y colores: comprar maximo (como el autocomprador del juego, cantidad 0), no de a 200 como sim_capa2"""
-        its = [('f', CAU['c0'], CAU['g'], CAU['s'])] if 'f' in which else []
+        B = s.P.b; its = [('f', CAU['c0'], CAU['g'], CAU['s'], B['div.caudal'])] if 'f' in which else []
         for i in range(4):
             if i < s.unl_colors and str(i) in which and not (s.defect == 'vacancia' and i == DFX['vacancia']['color_sin_efecto']):
-                c = COLS[i]; its.append((i, c['c0'], c['g'], c['s'] * s.m['colorS']))
+                c = COLS[i]; its.append((i, c['c0'], c['g'], c['s'] * s.m['colorS'], B[f'div.color{i}']))
         if not its or s.E == NEG: return
         nivel = lambda k: s.Lf if k == 'f' else s.Lc[k]
         tope = s.E - l10(len(its)); gasto = NEG
-        for k, c0, g, s_ in its:
+        for k, c0, g, s_, dv in its:
             L = nivel(k); lo, hi = L, L + 1
-            if costo(c0, g, s_, L) > tope: continue
-            while costo(c0, g, s_, hi) <= tope: hi = 2 * hi
+            if costo(c0, g, s_, L, dv) > tope: continue
+            while costo(c0, g, s_, hi, dv) <= tope: hi = 2 * hi
             while lo < hi:
                 mid = (lo + hi) // 2
-                if costo(c0, g, s_, mid) > tope: hi = mid
+                if costo(c0, g, s_, mid, dv) > tope: hi = mid
                 else: lo = mid + 1
-            for l in range(max(L, lo - 4), lo): gasto = addlog(gasto, costo(c0, g, s_, l))
+            for l in range(max(L, lo - 4), lo): gasto = addlog(gasto, costo(c0, g, s_, l, dv))
             if k == 'f': s.Lf = lo
             else: s.Lc[k] = lo
         if gasto > NEG: s.E = sublog(s.E, gasto)
         for _ in range(50):
-            opts = [(k, costo(c0, g, s_, nivel(k))) for k, c0, g, s_ in its]
+            opts = [(k, costo(c0, g, s_, nivel(k), dv)) for k, c0, g, s_, dv in its]
             k, c = min(opts, key=lambda o: o[1])
             if c > s.E: return
             s.E = sublog(s.E, c)
@@ -333,7 +348,7 @@ class Arena(S.Arena):
         cap = CAS['nivel_max'] + s.m['cascMax']; libre = s.P.F.tiene('cascada_plus')  # Desborde
         for _ in range(5000):
             if s.Lkr >= cap and not libre: break
-            c = costo(CAS['c0'], CAS['g'], 0, s.Lkr) + extra(s.Lkr, cap)
+            c = costo(CAS['c0'], CAS['g'], 0, s.Lkr, s.P.b['div.cascada']) + extra(s.Lkr, cap)
             if c > s.E - L2['autocompradores_umbral_log10']: break
             s.E = sublog(s.E, c); s.Lkr += 1
         s.Lk = efectivo(s.Lkr, cap)
@@ -344,7 +359,7 @@ class Arena(S.Arena):
             best = None
             for j, name in enumerate(MUTS):
                 if s.mutRaw[j] >= cap and not libre: continue
-                c = costo(MUT[name]['c0'], MUT[name]['g'], 0, s.mutRaw[j]) + extra(s.mutRaw[j], cap)
+                c = costo(MUT[name]['c0'], MUT[name]['g'], 0, s.mutRaw[j], s.P.b['div.mutaciones']) + extra(s.mutRaw[j], cap)
                 if c <= s.E - L2['autocompradores_umbral_log10'] and (best is None or c < best[1]): best = (j, c)
             if not best: break
             s.E = sublog(s.E, best[1]); s.mutRaw[best[0]] += 1
@@ -360,7 +375,7 @@ def llenos(P):
     return sum(1 for k in range(P.est_open) if k == 0 or P.s[k] >= P.s[k - 1] - sep - 1e-9)
 def vidrio_log(F, P):
     if not F.tiene('estratos') or P.est_open < 8: return NEG
-    x = l10(HOR['v0']) + HOR['exp_s8'] * max(0.0, P.s[7]) * (RF['sedimento2']['exp_s8_x'] if F.tiene('sedimento2') else 1)
+    x = l10(HOR['v0']) + l10(F.b['vidrio_x']) + HOR['exp_s8'] * max(0.0, P.s[7]) * (RF['sedimento2']['exp_s8_x'] if F.tiene('sedimento2') else 1)
     x += F.horno['temperatura'] * l10(HOR['mejoras']['temperatura']['x']) + l10(1 + MOT['efecto']['estratos_vidrio'] * F.calor('estratos'))
     if F.lado_ef('abismo') == 'f': x += llenos(P) * l10(RF['abismo']['lleno_x'])  # Abismo ardiente
     if F.tiene('sedimento2'): x += PU['nodos']['sedimento2']['vidrio_log_por_eco'] * P.v('eco', 'p') * max(0.0, P.Ctot)  # Colada (ex Eco del Horno)
@@ -374,13 +389,13 @@ def esq_log(F, P):
     return x
 def V(F, tv):
     """vuelta rapida: 60 / minutos de la vuelta, entre x1 y V_max (antes de la Fusion del Infinito, V_max_sin_fusion)"""
-    B = PU['brasas']; tope = B['V_max'] if F.tiene('ruptura') else B['V_max_sin_fusion']
+    B = PU['brasas']; tope = B['V_max'] + F.b['v_max'] if F.tiene('ruptura') else B['V_max_sin_fusion']
     return min(tope, max(1.0, 3600 / tv)) if tv else 1.0
 def brasas_al_fundir(F, P, tv=None, continuo=False):
     """Brasas = max(3 la 1.a, M_B * (log10 C / 308)^q * raiz(1 + Temple) * V)"""
     FU = L3['fundicion']; q = FU['brasas_exp'] * (RF['ruptura2']['brasas_exp_x'] if F.tiene('ruptura2') else 1)
-    x = min(300.0, l10(F.MB()) + q * l10(max(1.0, P.Ctot / FU['brasas_desde_log10'])) + 0.5 * l10(1 + F.temple) + l10(V(F, tv)))
-    b = 10 ** x if continuo else math.floor(10 ** x + 1e-9)
+    x = min(300.0, l10(F.MB()) + q * l10(max(1.0, P.Ctot / FU['brasas_desde_log10'])) + 0.5 * l10(1 + F.temple) + l10(V(F, tv)) + l10(F.b['brasas_x']))
+    b = (10 ** x if continuo else math.floor(10 ** x + 1e-9)) + F.b['brasas']
     return max(PU['brasas']['primera_min'], b) if F.nF == 0 else b
 def soft_cristales(lc):
     """con Fusion del Infinito, los Cristales de un Infinito pasado el tope cuentan (lc - tope)^p"""
@@ -388,7 +403,7 @@ def soft_cristales(lc):
 
 # ------------------------------------------------------------------ bot
 def costo_cub(q, L): return precio(q['c0'] + q['paso'] * L + q['cub'] * L ** 3 / 6)  # log10 de Vidrio
-def costo_horno(k, L): return costo_cub(HOR['mejoras'][k], L)
+def costo_horno(F, k, L): return max(0, costo_cub(HOR['mejoras'][k], L) - F.b['div.horno'])
 def costo_esqf(k, L): q = ESQ[k]; return round(q['costo0'] * q['costo_x'] ** L)  # en Brasas
 def costo_refrig(L): R = PU['refrigerante']; return precio(R['c0'] + R['paso'] * L)  # log10 de Esquirlas
 def costo_optica(p, L):
@@ -400,18 +415,18 @@ def optica_abierta(F, p):
 def siguiente_fuego(F):
     """el bot compra los nodos de fuego en orden de precio (empate: orden de la tabla de la doc)"""
     pend = [k for k in RF if k not in F.fuego]
-    return min(pend, key=lambda k: (RF[k]['precio'], list(RF).index(k))) if pend else None
-def guarda(F): n = siguiente_fuego(F); return RF[n]['precio'] if n else 0
+    return min(pend, key=lambda k: (F.precio(k), list(RF).index(k))) if pend else None
+def guarda(F): n = siguiente_fuego(F); return F.precio(n) if n else 0
 def comprar(F, P, marca):
     while True:  # nodos de fuego con Brasas: el nodo tiene que estar en nv4 en esta vuelta
         k = siguiente_fuego(F)
-        if k is None or RF[k]['precio'] > F.brasas or P.red[k] < 4: break
-        F.brasas -= RF[k]['precio']; F.fuego.add(k); marca(f'fuego {k}')
+        if k is None or F.precio(k) > F.brasas or P.red[k] < 4: break
+        F.brasas -= F.precio(k); F.fuego.add(k); F.logros(P); marca(f'fuego {k}')
         if k == 'sedimentacion':  # Lecho infinito: compresiones sin tope, con escalado propio
             while S.COMP[-1] < 1e7: S.COMP.append(COMP0[-1] * LIB['lecho_umbral_x'] ** (len(S.COMP) - len(COMP0) + 1))
         if k == 'frio': F.logX = P.logX; F.esq = P.esq; F.escup = P.escup  # la Escarcha de esta vuelta queda eterna
     while F.tiene('estratos'):  # Horno y Optica con Vidrio, lo mas barato primero (Espejo y Lente, si alcanza lo otro)
-        ops = [(costo_horno(k, F.horno[k]), 'h', k, 0, NEG) for k in HOR['mejoras']]
+        ops = [(costo_horno(F, k, F.horno[k]), 'h', k, 0, NEG) for k in HOR['mejoras']]
         for p in OPT:
             if optica_abierta(F, p):
                 v, b, e = costo_optica(p, F.optica[p])
@@ -433,7 +448,7 @@ def comprar_esquirlas(F, P, marca):
     if F.tiene('frio'): F.esq = P.esq
 def pendiente(F, P):
     k = siguiente_fuego(F)
-    return k is not None and RF[k]['precio'] <= F.brasas and P.red[k] < 4
+    return k is not None and F.precio(k) <= F.brasas and P.red[k] < 4
 def elegir_defecto(P, F, listo, intentos=0):
     for d in DEFS:  # carga 1 (la de la Capa 2, se rehace en cada vuelta)
         rq = DFX['requisitos'][d]; node, lvl = rq['red']
@@ -485,7 +500,7 @@ def elegir_lados(F, P, parts):
     B = PU['bifurcaciones']; w = pesos(parts)
     vl = vidrio_log(F, P); el = esq_log(F, P)
     def espera(costo, tengo, ritmo): return costo - max(tengo, ritmo) if ritmo > NEG else math.inf  # log10 de segundos, mas o menos
-    cv = min([costo_horno(k, F.horno[k]) for k in HOR['mejoras']] + [costo_optica(p, F.optica[p])[0] for p in OPT if optica_abierta(F, p)])
+    cv = min([costo_horno(F, k, F.horno[k]) for k in HOR['mejoras']] + [costo_optica(p, F.optica[p])[0] for p in OPT if optica_abierta(F, p)])
     ce = min(costo_refrig(F.refrig), min((x[2] for x in S.esq_items(P)), default=math.inf))
     valor = {
         'compactacion': ((RF['compactacion']['densidad_x'] - 1) * (F.Tmax - 300) * L3['temperatura']['densidad_por_K'], B['compactacion']['densidad_por_logX'] * F.logX),
@@ -575,14 +590,14 @@ def _simular(check, tmax, verbose, base, bot):
     IGN = L3['temperatura']['ignicion']; REQ = L3['fundicion']['requisito_log10']; tv = None
     while reloj[0] < tmax:
         # ---- fundir
-        b = brasas_al_fundir(F, P, tv); F.brasas += b; F.Btot += b; F.nF += 1; F.ult_lc = NEG
+        F.logros(P, tv); b = brasas_al_fundir(F, P, tv); F.brasas += b; F.Btot += b; F.nF += 1; F.ult_lc = NEG; F.logros(P)
         marca(f'Fundicion {F.nF}'); st['btot'].append((reloj[0], F.Btot)); st.setdefault('traza', []).append((reloj[0], F.nF, F.Btot, F.vid_tot, F.temple, F.Teq(), F.Tmax))
         for h, n in PU['hitos'].items():
             if n == F.nF: marca(f'hito {h}')
         if F.Tmax >= IGN: marca('Ignicion', False); break
         # ---- vuelta nueva: Capa 1 desde cero hasta el primer Infinito, despues la Capa 2 hasta 1e308 Cristales
         P = Jugador(F); escalado(F, base); F.reparto = {'pila': 1.0}; poner_lupa(F, True)
-        if F.hito('cristales_1e50'): P.C = P.Ctot = PU['hitos_cristales_log10']
+        if F.hito('cristales_1e50'): P.C = P.Ctot = PU['hitos_cristales_log10'] + F.b['cristales_arranque']
         t0 = reloj[0]; tv = 0.0; listo_t = None; primero = True; intentos = 0; quiere_fundir = False; ultima = None
         while True:
             defect, n = elegir_defecto(P, F, quiere_fundir, intentos)
@@ -633,7 +648,7 @@ def _simular(check, tmax, verbose, base, bot):
             S.do_shop(P, tv, log, stats)
             if P.s[7] >= L2['estratos']['meta_1_1_estrato8_log10'] and 'impureza' in P.done and not P.esc_on: P.esc_on = True
             if primero: F.reparto = reparto_bot(F); poner_lupa(F, False); primero = False
-            comprar(F, P, marca)
+            F.logros(P); comprar(F, P, marca)
             if F.Tmax >= 3000: marca('3000 K', False)
             if F.Tmax >= IGN: marca('Ignicion', False); break
             # ---- fundir? en el tope, sin nodo de fuego pagable esperando su nv4; antes, las cargas que toquen

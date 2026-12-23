@@ -4,12 +4,12 @@
   // valores actuales; todo sale de CFG1 y del núcleo.
   import Decimal from 'break_infinity.js'
   import {
-    CFG1, MUTACIONES, anillos, autoDisponible, caudal, cascadaC, costo, costoCaudal, costoColor, densidad,
+    CFG1, MUTACIONES, anillos, autoDisponible, caudal, cascadaC, costo, bono, densidad,
     limiteMutacion, multAnillos, multCascada, multColor, produccion, valor, type State,
     CFG2, ESTRATOS, NODOS, NIVEL_MAX_RED, cauceRel, cascadaRel, costoAbrir, cristalesAlInfinito, cristalesRedLog10, infinitoRoto, ordenesQ, espacios,
     gammaEstrato, memoria, mutacionesRel, nivelRed, presion, separacion,
     DEFECTOS, baseAnillo, colorSX, completo, hitoColor, metaLog10,
-    puntoRuptura, aporteEscarcha, brilloEscarcha, crecimientoEscarcha, esquirlasAlRomper, efectoRed, umbralLog10,
+    puntoRuptura, aporteEscarcha, brilloEscarcha, crecimientoEscarcha, esquirlasAlRomper, efectoRed, umbralDe, umbralLog10,
   } from '../core'
   import { ALTURA_DE_COLOR, COLOR_CSS } from '../capas/capa1/render/pilaVisual'
   import { txt } from '../strings'
@@ -32,14 +32,15 @@
   const V = g.v
   const d = (x: number, dec = 3) => x.toLocaleString(txt.locale, { maximumFractionDigits: dec })
   /** Costo 10^(c0 + g·n + s·n²/2), escrito con los valores del nivel actual. */
-  function curva(c: { c0: number; g: number; s?: number }, n: number, costo: Decimal): Formula {
+  function curva(c: { c0: number; g: number; s?: number }, n: number, costo: Decimal, div = 0): Formula {
     const s2 = (c.s ?? 0) / 2
     const cuad = (x: string) => (s2 ? ` + ${d(s2)}·${x}²` : '')
     const e = c.c0 + c.g * n + s2 * n * n
+    const menos = div ? ` ÷ 1e${div}` : '' // lo que baja un logro
     return {
       r: g.rotulo.costo,
-      g: `10^(${d(c.c0)} + ${d(c.g)}·${V.nivel}${cuad(V.nivel)})`,
-      v: `= 10^(${d(c.c0)} + ${d(c.g)}·${n}${cuad(String(n))}) = 10^${d(e)} = ${formato(costo)}`,
+      g: `10^(${d(c.c0)} + ${d(c.g)}·${V.nivel}${cuad(V.nivel)})${menos}`,
+      v: `= 10^(${d(c.c0)} + ${d(c.g)}·${n}${cuad(String(n))}) = 10^${d(e)}${menos} = ${formato(costo)}`,
     }
   }
 
@@ -58,7 +59,7 @@
       sec('caudal', !!v.tienda, 'var(--tinta)', [
         { r: g.rotulo.caudal, g: `F = ${d(C.granos_base)} × ${d(C.mult_por_nivel)}^${V.nivel} × ${d(M.caudal.por_nivel)}^${V.mut}`,
           v: `= ${d(C.granos_base)} × ${d(C.mult_por_nivel)}^${s.caudal} × ${d(M.caudal.por_nivel)}^${s.mutaciones.caudal} = ${txt.efectoCaudal(formato(caudal(s)))}` },
-        curva(C, s.caudal, costoCaudal(s.caudal)),
+        curva(C, s.caudal, costo(s, 'caudal'), bono(s, 'div.caudal')),
         { r: g.rotulo.produccion, g: `${txt.energia}/s = F × (${d(K)} × G) × V^D`,
           v: `= ${formato(caudal(s))} × (${d(K)} × ${G}) × ${formatoMult(valor(s))}^${d(D)} = ${formato(produccion(s))}` },
       ]),
@@ -67,7 +68,7 @@
         return sec(`color${i}`, !!v[`color${i}`], COLOR_CSS[ALTURA_DE_COLOR[i]], [
           { r: g.rotulo.mult, g: `${d(col.mult_por_nivel)}^${V.nivel} × ${hm}^⌊${V.nivel} / ${H.cada}⌋`,
             v: `= ${d(col.mult_por_nivel)}^${n} × ${hm}^${hitos} = ×${formatoMult(multColor(i, n, hm))}` },
-          curva({ ...col, s: col.s * colorSX(s) }, n, costoColor(i, n, colorSX(s))),
+          curva({ ...col, s: col.s * colorSX(s) }, n, costo(s, `color${i}`), bono(s, `div.color${i}`)),
         ])
       }),
       sec('anillos', !!v.anillos, '#e8e9f3', [
@@ -80,7 +81,7 @@
       sec('compresion', !!v.compresion, 'var(--tinta)', [
         { r: g.rotulo.densidad, g: `D = 1 + ${d(CFG1.compresion.densidad_por_nivel)} × ${V.comp}`,
           v: `= 1 + ${d(CFG1.compresion.densidad_por_nivel)} × ${s.compresiones} = ${d(D)}` },
-        { r: g.rotulo.meta, g: CFG1.compresion.umbrales_log10.map((u) => `1e${u}`).join(' · '),
+        { r: g.rotulo.meta, g: CFG1.compresion.umbrales_log10.map((_, i) => `1e${umbralDe(s, i)}`).join(' · '),
           v: meta === Infinity ? g.sinMetas : `${txt.compresion(s.compresiones + 1)}: 1e${Math.round(meta)}` },
       ]),
       sec('cascada', !!v.cascada, '#3cc8e8', [
@@ -88,7 +89,7 @@
           v: `= ${d(c)}` },
         { r: g.rotulo.mult, g: `G^(${d(CFG1.cascada.exp_G)}·c) / 10^(${d(CFG1.cascada.exp_penal)}·c)`,
           v: `= ${G}^(${d(CFG1.cascada.exp_G)}·${d(c)}) / 10^(${d(CFG1.cascada.exp_penal)}·${d(c)}) = ×${formatoMult(multCascada(s))}` },
-        curva(CFG1.cascada, s.cascada, costo(s, 'cascada')), // con Desborde, el costo con el softcap
+        curva(CFG1.cascada, s.cascada, costo(s, 'cascada'), bono(s, 'div.cascada')), // con Desborde, el costo con el softcap
       ]),
       sec('mutaciones', !!v.mutaciones, '#ff7ad9', MUTACIONES.map((m) => ({
         r: txt.mutaciones[m],

@@ -1,74 +1,74 @@
 {
  "mi_partida_fin_capa2": {
-  "estado": "193acf94",
-  "produccionLog10": 760294.4319296691,
+  "estado": "79bf91a2",
+  "produccionLog10": 762387.8630764764,
   "caudal": 1e+300,
-  "valor": "9.053040554956864e+192016",
+  "valor": "3.2057784500854334e+192060",
   "prestigios": {
-   "sinFuego.comprimir": "7d0bdd94",
-   "sinFuego.infinito": "1561e030",
-   "sinFuego.fundir": "7df3d153",
-   "sinFuego.defecto": "f4b3eb18",
-   "conFuego.comprimir": "299d35f4",
-   "conFuego.infinito": "bed45bdd",
-   "conFuego.fundir": "a97d632f",
-   "conFuego.defecto": "911d0e1d"
+   "sinFuego.comprimir": "c274d200",
+   "sinFuego.infinito": "d84a5245",
+   "sinFuego.fundir": "7ddb0a9e",
+   "sinFuego.defecto": "a4f5dce6",
+   "conFuego.comprimir": "97e66ede",
+   "conFuego.infinito": "51d0e1ee",
+   "conFuego.fundir": "1e200e8a",
+   "conFuego.defecto": "cfc4188b"
   },
-  "despues10min": "99837d99",
-  "produccion10minLog10": 762656.5616484315
+  "despues10min": "7dc8404f",
+  "produccion10minLog10": 764811.5369092769
  },
  "partida_trabada": {
-  "estado": "85a2e9ad",
-  "produccionLog10": 312.72058936612336,
-  "caudal": 280159925619463800000,
-  "valor": "3.1051193014686778e+87",
+  "estado": "1ba512b8",
+  "produccionLog10": 315.1366753360011,
+  "caudal": 350199907024329800000,
+  "valor": "6.09149797943269e+87",
   "prestigios": {
-   "sinFuego.comprimir": "2739a0fc",
-   "sinFuego.infinito": "bb976b10",
-   "sinFuego.fundir": "8b194a46",
-   "sinFuego.defecto": "46fbab10",
-   "conFuego.comprimir": "a5da6c79",
-   "conFuego.infinito": "b896f780",
-   "conFuego.fundir": "b0a436f5",
-   "conFuego.defecto": "ec6ab2eb"
+   "sinFuego.comprimir": "1c0020e3",
+   "sinFuego.infinito": "f9b92c04",
+   "sinFuego.fundir": "ff84d251",
+   "sinFuego.defecto": "02e55729",
+   "conFuego.comprimir": "bf3cc1a6",
+   "conFuego.infinito": "0c489b58",
+   "conFuego.fundir": "e1ce0bfa",
+   "conFuego.defecto": "1b3b985e"
   },
-  "despues10min": "85a2e9ad",
-  "produccion10minLog10": 312.72058936612336
+  "despues10min": "1ba512b8",
+  "produccion10minLog10": 315.1366753360011
  },
  "mitad_capa2": {
-  "estado": "e7bc4e0e",
+  "estado": "897e6dbe",
   "produccionLog10": null,
   "caudal": 5.143893371984511e+45,
   "valor": "5.864642950498331e+405",
   "prestigios": {
-   "sinFuego.comprimir": "5d7aa24b",
-   "sinFuego.infinito": "6f3ad5af",
-   "sinFuego.fundir": "1ff01949",
-   "sinFuego.defecto": "bb5ebd8e",
-   "conFuego.comprimir": "2903da2b",
-   "conFuego.infinito": "d1476b68",
-   "conFuego.fundir": "dbf52b32",
-   "conFuego.defecto": "9a9bb066"
+   "sinFuego.comprimir": "3201a527",
+   "sinFuego.infinito": "e91c9b6b",
+   "sinFuego.fundir": "9e6d376d",
+   "sinFuego.defecto": "3ec09f3a",
+   "conFuego.comprimir": "cdbffc07",
+   "conFuego.infinito": "953828b4",
+   "conFuego.fundir": "9d893b72",
+   "conFuego.defecto": "a3fa0b26"
   },
-  "despues10min": "cf2b9b15",
+  "despues10min": "87333647",
   "produccion10minLog10": null
  },
  "guardado_capa1_infinito": {
-  "estado": "662c05a5",
+  "estado": "c7ec7d21",
   "produccionLog10": null,
   "caudal": 1,
   "valor": "1",
   "prestigios": {
-   "sinFuego.comprimir": "de119d5b",
-   "sinFuego.infinito": "0706001d",
-   "sinFuego.fundir": "3fe2f02b",
-   "sinFuego.defecto": "de119d5b",
-   "conFuego.comprimir": "cc888e74",
-   "conFuego.infinito": "489929e0",
-   "conFuego.fundir": "5d63c31a",
-   "conFuego.defecto": "cc888e74"
+   "sinFuego.comprimir": "f54ec4d1",
+   "sinFuego.infinito": "fb7c1763",
+   "sinFuego.fundir": "4757568b",
+   "sinFuego.defecto": "f54ec4d1",
+   "conFuego.comprimir": "033983f8",
+   "conFuego.infinito": "5088b2d4",
+   "conFuego.fundir": "0152b684",
+   "conFuego.defecto": "033983f8"
   },
-  "despues10min": "ddb360f0",
-  "produccion10minLog10": 1.4877900353668196
+  "despues10min": "870aefe7",
+  "produccion10minLog10": 1.6638812944225008
  }
 }

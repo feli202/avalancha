@@ -29,6 +29,10 @@ Reemplaza en parte la tabla de [../ritmo_balance.md](../ritmo_balance.md). El ca
 - Calibrar con `python balance/tune_capa3.py` sin tocar el config; recién cuando entra, escribir el config y reemplazar los puntos de partida de estos docs. Si no entra, frenar y proponer cambios de diseño.
 - **Excepción aceptada (2026-11-29):** la 2.ª vuelta (la de transición desde la Capa 2) queda fuera de la regla del 40 %: Presión 47,5 %, heredada de la partida de fin de Capa 2 (la Escarcha eterna arranca con el espesor bajo del momento de la compra).
 
+## Con las recompensas de los logros (2026-12-23)
+
+`python balance/sim_capa3.py`: **24/25** hitos en rango (fuera El Horno, 0:08 contra 0:45, como antes); Ignición 9:59; segunda Fundición 0:46; hueco máximo 17 min; el bot que nunca enfría llega ×1,45 más tarde y el de siempre fuego ×1,10 (10:59); las 5 bifurcaciones ganan los dos lados. En el núcleo (`npm run test:capa3`): **23/25** (fuera El Horno 0:06 y Vueltas de 3–5 min 9:58), Ignición 10:14, hueco 24,8 min. La fuente más pesada sigue pasada del 40 %: Cauce 52 % sobre el final (55 % en el núcleo). Para compensar subieron los precios de los nodos de fuego y del Horno, bajó el Temple por ciclo (0,45 → 0,41) y subieron las metas de las cargas 4 y 5. Fusión del Infinito quedó en 3.000 (1.500 con Sin límites) y Anillo de hielo da ÷1e25 al anillo 3: se gana al final de Cristalización, así que acorta la primera vuelta de Fuego sin tocar la capa anterior.
+
 ## Calibración (2026-11-30, `python balance/sim_capa3.py`)
 
 25/25 hitos en rango; Ignición 11:02; hueco máximo 26 min; fuente más pesada bajo el 40 % salvo la 2.ª vuelta (excepción de arriba); el bot que nunca enfría llega ×1,45 más tarde (> 15:57) y el de siempre fuego ×1,14 (12:31); las 5 bifurcaciones ganan los dos lados. Espejo 5:23 (se abre con la Fusión del Infinito, [optica.md](optica.md)); cargas 5 de 8:34 a 9:40 y vueltas ≤ 5 min desde las 9:27 (k_x por Defecto, [defectos_giro.md](defectos_giro.md)). Tabla completa en `PROGRESO.md`.

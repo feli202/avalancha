@@ -1,6 +1,6 @@
 // SPEC 7: los logros de la Capa 1 (23: Infinito veloz pasó a secreto), en el orden de la pantalla. Se miran en cada cuadro; una vez conseguido, queda en el guardado.
-import { ANILLO3, CARGAS, CFG1, CFG3, INFINITO, MUTACIONES, NIVEL_MAX_RED, anillos, autoActivo, completo, densidad, finCapa2, ignicion,
-  nivelRed, tieneFuego, type State } from '../core'
+import { ANILLO3, CARGAS, CFG1, CFG2, CFG3, INFINITO, MUTACIONES, NIVEL_MAX_RED, anillos, autoActivo, completo, densidad, finCapa2, ignicion,
+  infinitoRoto, nivelRed, tieneFuego, type State } from '../core'
 import FOTOS from '../assets/pilas.json'
 import { txt } from '../strings'
 
@@ -41,9 +41,17 @@ export const SECRETOS_ESTADO: Record<string, (s: State) => boolean> = {
   infinitoRapido: (s) => s.infinitos > 0 && s.tiempoTotal < L.infinito_rapido_horas * 3600,
 }
 
-/** Capa 2 (C13): el Primer Cristal (ya nombrado por el fondo Hielo) y los 8 de la 1.2. */
+/** Quien fundió ya pasó por toda la Capa 2 (la Fundición la reinicia). */
+const yaFundio = (s: State) => s.fuego.fundiciones > 0
+/** Capa 2 (C13): el Primer Cristal (ya nombrado por el fondo Hielo), los seis del comienzo y los 8 de la 1.2. */
 export const LOGROS_C2: Record<string, (s: State) => boolean> = {
   cristal: (s) => s.infinitos > 0,
+  romperInfinito: (s) => infinitoRoto(s) || yaFundio(s),
+  diezInfinitos: (s) => s.infinitos >= CFG2.logros.infinitos || yaFundio(s),
+  vacancia: (s) => completo(s, 'vacancia') || yaFundio(s),
+  dislocacion: (s) => completo(s, 'dislocacion') || yaFundio(s),
+  macla: (s) => completo(s, 'macla') || yaFundio(s),
+  impureza: (s) => completo(s, 'impureza') || yaFundio(s),
   escarcha: (s) => s.escarcha.abierta,
   // Romper la Escarcha da Esquirlas; se gastan en mejoras (que quedan) o en el Pulido (pero el logro ya se miró antes).
   romper: (s) => s.escarcha.esquirlas > 0 || Object.values(s.escarcha.mejoras).some((n) => n > 0),
@@ -101,7 +109,7 @@ export const UMBRAL: Record<string, number> = {
   granos: L.granos_pila, avalancha: L.avalancha, hito: CFG1.hito_colores.cada, anillo: L.anillo, densidad: L.densidad,
   anilloGrande: L.anillo_grande, record: L.avalancha_record,
   alud: L.alud, anilloMedio: L.anillo_medio, mandala: CFG1.hito_colores.cada, diez: L.compresiones,
-  relampago: L.corrida_rapida_min, densidadAlta: L.densidad_alta,
+  relampago: L.corrida_rapida_min, densidadAlta: L.densidad_alta, diezInfinitos: CFG2.logros.infinitos,
   ...Object.fromEntries(Object.entries(CFG3.logros.normales).filter((e): e is [string, number] => e[1] !== null)),
 }
 
@@ -117,14 +125,15 @@ export const SISTEMA: Record<string, string> = {
   compresion: 'compresion', sinAmbar: 'compresion', diez: 'compresion', relampago: 'compresion', densidad: 'compresion',
   densidadAlta: 'compresion', infinito: 'compresion', piloto: 'auto_caudal', cascada: 'cascada',
   mutacion: 'mutaciones', mutaciones: 'mutaciones',
+  romperInfinito: 'c2_red', vacancia: 'c2_defectos', dislocacion: 'c2_defectos', macla: 'c2_defectos', impureza: 'c2_defectos',
   // Los de la 1.2, con la Escarcha vista (llega junto con el anillo 3 y Defectos II).
-  ...Object.fromEntries(Object.keys(LOGROS_C2).filter((k) => k !== 'cristal').map((k) => [k, 'c2_escarcha'])),
+  ...Object.fromEntries(['escarcha', 'romper', 'anillo3', 'fatiga', 'frontera', 'inclusion', 'vidrio', 'finCapa'].map((k) => [k, 'c2_escarcha'])),
 }
 export const secreto = (k: string, logros: Record<string, boolean>, vistos: Record<string, boolean>) =>
   !logros[k] && !!SISTEMA[k] && !vistos[SISTEMA[k]]
 
 export type Cosmetico = 'paleta' | 'efecto' | 'marco' | 'fondo' | 'cursor' | 'red'
-/** Recompensa de cada logro: solo cosmética (paletas.ts), sin efecto en el balance. */
+/** El aspecto que da cada logro (paletas.ts), además de su efecto en el juego (recompensas.ts, `daLogro`). */
 export const RECOMPENSA: Record<string, [Cosmetico, string]> = {
   derrumbe: ['efecto', 'blanco'], granos: ['paleta', 'brasa'], avalancha: ['efecto', 'estela'], colores: ['paleta', 'aurora'],
   hito: ['marco', 'fino'], anillo: ['marco', 'anillos'], llena: ['paleta', 'glaciar'], alud: ['efecto', 'chispas'],
@@ -138,9 +147,11 @@ export const RECOMPENSA: Record<string, [Cosmetico, string]> = {
   finCapa: ['fondo', 'grietas'],
 }
 
-/** Los de fuego que dan un aspecto; los demás no dan nada. */
-export const RECOMPENSA_C3: Record<string, [Cosmetico, string]> = {
+/** Los de fuego que dan un aspecto (los secretos, siempre). */
+export const RECOMPENSA_C3: Record<string, [Cosmetico | 'especial', string]> = {
   rojoVivo: ['fondo', 'brasas'], redArdiente: ['red', 'lava'], ignicion: ['paleta', 'plasma'],
+  aFuegoLento: ['fondo', 'rescoldo'], jugarConFuego: ['efecto', 'llamarada'], lenaAlFuego: ['especial', 'chispas'],
+  fenix: ['marco', 'alas'], hieloYFuego: ['paleta', 'fuegoYHielo'],
 }
 
 /** Logros secretos, en el orden de la pantalla (las condiciones, en secretos.ts). */

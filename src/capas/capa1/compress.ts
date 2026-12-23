@@ -7,12 +7,16 @@ import { congelada, infinitoRoto } from './formulas'
 import { lechoInfinito, tieneFuego } from '../capa3/fuego'
 import { conserva, efectoRed, memoria } from '../capa2/red'
 import { AUTOS, AUTOS_BETA, type State } from '../../core/state'
+import { bono } from '../../core/recompensas'
 import { reiniciar } from '../../core/reinicios'
 
 const U = CFG1.compresion.umbrales_log10
-/** log10 del umbral de la próxima Compresión (Infinity si ya no quedan). Con Lecho infinito, la 17 + j pide 295 × 1,25^j. */
-export const umbralLog10 = (s: State) =>
-  U[s.compresiones] ?? (lechoInfinito(s) ? U[U.length - 1] * CFG3.liberaciones.lecho_umbral_x ** (s.compresiones - U.length + 1) : Infinity)
+/** log10 del umbral de la Compresión `n` + 1 (Infinity si ya no quedan). Con Lecho infinito, la 17 + j pide 300 × 1,25^j. Un logro
+ * los baja desde la Compresión `umbrales_desde`. */
+export const umbralDe = (s: State, n: number) =>
+  (U[n] ?? (lechoInfinito(s) ? U[U.length - 1] * CFG3.liberaciones.lecho_umbral_x ** (n - U.length + 1) : Infinity)) -
+  (n + 1 >= CFG1.umbrales_desde ? bono(s, 'div.umbrales') : 0)
+export const umbralLog10 = (s: State) => umbralDe(s, s.compresiones)
 /** La próxima Compresión pide más de lo que la Energía puede tener (no quedan, o sin Romper pasa de 1e308): la meta es el Infinito. */
 export const ultimaCompresion = (s: State) => umbralLog10(s) === Infinity || (!infinitoRoto(s) && umbralLog10(s) > CFG1.infinito_log10)
 
@@ -55,7 +59,7 @@ export const autoDisponible = (s: State, clave: string) =>
   clave === 'red' ? tieneHito(s, 'red_auto') : // la Red hasta nv4: hito 1
   AUTOS_BETA.includes(clave) ? tieneHito(s, 'estratos_auto') : // Permeabilidad / Presión: hito 2
   clave === 'infinito' && tieneHito(s, 'red_auto') ? true : // hito 1: el Infinito automático desde el inicio de la vuelta
-  clave in POR_MEMORIA ? memoria(s) >= POR_MEMORIA[clave] : memoria(s) >= 1 || s.compresiones >= CFG1.autocompradores[clave]
+  clave in POR_MEMORIA ? memoria(s) >= POR_MEMORIA[clave] : memoria(s) >= 1 || s.compresiones >= ((clave === 'caudal' && bono(s, 'auto_caudal')) || CFG1.autocompradores[clave])
 /** Lo tiene y está prendido: compra solo. */
 export const autoActivo = (s: State, clave: string) => autoDisponible(s, clave) && s.auto[clave]
 
