@@ -302,5 +302,11 @@
    "radial": 5.0
   },
   "suelta_s_por_digito": 600
+ },
+ "bots": {
+  "_doc": "Valores propios de partida para bots_capa4.py.",
+  "T_base": 300,
+  "c_K_por_log10E": 1245,
+  "nivel_por_s": 0.0001
  }
 }
