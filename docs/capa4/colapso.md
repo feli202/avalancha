@@ -18,10 +18,10 @@
 - **Requisito que sube:** el Colapso número n pide llegar a una temperatura cada vez más alta en la vuelta (punto de partida):
 
 ```latex
-T_{\text{req}}(n) = 5778 \cdot 1{,}4^{\,n-1}\ \text{K}
+T_{\text{req}}(n) = 5778 \cdot 1{,}4^{\,\min(n,30)-1} \cdot 1{,}05^{\,\max(0,\,n-30)}\ \text{K}
 ```
 
-- Así el primero es la Ignición (5.778 K) y hacia el Colapso 30 se pide del orden de 10^8 K, las temperaturas reales de los núcleos estelares que queman helio y carbono. La capa crece, pero cada paso hay que ganarlo.
+- Después del Colapso 30 el requisito sube solo ×1,05 por Colapso (antes subía ×1,4 sin tope, y a las ~110 vueltas de la capa pedía 10^17 K). Así el primero es la Ignición (5.778 K) y hacia el Colapso 30 se pide del orden de 10^8 K, las temperaturas reales de los núcleos estelares que queman helio y carbono. La capa crece, pero cada paso hay que ganarlo.
 - **Masa solar al colapsar** (punto de partida): una estrella más caliente es más masiva, igual que en la realidad. Pasar el requisito con margen da más.
 
 ```latex

@@ -21,6 +21,7 @@ for n in range(1, R['colapsos_totales'] + 1):
 def colapsos_hasta(m):
     return sum(1 for c in COLAPSOS if c <= m)
 def costo(z):  # Masa solar del elemento z (1..26); H y He cuestan 0 (gratis)
+    if z == -1: return R['costo_mecanica']  # mecanica (sin elemento)
     return 0 if z <= 2 else math.floor(R['costo_base'] ** (z - 3))
 HITOS = [(int(round(h * 60)), z, nombre) for h, z, nombre in R['hitos']]
 

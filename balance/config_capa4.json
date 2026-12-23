@@ -29,7 +29,9 @@
   "factor_T": 1.4,
   "M_MS": 1,
   "exp_masa": 3,
-  "grav_k": 0.05
+  "grav_k": 0.05,
+  "tope_factor_n": 30,
+  "factor_T_tras_tope": 1.05
  },
  "ritmo": {
   "_doc": "Valores propios de partida (ritmo.md da las horas; estos numeros son nuestros).",
@@ -54,6 +56,16 @@
     3,
     0,
     "Primer Colapso"
+   ],
+   [
+    3.58,
+    -1,
+    "Gravedad: primera mejora"
+   ],
+   [
+    4.17,
+    -1,
+    "Vuelta 2: pozo de la Constelacion"
    ],
    [
     4.75,
@@ -131,9 +143,24 @@
     "Cloro"
    ],
    [
+    10.33,
+    -1,
+    "Espacio-tiempo: pozo mejora 1"
+   ],
+   [
+    10.67,
+    -1,
+    "Fosforo: luz mejora 1"
+   ],
+   [
     11,
     18,
     "Argon"
+   ],
+   [
+    11.33,
+    -1,
+    "Planeta Cauce nivel 2"
    ],
    [
     11.5,
@@ -141,9 +168,24 @@
     "Potasio"
    ],
    [
+    11.67,
+    -1,
+    "Planeta Cascada nivel 2"
+   ],
+   [
     12,
     20,
     "Calcio"
+   ],
+   [
+    12.33,
+    -1,
+    "Resonancia 2:1"
+   ],
+   [
+    12.67,
+    -1,
+    "Cometa: primera pasada"
    ],
    [
     13,
@@ -151,9 +193,19 @@
     "Escandio"
    ],
    [
+    13.33,
+    -1,
+    "Criticalidad: sismografo"
+   ],
+   [
     13.5,
     22,
     "Titanio"
+   ],
+   [
+    13.67,
+    -1,
+    "Antiarena: primera implosion"
    ],
    [
     14,
@@ -161,9 +213,29 @@
     "Vanadio"
    ],
    [
+    14.33,
+    -1,
+    "Materia oscura: detector 1"
+   ],
+   [
+    14.67,
+    -1,
+    "Expansion: Hubble 1"
+   ],
+   [
     15,
     24,
     "Cromo"
+   ],
+   [
+    15.33,
+    -1,
+    "Geometria radial prueba"
+   ],
+   [
+    15.67,
+    -1,
+    "Planeta Mutaciones nivel 2"
    ],
    [
     16,
@@ -171,10 +243,41 @@
     "Manganeso"
    ],
    [
+    16.33,
+    -1,
+    "Tiempo guardado: techo 2"
+   ],
+   [
+    16.67,
+    -1,
+    "Antiarena: rebobinar"
+   ],
+   [
+    17.33,
+    -1,
+    "Materia oscura: deteccion 2"
+   ],
+   [
+    17.67,
+    -1,
+    "Expansion: Hubble 2"
+   ],
+   [
+    18.33,
+    -1,
+    "Criticalidad: aviso al Cromo"
+   ],
+   [
+    18.67,
+    -1,
+    "Planeta Cometa nivel 2"
+   ],
+   [
     19,
     26,
     "Hierro"
    ]
-  ]
+  ],
+  "costo_mecanica": 400
  }
 }

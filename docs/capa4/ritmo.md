@@ -21,6 +21,7 @@
 
 - **Simulador primero:** nada se programa sin que el simulador dé esta tabla (±30 min por hito).
 - **Nunca más de 40 min activos sin algo nuevo** (un elemento, un dígito, una mecánica); un elemento cada 30–45 min de media.
+- **Chequeado (`balance/ritmo_capa4.py`):** después de la primera vuelta no hay hueco mayor a 40 min. Entre las 10 y las 19 h entran mecánicas (Pozo, luz, planetas, Cometa, Criticalidad, Antiarena, Materia oscura, Expansión, Hubble), cada una con su costo de Masa (400).
 - **Ninguna fuente pesa más del 40 %** de la producción.
 - **Bots de control:** uno que nunca entra al Vacío y otro que nunca acomoda órbitas tienen que llegar a la Supernova al menos un 40 % más tarde. Si no, esas mecánicas no son decisiones reales.
 - **Las geometrías se miden en la simulación real de la pila** (derrumbes por grano en cada grilla) y ese número es el multiplicador.

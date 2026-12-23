@@ -1260,9 +1260,9 @@
     "semantic_hash": ""
   },
   "PROGRESO.md": {
-    "mtime": 1798051189.6570308,
-    "seen": 1798051202.7170303,
-    "ast_hash": "79f0d36969273bd438096e11ea36137c",
+    "mtime": 1798051802.4715197,
+    "seen": 1798051814.5032387,
+    "ast_hash": "e6b410ab43e1c8df2eed1d78f3565149",
     "semantic_hash": ""
   },
   "README.md": {
@@ -2196,9 +2196,9 @@
     "semantic_hash": ""
   },
   "docs/capa4/colapso.md": {
-    "mtime": 1797879535.333809,
-    "seen": 1797879589.4221942,
-    "ast_hash": "1f929ba2f1b37495e6c76436e010f7fe",
+    "mtime": 1798051802.4675233,
+    "seen": 1798051814.5032387,
+    "ast_hash": "ced22c031adc468e5e4837e49710a98e",
     "semantic_hash": ""
   },
   "docs/capa4/endgame.md": {
@@ -2238,9 +2238,9 @@
     "semantic_hash": ""
   },
   "docs/capa4/ritmo.md": {
-    "mtime": 1797879535.8746817,
-    "seen": 1797879589.4221942,
-    "ast_hash": "a859bf137e5fcda7eb6c00ed5ae0f528",
+    "mtime": 1798051802.4695141,
+    "seen": 1798051814.5032387,
+    "ast_hash": "5073b77c1d1835e3c0cf7cb075420e44",
     "semantic_hash": ""
   },
   "docs/capa4/supernova.md": {
@@ -2412,21 +2412,21 @@
     "semantic_hash": ""
   },
   "balance/config_capa4.json": {
-    "mtime": 1798051178.7203991,
-    "seen": 1798051202.7160285,
-    "ast_hash": "d13c8a43d830b8c95d2fc20d82210fc1",
+    "mtime": 1798051794.2861335,
+    "seen": 1798051814.5012083,
+    "ast_hash": "71875b2f5a51f6598bbd073880ff6627",
     "semantic_hash": ""
   },
   "balance/sim_capa4.py": {
-    "mtime": 1798050528.166293,
-    "seen": 1798050544.3588688,
-    "ast_hash": "a9fee7e590922d3ac5e04d31403c6cd7",
+    "mtime": 1798051788.7110207,
+    "seen": 1798051814.502233,
+    "ast_hash": "190b289bb1bff86299df523eeeb45652",
     "semantic_hash": ""
   },
   "balance/ritmo_capa4.py": {
-    "mtime": 1798051178.5188632,
-    "seen": 1798051202.7160285,
-    "ast_hash": "66f2655f3ce422e0cacf747874510b19",
+    "mtime": 1798051788.712035,
+    "seen": 1798051814.502233,
+    "ast_hash": "cd9bebf16be5008852faf621b6c43494",
     "semantic_hash": ""
   },
   "package-lock.json": {

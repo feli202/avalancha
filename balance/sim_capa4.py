@@ -13,8 +13,9 @@ L4 = json.load(open(os.path.join(HERE, 'config_capa4.json'), encoding='utf-8'))
 COL = L4['colapso']
 
 def t_req(n):
-    """Temperatura pedida por el Colapso n (1 = Ignicion): T_req(n) = 5778 * 1,4^(n-1) K."""
-    return COL['T_ignicion'] * COL['factor_T'] ** (n - 1)
+    """Temperatura pedida por el Colapso n (1 = Ignicion): T_req(n) = 5778 * 1,4^(min(n,30)-1) K, y x1,05 por Colapso despues del 30."""
+    base = COL['T_ignicion'] * COL['factor_T'] ** (min(n, COL['tope_factor_n']) - 1)
+    return base * COL['factor_T_tras_tope'] ** max(0, n - COL['tope_factor_n'])
 
 def masa_solar(n, t_max):
     """Masa solar que da el Colapso n con temperatura maxima t_max: floor(M_MS * (t_max / T_req)^3)."""
@@ -30,7 +31,7 @@ def gravedad(masa_total):
 def chequeos():
     # El doc dice que el Colapso 30 pide del orden de 10^8 K
     l = math.log10(t_req(30))
-    assert 7.9 < l < 8.1, l
+    assert 7.9 < l < 8.1, l  # Colapso 30 = 1e8 K
     assert t_req(1) == COL['T_ignicion']
     # Pasar el requisito con margen da mas: la masa crece con T_max / T_req
     assert masa_solar(5, 2 * t_req(5)) > masa_solar(5, 1.1 * t_req(5))
