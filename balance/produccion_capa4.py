@@ -49,6 +49,31 @@ def salir_vacio(mejor_nueva_log10, mejor_historica_log10):
     """Al salir: Radianes solo de la diferencia con los ya cobrados (no se cobra dos veces)."""
     return max(0, radianes(mejor_nueva_log10) - radianes(mejor_historica_log10))
 
+# --- Tiempo guardado y pila del Vacio (docs/capa4/espacio_tiempo.md, vacio_pi.md) ---
+def tiempo_por_pulso():
+    """Tiempo guardado que junta cada pulso del Pozo, con techo."""
+    return P['tiempo_por_pulso_s']
+
+def juntar(guardado_s):
+    return min(P['techo_tiempo_s'], guardado_s + P['tiempo_por_pulso_s'])
+
+def energia_vacio_log10(rate_log10, geometria):
+    """Dentro del Vacio la produccion tiene exponente x0,5 (en log10) y la geometria multiplica."""
+    return P['vacio_exp'] * rate_log10 + math.log10(P['geometria_mult'][geometria])
+
+def soltar(guardado_s):
+    """Suelta el tiempo guardado: la pila corre xN durante suelta_s segundos, y solo se puede soltar
+    hasta lo guardado. Devuelve (tiempo_usado_s, multiplicador_extra_log10)."""
+    usado = min(guardado_s, P['suelta_s'])
+    extra = usado * (P['suelta_N'] - 1)  # segundos extra de produccion
+    return usado, math.log10(1 + extra)
+
+def chequear_suelta():
+    """Soltar el techo entero nunca da mas de un paso de Radianes de golpe."""
+    usado, extra_log = soltar(P['techo_tiempo_s'])
+    # el extra de la suelta, en log10 sobre la energia base de un segundo, no pasa de un paso
+    return extra_log < P['paso_radianes_log10']
+
 def chequeos():
     # 1) La Gravedad crece con la Masa y arranca en ^1,00 sin masas (ver colapso.md)
     assert abs(gravedad(0) - 1) < 1e-12 and gravedad(1000) > gravedad(10)
@@ -67,6 +92,9 @@ def chequeos():
 if __name__ == '__main__':
     chequeos()
     print('chequeos OK')
+    ok = chequear_suelta()
+    print('suelta del techo <= 1 digito de golpe:', 'SI' if ok else 'NO (ver config produccion.suelta_N / suelta_s / techo_tiempo_s)')
     for t in (0, P['pozo_pulso_s'] + 1):
         print(f't={t:4d}s  Arena/s = {produccion(t, 0, [(1.0, 1), (2 ** (2 / 3), 1)]):.3f}')
+    print('Suelta del techo: extra log10', round(soltar(P['techo_tiempo_s'])[1], 3))
     print('Radianes al salir con record 10^12 desde 10^10:', salir_vacio(12, 10))
