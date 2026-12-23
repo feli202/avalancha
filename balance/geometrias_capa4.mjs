@@ -28,7 +28,7 @@ function medir(g) {
     while (sp) {
       const c = stk[--sp];
       if (h[c] < g.th) continue;
-      h[c] -= g.th; tp[c]++;
+      h[c] -= g.th; tp[c]++; tot++;
       const x = c % L, y = (c - x) / L;
       const vs = g.espiral ? [...g.v, DIAG[tp[c] % 4 | 0]] : g.v;
       for (const [dx, dy] of vs) {
@@ -40,15 +40,21 @@ function medir(g) {
       }
     }
   };
+  let tot = 0;
   for (let t = 0; t < W; t++) caer(xr() % N);
-  let T0 = 0; for (let i = 0; i < N; i++) T0 += tp[i];
-  for (let t = 0; t < M; t++) caer(xr() % N);
-  let T1 = 0; for (let i = 0; i < N; i++) T1 += tp[i];
-  return (T1 - T0) / M;
+  let T1 = 0, max = 0;
+  for (let t = 0; t < M; t++) {
+    const before = tot;
+    caer(xr() % N);
+    const av = tot - before;
+    if (av > max) max = av;
+    T1 += av;
+  }
+  return { por_grano: T1 / M, maxima: max };
 }
 for (const g of GEO) {
   const t0 = Date.now();
-  const d = medir(g);
+  const r = medir(g); const d = r.por_grano;
   const movidos = d * (g.espiral ? 5 : g.v.length); // granos que sale cada derrumbe (uno a cada vecino)
-  console.log(`${g.nombre} lado ${L} umbral ${g.th} derrumbes_por_grano ${d.toFixed(4)} granos_movidos_por_grano ${movidos.toFixed(4)} (${((Date.now() - t0) / 1000).toFixed(1)} s)`);
+  console.log(`${g.nombre} lado ${L} umbral ${g.th} derrumbes_por_grano ${d.toFixed(4)} granos_movidos_por_grano ${movidos.toFixed(4)} avalancha_maxima ${r.maxima} (${((Date.now() - t0) / 1000).toFixed(1)} s)`);
 }
