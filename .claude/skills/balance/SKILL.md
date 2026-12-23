@@ -5,7 +5,7 @@ description: Correr y cambiar el balance de Avalancha (simuladores sim_capa1.py 
 
 # Balance
 
-En esta máquina es `python`, no `python3`. Constantes solo en `balance/config_capa1.json` (Capa 1), `balance/config_capa2.json` (Capa 2) y `balance/config_capa3.json` (Capa 3).
+En esta máquina es `python`, no `python3`. Constantes solo en `balance/config_capa1.json` (Capa 1), `balance/config_capa2.json` (Capa 2), `balance/config_capa3.json` (Capa 3) y `balance/config_capa4.json` (Capa 4).
 
 **Orden obligatorio si un cambio toca el balance**: simulador → doc del sistema en `docs/` (y la tabla de `docs/capa2/bucle_y_balance.md` o `docs/capa1/economia.md`) → config y código → tests. Nunca al revés. Todo efecto que escale con Cristales va primero al simulador.
 
@@ -20,6 +20,7 @@ En esta máquina es `python`, no `python3`. Constantes solo en `balance/config_c
 | Primeros Infinitos | `python balance/sim_capa2.py --primeros 12` | qué compra el bot en cada Infinito |
 | Capa 2 en el núcleo | `npm run test:capa2` (~45 s, no entra en `npm test`) | 20/20, ±10 % |
 | Capa 3 | `python balance/sim_capa3.py` (`--rapido` solo 15 s; ajustar con `python balance/tune_capa3.py '{...}'`) | tabla de `docs/capa3/ritmo_balance.md` (20/20, ±30 min) |
+| Capa 4 | `python balance/sim_capa4.py` (~5 min: correr en segundo plano; `--rapido` solo el bot normal; probar con `--over '{...}'` o `--cfg otro.json`) | tabla de `docs/capa4/ritmo.md` (20/20, bots ok, sale con 0) |
 
 **Los logros dan recompensas** (`recompensas` en cada config; `balance/recompensas.py` las lee): los simuladores y los bots de los tests los ganan cuando se cumplen y pagan los precios ya rebajados. Si cambiás una, corré los tres simuladores.
 

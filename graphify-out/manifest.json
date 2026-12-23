@@ -1218,9 +1218,9 @@
     "semantic_hash": ""
   },
   ".claude/skills/balance/SKILL.md": {
-    "mtime": 1798044036.174877,
-    "seen": 1798045230.9631414,
-    "ast_hash": "8b586dfdb5170b28efd2311d2e07ec50",
+    "mtime": 1798067220.0979958,
+    "seen": 1798067595.1603794,
+    "ast_hash": "ac042b89884dd45c37ec7bde97328e2e",
     "semantic_hash": ""
   },
   ".claude/skills/publicar-pages/SKILL.md": {
@@ -1260,9 +1260,9 @@
     "semantic_hash": ""
   },
   "PROGRESO.md": {
-    "mtime": 1798061671.3865564,
-    "seen": 1798061682.6559074,
-    "ast_hash": "c7e3d3bd9172e3310e6fb6f415f10a2d",
+    "mtime": 1798067220.0970023,
+    "seen": 1798067595.1603794,
+    "ast_hash": "1cf332425d7cf94583b31a7c9be16ef5",
     "semantic_hash": ""
   },
   "README.md": {
@@ -1272,9 +1272,9 @@
     "semantic_hash": ""
   },
   "docs/INDICE.md": {
-    "mtime": 1797880996.5239272,
-    "seen": 1797881094.902355,
-    "ast_hash": "0a5b4017d11eac7a895de8f757f3e0c0",
+    "mtime": 1798067202.5772214,
+    "seen": 1798067595.1603794,
+    "ast_hash": "def4108662742772a6105a31781c2ee3",
     "semantic_hash": ""
   },
   "docs/capa1/interfaz.md": {
@@ -1962,9 +1962,9 @@
     "semantic_hash": ""
   },
   "docs/ARQUITECTURA.md": {
-    "mtime": 1797878933.545395,
-    "seen": 1797879589.4221942,
-    "ast_hash": "cec87b06cad21fd423c37e0076cc3172",
+    "mtime": 1798067202.5762248,
+    "seen": 1798067595.1603794,
+    "ast_hash": "bc4641e12d8bd5b6801d507ed4918794",
     "semantic_hash": ""
   },
   "docs/NUEVA_CAPA.md": {
@@ -2196,21 +2196,21 @@
     "semantic_hash": ""
   },
   "docs/capa4/colapso.md": {
-    "mtime": 1798051802.4675233,
-    "seen": 1798051814.5032387,
-    "ast_hash": "ced22c031adc468e5e4837e49710a98e",
+    "mtime": 1798067202.57123,
+    "seen": 1798067595.1603794,
+    "ast_hash": "2b37da67f623469ee611960c1d668780",
     "semantic_hash": ""
   },
   "docs/capa4/endgame.md": {
-    "mtime": 1797879535.702101,
-    "seen": 1797879589.4221942,
-    "ast_hash": "77ca3ace4b792284718ae59d817521d7",
+    "mtime": 1798067202.5722299,
+    "seen": 1798067595.1603794,
+    "ast_hash": "8361603900395d0dce65b3ad7f827ed3",
     "semantic_hash": ""
   },
   "docs/capa4/espacio_tiempo.md": {
-    "mtime": 1798057847.2004917,
-    "seen": 1798057864.787773,
-    "ast_hash": "3af6583646ce6f20f993601a3098ad8f",
+    "mtime": 1798067172.7809722,
+    "seen": 1798067595.1603794,
+    "ast_hash": "30f4d7c6b08401fe42481e863bead78f",
     "semantic_hash": ""
   },
   "docs/capa4/logros.md": {
@@ -2226,21 +2226,21 @@
     "semantic_hash": ""
   },
   "docs/capa4/nebulosa_constelacion.md": {
-    "mtime": 1797879535.6431718,
-    "seen": 1797879589.4221942,
-    "ast_hash": "6990df61a24e30a1656563e0701c475e",
+    "mtime": 1798067172.782972,
+    "seen": 1798067595.1603794,
+    "ast_hash": "721e7b967d2c2c2b663a5aa64e37bbf7",
     "semantic_hash": ""
   },
   "docs/capa4/planetas.md": {
-    "mtime": 1797879535.5835252,
-    "seen": 1797879589.4221942,
-    "ast_hash": "08390839a1cde3eb5ddc1f506657f703",
+    "mtime": 1798067202.5742228,
+    "seen": 1798067595.1603794,
+    "ast_hash": "af39f7a36fdfd235efaac74c50c14d6c",
     "semantic_hash": ""
   },
   "docs/capa4/ritmo.md": {
-    "mtime": 1798051802.4695141,
-    "seen": 1798051814.5032387,
-    "ast_hash": "5073b77c1d1835e3c0cf7cb075420e44",
+    "mtime": 1798067447.442572,
+    "seen": 1798067595.1603794,
+    "ast_hash": "b836a29de6c2d117837e70b4bf6e8ff1",
     "semantic_hash": ""
   },
   "docs/capa4/supernova.md": {
@@ -2250,15 +2250,15 @@
     "semantic_hash": ""
   },
   "docs/capa4/tabla_periodica.md": {
-    "mtime": 1797879535.3944087,
-    "seen": 1797879589.4221942,
-    "ast_hash": "bb6ae441a0377d914f82b2fbdd46e19c",
+    "mtime": 1798067172.7849784,
+    "seen": 1798067595.1603794,
+    "ast_hash": "c28e50e27689190ad4d5ef4fa98ccafb",
     "semantic_hash": ""
   },
   "docs/capa4/vacio_pi.md": {
-    "mtime": 1798050410.40942,
-    "seen": 1798050423.6597872,
-    "ast_hash": "a0cfc7b2744461919d90c5d804e6c2c2",
+    "mtime": 1798067172.779978,
+    "seen": 1798067595.1603794,
+    "ast_hash": "5af8762faa0f5db25c831701a156f5d5",
     "semantic_hash": ""
   },
   "scripts/capturas-capa4.mjs": {
@@ -2400,45 +2400,21 @@
     "semantic_hash": ""
   },
   "balance/geometrias_capa4.mjs": {
-    "mtime": 1798049067.3644886,
-    "seen": 1798049091.7539847,
-    "ast_hash": "fd6014f72ab50ccfd764559d0578bcce",
-    "semantic_hash": ""
-  },
-  "balance/geometrias_centro_capa4.mjs": {
-    "mtime": 1798050195.060465,
-    "seen": 1798050229.6696222,
-    "ast_hash": "5226f98cd488dc007e6a9bfbf1945f0c",
+    "mtime": 1798064225.93543,
+    "seen": 1798067595.1583793,
+    "ast_hash": "41067e2efd6bd61ffd7df7dfd4cdb696",
     "semantic_hash": ""
   },
   "balance/config_capa4.json": {
-    "mtime": 1798061658.8562703,
-    "seen": 1798061682.6549075,
-    "ast_hash": "6443f330ea0e2dcb8b03cc4e825a9910",
+    "mtime": 1798067136.5400698,
+    "seen": 1798067595.1583793,
+    "ast_hash": "93512d1f8d1eaf21f23593b24a7d445f",
     "semantic_hash": ""
   },
   "balance/sim_capa4.py": {
-    "mtime": 1798051788.7110207,
-    "seen": 1798051814.502233,
-    "ast_hash": "190b289bb1bff86299df523eeeb45652",
-    "semantic_hash": ""
-  },
-  "balance/ritmo_capa4.py": {
-    "mtime": 1798051788.712035,
-    "seen": 1798051814.502233,
-    "ast_hash": "cd9bebf16be5008852faf621b6c43494",
-    "semantic_hash": ""
-  },
-  "balance/produccion_capa4.py": {
-    "mtime": 1798057840.8598323,
-    "seen": 1798057864.7857661,
-    "ast_hash": "c3ba46d298c8333f6e42af90329a2152",
-    "semantic_hash": ""
-  },
-  "balance/bots_capa4.py": {
-    "mtime": 1798061658.7676525,
-    "seen": 1798061682.6549075,
-    "ast_hash": "be4c890e6ccd8a49ceccf13319e8fc67",
+    "mtime": 1798067447.4435904,
+    "seen": 1798067595.1583793,
+    "ast_hash": "1cf4e6f6fa1f00f1e5e70896c1c80cc0",
     "semantic_hash": ""
   },
   "package-lock.json": {

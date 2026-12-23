@@ -1,312 +1,394 @@
 {
- "_doc": "Constantes de la Capa 4 (Vacio y pi). Multiplicadores de diseño; ver docs/capa4/vacio_pi.md. Puntos de partida.",
- "geometrias": {
-  "cruz": {
-   "umbral": 4,
-   "multiplicador": 1.0
+ "_doc": "Constantes de la Capa 4 (Vacio). Formulas en docs/capa4/ y balance/sim_capa4.py. Exponentes y log10 de multiplicadores.",
+ "colapso": {
+  "T1": 5778,
+  "x": 1.4,
+  "n_tope": 24,
+  "x_tras_tope": 1.05,
+  "M": 30,
+  "masa_exp": 2,
+  "masa_T_exp": 1.2,
+  "_req": "T_req(n) = T1 * x^(min(n, n_tope) - 1) * x_tras_tope^max(0, n - n_tope)",
+  "_masa": "Masa solar = floor(M * (T max / T_req)^masa_exp * (T_req / T1)^masa_T_exp * 10^canal masa)"
+ },
+ "parte_blanda": {
+  "desde": 30000,
+  "exp": 0.2,
+  "_nota": "tope blando de cada parte de la produccion de la Arena (en log10): pasado 'desde', desde * (x / desde)^exp. Sin esto Energia -> Brasas -> calor -> Energia diverge"
+ },
+ "gravedad": {
+  "prod": [1, 0.05, 3],
+  "cris": [2.1, 0.35, 3],
+  "bras": [0.6, 0.3, 3],
+  "T": [0, 0.05, 99],
+  "vid": [0, 0.5, 99],
+  "_nota": "[a, b, tope]: a + b * min(log10(1 + Masa solar total), tope). prod y cris se suman a 1 y son exponentes; bras, T y vid son log10 de un multiplicador"
+ },
+ "nucleo": {
+  "T_min": [300, 300, 2000, 2800, 2800, 4000, 4000, 5500, 5500, 5500, 7800, 11000, 15000, 30000, 42000, 82000, 110000, 220000, 440000, 860000, 1700000, 4600000, 5400000, 6900000, 9200000, 17000000],
+  "min": [0, 44, 5, 11, 27, 36, 17, 27, 41, 62, 110, 170, 1000, 940, 1500, 1300, 2200, 3600, 6000, 9600, 44000, 34000, 140000, 370000, 500000, 1050000],
+  "T_exp": 0.5,
+  "T_x_max": 3,
+  "costo": [0, 0, 4, 8, 12, 18, 24, 32, 38, 50, 110, 250, 380, 850, 1300, 2900, 4300, 12000, 34000, 120000, 400000, 1800000, 2700000, 3600000, 5100000, 10000000],
+  "_nota": "T_min: Temperatura del Nucleo (K), se alcanza una vez; min: minutos de fusion antes de los multiplicadores; velocidad = min(T_x_max, (T / T_min)^T_exp) * 10^canal fus; costo en Masa solar. Listas de H a Fe"
+ },
+ "elementos": {
+  "oxigeno_temple_x": 2
+ },
+ "logros": {
+  "nobles": {
+   "con": "Ar",
+   "da": {
+    "masa": 0.1
+   }
   },
-  "espiral": {
-   "umbral": 5,
-   "multiplicador": 1.5
+  "alcalinos": {
+   "con": "K",
+   "da": {
+    "masa": 0.1
+   }
   },
-  "hexagonal": {
-   "umbral": 6,
-   "multiplicador": 2.2
+  "alcalinoterreos": {
+   "con": "Ca",
+   "da": {
+    "masa": 0.1
+   }
   },
-  "diagonal": {
-   "umbral": 8,
-   "multiplicador": 3.4
-  },
-  "radial": {
-   "umbral": null,
-   "multiplicador": 5.0,
-   "_nota": "sin simular: pide grilla en anillos"
+  "halogenos": {
+   "con": "Cl",
+   "da": {
+    "bras": 0.3
+   }
   }
  },
- "colapso": {
-  "_doc": "docs/capa4/colapso.md: T_req(n) = T_ignicion * factor_T^(n-1); Masa = floor(M_MS * (Tmax/T_req)^exp_masa). grav_k: 0,05 en la Gravedad.",
-  "T_ignicion": 5778,
-  "factor_T": 1.4,
-  "M_MS": 1,
-  "exp_masa": 3,
-  "grav_k": 0.05,
-  "tope_factor_n": 30,
-  "factor_T_tras_tope": 1.05
- },
- "ritmo": {
-  "_doc": "Valores propios de partida (ritmo.md da las horas; estos numeros son nuestros).",
-  "dur_primera_vuelta_min": 180,
-  "factor_vuelta": 0.57,
-  "dur_min_vuelta_min": 7,
-  "colapsos_totales": 200,
-  "primera_vuelta_fin_min": 180,
-  "costo_base": 1.5,
-  "hitos": [
-   [
-    0.33,
-    1,
-    "Hidrogeno"
-   ],
-   [
-    1,
-    2,
-    "Helio"
-   ],
-   [
-    3,
-    0,
-    "Primer Colapso"
-   ],
-   [
-    3.58,
-    -1,
-    "Gravedad: primera mejora"
-   ],
-   [
-    4.17,
-    -1,
-    "Vuelta 2: pozo de la Constelacion"
-   ],
-   [
-    4.75,
-    3,
-    "Litio"
-   ],
-   [
-    5,
-    4,
-    "Berilio"
-   ],
-   [
-    5.5,
-    5,
-    "Boro"
-   ],
-   [
-    5.75,
-    6,
-    "Carbono"
-   ],
-   [
-    6,
-    7,
-    "Nitrogeno"
-   ],
-   [
-    6.25,
-    8,
-    "Oxigeno"
-   ],
-   [
-    6.5,
-    11,
-    "Sodio (Vacio)"
-   ],
-   [
-    6.75,
-    9,
-    "Fluor"
-   ],
-   [
-    7,
-    10,
-    "Neon"
-   ],
-   [
-    7.5,
-    12,
-    "Magnesio"
-   ],
-   [
-    8,
-    13,
-    "Aluminio"
-   ],
-   [
-    8.5,
-    14,
-    "Silicio"
-   ],
-   [
-    9,
-    15,
-    "Fosforo"
-   ],
-   [
-    9.5,
-    16,
-    "Azufre"
-   ],
-   [
-    10,
-    17,
-    "Cloro"
-   ],
-   [
-    10.33,
-    -1,
-    "Espacio-tiempo: pozo mejora 1"
-   ],
-   [
-    10.67,
-    -1,
-    "Fosforo: luz mejora 1"
-   ],
-   [
-    11,
-    18,
-    "Argon"
-   ],
-   [
-    11.33,
-    -1,
-    "Planeta Cauce nivel 2"
-   ],
-   [
-    11.5,
-    19,
-    "Potasio"
-   ],
-   [
-    11.67,
-    -1,
-    "Planeta Cascada nivel 2"
-   ],
-   [
-    12,
-    20,
-    "Calcio"
-   ],
-   [
-    12.33,
-    -1,
-    "Resonancia 2:1"
-   ],
-   [
-    12.67,
-    -1,
-    "Cometa: primera pasada"
-   ],
-   [
-    13,
-    21,
-    "Escandio"
-   ],
-   [
-    13.33,
-    -1,
-    "Criticalidad: sismografo"
-   ],
-   [
-    13.5,
-    22,
-    "Titanio"
-   ],
-   [
-    13.67,
-    -1,
-    "Antiarena: primera implosion"
-   ],
-   [
-    14,
-    23,
-    "Vanadio"
-   ],
-   [
-    14.33,
-    -1,
-    "Materia oscura: detector 1"
-   ],
-   [
-    14.67,
-    -1,
-    "Expansion: Hubble 1"
-   ],
-   [
-    15,
-    24,
-    "Cromo"
-   ],
-   [
-    15.33,
-    -1,
-    "Geometria radial prueba"
-   ],
-   [
-    15.67,
-    -1,
-    "Planeta Mutaciones nivel 2"
-   ],
-   [
-    16,
-    25,
-    "Manganeso"
-   ],
-   [
-    16.33,
-    -1,
-    "Tiempo guardado: techo 2"
-   ],
-   [
-    16.67,
-    -1,
-    "Antiarena: rebobinar"
-   ],
-   [
-    17.33,
-    -1,
-    "Materia oscura: deteccion 2"
-   ],
-   [
-    17.67,
-    -1,
-    "Expansion: Hubble 2"
-   ],
-   [
-    18.33,
-    -1,
-    "Criticalidad: aviso al Cromo"
-   ],
-   [
-    18.67,
-    -1,
-    "Planeta Cometa nivel 2"
-   ],
-   [
-    19,
-    26,
-    "Hierro"
-   ]
-  ],
-  "costo_mecanica": 400
- },
- "produccion": {
-  "_doc": "Valores propios de partida (produccion_capa4.py).",
-  "arena_base": 1.0,
-  "grav_k": 0.05,
-  "k_planeta": 0.1,
-  "tolerancia_resonancia": 0.02,
-  "mult_resonancia": 1.5,
-  "pozo_pulso_s": 10,
-  "pozo_recarga_s": 300,
-  "pozo_mult": 3.0,
-  "paso_radianes_log10": 1.0,
-  "vacio_exp": 0.5,
-  "techo_tiempo_s": 3600,
-  "tiempo_por_pulso_s": 60,
-  "geometria_mult": {
-   "cruz": 1.0,
-   "espiral": 1.5,
-   "hexagonal": 2.2,
-   "diagonal": 3.4,
-   "radial": 5.0
+ "planetas": {
+  "radio_inicial": 4,
+  "radio_min": 1,
+  "costo_orbita": 1,
+  "tolerancia": 0.02,
+  "resonancia_x": 0.5,
+  "resonancia_canales": {
+   "fus": 0.2,
+   "T": 0.04
   },
-  "suelta_s_por_digito": 600
+  "titanio_x": 2,
+  "nivel_k": 5,
+  "nivel_exp": 0.5,
+  "nivel_reliquia": 0.3,
+  "canales": {
+   "fus": 0.04,
+   "T": 0.01
+  },
+  "cometa": {
+   "cada_min": 30,
+   "dura_min": 4,
+   "canales": {
+    "bras": 0.5,
+    "fus": 0.3
+   }
+  },
+  "_nota": "periodo = radio^1,5; nivel = nivel_k * (horas de orbita)^nivel_exp; canales: log10(1 + v * niveles * Acrecion); resonancia_canales: log10 por par en resonancia; la reliquia equivalente vale nivel * nivel_reliquia"
  },
- "bots": {
-  "_doc": "Valores propios de partida para bots_capa4.py.",
-  "T_base": 300,
-  "nivel_por_s": 0.0001,
-  "c_K_por_E": 0.2196
- }
+ "nebulosa": {
+  "crece": 1,
+  "enfriar_x": 1,
+  "polvo": 0.3,
+  "espacio_exp": 0.5,
+  "telescopio_x": 2,
+  "mejoras": {
+   "condensacion": {
+    "c0": 12,
+    "paso": 8,
+    "x": 0.2
+   },
+   "brillo": {
+    "c0": 14,
+    "paso": 10,
+    "canales": {
+     "T": 0.02
+    }
+   },
+   "acrecion": {
+    "c0": 16,
+    "paso": 12,
+    "x": 0.15
+   }
+  }
+ },
+ "estelar": {
+  "por_nodo": 0.015,
+  "nodos": {
+   "ruptura": {
+    "costo": 1,
+    "x": 3
+   },
+   "estratos": {
+    "costo": 31,
+    "x": 0.2
+   },
+   "sedimentacion": {
+    "costo": 50,
+    "x": 0
+   },
+   "cascada_plus": {
+    "costo": 57,
+    "x": 0.3
+   },
+   "eco": {
+    "costo": 280,
+    "x": 0
+   },
+   "mutacion_plus": {
+    "costo": 320,
+    "x": 0.2
+   },
+   "compactacion": {
+    "costo": 430,
+    "x": 0
+   },
+   "engarces": {
+    "costo": 1300,
+    "x": 0
+   },
+   "frio": {
+    "costo": 2400,
+    "x": 0
+   },
+   "defectos": {
+    "costo": 3000,
+    "x": 0.5
+   },
+   "inercia": {
+    "costo": 3700,
+    "x": 0
+   },
+   "memoria": {
+    "costo": 7000,
+    "x": 0.05
+   },
+   "presion": {
+    "costo": 9300,
+    "x": 0
+   },
+   "cristalografia": {
+    "costo": 21000,
+    "x": 0
+   },
+   "germen": {
+    "costo": 77000,
+    "x": 0
+   },
+   "capilaridad": {
+    "costo": 140000,
+    "x": 0
+   },
+   "sedimento2": {
+    "costo": 230000,
+    "x": 0
+   },
+   "defectos2": {
+    "costo": 350000,
+    "x": 0
+   },
+   "compactacion2": {
+    "costo": 620000,
+    "x": 0
+   },
+   "eco2": {
+    "costo": 1100000,
+    "x": 0
+   },
+   "deshielo": {
+    "costo": 1500000,
+    "x": 0
+   },
+   "cristalografia2": {
+    "costo": 5100000,
+    "x": 0
+   },
+   "engarces2": {
+    "costo": 9200000,
+    "x": 0
+   },
+   "abismo": {
+    "costo": 15000000,
+    "x": 0
+   },
+   "ruptura2": {
+    "costo": 30000000,
+    "x": 0
+   }
+  },
+  "_nota": "por_nodo: log10 de T que suma cada nivel estelar; x: lo propio de cada uno"
+ },
+ "pozo": {
+  "dura_s": 10,
+  "recarga_s": 290,
+  "dura_x": 1.6,
+  "recarga_x": 0.75,
+  "fuerza_paso": 0.2,
+  "canales": {
+   "T": 0.15,
+   "fus": 0.15
+  }
+ },
+ "luz": {
+  "canales": {
+   "T": 0.05
+  }
+ },
+ "tiempo": {
+  "por_s": 1,
+  "techo_s": 600,
+  "s_por_cifra": 3600,
+  "_nota": "techo = techo_s * (1 + mejoras); s_por_cifra segundos guardados sueltan 1 cifra (tope 1 por suelta)"
+ },
+ "vacio": {
+  "exponente": 0.5,
+  "base": 10,
+  "tau0_s": 30,
+  "geo_exp": 0,
+  "ordenes_por_cifra": 10,
+  "redondez": [0, 0.2, 0.4, 0.6, 0.8],
+  "rad_M": 1,
+  "rad_ordenes": 5,
+  "azufre_x": 1.1,
+  "azufre_rad_x": 1.5,
+  "expansion": 0.1,
+  "mejoras": {
+   "fuerza": {
+    "c0": 3,
+    "x": 5,
+    "suma": 0.04
+   },
+   "redondeo": {
+    "c0": 5,
+    "x": 2,
+    "suma": 0.15
+   }
+  },
+  "afuera": {
+   "fus": 0.15,
+   "T": 0.05
+  },
+  "_nota": "energia (log10) = base * exponente * mejoras * log(1 + t / tau0) / log(1 + 600 / tau0); cifras = redondez[geometria] + Redondeo + energia / ordenes_por_cifra; Radianes = 10^(energia / rad_ordenes), solo el record; afuera: exponente de los Radianes por canal; expansion: cuanto agranda la pila de adentro cada nivel de Hubble"
+ },
+ "geometrias": {
+  "multiplicador": [1, 1.5, 2.2, 3.4, 5],
+  "digito_extra_x": 1.1,
+  "canales": {
+   "T": 1,
+   "fus": 0.7
+  },
+  "_multiplicador": "de diseno, creciente; multiplica la Temperatura del Nucleo (canal T) y la fusion (canal fus, exponente)",
+  "medido": {
+   "_doc": "node balance/geometrias_capa4.mjs, 20.000 granos; solo informativo: no es el multiplicador",
+   "derrumbes_por_grano": [685.4, 372, 300.5, 110.8, 257.1],
+   "granos_por_derrumbe": [4, 5, 6, 8, 5.95],
+   "avalancha_max": [133856, 55215, 77026, 29960, 31134],
+   "area_sobre_radio2": [3.037, 2.965, 3.056, 2.982, 3.002]
+  }
+ },
+ "criticalidad": {
+  "canales": {
+   "masa": 0.3
+  },
+  "rad_x": 0.2
+ },
+ "antiarena": {
+  "recarga_x": 2,
+  "eco": 0.05,
+  "eco_max": 0.4,
+  "_nota": "Rebobinar: parte de los ordenes de magnitud de las Brasas de la vuelta anterior (Brasas^eco), no de las Brasas"
+ },
+ "oscura": {
+  "pozo": 0.04,
+  "resonancia": 0.1
+ },
+ "expansion": {
+  "t0_s": 60,
+  "radial_x": 1.5,
+  "canales": {
+   "T": 0.05
+  }
+ },
+ "mejoras": {
+  "pozo_pulso": {
+   "con": "F",
+   "c0": 30,
+   "x": 5,
+   "max": 6
+  },
+  "pozo_fuerza": {
+   "con": "F",
+   "c0": 40,
+   "x": 8,
+   "max": 20
+  },
+  "luz": {
+   "con": "P",
+   "c0": 500,
+   "x": 8,
+   "max": 20
+  },
+  "tiempo": {
+   "con": "Cl",
+   "c0": 2500,
+   "x": 5,
+   "max": 5
+  },
+  "criticalidad": {
+   "con": "K",
+   "c0": 25000,
+   "x": 8,
+   "max": 20
+  },
+  "rebobinar": {
+   "con": "Sc",
+   "c0": 300000,
+   "x": 3,
+   "max": 7
+  },
+  "oscura": {
+   "con": "V",
+   "c0": 6000000,
+   "x": 6,
+   "max": 20
+  },
+  "hubble": {
+   "con": "Mn",
+   "c0": 3000000,
+   "x": 4,
+   "max": 20
+  }
+ },
+ "bot": {
+  "mejora_frac": 0.25,
+  "vacio_cada_min": 20,
+  "vacio_gana": 0.3,
+  "colapso_extra_s": 60,
+  "colapso_espera_s": 120
+ },
+ "objetivos": [
+  ["Hidrogeno", 0.33, 0.33, "elemento H"],
+  ["Helio", 1, 1, "elemento He"],
+  ["Primer Colapso (5.778 K)", 3, 3, "Colapso 1"],
+  ["Litio (Planetas)", 3, 4, "elemento Li"],
+  ["Neon", 5.5, 6, "elemento Ne"],
+  ["Vuelta 5", 6.5, 6.5, "Colapso 5"],
+  ["Sodio (Vacio)", 6.5, 6.5, "elemento Na"],
+  ["3,1: Espiral", 7, 7, "cifra 1"],
+  ["Magnesio (resonancias)", 7, 8, "elemento Mg"],
+  ["3,14: Hexagonal", 7, 10, "cifra 2"],
+  ["Cloro (tiempo guardado)", 9, 10, "elemento Cl"],
+  ["3,141: Diagonal", 10, 12, "cifra 3"],
+  ["Potasio (Criticalidad)", 10, 12, "elemento K"],
+  ["Calcio (Cometa)", 11, 12, "elemento Ca"],
+  ["Escandio (Antiarena)", 12, 13, "elemento Sc"],
+  ["Vanadio (Materia oscura)", 13, 15, "elemento V"],
+  ["3,1415: Radial", 12, 15, "cifra 4"],
+  ["Cromo (Colapso automatico)", 15, 16.5, "elemento Cr"],
+  ["Manganeso (Expansion)", 16, 18, "elemento Mn"],
+  ["Hierro: Supernova", 18, 20, "Supernova"]
+ ]
 }

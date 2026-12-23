@@ -67,7 +67,7 @@ Leé solo el archivo del sistema que vas a tocar. Lo vigente HOY. Numeración: C
 - [capa4/endgame.md](capa4/endgame.md) — Criticalidad, Antiarena, Materia oscura y Expansión.
 - [capa4/logros.md](capa4/logros.md) — logros con recompensa en todas las capas: tipos y reglas.
 - [capa4/supernova.md](capa4/supernova.md) — Supernova, estética del vacío y puente a la Capa 5.
-- [capa4/ritmo.md](capa4/ritmo.md) — ritmo objetivo (15–20 h), reglas de balance y plan de implementación.
+- [capa4/ritmo.md](capa4/ritmo.md) — ritmo objetivo (15–20 h), reglas de balance, tabla de `balance/sim_capa4.py` y plan de implementación.
 
 ## No leer salvo pedido
 - `historial/` — PROGRESO viejo completo hasta la 1.0.

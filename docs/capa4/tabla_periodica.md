@@ -5,7 +5,7 @@
 ### Cómo se consigue un elemento
 
 1. **El Núcleo fusiona.** El Horno de Fuego se vuelve el núcleo de la estrella y fusiona el último elemento que tenés en el siguiente. La velocidad depende de la **Temperatura actual** (el ciclo de calentar y enfriar sigue importando) y de la Masa solar.
-2. **Cada elemento pide una temperatura mínima en el núcleo**, cada vez más alta, como en las estrellas reales.
+2. **Cada elemento pide una Temperatura del Núcleo mínima**, cada vez más alta, como en las estrellas reales. **Alcanza con llegar una vez** (queda el récord); después la velocidad sigue a la Temperatura actual: (T / mínima)^0,5, hasta ×3. Costos, mínimas y minutos en `balance/config_capa4.json`.
 3. **La primera fila (hidrógeno y helio) es gratis:** se consigue solo fusionando, con poco calor, **durante la primera vuelta**, antes del primer Colapso, y la acelera.
 4. Desde el litio, cuando juntás suficiente cantidad del elemento nuevo, lo **comprás con Masa solar** y queda en la tabla para siempre.
 

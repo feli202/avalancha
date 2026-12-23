@@ -5,7 +5,7 @@ Numeración (desde el refactor del 2026-12-21): **Capa 1 = Arena, Capa 2 = Crist
 ## 1. Mapa
 
 ```
-balance/        config_capa{1,2,3}.json, sim_capa{1,2,3}.py, probe, tune_*, ref_* (fixtures de los tests)
+balance/        config_capa{1,2,3,4}.json, sim_capa{1,2,3,4}.py, probe, tune_*, ref_* (fixtures de los tests)
 src/core/       núcleo compartido: state.ts (State), tick.ts, reinicios.ts, valido.ts, index.ts (barrel)
 src/capas/
   index.ts      CAPAS: id, nombre, prestigio, claves de estado, rutas de config/docs/sim

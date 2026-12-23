@@ -23,8 +23,16 @@
 
 - Cada geometría cambia la pila **en todas las capas**, no solo en el Vacío: la estética de toda la partida evoluciona.
 - **El umbral es igual a la cantidad de granos que reparte** (si repartiera más de lo que saca, la pila nunca para). Lo que hace mejor a cada escalón es que mueve más granos por derrumbe y arma avalanchas más grandes.
-- **El multiplicador de cada geometría es de diseño, creciente:** Cruz ×1 (base), Espiral ×1,5, Hexagonal ×2,2, Diagonal ×3,4, Radial ×5 (puntos de partida, en `balance/config_capa4.json`). Las simulaciones (`balance/geometrias_capa4.mjs`, `balance/geometrias_centro_capa4.mjs`) verifican que cada geometría cambia la pila, pero no fijan el bono: con la pila real, más vecinos dan menos derrumbes por grano, así que la medida no puede ser el multiplicador.
-- La estimación de π que se muestra sale de un modelo de la forma de la pila (barato de calcular); la pila que se ve es la simulación real.
+- **El multiplicador de cada geometría es de diseño, creciente:** Cruz ×1 (base), Espiral ×1,5, Hexagonal ×2,2, Diagonal ×3,4, Radial ×5, y ×1,1 más por cada dígito extra. Multiplica la **Temperatura del Núcleo** y, elevado a 0,7, la **velocidad de fusión**.
+- **Por qué no se usa el número medido:** en la pila real (`node balance/geometrias_capa4.mjs`, 20.000 granos), más vecinos dan menos derrumbes por grano. No es un error de la simulación: cada derrumbe aleja los granos del centro, y con más vecinos cada uno los aleja más, así que hacen falta menos.
+
+| | Cruz | Espiral | Hexagonal | Diagonal | Radial |
+| --- | --- | --- | --- | --- | --- |
+| Derrumbes por grano | 685 | 372 | 301 | 111 | 257 |
+| Granos que mueve cada derrumbe | 4 | 5 | 6 | 8 | ~6 |
+| Área / radio² | 3,04 | 2,97 | 3,06 | 2,98 | 3,00 |
+- La estimación de π que se muestra sale de un modelo de la forma de la pila (barato de calcular); la pila que se ve es la simulación real. Tiene que ser así: el área / radio² real se queda entre 2,97 y 3,06 en todas las geometrías y nunca daría los dígitos.
+- **Cuántos dígitos tenés:** la redondez de la geometría (0 · 0,2 · 0,4 · 0,6 · 0,8) + las mejoras de Redondeo (0,15 cada una) + la energía de adentro (1 dígito cada 10 órdenes de magnitud). De a un dígito por visita.
 
 ### Que no se pueda romper (adentro no se reinicia nada)
 
@@ -33,4 +41,4 @@
 - **La vuelta de afuera queda congelada** mientras estás adentro (no produce, no cuenta tiempo de vuelta), así no se puede producir en los dos lados a la vez.
 - **Sin progreso offline adentro:** si cerrás el juego dentro del Vacío, al volver estás afuera.
 - **El pico del tiempo guardado tiene techo:** cuánto se puede almacenar lo marcan las mejoras de espacio-tiempo, y lo que gana en Radianes pasa por la misma regla de récords.
-- **El simulador lo prueba:** un bot “tramposo” que entra y sale en bucle, otro que solo junta tiempo y lo suelta, y otro que nunca entra. Ninguno puede superar al bot normal por más del 10 %.
+- **El simulador lo prueba:** un bot “tramposo” que entra y sale en bucle y otro que solo junta tiempo y lo suelta no pueden superar al bot normal por más del 10 % (hoy los dos tardan más que él), y uno que nunca entra tiene que tardar al menos ×1,4. Números en [ritmo.md](ritmo.md).

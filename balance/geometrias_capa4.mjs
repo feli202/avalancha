@@ -1,60 +1,43 @@
-// Bono de cada geometria (metrica: granos movidos por grano = derrumbes x granos por derrumbe) de la Capa 4 (docs/capa4/vacio_pi.md): pila estable en una grilla
-// cuadrada de borde abierto. Los granos caen en celdas al azar; se mide el promedio de derrumbes
-// (topplings) por grano en regimen estacionario (despues de un calentamiento).
-// Cada geometria define vecinos y umbral (= cantidad de vecinos, asi la pila conserva granos):
-//   cruz      : 4 ortogonales, umbral 4
-//   espiral   : 4 ortogonales + 1 diagonal que rota (diagonal = derrumbes del sitio mod 4), umbral 5
-//   hexagonal : 6 vecinos de red triangular, umbral 6
-//   diagonal  : 8 vecinos, umbral 8
-// radial no se mide aca (pide grilla en anillos).
-// Uso: node geometrias_capa4.mjs <lado> <calentamiento> <medicion> <semilla>
-const [L, W, M, SEED] = [+process.argv[2] || 51, +process.argv[3] || 200000, +process.argv[4] || 200000, +process.argv[5] || 1];
-const N = L * L;
-let s = (SEED * 2654435761 + 1) >>> 0;
-const xr = () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s; };
-const GEO = [
-  { nombre: 'cruz', th: 4, v: [[1,0],[-1,0],[0,1],[0,-1]], espiral: false },
-  { nombre: 'espiral', th: 5, v: [[1,0],[-1,0],[0,1],[0,-1]], espiral: true },
-  { nombre: 'hexagonal', th: 6, v: [[1,0],[-1,0],[0,1],[0,-1],[1,-1],[-1,1]], espiral: false },
-  { nombre: 'diagonal', th: 8, v: [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]], espiral: false },
-];
-const DIAG = [[1,1],[-1,1],[-1,-1],[1,-1]];
-function medir(g) {
-  const h = new Int32Array(N), tp = new Float64Array(N), stk = new Int32Array(N * 16);
-  let sp = 0;
-  const caer = (i) => {
-    h[i]++;
-    if (h[i] >= g.th) stk[sp++] = i;
-    while (sp) {
-      const c = stk[--sp];
-      if (h[c] < g.th) continue;
-      h[c] -= g.th; tp[c]++; tot++;
-      const x = c % L, y = (c - x) / L;
-      const vs = g.espiral ? [...g.v, DIAG[tp[c] % 4 | 0]] : g.v;
-      for (const [dx, dy] of vs) {
-        const nx = x + dx, ny = y + dy;
-        if (nx < 0 || ny < 0 || nx >= L || ny >= L) continue; // borde abierto
-        const n = ny * L + nx;
-        h[n]++;
-        if (h[n] >= g.th) stk[sp++] = n;
-      }
-    }
-  };
-  let tot = 0;
-  for (let t = 0; t < W; t++) caer(xr() % N);
-  let T1 = 0, max = 0;
-  for (let t = 0; t < M; t++) {
-    const before = tot;
-    caer(xr() % N);
-    const av = tot - before;
-    if (av > max) max = av;
-    T1 += av;
+// Mide las 5 geometrias de la Capa 4 con la pila real: granos al centro, la pila crece sin tocar el borde.
+//   node geometrias_capa4.mjs [granos] [ventana]     (por defecto 20000 y 2000: 3 s)
+// Por geometria: derrumbes por grano, granos movidos por derrumbe, avalancha maxima de los ultimos `ventana` granos y
+// area / radio^2 de la mancha (en un circulo, pi). Ley detras: con pasos de largo e, cada derrumbe suma |e|^2 al momento de
+// inercia, asi que mas vecinas = menos derrumbes por grano, siempre. Por eso el bono de cada geometria no puede ser ese.
+const G = +process.argv[2] || 20000, V = +process.argv[3] || 2000;
+const L = 2 * Math.ceil(Math.sqrt(G / 2) * 0.62) + 41, M = L >> 1; // holgado: la cruz ocupa area ~ G / 2,1
+const RECTOS = [[1, 0], [-1, 0], [0, 1], [0, -1]], DIAG = [[1, 1], [-1, 1], [-1, -1], [1, -1]];
+const xy = (pos) => { const n = L * L; return { n, c: M * L + M, vec: (c) => { const x = c % L, y = (c - x) / L; return x < 2 || y < 2 || x > L - 3 || y > L - 3 ? null : pos.map(([a, b]) => c + a + b * L); }, r2: (c) => { const x = c % L - M, y = (c - c % L) / L - M; return x * x + y * y; }, area: 1 }; };
+const hex = () => { const g = xy([...RECTOS, [1, -1], [-1, 1]]); g.r2 = (c) => { const x = c % L - M, y = (c - c % L) / L - M; return x * x + y * y + x * y; }; g.area = Math.sqrt(3) / 2; return g; };
+// Radial: anillos de round(2 pi r) celdas de area ~1; vecinas = las dos del anillo y las que se tocan en angulo adentro y afuera
+function radial() {
+  const ini = [0], cant = [1]; for (let r = 1; r <= M; r++) { ini.push(ini[r - 1] + cant[r - 1]); cant.push(Math.round(2 * Math.PI * r)); }
+  const n = ini[M] + cant[M], ady = Array.from({ length: n }, () => []), anillo = new Int32Array(n);
+  for (let r = 1; r <= M; r++) for (let i = 0; i < cant[r]; i++) {
+    const c = ini[r] + i; anillo[c] = r; ady[c].push(ini[r] + (i + 1) % cant[r]); ady[ini[r] + (i + 1) % cant[r]].push(c);
+    const m = cant[r - 1], a = i * m / cant[r], b = (i + 1) * m / cant[r];
+    for (let j = Math.floor(a); j < Math.ceil(b - 1e-9); j++) { const d = ini[r - 1] + j % m; if (!ady[c].includes(d)) { ady[c].push(d); ady[d].push(c); } }
   }
-  return { por_grano: T1 / M, maxima: max };
+  return { n, c: 0, vec: (c) => anillo[c] > M - 2 ? null : ady[c], r2: (c) => anillo[c] ** 2, area: 1 };
 }
-for (const g of GEO) {
-  const t0 = Date.now();
-  const r = medir(g); const d = r.por_grano;
-  const movidos = d * (g.espiral ? 5 : g.v.length); // granos que sale cada derrumbe (uno a cada vecino)
-  console.log(`${g.nombre} lado ${L} umbral ${g.th} derrumbes_por_grano ${d.toFixed(4)} granos_movidos_por_grano ${movidos.toFixed(4)} avalancha_maxima ${r.maxima} (${((Date.now() - t0) / 1000).toFixed(1)} s)`);
+const GEO = { cruz: xy(RECTOS), espiral: { ...xy(RECTOS), rota: true }, hexagonal: hex(), diagonal: xy([...RECTOS, ...DIAG]), radial: radial() };
+function correr(g) {
+  const h = new Float64Array(g.n), vis = new Uint8Array(g.n), rot = g.rota ? new Uint8Array(g.n) : null, vec = Array.from({ length: g.n }, (_, c) => g.vec(c));
+  let tot = 0, mov = 0;
+  function echar(k) {
+    h[g.c] += k; let pila = [g.c], antes = tot;
+    while (pila.length) {
+      const c = pila.pop(), v = vec[c]; if (!v) throw new Error('la pila toca el borde');
+      const th = v.length + (rot ? 1 : 0), q = Math.floor(h[c] / th); if (!q) continue;
+      h[c] -= q * th; tot += q; mov += q * th; vis[c] = 1;
+      for (const d of v) { h[d] += q; if (vec[d] ? h[d] >= vec[d].length + (rot ? 1 : 0) : 1) pila.push(d); }
+      if (rot) for (let i = 0; i < 4; i++) { const m = Math.floor((q + ((rot[c] - i + 3) & 3)) / 4) - Math.floor(((rot[c] - i + 3) & 3) / 4); if (m) { const d = c + DIAG[i][0] + DIAG[i][1] * L; h[d] += m; if (h[d] >= th) pila.push(d); } }
+      if (rot) rot[c] = (rot[c] + q) & 3;
+    }
+    return tot - antes;
+  }
+  echar(G - V); let max = 0, suma = 0, t0 = tot; for (let i = 0; i < V; i++) max = Math.max(max, echar(1)); suma = tot - t0;
+  let area = 0, r2 = 0; for (let c = 0; c < g.n; c++) if (vis[c]) { area += g.area; r2 = Math.max(r2, g.r2(c)); }
+  const total = h.reduce((a, b) => a + b, 0); if (total !== G) throw new Error(`no conserva granos: ${total} de ${G}`);
+  return { derrumbes_por_grano: suma / V, granos_por_derrumbe: mov / tot, avalancha_max: max, pi: area / (Math.sqrt(r2) + 0.5) ** 2 };
 }
+for (const [k, g] of Object.entries(GEO)) { const r = correr(g); console.log(`${k.padEnd(10)} derrumbes/grano ${r.derrumbes_por_grano.toFixed(1).padStart(7)}  granos/derrumbe ${r.granos_por_derrumbe.toFixed(2)}  avalancha max ${String(r.avalancha_max).padStart(6)}  area/radio^2 ${r.pi.toFixed(4)}`); }
