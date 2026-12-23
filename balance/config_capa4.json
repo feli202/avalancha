@@ -279,5 +279,17 @@
    ]
   ],
   "costo_mecanica": 400
+ },
+ "produccion": {
+  "_doc": "Valores propios de partida (produccion_capa4.py).",
+  "arena_base": 1.0,
+  "grav_k": 0.05,
+  "k_planeta": 0.1,
+  "tolerancia_resonancia": 0.02,
+  "mult_resonancia": 1.5,
+  "pozo_pulso_s": 10,
+  "pozo_recarga_s": 300,
+  "pozo_mult": 3.0,
+  "paso_radianes_log10": 1.0
  }
 }
