@@ -1,4 +1,4 @@
-// Multiplicador de cada geometria de la Capa 4 (docs/capa4/vacio_pi.md): pila estable en una grilla
+// Bono de cada geometria (metrica: granos movidos por grano = derrumbes x granos por derrumbe) de la Capa 4 (docs/capa4/vacio_pi.md): pila estable en una grilla
 // cuadrada de borde abierto. Los granos caen en celdas al azar; se mide el promedio de derrumbes
 // (topplings) por grano en regimen estacionario (despues de un calentamiento).
 // Cada geometria define vecinos y umbral (= cantidad de vecinos, asi la pila conserva granos):
@@ -49,5 +49,6 @@ function medir(g) {
 for (const g of GEO) {
   const t0 = Date.now();
   const d = medir(g);
-  console.log(`${g.nombre} lado ${L} umbral ${g.th} derrumbes_por_grano ${d.toFixed(4)} (${((Date.now() - t0) / 1000).toFixed(1)} s)`);
+  const movidos = d * (g.espiral ? 5 : g.v.length); // granos que sale cada derrumbe (uno a cada vecino)
+  console.log(`${g.nombre} lado ${L} umbral ${g.th} derrumbes_por_grano ${d.toFixed(4)} granos_movidos_por_grano ${movidos.toFixed(4)} (${((Date.now() - t0) / 1000).toFixed(1)} s)`);
 }
