@@ -306,7 +306,7 @@
  "bots": {
   "_doc": "Valores propios de partida para bots_capa4.py.",
   "T_base": 300,
-  "c_K_por_log10E": 1245,
-  "nivel_por_s": 0.0001
+  "nivel_por_s": 0.0001,
+  "c_K_por_E": 0.2196
  }
 }

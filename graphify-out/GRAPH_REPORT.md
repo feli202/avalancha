@@ -1,7 +1,7 @@
 # Graph Report - Avalancha  (2026-12-23)
 
 ## Corpus Check
-- 385 files · ~403,121 words
+- 385 files · ~403,212 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 4 file(s) not represented in the graph (top: (none) 3, .bin 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `a86b3bbf`
+- Built from commit: `33b34989`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -205,17 +205,17 @@
   PROGRESO.md → balance/sim_capa2.py
 - `Fase 10: test de balance de punta a punta (tabla final)` --references--> `puedeAbrir()`  [INFERRED]
   PROGRESO.md → src/capas/capa2/estratos.ts
-- `Capa 3 · Fuego (spec de diseño; leer solo los archivos que nombra cada fase de PROGRESO.md)` --references--> `esBeta()`  [INFERRED]
-  docs/INDICE.md → src/guardado/guardado.ts
+- `PWA (`public/manifest.webmanifest`)` --references--> `esMovil()`  [INFERRED]
+  docs/general/distribucion.md → src/instalar.svelte.ts
 - `La estrella (`render/estrella.ts`, WebGL2)` --references--> `cuerpoNegro()`  [INFERRED]
   docs/capa4/arte.md → src/capas/capa4/render/color.ts
-- `Reglas generales` --references--> `puedeComprimir()`  [INFERRED]
-  docs/capa2/defectos.md → src/capas/capa1/compress.ts
+- `itch.io: detalles técnicos` --references--> `jugar2()`  [INFERRED]
+  docs/general/distribucion.md → tests/balance_capa3.test.ts
 
 ## Import Cycles
+- 2-file cycle: `src/capas/capa1/formulas.ts -> src/capas/capa3/fuego.ts -> src/capas/capa1/formulas.ts`
 - 2-file cycle: `src/ui/ajustes.svelte.ts -> src/ui/sonido.ts -> src/ui/ajustes.svelte.ts`
 - 2-file cycle: `src/ui/juego.svelte.ts -> src/ui/resumen.ts -> src/ui/juego.svelte.ts`
-- 2-file cycle: `src/capas/capa1/formulas.ts -> src/capas/capa3/fuego.ts -> src/capas/capa1/formulas.ts`
 - 2-file cycle: `src/capas/capa2/estratos.ts -> src/capas/capa3/fuego.ts -> src/capas/capa2/estratos.ts`
 - 3-file cycle: `src/capas/capa1/formulas.ts -> src/capas/capa2/estratos.ts -> src/capas/capa3/fuego.ts -> src/capas/capa1/formulas.ts`
 - 3-file cycle: `src/capas/capa1/formulas.ts -> src/capas/capa2/relicario.ts -> src/capas/capa3/fuego.ts -> src/capas/capa1/formulas.ts`
@@ -880,16 +880,16 @@ Nodes (3): DIAG, GEO, [L, G, V]
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `vitest` connect `core/index.ts` to `optica.test.ts`, `beta.test.ts`, `desglose.ts`, `formulas.ts`, `snapshots.mjs`, `guardado.ts`, `App.svelte`, `ayudaCapas.ts`, `package.json`, `Automatizacion.svelte`, `pila.worker.ts`, `PaseItch.svelte`, `Logros.svelte`, `estratosLienzo.ts`, `CFG3`, `escarcha_reliquias.test.ts`, `liberaciones.test.ts`, `hitos_fundicion.test.ts`, `tick`, `Beta.svelte`, `PopComunidad.svelte`, `pilaVisual.ts`, `autoDisponible`, `motorFuego.ts`, `ref_node_child_process`, `mantener.test.ts`, `seleccion.test.ts`, `estadoInicial`, `rafaga.test.ts`, `sonido.ts`, `relicario.test.ts`, `Vigia`, `infinito.ts`, `ref_node_fs`, `limpieza.test.ts`, `color.ts`, `estrella.ts`, `resumen.ts`, `motor_requisito.test.ts`, `anillo3.test.ts`?**
-  _High betweenness centrality (0.157) - this node is a cross-community bridge._
+  _High betweenness centrality (0.135) - this node is a cross-community bridge._
 - **Are the 3 inferred relationships involving `estadoInicial()` (e.g. with `2. Deuda conocida (por gravedad)` and `Versiones y migraciones (refactor-escalable)`) actually correct?**
   _`estadoInicial()` has 3 INFERRED edges - model-reasoned connections that need verification._
 - **Should `optica.test.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.10984848484848485 - nodes in this community are weakly interconnected._
-- **Why does `formato()` connect `formato` to `optica.test.ts`, `Motor.svelte`, `guardado.ts`, `juego.svelte.ts`, `App.svelte`, `Red.svelte`, `Estratos.svelte`, `Relicario.svelte`, `Capas.svelte`, `Automatizacion.svelte`, `Escarcha.svelte`, `PaseItch.svelte`, `Logros.svelte`, `Estadisticas.svelte`, `Pila.svelte`, `motorPagina.ts`, `ComoFunciona.svelte`, `bifurcaciones.test.ts`, `tick`, `core/index.ts`, `Defectos.svelte`, `Opciones.svelte`, `infinito.ts`, `resumen.ts`, `motor_requisito.test.ts`, `Tienda.svelte`?**
-  _High betweenness centrality (0.051) - this node is a cross-community bridge._
+- **Why does `Cómo quedó el Escalado (fase 9, solo en la beta)` connect `infinito.ts` to `desglose.ts`, `sim_capa3.py`, `CFG3`, `bifurcaciones.test.ts`, `tick`, `capa3/fuego.ts`, `recompensas.test.ts`, `formato`, `Escalado e Ignición`?**
+  _High betweenness centrality (0.049) - this node is a cross-community bridge._
 - **Are the 5 inferred relationships involving `deserializar()` (e.g. with `2. Deuda conocida (por gravedad)` and `Versiones y migraciones (refactor-escalable)`) actually correct?**
   _`deserializar()` has 5 INFERRED edges - model-reasoned connections that need verification._
 - **Should `beta.test.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.12222222222222222 - nodes in this community are weakly interconnected._
-- **Why does `Cómo quedó (fase 6, beta)` connect `formulas.ts` to `optica.test.ts`, `desglose.ts`, `Fuego`, `bifurcaciones.test.ts`, `Arena`, `INDICE.md`?**
-  _High betweenness centrality (0.047) - this node is a cross-community bridge._
+- **Why does `soft_cristales()` connect `sim_capa3.py` to `infinito.ts`?**
+  _High betweenness centrality (0.048) - this node is a cross-community bridge._

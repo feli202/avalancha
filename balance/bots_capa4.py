@@ -1,4 +1,4 @@
-"""Simulacion de la Capa 4 por tick de 1 min: Arena -> energia de la vuelta -> temperatura lineal en log10 ->
+"""Simulacion de la Capa 4 por tick de 1 min: Arena -> energia de la vuelta -> temperatura lineal en la energia ->
 Colapso (T >= T_req(n)) -> Masa solar. Los elementos se compran en orden cuando alcanza la Masa.
 Bots (primera version, sin Vacio: falta pi):
   normal  : acomoda las orbitas en resonancia 2:1
@@ -22,7 +22,7 @@ def correr(bot, horas_max=40):
     dt = 60.0
     radios = [1.0, 2 ** (2 / 3)] if bot == 'normal' else [1.0, 1.7]
     niveles = [0.0, 0.0]
-    lE = -math.inf           # log10 de la energia de la vuelta
+    E = 0.0                  # energia de la vuelta (lineal)
     masa = 0; n = 1; spent = 0; idx = 0; comprados = []
     for t in range(int(horas_max * 3600 / dt)):
         ts = t * dt
@@ -30,12 +30,12 @@ def correr(bot, horas_max=40):
         for i, r in enumerate(radios):
             niveles[i] += B['nivel_por_s'] / math.sqrt(r) * dt
         rate = PR.produccion(ts, masa, [(radios[i], niveles[i]) for i in range(2)])
-        lE = math.log10(10 ** lE + rate * dt) if lE > -math.inf else math.log10(rate * dt)
-        T = B['T_base'] + B['c_K_por_log10E'] * lE
+        E += rate * dt
+        T = B['T_base'] + B['c_K_por_E'] * E
         Treq = SC.t_req(n)
         if T >= Treq:
             masa += math.floor((T / Treq) ** SC.COL['exp_masa'] * SC.COL['M_MS'])
-            n += 1; lE = -math.inf  # el Colapso reinicia la vuelta; planetas y Masa se quedan
+            n += 1; E = 0.0  # el Colapso reinicia la vuelta; planetas y Masa se quedan
         while idx < len(ELEMENTOS) and masa - spent >= costo(ELEMENTOS[idx]):
             spent += costo(ELEMENTOS[idx]); comprados.append(ts); idx += 1
         if idx == len(ELEMENTOS):
