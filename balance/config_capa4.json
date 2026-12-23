@@ -1,0 +1,26 @@
+{
+ "_doc": "Constantes de la Capa 4 (Vacio y pi). Multiplicadores de diseño; ver docs/capa4/vacio_pi.md. Puntos de partida.",
+ "geometrias": {
+  "cruz": {
+   "umbral": 4,
+   "multiplicador": 1.0
+  },
+  "espiral": {
+   "umbral": 5,
+   "multiplicador": 1.5
+  },
+  "hexagonal": {
+   "umbral": 6,
+   "multiplicador": 2.2
+  },
+  "diagonal": {
+   "umbral": 8,
+   "multiplicador": 3.4
+  },
+  "radial": {
+   "umbral": null,
+   "multiplicador": 5.0,
+   "_nota": "sin simular: pide grilla en anillos"
+  }
+ }
+}

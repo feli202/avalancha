@@ -23,7 +23,7 @@
 
 - Cada geometría cambia la pila **en todas las capas**, no solo en el Vacío: la estética de toda la partida evoluciona.
 - **El umbral es igual a la cantidad de granos que reparte** (si repartiera más de lo que saca, la pila nunca para). Lo que hace mejor a cada escalón es que mueve más granos por derrumbe y arma avalanchas más grandes.
-- **El multiplicador de cada geometría se mide de verdad:** Claude Code simula cada grilla, cuenta los derrumbes por grano y ese número es el bonus. Sale de la matemática real, no de un número inventado.
+- **El multiplicador de cada geometría es de diseño, creciente:** Cruz ×1 (base), Espiral ×1,5, Hexagonal ×2,2, Diagonal ×3,4, Radial ×5 (puntos de partida, en `balance/config_capa4.json`). Las simulaciones (`balance/geometrias_capa4.mjs`, `balance/geometrias_centro_capa4.mjs`) verifican que cada geometría cambia la pila, pero no fijan el bono: con la pila real, más vecinos dan menos derrumbes por grano, así que la medida no puede ser el multiplicador.
 - La estimación de π que se muestra sale de un modelo de la forma de la pila (barato de calcular); la pila que se ve es la simulación real.
 
 ### Que no se pueda romper (adentro no se reinicia nada)

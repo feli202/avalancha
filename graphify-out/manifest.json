@@ -1260,9 +1260,9 @@
     "semantic_hash": ""
   },
   "PROGRESO.md": {
-    "mtime": 1798050217.0353312,
-    "seen": 1798050229.671614,
-    "ast_hash": "f5531b632d8555bc305339a4f3898b4f",
+    "mtime": 1798050415.00855,
+    "seen": 1798050423.6587877,
+    "ast_hash": "54c507bf0c85aea12a7e7e257e63b9d8",
     "semantic_hash": ""
   },
   "README.md": {
@@ -2256,9 +2256,9 @@
     "semantic_hash": ""
   },
   "docs/capa4/vacio_pi.md": {
-    "mtime": 1797879535.451437,
-    "seen": 1797879589.4221942,
-    "ast_hash": "62af697c66453394ef11e844f2371def",
+    "mtime": 1798050410.40942,
+    "seen": 1798050423.6597872,
+    "ast_hash": "a0cfc7b2744461919d90c5d804e6c2c2",
     "semantic_hash": ""
   },
   "scripts/capturas-capa4.mjs": {
@@ -2409,6 +2409,12 @@
     "mtime": 1798050195.060465,
     "seen": 1798050229.6696222,
     "ast_hash": "5226f98cd488dc007e6a9bfbf1945f0c",
+    "semantic_hash": ""
+  },
+  "balance/config_capa4.json": {
+    "mtime": 1798050410.4114168,
+    "seen": 1798050423.6577961,
+    "ast_hash": "48d7f1320bb4084b6e17891d5722b165",
     "semantic_hash": ""
   },
   "package-lock.json": {
