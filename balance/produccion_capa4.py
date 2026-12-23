@@ -62,17 +62,13 @@ def energia_vacio_log10(rate_log10, geometria):
     return P['vacio_exp'] * rate_log10 + math.log10(P['geometria_mult'][geometria])
 
 def soltar(guardado_s):
-    """Suelta el tiempo guardado: la pila corre xN durante suelta_s segundos, y solo se puede soltar
-    hasta lo guardado. Devuelve (tiempo_usado_s, multiplicador_extra_log10)."""
-    usado = min(guardado_s, P['suelta_s'])
-    extra = usado * (P['suelta_N'] - 1)  # segundos extra de produccion
-    return usado, math.log10(1 + extra)
+    """Suelta lo guardado: el pico en log10 es proporcional a lo que guardaste (suelta_s_por_digito segundos
+    valen 1 digito), con tope de 1 digito por suelta. Devuelve el pico en log10 de la energia."""
+    return min(P['paso_radianes_log10'], guardado_s / P['suelta_s_por_digito'])
 
 def chequear_suelta():
-    """Soltar el techo entero nunca da mas de un paso de Radianes de golpe."""
-    usado, extra_log = soltar(P['techo_tiempo_s'])
-    # el extra de la suelta, en log10 sobre la energia base de un segundo, no pasa de un paso
-    return extra_log < P['paso_radianes_log10']
+    """Ninguna suelta, con cualquier tiempo guardado hasta el techo, pasa un digito de golpe."""
+    return all(soltar(g) <= P['paso_radianes_log10'] for g in range(0, P['techo_tiempo_s'] + 1, 60))
 
 def chequeos():
     # 1) La Gravedad crece con la Masa y arranca en ^1,00 sin masas (ver colapso.md)
@@ -96,5 +92,5 @@ if __name__ == '__main__':
     print('suelta del techo <= 1 digito de golpe:', 'SI' if ok else 'NO (ver config produccion.suelta_N / suelta_s / techo_tiempo_s)')
     for t in (0, P['pozo_pulso_s'] + 1):
         print(f't={t:4d}s  Arena/s = {produccion(t, 0, [(1.0, 1), (2 ** (2 / 3), 1)]):.3f}')
-    print('Suelta del techo: extra log10', round(soltar(P['techo_tiempo_s'])[1], 3))
+    print('Suelta del techo: pico log10', round(soltar(P['techo_tiempo_s']), 3))
     print('Radianes al salir con record 10^12 desde 10^10:', salir_vacio(12, 10))

@@ -1260,9 +1260,9 @@
     "semantic_hash": ""
   },
   "PROGRESO.md": {
-    "mtime": 1798053601.798606,
-    "seen": 1798053611.6281767,
-    "ast_hash": "6bd227a07c32023b8afceb221e3f6937",
+    "mtime": 1798057847.2164917,
+    "seen": 1798057864.7867758,
+    "ast_hash": "0da04178a21f96032f7acb83824a235f",
     "semantic_hash": ""
   },
   "README.md": {
@@ -2208,9 +2208,9 @@
     "semantic_hash": ""
   },
   "docs/capa4/espacio_tiempo.md": {
-    "mtime": 1797879535.5101454,
-    "seen": 1797879589.4221942,
-    "ast_hash": "63a183061162007263047087b8057b38",
+    "mtime": 1798057847.2004917,
+    "seen": 1798057864.787773,
+    "ast_hash": "3af6583646ce6f20f993601a3098ad8f",
     "semantic_hash": ""
   },
   "docs/capa4/logros.md": {
@@ -2412,9 +2412,9 @@
     "semantic_hash": ""
   },
   "balance/config_capa4.json": {
-    "mtime": 1798053597.8308475,
-    "seen": 1798053611.6266682,
-    "ast_hash": "5818f410f284d1cbe1676bd2009fecc8",
+    "mtime": 1798057840.8427508,
+    "seen": 1798057864.7857661,
+    "ast_hash": "d4e87e2d65a91de9978822d9aeba7dca",
     "semantic_hash": ""
   },
   "balance/sim_capa4.py": {
@@ -2430,9 +2430,9 @@
     "semantic_hash": ""
   },
   "balance/produccion_capa4.py": {
-    "mtime": 1798052637.8269148,
-    "seen": 1798052654.0815167,
-    "ast_hash": "aef483a7f294e36e452bff533556f51e",
+    "mtime": 1798057840.8598323,
+    "seen": 1798057864.7857661,
+    "ast_hash": "c3ba46d298c8333f6e42af90329a2152",
     "semantic_hash": ""
   },
   "package-lock.json": {

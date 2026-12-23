@@ -6,7 +6,7 @@ Tres piezas, cada una abierta por un elemento. Funcionan como el agujero negro d
   - Mejoras: más duración del pulso, menos recarga, más fuerza. Con todas al máximo, la duración alcanza a la recarga y **el Pozo queda activo siempre**.
   - Se ve: el centro se curva como una tela que se hunde; una barra circular alrededor marca el pulso y la recarga.
 - **Velocidad de la luz (Fósforo):** las avalanchas viajan por la grilla a una velocidad *c*, y una avalancha enorme se ve propagarse. Mejorar *c* da más derrumbes por segundo.
-- **Tiempo guardado (Cloro):** el tiempo que junta el Pozo se acumula hasta un techo. Adentro del Vacío se suelta: la pila diminuta corre ×N de velocidad mientras dure.
+- **Tiempo guardado (Cloro):** el tiempo que junta el Pozo se acumula hasta un techo. Adentro del Vacío se suelta: el pico de energía es proporcional a lo guardado (600 s guardados valen 1 dígito), con tope de 1 dígito por suelta. Soltar más tiempo da un pico más grande, pero nunca más de un dígito de golpe.
   - Mejoras: techo más alto, más tiempo juntado por pulso y una suelta más larga.
   - **Balance dentro de π:** el tiempo guardado acelera la pila del Vacío, pero los Radianes siguen pagando solo récords, y el techo crece más lento que la dificultad de los dígitos. El simulador verifica que soltar el tiempo nunca dé más de un dígito de golpe.
   - **Decisión:** soltarlo ahora o esperar al techo para un pico más grande (o a la próxima avalancha gigante).
