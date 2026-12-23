@@ -1260,9 +1260,9 @@
     "semantic_hash": ""
   },
   "PROGRESO.md": {
-    "mtime": 1798050532.9356866,
-    "seen": 1798050544.360883,
-    "ast_hash": "bc2e33b9ee0972a9cb67aee31cbac5e2",
+    "mtime": 1798051189.6570308,
+    "seen": 1798051202.7170303,
+    "ast_hash": "79f0d36969273bd438096e11ea36137c",
     "semantic_hash": ""
   },
   "README.md": {
@@ -2412,15 +2412,21 @@
     "semantic_hash": ""
   },
   "balance/config_capa4.json": {
-    "mtime": 1798050528.5041924,
-    "seen": 1798050544.3588688,
-    "ast_hash": "963fde340c92bfc53da78a4c77e1728e",
+    "mtime": 1798051178.7203991,
+    "seen": 1798051202.7160285,
+    "ast_hash": "d13c8a43d830b8c95d2fc20d82210fc1",
     "semantic_hash": ""
   },
   "balance/sim_capa4.py": {
     "mtime": 1798050528.166293,
     "seen": 1798050544.3588688,
     "ast_hash": "a9fee7e590922d3ac5e04d31403c6cd7",
+    "semantic_hash": ""
+  },
+  "balance/ritmo_capa4.py": {
+    "mtime": 1798051178.5188632,
+    "seen": 1798051202.7160285,
+    "ast_hash": "66f2655f3ce422e0cacf747874510b19",
     "semantic_hash": ""
   },
   "package-lock.json": {
