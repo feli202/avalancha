@@ -22,5 +22,13 @@
    "multiplicador": 5.0,
    "_nota": "sin simular: pide grilla en anillos"
   }
+ },
+ "colapso": {
+  "_doc": "docs/capa4/colapso.md: T_req(n) = T_ignicion * factor_T^(n-1); Masa = floor(M_MS * (Tmax/T_req)^exp_masa). grav_k: 0,05 en la Gravedad.",
+  "T_ignicion": 5778,
+  "factor_T": 1.4,
+  "M_MS": 1,
+  "exp_masa": 3,
+  "grav_k": 0.05
  }
 }
