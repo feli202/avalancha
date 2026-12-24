@@ -10,8 +10,10 @@ import { comprarRedSolo } from '../capas/capa2/red'
 import { avanzarVuelta, fundicionAutoLista, fundir, fundirVidrio, hornoEncendido, lupaSola, ritmoAuto, temperar, termostato } from '../capas/capa3/fuego'
 import { autoActivo, comprimir, puedeComprimir } from '../capas/capa1/compress'
 import { ladosSolos } from '../capas/capa3/bifurcaciones'
+import { colapsar, colapsoAutoListo } from '../capas/capa4/colapso'
 import { GRANOS_MAX, INFINITO, caudal, congelada, enInfinito, energiaPorGrano, infinitoRoto, produccion } from '../capas/capa1/formulas'
 import { MAX_COMPRAS, comprar, comprarMax, comprarN, costo, puedeComprar, type ItemId } from '../capas/capa1/shop'
+import { conGravedad } from './gravedad'
 import { bono } from './recompensas'
 import type { State } from './state'
 
@@ -68,6 +70,8 @@ export function tick(s: State, dt: number, autoInfinito = true): State {
   // con la regla (SPEC_CAPA1 §5). Sin Romper, la economía queda congelada en 1e308 hasta el Infinito.
   // Dentro de un Defecto el Infinito automático no corre: solo termina en la meta (ganar, con la misma regla de reliquia).
   if (autoInfinito && !enDefecto(s) && enInfinito(s) && autoActivo(s, 'infinito') && infinitoAutoListo(s)) return elegirSola(infinito(s))
+  // Capa 4: el Colapso automático, con las mismas reglas (todavía nadie lo tiene: autoDisponible).
+  if (autoInfinito && !enDefecto(s) && autoActivo(s, 'colapso') && colapsoAutoListo(s)) return colapsar(s)
   // Capa 3: la Fundición automática, con las mismas reglas (fuera de línea no funde; dentro de un Defecto, tampoco).
   if (autoInfinito && !enDefecto(s) && autoActivo(s, 'fundicion') && fundicionAutoLista(s)) return fundir(s)
   if (metaAlcanzada(s)) return autoActivo(s, 'infinito') ? elegirSola(ganarDefecto(s)) : ganarDefecto(s)
@@ -120,7 +124,7 @@ export function tick(s: State, dt: number, autoInfinito = true): State {
 export function punado(s: State): State {
   if (congelada(s) || s.enfriamientoPunado > 0) return s
   const n = CFG1.punado.granos + bono(s, 'punado_granos')
-  const suma = s.energia.add(energiaPorGrano(s).mul(n))
+  const suma = s.energia.add(conGravedad(s, energiaPorGrano(s).mul(n)))
   const energia = infinitoRoto(s) ? suma : Decimal.min(INFINITO, suma)
   return {
     ...s,

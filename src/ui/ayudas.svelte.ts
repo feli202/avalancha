@@ -1,6 +1,6 @@
 // Ayuda integrada: el tooltip global (use:ayuda) y lo que dice cada mejora y número. Los textos, en src/strings.
 import {
-  CFG1, aplicar, anillos, caudal, densidad, limite, multAnillos, mutEf, nivel, produccion, umbralLog10, valor,
+  CFG1, aplicar, anillos, canal, caudal, densidad, limite, multAnillos, mutEf, nivel, produccion, umbralLog10, valor,
   type ItemId, type MutId, type State,
 } from '../core'
 import Decimal from 'break_infinity.js'
@@ -112,11 +112,14 @@ const n2 = (x: number) => formatoMult(x)
 
 export const ayudaEnergia = (): Tip => ({ titulo: txt.energia, que: txt.guia.que.energia })
 
+/** Capa 4: la cuenta entera, elevada a la Gravedad. */
+export const conGrav = (s: State, cuenta: string, c: 'prod' | 'cris' = 'prod') => (s.estrella.encendida ? `(${cuenta})^${n2(1 + canal(s, c))}` : cuenta)
+
 // I10: la Densidad no se nombra antes de la primera Compresión.
 export const ayudaProduccion = (s: State): Tip => ({
   titulo: txt.guia.produccion,
   que: s.compresiones > 0 ? txt.guia.que.produccion : txt.guia.que.produccionSinDensidad,
-  ahora: `${formato(caudal(s))} × (${n2(CFG1.K_derrumbes_por_grano)} × ${formato(s.granos)}) × ${formatoMult(valor(s))}${s.compresiones > 0 ? `^${n2(densidad(s))}` : ''}`,
+  ahora: conGrav(s, `${formato(caudal(s))} × (${n2(CFG1.K_derrumbes_por_grano)} × ${formato(s.granos)}) × ${formatoMult(valor(s))}${s.compresiones > 0 ? `^${n2(densidad(s))}` : ''}`),
 })
 
 export function ayudaDensidad(s: State): Tip {

@@ -1,14 +1,14 @@
 // Bucle del juego: lo único que conoce el tiempo real. La economía vive en src/core.
-import { CFG1, CFG3, DEFECTOS, cargaActual, abandonarDefecto, anillos, enDefecto, entrarDefecto, metaLog10, type DefectoId, autoDisponible, comprimir, conFoto, cristalesAlInfinito, campoInvalido, enInfinito, estadoInicial, logrosConPremio, infinitoRoto, fueraDeLineaPasos, finCapa2, hayEstratos, infinito, mutacionesDisponibles, hitoCristales, reliquiasPorInfinito, unaDeCada, tick, topeCristales, ultimaCompresion, umbralDe, umbralLog10, fundir, encenderFuego, relicarioFuego, inventarioLleno, TIPOS, puedeFundir, ignicion, tieneFuego, BIFURCACIONES, type Ausencia, type State } from '../core'
+import { CFG1, CFG3, DEFECTOS, cargaActual, colapsar, entrarCapa4, puedeColapsar, abandonarDefecto, anillos, enDefecto, entrarDefecto, metaLog10, type DefectoId, autoDisponible, comprimir, conFoto, cristalesAlInfinito, campoInvalido, enInfinito, estadoInicial, logrosConPremio, infinitoRoto, fueraDeLineaPasos, finCapa2, hayEstratos, infinito, mutacionesDisponibles, hitoCristales, reliquiasPorInfinito, unaDeCada, tick, topeCristales, ultimaCompresion, umbralDe, umbralLog10, fundir, encenderFuego, relicarioFuego, inventarioLleno, TIPOS, puedeFundir, ignicion, tieneFuego, BIFURCACIONES, type Ausencia, type State } from '../core'
 import { almacenLocal, type Almacen } from '../guardado/almacen'
-import { cargar, guardar, type MarcaBeta, type Partida } from '../guardado/guardado'
+import { cargar, copiarAntesDeCapa4, esBeta, guardar, type MarcaBeta, type Partida } from '../guardado/guardado'
 import { entrarBeta, volverDeBeta } from '../guardado/beta'
 import { historialVacio, registrar } from '../guardado/historial'
 import { instantanea } from '../render/instantanea'
 import type { Toma } from '../capas/capa1/render/marcos'
 import { PX_MAX, type Medidas } from '../capas/capa1/render/pilaVisual'
 import { txt } from '../strings'
-import { avisoActivo, uiMs, type Aviso } from './ajustes.svelte'
+import { ajustes, avisoActivo, quieto, uiMs, type Aviso } from './ajustes.svelte'
 import { formato } from './formato'
 import { mirar as mirarStats } from './estadisticasAnonimas'
 import { nuevosLogros, primerDerrumbe } from './logros'
@@ -97,7 +97,9 @@ class Juego {
   /** La pantalla de Cristalización que se ve (Capas.svelte; la flecha "↓ Estratos" de la Arena la cambia). */
   pantalla = $state('red')
   /** La cinemática que corre (Pila.svelte la dibuja): la del primer Infinito, la del fin de la Capa 2, la Fundición o la Ignición (Capa 3). */
-  cinematica = $state<'' | 'infinito' | 'fin' | 'fundicion' | 'ignicion'>('')
+  cinematica = $state<'' | 'infinito' | 'fin' | 'fundicion' | 'ignicion' | 'vacio' | 'colapso'>('')
+  /** Lo que duran las de la Capa 4 (las dibuja Colapso.svelte): CORTA_MS sin movimiento. */
+  cineMs = 0
   /** El Infinito automático eligió una reliquia por primera vez con la regla por defecto: la nota con "Configurar" (App.svelte). */
   notaReliquia = $state.raw<{ tipo: string } | null>(null)
   /** "Configurar" de esa nota: Automatización abre en la regla de las reliquias. */
@@ -435,7 +437,7 @@ export const FUNDICION_MS = 6000
 export function fundirYa() {
   if (!puedeFundir(juego.s) || juego.cinematica) return
   // Beta: la primera Fundición de la partida (nunca más) muestra el resumen de la Capa 2, tomado antes de que se reinicie.
-  const primera = juego.s.fuego.fundiciones === 0
+  const primera = juego.s.fuego.fundiciones === 0 && !juego.s.estrella.encendida
   const filas = primera ? filasResumen(juego.s, juego.record) : []
   let imagen: Blob | null = null
   if (primera) imagenResumen(1, true).then((b) => {
@@ -464,6 +466,34 @@ function ignicionYa() {
     juego.cinematica = ''
     guardarYa()
   }, IGNICION_MS)
+}
+
+/** Capa 4 (beta): la entrada y el Colapso. Las dibuja la pantalla del Colapso (capas/capa4/pantallas/Colapso.svelte). */
+export const VACIO_MS = 7000
+export const COLAPSO_MS = 3600
+/** Con "Reducir movimiento": un fundido. */
+export const CORTA_MS = 900
+/** Deja la copia de la partida, reinicia las Capas 1–3 y enciende la estrella. false si no se pudo escribir la copia: no se entra. */
+export function entrarCapa4Ya(): boolean {
+  const s = esBeta(juego) && !juego.cinematica ? entrarCapa4(juego.s) : juego.s
+  if (s === juego.s) return true
+  try { copiarAntesDeCapa4(almacenLocal, partidaActual()) } catch (e) { console.warn(e); return false }
+  previo = juego.s = s
+  juego.saltos++ // la pila de pantalla arranca de cero, sin los granos de la última Compresión
+  juego.guias = []; juego.aviso = null // lo que quedaba por mostrar era de la partida de antes
+  juego.cineMs = ajustes.reducirDestellos ? CORTA_MS : VACIO_MS
+  juego.cinematica = 'vacio'
+  setTimeout(() => (juego.cinematica = ''), juego.cineMs)
+  guardarYa()
+  return true
+}
+/** El Colapso se cobra a mitad de la animación, con la estrella ya encogida; si se cierra la página antes, no pasó nada. */
+export function colapsarYa() {
+  if (!puedeColapsar(juego.s) || juego.cinematica) return
+  juego.cineMs = quieto() ? CORTA_MS : COLAPSO_MS
+  juego.cinematica = 'colapso'
+  setTimeout(() => { previo = juego.s = colapsar(juego.s); juego.saltos++; guardarYa() }, juego.cineMs / 2)
+  setTimeout(() => (juego.cinematica = ''), juego.cineMs)
 }
 
 /** Capa 3 (beta): el nivel de fuego de un nodo, con Brasas. */

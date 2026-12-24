@@ -10,6 +10,7 @@ import { relicarioFuego, reliquiasDeFuego, reliquiasDelInfinito } from './relica
 import { frenoCristales, fusionInfinito, redLog10Motor, vidrioAlInfinito } from '../capa3/fuego'
 import { templeAlInfinito } from '../capa3/bifurcaciones'
 import { type State } from '../../core/state'
+import { canal } from '../../core/gravedad'
 import { reiniciar } from '../../core/reinicios'
 import { arranqueHitos } from '../capa3/hitos'
 
@@ -30,19 +31,23 @@ const blando = (lc: number) => (lc > C.blando_desde_log10 ? C.blando_desde_log10
 /** Cristales del próximo Infinito (SPEC_CAPA1 §4, igual que infinity_reward de sim_capa2.py): enteros por debajo de 1e6;
  * el primero de la partida da primer_infinito. Con Fusión del Infinito, pasado el tope se frenan (^0,757, como sim_capa3.py).
  * Capa 3: el primero de cada vuelta (al fundir los Infinitos vuelven a 0) da los normales, como en sim_capa3.py, que está
- * calibrado así: con primer_infinito el nodo Estratos llegaba un Infinito más tarde en cada vuelta y la capa se atrasaba ~1 h. */
+ * calibrado así: con primer_infinito el nodo Estratos llegaba un Infinito más tarde en cada vuelta y la capa se atrasaba ~1 h.
+ * Capa 4: también el primero de cada vuelta, y se elevan a 1 + la Gravedad antes del freno (como sim_capa4.py). */
 export function cristalesAlInfinito(s: State): Decimal {
-  if (s.infinitos === 0 && !s.fuego.fundiciones) return new Decimal(C.primer_infinito)
-  const lc = fusionInfinito(s) ? frenoCristales(blando(lcBruto(s))) : blando(lcBruto(s))
-  return lc < 6 ? new Decimal(Math.floor(10 ** lc + 1e-9)) : Decimal.pow10(lc) // 1e-9: que 10^log10(197) dé 197
+  if (s.infinitos === 0 && !s.fuego.fundiciones && !s.estrella.encendida) return new Decimal(C.primer_infinito)
+  let lc = blando(lcBruto(s))
+  if (s.estrella.encendida) lc = enteros(lc).log10() * (1 + canal(s, 'cris'))
+  return enteros(fusionInfinito(s) ? frenoCristales(lc) : lc)
 }
+/** 10^lc Cristales, enteros por debajo de 1e6. 1e-9: que 10^log10(197) dé 197. */
+const enteros = (lc: number) => (lc < 6 ? new Decimal(Math.floor(10 ** lc + 1e-9)) : Decimal.pow10(lc))
 
 /** §4: los Cristales por segundo (10^lc / t) dejaron de subir: d lc/dt ≤ d log10(t)/dt. Con d log10E/dt = P/(E ln10),
  * queda (P/E) × t × k / Q ≤ 1, con k el factor del blando. Solo con el Infinito roto y pasado 1e308.
  * shortcut: supone beta = 1 (lo que dice config); si beta cambia, derivar (x/Q)^beta. */
 export function enElOptimo(s: State): boolean {
   if (!infinitoRoto(s) || !enInfinito(s) || s.infinitos === 0) return false
-  const k = lcBruto(s) > C.blando_desde_log10 ? C.blando_factor : 1
+  const k = (lcBruto(s) > C.blando_desde_log10 ? C.blando_factor : 1) * (1 + canal(s, 'cris'))
   return produccion(s).div(s.energia).toNumber() * s.tiempoInfinito * k <= ordenesQ(s)
 }
 

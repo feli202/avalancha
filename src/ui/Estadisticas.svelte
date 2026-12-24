@@ -20,7 +20,7 @@
   /** Color de cada factor: los cuatro colores del juego y, para el resto, tonos que no se confunden con ellos. */
   const COLOR: Record<string, string> = {
     caudal: '#6ea8ff', derrumbes: '#a3a8c8', ambar: 'var(--ambar)', coral: 'var(--coral)', jade: 'var(--jade)',
-    violeta: 'var(--violeta)', anillos: '#e8e9f3', cascada: '#3cc8e8', mutaciones: '#ff7ad9', presion: 'var(--hielo)', densidad: '#ffe36e',
+    violeta: 'var(--violeta)', anillos: '#e8e9f3', cascada: '#3cc8e8', mutaciones: '#ff7ad9', presion: 'var(--hielo)', densidad: '#ffe36e', gravedad: '#fff1d6',
   }
   // I10: solo los factores de lo que ya apareció (los ocultos valen ×1, la suma no cambia).
   const VISTO: Record<string, string> = { ...Object.fromEntries(CFG1.colores.map((c, i) => [c.id, `color${i}`])), anillos: 'anillos', cascada: 'cascada', mutaciones: 'mutaciones' }
@@ -36,7 +36,7 @@
   // ---------- Valor (C8) ----------
   const COLOR_V: Record<string, string> = {
     colores: 'var(--ambar)', anillos: '#e8e9f3', cascada: '#3cc8e8', mutaciones: '#ff7ad9', presion: 'var(--hielo)',
-    eco: '#b9a7ff', escarcha: '#eaf8ff', reliquias: 'var(--jade)', defectos: 'var(--coral)',
+    eco: '#b9a7ff', escarcha: '#eaf8ff', reliquias: 'var(--jade)', defectos: 'var(--coral)', tope: '#a3a8c8',
   }
   const fuentes = $derived(desgloseV(s))
   const logV = $derived(fuentes.reduce((a, f) => a + f.log, 0))
@@ -139,7 +139,7 @@
             {/each}
           </div>
           <ul class="factores fuentes">
-            {#each FUENTES_V as id (id)}
+            {#each FUENTES_V.filter((id) => id !== 'tope' || juego.ver.estrella.encendida) as id (id)}
               {@const f = fuentes.find((x) => x.id === id)!}
               <li class:resaltado={resaltado === id} class:nula={!f.log} onpointerenter={() => (resaltado = id)} onpointerleave={() => (resaltado = null)}>
                 <div class="fila quieta">

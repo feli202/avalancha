@@ -6,20 +6,21 @@ Numeración (desde el refactor del 2026-12-21): **Capa 1 = Arena, Capa 2 = Crist
 
 ```
 balance/        config_capa{1,2,3,4}.json, sim_capa{1,2,3,4}.py, probe, tune_*, ref_* (fixtures de los tests)
-src/core/       núcleo compartido: state.ts (State), tick.ts, reinicios.ts, valido.ts, index.ts (barrel)
+src/core/       núcleo compartido: state.ts (State), tick.ts, reinicios.ts, gravedad.ts (lo que la estrella de la Capa 4 potencia), valido.ts, index.ts (barrel)
 src/capas/
   index.ts      CAPAS: id, nombre, prestigio, claves de estado, rutas de config/docs/sim
   capa1/        Arena:          config, formulas, shop, compress · pantallas/{Pila,Tienda} · render/{pila,pila.worker,pilaVisual,lienzo,marcos,grillas}
   capa2/        Cristalización: config, infinito, red, relicario, estratos, defectos, escarcha, offline · pantallas/{Red,Relicario,Estratos,Defectos,Escarcha,…} · render/{estratos*,embudo,redCaras,seleccion}
   capa3/        Fuego:          config, fuego, hitos, motorPagina, optica, bifurcaciones, tope · pantallas/{Fundicion,Motor*,Temple,…} · render/motorFuego
-src/guardado/   guardado.ts, migraciones.ts (registro por capa), lectores/{fuego,cristalizacion,nucleo,comun}.ts, pase, beta, historial
+  capa4/        Vacío (beta):   config, colapso · pantallas/{Entrada,Colapso,Pregunta} · render/{color,estrella,pozo,llama,tokens,gl}
+src/guardado/   guardado.ts, migraciones.ts (registro por capa), lectores/{fuego,cristalizacion,vacio,nucleo,comun}.ts, pase, beta, historial
 src/render/     compartido: paletas, miniPilas, fotos, instantanea, styles/
 src/ui/         pantallas y lógica de interfaz compartidas (App, Capas, Opciones, Logros, Automatizacion, Ayuda, juego.svelte.ts = bucle y estado vivo)
 src/strings/    es.ts, en.ts
 docs/capa{1,2,3}/   spec por capa (docs/INDICE.md)     tests/   un archivo por sistema + linea_base, reinicios, migraciones, capas, grillas
 ```
 
-Reinicios por datos (`core/reinicios.ts`): `REINICIOS.compresion` (reinicia solo su lista), `infinito` y `fundicion` (conservan solo su lista; lo demás vuelve al estado inicial). `permanentes()` sale de la tabla. Lo condicional de cada prestigio (Sedimentación, Memoria eterna, Escarcha eterna, nodos con fuego) lo aplica su función sobre `reiniciar()`.
+Reinicios por datos (`core/reinicios.ts`): `REINICIOS.compresion` (reinicia solo su lista), `infinito`, `fundicion`, `entrada` y `colapso` (conservan solo su lista; lo demás vuelve al estado inicial). `permanentes()` sale de la tabla. Lo condicional de cada prestigio (Sedimentación, Memoria eterna, Escarcha eterna, nodos con fuego) lo aplica su función sobre `reiniciar()`.
 
 ## 2. Deuda conocida (por gravedad)
 

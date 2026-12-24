@@ -1,7 +1,7 @@
 // Migraciones del guardado: un registro por capa, de a una versión por vez. Los campos nuevos los pone `completar()` (guardado.ts) con el
 // modelo; acá solo va lo que NO se puede deducir del modelo (renombres, valores derivados, campos viejos que sobran).
 // Una capa nueva agrega sus pasos acá con su `capa` (y sube VERSION en guardado.ts si cambia el formato de toda la partida).
-export interface Migracion { capa: 1 | 2 | 3; desde: number; hasta: number; paso(d: any): void }
+export interface Migracion { capa: 1 | 2 | 3 | 4; desde: number; hasta: number; paso(d: any): void }
 
 export const MIGRACIONES: Migracion[] = [
   { capa: 1, desde: 1, hasta: 2, paso(d) {

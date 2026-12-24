@@ -57,7 +57,7 @@ export const es = {
   mult: (m: string) => `×${m}`,
   /** Bloque 7: nombre de cada factor de un desglose ("8 base × 3 Red × 1,2 Reliquia = 28,8"). */
   factor: {
-    base: 'base', niveles: 'niveles', hitos: 'hitos', mutacion: 'Mutación', reliquia: 'Reliquia', cauce: 'Cauce', densidad: 'Densidad',
+    base: 'base', niveles: 'niveles', hitos: 'hitos', mutacion: 'Mutación', reliquia: 'Reliquia', cauce: 'Cauce', densidad: 'Densidad', gravedad: 'Gravedad',
     estratos: 'Estratos', inercia: 'Inercia', perm: 'Permeabilidad', caudal: 'Caudal', empuje: 'empuje del de abajo',
   } as Record<string, string>,
 
@@ -136,7 +136,7 @@ export const es = {
     apagar: 'Apagar todo',
     /** Los grupos de cada pestaña de capa (automatCapas.ts). */
     grupos: { arena: 'Arena', compresion: 'Compresión', cristalizacion: 'Cristalización', reliquias: 'Reliquias', escarcha: 'Escarcha', fundicion: 'Fundición', red: 'Red', estratos: 'Estratos', temple: 'Temple', optica: 'Óptica' } as Record<string, string>,
-    nombres: { caudal: 'Caudal', cascada: 'Cascada', mutaciones: 'Mutaciones', compresion_auto: 'Compresión', infinito: 'Infinito', escarcha: 'Romper la Escarcha', escarcha_mejoras: 'Mejoras de la Escarcha', fundicion: 'Fundición', red: 'Nodos de la Red', estratos_perm: 'Permeabilidad de los estratos', estratos_pres: 'Presión de los estratos', termostato: 'Termostato', bifurcaciones: 'Bifurcaciones', lupa: 'Lupa' } as Record<string, string>,
+    nombres: { caudal: 'Caudal', cascada: 'Cascada', mutaciones: 'Mutaciones', compresion_auto: 'Compresión', infinito: 'Infinito', escarcha: 'Romper la Escarcha', escarcha_mejoras: 'Mejoras de la Escarcha', fundicion: 'Fundición', colapso: 'Colapso', red: 'Nodos de la Red', estratos_perm: 'Permeabilidad de los estratos', estratos_pres: 'Presión de los estratos', termostato: 'Termostato', bifurcaciones: 'Bifurcaciones', lupa: 'Lupa' } as Record<string, string>,
     que: { red: 'Hasta nv4, lo más barato primero', cascada: 'Lo más barato primero, dejando Energía para los colores', mutaciones: 'Las cuatro, lo más barato primero', estratos_perm: 'El estrato más barato primero, dejando Cristales para la Red', estratos_pres: 'El estrato más barato primero, dejando Cristales para la Red', termostato: 'Calentar y Enfriar solos', bifurcaciones: 'Fuego al calentar, hielo al enfriar', lupa: 'Sobre Pila al empezar la vuelta; después, donde va más calor' } as Record<string, string>,
     interruptor: (n: string) => `Autocomprador de ${n}`,
     cada: 'Cada',
@@ -575,7 +575,7 @@ export const es = {
     valorV: {
       titulo: 'Cada derrumbe vale',
       ayuda: 'Cuántos órdenes de magnitud (log₁₀) suma cada fuente al valor V de un derrumbe. Después, la Densidad eleva todo a ^D.',
-      fuentes: { colores: 'Colores', anillos: 'Anillos', cascada: 'Cascada', mutaciones: 'Mutaciones', presion: 'Presión (Estratos)', eco: 'Eco', escarcha: 'Escarcha', reliquias: 'Reliquias engarzadas', defectos: 'Defectos' } as Record<string, string>,
+      fuentes: { colores: 'Colores', anillos: 'Anillos', cascada: 'Cascada', mutaciones: 'Mutaciones', presion: 'Presión (Estratos)', eco: 'Eco', escarcha: 'Escarcha', reliquias: 'Reliquias engarzadas', defectos: 'Defectos', tope: 'Tope de la Capa 4' } as Record<string, string>,
       reliquias: { cauce: 'Cauce (a los colores)', cascada: 'Cascada (a c)', mutaciones: 'Mutaciones (a la de Colores)' } as Record<string, string>,
     },
     // Producción: el desglose de la Energía/s
@@ -583,7 +583,7 @@ export const es = {
     ayudaBarra: 'Cada factor ocupa en la barra lo que aporta en órdenes de magnitud (log10).',
     factores: {
       caudal: 'Caudal', derrumbes: 'Derrumbes por grano', ambar: 'Ámbar', coral: 'Coral', jade: 'Jade', violeta: 'Violeta',
-      anillos: 'Anillos', cascada: 'Cascada', mutaciones: 'Mutaciones', presion: 'Presión', densidad: 'Densidad', escarcha: 'Escarcha',
+      anillos: 'Anillos', cascada: 'Cascada', mutaciones: 'Mutaciones', presion: 'Presión', densidad: 'Densidad', escarcha: 'Escarcha', gravedad: 'Gravedad',
     } as Record<string, string>,
     /** Partes internas de cada factor; n ya viene con formato. */
     partes: {
@@ -1366,6 +1366,7 @@ Qué pasó: (contalo acá)`,
       mutaciones: 'Las Mutaciones de Caudal y Colores.',
       presion: 'La Presión de los Estratos: cuanto más llenos y más profundos, más vale cada derrumbe.',
       densidad: 'Lo que suma el exponente: el valor de cada derrumbe elevado a la Densidad.',
+      gravedad: 'Capa 4: la Energía por segundo elevada a la Gravedad de la estrella, menos lo que frena el tope de cada fuente.',
     } as Record<string, string>,
     aporta: (m: string, p: number) => `Aporta ${m}: el ${p} % de la Energía/s, en órdenes de magnitud.`,
     /** Estadísticas: qué cuenta cada cifra (mismas claves que estadisticas.*). */
@@ -1461,6 +1462,7 @@ Qué pasó: (contalo acá)`,
     exportar: 'Exportar estado (JSON)',
     caudalMas: 'Caudal +1 nivel',
     pilaA: (n: number) => `Pila a ${n.toLocaleString('es-AR')}`,
+    capa4: 'Capa 4: Ignición y marca de beta',
     pilaLlena: 'Pila llena (redonda)',
     avalancha: 'Avalancha grande',
     borrar: 'Borrar partida',
@@ -1575,6 +1577,57 @@ Qué pasó: (contalo acá)`,
     volverDesc: (desc: string) => `La que tenías al entrar a la beta (${desc}).`,
     volver: 'Volver',
     volverConfirma: 'Tu partida beta queda en los respaldos de arriba, así que podés volver a ella.',
+  },
+  // Capa 4 (beta): la entrada y el Colapso
+  vacio: {
+    entrar: 'Encender la estrella',
+    entrarQue: 'El plasma se puede encoger hasta ser una estrella. Su Gravedad empuja todo lo que ya conocés.',
+    entrarTitulo: '¿Encender la estrella?',
+    entrarTabla: (energia: string, cristales: string, brasas: string): [string, string][] => [
+      ['Se reinicia', 'Todo lo de las Capas 1 a 3, también lo permanente del Fuego: Brasas, Temple, nodos de fuego, Vidrio, Óptica, hitos y Automatización.'],
+      ['Queda', 'Los logros con sus recompensas, los aspectos y las estadísticas.'],
+      ['Ganás la Gravedad', `Desde el primer minuto: Energía por segundo ${energia}, Cristales ${cristales} y Brasas ${brasas}.`],
+      ['Tu partida de ahora', 'Se guarda una copia en Ajustes → Partida → Respaldos automáticos.'],
+    ],
+    encender: 'Encender',
+    todaviaNo: 'Todavía no',
+    pantalla: 'Colapso',
+    temperatura: 'Temperatura del Núcleo',
+    ahora: (k: string) => `ahora ${k}`,
+    masa: 'Masas solares',
+    colapsos: 'Colapsos',
+    primera: (k: string) => `Rehacé las tres capas con la Gravedad a favor. A los ${k}, la estrella colapsa.`,
+    proximamente: 'Con la Masa solar vas a fabricar elementos. Próximamente.',
+    radios: (n: number) => `${n} radios`,
+    canales: {
+      prod: ['Arena', 'La Energía por segundo se eleva a este número.'],
+      cris: ['Cristales', 'Los Cristales de cada Infinito se elevan a este número.'],
+      bras: ['Brasas', 'Multiplica las Brasas de cada Fundición.'],
+      T: ['Temperatura', 'La Temperatura del Núcleo es la del Fuego por este número. Es la que cuenta para colapsar.'],
+      vid: ['Vidrio', 'Multiplica el Vidrio que da el Horno.'],
+    } as Record<string, [string, string]>,
+    desglose: {
+      entrar: 'Al encender la estrella',
+      masa: (m: string) => `Por tu Masa solar (${m})`,
+      total: 'Ahora',
+      proximo: 'Después del próximo Colapso',
+      tope: (m: string) => `Crece hasta las ${m} masas solares.`,
+      enTope: (m: string) => `Llegó a su tope, con ${m} masas solares.`,
+      sinTope: 'Crece sin tope.',
+      cerrar: 'Cerrar',
+    },
+    regla: 'Temperatura del Núcleo en esta vuelta contra lo que pide cada Colapso',
+    pide: (n: string, k: string) => `Colapso ${n}: pide ${k}`,
+    colapsar: 'Colapsar',
+    masas: 'masas solares',
+    masasAl: (k: string) => `masas solares al llegar a ${k}`,
+    colapsarTitulo: '¿Colapsar la estrella?',
+    colapsarTabla: (m: string): [string, string][] => [
+      ['Se reinicia', 'Lo de esta vuelta: la Arena, la Cristalización y el Fuego.'],
+      ['Queda', 'La Masa solar, la Gravedad, tu elección en Automatización, los logros y los aspectos.'],
+      ['Ganás', `${m} masas solares, y con ellas más Gravedad. Si esperás a que el Núcleo se caliente más, son más.`],
+    ],
+    cancelar: 'Cancelar',
   },
   // Capa 3 (beta), fase 3: la Fundición, las Brasas, la Temperatura y el nivel de fuego de los nodos
   fuego: {

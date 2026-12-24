@@ -13,7 +13,7 @@
   const f = txt.fuego
   const s = $derived(juego.ver)
   const puede = $derived(puedeFundir(s))
-  const primera = $derived(s.fuego.fundiciones === 0)
+  const primera = $derived(s.fuego.fundiciones === 0 && !s.estrella.encendida)
   let preguntar = $state(false)
   const fundir = () => (!arena && !primera ? fundirYa() : (preguntar = true))
   const confirmar = () => { preguntar = false; fundirYa() }

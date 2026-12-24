@@ -20,17 +20,35 @@ vec3 srgb(vec3 c) { return mix(12.92 * c, 1.055 * pow(max(c, vec3(1e-6)), vec3(1
 vec3 salida(vec3 c) { return max(vec3(0), srgb(hombro(c)) + (hash(gl_FragCoord.xy) - 0.5) / 255.0); }
 `
 
+/** Compila sin preguntar cómo salió: el navegador lo hace aparte, sin frenar la página. Preguntar (programa) sí espera. */
+function compilar(gl: WebGL2RenderingContext, vert: string, frag: string) {
+  const prog = gl.createProgram()
+  const shaders = ([[gl.VERTEX_SHADER, vert], [gl.FRAGMENT_SHADER, frag]] as const).map(([tipo, src]) => {
+    const sh = gl.createShader(tipo)!
+    gl.shaderSource(sh, src); gl.compileShader(sh); gl.attachShader(prog, sh)
+    return sh
+  })
+  gl.linkProgram(prog)
+  return { prog, shaders }
+}
+/** Deja compilados de antes los shaders de una escena que viene (la primera vez en cada equipo tardan 1 o 2 s): después salen del caché. */
+export function calentar(pares: [string, string][]) {
+  const gl = document.createElement('canvas').getContext('webgl2'), listo = gl?.getExtension('KHR_parallel_shader_compile')
+  if (!gl || !listo) return () => {}
+  const progs = pares.map(([v, f]) => compilar(gl, v, f).prog)
+  // Al caché entra recién cuando se pregunta por el resultado: se pregunta con todo terminado, que ya no espera.
+  const reloj = setInterval(() => {
+    if (!progs.every((p) => gl.getProgramParameter(p, listo.COMPLETION_STATUS_KHR))) return
+    clearInterval(reloj)
+    for (const p of progs) { gl.getProgramParameter(p, gl.LINK_STATUS); gl.useProgram(p); gl.drawArrays(gl.TRIANGLES, 0, 3) }
+  }, 100)
+  return () => { clearInterval(reloj); gl.getExtension('WEBGL_lose_context')?.loseContext() }
+}
+
 export type Uniformes = Record<string, WebGLUniformLocation>
 export function programa(gl: WebGL2RenderingContext, vert: string, frag: string) {
-  const prog = gl.createProgram()
-  for (const [tipo, src] of [[gl.VERTEX_SHADER, vert], [gl.FRAGMENT_SHADER, frag]] as const) {
-    const sh = gl.createShader(tipo)!
-    gl.shaderSource(sh, src)
-    gl.compileShader(sh)
-    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(gl.getShaderInfoLog(sh) ?? 'shader')
-    gl.attachShader(prog, sh)
-  }
-  gl.linkProgram(prog)
+  const { prog, shaders } = compilar(gl, vert, frag)
+  for (const sh of shaders) if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(gl.getShaderInfoLog(sh) ?? 'shader')
   const u: Uniformes = {}
   for (let i = 0, n = gl.getProgramParameter(prog, gl.ACTIVE_UNIFORMS) ?? 0; i < n; i++) {
     const nombre = gl.getActiveUniform(prog, i)!.name
@@ -41,25 +59,25 @@ export function programa(gl: WebGL2RenderingContext, vert: string, frag: string)
 
 /** `t` en segundos; con "Reducir movimiento" queda fijo en un momento lindo. */
 export type Pintar = (w: number, h: number, dpr: number, t: number) => void
+const reducido = matchMedia('(prefers-reduced-motion: reduce)')
 
 /**
  * Una escena viva sobre un canvas, a los píxeles reales de la pantalla (4K incluido). A lo sumo 30 cuadros por segundo, nada si la
- * pestaña está oculta, y el contexto se suelta al salir. Lo que `pintar` lee puede cambiar cuando quiera: se lee en cada cuadro.
+ * pestaña está oculta, y el contexto se suelta al salir. Con `quieta` (Reducir movimiento), un cuadro fijo que se rehace 4 veces por segundo. Lo que `pintar` lee puede cambiar cuando quiera: se lee en cada cuadro.
  */
-export const escena = (armar: (gl: WebGL2RenderingContext) => Pintar): Attachment<HTMLCanvasElement> => (el) => {
+export const escena = (armar: (gl: WebGL2RenderingContext) => Pintar, quieta = () => reducido.matches): Attachment<HTMLCanvasElement> => (el) => {
   const gl = el.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false })
   if (!gl) { console.warn('WebGL2 no disponible: la escena de la Capa 4 no se dibuja'); return }
   let pintar = armar(gl), id = 0, antes = -1e9
-  const quieto = matchMedia('(prefers-reduced-motion: reduce)')
   const cuadro = (ms: number) => {
     id = requestAnimationFrame(cuadro)
-    if (ms - antes < (quieto.matches ? 240 : 31) || gl.isContextLost()) return
+    if (ms - antes < (quieta() ? 240 : 31) || gl.isContextLost()) return
     antes = ms
     const w = Math.round(el.clientWidth * devicePixelRatio), h = Math.round(el.clientHeight * devicePixelRatio)
     if (!w || !h) return
     if (el.width !== w || el.height !== h) { el.width = w; el.height = h }
     gl.viewport(0, 0, w, h)
-    pintar(w, h, devicePixelRatio, quieto.matches ? 12 : ms / 1000)
+    pintar(w, h, devicePixelRatio, quieta() ? 12 : ms / 1000)
   }
   const perdido = (e: Event) => e.preventDefault(), vuelto = () => { pintar = armar(gl) }
   el.addEventListener('webglcontextlost', perdido)

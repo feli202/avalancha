@@ -9,6 +9,7 @@
   import Capas from './Capas.svelte'
   import ComoFunciona from './ComoFunciona.svelte'
   import Debug from './Debug.svelte'
+  import { esBeta } from '../guardado/guardado'
   import Opciones from './Opciones.svelte'
   import Estadisticas from './Estadisticas.svelte'
   import Logros from './Logros.svelte'
@@ -62,7 +63,8 @@
   const accion = () => (infinitoListo ? infinitoYa() : comprimirYa())
   const metaInf = $derived(def ? metaLog10(def, cargaActual(s)) : CFG1.infinito_log10)
   const fin = $derived(juego.cinematica)
-  const conFundir = $derived((s.infinitos > 0 || s.fuego.fundiciones > 0))
+  // La entrada a la Capa 4 pone los Infinitos y las Fundiciones en 0, pero las capas ya se conocen.
+  const conFundir = $derived(s.infinitos > 0 || s.fuego.fundiciones > 0 || s.estrella.encendida)
   const alternarAutoComp = () =>
     (juego.s = { ...juego.s, auto: { ...juego.s.auto, compresion_auto: !juego.s.auto.compresion_auto } })
 
@@ -118,7 +120,7 @@
 
 <!-- .lista: se puede comprimir; el botón y el anillo de la pila laten juntos (arrancan en el mismo cuadro). -->
 <!-- inert con un panel encima: el foco y los clics quedan en el panel. -->
-<div class="juego" style:--izq-alto="{izqAlto}px" class:con-capas={s.infinitos > 0 || s.fuego.fundiciones > 0} class:en-titulo={juego.titulo} class:entrando class:quieto={quieto()} class:lista class:fin class:alejado={juego.panel !== null} class:tapada={juego.capa !== 'arena'} inert={hayPanel()}>
+<div class="juego" style:--izq-alto="{izqAlto}px" class:con-capas={conFundir} class:en-titulo={juego.titulo} class:entrando class:quieto={quieto()} class:lista class:fin class:alejado={juego.panel !== null} class:tapada={juego.capa !== 'arena'} inert={hayPanel()}>
   <Pila />
   {#if v.compresion && !infinitoRoto(s)}
     <!-- Camino al Infinito: log10(Energía) / log10(Infinito), con una marca en cada umbral de Compresión. Se va al romperlo. -->
@@ -272,7 +274,7 @@
 <Palabra />
 <!-- Capa 3, fase 10: el corte a negro de la Ignición, después del plasma (Pila.svelte); IGNICION_MS lleva a la pantalla del resumen. -->
 {#if juego.cinematica === 'ignicion'}
-  <div class="negro" class:quieto={quieto()} role="status"><p>{txt.capas.capa4}</p><p class="chico">{txt.capas.proximamente}</p></div>
+  <div class="negro" class:quieto={quieto()} role="status"><p>{txt.capas.capa4}</p>{#if !esBeta(juego)}<p class="chico">{txt.capas.proximamente}</p>{/if}</div>
 {/if}
 <AvisoVersion />
 <Instalar />

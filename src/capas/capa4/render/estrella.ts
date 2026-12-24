@@ -132,8 +132,9 @@ export interface Pose {
   esfera: number
 }
 
+export const SHADERS_ESTRELLA: [string, string] = [PANTALLA, FRAG]
 export function crearEstrella(gl: WebGL2RenderingContext) {
-  const { prog, u } = programa(gl, PANTALLA, FRAG)
+  const { prog, u } = programa(gl, ...SHADERS_ESTRELLA)
   const tex = gl.createTexture()
   let foto: Foto | undefined, T = 0
   return (e: Pose, _w: number, h: number, dpr: number, t: number) => {

@@ -189,9 +189,9 @@ export const elegido = (tipo: Cosmetico, todos: string[], id: string, tiene: Rec
 export type CapaId = 'pila' | 'cristalizacion' | 'fuego'
 export const CAPAS: { id: CapaId; logros: string[]; abierta: (s: State) => boolean; beta?: boolean }[] = [
   { id: 'pila', logros: Object.keys(LOGROS), abierta: () => true },
-  // La Fundición pone los Infinitos en 0: quien fundió ya pasó por la Capa 2.
-  { id: 'cristalizacion', logros: Object.keys(LOGROS_C2), abierta: (s) => s.infinitos > 0 || s.fuego.fundiciones > 0 },
-  { id: 'fuego', logros: LOGROS_C3, abierta: (s) => s.fuego.fundiciones > 0, beta: true },
+  // La Fundición pone los Infinitos en 0, y la entrada a la Capa 4 también las Fundiciones: quien llegó ahí ya pasó por estas.
+  { id: 'cristalizacion', logros: Object.keys(LOGROS_C2), abierta: (s) => s.infinitos > 0 || s.fuego.fundiciones > 0 || s.estrella.encendida },
+  { id: 'fuego', logros: LOGROS_C3, abierta: (s) => s.fuego.fundiciones > 0 || s.estrella.encendida, beta: true },
 ]
 export const capasVisibles = (beta: boolean) => CAPAS.filter((c) => beta || !c.beta)
 

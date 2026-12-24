@@ -278,7 +278,7 @@ import { SKIN_DEFECTO } from '../render/lienzo'
       compAntes = s.compresiones
       if (rafaga.vencer(ahora)) seguidas = 0
       // SPEC_CAPA1 §11: el primer Infinito es la cinemática (CSS de abajo); los siguientes, los Cristales sobre la pila.
-      if (juego.cinematica && !cineAntes) juego.cinematica === 'fin' || juego.cinematica === 'ignicion' ? sonido.infinito(2.4, 1) : sonido.infinito(1.8, 0.6)
+      if (juego.cinematica && !cineAntes) juego.cinematica === 'infinito' || juego.cinematica === 'fundicion' ? sonido.infinito(1.8, 0.6) : sonido.infinito(2.4, 1)
       cineAntes = !!juego.cinematica
       // Solo el Infinito a mano: el automático llega cada pocos segundos y su aviso va juntado (avisoAutomatico).
       if (s.infinitos > infAntes && infAntes > 0 && aMano && ajustes.aviso_infinito) {
@@ -404,7 +404,7 @@ import { SKIN_DEFECTO } from '../render/lienzo'
         <div class="borde"></div>
         <b class="pi">π</b>
       </div>
-    {:else if juego.cinematica}
+    {:else if juego.cinematica === 'infinito'}
       <!-- SPEC_CAPA1 §11: el hielo sube desde abajo sobre la pila (que no se mueve), se rompe en cristales y sigue Cristalización. -->
       <div class="cine" style:--r="{Math.max(juego.radioPila, 48) + ANILLO_SEP}px">
         <div class="helada"></div>

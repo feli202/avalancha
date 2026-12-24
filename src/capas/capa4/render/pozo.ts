@@ -42,7 +42,7 @@ void main() {
 const FRAG = COMUN + `
 in vec3 v_p;
 uniform vec2 u_pozo;
-uniform float u_t, u_dpr, u_dist, u_alto;
+uniform float u_t, u_dpr, u_dist, u_alto, u_fuerza;
 uniform vec3 u_luz, u_papel;
 uniform vec2 u_rayo[${MAX}]; // ángulo y largo
 uniform int u_rayos;
@@ -91,13 +91,14 @@ void main() {
       vec2 e = 1.0 - smoothstep(vec2(lado - px * 0.5), vec2(lado + px * 0.5), abs(q));
       g += step(0.35, h) * (e.x * e.y * (0.5 + 0.9 * h) + 0.03 * exp(-dot(q, q) * 420.0));
     }
-    c += u_luz * hay * (hilo * 0.3 + g * 1.5 + 0.02 * exp(-x * x * 120.0)) * (0.55 + 0.45 / (0.4 + r * r * 0.12));
+    c += u_luz * u_fuerza * hay * (hilo * 0.3 + g * 1.5 + 0.02 * exp(-x * x * 120.0)) * (0.55 + 0.45 / (0.4 + r * r * 0.12));
   }
   color = vec4(salida(c), 0.0); // sin opacidad: la luz se suma al fondo
 }`
 
+export const SHADERS_POZO: [string, string] = [VERT, FRAG]
 export function crearPozo(gl: WebGL2RenderingContext) {
-  const { prog, u } = programa(gl, VERT, FRAG)
+  const { prog, u } = programa(gl, ...SHADERS_POZO)
   const vao = gl.createVertexArray()
   const pts = new Float32Array((ANILLOS + 1) * (GAJOS + 1) * 2), idx = new Uint32Array(ANILLOS * GAJOS * 6)
   for (let i = 0, k = 0; i <= ANILLOS; i++) for (let j = 0; j <= GAJOS; j++) { pts[k++] = i / ANILLOS; pts[k++] = j / GAJOS }
@@ -110,14 +111,14 @@ export function crearPozo(gl: WebGL2RenderingContext) {
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW)
   gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0)
   gl.bindVertexArray(null)
-  /** Borra el cuadro y dibuja la tela; la estrella va después, encima. */
-  return (v: Vista, T: number, papel: number[], rayos: Rayo[], w: number, h: number, dpr: number, t: number) => {
+  /** Borra el cuadro y dibuja la tela; la estrella va después, encima. `fuerza`: cuánto brillan los rayos. */
+  return (v: Vista, T: number, papel: number[], rayos: Rayo[], w: number, h: number, dpr: number, t: number, fuerza = 1) => {
     gl.useProgram(prog); gl.bindVertexArray(vao)
     gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST)
     gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
     gl.uniform2f(u.u_tam, w, h); gl.uniform2f(u.u_centro, v.x * dpr, h - v.y * dpr); gl.uniform2f(u.u_pozo, v.D, v.A)
     gl.uniform1f(u.u_R, v.R * dpr); gl.uniform1f(u.u_alto, v.alto); gl.uniform1f(u.u_dist, v.dist)
-    gl.uniform1f(u.u_t, t); gl.uniform1f(u.u_dpr, Math.max(1, dpr)); gl.uniform3fv(u.u_luz, luz(T))
+    gl.uniform1f(u.u_t, t); gl.uniform1f(u.u_fuerza, fuerza); gl.uniform1f(u.u_dpr, Math.max(1, dpr)); gl.uniform3fv(u.u_luz, luz(T))
     gl.uniform3f(u.u_papel, ...(papel.map((c) => (c / 255) ** 2.2) as [number, number, number]))
     gl.uniform2fv(u.u_rayo, rayos.flatMap((r) => [-r.g, r.hasta])); gl.uniform1i(u.u_rayos, rayos.length)
     gl.drawElements(gl.TRIANGLES, idx.length, gl.UNSIGNED_INT, 0)

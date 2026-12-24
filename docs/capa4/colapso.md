@@ -2,6 +2,8 @@
 
 **Cada vuelta de la Capa 4 recorre las tres capas anteriores y termina con un Colapso, que da Masa solar; cada Colapso pide más temperatura que el anterior, así la capa escala de forma controlada.** La primera vuelta dura unas 3 h; la química las va acortando hasta 5–10 min al final.
 
+> **Implementado (prompt 4, 2026-12-23, detrás de la beta).** Fórmulas en `src/core/gravedad.ts` (lo que potencia las Capas 1–3) y `src/capas/capa4/colapso.ts` (requisito, Masa solar, entrada y Colapso); constantes solo en `balance/config_capa4.json` (`colapso`, `gravedad`, `parte_blanda`). Al final, "Cómo quedó en el juego".
+
 ### La entrada (una sola vez)
 
 - Después de la cinemática de la Ignición, la pila en plasma se encoge hasta ser una estrella en un fondo negro. Aparece la Capa 4 en la barra lateral.
@@ -48,3 +50,16 @@ T_{\text{req}}(n) = 5778 \cdot 1{,}4^{\,\min(n,24)-1} \cdot 1{,}05^{\,\max(0,\,n
 - **Qué reinicia el Colapso:** todo lo de las Capas 1–3 de esa vuelta. **Qué es permanente:** Masa solar, Gravedad, elementos de la tabla, Radianes, dígitos de π, geometrías, planetas y todo lo de endgame.
 - **Colapso automático:** muy tarde, con el Cromo (elemento 24).
 - **Visual:** la estrella se encoge hacia adentro, un destello blanco y vuelve a nacer un grano en el centro.
+
+### Cómo quedó en el juego
+
+- **Entrar es un botón, no algo que pasa solo:** en la beta, la placa de la Capa 4 que sale después de la Ignición tiene "Encender la estrella". Una pregunta dice qué se reinicia, qué queda y qué da la Gravedad. Antes de entrar se guarda una copia de la partida (Ajustes → Partida → Respaldos automáticos, `avalancha.copia.antesDeLaCapa4`); si no se puede escribir la copia, no entra. Sin la marca de beta sigue "Próximamente".
+- **Qué se reinicia** está en `src/core/reinicios.ts` (`entrada` y `colapso`). La entrada conserva logros, tiempo, granos totales y mejor corrida; los aspectos van en los ajustes. El Colapso conserva además la estrella, la Automatización elegida y la regla de las reliquias: es configuración, no progreso, y volver a armarla en cada vuelta sería castigo.
+- **El primer Colapso pregunta; los siguientes, no.**
+- **Cristales del primer Infinito de cada vuelta:** los normales, igual que el simulador (no los 10 fijos de la primera partida).
+- **Temperatura del Núcleo** = la máxima de la vuelta × la Gravedad del canal T. Es la que cuenta para el requisito y la Masa solar; al lado va la de ahora.
+- **Tope blando de la Arena:** por fuente, desde 10^30.000, solo con la estrella encendida. En el desglose de la Velocidad sale como "Tope de la Capa 4".
+- **Colapso automático:** listo en Automatización y sin activar (`autoDisponible` lo tiene apagado hasta el Cromo).
+- **Pantalla** (`pantallas/Colapso.svelte`): tocar una línea abre su desglose (al encender, por tu Masa solar, ahora, después del próximo Colapso, hasta dónde crece). La regla de abajo muestra 30 Colapsos y corre con ellos. Las dos cinemáticas (entrada 7 s, Colapso 3,6 s) se dibujan ahí mismo; con "Reducir movimiento" son un fundido de 0,9 s (el Colapso, también con "Ahorrar batería"). El destello blanco del Colapso es tenue con "Reducir destellos".
+- **Los shaders se compilan mientras se lee la placa de entrada** (`calentar` en `render/gl.ts`): si no, la primera vez la cinemática arrancaba con unos 2 s trabada.
+- **Tests:** `tests/capa4_sim.test.ts` compara el juego con el simulador (mismo estado → misma Masa solar, misma Gravedad y mismo requisito; los valores salen de `python balance/ref_capa4.py`, que hay que volver a correr si cambia el config) y `tests/capa4.test.ts` cubre reinicios, guardado, partidas viejas y la copia. Recorrido con capturas: `node scripts/capturas-colapso.mjs [url] [carpeta] [pc|celu]`, con `npm run dev` abierto; salen en `capturas/capa4_colapso/` (en el repo, las principales en JPG).

@@ -1,4 +1,4 @@
-// Lector de lo compartido por todas las capas: la Automatización (se conserva en todos los reinicios).
+// Lector de lo compartido por todas las capas: la Automatización (se conserva en todos los reinicios menos la entrada a la Capa 4).
 import { CFG1, estadoInicial, limitarTermostato, type State } from '../../core'
 import { pos } from './comun'
 

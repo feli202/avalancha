@@ -58,7 +58,7 @@ Leé solo el archivo del sistema que vas a tocar. Lo vigente HOY. Numeración: C
 ## Capa 4 · Vacío (spec de diseño, todo detrás de la beta; leer solo el archivo del sistema que tocás)
 - [capa4/mapa.md](capa4/mapa.md) — resumen y decisiones, y cómo se entrelazan los recursos (fuentes y gastos).
 - [capa4/arte.md](capa4/arte.md) — dirección de arte (leer antes de cualquier pantalla de la capa): reglas, paleta, tipografía, fuentes de datos y lámina de prueba.
-- [capa4/colapso.md](capa4/colapso.md) — entrada, Gravedad, Colapso con requisito creciente y Masa solar.
+- [capa4/colapso.md](capa4/colapso.md) — entrada, Gravedad, Colapso con requisito creciente y Masa solar; cómo quedó en el juego (prompt 4).
 - [capa4/tabla_periodica.md](capa4/tabla_periodica.md) — Núcleo, los 26 elementos, familias y qué da cada uno.
 - [capa4/vacio_pi.md](capa4/vacio_pi.md) — el Vacío, π, Radianes, las 5 geometrías y las reglas anti-trampas.
 - [capa4/espacio_tiempo.md](capa4/espacio_tiempo.md) — Pozo gravitatorio, velocidad de la luz y tiempo guardado.

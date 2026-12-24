@@ -5,6 +5,7 @@ import type { Almacen } from './almacen'
 import { leerFuego } from './lectores/fuego'
 import { leerAutomat } from './lectores/nucleo'
 import { leerDefectos, leerRelicario } from './lectores/cristalizacion'
+import { leerEstrella } from './lectores/vacio'
 import { migrar } from './migraciones'
 import { deDec, ent, pos } from './lectores/comun'
 import { limpiarHistorial, type Historial } from './historial'
@@ -121,7 +122,7 @@ export function deserializar(texto: string): Partida {
   if (crudo.estado.relicario === undefined && !deCapa1) relicario.pendiente = infinitos
   const estado: State = {
       ...e, energia: deDec(e.energia), maxEnergia: deDec(e.maxEnergia),
-      cristales: topada.cristales, cristalesTotales: topada.cristalesTotales, logros,
+      cristales: topada.cristales, cristalesTotales: topada.cristalesTotales, logros, estrella: leerEstrella(e.estrella),
       granos: pos(e.granos), granosTotales: pos(e.granosTotales), caudal: ent(e.caudal), colores: e.colores.map((n) => ent(n)),
       red, estratos: topada.estratos,
       escarcha: { ...e.escarcha, logX: pos(e.escarcha.logX), esquirlas: pos(e.escarcha.esquirlas), reloj: pos(e.escarcha.reloj), // con la Escarcha eterna crecen con decimales: no se truncan al cargar
@@ -209,9 +210,17 @@ export const COPIA_TOPE = 'avalancha.copia.antesDelTope'
 /** Capa 3, fase 1B: la partida beta que se dejó al volver a la de antes de la beta (`guardado/beta.ts`). */
 export const COPIA_BETA = 'avalancha.copia.beta'
 
+/** La partida justo antes de entrar a la Capa 4 (el reinicio más grande del juego). No rota: sale con los respaldos. */
+export const COPIA_CAPA4 = 'avalancha.copia.antesDeLaCapa4'
+/** Guarda la partida y deja esa copia. Si no se puede escribir, tira: sin copia no se entra. */
+export function copiarAntesDeCapa4(a: Almacen, p: Partida) {
+  guardar(a, p)
+  a.escribir(COPIA_CAPA4, a.leer(CLAVE)!)
+}
+
 /** Los respaldos que se pueden leer, el más nuevo primero (con su clave, para recuperarlo); al final, el de antes del tope. */
 export function leerCopias(a: Almacen): { clave: string; partida: Partida }[] {
-  return [...COPIAS, COPIA_BETA, COPIA_TOPE].flatMap((clave) => {
+  return [...COPIAS, COPIA_BETA, COPIA_CAPA4, COPIA_TOPE].flatMap((clave) => {
     try { const t = a.leer(clave); return t === null ? [] : [{ clave, partida: deserializar(t) }] } catch { return [] }
   })
 }

@@ -1,6 +1,7 @@
 <script lang="ts">
   // SPEC_CAPA1 §11: la barra lateral de capas (Arena / Cristalización) y la pantalla de Cristalización con su segunda barra.
   // Aparecen con el primer Infinito. Las pantallas de cada sistema llegan con su hito (C2–C10): por ahora, solo el nombre.
+  import { untrack } from 'svelte'
   import { txt } from '../strings'
   import { ajustes, quieto } from './ajustes.svelte'
   import { formato } from './formato'
@@ -23,12 +24,18 @@
   import Motor from '../capas/capa3/pantallas/Motor.svelte'
   import Conexiones from './Conexiones.svelte'
   import RelicarioResumen from '../capas/capa2/pantallas/RelicarioResumen.svelte'
-  import { CFG3, cristalesPorSegundo, etapaMotor, hitoCristales, relicarioResumen } from '../core'
+  import Colapso from '../capas/capa4/pantallas/Colapso.svelte'
+  import Entrada from '../capas/capa4/pantallas/Entrada.svelte'
+  import { css, cuerpoNegro } from '../capas/capa4/render/color'
+  import { esBeta } from '../guardado/guardado'
+  import { CFG3, cristalesPorSegundo, etapaMotor, hitoCristales, ignicion, puedeColapsar, relicarioResumen, tNucleo } from '../core'
 
   const PANTALLAS = ['relicario', 'red', 'estratos', 'defectos', 'escarcha']
   const s = $derived(juego.s)
   // Capa 3 (beta): el Motor de Brasas, desde la primera Fundición. Con él, la barra queda aunque la vuelta no tenga Infinitos.
   const motor = $derived(etapaMotor(s) > 0)
+  /** La estrella se está encogiendo: la pantalla del Colapso anima y la barra no se toca. */
+  const cineCapa4 = $derived(juego.cinematica === 'vacio' || juego.cinematica === 'colapso')
   // La presentación de tres líneas, hasta que se toca Seguir (queda en el guardado).
   const visto = () => {
     juego.vistos = { ...juego.vistos, cristales: true }
@@ -39,10 +46,12 @@
   // (fin de la Capa 3, fase 10).
   let resumenes = $state<Record<string, { blob: Blob; url: string }>>({})
   const capaFin = $derived(juego.capa === 'capa4' ? 2 : 1)
+  const encendida = $derived(s.estrella.encendida) // en la Capa 4 ya no hay placa
   $effect(() => {
     const c = juego.capa
-    if ((c !== 'capa3' && c !== 'capa4') || resumenes[c]) return
-    imagenResumen(c === 'capa4' ? 2 : 1).then((b) => b && (resumenes = { ...resumenes, [c]: { blob: b, url: URL.createObjectURL(b) } })).catch((e) => console.warn(e))
+    if ((c !== 'capa3' && c !== 'capa4') || encendida || resumenes[c]) return
+    // Sin seguir lo que lee (la partida entera): si no, arranca otra imagen de 2048 px con cada tick hasta que termina la primera.
+    untrack(() => imagenResumen(c === 'capa4' ? 2 : 1)).then((b) => b && (resumenes = { ...resumenes, [c]: { blob: b, url: URL.createObjectURL(b) } })).catch((e) => console.warn(e))
   })
   const resumen = $derived(resumenes[juego.capa] ?? null)
   const descargar = () => resumen && entregar(new File([resumen.blob], capaFin === 2 ? txt.resumen.capa3.archivo : txt.resumen.archivo, { type: 'image/png' }))
@@ -70,8 +79,8 @@
   </svg>
 {/snippet}
 
-{#if (s.infinitos > 0 || motor) && !juego.titulo}
-  <div class="capa2" class:quieto={quieto()} class:calma={ajustes.calma} inert={hayCartel()}>
+{#if (s.infinitos > 0 || motor || s.estrella.encendida) && !juego.titulo}
+  <div class="capa2" class:quieto={quieto()} class:calma={ajustes.calma} inert={hayCartel() || cineCapa4}>
     {#if juego.capa === 'cristalizacion'}
       <main class="cristalizacion" class:llega={!juego.vistos.cristales} class:fija={juego.vistos.cristales}>
         <Nevada />
@@ -124,15 +133,19 @@
           {@render cierre()}
         </div>
       </main>
+    {:else if juego.capa === 'capa4' && s.estrella.encendida}
+      <Colapso />
     {:else if juego.capa === 'capa4'}
-      <!-- Capa 3, fase 10: después de la Ignición. La Capa 4 todavía no existe: solo un círculo de plasma detrás de la placa. -->
+      <!-- Capa 3, fase 10: después de la Ignición, un círculo de plasma detrás de la placa. En la beta, la entrada a la Capa 4. -->
       <main class="proxima plasma">
         <div class="circulo" aria-hidden="true"></div>
         <div class="placa cierre">
           <h1>{txt.capas.capa4}</h1>
           <p class="lema">{txt.capas.finCapa3(txt.fuego.kelvin(CFG3.temperatura.ignicion))}</p>
-          <p>{txt.capas.proximamente}</p>
-          <Beta />
+          {#if esBeta(juego) && ignicion(s)}<Entrada />{:else}
+            <p>{txt.capas.proximamente}</p>
+            <Beta />
+          {/if}
           {@render cierre()}
         </div>
       </main>
@@ -144,7 +157,7 @@
       </main>
     {/if}
 
-    <nav class="capas" aria-label={txt.capas.barra}>
+    <nav class="capas" class:escondida={juego.cinematica === 'vacio'} aria-label={txt.capas.barra}>
       <button class="arena" aria-current={juego.capa === 'arena' ? 'page' : undefined} onclick={() => (juego.capa = 'arena')}>
         <span class="icono"><svg viewBox="-12 -12 24 24" aria-hidden="true">
           <!-- Una mini pila de arena en píxeles, como el logo: más clara arriba, dos granos cayendo. -->
@@ -172,7 +185,17 @@
           <span>{txt.capas.motor}</span>
         </button>
       {/if}
-      {#if juego.vistos.capa4}
+      {#if s.estrella.encendida}
+        <!-- Capa 4: el pozo con la estrella adentro, del color de su temperatura. -->
+        <button class="capa4" style:--c={css(cuerpoNegro(tNucleo(s)))} aria-current={juego.capa === 'capa4' ? 'page' : undefined} onclick={() => (juego.capa = 'capa4')}>
+          <svg viewBox="-12 -12 24 24" aria-hidden="true">
+            {#each [[11, 4.4, -5.5, 0.35], [8.2, 3.2, -3.4, 0.55], [5.8, 2.2, -0.6, 0.8]] as [rx, ry, cy, o]}<ellipse {rx} {ry} {cy} fill="none" stroke="var(--c)" stroke-width="0.9" opacity={o} />{/each}
+            <circle cy="3.4" r="5" fill="var(--c)" /><path d="M-1.6 0.4h3.2v1.4h1.4v3.2h-1.4v1.4h-3.2v-1.4h-1.4v-3.2h1.4Z" fill="#fff" opacity="0.85" />
+          </svg>
+          <span>{txt.capas.capa4}</span>
+          {#if puedeColapsar(s)}<i class="punto" title={txt.vacio.colapsar}></i>{/if}
+        </button>
+      {:else if juego.vistos.capa4}
         <!-- Capa 3, fase 10: la Capa 4 como silueta, un círculo oscuro con el borde apenas encendido de plasma. -->
         <button class="capa4" aria-current={juego.capa === 'capa4' ? 'page' : undefined} onclick={() => (juego.capa = 'capa4')}>
           <svg viewBox="-12 -12 24 24" aria-hidden="true">
@@ -217,6 +240,8 @@
   .capas .auto { --c: var(--tinta); }
   .capas .motor { --c: #ff8a3d; }
   .capas .capa4 { --c: #d8ccff; }
+  .capas { transition: opacity 1s; }
+  .capas.escondida { opacity: 0; }
   .capas .brasa { filter: drop-shadow(0 0 1.5px #ff5a1f); animation: brasa 4.5s ease-in-out infinite alternate; }
   @keyframes brasa { from { opacity: 0.35; } to { opacity: 0.95; } }
   .quieto .capas .brasa { animation: none; opacity: 0.7; }

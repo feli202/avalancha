@@ -3,24 +3,29 @@
 //   compresion: reinicia solo `reinicia`; todo lo demás se conserva.
 //   infinito:   (y entrar o salir de un Defecto) vuelve todo al estado inicial menos `conserva`.
 //   fundicion:  igual, con otra lista.
-// Lo permanente (se conserva en los tres) sale de `permanentes()`. Lo que cada reinicio tiene de condicional (Sedimentación,
+//   entrada:    entrar a la Capa 4: todo lo de las Capas 1–3 de cero, también lo permanente de Fuego.
+//   colapso:    lo mismo, pero con la estrella y la Automatización elegida.
+// Lo permanente (se conserva en todos) sale de `permanentes()`. Lo que cada reinicio tiene de condicional (Sedimentación,
 // Memoria eterna, Escarcha eterna, nodos con fuego…) lo aplica su función con el resultado de `reiniciar`.
 import { estadoInicial, type State } from './state'
 
 type Clave = keyof State
-export type Prestigio = 'compresion' | 'infinito' | 'fundicion'
+export type Prestigio = 'compresion' | 'infinito' | 'fundicion' | 'entrada' | 'colapso'
 
 export const REINICIOS: Record<Prestigio, { reinicia: readonly Clave[] } | { conserva: readonly Clave[] }> = {
   compresion: { reinicia: ['energia', 'granos', 'caudal', 'colores', 'cascada', 'tiempoCorrida'] },
   infinito: {
     conserva: ['auto', 'automat', 'logros', 'tiempoTotal', 'granosTotales', 'mejorCorrida', 'compresionesSinAmbar', // estadísticas y Automatización
       'red', 'estratos', 'relicario', 'cristales', 'cristalesTotales', 'infinitos', 'defectos', 'escarcha', // Capa 2 (Cristalización)
-      'fuego'], // Capa 3 (Fuego)
+      'fuego', 'estrella'], // Capa 3 (Fuego) y Capa 4
   },
   fundicion: {
     // Reinicia la Red, el Relicario (fundir le deja su regla), los Defectos y los Cristales; `escarcha` solo con Escarcha eterna (lo aplica fundir).
-    conserva: ['auto', 'automat', 'logros', 'tiempoTotal', 'granosTotales', 'mejorCorrida', 'compresionesSinAmbar', 'fuego'],
+    conserva: ['auto', 'automat', 'logros', 'tiempoTotal', 'granosTotales', 'mejorCorrida', 'compresionesSinAmbar', 'fuego', 'estrella'],
   },
+  // Los logros (con sus recompensas) y las estadísticas; los aspectos van en los ajustes, fuera del estado.
+  entrada: { conserva: ['logros', 'tiempoTotal', 'granosTotales', 'mejorCorrida', 'compresionesSinAmbar'] },
+  colapso: { conserva: ['auto', 'automat', 'logros', 'tiempoTotal', 'granosTotales', 'mejorCorrida', 'compresionesSinAmbar', 'estrella'] },
 }
 
 /** Las claves del estado que `tipo` conserva tal cual. */

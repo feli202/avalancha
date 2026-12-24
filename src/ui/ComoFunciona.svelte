@@ -15,7 +15,7 @@
   import { txt } from '../strings'
   import { quieto } from './ajustes.svelte'
   import { MECANICAS, capasAyuda, entrada, valores, type CapaAyuda } from './ayudaCapas'
-  import { efecto } from './ayudas.svelte'
+  import { conGrav, efecto } from './ayudas.svelte'
   import { nombre as nombreDef, recompensa, regla } from './defectos'
   import { formato, formatoMult } from './formato'
   import Histograma from './Histograma.svelte'
@@ -61,7 +61,7 @@
           v: `= ${d(C.granos_base)} × ${d(C.mult_por_nivel)}^${s.caudal} × ${d(M.caudal.por_nivel)}^${s.mutaciones.caudal} = ${txt.efectoCaudal(formato(caudal(s)))}` },
         curva(C, s.caudal, costo(s, 'caudal'), bono(s, 'div.caudal')),
         { r: g.rotulo.produccion, g: `${txt.energia}/s = F × (${d(K)} × G) × V^D`,
-          v: `= ${formato(caudal(s))} × (${d(K)} × ${G}) × ${formatoMult(valor(s))}^${d(D)} = ${formato(produccion(s))}` },
+          v: `= ${conGrav(s, `${formato(caudal(s))} × (${d(K)} × ${G}) × ${formatoMult(valor(s))}^${d(D)}`)} = ${formato(produccion(s))}` },
       ]),
       ...CFG1.colores.map((col, i) => {
         const n = s.colores[i], hitos = Math.floor(n / H.cada), hm = hitoColor(s) // Vacancia sube el hito
@@ -120,7 +120,7 @@
     return [
       sec('c2_cristales', [
         { r: g.rotulo.cristales, g: `⌊10^(mult + ${d(CFG2.cristales.base_log10)})⌋`,
-          v: s.infinitos === 0 ? `= ${CFG2.cristales.primer_infinito}` : `= ⌊10^(${d(mult)} + ${d(CFG2.cristales.base_log10)})⌋ = ${formato(cristalesAlInfinito(s))}` },
+          v: s.infinitos === 0 && !s.estrella.encendida ? `= ${CFG2.cristales.primer_infinito}` : `= ${conGrav(s, `⌊10^(${d(mult)} + ${d(CFG2.cristales.base_log10)})⌋`, 'cris')} = ${formato(cristalesAlInfinito(s))}` },
         { r: g.rotulo.multRed, g: c1.multRed, v: `= ${d(mult)}` },
         { r: g.rotulo.totales, g: formato(s.cristalesTotales), v: '' },
       ]),

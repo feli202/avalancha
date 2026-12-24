@@ -5,7 +5,7 @@ import type { Prestigio } from '../core/reinicios'
 
 type Clave = keyof State
 export interface Capa {
-  id: 1 | 2 | 3
+  id: 1 | 2 | 3 | 4
   nombre: string
   /** El prestigio que cierra esta capa (reinicia todo lo de abajo): ver core/reinicios.ts. */
   prestigio: Prestigio
@@ -25,4 +25,6 @@ export const CAPAS: readonly Capa[] = [
     estado: ['infinitos', 'cristales', 'cristalesTotales', 'red', 'relicario', 'estratos', 'defectos', 'escarcha', 'tiempoInfinito'] },
   { id: 3, nombre: 'Fuego', prestigio: 'fundicion', config: 'balance/config_capa3.json', docs: 'docs/capa3', sim: 'balance/sim_capa3.py',
     estado: ['fuego'] },
+  { id: 4, nombre: 'Vacío', prestigio: 'colapso', config: 'balance/config_capa4.json', docs: 'docs/capa4', sim: 'balance/sim_capa4.py',
+    estado: ['estrella'] },
 ]

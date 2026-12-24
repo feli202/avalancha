@@ -186,6 +186,6 @@ export interface Entrada {
 export function entrada(m: Mecanica, s: State, v: Vistos, n = valores(s)): Entrada {
   const t = txt.ayuda.m[m.id]
   const req = t.req(n)
-  if (!m.abierta(s, v)) return { id: m.id, abierta: false, titulo: txt.secreto, req, que: '', como: '', numeros: [], consejo: '' }
+  if (!m.abierta(s, v) && !s.estrella.encendida) return { id: m.id, abierta: false, titulo: txt.secreto, req, que: '', como: '', numeros: [], consejo: '' }
   return { id: m.id, abierta: true, titulo: t.titulo, req, que: t.que(n), como: t.como(n), numeros: t.numeros(n), consejo: t.consejo(n) }
 }

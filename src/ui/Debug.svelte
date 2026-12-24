@@ -1,7 +1,7 @@
 <script lang="ts">
   // Panel de debug: solo se monta en desarrollo (ver App.svelte).
   import Decimal from 'break_infinity.js'
-  import { CFG1, INFINITO, estadoInicial } from '../core'
+  import { CFG1, CFG3, INFINITO, compresionNucleo, estadoInicial, proximoColapso, tReq } from '../core'
   import { txt } from '../strings'
   import { borrarPartida, infinitoYa, juego } from './juego.svelte'
   import { IDS, grabarClips } from './clips'
@@ -62,6 +62,14 @@
     juego.vistos = { ...juego.vistos, capa3: false }
   }
 
+  // Capa 4: pone la marca de beta (la puerta está cerrada: BETA_ABIERTA) y el Núcleo en la Ignición o, ya adentro, en el próximo Colapso.
+  function capa4() {
+    const s = juego.s
+    juego.beta ??= { codigo: 'DEBUGDEV', desde: Date.now() }
+    const t = s.estrella.encendida ? (tReq(proximoColapso(s)) / compresionNucleo(s)) * (1 + 1e-9) : CFG3.temperatura.ignicion
+    juego.s = { ...s, fuego: { ...s.fuego, tMax: Math.max(s.fuego.tMax, t) } }
+  }
+
   function saltar() {
     const c = Math.max(0, Math.min(umbrales.length, Math.floor(n)))
     const alcanzada = c > 0 ? Decimal.pow10(umbrales[c - 1]) : new Decimal(0)
@@ -99,6 +107,7 @@
   <button onclick={listaDefectos}>{txt.debug.listaDefectos}</button>
   <button onclick={listaDefectos2}>{txt.debug.listaDefectos2}</button>
   <button onclick={finCapa}>{txt.debug.finCapa}</button>
+  <button onclick={capa4}>{txt.debug.capa4}</button>
   <button onclick={() => (juego.s = { ...juego.s, cristales: juego.s.cristales.mul(10).add(10), cristalesTotales: juego.s.cristalesTotales.add(juego.s.cristales.mul(9).add(10)) })}>{txt.debug.darCristales}</button>
   <label>
     {txt.debug.saltar}

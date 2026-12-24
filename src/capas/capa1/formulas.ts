@@ -13,6 +13,7 @@ import { presion } from '../capa2/estratos'
 import { cascadaExtra, densidadRed, ecoLog10, efectoRed, mutacionExtra, nivelRed } from '../capa2/red'
 import { cascadaRel, cauceRel, mutacionesRel } from '../capa2/relicario'
 import { bono, rebajado } from '../../core/recompensas'
+import { ablandar, conGravedad } from '../../core/gravedad'
 import type { State } from '../../core/state'
 
 type Exp = (n: number) => number
@@ -107,8 +108,18 @@ export const multCascada = (s: State) =>
     ? Decimal.pow10(Math.max(0, cascadaC(s) * (CFG1.cascada.exp_G * Math.log10(s.granos) - CFG1.cascada.exp_penal)))
     : new Decimal(1)
 
-/** V: valor de cada derrumbe. */
-export const valor = (s: State) =>
+/** Las fuentes de V, en log10 (la reliquia Cauce, aparte de los colores): logV_parts de sim_capa3.py. */
+export function partesV(s: State) {
+  const colores = s.colores.reduce((a, n, i) => (colorSinEfecto(s, i) ? a : a + multColor(i, n, hitoColor(s)).log10()), 0) * coloresX(s) * extraSector(s, 'pila') * prismaX(s)
+  return {
+    colores, cauce: colores * cauceRel(s), anillos: multAnillos(s).log10(), cascada: multCascada(s).log10(),
+    mutaciones: sinMutaciones(s) ? 0 : mutEf(s, 'colores') * (1 + mutacionesRel(s)) * Math.log10(CFG1.mutaciones.colores.por_nivel),
+    eco: ecoLog10(s), presion: presion(s) * presionX(s), escarcha: aporteEscarcha(s),
+  }
+}
+
+/** V: valor de cada derrumbe. En la Capa 4, cada fuente con su tope blando. */
+export const valor = (s: State) => s.estrella.encendida ? Decimal.pow10(Object.values(partesV(s)).reduce((a, x) => a + ablandar(x), 0)) :
   s.colores
     .reduce((v, nivel, i) => (colorSinEfecto(s, i) ? v : v.mul(multColor(i, nivel, hitoColor(s)))), new Decimal(1))
     .pow((1 + cauceRel(s)) * coloresX(s) * extraSector(s, 'pila') * prismaX(s)) // Prisma (Óptica); reliquia Cauce: + colores_log10 × pct a log V; Impureza: colores a la mitad; sector Pila del Motor
@@ -123,5 +134,5 @@ export const energiaPorGrano = (s: State) =>
     .mul(Math.min(CFG1.K_derrumbes_por_grano * s.granos, derrumbesTope(s))).mul(bono(s, 'produccion_x')) // Impureza: tope; logros
     .mul(Decimal.pow10(-fatigaLog10(s))) // SPEC_CAPA1 §10: la Fatiga, fuera de la Densidad
 
-/** Energía/s = F × (K × G) × V^D, × 10^(0,5 × kK actuales) con la Temperatura actual (Capa 3). */
-export const produccion = (s: State) => energiaPorGrano(s).mul(caudal(s)).mul(Decimal.pow10(calorProduccionLog10(s)))
+/** Energía/s = F × (K × G) × V^D, × 10^(0,5 × kK actuales) con la Temperatura actual (Capa 3); en la Capa 4, a la Gravedad. */
+export const produccion = (s: State) => conGravedad(s, energiaPorGrano(s).mul(caudal(s)).mul(Decimal.pow10(calorProduccionLog10(s))))

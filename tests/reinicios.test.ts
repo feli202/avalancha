@@ -7,8 +7,12 @@ describe('reinicios por datos', () => {
   it('cada clave de la tabla es un campo del estado', () => {
     for (const r of Object.values(REINICIOS)) for (const k of 'conserva' in r ? r.conserva : r.reinicia) expect(todas).toContain(k)
   })
-  it('lo permanente: Automatización, estadísticas y todo el fuego', () => {
-    expect(permanentes().sort()).toEqual(['auto', 'automat', 'compresionesSinAmbar', 'fuego', 'granosTotales', 'logros', 'mejorCorrida', 'tiempoTotal'])
+  it('lo permanente, hasta entrando a la Capa 4: los logros y las estadísticas', () => {
+    expect(permanentes().sort()).toEqual(['compresionesSinAmbar', 'granosTotales', 'logros', 'mejorCorrida', 'tiempoTotal'])
+  })
+  it('el Colapso conserva además la Automatización y la estrella; la Fundición, el fuego', () => {
+    expect(conservadas('colapso').filter((k) => !permanentes().includes(k)).sort()).toEqual(['auto', 'automat', 'estrella'])
+    expect(conservadas('fundicion').filter((k) => !conservadas('colapso').includes(k))).toEqual(['fuego'])
   })
   it('la Compresión conserva casi todo; la Fundición, poco', () => {
     expect(conservadas('compresion').length).toBe(todas.length - 6)

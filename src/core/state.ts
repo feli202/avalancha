@@ -93,6 +93,9 @@ export interface State {
    * Bifurcaciones (pulido fase 7, core/bifurcaciones.ts): `hielo`, los nodos del lado de hielo; `fracEnf`, fracción del tiempo
    * enfriando en los últimos ~5 min (Glaciar). */
   fuego: { brasas: number; brasasTotales: number; fundiciones: number; nodos: string[]; repartos: number[][]; reparto: number; vidrio: Decimal; horno: Record<MejoraHorno, number>; vuelta: number; cargas: number[]; compras: Record<CompraEsquirla, number>; compresiones: number; ultimoInfinitoLog10: number; anterior: number; compro: boolean; soloEscarcha: boolean; hechos: string[]; tAct: number; tMax: number; temple: number; enfriando: boolean; pico: number; valle: number; alto: boolean; ciclos: number; refrigerante: number; optica: Record<PiezaOptica, number>; lupa: string; espejo: string; hielo: string[]; fracEnf: number }
+  /** Capa 4 (beta, capas/capa4/colapso.ts). `encendida`: entró a la Capa 4 (la Gravedad y el tope blando de la Arena corren solo así).
+   * `colapsos`: los hechos. `masa`: la Masa solar para gastar; `masaTotal`: la ganada en toda la partida (la que cuenta para la Gravedad). */
+  estrella: { encendida: boolean; colapsos: number; masa: number; masaTotal: number }
   /** Logros conseguidos que dan algo (recompensas.ts). Ningún reinicio los toca; al cargar salen de `Partida.logros`. */
   logros: string[]
   tiempoTotal: number
@@ -116,8 +119,8 @@ export const COMPRAS_AUTO = ['caudal', ...CFG1.colores.map((c) => c.id), 'cascad
  * beta (la interfaz no los muestra sin la marca); solo un interruptor, sin intervalo ni cantidad. */
 export const AUTOS_BETA = ['red', 'estratos_perm', 'estratos_pres', 'termostato', 'bifurcaciones', 'lupa']
 /** Todos los interruptores, en el orden del panel. `escarcha`: romperla (Deshielo); `escarcha_mejoras`: Deshielo automático (fuego);
- * `fundicion`: la Fundición automática (Memoria eterna). */
-export const AUTOS = [...COMPRAS_AUTO, 'compresion_auto', 'infinito', 'escarcha', 'escarcha_mejoras', 'fundicion', ...AUTOS_BETA]
+ * `fundicion`: la Fundición automática (Memoria eterna); `colapso`: el Colapso automático (Capa 4: lo da el Cromo, todavía nadie lo tiene). */
+export const AUTOS = [...COMPRAS_AUTO, 'compresion_auto', 'infinito', 'escarcha', 'escarcha_mejoras', 'fundicion', 'colapso', ...AUTOS_BETA]
 export type MejoraEscarcha = 'crecimiento' | 'brillo' | 'umbral'
 export type MejoraHorno = keyof typeof CFG3.horno.mejoras
 export type CompraEsquirla = 'geoda'
@@ -135,8 +138,8 @@ export const estadoInicial =(): State => ({
   mutaciones: { caudal: 0, colores: 0, expansion: 0, cascada: 0 },
   maxEnergia: new Decimal(0),
   coloresDesbloqueados: CFG1.colores.filter((c) => c.desbloqueo_log10 <= 0).length,
-  // fundir reinicia dos capas: solo si el jugador la prende; los de los estratos son de la beta: arrancan apagados y sin la marca nadie los prende
-  auto: Object.fromEntries(AUTOS.map((k) => [k, k !== 'fundicion' && !AUTOS_BETA.includes(k)])),
+  // fundir y colapsar reinician capas enteras: solo si el jugador las prende; los de los estratos son de la beta: arrancan apagados y sin la marca nadie los prende
+  auto: Object.fromEntries(AUTOS.map((k) => [k, k !== 'fundicion' && k !== 'colapso' && !AUTOS_BETA.includes(k)])),
   automat: {
     intervalo: Object.fromEntries(COMPRAS_AUTO.map((k) => [k, CFG1.automatizacion.intervalo_s])),
     cantidad: Object.fromEntries(COMPRAS_AUTO.map((k): [string, Cantidad] => [k, 0])),
@@ -161,6 +164,7 @@ export const estadoInicial =(): State => ({
     tAct: CFG3.temperatura.inicial, tMax: CFG3.temperatura.inicial, temple: 0,
     enfriando: false, pico: CFG3.temperatura.inicial, valle: CFG3.temperatura.inicial, alto: false, ciclos: 0, refrigerante: 0,
     optica: { lupa: 0, prisma: 0, espejo: 0, lente: 0 }, lupa: 'pila', espejo: '', hielo: [], fracEnf: 0 },
+  estrella: { encendida: false, colapsos: 0, masa: 0, masaTotal: 0 },
   logros: [],
   tiempoTotal: 0,
   tiempoInfinito: 0,

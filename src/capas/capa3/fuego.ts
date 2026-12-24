@@ -13,6 +13,7 @@ import { arranqueHitos, cristalesHito } from './hitos'
 import { fuerzaFuego, lupaX, ponerLupa, tEfectiva } from './optica'
 import { densidadHelada, glaciarX } from './bifurcaciones'
 import { bono, rebajado } from '../../core/recompensas'
+import { canal } from '../../core/gravedad'
 import { reiniciar } from '../../core/reinicios'
 import { type CompraEsquirla, type MejoraHorno, type State } from '../../core/state'
 
@@ -138,13 +139,14 @@ export function multBrasas(s: State) {
 export const vueltaRapida = (s: State) =>
   s.fuego.vuelta > 0 ? Math.min(tieneFuego(s, 'ruptura') ? PU.brasas.V_max + bono(s, 'v_max') : PU.brasas.V_max_sin_fusion, Math.max(1, 3600 / s.fuego.vuelta)) : 1
 /** Brasas = max(3 la primera, ⌊M_B × (log10 C / 308)^q × √(1 + Temple) × V⌋), q = 5,2 (×1,387 con Fusión, Ruptura II de fuego)
- * (pulido/brasas.md). Con los Cristales frenados en el tope da M_B; con Fusión del Infinito pasan de 1e308 y las Brasas escalan. */
+ * (pulido/brasas.md). Con los Cristales frenados en el tope da M_B; con Fusión del Infinito pasan de 1e308 y las Brasas escalan.
+ * En la Capa 4 las multiplica la Gravedad. */
 export function brasasAlFundir(s: State) {
   const mb = multBrasas(s), q = FU.brasas_exp * (tieneFuego(s, 'ruptura2') ? RF.ruptura2.brasas_exp_x : 1)
   const x = Math.min(300, Math.log10(mb) + q * Math.log10(Math.max(1, s.cristalesTotales.log10() / FU.brasas_desde_log10)) +
     0.5 * Math.log10(1 + s.fuego.temple) + Math.log10(vueltaRapida(s)) + Math.log10(bono(s, 'brasas_x')))
   const b = Math.floor(10 ** x + 1e-9) + bono(s, 'brasas')
-  return s.fuego.fundiciones ? b : Math.max(PU.brasas.primera_min, b)
+  return Math.floor((s.fuego.fundiciones ? b : Math.max(PU.brasas.primera_min, b)) * 10 ** canal(s, 'bras'))
 }
 
 /** Un nodo con fuego queda en nv4 (Violeta) para siempre: al fundir y al cargar (también partidas de antes de este arreglo). */
@@ -314,7 +316,8 @@ export const vidrioLog10 = (s: State) => !hornoEncendido(s) ? -Infinity
     s.fuego.horno.temperatura * Math.log10(HO.mejoras.temperatura.x) + Math.log10(1 + CFG3.motor.efecto.estratos_vidrio * calor(s, 'estratos')) +
     estratosLlenos(s) * Math.log10(RF.abismo.lleno_x) * fuerzaFuego(s, 'abismo') +
     PU.nodos.sedimento2.vidrio_log_por_eco * efectoRed(s, 'eco', 'p') * Math.max(0, s.cristalesTotales.log10()) * fuerzaFuego(s, 'sedimento2') +
-    PU.horno.vidrio_por_kK * Math.max(0, milesK(s)) // con calor alto el Horno funde más: × 10^(3 × (T actual − 300) / 1000)
+    PU.horno.vidrio_por_kK * Math.max(0, milesK(s)) + // con calor alto el Horno funde más: × 10^(3 × (T actual − 300) / 1000)
+    canal(s, 'vid') // la Gravedad (Capa 4)
 export const vidrioPorSegundo = (s: State) => (hornoEncendido(s) ? Decimal.pow10(vidrioLog10(s)) : new Decimal(0))
 /** El Vidrio sube todo el tiempo (también fuera de línea, con el dt que le dé offline). */
 export const fundirVidrio = (s: State, dt: number): State['fuego'] =>

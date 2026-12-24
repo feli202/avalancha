@@ -1,8 +1,8 @@
 // Estadísticas · Producción: Energía/s = F × (K × G) × V^D partida en factores, cada uno en log10 (así se suman).
 // Usa las fórmulas del núcleo; los factores con partes internas las traen en `partes`.
 import {
-  CFG1, CFG2, anillos, cascadaC, cascadaEf, mutEf, cascadaRel, caudal, cauceRel, densidad, efectoRed, empuje, factorCaudal, hayEstratos, impulso, multAnillos,
-  multCascada, multColor, mutacionesRel, presion, presionEstrato, valor, ecoLog10, aporteEscarcha, type State,
+  CFG1, CFG2, anillos, canal, cascadaC, cascadaEf, mutEf, cascadaRel, caudal, cauceRel, densidad, efectoRed, empuje, factorCaudal, hayEstratos, impulso, multAnillos,
+  multCascada, multColor, mutacionesRel, presion, presionEstrato, produccion, valor, ecoLog10, aporteEscarcha, type State,
 } from '../core'
 
 export interface Factor {
@@ -13,8 +13,14 @@ export interface Factor {
 }
 
 const lg = (x: number) => Math.log10(x)
+/** La misma partida sin la Capa 4: ni la Gravedad ni el tope blando. */
+const sinEstrella = (s: State): State => ({ ...s, estrella: { ...s.estrella, encendida: false } })
 
 export function desglose(s: State): Factor[] {
+  if (s.estrella.encendida) { // Capa 4: los de siempre y, aparte, todo lo que cambia la estrella (la Gravedad menos el tope blando)
+    const t = sinEstrella(s)
+    return [...desglose(t), { id: 'gravedad', log: s.granos > 0 ? produccion(s).log10() - produccion(t).log10() : 0 }]
+  }
   const F = CFG1.caudal, M = CFG1.mutaciones, H = CFG1.hito_colores
   const colores = s.colores.map((n, i) => ({
     id: CFG1.colores[i].id,
@@ -68,7 +74,9 @@ const valorDe = (partes: Parte[]): Valor => ({ log: partes.reduce((a, p) => a + 
  * null: la mejora muestra un número que no lleva multiplicadores de afuera (Mutación de Expansión y de Cascada). */
 export function valorMejora(s: State, id: string): Valor | null {
   const M = CFG1.mutaciones, rel = mutacionesRel(s), D1 = densidad(s) - 1
-  const conD = (partes: Parte[]) => { const l = valorDe(partes).log; return valorDe([...partes, { id: 'densidad', log: D1 * l, n: D1 + 1 }]) }
+  // La Gravedad (Capa 4) eleva la Energía/s entera. shortcut: no cuenta el tope blando de la Arena; sumarlo si se juega pasado 10^30.000 por color.
+  const g = canal(s, 'prod'), conG = (partes: Parte[]) => valorDe(g ? [...partes, { id: 'gravedad', log: g * valorDe(partes).log, n: 1 + g }] : partes)
+  const conD = (partes: Parte[]) => { const l = valorDe(partes).log; return conG([...partes, { id: 'densidad', log: D1 * l, n: D1 + 1 }]) }
   if (id === 'caudal') {
     const m = mutEf(s, 'caudal') * lg(M.caudal.por_nivel)
     return valorDe([
@@ -90,7 +98,7 @@ export function valorMejora(s: State, id: string): Valor | null {
   if (id === 'mut_caudal' || id === 'mut_colores') {
     const m = mutEf(s, id.slice(4) as 'caudal' | 'colores') * lg(M[id.slice(4) as 'caudal' | 'colores'].por_nivel)
     const p = [{ id: 'niveles', log: m }, { id: 'reliquia', log: m * rel }]
-    return id === 'mut_caudal' ? valorDe(p) : conD(p)
+    return id === 'mut_caudal' ? conG(p) : conD(p)
   }
   return null
 }
@@ -110,13 +118,17 @@ export function velocidadEstrato(s: State, k: number) {
 }
 
 // ---------- C8: log10 V por fuente (SPEC_CAPA1 §10, la tabla de §2) ----------
-export const FUENTES_V = ['colores', 'anillos', 'cascada', 'mutaciones', 'presion', 'eco', 'escarcha', 'reliquias', 'defectos'] as const
+export const FUENTES_V = ['colores', 'anillos', 'cascada', 'mutaciones', 'presion', 'eco', 'escarcha', 'reliquias', 'defectos', 'tope'] as const
 export interface FuenteV { id: (typeof FUENTES_V)[number]; log: number; partes?: Parte[] }
 
 /** log10 V partido por fuente; la suma es exactamente valor(s).log10(). Cada fuente se mide sin Defectos (ni reglas ni
  * recompensas); `defectos` es lo que cambian ellos (negativo si la regla en curso resta). `reliquias`: lo que suman las
  * engarzadas a V (Cauce a los colores, Cascada a c, Mutaciones a la de Colores; la de Caudal mueve F, no V). */
 export function desgloseV(s: State): FuenteV[] {
+  const t = sinEstrella(s)
+  return [...desgloseSinTope(t), { id: 'tope', log: s.estrella.encendida ? valor(s).log10() - valor(t).log10() : 0 }] // Capa 4: lo que frena el tope blando
+}
+function desgloseSinTope(s: State): FuenteV[] {
   const s0: State = { ...s, defectos: { completos: [], actual: '', reintento: {} } }
   const colores = s0.colores.reduce((a, n, i) => a + multColor(i, n).log10(), 0)
   const casc = multCascada(s0).log10(), c = cascadaC(s0), cR = s0.cascada >= 1 ? cascadaRel(s0) : 0
