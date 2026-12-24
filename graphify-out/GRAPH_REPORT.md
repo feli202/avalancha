@@ -1,17 +1,17 @@
-# Graph Report - Avalancha  (2026-12-21)
+# Graph Report - dazzling-turing-3b5dd4  (2026-12-23)
 
 ## Corpus Check
-- 356 files · ~379,650 words
+- 356 files · ~379,725 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 5 file(s) not represented in the graph (top: (none) 4, .bin 1)
+- Unclassified: 6 file(s) not represented in the graph (top: (none) 5, .bin 1)
 
 ## Summary
-- 3491 nodes · 10059 edges · 161 communities (147 shown, 14 thin omitted)
+- 3491 nodes · 10061 edges · 165 communities (150 shown, 15 thin omitted)
 - Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 363 edges (avg confidence: 0.92)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `a3671ba9`
+- Built from commit: `6cb7f65b`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -62,7 +62,7 @@
 - compresion.md
 - red.ts
 - banda
-- capturas-2.0.mjs
+- deserializar
 - motorPagina.ts
 - automatizacion.test.ts
 - optica.test.ts
@@ -72,16 +72,16 @@
 - bifurcaciones.ts
 - tick
 - pase.test.ts
-- ref_node_path
+- capturas-capa2.mjs
 - TIPOS
 - Capa 1 · Interfaz de la Arena
 - tope.ts
 - abiertos
 - historial.ts
 - capturas-itch.mjs
-- Beta.svelte
+- Capas.svelte
 - PopComunidad.svelte
-- Temple.svelte
+- capturas-motor.mjs
 - capturas-limpieza.mjs
 - capturas-motor-pagina.mjs
 - lienzo.ts
@@ -121,7 +121,7 @@
 - hitos_fundicion.test.ts
 - capturas-visual.mjs
 - cursores.mjs
-- main.ts
+- Opciones.svelte
 - capturas-ios-app.mjs
 - partida50.mjs
 - estratos.ts
@@ -147,7 +147,7 @@
 - Índice de la documentación
 - Temperatura, Motor de Brasas y reparto del calor
 - capa2/config.ts
-- exportar
+- migraciones.test.ts
 - Ritmo, balance e implementación
 - Capa 2 · Estratos
 - Balance
@@ -158,7 +158,7 @@
 - Pulido · Hitos de Fundición y autocompradores de la Capa 2
 - Ritmo, balance e implementación
 - La Red de fuego
-- defectos_cargas.md
+- Capa 2 · Defectos
 - Pulido · Bifurcaciones fuego o hielo
 - comprobar.sh
 - miniPila
@@ -176,6 +176,10 @@
 - README.md
 - nebulosa_constelacion.md
 - espacio_tiempo.md
+- Capa 2 · Interfaz de Cristalización
+- Capa 2 · Red
+- El Horno y el Vidrio
+- planetas.md
 
 ## God Nodes (most connected - your core abstractions)
 1. `estadoInicial()` - 105 edges
@@ -216,23 +220,23 @@
 - 4-file cycle: `src/capas/capa1/formulas.ts -> src/capas/capa2/escarcha.ts -> src/capas/capa3/fuego.ts -> src/capas/capa3/hitos.ts -> src/capas/capa1/formulas.ts`
 - 5-file cycle: `src/capas/capa1/formulas.ts -> src/capas/capa2/escarcha.ts -> src/capas/capa2/estratos.ts -> src/capas/capa3/fuego.ts -> src/capas/capa3/hitos.ts -> src/capas/capa1/formulas.ts`
 
-## Communities (161 total, 14 thin omitted)
+## Communities (165 total, 15 thin omitted)
 
 ### Community 0 - "Defectos.svelte"
 Cohesion: 0.08
 Nodes (39): cargaHecha(), cargasAbiertas(), falta(), puedeEntrar(), volverCon(), entrarDefecto(), cfgRq(), COLOR (+31 more)
 
 ### Community 1 - "guardado.ts"
-Cohesion: 0.11
-Nodes (20): CLAVE, CODIGO_BETA, COPIA_CADA_MS, COPIA_TOPE, COPIAS, dec(), importar(), leerCopias() (+12 more)
+Cohesion: 0.12
+Nodes (19): Almacen, cargar(), CLAVE, COPIA_CADA_MS, COPIA_TOPE, COPIAS, dec(), exportar() (+11 more)
 
 ### Community 2 - "pase.test.ts"
-Cohesion: 0.11
-Nodes (25): Puerta de la beta (fase 1B), Almacen, BETA_ABIERTA, codigoValido(), COPIA_ANTES_BETA, entrarBeta(), hashCodigo(), leerAntesDeBeta() (+17 more)
+Cohesion: 0.12
+Nodes (24): Puerta de la beta (fase 1B), BETA_ABIERTA, codigoValido(), COPIA_ANTES_BETA, entrarBeta(), hashCodigo(), leerAntesDeBeta(), normalizarCodigo() (+16 more)
 
 ### Community 3 - "guardado.ts"
-Cohesion: 0.13
-Nodes (19): esBifurcacion(), brasasEsquirlaFuego(), tVieja(), campoInvalido(), contadores(), deserializar(), leerMarca(), mismaForma() (+11 more)
+Cohesion: 0.19
+Nodes (13): esBifurcacion(), brasasEsquirlaFuego(), tVieja(), campoInvalido(), Plano, deDec(), ent(), pos() (+5 more)
 
 ### Community 4 - "Avalancha — Guía Capa 4"
 Cohesion: 0.08
@@ -251,8 +255,8 @@ Cohesion: 0.09
 Nodes (49): costoCascada(), costoCaudal(), costoColor(), costoMutacion(), curva(), energiaPorGrano(), Exp, expCascada (+41 more)
 
 ### Community 8 - "Opciones.svelte"
-Cohesion: 0.03
-Nodes (94): brillo, { lista }, ESCENAS, paletaBase(), EFECTOS, FONDOS, MARCOS, PALETAS (+86 more)
+Cohesion: 0.05
+Nodes (51): brillo, { lista }, ESCENAS, paletaBase(), capasAyuda(), GRANOS, { id }, activa (+43 more)
 
 ### Community 9 - "core/index.ts"
 Cohesion: 0.09
@@ -260,19 +264,19 @@ Nodes (24): break_infinity.js, vitest, CFG1, Config1, Curva, MUTACIONES, MutId, 
 
 ### Community 10 - "juego.svelte.ts"
 Cohesion: 0.05
-Nodes (66): Guías, Cómo quedó la Ignición (fase 10, solo en la beta), enInfinito(), MarcaBeta, instantanea(), avisoActivo(), uiMs(), accion() (+58 more)
+Nodes (61): Guías, Cómo quedó la Ignición (fase 10, solo en la beta), enInfinito(), MarcaBeta, instantanea(), avisoActivo(), uiMs(), a (+53 more)
 
 ### Community 11 - "strings/index.ts"
 Cohesion: 0.05
-Nodes (44): Fuego, placas y vibración en WebGL2 (2026-11-29, solo con la marca de beta), Modo ahorro de batería (Ajustes → Juego, `ajustes.bateria`), Reglas vigentes, Rendimiento y batería, Resultado medido (2026-11-23, CPU total vs. antes), svelte, requisitoSector(), MARCAS (+36 more)
+Nodes (40): MARCAS, max, s, teq, lista, hayTermo, prox, s (+32 more)
 
 ### Community 12 - "Red.svelte"
 Cohesion: 0.04
 Nodes (53): aDibujo(), ancho, ARG_FUEGO, ARG_HIELO, arrastro, bajar(), bifurca, caja (+45 more)
 
 ### Community 13 - "Instalar.svelte"
-Cohesion: 0.07
-Nodes (35): PWA (`public/manifest.webmanifest`), enApp(), enIframe, esMovil(), EventoInstalar, instalar, leer(), marcarOfrecida() (+27 more)
+Cohesion: 0.05
+Nodes (46): enApp(), enIframe, EventoInstalar, instalar, leer(), marcarOfrecida(), pedirInstalacion(), Plataforma (+38 more)
 
 ### Community 14 - "sonido.ts"
 Cohesion: 0.05
@@ -299,12 +303,12 @@ Cohesion: 0.07
 Nodes (32): armada, casilleros, celda(), color(), COLORES, conAnimacion(), conocidas, deFuego (+24 more)
 
 ### Community 21 - "package.json"
-Cohesion: 0.08
-Nodes (27): dependencies, break_infinity.js@^2.2.0, @fontsource/space-grotesk@^5.3.0, devDependencies, playwright-core@^1.65.1, svelte@^5.57.3, @sveltejs/vite-plugin-svelte@^7.3.1, typescript@^7.0.2 (+19 more)
+Cohesion: 0.06
+Nodes (37): dependencies, break_infinity.js@^2.2.0, @fontsource/space-grotesk@^5.3.0, devDependencies, playwright-core@^1.65.1, svelte@^5.57.3, @sveltejs/vite-plugin-svelte@^7.3.1, typescript@^7.0.2 (+29 more)
 
 ### Community 22 - "Capas.svelte"
 Cohesion: 0.07
-Nodes (28): Cómo quedó (fase 3, solo en la beta), La Fundición, alCuerpo(), { arena = false }, confirmar(), descargar(), fundir(), preguntar (+20 more)
+Nodes (30): Cómo quedó (fase 3, solo en la beta), La Fundición, alCuerpo(), { arena = false }, confirmar(), descargar(), fundir(), preguntar (+22 more)
 
 ### Community 23 - "Automatizacion.svelte"
 Cohesion: 0.06
@@ -343,8 +347,8 @@ Cohesion: 0.10
 Nodes (25): ALTO, ANCHO, BANDAS, FONDO, HORNO, PARED, PORO, ROCA (+17 more)
 
 ### Community 32 - "App.svelte"
-Cohesion: 0.09
-Nodes (18): alInf, alta, arrastre, comp, conFundir, def, entrando, fin (+10 more)
+Cohesion: 0.08
+Nodes (24): accion(), alInf, alta, arrastre, comp, conFundir, def, entrando (+16 more)
 
 ### Community 33 - "Estadisticas.svelte"
 Cohesion: 0.06
@@ -363,8 +367,8 @@ Cohesion: 0.21
 Nodes (8): capicua(), contadoresVacios(), monocromo(), num(), transicion(), Vigia, volviste(), vigia()
 
 ### Community 39 - "hitos_autocompradores.md"
-Cohesion: 0.12
-Nodes (11): Escarcha eterna (Frío con fuego), Fase 11 (auditoría), El Horno y el Vidrio, Mejoras del Horno (con Vidrio; el nivel L cuesta 10^(c0 + paso·L + cub·L³/6), redondeado al exponente entero), Antes de empezar: migración de partidas, Pulido · Defectos con giro, Pulido · Limpieza, Pulido · El Motor: la página de la capa (+3 more)
+Cohesion: 0.13
+Nodes (10): Carga 1 permanente con Fallas (2026-11-30, beta), Defectos con 5 cargas, Escarcha eterna (Frío con fuego), Fase 11 (auditoría), Antes de empezar: migración de partidas, Pulido · Defectos con giro, Pulido · Limpieza, Pulido · El Motor: la página de la capa (+2 more)
 
 ### Community 40 - "ayudaCapas.ts"
 Cohesion: 0.09
@@ -372,15 +376,15 @@ Nodes (24): Iconos y paneles, CARGAS, DEFECTOS_11, HITOS, HITOS_HECHOS, LISTA_HI
 
 ### Community 42 - "Pila.svelte"
 Cohesion: 0.05
-Nodes (46): Puñado, bajar(), cajaAlto, cajaAncho, colorLluvia, comp, dedos, dibujarMarco() (+38 more)
+Nodes (52): Puñado, bajar(), cajaAlto, cajaAncho, colorLluvia, comp, dedos, dibujarMarco() (+44 more)
 
 ### Community 43 - "json"
 Cohesion: 0.05
 Nodes (17): AS, caliente(), P, PH, A, caso(), cortar(), Fin (+9 more)
 
 ### Community 44 - "compresion.md"
-Cohesion: 0.11
-Nodes (14): Abandono y reintento, Capa 2 · Defectos, Cómo se calibraron las metas, Cómo se ve, Reglas generales, Balance (2026-11-25), Capa 2 · Escarcha, Pantalla (+6 more)
+Cohesion: 0.21
+Nodes (4): Balance (2026-11-25), Capa 2 · Escarcha, Pantalla, Progreso fuera de línea (las dos capas)
 
 ### Community 45 - "red.ts"
 Cohesion: 0.18
@@ -390,9 +394,9 @@ Nodes (22): 2026-11-30, bajoHielo(), comprar(), oculto(), pulso(), vistas, abier
 Cohesion: 0.24
 Nodes (5): armarMuro(), banda(), capacidad(), Embudo, esPoro()
 
-### Community 47 - "capturas-2.0.mjs"
-Cohesion: 0.18
-Nodes (10): abrir(), CEL, cristal(), errores, espera(), grabar(), IR, PC (+2 more)
+### Community 47 - "deserializar"
+Cohesion: 0.16
+Nodes (14): Cuándo y cómo, Guardado, Pase de partida (itch.io → GitHub Pages, Safari → app instalada), Qué guarda la Capa 2, Versiones y migraciones (refactor-escalable), Antes del 2026-11-30, redConFuego(), completar() (+6 more)
 
 ### Community 48 - "motorPagina.ts"
 Cohesion: 0.09
@@ -427,20 +431,20 @@ Cohesion: 0.09
 Nodes (53): Automatización (de todo el juego), Panel, Qué se desbloquea, autoActivo(), autoDisponible(), comprimir(), encenderTodo(), puedeComprimir() (+45 more)
 
 ### Community 56 - "pase.test.ts"
-Cohesion: 0.11
-Nodes (24): aB64(), codificarPase(), deB64(), decodificarPase(), ErrorPase, FalloPase, fnv(), LARGO_MAX_URL (+16 more)
+Cohesion: 0.18
+Nodes (15): aB64(), codificarPase(), deB64(), decodificarPase(), ErrorPase, FalloPase, fnv(), LARGO_MAX_URL (+7 more)
 
-### Community 57 - "ref_node_path"
-Cohesion: 0.11
-Nodes (16): cdp(), edge, errores, ev(), foto(), pend, [url, out], ws (+8 more)
+### Community 57 - "capturas-capa2.mjs"
+Cohesion: 0.24
+Nodes (8): cdp(), edge, errores, ev(), foto(), pend, [url, out], ws
 
 ### Community 58 - "TIPOS"
 Cohesion: 0.25
 Nodes (9): migrarRelicario(), MODOS, TIPOS, Pieza, leerRelicario(), ent(), foto(), leer() (+1 more)
 
 ### Community 59 - "Capa 1 · Interfaz de la Arena"
-Cohesion: 0.11
-Nodes (17): Capa 1 · Interfaz de la Arena, Debug (solo `import.meta.env.DEV`), Distribución, Inicio, Logros, Revelado progresivo (`revelado` en config), Tienda, Capa 2 · Interfaz de Cristalización (+9 more)
+Cohesion: 0.14
+Nodes (12): Capa 1 · Interfaz de la Arena, Debug (solo `import.meta.env.DEV`), Distribución, Inicio, Logros, Revelado progresivo (`revelado` en config), Tienda, Accesibilidad (+4 more)
 
 ### Community 60 - "tope.ts"
 Cohesion: 0.26
@@ -458,17 +462,17 @@ Nodes (12): contarAvalancha(), Corrida, historialVacio(), limpiarHistorial(), lo
 Cohesion: 0.19
 Nodes (17): cargar(), cdp(), clip, crudas, [dev, prod, out], edge, entrar(), errores (+9 more)
 
-### Community 64 - "Beta.svelte"
-Cohesion: 0.11
-Nodes (21): finCapa2(), DISCORD, GOATCOUNTER, ITCH, MAIL, SITIO, desdeFoto(), RADIO_MIN (+13 more)
+### Community 64 - "Capas.svelte"
+Cohesion: 0.05
+Nodes (42): Fuego, placas y vibración en WebGL2 (2026-11-29, solo con la marca de beta), PWA (`public/manifest.webmanifest`), Modo ahorro de batería (Ajustes → Juego, `ajustes.bateria`), Reglas vigentes, Rendimiento y batería, Resultado medido (2026-11-23, CPU total vs. antes), svelte, finCapa2() (+34 more)
 
 ### Community 65 - "PopComunidad.svelte"
 Cohesion: 0.26
 Nodes (13): AvisoComunidad, avisoVacio(), CADA_S, contar(), leerAviso(), mostrado(), seg(), toca() (+5 more)
 
-### Community 66 - "Temple.svelte"
-Cohesion: 0.10
-Nodes (20): { chico = false }, enf, f, modo(), n2(), puede, s, teq (+12 more)
+### Community 66 - "capturas-motor.mjs"
+Cohesion: 0.21
+Nodes (9): cdp(), edge, errores, ev(), foto(), pend, [url, out, W = '1366', H = '768', brasas = '1500', nodos = 'estratos,frio,engarces'], vib() (+1 more)
 
 ### Community 67 - "capturas-limpieza.mjs"
 Cohesion: 0.19
@@ -535,8 +539,8 @@ Cohesion: 0.19
 Nodes (15): COLOR_CSS, activas, caidos, clic(), cola, derrumbar(), derrumbes, encolar() (+7 more)
 
 ### Community 84 - "ref_node_fs"
-Cohesion: 0.07
-Nodes (22): abrir(), errores, espera(), [modo, url, dirPartidas, out], PANTALLAS, cdp(), edge, errores (+14 more)
+Cohesion: 0.11
+Nodes (13): abrir(), errores, espera(), [modo, url, dirPartidas, out], PANTALLAS, clips(), cdp(), edge (+5 more)
 
 ### Community 85 - "capturas-defectos.mjs"
 Cohesion: 0.20
@@ -619,19 +623,19 @@ Cohesion: 0.21
 Nodes (9): cdp(), edge, errores, ev(), foto(), medidas(), pend, [url, out] (+1 more)
 
 ### Community 105 - "cursores.mjs"
-Cohesion: 0.18
-Nodes (9): archivo, BRILLO, edge, MATERIALES, pend, perfil, piezas, svg() (+1 more)
+Cohesion: 0.10
+Nodes (17): cdp(), edge, errores, ev(), foto(), pend, [url, out], ws (+9 more)
 
-### Community 106 - "main.ts"
-Cohesion: 0.26
-Nodes (8): escucharInstalacion(), anotar(), errores, escucharErrores(), actualizar(), revisar(), version, vigilarVersion()
+### Community 106 - "Opciones.svelte"
+Cohesion: 0.05
+Nodes (45): escucharInstalacion(), REDES, anotar(), errores, escucharErrores(), borrarPartida(), reemplazarPartida(), volverDeLaBeta() (+37 more)
 
 ### Community 107 - "capturas-ios-app.mjs"
 Cohesion: 0.24
 Nodes (9): [app, out], c(), clic(), edge, errores, ev(), foto(), pend (+1 more)
 
 ### Community 108 - "partida50.mjs"
-Cohesion: 0.22
+Cohesion: 0.20
 Nodes (8): cdp(), errores, ev(), foto(), pend, t0, [url, out, W = '1280', H = '720'], ws
 
 ### Community 109 - "estratos.ts"
@@ -644,7 +648,7 @@ Nodes (10): disolverSel(), pulirSel(), costoPulido(), costoPulidoLog10(), disolv
 
 ### Community 111 - "formato"
 Cohesion: 0.08
-Nodes (33): esq(), Moneda, Via, corre(), cuanto(), monedas, mueve, ritmo() (+25 more)
+Nodes (35): esq(), requisitoSector(), Moneda, Via, corre(), cuanto(), monedas, mueve (+27 more)
 
 ### Community 112 - "apretarNodo"
 Cohesion: 0.29
@@ -683,8 +687,8 @@ Cohesion: 0.22
 Nodes (4): NODOS_FUEGO, enTope(), MARCA, SIM
 
 ### Community 122 - "esBeta"
-Cohesion: 0.07
-Nodes (32): Avalancha — instrucciones para Claude Code, Comandos (en esta máquina es `python`, no `python3`), Cómo ubicarte (ahorrá créditos), Dónde está cada cosa, graphify, Reglas, Los 7 principios, Pulido de la Capa 3 · Principios (+24 more)
+Cohesion: 0.08
+Nodes (24): Avalancha — instrucciones para Claude Code, Comandos (en esta máquina es `python`, no `python3`), Cómo ubicarte (ahorrá créditos), Dónde está cada cosa, graphify, Reglas, Los 7 principios, Pulido de la Capa 3 · Principios (+16 more)
 
 ### Community 123 - "fraccionAngulo"
 Cohesion: 0.29
@@ -722,9 +726,9 @@ Nodes (7): Cómo quedó la Temperatura (fase 3, beta), El Motor de Brasas, El re
 Cohesion: 0.50
 Nodes (3): Config2, Defecto, Nodo
 
-### Community 132 - "exportar"
-Cohesion: 0.47
-Nodes (6): exportar(), copiarPartida(), entrarALaBeta(), partidaActual(), alExportar(), alReportar()
+### Community 132 - "migraciones.test.ts"
+Cohesion: 0.32
+Nodes (4): LIMPIEZAS, Migracion, MIGRACIONES, migrar()
 
 ### Community 133 - "Ritmo, balance e implementación"
 Cohesion: 0.40
@@ -766,6 +770,10 @@ Nodes (4): Plan de implementación, Reglas de balance, Ritmo, balance e implemen
 Cohesion: 0.50
 Nodes (4): Cómo quedó el aspecto (fase 4, beta), Fase 6 (beta), Fase 7 (beta), La Red de fuego
 
+### Community 143 - "Capa 2 · Defectos"
+Cohesion: 0.40
+Nodes (5): Abandono y reintento, Capa 2 · Defectos, Cómo se calibraron las metas, Cómo se ve, Reglas generales
+
 ### Community 144 - "Pulido · Bifurcaciones fuego o hielo"
 Cohesion: 0.67
 Nodes (3): Cómo se abren, Nodos que se fusionan o cambian, Pulido · Bifurcaciones fuego o hielo
@@ -806,14 +814,22 @@ Nodes (3): Avalancha — Capa 4: Vacío (diseño), Cómo se entrelaza todo, Resu
 Cohesion: 0.50
 Nodes (3): Cómo se consigue un elemento, Las familias tienen una regla (y enseñan química real), Nucleosíntesis: la tabla periódica
 
+### Community 161 - "Capa 2 · Interfaz de Cristalización"
+Cohesion: 0.40
+Nodes (5): Capa 2 · Interfaz de Cristalización, En la Arena con la Capa 2, Estética helada (`hielo.css`), Momentos, Navegación
+
+### Community 162 - "Capa 2 · Red"
+Cohesion: 0.40
+Nodes (5): Capa 2 · Red, Costos (log10 de Cristales), Cómo se ve, Forma, Nodos
+
 ## Knowledge Gaps
-- **14 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **15 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `vitest` connect `core/index.ts` to `Defectos.svelte`, `guardado.ts`, `pase.test.ts`, `guardado.ts`, `capa2/defectos.ts`, `Opciones.svelte`, `strings/index.ts`, `sonido.ts`, `capa3/fuego.ts`, `guias_capa3.test.ts`, `package.json`, `Automatizacion.svelte`, `Tienda.svelte`, `Escarcha.svelte`, `snapshots.mjs`, `serializar`, `balance_capa3.test.ts`, `estratosLienzo.ts`, `CFG`, `ayudaCapas.ts`, `Pila.svelte`, `motorPagina.ts`, `automatizacion.test.ts`, `optica.test.ts`, `desglose.ts`, `RelicarioResumen.svelte`, `bifurcaciones.ts`, `tick`, `pase.test.ts`, `historial.ts`, `PopComunidad.svelte`, `lienzo.ts`, `pila.worker.ts`, `motorFuego.ts`, `relicario.test.ts`, `ref_node_fs`, `mantener.test.ts`, `estadoInicial`, `seleccion.test.ts`, `hitos_fundicion.test.ts`, `estratos.ts`, `anillo3.test.ts`, `motor.test.ts`, `rafaga.test.ts`, `fuego.test.ts`, `botones_capa.test.ts`, `sectores.ts`?**
-  _High betweenness centrality (0.145) - this node is a cross-community bridge._
+- **Why does `vitest` connect `core/index.ts` to `Defectos.svelte`, `guardado.ts`, `pase.test.ts`, `guardado.ts`, `capa2/defectos.ts`, `Opciones.svelte`, `sonido.ts`, `capa3/fuego.ts`, `guias_capa3.test.ts`, `package.json`, `Automatizacion.svelte`, `Tienda.svelte`, `Escarcha.svelte`, `snapshots.mjs`, `serializar`, `balance_capa3.test.ts`, `estratosLienzo.ts`, `CFG`, `ayudaCapas.ts`, `Pila.svelte`, `motorPagina.ts`, `automatizacion.test.ts`, `optica.test.ts`, `desglose.ts`, `RelicarioResumen.svelte`, `bifurcaciones.ts`, `tick`, `pase.test.ts`, `historial.ts`, `Capas.svelte`, `PopComunidad.svelte`, `lienzo.ts`, `pila.worker.ts`, `motorFuego.ts`, `relicario.test.ts`, `ref_node_fs`, `mantener.test.ts`, `estadoInicial`, `seleccion.test.ts`, `hitos_fundicion.test.ts`, `estratos.ts`, `anillo3.test.ts`, `motor.test.ts`, `rafaga.test.ts`, `fuego.test.ts`, `botones_capa.test.ts`, `migraciones.test.ts`, `sectores.ts`?**
+  _High betweenness centrality (0.144) - this node is a cross-community bridge._
 - **Are the 3 inferred relationships involving `estadoInicial()` (e.g. with `2. Deuda conocida (por gravedad)` and `Versiones y migraciones (refactor-escalable)`) actually correct?**
   _`estadoInicial()` has 3 INFERRED edges - model-reasoned connections that need verification._
 - **Should `Defectos.svelte` be split into smaller, more focused modules?**
@@ -823,6 +839,6 @@ _Questions this graph is uniquely positioned to answer:_
 - **Are the 5 inferred relationships involving `deserializar()` (e.g. with `2. Deuda conocida (por gravedad)` and `Versiones y migraciones (refactor-escalable)`) actually correct?**
   _`deserializar()` has 5 INFERRED edges - model-reasoned connections that need verification._
 - **Should `guardado.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.10685483870967742 - nodes in this community are weakly interconnected._
-- **Why does `autoDisponible()` connect `tick` to `core/index.ts`, `juego.svelte.ts`, `strings/index.ts`, `capa3/fuego.ts`, `Estratos.svelte`, `Automatizacion.svelte`, `Tienda.svelte`, `Escarcha.svelte`, `App.svelte`, `ComoFunciona.svelte`, `motorPagina.ts`, `automatizacion.test.ts`, `optica.test.ts`, `desglose.ts`, `estadoInicial`, `hitos_fundicion.test.ts`, `estratos.ts`?**
+  _Cohesion score 0.12473118279569892 - nodes in this community are weakly interconnected._
+- **Why does `do_shop()` connect `sim_capa2.py` to `tick`?**
   _High betweenness centrality (0.046) - this node is a cross-community bridge._
