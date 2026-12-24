@@ -7,6 +7,7 @@ import { CFG4, type MejoraEspacio } from './config'
 
 const M = CFG4.mejoras
 export const MEJORAS_ESPACIO: MejoraEspacio[] = ['pozo_dura', 'pozo_recarga', 'pozo_fuerza', 'luz', 'tiempo', 'suelta']
+// Las de la Criticalidad y la Antiarena se compran con las mismas funciones; sus listas, en criticalidad.ts y antiarena.ts.
 export const hayMejoraEspacio = (s: State, k: MejoraEspacio) => tieneElemento(s, M[k].con)
 export const costoEspacio = (k: MejoraEspacio, nivel: number) => M[k].c0 * M[k].x ** nivel
 /** No queda nada para mejorar: en su máximo o, las dos del pulso, con el Pozo activo siempre. */
@@ -22,6 +23,7 @@ export function mejorarEspacio(s: State, k: MejoraEspacio): State {
 export function avanzarEspacio(s: State, dt: number): State {
   if (!hayPozo(s)) return s
   const e = s.estrella.espacio, { dura, recarga } = pulsoPozo(s)
-  const guardado = hayTiempo(s) ? Math.min(techoTiempo(s), e.guardado + segundosActivos(s, dt) * CFG4.tiempo.por_s) : 0
+  const juntando = segundosActivos(s, dt) - segundosActivos(s, Math.min(dt, s.estrella.antiarena.centro)) // con el centro vacío (implosión) no se guarda
+  const guardado = hayTiempo(s) ? Math.min(techoTiempo(s), e.guardado + juntando * CFG4.tiempo.por_s) : 0
   return { ...s, estrella: { ...s.estrella, espacio: { ...e, reloj: (e.reloj + dt) % (dura + recarga), guardado } } }
 }

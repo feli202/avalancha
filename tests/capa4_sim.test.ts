@@ -2,6 +2,7 @@
 import Decimal from 'break_infinity.js'
 import { describe, expect, it } from 'vitest'
 import {
+  avanzarGigantes, espera, implosionar, puedeImplosionar, rebobinar, tamano,
   costoEspacio, estadoPozo, picoDe, pulsoPozo, soltarTiempo, techoTiempo, type MejoraEspacio,
   MEJORAS_ADENTRO, MEJORAS_VACIO, comprarAdentro, costoAdentroLog10, costoVacio, entrarVacio, fuerzaVacio, mejorarVacio, precisionPi, salirVacio, type MejoraAdentro,
   PLANETAS, acomodarOrbitas, cometaCerca, nivelPlaneta, nivelReliquia, periodoOrbita, planetas, resonancias, velocidadPlaneta,
@@ -111,9 +112,10 @@ describe('contra sim_capa4.py', () => {
   it('el Vacío: misma energía de la visita, mismos Radianes, decimales, mejoras y bonus de afuera', () => {
     for (const c of REF.costosVacio) cerca(costoAdentroLog10(c.k as MejoraAdentro, c.nivel), c.log10)
     for (const c of REF.vacio) {
-      const estrella: State['estrella'] = { ...i0.estrella, encendida: true, masaTotal: 5e4, elementos: c.z, estelar: c.estelar, cometa: 1e3, espacio: { ...i0.estrella.espacio, guardado: c.guardado }, vacio: { ...i0.estrella.vacio, cifras: c.cifras, mejoras: c.mejoras, radTotal: c.radTotal, record: c.record } }
+      const estrella: State['estrella'] = { ...i0.estrella, encendida: true, masaTotal: 5e4, elementos: c.z, estelar: c.estelar, cometa: 1e3, espacio: { ...i0.estrella.espacio, guardado: c.guardado, niveles: { ...i0.estrella.espacio.niveles, criticalidad: c.criticalidad, papel: 1 } }, antiarena: { ...i0.estrella.antiarena, antigranos: c.implota ? CFG4.antiarena.implosion : 0 }, vacio: { ...i0.estrella.vacio, cifras: c.cifras, mejoras: c.mejoras, radTotal: c.radTotal, record: c.record } }
       let s = entrarVacio({ ...i0, estrella })
       cerca(fuerzaVacio(s), c.fuerza)
+      if (c.implota) s = implosionar(s)
       for (let t = 0; t < c.tau; t += 5) { // como el bot: de a 5 s, y compra lo más barato apenas alcanza
         s = tick(s, 5)
         for (;;) {
@@ -124,6 +126,7 @@ describe('contra sim_capa4.py', () => {
         }
       }
       cerca(s.estrella.vacio.total, c.energia); cerca(precisionPi(s), c.precision)
+      cerca(s.estrella.criticalidad.visita, c.despues.gigantes); expect(s.estrella.antiarena.antigranos).toBe(c.despues.antigranos)
       s = salirVacio(soltarTiempo(s)) // el bot suelta al salir; sin el Cloro no hay nada que soltar
       for (;;) {
         const n = s.estrella.vacio.mejoras, k = [...MEJORAS_VACIO].sort((a, b) => costoVacio(a, n[a]) - costoVacio(b, n[b]))[0], b = mejorarVacio(s, k)
@@ -140,7 +143,7 @@ describe('contra sim_capa4.py', () => {
     for (const c of REF.costosEspacio) { cerca(costoEspacio(c.k as MejoraEspacio, c.nivel), c.costo); expect(CFG4.mejoras[c.k as MejoraEspacio].max).toBe(c.max) }
     for (const c of REF.suelta) cerca(picoDe(c.s), c.pico)
     for (const c of REF.espacio) {
-      const en = (reloj: number): State => ({ ...i0, estrella: { ...i0.estrella, encendida: true, masaTotal: 1e5, elementos: c.z, cometa: 1e3, espacio: { reloj, guardado: 0, niveles: { ...c.niveles, suelta: 0 } } } })
+      const en = (reloj: number): State => ({ ...i0, estrella: { ...i0.estrella, encendida: true, masaTotal: 1e5, elementos: c.z, cometa: 1e3, espacio: { reloj, guardado: 0, niveles: { ...i0.estrella.espacio.niveles, ...c.niveles } } } })
       const p = pulsoPozo(en(0))
       cerca(p.dura, c.dura); cerca(p.recarga, c.recarga); cerca(techoTiempo(en(0)), c.techo)
       for (const [t, activo] of c.activo as [number, boolean][]) {
@@ -148,6 +151,28 @@ describe('contra sim_capa4.py', () => {
         expect([t, estadoPozo(s).activo]).toEqual([t, activo])
         for (const k of ['prod', 'T', 'fus'] as const) cerca(canal(s, k), (activo ? c.prendido : c.apagado)[k])
       }
+    }
+  })
+  it('la Criticalidad: caen las mismas gigantes, del mismo tamaño, y la implosión trae la que sigue', () => {
+    for (const c of REF.gigantes) { cerca(espera(c.n), c.espera); cerca(tamano(c.n), c.tamano) }
+    for (const c of REF.criticalidad) {
+      let s: State = { ...i0, estrella: { ...i0.estrella, encendida: true, masaTotal: 1e5, elementos: c.z, cometa: 1e3, espacio: { ...i0.estrella.espacio, reloj: 100, niveles: { ...i0.estrella.espacio.niveles, criticalidad: c.nivel, papel: 1 } } } }
+      for (const p of c.pasos) {
+        s = avanzarGigantes(s, p.dt)
+        expect(puedeImplosionar(s)).toBe(p.implosiono)
+        s = implosionar(s)
+        const { criticalidad: k, antiarena: a } = s.estrella
+        expect([k.n, a.antigranos]).toEqual([p.n, p.antigranos])
+        cerca(k.falta, p.falta, 1e-6); cerca(k.vuelta, p.vuelta); cerca(a.centro, p.centro); cerca(canal(s, 'masa'), p.masa)
+      }
+    }
+  })
+  it('Rebobinar: las mismas Brasas, solas y con Memoria cósmica', () => {
+    for (const c of REF.rebobinar) {
+      const s: State = { ...i0, estrella: { ...i0.estrella, encendida: true, elementos: 21, estelar: c.estelar, brasasAntes: c.brasasAntes, antiarena: { ...i0.estrella.antiarena, antigranos: c.antigranos }, espacio: { ...i0.estrella.espacio, niveles: { ...i0.estrella.espacio.niveles, rebobinar: c.nivel } } } }
+      const r = rebobinar(s)
+      expect([r !== s, r.estrella.antiarena.antigranos]).toEqual([c.si, c.quedan])
+      cerca(brasasMemoria(r), c.brasas)
     }
   })
   it('el config tiene los 26, con su mínima, sus minutos y su costo', () => {

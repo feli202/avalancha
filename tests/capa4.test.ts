@@ -52,7 +52,8 @@ describe('guardado: partidas de antes de la Capa 4', () => {
     const s: State = { ...entrarCapa4(enIgnicion(true).estado), estrella: { encendida: true, colapsos: 3, masa: 40, masaTotal: 310, elementos: 7, fusion: 0.4, tRecord: 12000, tVuelta: 6100, neb: 2.5, nebulosa: { condensacion: 2, brillo: 1, acrecion: 0 },
       telescopio: { espejo: 1, placa: 0 }, estelar: ['ruptura', 'mutacion_plus'], tipo: 'enana', tipoProximo: 'gigante', brasasAntes: 4e9,
       orbitas: { cauce: { xp: 7200, radio: 1 }, cascada: { xp: 300, radio: 1.59 }, mutaciones: { xp: 0, radio: 4 } }, hereda: { cauce: 0, cascada: 3, mutaciones: 1 }, cometa: 0, gemelo: 'cascada',
-      espacio: { reloj: 41, guardado: 0, niveles: { pozo_dura: 1, pozo_recarga: 2, pozo_fuerza: 0, luz: 0, tiempo: 0, suelta: 0 } },
+      espacio: { reloj: 41, guardado: 0, niveles: { pozo_dura: 1, pozo_recarga: 2, pozo_fuerza: 0, luz: 0, tiempo: 0, suelta: 0, criticalidad: 2, papel: 0, rebobinar: 1, antiarena: 0 } },
+      criticalidad: { falta: 0.04, n: 9, papel: 2, vuelta: 4.5, visita: 0 }, antiarena: { antigranos: 14, centro: 12, rebobinada: true },
       vacio: { adentro: false, reloj: 0, total: 0, pico: 0, gastado: 0, niveles: { granos: 0, seguido: 0, lugar: 0 }, rad: 12.5, radTotal: 80, record: 21, cifras: 2, mejoras: { fuerza: 3, redondeo: 1 } } } }
     const p = { ...enIgnicion(true), estado: s }
     expect(deserializar(serializar(p)).estado).toEqual(s)

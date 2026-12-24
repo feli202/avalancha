@@ -71,6 +71,15 @@
     juego.s = { ...s, fuego: { ...s.fuego, tMax: Math.max(s.fuego.tMax, t) }, estrella: e.elementos && z ? { ...e, fusion: 1, tRecord: Math.max(e.tRecord, tMinima(z)) } : e }
   }
 
+  // Capa 4 con el Escandio, Masa solar y antigranos: para probar la Criticalidad y la Antiarena sin las 12 horas.
+  function capa4Tarde() {
+    const s = juego.s, e = s.estrella
+    juego.beta ??= { codigo: 'DEBUGDEV', desde: Date.now() }
+    juego.vistos = { ...juego.vistos, capa3: true, capa4: true }
+    juego.s = { ...s, infinitos: Math.max(2, s.infinitos), estrella: { ...e, encendida: true, colapsos: Math.max(17, e.colapsos), elementos: Math.max(21, e.elementos), masa: e.masa + 1e7, masaTotal: e.masaTotal + 1e7, brasasAntes: Math.max(1e24, e.brasasAntes), antiarena: { ...e.antiarena, antigranos: e.antiarena.antigranos + 20 }, criticalidad: { ...e.criticalidad, falta: 0.01 } } }
+    juego.capa = 'capa4'; juego.sistema = 'criticalidad'
+  }
+
   function saltar() {
     const c = Math.max(0, Math.min(umbrales.length, Math.floor(n)))
     const alcanzada = c > 0 ? Decimal.pow10(umbrales[c - 1]) : new Decimal(0)
@@ -109,6 +118,7 @@
   <button onclick={listaDefectos2}>{txt.debug.listaDefectos2}</button>
   <button onclick={finCapa}>{txt.debug.finCapa}</button>
   <button onclick={capa4}>{txt.debug.capa4}</button>
+  <button onclick={capa4Tarde}>{txt.debug.capa4Tarde}</button>
   <button onclick={() => (juego.s = { ...juego.s, cristales: juego.s.cristales.mul(10).add(10), cristalesTotales: juego.s.cristalesTotales.add(juego.s.cristales.mul(9).add(10)) })}>{txt.debug.darCristales}</button>
   <label>
     {txt.debug.saltar}

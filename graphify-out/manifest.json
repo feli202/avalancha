@@ -306,21 +306,21 @@
     "semantic_hash": ""
   },
   "src/core/index.ts": {
-    "mtime": 1798131743.6624124,
-    "seen": 1798133404.5585942,
-    "ast_hash": "d0aff2151765aac34dad0f672f4018a2",
+    "mtime": 1798135627.3384442,
+    "seen": 1798137226.759552,
+    "ast_hash": "a9cdcdba8fa3b736a01a28b84506cae1",
     "semantic_hash": ""
   },
   "src/core/state.ts": {
-    "mtime": 1798131802.679283,
-    "seen": 1798133404.5585942,
-    "ast_hash": "007e1945372b654cc1660295c0e3d77d",
+    "mtime": 1798135627.3374412,
+    "seen": 1798137226.759552,
+    "ast_hash": "f97435829fe4b94c2a8fd7d725e7de2a",
     "semantic_hash": ""
   },
   "src/core/tick.ts": {
-    "mtime": 1798131743.6634119,
-    "seen": 1798133404.5585942,
-    "ast_hash": "0a3e834331f960fef2b797e705d8a1e1",
+    "mtime": 1798135618.9404109,
+    "seen": 1798137226.759552,
+    "ast_hash": "e48c4896292157dcec9cf4762048346a",
     "semantic_hash": ""
   },
   "src/core/valido.ts": {
@@ -408,15 +408,15 @@
     "semantic_hash": ""
   },
   "src/strings/en.ts": {
-    "mtime": 1798132815.6436813,
-    "seen": 1798133404.5595999,
-    "ast_hash": "5630fcea1288b466c45744ff7baf7c2e",
+    "mtime": 1798137335.8125339,
+    "seen": 1798137415.5763707,
+    "ast_hash": "0f6de6920ab93063f6be3dd3fe89fda2",
     "semantic_hash": ""
   },
   "src/strings/es.ts": {
-    "mtime": 1798132815.6436813,
-    "seen": 1798133404.5595999,
-    "ast_hash": "7b2251b0ddfaf617e69bf7b12c7b7a64",
+    "mtime": 1798137335.80748,
+    "seen": 1798137415.5763707,
+    "ast_hash": "d23ae415509e0b828662069741219f76",
     "semantic_hash": ""
   },
   "src/strings/index.ts": {
@@ -432,9 +432,9 @@
     "semantic_hash": ""
   },
   "src/ui/Automatizacion.svelte": {
-    "mtime": 1798131969.1443484,
-    "seen": 1798133404.5595999,
-    "ast_hash": "ab505cb302a1bcb5b1e1d08192ec05ac",
+    "mtime": 1798136015.629501,
+    "seen": 1798137226.759552,
+    "ast_hash": "b68a6f91c2025778503e89f3f5da92d3",
     "semantic_hash": ""
   },
   "src/ui/AvisoVersion.svelte": {
@@ -456,9 +456,9 @@
     "semantic_hash": ""
   },
   "src/ui/Capas.svelte": {
-    "mtime": 1798132151.8403077,
-    "seen": 1798133404.5595999,
-    "ast_hash": "ea85cde0bc0aa5250d2b94c7d4a39f5c",
+    "mtime": 1798136076.4659653,
+    "seen": 1798137226.7605512,
+    "ast_hash": "d20f5b8160e862792717420a1f946707",
     "semantic_hash": ""
   },
   "src/ui/ComoFunciona.svelte": {
@@ -480,9 +480,9 @@
     "semantic_hash": ""
   },
   "src/ui/Debug.svelte": {
-    "mtime": 1798086147.182868,
-    "seen": 1798087847.019752,
-    "ast_hash": "6cbe9acbcd6dec47fbd637b4b752c5e6",
+    "mtime": 1798137297.1975377,
+    "seen": 1798137415.5763707,
+    "ast_hash": "59870853d55b93320d4bdf5a7f979768",
     "semantic_hash": ""
   },
   "src/ui/Estadisticas.svelte": {
@@ -600,9 +600,9 @@
     "semantic_hash": ""
   },
   "src/ui/automatCapas.ts": {
-    "mtime": 1798131969.1443484,
-    "seen": 1798133404.5595999,
-    "ast_hash": "8d8737595b7047db17fda1eeb872e1ae",
+    "mtime": 1798136015.6285002,
+    "seen": 1798137226.7605512,
+    "ast_hash": "14d991f48e3f74120c696ec6eb2762f8",
     "semantic_hash": ""
   },
   "src/ui/avisoComunidad.ts": {
@@ -612,9 +612,9 @@
     "semantic_hash": ""
   },
   "src/ui/ayudaCapas.ts": {
-    "mtime": 1798132151.8372805,
-    "seen": 1798133404.5595999,
-    "ast_hash": "ba27c0244806d0b2e816e023a7f14ebd",
+    "mtime": 1798136015.6275086,
+    "seen": 1798137226.7605512,
+    "ast_hash": "0881af1a09e2138db94f3092aaabe395",
     "semantic_hash": ""
   },
   "src/ui/ayudas.svelte.ts": {
@@ -702,9 +702,9 @@
     "semantic_hash": ""
   },
   "src/ui/juego.svelte.ts": {
-    "mtime": 1798132151.838303,
-    "seen": 1798133404.5595999,
-    "ast_hash": "60f91228be978306e7d55aaf7c01d2c1",
+    "mtime": 1798136015.6255014,
+    "seen": 1798137226.7605512,
+    "ast_hash": "7948eb860a7ddffcba2d211141a7f9be",
     "semantic_hash": ""
   },
   "src/ui/limite.ts": {
@@ -786,9 +786,9 @@
     "semantic_hash": ""
   },
   "tests/automat_capas.test.ts": {
-    "mtime": 1798132373.5351264,
-    "seen": 1798133404.5595999,
-    "ast_hash": "7bc11a81f82eb214e824aa2c8aa7471e",
+    "mtime": 1798136076.4819665,
+    "seen": 1798137226.7605512,
+    "ast_hash": "6c954c3beea1fbab9a5809fd1d0f5512",
     "semantic_hash": ""
   },
   "tests/automatizacion.test.ts": {
@@ -804,9 +804,9 @@
     "semantic_hash": ""
   },
   "tests/ayuda.test.ts": {
-    "mtime": 1798132427.9866378,
-    "seen": 1798133404.5595999,
-    "ast_hash": "8119a2bf55fd042196182dfff3f50b7f",
+    "mtime": 1798136139.6996577,
+    "seen": 1798137226.7605512,
+    "ast_hash": "4c10f50f5be4e07965b65061cffb6548",
     "semantic_hash": ""
   },
   "tests/balance.test.ts": {
@@ -1050,9 +1050,9 @@
     "semantic_hash": ""
   },
   "tests/linea_base.test.ts": {
-    "mtime": 1798132373.536644,
-    "seen": 1798133404.5595999,
-    "ast_hash": "68ad5c4a53b4696b46f09a2f5278ad57",
+    "mtime": 1798135727.2529352,
+    "seen": 1798137226.7605512,
+    "ast_hash": "faa15a95d2c50fbe8f2ec740b71a8dd4",
     "semantic_hash": ""
   },
   "tests/logros.test.ts": {
@@ -1260,9 +1260,9 @@
     "semantic_hash": ""
   },
   "PROGRESO.md": {
-    "mtime": 1798133218.8726833,
-    "seen": 1798133404.5595999,
-    "ast_hash": "5dc24d0df2172a149b0ad3feeaffe64e",
+    "mtime": 1798137124.5849564,
+    "seen": 1798137226.7615514,
+    "ast_hash": "733c96743b0fda2f25d671bf8c65a9c6",
     "semantic_hash": ""
   },
   "README.md": {
@@ -1512,9 +1512,9 @@
     "semantic_hash": ""
   },
   "src/capas/capa1/compress.ts": {
-    "mtime": 1798131743.6654074,
-    "seen": 1798133404.5585942,
-    "ast_hash": "6a6284e4b46ee627237f5f67def49341",
+    "mtime": 1798135618.9414113,
+    "seen": 1798137226.759552,
+    "ast_hash": "4b20f4033aaa710331a2e5f5a4f6967a",
     "semantic_hash": ""
   },
   "src/capas/capa1/config.ts": {
@@ -1530,9 +1530,9 @@
     "semantic_hash": ""
   },
   "src/capas/capa1/pantallas/Pila.svelte": {
-    "mtime": 1798132216.3356977,
-    "seen": 1798133404.5585942,
-    "ast_hash": "1ad222ba74078ed436bdcf6449ad532f",
+    "mtime": 1798136712.594979,
+    "seen": 1798137226.759552,
+    "ast_hash": "0dfd82a18c097b1fcaf223c65d44dc9d",
     "semantic_hash": ""
   },
   "src/capas/capa1/pantallas/Tienda.svelte": {
@@ -1542,9 +1542,9 @@
     "semantic_hash": ""
   },
   "src/capas/capa1/render/grillas.ts": {
-    "mtime": 1798129214.6877728,
-    "seen": 1798130952.065124,
-    "ast_hash": "16773919a348d5835312a7086756d089",
+    "mtime": 1798135976.2687714,
+    "seen": 1798137226.759552,
+    "ast_hash": "8097e24e9c45560ad95edc27acbb8626",
     "semantic_hash": ""
   },
   "src/capas/capa1/render/lienzo.ts": {
@@ -1962,9 +1962,9 @@
     "semantic_hash": ""
   },
   "docs/ARQUITECTURA.md": {
-    "mtime": 1798133195.5607245,
-    "seen": 1798133404.5595999,
-    "ast_hash": "5bf66115615ceae9451d07f9811ae842",
+    "mtime": 1798136916.1097841,
+    "seen": 1798137226.7615514,
+    "ast_hash": "28e4a78d88eff40d144024cf48915b6c",
     "semantic_hash": ""
   },
   "docs/NUEVA_CAPA.md": {
@@ -2202,9 +2202,9 @@
     "semantic_hash": ""
   },
   "docs/capa4/endgame.md": {
-    "mtime": 1798067202.5722299,
-    "seen": 1798067595.1603794,
-    "ast_hash": "8361603900395d0dce65b3ad7f827ed3",
+    "mtime": 1798136916.106807,
+    "seen": 1798137226.7615514,
+    "ast_hash": "4f96e559c047a73d5cd1ffe52e7d4cb8",
     "semantic_hash": ""
   },
   "docs/capa4/espacio_tiempo.md": {
@@ -2238,9 +2238,9 @@
     "semantic_hash": ""
   },
   "docs/capa4/ritmo.md": {
-    "mtime": 1798133378.7143292,
-    "seen": 1798133404.5595999,
-    "ast_hash": "783f1c21f04140fa0d50d7f596343a52",
+    "mtime": 1798137124.5819576,
+    "seen": 1798137226.7615514,
+    "ast_hash": "0ac4fab7cf73eaa402e6d1647a86e023",
     "semantic_hash": ""
   },
   "docs/capa4/supernova.md": {
@@ -2250,9 +2250,9 @@
     "semantic_hash": ""
   },
   "docs/capa4/tabla_periodica.md": {
-    "mtime": 1798133195.5582066,
-    "seen": 1798133404.5595999,
-    "ast_hash": "0e9166f19c52b2eb1186b237075e3b4c",
+    "mtime": 1798136916.108788,
+    "seen": 1798137226.7615514,
+    "ast_hash": "5397fd2d05f1224bfc868d31f9098540",
     "semantic_hash": ""
   },
   "docs/capa4/vacio_pi.md": {
@@ -2400,21 +2400,21 @@
     "semantic_hash": ""
   },
   "balance/config_capa4.json": {
-    "mtime": 1798132216.3316853,
-    "seen": 1798133404.5585942,
-    "ast_hash": "733903e836172e9b09c4088c8477afbd",
+    "mtime": 1798135376.4930124,
+    "seen": 1798137226.7585516,
+    "ast_hash": "560593c2387c5426b6581d440ce67cf4",
     "semantic_hash": ""
   },
   "balance/sim_capa4.py": {
-    "mtime": 1798131684.9143667,
-    "seen": 1798133404.5585942,
-    "ast_hash": "769c75f8fab44657bd4539473d66c066",
+    "mtime": 1798134889.2046494,
+    "seen": 1798137226.7585516,
+    "ast_hash": "d8d71df58ff9fd27b5ae431dbe843a22",
     "semantic_hash": ""
   },
   "balance/ref_capa4.py": {
-    "mtime": 1798132373.533108,
-    "seen": 1798133404.5585942,
-    "ast_hash": "c8476c7f8dff6896e0eb69de953b7fd1",
+    "mtime": 1798135663.3331244,
+    "seen": 1798137226.7585516,
+    "ast_hash": "e96804532cd8ffd189d32690aaf2145e",
     "semantic_hash": ""
   },
   "scripts/capturas-colapso.mjs": {
@@ -2424,15 +2424,15 @@
     "semantic_hash": ""
   },
   "src/capas/capa4/colapso.ts": {
-    "mtime": 1798088844.559438,
-    "seen": 1798089277.606512,
-    "ast_hash": "eb47d6eb8388f2391d5448f03de147fa",
+    "mtime": 1798135618.9374154,
+    "seen": 1798137226.759552,
+    "ast_hash": "f0fb821160fc2581f45817d4bceab9da",
     "semantic_hash": ""
   },
   "src/capas/capa4/config.ts": {
-    "mtime": 1798131743.6574135,
-    "seen": 1798133404.5585942,
-    "ast_hash": "be41661657f5e0486fab9fa78a1b394c",
+    "mtime": 1798135618.9314077,
+    "seen": 1798137226.759552,
+    "ast_hash": "09e09145a4c352f106b2bf519972cf11",
     "semantic_hash": ""
   },
   "src/capas/capa4/pantallas/Colapso.svelte": {
@@ -2454,33 +2454,33 @@
     "semantic_hash": ""
   },
   "src/core/gravedad.ts": {
-    "mtime": 1798131743.6604114,
-    "seen": 1798133404.5585942,
-    "ast_hash": "88c04ccd6e7a01cff8a7d1e8078f8855",
+    "mtime": 1798135618.9344225,
+    "seen": 1798137226.759552,
+    "ast_hash": "1c1c2324288d3cf7a30703dd044bbc9e",
     "semantic_hash": ""
   },
   "src/guardado/lectores/vacio.ts": {
-    "mtime": 1798131743.680644,
-    "seen": 1798133404.5585942,
-    "ast_hash": "7aa0159d376715459aa1effe25bd50c1",
+    "mtime": 1798135627.339446,
+    "seen": 1798137226.759552,
+    "ast_hash": "5a2c3ddfa695cd5dc3208e7fbccca8f0",
     "semantic_hash": ""
   },
   "tests/capa4.test.ts": {
-    "mtime": 1798132427.9846356,
-    "seen": 1798133404.5595999,
-    "ast_hash": "a20ba9b3f06dc56ed89d0040b5c71bba",
+    "mtime": 1798135749.1656206,
+    "seen": 1798137226.7605512,
+    "ast_hash": "a794fd4636e0a0c96fa040279fab568c",
     "semantic_hash": ""
   },
   "tests/capa4_sim.test.ts": {
-    "mtime": 1798132546.7608557,
-    "seen": 1798133404.5595999,
-    "ast_hash": "689c635c8ec6566d6320c24498d2c9fe",
+    "mtime": 1798135727.2489426,
+    "seen": 1798137226.7605512,
+    "ast_hash": "f996ef34c01b78bfdb3d248755d8474b",
     "semantic_hash": ""
   },
   "tests/fixtures/capa4_sim.json": {
-    "mtime": 1798132374.0224185,
-    "seen": 1798133404.5595999,
-    "ast_hash": "881602eda6eac7a61fef699990c20afc",
+    "mtime": 1798135664.2684252,
+    "seen": 1798137226.7605512,
+    "ast_hash": "25177391e4faec3422bbff1d92035dfc",
     "semantic_hash": ""
   },
   "scripts/capturas-tabla.mjs": {
@@ -2496,9 +2496,9 @@
     "semantic_hash": ""
   },
   "src/capas/capa4/pantallas/Cabecera.svelte": {
-    "mtime": 1798132815.6596248,
-    "seen": 1798133404.5585942,
-    "ast_hash": "8bc84a84b87b6d566ced515b983d32f7",
+    "mtime": 1798136429.931141,
+    "seen": 1798137226.759552,
+    "ast_hash": "9f8bea73c1b1f760e882af8202d6940e",
     "semantic_hash": ""
   },
   "src/capas/capa4/pantallas/Elementos.svelte": {
@@ -2538,9 +2538,9 @@
     "semantic_hash": ""
   },
   "tests/capa4_tabla.test.ts": {
-    "mtime": 1798132427.9856384,
-    "seen": 1798133404.5595999,
-    "ast_hash": "b3e83d593027078ff4c1e09693d760ad",
+    "mtime": 1798135727.2519472,
+    "seen": 1798137226.7605512,
+    "ast_hash": "166ac0421489b328d212cdae75d48403",
     "semantic_hash": ""
   },
   "scripts/capturas-pieles.mjs": {
@@ -2580,9 +2580,9 @@
     "semantic_hash": ""
   },
   "src/capas/capa4/sistemas.ts": {
-    "mtime": 1798131743.6594093,
-    "seen": 1798133404.5585942,
-    "ast_hash": "25bb971113133f0208eea24993132f96",
+    "mtime": 1798135618.936411,
+    "seen": 1798137226.759552,
+    "ast_hash": "0d835839e758c4f6f923c490cbf2d9c5",
     "semantic_hash": ""
   },
   "src/ui/EstrellaPiel.svelte": {
@@ -2694,21 +2694,21 @@
     "semantic_hash": ""
   },
   "src/capas/capa4/pantallas/Vacio.svelte": {
-    "mtime": 1798132815.6436813,
-    "seen": 1798133404.5585942,
-    "ast_hash": "945c6578095641a873d7c8201a8baa2d",
+    "mtime": 1798136429.9331431,
+    "seen": 1798137226.759552,
+    "ast_hash": "70b8259dbfe0433f947ee372e66a3acc",
     "semantic_hash": ""
   },
   "src/capas/capa4/render/pilaViva.ts": {
-    "mtime": 1798128647.5412972,
-    "seen": 1798130952.0661309,
-    "ast_hash": "fea1d4d401e364e0786b99e7e9aedcc3",
+    "mtime": 1798136712.5919757,
+    "seen": 1798137226.759552,
+    "ast_hash": "582b5216289cafd2b538c5db69307923",
     "semantic_hash": ""
   },
   "src/capas/capa4/vacio.ts": {
-    "mtime": 1798131743.6694274,
-    "seen": 1798133404.5585942,
-    "ast_hash": "ea1d46cd0938b360e6dc52a699bf33b6",
+    "mtime": 1798135618.9394102,
+    "seen": 1798137226.759552,
+    "ast_hash": "e476502145deb5a32436063e9af382a2",
     "semantic_hash": ""
   },
   "tests/capa4_vacio.test.ts": {
@@ -2724,15 +2724,15 @@
     "semantic_hash": ""
   },
   "src/capas/capa4/espacio.ts": {
-    "mtime": 1798131743.5324142,
-    "seen": 1798133404.5585942,
-    "ast_hash": "78e1c5eeaf14b0eb8c3e8b6a775195a7",
+    "mtime": 1798135618.9354105,
+    "seen": 1798137226.759552,
+    "ast_hash": "d22363536f5981f9fe1537789d0f5ae4",
     "semantic_hash": ""
   },
   "src/capas/capa4/pantallas/Espacio.svelte": {
-    "mtime": 1798132815.6570613,
-    "seen": 1798133404.5585942,
-    "ast_hash": "a6dd78f942722e8839ad6c879619583d",
+    "mtime": 1798135976.2717726,
+    "seen": 1798137226.759552,
+    "ast_hash": "8ba3c1ac26b3ef1934b4dfd69c420236",
     "semantic_hash": ""
   },
   "src/core/espacio.ts": {
@@ -2742,9 +2742,69 @@
     "semantic_hash": ""
   },
   "tests/capa4_espacio.test.ts": {
-    "mtime": 1798132472.12824,
-    "seen": 1798133404.5595999,
-    "ast_hash": "094383d7157ac2a08a1d84a48ef828b2",
+    "mtime": 1798135749.2627099,
+    "seen": 1798137226.7605512,
+    "ast_hash": "e8d7e240da8ed79acfc3693137d21bec",
+    "semantic_hash": ""
+  },
+  "balance/avalanchas_capa4.mjs": {
+    "mtime": 1798135627.3414366,
+    "seen": 1798137226.7585516,
+    "ast_hash": "faa14bdcf2640691faab9a63672e64dd",
+    "semantic_hash": ""
+  },
+  "scripts/capturas-criticalidad.mjs": {
+    "mtime": 1798136712.6048663,
+    "seen": 1798137226.7585516,
+    "ast_hash": "068cd927a4d88a7cd4dacc09b0e9b1ad",
+    "semantic_hash": ""
+  },
+  "src/capas/capa4/antiarena.ts": {
+    "mtime": 1798135618.7556393,
+    "seen": 1798137226.759552,
+    "ast_hash": "e874a3ef02c3c93318d434c809e35464",
+    "semantic_hash": ""
+  },
+  "src/capas/capa4/criticalidad.ts": {
+    "mtime": 1798135618.6905167,
+    "seen": 1798137226.759552,
+    "ast_hash": "c49733dc7793d1101b4901da798b29e9",
+    "semantic_hash": ""
+  },
+  "src/capas/capa4/pantallas/Antiarena.svelte": {
+    "mtime": 1798136430.0696793,
+    "seen": 1798137226.759552,
+    "ast_hash": "679e91846c422cd3b60f73b28a733087",
+    "semantic_hash": ""
+  },
+  "src/capas/capa4/pantallas/Criticalidad.svelte": {
+    "mtime": 1798136865.1855435,
+    "seen": 1798137226.759552,
+    "ast_hash": "6a1896227e67b095ae15ee6d24d419d3",
+    "semantic_hash": ""
+  },
+  "src/capas/capa4/pantallas/MejorasMasa.svelte": {
+    "mtime": 1798136429.930144,
+    "seen": 1798137226.759552,
+    "ast_hash": "f97f2d0c63c065481f708716b6dcd947",
+    "semantic_hash": ""
+  },
+  "src/capas/capa4/render/sismo.ts": {
+    "mtime": 1798135975.7715027,
+    "seen": 1798137226.759552,
+    "ast_hash": "5a057ecee5e2ba798ee452ca65e2016d",
+    "semantic_hash": ""
+  },
+  "src/core/criticalidad.ts": {
+    "mtime": 1798135618.6258812,
+    "seen": 1798137226.759552,
+    "ast_hash": "18b20fcc46a5b16261cf1d0220917fad",
+    "semantic_hash": ""
+  },
+  "tests/capa4_criticalidad.test.ts": {
+    "mtime": 1798135727.327092,
+    "seen": 1798137226.7605512,
+    "ast_hash": "e3e79093341c986b09625c7fa01bac1b",
     "semantic_hash": ""
   },
   "package-lock.json": {

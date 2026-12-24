@@ -18,12 +18,18 @@ Diseño en `docs/capa4/` (mapa en `docs/INDICE.md`). Un prompt por conversación
 - [x] **7 · Planetas** (Opus, high): hecho en la rama `felipe/capa4-colapso` (2026-12-24), detrás de la beta, **subido a la rama**. Detalle en Estado y en `docs/capa4/planetas.md`.
 - [x] **8 · El Vacío, π y geometrías** (Opus, xhigh): hecho en la rama `felipe/capa4-colapso` (2026-12-24), detrás de la beta, **sin push, esperando el OK de Feli**. Detalle en Estado y en `docs/capa4/vacio_pi.md`.
 - [x] **9 · Espacio-tiempo** (Opus, xhigh): hecho en la rama `felipe/capa4-colapso` (2026-12-24), detrás de la beta, **subido a la rama**. Detalle en Estado y en `docs/capa4/espacio_tiempo.md`.
-- [ ] **10 · Criticalidad y Antiarena** (Opus, high).
+- [x] **10 · Criticalidad y Antiarena** (Opus, high): hecho en la rama `felipe/capa4-colapso` (2026-12-24), detrás de la beta, **sin push, esperando el OK de Feli**. Detalle en Estado y en `docs/capa4/endgame.md`.
 - [ ] **11 · Materia oscura y Expansión** (Opus, high): y Colapso automático con el Cromo.
 - [ ] **12 · Supernova, logros, guías y balance** (Opus, xhigh): test de punta a punta contra `ritmo.md`.
 - [ ] **13 · Auditoría y publicación**: 13A auditoría (Opus, xhigh), 13B revisión visual y capturas (Opus, high), 13C abrir la capa a todos, changelog 3.0 y push a `main` (Sonnet, medium).
 
 ## Estado (2026-12-24)
+
+**2026-12-24, Capa 4: Criticalidad y Antiarena (beta, rama `felipe/capa4-colapso`, sin push, esperando OK):** con el Potasio se abre el Sismógrafo: una pila de verdad que anota cada avalancha y las cuenta por tamaño (ley de potencia). Las gigantes dan Masa solar afuera y el doble, en Radianes, adentro del Vacío; en el papel entran 3 y hay que cambiarlo. Con el Escandio, la Antiarena: las gigantes dejan antigranos para Implosionar (vacía el centro, reinicia el Pozo y trae una gigante) o Rebobinar (Brasas de la vuelta anterior, una vez por vuelta). El Cromo y el Manganeso automatizan cada una. Cinco guías con su Ayuda. Con siete pestañas, en el celular solo la elegida dice su nombre. Capturas en `capturas/capa4_criticalidad/`.
+- **Con test** (`tests/capa4_criticalidad.test.ts`): una implosión no rompe el Pozo ni el Vacío, ninguna cadena se paga sola y las partidas viejas cargan igual.
+- **Simulador:** 20/20 hitos, Supernova 17:55 (antes 18:27), 57 Colapsos, bots ok, **hueco máximo 40 min, justo en el límite**.
+- **A confirmar por Feli, constantes nuevas:** `criticalidad` y `antiarena` del config (una gigante cada 14 min, papel de 3, 12 antigranos por implosión, 6 por Rebobinar) y los precios de las cuatro mejoras.
+- **Falta** que Feli lo pruebe con su partida y medirlo en un celular real.
 
 **2026-12-24, Capa 4: el espacio-tiempo (beta, rama `felipe/capa4-colapso`, subida):** con el Flúor se abre la pestaña Espacio-tiempo. El Pozo late (10 s cada 5 min) y con Duración y Recarga al máximo queda activo siempre; aro alrededor de la pila y centro que se hunde. Con el Fósforo los derrumbes viajan por la pila en ondas. Con el Cloro se junta tiempo en los pulsos y se suelta en el Vacío, una vez por visita. Con el Argón se puede comprar que se suelte solo. Cuatro guías con su Ayuda. Capturas en `capturas/capa4_espacio/`.
 - **Anti-trampas, con test** (`tests/capa4_espacio.test.ts`): una suelta nunca da más de un decimal de π, los Radianes siguen pagando solo récords y el pico no compra mejoras de adentro.

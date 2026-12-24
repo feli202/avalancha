@@ -9,6 +9,13 @@
 - **Las gigantes dan recompensas desproporcionadas:** Masa solar extra en la vuelta y, si pasan dentro del Vacío, cuentan doble para los Radianes.
 - Con el Cromo, el Sismógrafo avisa unos segundos antes de cada gigante, para soltar el tiempo guardado justo ahí.
 
+**Cómo quedó** (`criticalidad.ts`, `core/criticalidad.ts`, constantes en `criticalidad` del config):
+
+- **Sin azar:** la espera entre gigantes varía de una a otra con una secuencia fija, y en promedio es una cada 14 min. Cada nivel de **Más gigantes** suma una vez ese ritmo: 14:00 → 7:00 → 4:40.
+- **Una gigante es de 100.000 derrumbes o más.** Afuera multiplica la Masa solar de la vuelta; adentro del Vacío suma el doble, pero a los Radianes de la visita. No se guarda para la vuelta siguiente.
+- **El papel** es lo que hay que atender: entran 3 gigantes, y lleno, las que siguen no dan nada. Lo cambian el botón, el Colapso y entrar o salir del Vacío. Con el Cromo se compra el **Rollo continuo** (se cambia solo).
+- **El Sismógrafo** (`pantallas/Criticalidad.svelte`, `render/sismo.ts`) tiene su propia pila de radio 40, de verdad, con la geometría que tengas: anota cada grano y cuenta las avalanchas por tamaño. La recta usa el exponente medido en `balance/avalanchas_capa4.mjs` (≈ 0,3). Las gigantes son las de la economía y se marcan en el color de la estrella.
+
 ### Antiarena (Escandio)
 
 **En una frase: es la pila al revés.** Un grano suma y empuja hacia afuera; un antigrano resta y tira hacia adentro.
@@ -18,6 +25,16 @@
 - **Para qué sirve, después: Rebobinar.** Al colapsar, la estrella guarda un “eco” de la vuelta. Al empezar la siguiente, podés gastar antigranos para rebobinar ese eco y arrancar con un porcentaje del progreso de la vuelta anterior (5 %, con mejoras hasta 40 %). **El porcentaje es de los órdenes de magnitud de las Brasas**, no de las Brasas: 40 % de 10^10 son 10^4. Con el 40 % de las Brasas en sí se recuperaba casi toda la Temperatura y las vueltas duraban segundos.
 - **De dónde salen los antigranos:** de las implosiones mismas (cada una devuelve un poco) y de las avalanchas gigantes de la Criticalidad.
 - **Visual:** los antigranos son puntos negros con borde brillante; las implosiones son ondas oscuras sobre la estrella.
+
+**Cómo quedó** (`antiarena.ts`, constantes en `antiarena` del config):
+
+- **Cuentas:** una gigante anotada deja 4 antigranos. Una implosión cuesta 12 y devuelve 2, así que ninguna cadena se paga sola. Rebobinar cuesta 6.
+- **Implosionar:** vacía el centro por 60 s. En ese rato no se guarda tiempo ni se puede implosionar de nuevo. El Pozo empieza otro pulso y la próxima gigante cae a los 3 s.
+- **Adentro del Vacío** el Pozo está en pausa y la implosión no lo toca: solo trae la gigante, que ahí cuenta doble.
+- **Rebobinar:** una vez por vuelta, en cualquier momento. Antes de la primera Fundición las Brasas las suma ella; después llegan en el acto. Empieza en ^0,05 y con **Más atrás** llega a ^0,40.
+- **Automática (Manganeso):** rebobina apenas puede e implosiona solo con lo que sobra para la próxima rebobinada, siempre afuera. Adentro decide el jugador.
+- **La pantalla** (`pantallas/Antiarena.svelte`) usa la regla de verdad: sacar granos es soltarlos en la pila dada vuelta (`PilaGeo.invertir`).
+- **Tests:** `tests/capa4_criticalidad.test.ts` y los números contra el simulador en `tests/capa4_sim.test.ts`. Capturas y control: `node scripts/capturas-criticalidad.mjs`.
 
 ### Materia oscura (Vanadio)
 

@@ -344,16 +344,26 @@
   }
  },
  "criticalidad": {
-  "canales": {
-   "masa": 0.3
-  },
-  "rad_x": 0.2
+  "cada_s": 840,
+  "exp": 0.3,
+  "max": 10,
+  "desde": 100000,
+  "masa": 0.08,
+  "rad_x": 2,
+  "papel": 3,
+  "aviso_s": 10,
+  "_nota": "exp: la ley de potencia medida con la pila del juego (balance/avalanchas_capa4.mjs), P(S >= s) ~ s^-exp. Una gigante es una avalancha de 'desde' derrumbes o mas, hasta max veces eso; cae una cada cada_s / (1 + nivel) segundos en promedio. Masa solar de la vuelta x (1 + masa * suma de los tamanos, en veces 'desde'); las que caen adentro del Vacio suman rad_x veces eso a los Radianes de la visita. papel: cuantas entran en el Sismografo antes de cambiarlo (sin el rollo continuo); aviso_s: con cuanto avisa el Cromo"
  },
  "antiarena": {
-  "recarga_x": 2,
   "eco": 0.05,
   "eco_max": 0.4,
-  "_nota": "Rebobinar: parte de los ordenes de magnitud de las Brasas de la vuelta anterior (Brasas^eco), no de las Brasas"
+  "gigante": 4,
+  "implosion": 12,
+  "devuelve": 2,
+  "rebobinar": 6,
+  "centro_s": 60,
+  "llega_s": 3,
+  "_nota": "en antigranos: gigante, los que deja cada una; implosion, lo que cuesta, y devuelve, los que vuelven; rebobinar, lo que cuesta. Una implosion reinicia el pulso del Pozo (afuera del Vacio) y trae la proxima gigante a llega_s segundos; el centro queda vacio centro_s segundos: no se guarda tiempo ni se puede implosionar de nuevo. implosion - devuelve > gigante: ninguna cadena se paga sola. Rebobinar: parte de los ordenes de magnitud de las Brasas de la vuelta anterior (Brasas^eco), no de las Brasas"
  },
  "oscura": {
   "pozo": 0.04,
@@ -367,7 +377,7 @@
   }
  },
  "mejoras": {
-  "_nota": "costo en Masa solar: c0 * x^nivel. pozo_dura y pozo_recarga dejan de venderse cuando el Pozo ya esta activo siempre; tiempo: techo; suelta: suelta sola el tiempo guardado",
+  "_nota": "costo en Masa solar: c0 * x^nivel. pozo_dura y pozo_recarga dejan de venderse cuando el Pozo ya esta activo siempre; tiempo: techo; suelta: suelta sola el tiempo guardado; criticalidad: probabilidad de gigantes; papel: rollo continuo del Sismografo; antiarena: rebobina e implosiona sola",
   "pozo_dura": {
    "con": "F",
    "c0": 25,
@@ -415,6 +425,18 @@
    "c0": 300000,
    "x": 3,
    "max": 7
+  },
+  "papel": {
+   "con": "Cr",
+   "c0": 1000000,
+   "x": 1,
+   "max": 1
+  },
+  "antiarena": {
+   "con": "Mn",
+   "c0": 2000000,
+   "x": 1,
+   "max": 1
   },
   "oscura": {
    "con": "V",

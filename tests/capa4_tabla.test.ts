@@ -37,7 +37,7 @@ it('cada uno con su espectro visible y sus textos en los dos idiomas; los númer
 })
 
 it('"próximamente" es de los que dependen de un sistema que no existe', () => {
-  expect(sim((z) => !proximamente(z))).toBe('H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar Ca Ti Cr')
+  expect(sim((z) => !proximamente(z))).toBe('H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti Cr')
   expect(Object.keys(CFG4.elementos).length).toBeGreaterThanOrEqual(26)
 })
 

@@ -4,6 +4,7 @@
   import '../../../ui/hielo.css'
   import '../render/vacio.css'
   import {
+    autoActivo, cambiarPapel, faltaGigante, hayAntiarena, hayCriticalidad, implosionar, papelLleno, puedeImplosionar, radianesGigantes, tieneElemento,
     CFG4, MEJORAS_ADENTRO, MEJORAS_VACIO, PI_TEXTO, cifrasAlSalir, comprarAdentro, costoAdentroLog10, costoVacio, enVacio, energiaProxima, energiaVisita, estimacionPi, fuentesCanal, geometria, mejorarVacio,
     hayTiempo, picoDe, puedeAdentro, puedeMejorarVacio, puedeSoltar, radianesAlSalir, soltarTiempo, saldoVacio, tNucleo, type MejoraAdentro, type MejoraVacio,
   } from '../../../core'
@@ -56,6 +57,14 @@
     juego.s = soltarTiempo(juego.s)
     sonido.hito('color')
   }
+  /** Antiarena: acá adentro la implosión trae una gigante que cuenta doble. */
+  function implosion() {
+    if (!puedeImplosionar(juego.s)) return
+    juego.s = implosionar(juego.s)
+    sonido.hito('color')
+  }
+  const viene = $derived(tieneElemento(s, 'Cr') && faltaGigante(s) <= CFG4.criticalidad.aviso_s)
+  const papelFin = $derived(papelLleno(s) && !autoActivo(s, 'papel'))
   function cruzar() {
     if (dentro) { if (nuevo) sonido.hito('color'); salirVacioYa() } else entrarVacioYa()
   }
@@ -134,6 +143,10 @@
     <dl class="energia">
       <div class="principal"><dt>{t.energia}</dt><dd>{e10(saldoVacio(va))}</dd></div>
       <div><dt>{t.visita}</dt><dd>{e10(energiaVisita(s))}</dd></div>
+      {#if hayCriticalidad(s)}
+        <div><dt>{viene ? txt.vacio.criticalidad.gigante(txt.reloj(faltaGigante(s))) : t.gigantes}</dt><dd>{txt.mult(formatoMult(radianesGigantes(s)))}</dd></div>
+        {#if papelFin}<button class="gema vacio papel" onclick={() => (juego.s = cambiarPapel(juego.s))}>{txt.vacio.criticalidad.nuevo}</button>{/if}
+      {/if}
     </dl>
     <div class="salida">
       <button class="gema vacio" onclick={cruzar}>{t.salir}</button>
@@ -149,7 +162,13 @@
           <span class="nombre">{va.pico ? t.soltado : t.soltar(txt.reloj(g))}</span><small>{t.pico(formatoMult(10 ** (va.pico || picoDe(g))))}</small>
         </button></li>
       {/if}
+      {#if hayAntiarena(s)}{@const an = s.estrella.antiarena}{@const ta = txt.vacio.antiarena}
+        <li><button class="gema vacio" aria-disabled={!puedeImplosionar(s)} title={ta.adentroQue} onclick={implosion}>
+          <span class="nombre">{ta.implosionar}</span><b>{an.centro ? txt.reloj(an.centro) : `${an.antigranos}/${CFG4.antiarena.implosion}`}</b><small>{ta.adentro}</small>
+        </button></li>
+      {/if}
     </ul>
+    {#key s.estrella.antiarena.centro > 0}{#if s.estrella.antiarena.centro > CFG4.antiarena.centro_s - 1}<div class="onda" style="left:{zona.x}px;top:{zona.y}px;--r:{zona.R}px"></div>{/if}{/key}
   {:else}
     <Cabecera datos={[[t.radianes, formato(va.rad)], [t.decimales, String(va.cifras)]]} />
     <section class="placa vacio panel" bind:this={panel} bind:clientHeight={altoPanel} aria-label={t.panel}>
@@ -169,6 +188,7 @@
       <div class="puerta">
         <p class="explica">{t.que}</p>
         <button class="gema vacio" data-guia="c4_vacio" onclick={cruzar}><span class="nombre">{t.entrar}</span></button>
+        {#if viene}<p class="luz">{txt.vacio.criticalidad.gigante(txt.reloj(faltaGigante(s)))}</p>{/if}
         <p>{t.proximo(e10(energiaProxima(s)))}{#if va.record > 0}{' '}{t.record(e10(va.record))}{/if}</p>
       </div>
     </section>
@@ -216,6 +236,13 @@
   .salida .luz { color: var(--c4-estrella); }
   .dentro ul { position: absolute; right: 2rem; bottom: 1.5rem; display: flex; gap: 0.75rem; }
   .dentro li { width: 14.5rem; }
+  .dentro:has(li:nth-child(5)) .pi { translate: 0 -1.1rem; } /* con cinco botones, la fila llega hasta debajo de π */
+  .papel { justify-self: start; padding-block: 0.4rem; font-size: 0.9375rem; }
+  .onda {
+    position: absolute; width: calc(3.6 * var(--r)); height: calc(3.6 * var(--r)); translate: -50% -50%; border-radius: 50%; pointer-events: none; opacity: 0;
+    background: radial-gradient(closest-side, transparent 58%, rgb(0 0 0 / 0.95) 70%, #000 90%, var(--c4-estrella) 97%, transparent); animation: cerrar 1s cubic-bezier(0.5, 0, 0.8, 0.5);
+  }
+  @keyframes cerrar { from { transform: scale(1.1); opacity: 0; } 25% { opacity: 1; } to { transform: scale(0.04); opacity: 1; } }
 
   /* ---- afuera ---- */
   .panel { --f: 1.1rem; position: absolute; right: 2rem; top: 7rem; width: 23.5rem; box-sizing: border-box; display: grid; gap: 1rem; padding: 1.1rem 1.35rem 1.35rem; font-size: 0.9375rem; color: var(--c4-media); }
@@ -238,6 +265,7 @@
     .energia .principal dd { font-size: 2rem; }
     dd { font-size: 1.125rem; }
     .salida { right: 1rem; top: 3.75rem; max-width: 13rem; font-size: 0.8125rem; }
+    .dentro:has(li:nth-child(5)) .pi { translate: none; }
     .dentro ul { left: 1rem; right: 1rem; bottom: 1rem; display: grid; gap: 0.4rem; }
     .dentro li { width: auto; }
     .dentro ul:has(li:nth-child(4)) { grid-template-columns: 1fr 1fr; }

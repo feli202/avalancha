@@ -4,19 +4,18 @@
   import '../../../ui/hielo.css'
   import '../render/vacio.css'
   import {
-    CFG4, MEJORAS_ESPACIO, autoDisponible, canalEspacio, costoEspacio, estadoPozo, fuerzaPozo, hayLuz, hayMejoraEspacio, hayTiempo, mejorarEspacio, picoDe, pozoSiempre, puedeEspacio, pulsoPozo, tNucleo,
-    techoTiempo, topeEspacio, type MejoraEspacio, type State,
+    CFG4, MEJORAS_ESPACIO, canalEspacio, estadoPozo, fuerzaPozo, hayLuz, hayTiempo, picoDe, pozoSiempre, tNucleo, techoTiempo,
   } from '../../../core'
   import { txt } from '../../../strings'
   import { quieto } from '../../../ui/ajustes.svelte'
-  import { formato, formatoMult } from '../../../ui/formato'
+  import { formatoMult } from '../../../ui/formato'
   import { geoPila, juego } from '../../../ui/juego.svelte'
-  import * as sonido from '../../../ui/sonido'
   import { crearEstrella, pilaPara, type Foto } from '../render/estrella'
   import { escena } from '../render/gl'
   import { crearPozo, enPantalla, type Vista } from '../render/pozo'
   import { papel, tokens } from '../render/tokens'
   import Cabecera from './Cabecera.svelte'
+  import MejorasMasa from './MejorasMasa.svelte'
 
   const v = txt.vacio, t = v.espacio
   const s = $derived(juego.s)
@@ -25,26 +24,6 @@
   const siempre = $derived(pozoSiempre(s))
   const e = $derived(s.estrella.espacio)
   const m = (x: number) => formatoMult(10 ** x)
-
-  // ---------- compras ----------
-  const efecto: Record<MejoraEspacio, (s: State) => string> = {
-    pozo_dura: (s) => (pozoSiempre(s) ? t.siempre : txt.reloj(pulsoPozo(s).dura)), pozo_recarga: (s) => (pozoSiempre(s) ? t.siempre : txt.reloj(pulsoPozo(s).recarga)),
-    pozo_fuerza: (s) => txt.mult(formatoMult(fuerzaPozo(s))), luz: (s) => txt.mult(m(canalEspacio(s, 'T').luz)), tiempo: (s) => txt.reloj(techoTiempo(s)), suelta: () => '',
-  }
-  /** Lo que da ahora y lo que daría con un nivel más. */
-  function cambio(k: MejoraEspacio) {
-    if (k === 'suelta' || topeEspacio(s, k)) return efecto[k](s)
-    const mas = { ...s, estrella: { ...s.estrella, espacio: { ...e, niveles: { ...e.niveles, [k]: e.niveles[k] + 1 } } } }
-    return v.nebulosa.efecto(efecto[k](s), efecto[k](mas))
-  }
-  function comprar(k: MejoraEspacio) {
-    const n = mejorarEspacio(juego.s, k)
-    if (n === juego.s) return
-    const cierra = !siempre && pozoSiempre(n)
-    juego.s = n
-    if (cierra) sonido.hito('color')
-    else sonido.compra('other')
-  }
 
   // ---------- la escena ----------
   let W = $state(0), H = $state(0), alto = $state(0), panel = $state<HTMLElement>()
@@ -112,18 +91,7 @@
         </div>
       {/if}
     </dl>
-    <ul>
-      {#each MEJORAS_ESPACIO.filter((k) => hayMejoraEspacio(s, k)) as k (k)}
-        {@const tope = topeEspacio(s, k)}
-        {#if k === 'suelta' && autoDisponible(s, 'suelta')}
-          <li class="sola"><label><input type="checkbox" checked={s.auto.suelta} onchange={(ev) => (juego.s = { ...juego.s, auto: { ...juego.s.auto, suelta: ev.currentTarget.checked } })} />{t.sola}</label></li>
-        {:else}
-          <li><button class="gema vacio" aria-disabled={!puedeEspacio(s, k)} title={t.mejoras[k][1]} onclick={() => comprar(k)}>
-            <span class="nombre">{t.mejoras[k][0]}</span><b>{tope ? t.hecho : t.masa(formato(costoEspacio(k, e.niveles[k]), true))}</b>{#if cambio(k)}<small>{cambio(k)}</small>{/if}
-          </button></li>
-        {/if}
-      {/each}
-    </ul>
+    <MejorasMasa claves={MEJORAS_ESPACIO} />
   </section>
 </main>
 
@@ -132,8 +100,7 @@
   main :global(:focus-visible) { outline: 2px solid var(--c4-estrella); outline-offset: 2px; }
   @keyframes entrar { from { opacity: 0; } }
   canvas, .lamina { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-  dl, dd, ul { margin: 0; padding: 0; }
-  ul { list-style: none; }
+  dl, dd { margin: 0; }
 
   .via, .pulso { fill: none; stroke: var(--c4-linea); }
   .lamina line { stroke: var(--c4-media); }
@@ -150,23 +117,10 @@
   .luz { color: var(--c4-estrella); }
   .barra { display: block; height: 3px; margin-top: 0.35rem; background: var(--c4-fina); }
   .barra i { display: block; height: 100%; background: var(--c4-estrella); }
-  .panel ul { display: grid; gap: 0.45rem; }
-  .gema { width: 100%; box-sizing: border-box; display: grid; grid-template-columns: 1fr auto; gap: 0.1rem 1rem; padding-block: 0.5rem; text-align: left; align-items: baseline; }
-  .nombre { font-weight: 600; white-space: nowrap; }
-  li b { font-weight: 600; }
-  li small { grid-column: 1 / -1; font-size: 0.875rem; color: var(--c4-media); }
-  .gema:not([aria-disabled='true']) b { color: var(--c4-estrella); }
-  .sola label { display: flex; align-items: center; gap: 0.6rem; min-height: 2rem; color: var(--c4-tinta); cursor: var(--mano, pointer); }
-  .sola input { width: 1.1rem; height: 1.1rem; margin: 0; accent-color: var(--c4-estrella); }
 
   @media (orientation: portrait) and (max-width: 1100px) {
     .panel { --f: 0.8rem; left: 0.5rem; right: 0.5rem; top: auto; bottom: calc(var(--nav) + 0.5rem); width: auto; gap: 0.5rem; padding: 0.6rem 1rem 0.75rem; font-size: 0.875rem; }
     dl { gap: 0.4rem; }
     dd { font-size: 0.875rem; }
-    .panel ul { grid-template-columns: 1fr 1fr; gap: 0.4rem; }
-    .gema { padding: 0.45rem 0.7rem; grid-template-columns: 1fr; gap: 0; }
-    li b { font-size: 0.875rem; font-weight: 400; }
-    li small { font-size: 0.8125rem; white-space: nowrap; }
-    .sola { grid-column: 1 / -1; }
   }
 </style>

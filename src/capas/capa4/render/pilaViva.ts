@@ -1,4 +1,4 @@
-// La pila diminuta del Vacío: arena de verdad en una grilla chica, que crece mientras dura la visita. Es lo que se ve; la Energía sale de vacio.ts.
+// La pila diminuta del Vacío y la de la Antiarena: arena de verdad en una grilla chica, que crece mientras dura la visita. Es lo que se ve; la Energía sale de vacio.ts.
 import { LADO } from '../../capa1/render/pila'
 import { PilaGeo, type Geometria } from '../../capa1/render/grillas'
 import type { Foto } from './estrella'
@@ -15,9 +15,12 @@ export class PilaViva {
   get radio() { return this.p.radio }
   /** Más lugar: la arena que había queda donde estaba. */
   agrandar(R: number) { const p = new PilaGeo(this.geo, R); p.heredar(this.p); this.p = p }
-  echar(n: number): Foto {
-    for (; n > 0; n -= 4) { this.p.soltar(Math.min(n, 4)); this.p.estabilizar() }
-    for (const i of this.p.tomarCeldas()) this.dentro[i] = 1
+  private soltar(n: number) { for (; n > 0; n -= 4) { this.p.soltar(Math.min(n, 4)); this.p.estabilizar() } }
+  /** n antigranos en el centro: el derrumbe al revés. Donde pasó, una celda sin granos se ve vacía. */
+  sacar(n: number): Foto { this.p.invertir(); this.soltar(n); this.p.invertir(); return this.ver(0) }
+  echar(n: number): Foto { this.soltar(n); return this.ver() }
+  private ver(queda = 1): Foto {
+    for (const i of this.p.tomarCeldas()) this.dentro[i] = queda
     this.p.copiar(this.niveles)
     // La hexagonal se guarda inclinada: ocupa hasta 2 / √3 más.
     const vivas = Math.ceil(this.R * 1.16) + 1, C = LADO >> 1, celdas = new Uint8Array(LADO * LADO)

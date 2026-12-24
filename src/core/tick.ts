@@ -15,6 +15,8 @@ import { avanzarNucleo } from '../capas/capa4/nucleo'
 import { crecerNebulosa } from '../capas/capa4/nebulosa'
 import { avanzarPlanetas } from '../capas/capa4/planetas'
 import { avanzarEspacio } from '../capas/capa4/espacio'
+import { avanzarGigantes } from '../capas/capa4/criticalidad'
+import { antiarenaSola } from '../capas/capa4/antiarena'
 import { avanzarVacio, enVacio, salirVacio } from '../capas/capa4/vacio'
 import { GRANOS_MAX, INFINITO, caudal, congelada, enInfinito, energiaPorGrano, infinitoRoto, produccion } from '../capas/capa1/formulas'
 import { MAX_COMPRAS, comprar, comprarMax, comprarN, costo, puedeComprar, type ItemId } from '../capas/capa1/shop'
@@ -73,8 +75,8 @@ export const alIrse = salirVacio
 /** Avanza la economía dt segundos (Euler explícito, igual que balance/sim_capa1.py). `autoInfinito = false`: fuera de línea, sin
  * Infinito automático (la Energía espera en el umbral). */
 export function tick(s: State, dt: number, autoInfinito = true): State {
-  if (enVacio(s)) return avanzarVacio(s, dt) // Capa 4: adentro del Vacío la vuelta entera queda congelada, también sus relojes
-  s = avanzarEspacio(crecerNebulosa(avanzarPlanetas(avanzarNucleo(s, dt), dt), dt), dt) // Capa 4: el Núcleo fusiona, los planetas giran y el Pozo late siempre, también con la Arena frenada, en un Defecto y fuera de línea
+  if (enVacio(s)) return avanzarVacio(avanzarGigantes(s, dt), dt) // Capa 4: adentro del Vacío la vuelta entera queda congelada, también sus relojes; las gigantes siguen cayendo
+  s = antiarenaSola(avanzarGigantes(avanzarEspacio(crecerNebulosa(avanzarPlanetas(avanzarNucleo(s, dt), dt), dt), dt), dt)) // Capa 4: el Núcleo fusiona, los planetas giran, el Pozo late y las gigantes caen siempre, también con la Arena frenada, en un Defecto y fuera de línea
   s = cargas1(fusionarSolas(s)) // Fallas: la carga 1 de los Defectos abiertos, para siempre // Engarces II: fusionar solas corre en el bucle, no solo al elegir (también lo que ya estaba)
   // Con Memoria nv4 y el interruptor, el Infinito se hace solo cuando lo diga su modo (bloque 10 y C6). Elige su reliquia
   // con la regla (SPEC_CAPA1 §5). Sin Romper, la economía queda congelada en 1e308 hasta el Infinito.

@@ -9,11 +9,12 @@ rehace de verdad las Capas 1-3 desde cero, con el empuje de la Capa 4, hasta la 
 El tiempo cuenta desde la entrada a la Capa 4 (despues de la Ignicion): se conservan los logros de las Capas 1-3 con sus
 recompensas y nada mas. Constantes: config_capa4.json. Todo numero grande en log10. Sale con error si algo queda FUERA.
 
-Simplificado: sin progreso offline; Criticalidad, Antiarena, Materia oscura y Expansion entran por su efecto medio (mejoras con
-Masa solar), no jugadas grano a grano; el bot juega sin parar y mira cada 15 s.
+Simplificado: sin progreso offline; Materia oscura y Expansion entran por su efecto medio (mejoras con Masa solar), no jugadas grano
+a grano; el bot cambia el papel del Sismografo antes de que se llene, juega sin parar y mira cada 15 s.
 
 Bots: normal; sin_vacio y sin_orbitas (control: tienen que tardar al menos x1,4); bucle (entra y sale del Vacio sin parar) y
-acumula (solo entra a soltar el tiempo guardado): no pueden ganarle al normal por mas de x1,1.
+acumula (solo entra a soltar el tiempo guardado) e implota (gasta todos los antigranos en implosiones adentro del Vacio, donde las
+gigantes cuentan doble, y no rebobina): no pueden ganarle al normal por mas de x1,1.
 """
 import heapq, json, math, os, sys
 import sim_capa3 as C3
@@ -28,7 +29,7 @@ ELEM = ['H', 'He', 'Li', 'Be', 'B', 'C', 'N', 'O', 'F', 'Ne', 'Na', 'Mg', 'Al', 
 Z = {k: i + 1 for i, k in enumerate(ELEM)}
 GEO = ['cruz', 'espiral', 'hexagonal', 'diagonal', 'radial']
 CANALES = ('prod', 'cris', 'bras', 'T', 'calor', 'vid', 'fus', 'masa')  # prod y cris: se suman al exponente; el resto, log10 de un multiplicador
-BOTS = ('normal', 'sin_vacio', 'sin_orbitas', 'bucle', 'acumula')
+BOTS = ('normal', 'sin_vacio', 'sin_orbitas', 'bucle', 'acumula', 'implota')
 
 def cargar(path=None, over=None):
     K.clear(); K.update(json.load(open(path or os.path.join(HERE, 'config_capa4.json'), encoding='utf-8')))
@@ -50,6 +51,7 @@ class Estrella:
         s.rad = s.rad_tot = 0.0; s.rec = 0.0; s.dig = 0; s.vac = {k: 0 for k in K['vacio']['mejoras']}; s.t_vacio = NEG; s.en_vacio = 0.0
         s.xp = {}; s.radio = {}; s.hereda = {}; s.guardado = 0.0; s.niv = {k: 0 for k in K['mejoras'] if k[0] != '_'}
         s.neb = 0.0; s.nebm = {k: 0 for k in K['nebulosa']['mejoras']}; s.tel = {k: 0 for k in K['nebulosa']['telescopio']}; s.tipo = 'supergigante'; s.vidrio = NEG; s.optica = None; s.estelar = set(); s.eco = 0.0; s.tv = 0.0
+        s.ng = 0; s.falta = espera(0); s.gv = s.gx = 0.0; s.anti = 0; s.centro = 0.0; s.fase = 0.0; s.rebobinada = False; s.cuenta = dict(gigantes=0, adentro=0, implosiones=0, rebobinadas=0)
         s.eventos = []; s.vueltas = []; s.partes = []; s.pesos = []
     def tiene(s, e): return s.z >= Z[e]
     def efectos(s): return [K['elementos'][e] for e in ELEM[:s.z]]  # lo que dan los elementos que ya estan en la tabla
@@ -100,7 +102,7 @@ class Estrella:
             q = K['pozo']; x = (1 + q['fuerza_paso'] * s.niv['pozo_fuerza']) * (1 + K['oscura']['pozo'] * s.niv['oscura'])
             f['pozo'] = {c: v * x for c, v in q['canales'].items()}
         if s.tiene('P'): f['luz'] = {c: v * (1 + s.niv['luz']) for c, v in K['luz']['canales'].items()}
-        if s.tiene('K'): f['criticalidad'] = {c: l10(1 + v * (1 + s.niv['criticalidad'])) for c, v in K['criticalidad']['canales'].items()}
+        if s.tiene('K'): f['criticalidad'] = {'masa': math.log10(1 + K['criticalidad']['masa'] * s.gv)}  # las gigantes de esta vuelta
         if s.tiene('Mn'):  # la grilla crece dentro de la vuelta; la Radial la aprovecha mejor
             q = K['expansion']; x = (1 + s.niv['hubble']) * math.log10(1 + s.tv / q['t0_s']) * (q['radial_x'] if s.dig >= 4 else 1)
             f['expansion'] = {c: v * x for c, v in q['canales'].items()}
@@ -226,8 +228,8 @@ def tick(A, dt, human, t):
     F = A.P.F; s = ES; s.t += dt; s.tv += dt
     activo = False
     if s.tiene('F'):
-        d, r = pozo_pulso(s); activo = s.t % (d + r) < d
-        if activo and s.tiene('Cl'): s.guardado = min(techo(s), s.guardado + dt * K['tiempo']['por_s'])
+        d, r = pozo_pulso(s); activo = (s.t - s.fase) % (d + r) < d
+        if activo and s.tiene('Cl') and not s.centro: s.guardado = min(techo(s), s.guardado + dt * K['tiempo']['por_s'])  # con el centro vacio (implosion) no se guarda
     co = 0.0
     if s.tiene('Ca'):
         q = K['planetas']['cometa']; co = 1.0 if s.t % (q['cada_min'] * 60) < q['dura_min'] * 60 else 0.0
@@ -238,16 +240,51 @@ def tick(A, dt, human, t):
     C3.tick(A, dt, human, t)
     s.Tn = max(s.Tn, F.Ta * compresion()); s.Trec = max(s.Trec, s.Tn); fundir_nucleo(F.Tef() * compresion(), dt)
     for p in s.xp: s.xp[p] += s.vel(p) * dt
-    crecer_nebulosa(dt, F.modo == 'enf')
+    crecer_nebulosa(dt, F.modo == 'enf'); avanzar_gigantes(dt)
 def crecer_nebulosa(dt, enfria):
     s = ES; N = K['nebulosa']
     if s.tiene('B'): s.neb += N['crece'] * (1 + N['telescopio']['placa']['x'] * s.tel['placa']) * dt / 3600 * (1 + N['enfriar_x'] * enfria)
 
 def pozo_pulso(s):
     q = K['pozo']
-    d = q['dura_s'] * q['dura_x'] ** s.niv['pozo_dura']; r = q['recarga_s'] * q['recarga_x'] ** s.niv['pozo_recarga'] / (K['antiarena']['recarga_x'] if s.tiene('Sc') else 1)
+    d = q['dura_s'] * q['dura_x'] ** s.niv['pozo_dura']; r = q['recarga_s'] * q['recarga_x'] ** s.niv['pozo_recarga']
     return (d, 0.0) if d >= r else (d, r)  # maxeado: activo siempre
 def techo(s): return K['tiempo']['techo_s'] * (1 + s.niv['tiempo'])
+
+# ------------------------------------------------------------------ Criticalidad y Antiarena
+# Cuanto se espera la gigante n y que tamano tiene: sin azar, con la secuencia R2 (dos numeros entre 0 y 1 bien repartidos), asi el juego y
+# el simulador ven las mismas y nadie tiene mala suerte. La espera es la de un suceso al azar (exponencial); el tamano, la ley de potencia.
+def espera(n): return -math.log(1 - (0.5 + (n + 1) * 0.7548776662466927) % 1)
+def tamano(n):
+    q = K['criticalidad']; v = (0.5 + (n + 1) * 0.5698402909980532) % 1; return (1 - v * (1 - q['max'] ** -q['exp'])) ** (-1 / q['exp'])
+def ritmo_gigantes(s): return (1 + s.niv['criticalidad']) / K['criticalidad']['cada_s']  # por segundo
+def avanzar_gigantes(dt, adentro=False):
+    s = ES; s.centro = max(0.0, s.centro - dt)
+    if not s.tiene('K'): return
+    s.falta -= dt * ritmo_gigantes(s)
+    while s.falta <= 0:
+        x = tamano(s.ng); s.ng += 1; s.falta += espera(s.ng); s.cuenta['gigantes'] += 1; s.cuenta['adentro'] += adentro
+        if adentro: s.gx += x
+        else: s.gv += x
+        if s.tiene('Sc'): s.anti += K['antiarena']['gigante']
+def implosionar(adentro=False):
+    """vacia el centro: el Pozo (afuera) empieza un pulso y la proxima gigante cae enseguida"""
+    s = ES; A = K['antiarena']
+    if not s.tiene('Sc') or s.centro or s.anti < A['implosion']: return False
+    s.anti += A['devuelve'] - A['implosion']; s.centro = A['centro_s']; s.falta = min(s.falta, A['llega_s'] * ritmo_gigantes(s)); s.cuenta['implosiones'] += 1
+    if not adentro: s.fase = s.t
+    return True
+def rebobinar():
+    """al empezar la vuelta: la primera Fundicion suma una parte de los ordenes de magnitud de las Brasas de la anterior"""
+    s = ES; A = K['antiarena']
+    if not s.tiene('Sc') or s.rebobinada or not s.eco or s.anti < A['rebobinar']: return False
+    s.anti -= A['rebobinar']; s.rebobinada = True; s.cuenta['rebobinadas'] += 1; return True
+def bot_anti():
+    """la misma regla que la Antiarena automatica: guarda para rebobinar y con lo que sobra implosiona"""
+    A = K['antiarena']
+    if ES.bot == 'implota':
+        if ES.tiene('Sc') and not ES.centro and ES.anti >= A['implosion']: entrar_vacio(30, implota=True)
+    elif ES.anti >= A['implosion'] + A['rebobinar']: implosionar()
 
 def T_min(z): return K['nucleo']['T_min'][z - 1]
 def costo(z): return K['nucleo']['costo'][z - 1]
@@ -333,11 +370,13 @@ def radianes(e):
 def suelta(g):
     """tiempo guardado: el pico es proporcional a lo que guardaste, con tope de una cifra por suelta"""
     return min(1.0, g / K['tiempo']['s_por_cifra']) * K['vacio']['ordenes_por_cifra']
-def entrar_vacio(tau, soltar=True):
-    """la vuelta queda congelada; al salir paga solo el record"""
-    s = ES; s.t += tau; s.en_vacio += tau; e = energia_vacio(tau)
+def entrar_vacio(tau, soltar=True, implota=False):
+    """la vuelta queda congelada; al salir paga solo el record. Las gigantes siguen cayendo: las de adentro cuentan doble para los Radianes"""
+    s = ES; s.gx = 0.0
+    if implota: implosionar(True)
+    avanzar_gigantes(tau, True); s.t += tau; s.en_vacio += tau; e = energia_vacio(tau)
     if soltar and s.tiene('Cl') and s.guardado > 0: e += suelta(s.guardado); s.guardado = 0.0
-    crit = 1 + K['criticalidad']['rad_x'] * (1 + s.niv['criticalidad']) if s.tiene('K') else 1
+    crit = 1 + K['criticalidad']['rad_x'] * K['criticalidad']['masa'] * s.gx
     if e > s.rec:
         d = (radianes(e) - radianes(s.rec)) * crit * (K['vacio']['azufre_rad_x'] if s.tiene('S') else 1) * (1 + K['estelar']['nodos']['defectos']['x'] * ('defectos' in s.estelar))
         s.rad += d; s.rad_tot += d; s.rec = e
@@ -374,7 +413,7 @@ def brasas(F, P, tv):
 def eco(s):
     """parte del progreso (ordenes de magnitud de Brasas) de la vuelta anterior con la que arranca esta: el 40 % de las Brasas en si
     seria casi toda la Temperatura (que sube con Brasas ^0,12) y las vueltas durarian segundos"""
-    A = K['antiarena']; return (min(A['eco_max'], A['eco'] * (1 + s.niv['rebobinar'])) if s.tiene('Sc') else 0) + (K['estelar']['nodos']['memoria']['x'] if 'memoria' in s.estelar else 0)
+    A = K['antiarena']; return (min(A['eco_max'], A['eco'] * (1 + s.niv['rebobinar'])) if s.rebobinada else 0) + (K['estelar']['nodos']['memoria']['x'] if 'memoria' in s.estelar else 0)
 def brasas_eco(s): return math.floor(10 ** (eco(s) * l10(max(1, s.eco)))) if s.eco else 0  # sin Rebobinar ni Memoria da 1 Brasa, que no pesa: el juego no la da
 
 def vuelta(tmax, check):
@@ -383,6 +422,8 @@ def vuelta(tmax, check):
     base = (L2['estratos']['permeabilidad']['suma_gamma'], None, {k: M[k]['paso'] for k in M}); S.COMP[:] = C3.COMP0
     t0 = s.t; s.tv = 0.0; s.Tn = 0.0; s.hereda = {}; F = Fuego(); s.calor0 = F.bon['calor_x']; stats = dict(rupturas_escarcha=0); primera_vuelta = s.n == 1
     marca = lambda nombre, sentida=True, t=None: s.ev('fuego ' + nombre, False) if primera_vuelta else None
+    s.gv = 0.0; s.rebobinada = False
+    if s.bot != 'implota': rebobinar()
     ACT.clear(); ACT.update({c: s.canal(c, pozo=False) for c in CANALES})
     tv = None; mejor = (0.0, 0.0); ult = None; nf = 0; tf1 = None; vistos = None
     try:
@@ -445,7 +486,7 @@ def vuelta(tmax, check):
                 if F.nF:
                     if primero: F.reparto = C3.reparto_bot(F); C3.poner_lupa(F, False); primero = False
                     F.logros(P); C3.comprar(F, P, marca)
-                comprar4(F); bot_vacio(); tv = s.t - t0f - (s.en_vacio - en0)
+                comprar4(F); bot_anti(); bot_vacio(); tv = s.t - t0f - (s.en_vacio - en0)
                 if s.z >= 26: s.ev('Supernova'); return True
                 # ---- colapsar: con el requisito cumplido, cuando alcanza para el proximo elemento o la Masa por minuto deja de subir
                 m = masa_colapso(s.n, s.Tn); ritmo = m / (s.tv + K['bot']['colapso_extra_s'])
@@ -511,6 +552,7 @@ def reporte(s, vueltas=False, detalle=False):
     """imprime todo y devuelve si entro"""
     filas, huecos = chequear(s); fin = primera(s, 'Supernova')
     print(f"Capa 4, bot {s.bot}: {'Supernova a las ' + hm(fin) if fin else 'NO llega; corte a las ' + hm(s.t)}, {s.n - 1} Colapsos, Masa total {s.mtot:.4g}, {s.dig} cifras, Radianes {s.rad_tot:.4g}, {hm(s.en_vacio)} h en el Vacio")
+    print('  ' + ', '.join(f'{v} {k}' for k, v in s.cuenta.items()).replace('adentro', 'de ellas adentro del Vacio'))
     print(f"  {'Hito':44s} {'Objetivo':>13s} {'Sim':>6s} {'Dif':>7s}")
     for nombre, a, b, t, ok in filas:
         obj = hm(a * 3600) if a == b else f'{hm(a * 3600)}-{hm(b * 3600)}'

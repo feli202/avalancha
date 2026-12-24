@@ -3,7 +3,7 @@
   import { onMount } from 'svelte'
   import { Tween } from 'svelte/motion'
   import { CFG1, CFG3, anillos, bono, fatigaLog10, pareja, reglaCalor, canalEspacio, caudal, densidad, enfriando, escarchaActiva, estadoPozo, hayLuz, hayPozo, pozoActivo, golpeCalor, tEquilibrio, puntoRuptura, multAnillos, multColor, punado, type DefectoId } from '../../../core'
-  import { ALTURA_DE_COLOR, COLOR_CSS, PilaVisual, brillo } from '../render/pilaVisual'
+  import { ALTURA_DE_COLOR, COLOR_CSS, PilaVisual, RITMO_MAX, brillo } from '../render/pilaVisual'
 import { SKIN_DEFECTO } from '../render/lienzo'
   import { txt } from '../../../strings'
   import { formato, formatoMult } from '../../../ui/formato'
@@ -78,7 +78,7 @@ import { SKIN_DEFECTO } from '../render/lienzo'
   })
   // Textos flotantes y anillos (SPEC 6.2). Animaciones de CSS (transform y opacidad): no pasan por el hilo principal.
   type Efecto = {
-    id: number; texto?: string; anillo?: { r: number; color: string }; ola?: { r: number; color: string }
+    id: number; texto?: string; anillo?: { r: number; color: string }; ola?: { r: number; color: string; oscura?: boolean }
     /** SPEC 6.5: la pila implota con una estela de los cuatro colores, destello blanco y la Densidad nueva. */
     compresion?: { r: number; densidad: string; ligera?: boolean }
     /** La primera avalancha después del primer toque: un destello que sale de la pila. */
@@ -232,6 +232,7 @@ import { SKIN_DEFECTO } from '../render/lienzo'
     let compAntes = juego.s.compresiones
     let infAntes = juego.s.infinitos
     let cineAntes = false
+    let gigantesAntes = juego.s.estrella.criticalidad.n, centroAntes = juego.s.estrella.antiarena.centro
     let cristalesAntes = juego.s.cristales
     let granosAntes = juego.s.granos
     let saltosAntes = juego.saltos
@@ -334,6 +335,12 @@ import { SKIN_DEFECTO } from '../render/lienzo'
       if (c !== coloresAntes) sonido.fondo(c)
       if (c > coloresAntes) efecto({ ola: { r: Math.max(pila.radioCss, 48), color: COLOR_CSS[ALTURA_DE_COLOR[c - 1]] } })
       coloresAntes = c
+      // Capa 4: una avalancha gigante cruza la pila entera; una implosión la cierra sobre el centro.
+      const { criticalidad: gig, antiarena: anti } = s.estrella
+      const enArena = juego.capa === 'arena'
+      if (enArena && gig.n > gigantesAntes) { pila.echar(RITMO_MAX); efecto({ texto: txt.vacio.criticalidad.cayo }); sonido.avalancha(100) }
+      if (enArena && anti.centro > centroAntes) { efecto({ ola: { r: Math.max(pila.radioCss, 48), color: 'var(--c4-estrella)', oscura: true } }); sonido.hito('color') }
+      gigantesAntes = gig.n; centroAntes = anti.centro
       // Si se ganan varios en un cuadro (saltos de debug) se muestra uno solo, el último.
       const n = anillos(s.granos)
       if (n > anillosAntes) {
@@ -451,7 +458,7 @@ import { SKIN_DEFECTO } from '../render/lienzo'
       {:else if e.chispa}
         <div class="chispa" style:--r="{e.chispa.r}px" onanimationend={() => quitar(e.id)}></div>
       {:else if e.ola}
-        <div class="ola" style:--r="{e.ola.r}px" style:--c={e.ola.color} onanimationend={() => quitar(e.id)}></div>
+        <div class="ola" class:oscura={e.ola.oscura} style:--r="{e.ola.r}px" style:--c={e.ola.color} onanimationend={() => quitar(e.id)}></div>
       {:else}
         {#if e.anillo}<div class="anillo" style:--r="{e.anillo.r}px" style:--c={e.anillo.color} onanimationend={() => quitar(e.id)}></div>
         {:else}<p class="flota" onanimationend={() => quitar(e.id)}>{e.texto}</p>{/if}
@@ -517,6 +524,9 @@ import { SKIN_DEFECTO } from '../render/lienzo'
     background: radial-gradient(circle, transparent 52%, var(--c) 64%, transparent 71%);
     mix-blend-mode: screen; animation: ola 1.4s cubic-bezier(0.2, 0.6, 0.3, 1) forwards; will-change: transform, opacity;
   }
+  /* Una implosión (Capa 4): la onda es oscura, con el canto de la luz de la estrella, y se cierra sobre el centro. */
+  .ola.oscura { background: radial-gradient(closest-side, transparent 58%, rgb(0 0 0 / 0.95) 70%, #000 90%, var(--c) 97%, transparent); mix-blend-mode: normal; animation: cerrar 1.1s cubic-bezier(0.5, 0, 0.8, 0.5) forwards; }
+  @keyframes cerrar { from { transform: scale(1.3); opacity: 0; } 25% { opacity: 1; } to { transform: scale(0.04); opacity: 1; } }
   .quieto .ola { background: var(--c); animation-name: tenir; }
   .toque {
     position: absolute; width: 6rem; height: 6rem; translate: -50% -50%; border-radius: 50%; opacity: 0;

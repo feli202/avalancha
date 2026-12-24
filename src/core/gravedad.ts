@@ -3,6 +3,7 @@
 // Sin la estrella encendida todo devuelve lo mismo que recibe: las partidas que no entraron a la Capa 4 no cambian.
 import Decimal from 'break_infinity.js'
 import { CFG4, type Canal, type Empuje } from '../capas/capa4/config'
+import { masaGigantes } from './criticalidad'
 import { canalEspacio } from './espacio'
 import { canalPlanetas } from './planetas'
 import type { State } from './state'
@@ -18,7 +19,7 @@ type ConEstrella = Pick<State, 'estrella'>
 const NS = CFG4.estelar.nodos
 /** Lo que da cada fuente en un canal. Los niveles estelares suman un poco de Temperatura cada uno y, algunos, lo suyo: Capas estelares
  * (Estratos), Lluvia de meteoros (Cascada+) y Evolución estelar (Mutación+). La Nebulosa calienta el Núcleo (Brillo estelar). Los
- * planetas, sus resonancias y el Cometa: planetas.ts. El Pozo y la Velocidad de la luz: espacio.ts. El Vacío: la geometría de la pila (y los decimales de π de más) y los Radianes ganados. */
+ * planetas, sus resonancias y el Cometa: planetas.ts. El Pozo y la Velocidad de la luz: espacio.ts. Las avalanchas gigantes: criticalidad.ts. El Vacío: la geometría de la pila (y los decimales de π de más) y los Radianes ganados. */
 export function fuentesCanal(s: ConEstrella, c: Empuje) {
   const e = s.estrella
   const nodo = (id: string) => (e.estelar.includes(id) ? NS[id].x! : 0)
@@ -31,6 +32,7 @@ export function fuentesCanal(s: ConEstrella, c: Empuje) {
     estelar,
     ...canalPlanetas(s, c),
     ...canalEspacio(s, c),
+    criticalidad: c === 'masa' ? Math.log10(masaGigantes(s)) : 0,
     geometria: (G.canales[c] ?? 0) * (Math.log10(G.multiplicador[Math.min(n, tope)]) + Math.max(0, n - tope) * Math.log10(G.digito_extra_x)),
     radianes: (CFG4.vacio.afuera[c] ?? 0) * Math.log10(1 + e.vacio.radTotal),
   }
@@ -39,9 +41,12 @@ export const canal = (s: ConEstrella, c: Empuje) => Object.values(fuentesCanal(s
 
 /** Horizonte de sucesos (Ruptura): los Cristales por segundo son los del último Infinito por esto (0 sin el nodo). */
 export const horizonteX = (s: ConEstrella) => (s.estrella.estelar.includes('ruptura') ? NS.ruptura.x! : 0)
-/** Memoria cósmica: las Brasas de más de la primera Fundición de la vuelta, una parte de los ×10 de la vuelta anterior. */
-export const brasasMemoria = (s: ConEstrella) =>
-  s.estrella.estelar.includes('memoria') && s.estrella.brasasAntes >= 1 ? Math.floor(10 ** (NS.memoria.x! * Math.log10(s.estrella.brasasAntes))) : 0
+/** Las Brasas de la vuelta anterior a la `parte`: una parte de sus ×10. */
+export const brasasEco = (s: ConEstrella, parte: number) => (parte && s.estrella.brasasAntes >= 1 ? Math.floor(10 ** (parte * Math.log10(s.estrella.brasasAntes))) : 0)
+export const ecoMemoria = (s: ConEstrella) => (s.estrella.estelar.includes('memoria') ? NS.memoria.x! : 0)
+export const ecoRebobinar = (s: ConEstrella) => Math.min(CFG4.antiarena.eco_max, CFG4.antiarena.eco * (1 + s.estrella.espacio.niveles.rebobinar))
+/** Memoria cósmica y Rebobinar (Antiarena): las Brasas de más de la primera Fundición de la vuelta. */
+export const brasasMemoria = (s: ConEstrella) => brasasEco(s, ecoMemoria(s) + (s.estrella.antiarena.rebobinada ? ecoRebobinar(s) : 0))
 
 /** Energía^(1 + prod): solo por encima de 1 (por debajo, el exponente restaría). */
 export const conGravedad = (s: State, e: Decimal) => (s.estrella.encendida && e.gt(1) ? e.pow(1 + canal(s, 'prod')) : e)

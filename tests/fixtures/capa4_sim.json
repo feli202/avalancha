@@ -4427,10 +4427,14 @@
    "record": 0.0,
    "tau": 30,
    "guardado": 0,
+   "criticalidad": 0,
+   "implota": false,
    "fuerza": 6.449999999999999,
    "energia": 1.6696230625775987,
    "precision": 0.16696230625775987,
    "despues": {
+    "gigantes": 0.0,
+    "antigranos": 0,
     "rad": 2.157369887227121,
     "radTotal": 2.157369887227121,
     "record": 1.6696230625775987,
@@ -4461,10 +4465,14 @@
    "record": 0.0,
    "tau": 300,
    "guardado": 0,
+   "criticalidad": 0,
+   "implota": false,
    "fuerza": 6.449999999999999,
    "energia": 7.944859600125078,
    "precision": 0.7944859600125078,
    "despues": {
+    "gigantes": 0.0,
+    "antigranos": 0,
     "rad": 5.812527034546974,
     "radTotal": 38.812527034546974,
     "record": 7.944859600125078,
@@ -4495,10 +4503,14 @@
    "record": 9.0,
    "tau": 600,
    "guardado": 0,
+   "criticalidad": 0,
+   "implota": false,
    "fuerza": 6.965999999999999,
    "energia": 12.116001079136947,
    "precision": 1.5616001079136947,
    "despues": {
+    "gigantes": 0.0,
+    "antigranos": 0,
     "rad": 56.87640712064601,
     "radTotal": 241.876407120646,
     "record": 12.116001079136947,
@@ -4531,10 +4543,14 @@
    "record": 12.0,
    "tau": 300,
    "guardado": 0,
+   "criticalidad": 0,
+   "implota": false,
    "fuerza": 7.946400000000001,
    "energia": 11.000967261861184,
    "precision": 1.9500967261861186,
    "despues": {
+    "gigantes": 0.0,
+    "antigranos": 0,
     "rad": 0.0,
     "radTotal": 900,
     "record": 12.0,
@@ -4567,10 +4583,14 @@
    "record": 30.0,
    "tau": 900,
    "guardado": 0,
+   "criticalidad": 0,
+   "implota": false,
    "fuerza": 8.7978,
    "energia": 16.750080117086913,
    "precision": 3.3250080117086913,
    "despues": {
+    "gigantes": 0.0,
+    "antigranos": 0,
     "rad": 0.0,
     "radTotal": 50000.0,
     "record": 30.0,
@@ -4601,10 +4621,14 @@
    "record": 5.0,
    "tau": 1800,
    "guardado": 0,
+   "criticalidad": 0,
+   "implota": false,
    "fuerza": 9.932999999999998,
    "energia": 21.756056975431754,
    "precision": 4.325605697543175,
    "despues": {
+    "gigantes": 0.0,
+    "antigranos": 0,
     "rad": 15739.616161783342,
     "radTotal": 10033659.616161784,
     "record": 21.756056975431754,
@@ -4635,10 +4659,14 @@
    "record": 900.0,
    "tau": 60,
    "guardado": 0,
+   "criticalidad": 0,
+   "implota": false,
    "fuerza": 10.5006,
    "energia": 5.303294818438512,
    "precision": 2.9803294818438513,
    "despues": {
+    "gigantes": 0.0,
+    "antigranos": 0,
     "rad": 0.0,
     "radTotal": 1000000000.0,
     "record": 900.0,
@@ -4669,10 +4697,14 @@
    "record": 12.0,
    "tau": 300,
    "guardado": 90,
+   "criticalidad": 0,
+   "implota": false,
    "fuerza": 7.946400000000001,
    "energia": 11.000967261861184,
    "precision": 1.9500967261861186,
    "despues": {
+    "gigantes": 0.0,
+    "antigranos": 0,
     "rad": 0.0,
     "radTotal": 900,
     "record": 12.0,
@@ -4703,10 +4735,14 @@
    "record": 40.0,
    "tau": 120,
    "guardado": 600,
+   "criticalidad": 0,
+   "implota": false,
    "fuerza": 7.946400000000001,
    "energia": 6.153237975856735,
    "precision": 1.4653237975856734,
    "despues": {
+    "gigantes": 0.0,
+    "antigranos": 0,
     "rad": 0.0,
     "radTotal": 900,
     "record": 40.0,
@@ -4737,10 +4773,14 @@
    "record": 30.0,
    "tau": 600,
    "guardado": 3600,
+   "criticalidad": 0,
+   "implota": false,
    "fuerza": 8.7978,
    "energia": 15.156995975320749,
    "precision": 3.1656995975320745,
    "despues": {
+    "gigantes": 0.0,
+    "antigranos": 0,
     "rad": 0.0,
     "radTotal": 50000.0,
     "record": 30.0,
@@ -4771,10 +4811,14 @@
    "record": 12.0,
    "tau": 300,
    "guardado": 600,
+   "criticalidad": 0,
+   "implota": false,
    "fuerza": 7.946400000000001,
    "energia": 11.000967261861184,
    "precision": 1.9500967261861186,
    "despues": {
+    "gigantes": 0.0,
+    "antigranos": 0,
     "rad": 0.0,
     "radTotal": 900,
     "record": 12.0,
@@ -4789,6 +4833,160 @@
     "bras": 1.5,
     "T": 0.7751078548780994,
     "fus": 0.6829045952224038,
+    "calor": 0.0,
+    "masa": 0.0
+   }
+  },
+  {
+   "z": 19,
+   "estelar": [],
+   "cifras": 3,
+   "mejoras": {
+    "fuerza": 6,
+    "redondeo": 7
+   },
+   "radTotal": 50000.0,
+   "record": 30.0,
+   "tau": 100,
+   "guardado": 0,
+   "criticalidad": 0,
+   "implota": false,
+   "fuerza": 8.7978,
+   "energia": 6.267949444104445,
+   "precision": 2.2767949444104447,
+   "despues": {
+    "gigantes": 0.0,
+    "antigranos": 0,
+    "rad": 0.0,
+    "radTotal": 50000.0,
+    "record": 30.0,
+    "cifras": 3,
+    "mejoras": {
+     "fuerza": 6,
+     "redondeo": 7
+    }
+   },
+   "canales": {
+    "prod": 1.15,
+    "bras": 1.5,
+    "T": 1.0513767860561352,
+    "fus": 1.0768820454503985,
+    "calor": 0.0,
+    "masa": 0.0
+   }
+  },
+  {
+   "z": 19,
+   "estelar": [
+    "defectos"
+   ],
+   "cifras": 3,
+   "mejoras": {
+    "fuerza": 6,
+    "redondeo": 7
+   },
+   "radTotal": 50000.0,
+   "record": 30.0,
+   "tau": 900,
+   "guardado": 600,
+   "criticalidad": 4,
+   "implota": false,
+   "fuerza": 8.7978,
+   "energia": 16.750080117086913,
+   "precision": 3.3250080117086913,
+   "despues": {
+    "gigantes": 24.589539868306275,
+    "antigranos": 0,
+    "rad": 0.0,
+    "radTotal": 50000.0,
+    "record": 30.0,
+    "cifras": 3,
+    "mejoras": {
+     "fuerza": 6,
+     "redondeo": 7
+    }
+   },
+   "canales": {
+    "prod": 1.15,
+    "bras": 1.5,
+    "T": 1.066376786056135,
+    "fus": 1.0768820454503985,
+    "calor": 0.0,
+    "masa": 0.0
+   }
+  },
+  {
+   "z": 21,
+   "estelar": [],
+   "cifras": 4,
+   "mejoras": {
+    "fuerza": 10,
+    "redondeo": 9
+   },
+   "radTotal": 10000000.0,
+   "record": 5.0,
+   "tau": 120,
+   "guardado": 0,
+   "criticalidad": 0,
+   "implota": true,
+   "fuerza": 9.932999999999998,
+   "energia": 8.621740849485974,
+   "precision": 3.0121740849485974,
+   "despues": {
+    "gigantes": 4.725842059664436,
+    "antigranos": 10,
+    "rad": 113.29393437743629,
+    "radTotal": 10000113.293934377,
+    "record": 8.621740849485974,
+    "cifras": 4,
+    "mejoras": {
+     "fuerza": 10,
+     "redondeo": 9
+    }
+   },
+   "canales": {
+    "prod": 1.15,
+    "bras": 1.5,
+    "T": 1.3339191870276657,
+    "fus": 1.5392797475893336,
+    "calor": 0.0,
+    "masa": 0.0
+   }
+  },
+  {
+   "z": 21,
+   "estelar": [],
+   "cifras": 4,
+   "mejoras": {
+    "fuerza": 10,
+    "redondeo": 9
+   },
+   "radTotal": 10000000.0,
+   "record": 5.0,
+   "tau": 600,
+   "guardado": 3600,
+   "criticalidad": 9,
+   "implota": true,
+   "fuerza": 9.932999999999998,
+   "energia": 16.985213089205605,
+   "precision": 3.84852130892056,
+   "despues": {
+    "gigantes": 34.51579899770503,
+    "antigranos": 46,
+    "rad": 1132641.2119598412,
+    "radTotal": 12440801.21195984,
+    "record": 26.985213089205605,
+    "cifras": 4,
+    "mejoras": {
+     "fuerza": 10,
+     "redondeo": 18
+    }
+   },
+   "canales": {
+    "prod": 1.15,
+    "bras": 1.5,
+    "T": 1.3386613581219309,
+    "fus": 1.5535062608721293,
     "calor": 0.0,
     "masa": 0.0
    }
@@ -5394,6 +5592,735 @@
    "nivel": 0,
    "costo": 100000,
    "max": 1
+  },
+  {
+   "k": "criticalidad",
+   "nivel": 0,
+   "costo": 25000,
+   "max": 20
+  },
+  {
+   "k": "criticalidad",
+   "nivel": 1,
+   "costo": 200000,
+   "max": 20
+  },
+  {
+   "k": "criticalidad",
+   "nivel": 19,
+   "costo": 3602879701896396800000,
+   "max": 20
+  },
+  {
+   "k": "rebobinar",
+   "nivel": 0,
+   "costo": 300000,
+   "max": 7
+  },
+  {
+   "k": "rebobinar",
+   "nivel": 1,
+   "costo": 900000,
+   "max": 7
+  },
+  {
+   "k": "rebobinar",
+   "nivel": 6,
+   "costo": 218700000,
+   "max": 7
+  },
+  {
+   "k": "papel",
+   "nivel": 0,
+   "costo": 1000000,
+   "max": 1
+  },
+  {
+   "k": "papel",
+   "nivel": 1,
+   "costo": 1000000,
+   "max": 1
+  },
+  {
+   "k": "papel",
+   "nivel": 0,
+   "costo": 1000000,
+   "max": 1
+  },
+  {
+   "k": "antiarena",
+   "nivel": 0,
+   "costo": 2000000,
+   "max": 1
+  },
+  {
+   "k": "antiarena",
+   "nivel": 1,
+   "costo": 2000000,
+   "max": 1
+  },
+  {
+   "k": "antiarena",
+   "nivel": 0,
+   "costo": 2000000,
+   "max": 1
+  }
+ ],
+ "gigantes": [
+  {
+   "n": 0,
+   "espera": 0.2942068677026913,
+   "tamano": 1.1254636191552787
+  },
+  {
+   "n": 1,
+   "espera": 0.00980322749171742,
+   "tamano": 3.6003784405091572
+  },
+  {
+   "n": 2,
+   "espera": 1.446609275545942,
+   "tamano": 1.4447751325954055
+  },
+  {
+   "n": 3,
+   "espera": 0.7329502464201365,
+   "tamano": 5.159603249404072
+  },
+  {
+   "n": 4,
+   "espera": 0.3207402987689841,
+   "tamano": 1.892602668580313
+  },
+  {
+   "n": 5,
+   "espera": 0.02970279001184646,
+   "tamano": 7.723556910977267
+  },
+  {
+   "n": 6,
+   "espera": 1.5331422024281725,
+   "tamano": 2.5389867901891288
+  },
+  {
+   "n": 7,
+   "espera": 0.7744035059790123,
+   "tamano": 1.1041730568956523
+  },
+  {
+   "n": 8,
+   "espera": 0.34799698687783365,
+   "tamano": 3.504333737731704
+  },
+  {
+   "n": 9,
+   "espera": 0.050006399073620325,
+   "tamano": 1.4153458719897525
+  },
+  {
+   "n": 10,
+   "espera": 1.627878544107014,
+   "tamano": 5.006579519677297
+  },
+  {
+   "n": 11,
+   "espera": 0.8176497303303885,
+   "tamano": 1.8508456957860178
+  },
+  {
+   "n": 99,
+   "espera": 4.403587379566479,
+   "tamano": 2.5120792621824086
+  },
+  {
+   "n": 1000,
+   "espera": 0.1421903885454967,
+   "tamano": 7.515969957470731
+  }
+ ],
+ "criticalidad": [
+  {
+   "z": 18,
+   "nivel": 0,
+   "pasos": [
+    {
+     "dt": 30,
+     "n": 0,
+     "falta": 0.2942068677026913,
+     "vuelta": 0.0,
+     "antigranos": 0,
+     "centro": 0.0,
+     "implosiono": false,
+     "masa": 0.0
+    },
+    {
+     "dt": 600,
+     "n": 0,
+     "falta": 0.2942068677026913,
+     "vuelta": 0.0,
+     "antigranos": 0,
+     "centro": 0.0,
+     "implosiono": false,
+     "masa": 0.0
+    },
+    {
+     "dt": 1,
+     "n": 0,
+     "falta": 0.2942068677026913,
+     "vuelta": 0.0,
+     "antigranos": 0,
+     "centro": 0.0,
+     "implosiono": false,
+     "masa": 0.0
+    },
+    {
+     "dt": 4,
+     "n": 0,
+     "falta": 0.2942068677026913,
+     "vuelta": 0.0,
+     "antigranos": 0,
+     "centro": 0.0,
+     "implosiono": false,
+     "masa": 0.0
+    },
+    {
+     "dt": 3000,
+     "n": 0,
+     "falta": 0.2942068677026913,
+     "vuelta": 0.0,
+     "antigranos": 0,
+     "centro": 0.0,
+     "implosiono": false,
+     "masa": 0.0
+    },
+    {
+     "dt": 59,
+     "n": 0,
+     "falta": 0.2942068677026913,
+     "vuelta": 0.0,
+     "antigranos": 0,
+     "centro": 0.0,
+     "implosiono": false,
+     "masa": 0.0
+    },
+    {
+     "dt": 2,
+     "n": 0,
+     "falta": 0.2942068677026913,
+     "vuelta": 0.0,
+     "antigranos": 0,
+     "centro": 0.0,
+     "implosiono": false,
+     "masa": 0.0
+    },
+    {
+     "dt": 7200,
+     "n": 0,
+     "falta": 0.2942068677026913,
+     "vuelta": 0.0,
+     "antigranos": 0,
+     "centro": 0.0,
+     "implosiono": false,
+     "masa": 0.0
+    },
+    {
+     "dt": 4,
+     "n": 0,
+     "falta": 0.2942068677026913,
+     "vuelta": 0.0,
+     "antigranos": 0,
+     "centro": 0.0,
+     "implosiono": false,
+     "masa": 0.0
+    },
+    {
+     "dt": 60,
+     "n": 0,
+     "falta": 0.2942068677026913,
+     "vuelta": 0.0,
+     "antigranos": 0,
+     "centro": 0.0,
+     "implosiono": false,
+     "masa": 0.0
+    }
+   ]
+  },
+  {
+   "z": 19,
+   "nivel": 0,
+   "pasos": [
+    {
+     "dt": 30,
+     "n": 0,
+     "falta": 0.2584925819884056,
+     "vuelta": 0.0,
+     "antigranos": 0,
+     "centro": 0.0,
+     "implosiono": false,
+     "masa": 0.0
+    },
+    {
+     "dt": 600,
+     "n": 2,
+     "falta": 1.0006193707403508,
+     "vuelta": 4.725842059664436,
+     "antigranos": 0,
+     "centro": 0.0,
+     "implosiono": false,
+     "masa": 0.13927044793022278
+    },
+    {
+     "dt": 1,
+     "n": 2,
+     "falta": 0.9994288945498746,
+     "vuelta": 4.725842059664436,
+     "antigranos": 0,
+     "centro": 0.0,
+     "implosiono": false,
+     "masa": 0.13927044793022278
+    },
+    {
+     "dt": 4,
+     "n": 2,
+     "falta": 0.9946669897879699,
+     "vuelta": 4.725842059664436,
+     "antigranos": 0,
+     "centro": 0.0,
+     "implosiono": false,
+     "masa": 0.13927044793022278
+    },
+    {
+     "dt": 3000,
+     "n": 6,
+     "falta": 0.039773955988537724,
+     "vuelta": 20.946380021221493,
+     "antigranos": 0,
+     "centro": 0.0,
+     "implosiono": false,
+     "masa": 0.4274391069468158
+    },
+    {
+     "dt": 59,
+     "n": 7,
+     "falta": 0.7439393667294548,
+     "vuelta": 23.48536681141062,
+     "antigranos": 0,
+     "centro": 0.0,
+     "implosiono": false,
+     "masa": 0.45921592095333535
+    },
+    {
+     "dt": 2,
+     "n": 7,
+     "falta": 0.7415584143485024,
+     "vuelta": 23.48536681141062,
+     "antigranos": 0,
+     "centro": 0.0,
+     "implosiono": false,
+     "masa": 0.45921592095333535
+    },
+    {
+     "dt": 7200,
+     "n": 18,
+     "falta": 0.4019843239677148,
+     "vuelta": 57.05128951584207,
+     "antigranos": 0,
+     "centro": 0.0,
+     "implosiono": false,
+     "masa": 0.7453951734324875
+    },
+    {
+     "dt": 4,
+     "n": 18,
+     "falta": 0.39722241920581003,
+     "vuelta": 57.05128951584207,
+     "antigranos": 0,
+     "centro": 0.0,
+     "implosiono": false,
+     "masa": 0.7453951734324875
+    },
+    {
+     "dt": 60,
+     "n": 18,
+     "falta": 0.3257938477772386,
+     "vuelta": 57.05128951584207,
+     "antigranos": 0,
+     "centro": 0.0,
+     "implosiono": false,
+     "masa": 0.7453951734324875
+    }
+   ]
+  },
+  {
+   "z": 19,
+   "nivel": 3,
+   "pasos": [
+    {
+     "dt": 30,
+     "n": 0,
+     "falta": 0.1513497248455484,
+     "vuelta": 0.0,
+     "antigranos": 0,
+     "centro": 0.0,
+     "implosiono": false,
+     "masa": 0.0
+    },
+    {
+     "dt": 600,
+     "n": 6,
+     "falta": 1.3671549083694898,
+     "vuelta": 20.946380021221493,
+     "antigranos": 0,
+     "centro": 0.0,
+     "implosiono": false,
+     "masa": 0.4274391069468158
+    },
+    {
+     "dt": 1,
+     "n": 6,
+     "falta": 1.362393003607585,
+     "vuelta": 20.946380021221493,
+     "antigranos": 0,
+     "centro": 0.0,
+     "implosiono": false,
+     "masa": 0.4274391069468158
+    },
+    {
+     "dt": 4,
+     "n": 6,
+     "falta": 1.343345384559966,
+     "vuelta": 20.946380021221493,
+     "antigranos": 0,
+     "centro": 0.0,
+     "implosiono": false,
+     "masa": 0.4274391069468158
+    },
+    {
+     "dt": 3000,
+     "n": 23,
+     "falta": 0.46386613065876536,
+     "vuelta": 72.88426899961739,
+     "antigranos": 0,
+     "centro": 0.0,
+     "implosiono": false,
+     "masa": 0.8344678516391707
+    },
+    {
+     "dt": 59,
+     "n": 23,
+     "falta": 0.1829137497063844,
+     "vuelta": 72.88426899961739,
+     "antigranos": 0,
+     "centro": 0.0,
+     "implosiono": false,
+     "masa": 0.8344678516391707
+    },
+    {
+     "dt": 2,
+     "n": 23,
+     "falta": 0.1733899401825749,
+     "vuelta": 72.88426899961739,
+     "antigranos": 0,
+     "centro": 0.0,
+     "implosiono": false,
+     "masa": 0.8344678516391707
+    },
+    {
+     "dt": 7200,
+     "n": 50,
+     "falta": 1.8418959614340844,
+     "vuelta": 161.08873715601555,
+     "antigranos": 0,
+     "centro": 0.0,
+     "implosiono": false,
+     "masa": 1.1426115307029696
+    },
+    {
+     "dt": 4,
+     "n": 50,
+     "falta": 1.8228483423864654,
+     "vuelta": 161.08873715601555,
+     "antigranos": 0,
+     "centro": 0.0,
+     "implosiono": false,
+     "masa": 1.1426115307029696
+    },
+    {
+     "dt": 60,
+     "n": 50,
+     "falta": 1.5371340566721796,
+     "vuelta": 161.08873715601555,
+     "antigranos": 0,
+     "centro": 0.0,
+     "implosiono": false,
+     "masa": 1.1426115307029696
+    }
+   ]
+  },
+  {
+   "z": 21,
+   "nivel": 0,
+   "pasos": [
+    {
+     "dt": 30,
+     "n": 0,
+     "falta": 0.2584925819884056,
+     "vuelta": 0.0,
+     "antigranos": 0,
+     "centro": 0.0,
+     "implosiono": false,
+     "masa": 0.0
+    },
+    {
+     "dt": 600,
+     "n": 2,
+     "falta": 1.0006193707403508,
+     "vuelta": 4.725842059664436,
+     "antigranos": 8,
+     "centro": 0.0,
+     "implosiono": false,
+     "masa": 0.13927044793022278
+    },
+    {
+     "dt": 1,
+     "n": 2,
+     "falta": 0.9994288945498746,
+     "vuelta": 4.725842059664436,
+     "antigranos": 8,
+     "centro": 0.0,
+     "implosiono": false,
+     "masa": 0.13927044793022278
+    },
+    {
+     "dt": 4,
+     "n": 2,
+     "falta": 0.9946669897879699,
+     "vuelta": 4.725842059664436,
+     "antigranos": 8,
+     "centro": 0.0,
+     "implosiono": false,
+     "masa": 0.13927044793022278
+    },
+    {
+     "dt": 3000,
+     "n": 6,
+     "falta": 0.0035714285714285718,
+     "vuelta": 20.946380021221493,
+     "antigranos": 14,
+     "centro": 60,
+     "implosiono": true,
+     "masa": 0.4274391069468158
+    },
+    {
+     "dt": 59,
+     "n": 7,
+     "falta": 0.7077368393123457,
+     "vuelta": 23.48536681141062,
+     "antigranos": 18,
+     "centro": 1,
+     "implosiono": false,
+     "masa": 0.45921592095333535
+    },
+    {
+     "dt": 2,
+     "n": 7,
+     "falta": 0.0035714285714285718,
+     "vuelta": 23.48536681141062,
+     "antigranos": 8,
+     "centro": 60,
+     "implosiono": true,
+     "masa": 0.45921592095333535
+    },
+    {
+     "dt": 7200,
+     "n": 19,
+     "falta": 0.0035714285714285718,
+     "vuelta": 58.8615680366119,
+     "antigranos": 46,
+     "centro": 60,
+     "implosiono": true,
+     "masa": 0.7565543712715318
+    },
+    {
+     "dt": 4,
+     "n": 20,
+     "falta": 0.43333943756958804,
+     "vuelta": 66.08042585927858,
+     "antigranos": 50,
+     "centro": 56,
+     "implosiono": false,
+     "masa": 0.7984043650924904
+    },
+    {
+     "dt": 60,
+     "n": 20,
+     "falta": 0.0035714285714285718,
+     "vuelta": 66.08042585927858,
+     "antigranos": 40,
+     "centro": 60,
+     "implosiono": true,
+     "masa": 0.7984043650924904
+    }
+   ]
+  },
+  {
+   "z": 24,
+   "nivel": 7,
+   "pasos": [
+    {
+     "dt": 30,
+     "n": 0,
+     "falta": 0.008492581988405523,
+     "vuelta": 0.0,
+     "antigranos": 0,
+     "centro": 0.0,
+     "implosiono": false,
+     "masa": 0.0
+    },
+    {
+     "dt": 600,
+     "n": 10,
+     "falta": 0.028571428571428574,
+     "vuelta": 29.509219478027735,
+     "antigranos": 30,
+     "centro": 60,
+     "implosiono": true,
+     "masa": 0.5264345995098311
+    },
+    {
+     "dt": 1,
+     "n": 10,
+     "falta": 0.01904761904761905,
+     "vuelta": 29.509219478027735,
+     "antigranos": 30,
+     "centro": 59,
+     "implosiono": false,
+     "masa": 0.5264345995098311
+    },
+    {
+     "dt": 4,
+     "n": 11,
+     "falta": 0.7986021112827694,
+     "vuelta": 34.51579899770503,
+     "antigranos": 34,
+     "centro": 55,
+     "implosiono": false,
+     "masa": 0.5753338080032427
+    },
+    {
+     "dt": 3000,
+     "n": 42,
+     "falta": 0.028571428571428574,
+     "vuelta": 131.4797195847612,
+     "antigranos": 148,
+     "centro": 60,
+     "implosiono": true,
+     "masa": 1.0613913103878405
+    },
+    {
+     "dt": 59,
+     "n": 43,
+     "falta": 0.7205909111727647,
+     "vuelta": 132.4849457251999,
+     "antigranos": 152,
+     "centro": 1,
+     "implosiono": false,
+     "masa": 1.0644128973104106
+    },
+    {
+     "dt": 2,
+     "n": 43,
+     "falta": 0.028571428571428574,
+     "vuelta": 132.4849457251999,
+     "antigranos": 142,
+     "centro": 60,
+     "implosiono": true,
+     "masa": 1.0644128973104106
+    },
+    {
+     "dt": 7200,
+     "n": 108,
+     "falta": 0.028571428571428574,
+     "vuelta": 365.2092157710353,
+     "antigranos": 392,
+     "centro": 60,
+     "implosiono": true,
+     "masa": 1.4802475683502594
+    },
+    {
+     "dt": 4,
+     "n": 109,
+     "falta": 0.7595184806933171,
+     "vuelta": 368.5813286493393,
+     "antigranos": 396,
+     "centro": 56,
+     "implosiono": false,
+     "masa": 1.484107657718432
+    },
+    {
+     "dt": 60,
+     "n": 109,
+     "falta": 0.028571428571428574,
+     "vuelta": 368.5813286493393,
+     "antigranos": 386,
+     "centro": 60,
+     "implosiono": true,
+     "masa": 1.484107657718432
+    }
+   ]
+  }
+ ],
+ "rebobinar": [
+  {
+   "nivel": 0,
+   "estelar": [],
+   "brasasAntes": 1000000.0,
+   "antigranos": 6,
+   "si": true,
+   "quedan": 0,
+   "brasas": 1
+  },
+  {
+   "nivel": 3,
+   "estelar": [],
+   "brasasAntes": 1e+40,
+   "antigranos": 20,
+   "si": true,
+   "quedan": 14,
+   "brasas": 100000000
+  },
+  {
+   "nivel": 7,
+   "estelar": [
+    "memoria"
+   ],
+   "brasasAntes": 1e+40,
+   "antigranos": 6,
+   "si": true,
+   "quedan": 0,
+   "brasas": 1000000000000000000
+  },
+  {
+   "nivel": 0,
+   "estelar": [
+    "memoria"
+   ],
+   "brasasAntes": 0,
+   "antigranos": 6,
+   "si": false,
+   "quedan": 6,
+   "brasas": 0
+  },
+  {
+   "nivel": 2,
+   "estelar": [
+    "memoria"
+   ],
+   "brasasAntes": 1000000000000.0,
+   "antigranos": 5,
+   "si": false,
+   "quedan": 5,
+   "brasas": 3
   }
  ]
 }

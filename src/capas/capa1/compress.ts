@@ -57,7 +57,7 @@ export const autoDisponible = (s: State, clave: string) =>
   clave === 'lupa' ? tieneHito(s, 'lupa_auto') && s.fuego.optica.lupa > 0 : // la Lupa sola: su hito, con la Lupa comprada
   clave === 'bifurcaciones' ? tieneHito(s, 'bifurcaciones_auto') && tieneFuego(s, 'frio') : // los lados solos según el modo: su hito, con Enfriar
   clave === 'colapso' || clave === 'orbitas' || clave === 'vacio' ? autoElemento(s, clave) : // Capa 4: el Colapso automático (Cromo), las órbitas y el Vacío (Argón)
-  clave === 'suelta' ? s.estrella.espacio.niveles.suelta > 0 : // Capa 4: soltar solo el tiempo guardado, su mejora
+  clave === 'suelta' || clave === 'papel' || clave === 'antiarena' ? s.estrella.espacio.niveles[clave] > 0 : // Capa 4: soltar solo el tiempo guardado, el rollo continuo del Sismógrafo y la Antiarena sola, sus mejoras
   clave === 'fundicion' ? tieneHito(s, 'fundicion_auto') || tieneFuego(s, 'memoria') : // Fundición automática: hito 4 (o Memoria eterna, de antes)
   clave === 'red' ? tieneHito(s, 'red_auto') : // la Red hasta nv4: hito 1
   AUTOS_BETA.includes(clave) ? tieneHito(s, 'estratos_auto') : // Permeabilidad / Presión: hito 2

@@ -45,20 +45,20 @@
 | Cloro | 9:00–10:00 | 9:32 |
 | 3,141: Diagonal | 10:00–12:00 | 10:53 |
 | Potasio | 10:00–12:00 | 11:09 |
-| Calcio | 11:00–12:00 | 11:47 |
+| Calcio | 11:00–12:00 | 11:48 |
 | 3,1415: Radial | 12:00–15:00 | 11:46 |
-| Escandio | 12:00–13:00 | 12:31 |
-| Vanadio | 13:00–15:00 | 14:07 |
-| Cromo | 15:00–16:30 | 15:23 |
-| Manganeso | 16:00–18:00 | 16:32 |
-| **Hierro: Supernova** | 18:00–20:00 | **18:27** |
+| Escandio | 12:00–13:00 | 12:43 |
+| Vanadio | 13:00–15:00 | 14:02 |
+| Cromo | 15:00–16:30 | 15:07 |
+| Manganeso | 16:00–18:00 | 16:10 |
+| **Hierro: Supernova** | 18:00–20:00 | **17:55** (dentro de los ±30 min) |
 
-- **58 Colapsos.** La Supernova cae a las 18:27 con las mejoras del Pozo partidas en Duración y Recarga y la suelta automática comprada (18:17 antes de eso). Vueltas (medidas antes de los planetas, con la Supernova a las 18:47): 3 h, 1:22, 33–38 min hasta la 6, unos 20 min hacia las 8 h y 4–13 min desde las 16 h.
-- **Hueco más largo sin nada nuevo:** 40 min, justo en el límite, desde las 9:40. El siguiente, 38 min, de Hidrógeno a Helio. **Se mueve 1 o 2 min con cualquier cambio de precio:** probando la suelta automática a 10.000, 25.000, 50.000 y 250.000 daba 41 o 42; a 100.000 entra.
+- **57 Colapsos.** La Supernova cae a las 17:55 con la Criticalidad y la Antiarena jugadas a mano: 150 gigantes (15 adentro del Vacío), 31 implosiones y 35 rebobinadas. Antes de eso caía a las 18:27, con las mejoras del Pozo partidas en Duración y Recarga y la suelta automática comprada (18:17 antes de eso). Vueltas (medidas antes de los planetas, con la Supernova a las 18:47): 3 h, 1:22, 33–38 min hasta la 6, unos 20 min hacia las 8 h y 4–13 min desde las 16 h.
+- **Hueco más largo sin nada nuevo:** 40 min, justo en el límite, desde las 9:40. El siguiente, 38 min, de Hidrógeno a Helio. **Se mueve 1 o 2 min con cualquier cambio de precio:** probando la suelta automática a 10.000, 25.000, 50.000 y 250.000 daba 41 o 42; a 100.000 entra. Con las gigantes pasa lo mismo: una cada 840 s entra y una cada 900 s da 41.
 - **Fuente que más pesa desde el Vacío:** Núcleo, geometría 33 %; fusión, planetas 32 %; Arena, Cauce 36 %.
-- **Bots:** sin Vacío, Supernova 30:19 (×1,64); sin acomodar órbitas, 34:03 (×1,85); tenían que tardar al menos ×1,4. Los tramposos del Vacío no le ganan al normal: a las 22 h ni el que entra y sale en bucle ni el que solo junta tiempo y lo suelta llegaron.
+- **Bots:** sin Vacío, la Supernova tarda ×1,71; sin acomodar órbitas, ×1,82; tenían que tardar al menos ×1,4. Los tramposos no le ganan al normal: entrar y salir del Vacío en bucle o solo juntar tiempo y soltarlo tardan ×1,23, e implosionar apenas se puede, sin guardar para Rebobinar, ×1,08.
 - **Aguanta otras formas de jugar** (medido antes de los planetas, sin repetir): mirando cada 60 s, entrando la mitad de veces al Vacío o comprando mejoras antes que elementos, los 20 hitos siguen en rango y la Supernova cae entre 18:03 y 18:56. Los huecos sí se estiran, hasta 47 min en el peor caso.
-- **Qué no simula:** el progreso offline, y la Criticalidad, la Antiarena, la Materia oscura y la Expansión jugadas a mano (entran por su efecto medio). Hay que volver a correrlo cuando se programe cada una.
+- **Qué no simula:** el progreso offline, y la Materia oscura y la Expansión jugadas a mano (entran por su efecto medio). Hay que volver a correrlo cuando se programe cada una.
 
 ### Plan de implementación
 

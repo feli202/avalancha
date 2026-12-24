@@ -192,7 +192,7 @@ describe('guardado', () => {
     d.estado.estrella.espacio = { reloj: -4, guardado: 1e9, niveles: { pozo_dura: 99, pozo_recarga: -1, pozo_fuerza: 2.7, luz: 1e9, tiempo: 1, suelta: 5 } }
     d.estado.estrella.vacio = { ...d.estado.estrella.vacio, adentro: true, total: 5, pico: 1e6 }
     const s = deserializar(JSON.stringify(d))!.estado
-    expect(esp(s)).toEqual({ reloj: 0, guardado: CFG4.tiempo.techo_s * 2, niveles: { pozo_dura: maximo.pozo_dura, pozo_recarga: 0, pozo_fuerza: 2, luz: maximo.luz, tiempo: 1, suelta: 1 } })
+    expect(esp(s)).toEqual({ reloj: 0, guardado: CFG4.tiempo.techo_s * 2, niveles: { ...i0.estrella.espacio.niveles, pozo_dura: maximo.pozo_dura, pozo_recarga: 0, pozo_fuerza: 2, luz: maximo.luz, tiempo: 1, suelta: 1 } })
     expect(vac(s).record).toBeLessThanOrEqual(5 + UN_DECIMAL + 1e-9)
   })
 })

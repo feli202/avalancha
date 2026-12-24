@@ -4,6 +4,7 @@ import { CFG2 } from '../capas/capa2/config'
 import { CFG3 } from '../capas/capa3/config'
 import { CFG4, type MejoraAdentro, type MejoraEspacio, type MejoraNebulosa, type MejoraVacio, type PiezaTelescopio, type Planeta, type TipoEstrella } from '../capas/capa4/config'
 import { DEFECTOS } from '../capas/capa2/defectos'
+import { espera } from './criticalidad'
 import { NODOS } from '../capas/capa2/red'
 import type { PiezaOptica } from '../capas/capa3/optica'
 
@@ -112,6 +113,11 @@ export interface State {
     orbitas: Record<Planeta, { xp: number; radio: number }>; hereda: Record<Planeta, number>; cometa: number; gemelo: Planeta
     /** El espacio-tiempo (core/espacio.ts): `reloj`, los segundos del ciclo del Pozo; `guardado`, los segundos juntados; `niveles`, sus mejoras. */
     espacio: { reloj: number; guardado: number; niveles: Record<MejoraEspacio, number> }
+    /** Las avalanchas gigantes (core/criticalidad.ts): `falta`, en esperas promedio; `n`, cuántas cayeron; `papel`, las anotadas en el Sismógrafo desde
+     * que se cambió; `vuelta` y `visita`, lo que suman los tamaños de las que contaron en esta vuelta y en esta visita al Vacío. */
+    criticalidad: { falta: number; n: number; papel: number; vuelta: number; visita: number }
+    /** La Antiarena (capas/capa4/antiarena.ts): `centro`, los segundos que le quedan vacío; `rebobinada`, si ya se rebobinó en esta vuelta. */
+    antiarena: { antigranos: number; centro: number; rebobinada: boolean }
     /** El Vacío (capas/capa4/vacio.ts). De la visita en curso, y en cero afuera: `adentro`, `reloj` (s), `total` (log10 de toda la energía juntada),
      * `pico` (log10 de lo que multiplicó el tiempo soltado: cuenta para la medida, no se gasta), `gastado` y `niveles` de las tres mejoras. Para siempre: `rad` y `radTotal`, los Radianes para gastar y los ganados; `record`, el mejor
      * `total` ya cobrado; `cifras`, los decimales de π logrados (de ahí sale la geometría de la pila); `mejoras`, lo comprado con Radianes. */
@@ -140,8 +146,9 @@ export const COMPRAS_AUTO = ['caudal', ...CFG1.colores.map((c) => c.id), 'cascad
 export const AUTOS_BETA = ['red', 'estratos_perm', 'estratos_pres', 'termostato', 'bifurcaciones', 'lupa']
 /** Todos los interruptores, en el orden del panel. `escarcha`: romperla (Deshielo); `escarcha_mejoras`: Deshielo automático (fuego);
  * `fundicion`: la Fundición automática (Memoria eterna); `colapso`: el Colapso automático (Capa 4: lo da el Cromo);
- * `orbitas` y `vacio`: los planetas se acomodan solos y el Vacío compra solo sus mejoras de adentro (Capa 4: los da el Argón). */
-export const AUTOS = [...COMPRAS_AUTO, 'compresion_auto', 'infinito', 'escarcha', 'escarcha_mejoras', 'fundicion', 'colapso', 'orbitas', 'vacio', 'suelta', ...AUTOS_BETA]
+ * `orbitas` y `vacio`: los planetas se acomodan solos y el Vacío compra solo sus mejoras de adentro (Capa 4: los da el Argón).
+ * `suelta`, `papel` y `antiarena`: soltar el tiempo, cambiar el papel del Sismógrafo y rebobinar e implosionar solos (Capa 4: sus mejoras). */
+export const AUTOS = [...COMPRAS_AUTO, 'compresion_auto', 'infinito', 'escarcha', 'escarcha_mejoras', 'fundicion', 'colapso', 'orbitas', 'vacio', 'suelta', 'papel', 'antiarena', ...AUTOS_BETA]
 export type MejoraEscarcha = 'crecimiento' | 'brillo' | 'umbral'
 export type MejoraHorno = keyof typeof CFG3.horno.mejoras
 export type CompraEsquirla = 'geoda'
@@ -190,7 +197,8 @@ export const estadoInicial =(): State => ({
   estrella: { encendida: false, colapsos: 0, masa: 0, masaTotal: 0, elementos: 0, fusion: 0, tRecord: 0, tVuelta: 0,
     neb: 0, nebulosa: { condensacion: 0, brillo: 0, acrecion: 0 }, telescopio: { espejo: 0, placa: 0 }, estelar: [], tipo: 'supergigante', tipoProximo: 'supergigante', brasasAntes: 0,
     orbitas: porPlaneta({ xp: 0, radio: CFG4.planetas.radio_inicial }), hereda: porPlaneta(0), cometa: 0, gemelo: 'cauce',
-    espacio: { reloj: 0, guardado: 0, niveles: { pozo_dura: 0, pozo_recarga: 0, pozo_fuerza: 0, luz: 0, tiempo: 0, suelta: 0 } },
+    espacio: { reloj: 0, guardado: 0, niveles: { pozo_dura: 0, pozo_recarga: 0, pozo_fuerza: 0, luz: 0, tiempo: 0, suelta: 0, criticalidad: 0, papel: 0, rebobinar: 0, antiarena: 0 } },
+    criticalidad: { falta: espera(0), n: 0, papel: 0, vuelta: 0, visita: 0 }, antiarena: { antigranos: 0, centro: 0, rebobinada: false },
     vacio: { adentro: false, reloj: 0, total: 0, pico: 0, gastado: 0, niveles: { granos: 0, seguido: 0, lugar: 0 }, rad: 0, radTotal: 0, record: 0, cifras: 0, mejoras: { fuerza: 0, redondeo: 0 } } },
   logros: [],
   tiempoTotal: 0,

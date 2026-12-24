@@ -1,7 +1,19 @@
+<script module lang="ts">
+  import { autoActivo, hayAntiarena, hayCriticalidad, hayPozo, hayVacio, papelLleno, planetas, puedeColapsar, puedeComprarElemento, puedeImplosionar, puedeRebobinar, type State } from '../../../core'
+
+  export type Sistema = 'colapso' | 'elementos' | 'planetas' | 'vacio' | 'espacio' | 'criticalidad' | 'antiarena'
+  /** Los sistemas que tienen algo nuevo o esperándote: el punto de su pestaña y el de la capa. */
+  export const conPunto = (s: State, vistos: Record<string, boolean>): Sistema[] => ([
+    ['colapso', puedeColapsar(s)], ['elementos', puedeComprarElemento(s) || (s.estrella.elementos > 0 && !vistos.c4_tabla)], ['planetas', planetas(s).length > 0 && !vistos.c4_planetas],
+    ['espacio', hayPozo(s) && !vistos.c4_pozo], ['criticalidad', hayCriticalidad(s) && (!vistos.c4_sismo || (papelLleno(s) && !autoActivo(s, 'papel')))],
+    ['antiarena', hayAntiarena(s) && (!vistos.c4_antiarena || (!autoActivo(s, 'antiarena') && (puedeImplosionar(s) || puedeRebobinar(s))))], ['vacio', hayVacio(s) && !vistos.c4_vacio],
+  ] as [Sistema, boolean][]).filter(([, si]) => si).map(([id]) => id)
+</script>
+
 <script lang="ts">
   // La cabecera de las pantallas de la Capa 4: la Temperatura del Núcleo en grande, dos datos y las pestañas de los sistemas.
   import type { Snippet } from 'svelte'
-  import { compresionNucleo, hayPozo, hayVacio, planetas, puedeColapsar, puedeComprarElemento, tNucleo } from '../../../core'
+  import { compresionNucleo, tNucleo } from '../../../core'
   import { txt } from '../../../strings'
   import { juego } from '../../../ui/juego.svelte'
 
@@ -17,9 +29,12 @@
     ['planetas', 'M0 0m-1.6 0a1.6 1.6 0 1 0 3.2 0 1.6 1.6 0 1 0-3.2 0M0 0m-7 0a7 7 0 1 0 14 0 7 7 0 1 0-14 0M0 0m-4.3 0a4.3 4.3 0 1 0 8.6 0 4.3 4.3 0 1 0-8.6 0'],
     ['vacio', 'M0 0m-6 0a6 6 0 1 0 12 0 6 6 0 1 0-12 0M0 0H6M0-8V-6M0 6V8M-8 0H-6M6 0H8'],
     ['espacio', 'M-5.5-5.4 5.5 5.4M5.5-5.4-5.5 5.4M-5.5-5.4a5.5 1.7 0 1 0 11 0 5.5 1.7 0 1 0-11 0M-5.5 5.4a5.5 1.7 0 1 0 11 0 5.5 1.7 0 1 0-11 0'], // el cono de luz
+    ['criticalidad', 'M-8 2H-5L-3.5-1-2 4.5 0.5-7 3 5.5 4.5 0.5 5.5 2H8'], // la aguja
+    ['antiarena', 'M0 0m-7 0a7 7 0 1 0 14 0 7 7 0 1 0-14 0M0-5V-1.5M-1.6-3 0-1.5 1.6-3M0 5V1.5M-1.6 3 0 1.5 1.6 3M-5 0H-1.5M-3-1.6-1.5 0-3 1.6M5 0H1.5M3-1.6 1.5 0 3 1.6'], // todo cae al centro
   ] as const
-  const punto = $derived({ colapso: puedeColapsar(s), elementos: puedeComprarElemento(s) || !juego.vistos.c4_tabla, planetas: !juego.vistos.c4_planetas, vacio: !juego.vistos.c4_vacio, espacio: !juego.vistos.c4_pozo })
-  const abierto = (id: string) => (id === 'planetas' ? planetas(s).length > 0 : id === 'espacio' ? hayPozo(s) : id !== 'vacio' || hayVacio(s))
+  const punto = $derived(conPunto(s, juego.vistos))
+  const abierto = (id: string) => (id === 'planetas' ? planetas(s).length > 0 : id === 'espacio' ? hayPozo(s) : id === 'criticalidad' ? hayCriticalidad(s) : id === 'antiarena' ? hayAntiarena(s) : id !== 'vacio' || hayVacio(s))
+  const pestanas = $derived(SISTEMAS.filter(([id]) => abierto(id)))
 </script>
 
 <header>
@@ -29,10 +44,10 @@
   </dl>
   <div class="fila">
   {#if s.estrella.elementos}
-    <nav class="pestanas-hielo" aria-label={v.sistemas}>
-      {#each SISTEMAS.filter(([id]) => abierto(id)) as [id, d] (id)}
-        <button aria-current={juego.sistema === id ? 'page' : undefined} onclick={() => (juego.sistema = id)}>
-          <svg viewBox="-8 -8 16 16" aria-hidden="true"><path {d} /></svg><span class="nombre">{v.pantallas[id]}</span>{#if punto[id] && juego.sistema !== id}<i></i>{/if}
+    <nav class="pestanas-hielo" class:muchas={pestanas.length > 5} aria-label={v.sistemas}>
+      {#each pestanas as [id, d] (id)}
+        <button aria-current={juego.sistema === id ? 'page' : undefined} aria-label={v.pantallas[id]} title={v.pantallas[id]} onclick={() => (juego.sistema = id)}>
+          <svg viewBox="-8 -8 16 16" aria-hidden="true"><path {d} /></svg><span class="nombre">{v.pantallas[id]}</span>{#if punto.includes(id) && juego.sistema !== id}<i></i>{/if}
         </button>
       {/each}
     </nav>
@@ -52,6 +67,9 @@
   .fila { display: flex; align-items: center; gap: 2rem; margin-top: 0.75rem; min-height: 2.75rem; }
   .pestanas-hielo button { color: var(--c4-media); }
   .pestanas-hielo button[aria-current] { color: #fff; }
+  /* Con las siete: más juntas y, si el panel de la derecha las taparía, solo la que mirás dice su nombre. */
+  .muchas { column-gap: 1.15rem; }
+  @media (max-width: 1359px) { .muchas button:not([aria-current]) .nombre { display: none; } }
   .pestanas-hielo i { width: 0.4rem; height: 0.4rem; rotate: 45deg; background: var(--c4-estrella); }
   header :global(p) { margin: 0; max-width: 44rem; font-size: 0.9375rem; color: var(--c4-media); }
   @media (orientation: portrait) and (max-width: 1100px) {
@@ -63,6 +81,7 @@
     .principal dd { font-size: min(2.125rem, calc(22.5rem / var(--n))); } /* con más cifras, más chico: las tres columnas entran */
     .fila { display: grid; gap: 0.5rem; margin-top: 0.375rem; min-height: 0; }
     .pestanas-hielo button { flex: 1 1 auto; } /* cada pestaña según su nombre: así entran las cinco */
+    .muchas { column-gap: 0; }
     header :global(p) { font-size: 0.875rem; }
   }
 </style>

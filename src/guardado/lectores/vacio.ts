@@ -1,5 +1,5 @@
 // Lector de la Capa 4 (Vacío). Las partidas de antes no traen `estrella`: completar() pone la del modelo, apagada y en cero.
-import { CFG4, ELEMENTOS, MEJORAS_ESPACIO, PLANETAS, TIPOS_ESTRELLA, canal, estadoInicial, salirVacio, tReq, techoTiempo, type State } from '../../core'
+import { CFG4, ELEMENTOS, PLANETAS, TIPOS_ESTRELLA, canal, espera, estadoInicial, salirVacio, tReq, techoTiempo, type MejoraEspacio, type State } from '../../core'
 import { ent, pos } from './comun'
 
 const nivelesDe = <K extends string>(x: Record<K, number>, modelo: Record<K, number>) => Object.fromEntries(Object.keys(modelo).map((k) => [k, ent(x[k as K])])) as Record<K, number>
@@ -16,7 +16,7 @@ function leerVacio(v: State['estrella']['vacio']): State['estrella']['vacio'] {
 export function leerEstrella(x: State['estrella'], cruda: Partial<State['estrella']> | undefined, tMax: number): State['estrella'] {
   const cero = estadoInicial().estrella
   if (!x.encendida) return cero
-  const masaTotal = ent(x.masaTotal), colapsos = ent(x.colapsos)
+  const masaTotal = ent(x.masaTotal), colapsos = ent(x.colapsos), n = ent(x.criticalidad.n)
   const { radio_min, radio_max } = CFG4.planetas
   const e: State['estrella'] = {
     encendida: true, colapsos, masa: ent(x.masa, masaTotal), masaTotal, elementos: ent(x.elementos, ELEMENTOS.length), fusion: Math.min(1, pos(x.fusion)),
@@ -25,15 +25,17 @@ export function leerEstrella(x: State['estrella'], cruda: Partial<State['estrell
     estelar: [...new Set(x.estelar)].filter((id) => id in CFG4.estelar.nodos), tipo: tipoDe(x.tipo), tipoProximo: tipoDe(x.tipoProximo), brasasAntes: pos(x.brasasAntes),
     orbitas: { ...cero.orbitas }, hereda: { ...cero.hereda }, cometa: pos(x.cometa) % (CFG4.planetas.cometa.cada_min * 60), gemelo: PLANETAS.includes(x.gemelo) ? x.gemelo : 'cauce',
     espacio: { reloj: pos(x.espacio.reloj), guardado: 0, niveles: { ...cero.espacio.niveles } }, vacio: leerVacio(x.vacio),
+    criticalidad: { falta: Math.min(espera(n), pos(x.criticalidad.falta)), n, papel: ent(x.criticalidad.papel, CFG4.criticalidad.papel), vuelta: pos(x.criticalidad.vuelta), visita: pos(x.criticalidad.visita) },
+    antiarena: { antigranos: ent(x.antiarena.antigranos), centro: Math.min(CFG4.antiarena.centro_s, pos(x.antiarena.centro)), rebobinada: x.antiarena.rebobinada === true },
   }
-  for (const k of MEJORAS_ESPACIO) e.espacio.niveles[k] = ent(x.espacio.niveles[k], CFG4.mejoras[k].max)
+  for (const k of Object.keys(cero.espacio.niveles) as MejoraEspacio[]) e.espacio.niveles[k] = ent(x.espacio.niveles[k], CFG4.mejoras[k].max)
   e.espacio.guardado = Math.min(techoTiempo({ estrella: e }), pos(x.espacio.guardado))
   for (const p of PLANETAS) {
     e.orbitas[p] = { xp: pos(x.orbitas[p].xp), radio: Math.min(radio_max, Math.max(radio_min, pos(x.orbitas[p].radio))) }
     e.hereda[p] = ent(x.hereda[p])
   }
   // Guardada adentro del Vacío: vuelve afuera, con lo que esa visita ya había ganado.
-  e.vacio = salirVacio({ ...estadoInicial(), estrella: e }).estrella.vacio
+  Object.assign(e, salirVacio({ ...estadoInicial(), estrella: e }).estrella)
   // Las de antes de la Nebulosa sacaban la máxima de la vuelta de la del Fuego por la Gravedad: que no pierdan un Colapso ya listo.
   return cruda?.tVuelta === undefined ? { ...e, tVuelta: tMax * 10 ** canal({ estrella: e }, 'T') } : e
 }

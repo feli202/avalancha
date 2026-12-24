@@ -1,5 +1,5 @@
 // Bucle del juego: lo único que conoce el tiempo real. La economía vive en src/core.
-import { CFG1, CFG3, ELEMENTOS, enVacio, entrarVacio, geometria, hayLuz, hayPozo, hayTiempo, hayVacio, puedeSoltar, salirVacio, comprarElemento, elementoListo, proximoElemento, DEFECTOS, cargaActual, colapsar, entrarCapa4, puedeColapsar, abandonarDefecto, anillos, enDefecto, entrarDefecto, metaLog10, type DefectoId, autoDisponible, comprimir, conFoto, cristalesAlInfinito, campoInvalido, enInfinito, estadoInicial, logrosConPremio, infinitoRoto, fueraDeLineaPasos, finCapa2, hayEstratos, infinito, mutacionesDisponibles, hitoCristales, reliquiasPorInfinito, unaDeCada, tick, topeCristales, ultimaCompresion, umbralDe, umbralLog10, fundir, encenderFuego, relicarioFuego, inventarioLleno, tiposReliquia, cometaCerca, hayCometa, hayResonancias, planetas, puedeFundir, ignicion, tieneFuego, BIFURCACIONES, hayEstelar, hayNebulosa, type Ausencia, type State } from '../core'
+import { CFG1, CFG3, ELEMENTOS, enVacio, entrarVacio, geometria, hayLuz, hayPozo, hayTiempo, hayVacio, puedeSoltar, autoActivo, hayAntiarena, hayCriticalidad, papelLleno, puedeImplosionar, puedeRebobinar, salirVacio, comprarElemento, elementoListo, proximoElemento, DEFECTOS, cargaActual, colapsar, entrarCapa4, puedeColapsar, abandonarDefecto, anillos, enDefecto, entrarDefecto, metaLog10, type DefectoId, autoDisponible, comprimir, conFoto, cristalesAlInfinito, campoInvalido, enInfinito, estadoInicial, logrosConPremio, infinitoRoto, fueraDeLineaPasos, finCapa2, hayEstratos, infinito, mutacionesDisponibles, hitoCristales, reliquiasPorInfinito, unaDeCada, tick, topeCristales, ultimaCompresion, umbralDe, umbralLog10, fundir, encenderFuego, relicarioFuego, inventarioLleno, tiposReliquia, cometaCerca, hayCometa, hayResonancias, planetas, puedeFundir, ignicion, tieneFuego, BIFURCACIONES, hayEstelar, hayNebulosa, type Ausencia, type State } from '../core'
 import { almacenLocal, type Almacen } from '../guardado/almacen'
 import { cargar, copiarAntesDeCapa4, esBeta, guardar, type MarcaBeta, type Partida } from '../guardado/guardado'
 import { entrarBeta, volverDeBeta } from '../guardado/beta'
@@ -98,7 +98,7 @@ class Juego {
   /** La pantalla de Cristalización que se ve (Capas.svelte; la flecha "↓ Estratos" de la Arena la cambia). */
   pantalla = $state('red')
   /** El sistema de la Capa 4 que se ve (las pestañas de capas/capa4/pantallas/Cabecera.svelte). */
-  sistema = $state<'colapso' | 'elementos' | 'planetas' | 'vacio' | 'espacio'>('colapso')
+  sistema = $state<'colapso' | 'elementos' | 'planetas' | 'vacio' | 'espacio' | 'criticalidad' | 'antiarena'>('colapso')
   /** La cinemática que corre (Pila.svelte la dibuja): la del primer Infinito, la del fin de la Capa 2, la Fundición o la Ignición (Capa 3). */
   cinematica = $state<'' | 'infinito' | 'fin' | 'fundicion' | 'ignicion' | 'vacio' | 'colapso'>('')
   /** Lo que duran las de la Capa 4 (las dibuja Colapso.svelte): CORTA_MS sin movimiento. */
@@ -172,6 +172,8 @@ const enTabla = () => juego.capa === 'capa4' && juego.sistema === 'elementos'
 const enPlanetas = () => juego.capa === 'capa4' && juego.sistema === 'planetas'
 const enPi = () => juego.capa === 'capa4' && juego.sistema === 'vacio'
 const enEspacio = () => juego.capa === 'capa4' && juego.sistema === 'espacio'
+const enSismo = () => juego.capa === 'capa4' && juego.sistema === 'criticalidad'
+const enAnti = () => juego.capa === 'capa4' && juego.sistema === 'antiarena'
 const conHidrogeno = (s: State) => s.estrella.elementos > 0
 export const GUIAS_C3: Record<string, { cuando: (s: State) => boolean; donde: () => boolean; ayuda: string }> = {
   c3_fundicion: { cuando: (s) => puedeFundir(s) || fundio(s), donde: arena, ayuda: 'fundicion' },
@@ -207,6 +209,11 @@ export const GUIAS_C3: Record<string, { cuando: (s: State) => boolean; donde: ()
   c4_luz: { cuando: hayLuz, donde: enEspacio, ayuda: 'luz' },
   c4_tiempo: { cuando: hayTiempo, donde: enEspacio, ayuda: 'tiempo' },
   c4_suelta: { cuando: puedeSoltar, donde: enPi, ayuda: 'tiempo' },
+  c4_sismo: { cuando: hayCriticalidad, donde: enSismo, ayuda: 'criticalidad' },
+  c4_papel: { cuando: (s) => papelLleno(s) && !autoActivo(s, 'papel'), donde: enSismo, ayuda: 'criticalidad' },
+  c4_antiarena: { cuando: hayAntiarena, donde: enAnti, ayuda: 'antiarena' },
+  c4_implosion: { cuando: puedeImplosionar, donde: enAnti, ayuda: 'antiarena' },
+  c4_rebobinar: { cuando: puedeRebobinar, donde: enAnti, ayuda: 'antiarena' },
 }
 export const esGuiaCapa3 = (k: string) => k in GUIAS_C3
 
@@ -768,6 +775,7 @@ export function arrancar() {
     const colapso = s.estrella.colapsos > previo.estrella.colapsos, nuevo = s.estrella.elementos > previo.estrella.elementos
     if (nuevo) avisar('revelado', el.llegaste(nombre(s.estrella.elementos)))
     else if (elementoListo(s) && !elementoListo(previo)) avisar('revelado', el.fusionado(nombre(proximoElemento(s))))
+    if (papelLleno(s) && !papelLleno(previo) && !autoActivo(s, 'papel')) avisar('revelado', txt.vacio.criticalidad.aviso)
     if (cometaCerca(s) && !cometaCerca(previo)) avisar('revelado', txt.vacio.planetas.cometaAviso)
     if (colapso) { avisar('auto', el.colapsoSolo((s.estrella.masaTotal - previo.estrella.masaTotal).toLocaleString(txt.locale))); juego.saltos++ }
     previo = s

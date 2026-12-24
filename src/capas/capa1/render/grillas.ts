@@ -194,6 +194,13 @@ export class PilaGeo {
     for (let i = 0; i < TAM; i++) a[i] = h[i] ? niveles[umbral[i]][Math.min(h[i], 255)] : 0
   }
 
+  /** La pila al revés (Antiarena): cada celda pasa a tener lo que le falta para derrumbarse. Dos veces, la misma: sacar granos es soltarlos
+   * con la pila dada vuelta. */
+  invertir() {
+    const { h } = this, { umbral } = this.t
+    for (let i = 0; i < TAM; i++) if (umbral[i] && umbral[i] !== SUMIDERO) h[i] = umbral[i] - 1 - h[i]
+  }
+
   /** Sigue desde los granos de otra pila de la misma geometría (Más lugar agranda el círculo). */
   heredar(p: PilaGeo) {
     this.h.set(p.h)
