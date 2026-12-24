@@ -426,9 +426,9 @@
     "semantic_hash": ""
   },
   "src/ui/App.svelte": {
-    "mtime": 1798086383.9454968,
-    "seen": 1798087847.019752,
-    "ast_hash": "5dd0c537611ac6c9fb226dadb51866ed",
+    "mtime": 1798138144.702842,
+    "seen": 1798138319.5456436,
+    "ast_hash": "3c84e342e7456280f884d78dc2b91acf",
     "semantic_hash": ""
   },
   "src/ui/Automatizacion.svelte": {
@@ -456,9 +456,9 @@
     "semantic_hash": ""
   },
   "src/ui/Capas.svelte": {
-    "mtime": 1798136076.4659653,
-    "seen": 1798137226.7605512,
-    "ast_hash": "d20f5b8160e862792717420a1f946707",
+    "mtime": 1798138144.7048433,
+    "seen": 1798138319.5456436,
+    "ast_hash": "2fc957d25c9b79ce7ae6f2b2b28606ea",
     "semantic_hash": ""
   },
   "src/ui/ComoFunciona.svelte": {
@@ -1260,9 +1260,9 @@
     "semantic_hash": ""
   },
   "PROGRESO.md": {
-    "mtime": 1798137124.5849564,
-    "seen": 1798137226.7615514,
-    "ast_hash": "733c96743b0fda2f25d671bf8c65a9c6",
+    "mtime": 1798138295.4292998,
+    "seen": 1798138319.5466437,
+    "ast_hash": "5326401788648858fd375a3fa171c940",
     "semantic_hash": ""
   },
   "README.md": {
@@ -1710,9 +1710,9 @@
     "semantic_hash": ""
   },
   "src/capas/capa3/fuego.ts": {
-    "mtime": 1798084421.989811,
-    "seen": 1798087847.019752,
-    "ast_hash": "467983b084c4a057f3e4b3c6a7febca2",
+    "mtime": 1798138144.7008207,
+    "seen": 1798138319.5456436,
+    "ast_hash": "4ccdcfb8209fad7b046b9f623b9cddd1",
     "semantic_hash": ""
   },
   "src/capas/capa3/hitos.ts": {
@@ -2466,9 +2466,9 @@
     "semantic_hash": ""
   },
   "tests/capa4.test.ts": {
-    "mtime": 1798135749.1656206,
-    "seen": 1798137226.7605512,
-    "ast_hash": "a794fd4636e0a0c96fa040279fab568c",
+    "mtime": 1798138160.5110931,
+    "seen": 1798138319.5456436,
+    "ast_hash": "74d328a198b69a69b4a1e4a3053462d8",
     "semantic_hash": ""
   },
   "tests/capa4_sim.test.ts": {

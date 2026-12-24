@@ -129,6 +129,9 @@ export const calorProduccionLog10 = (s: State) => (reglaCalor(s) === 'horno_apag
 
 /** Requisito: 1e308 Cristales totales en esta vuelta (el tope de los Cristales). */
 export const puedeFundir = (s: State) => s.cristalesTotales.log10() >= FU.requisito_log10
+/** El botón Fundir de la Arena: desde el primer Infinito, bloqueado con su requisito. Tras entrar a la Capa 4 o colapsar, la Capa 3 empieza
+ * de cero: no se ve hasta que se puede fundir. */
+export const seVeFundir = (s: State) => s.fuego.fundiciones > 0 || (s.estrella.encendida ? puedeFundir(s) : s.infinitos > 0)
 
 /** M_B = (1 + Crisol) × 1,002^cargas × (1 + 0,05 × cargas con Facetas de fuego), con las cargas 2–5 completas. */
 export function multBrasas(s: State) {

@@ -3,7 +3,7 @@ import Decimal from 'break_infinity.js'
 import { describe, expect, it } from 'vitest'
 import {
   CFG4, ELEMENTOS, LISTA_HITOS, NODOS_FUEGO, RECOMPENSAS, ablandar, autoDisponible, bono, colapsar, colapsoAutoListo, congelada, encenderTodo, entrarCapa4, estadoInicial, fundir, ignicion, infinito, logrosConPremio,
-  masaAlColapsar, partesV, produccion, puedeColapsar, punado, tick, tNucleo, tReq, valor, type State,
+  masaAlColapsar, partesV, produccion, puedeColapsar, punado, seVeFundir, tick, tNucleo, tReq, valor, type State,
 } from '../src/core'
 import { COPIA_CAPA4, cargar, copiarAntesDeCapa4, deserializar, exportar, importar, leerCopias, serializar, type Partida } from '../src/guardado/guardado'
 import type { Almacen } from '../src/guardado/almacen'
@@ -103,6 +103,13 @@ describe('el Colapso', () => {
     expect(puedeColapsar(s)).toBe(true)
     expect(puedeColapsar(con(encendida(0), tReq(1) - 1))).toBe(false)
     expect(masaAlColapsar(con(encendida(0), tReq(1) - 1))).toBe(0)
+  })
+  it('después del Colapso, Fundir no se ve hasta que se puede usar', () => {
+    const s = colapsar(con(encendida(0, { fuego: { ...estadoInicial().fuego, fundiciones: 12 } }), 1e6))
+    expect(s.estrella.colapsos).toBe(1)
+    expect(seVeFundir({ ...s, infinitos: 3 })).toBe(false)
+    expect(seVeFundir({ ...s, infinitos: 3, cristalesTotales: Decimal.pow10(309) })).toBe(true)
+    expect(seVeFundir({ ...estadoInicial(), infinitos: 1 })).toBe(true) // sin Capa 4, como siempre: bloqueado con su requisito
   })
   it('cobra la Masa solar, reinicia las Capas 1–3 y deja la Automatización elegida', () => {
     const p = enIgnicion(true).estado

@@ -44,6 +44,7 @@
   $effect(() => { if (!PANTALLAS.includes(juego.pantalla)) juego.pantalla = 'red' })
   // Capa 3 (beta): el Motor de Brasas, desde la primera Fundición. Con él, la barra queda aunque la vuelta no tenga Infinitos.
   const motor = $derived(etapaMotor(s) > 0)
+  $effect(() => { if (juego.capa === 'motor' && !motor) juego.capa = 'arena' }) // un Colapso automático mirando el Motor
   /** La estrella se está encogiendo: la pantalla del Colapso anima y la barra no se toca. */
   const cineCapa4 = $derived(juego.cinematica === 'vacio' || juego.cinematica === 'colapso')
   // La presentación de tres líneas, hasta que se toca Seguir (queda en el guardado).

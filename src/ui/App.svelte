@@ -1,6 +1,6 @@
 <script lang="ts">
   // Interfaz principal (SPEC 6.4). Cada parte aparece recién cuando juego.vistos lo dice (SPEC 5).
-  import { CFG1, cargaActual, anillos, autoDisponible, congelada, cristalesAlInfinito, densidad, enElOptimo, enInfinito, infinitoRoto, metaLog10, multAnillos, produccion, puedeComprimir, puedeFundir, puedeEnfriar, lechoInfinito, type DefectoId } from '../core'
+  import { CFG1, cargaActual, anillos, autoDisponible, congelada, cristalesAlInfinito, densidad, enElOptimo, enInfinito, infinitoRoto, metaLog10, multAnillos, produccion, puedeComprimir, puedeFundir, seVeFundir, puedeEnfriar, lechoInfinito, type DefectoId } from '../core'
   import { cambios, nombre as nombreDef } from './defectos'
   import { txt } from '../strings'
   import { ajustes, quieto } from './ajustes.svelte'
@@ -64,7 +64,8 @@
   const metaInf = $derived(def ? metaLog10(def, cargaActual(s)) : CFG1.infinito_log10)
   const fin = $derived(juego.cinematica)
   // La entrada a la Capa 4 pone los Infinitos y las Fundiciones en 0, pero las capas ya se conocen.
-  const conFundir = $derived(s.infinitos > 0 || s.fuego.fundiciones > 0 || s.estrella.encendida)
+  const conCapas = $derived(s.infinitos > 0 || s.fuego.fundiciones > 0 || s.estrella.encendida)
+  const conFundir = $derived(seVeFundir(s))
   const alternarAutoComp = () =>
     (juego.s = { ...juego.s, auto: { ...juego.s.auto, compresion_auto: !juego.s.auto.compresion_auto } })
 
@@ -120,7 +121,7 @@
 
 <!-- .lista: se puede comprimir; el botón y el anillo de la pila laten juntos (arrancan en el mismo cuadro). -->
 <!-- inert con un panel encima: el foco y los clics quedan en el panel. -->
-<div class="juego" style:--izq-alto="{izqAlto}px" class:con-capas={conFundir} class:en-titulo={juego.titulo} class:entrando class:quieto={quieto()} class:lista class:fin class:alejado={juego.panel !== null} class:tapada={juego.capa !== 'arena'} inert={hayPanel()}>
+<div class="juego" style:--izq-alto="{izqAlto}px" class:con-capas={conCapas} class:en-titulo={juego.titulo} class:entrando class:quieto={quieto()} class:lista class:fin class:alejado={juego.panel !== null} class:tapada={juego.capa !== 'arena'} inert={hayPanel()}>
   <Pila />
   {#if v.compresion && !infinitoRoto(s)}
     <!-- Camino al Infinito: log10(Energía) / log10(Infinito), con una marca en cada umbral de Compresión. Se va al romperlo. -->
