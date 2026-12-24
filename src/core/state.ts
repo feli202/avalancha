@@ -2,6 +2,7 @@ import Decimal from 'break_infinity.js'
 import { CFG1, type MutId } from '../capas/capa1/config'
 import { CFG2 } from '../capas/capa2/config'
 import { CFG3 } from '../capas/capa3/config'
+import { CFG4 } from '../capas/capa4/config'
 import { DEFECTOS } from '../capas/capa2/defectos'
 import { NODOS } from '../capas/capa2/red'
 import type { PiezaOptica } from '../capas/capa3/optica'
@@ -27,6 +28,8 @@ export interface Automat {
   /** Capa 3 (beta, fase 9): la Fundición automática, apenas llega o, con Fusión del Infinito, cuando las Brasas totales
    * quedarían ×`x` (un factor, no log10: las Brasas son chicas). */
   fundicion: { modo: 'llegar' | 'multiplicar'; x: number }
+  /** Colapso automático (Capa 4, Cromo): apenas llega o cuando la Masa solar total quedaría ×x. */
+  colapso: { modo: 'llegar' | 'multiplicar'; x: number }
   /** Pulido (calor_temple.md 3), Termostato: enfría al llegar a `alto` × T_eq y calienta debajo de `bajo` × T_eq. */
   termostato: { alto: number; bajo: number }
   segundos: number
@@ -94,8 +97,10 @@ export interface State {
    * enfriando en los últimos ~5 min (Glaciar). */
   fuego: { brasas: number; brasasTotales: number; fundiciones: number; nodos: string[]; repartos: number[][]; reparto: number; vidrio: Decimal; horno: Record<MejoraHorno, number>; vuelta: number; cargas: number[]; compras: Record<CompraEsquirla, number>; compresiones: number; ultimoInfinitoLog10: number; anterior: number; compro: boolean; soloEscarcha: boolean; hechos: string[]; tAct: number; tMax: number; temple: number; enfriando: boolean; pico: number; valle: number; alto: boolean; ciclos: number; refrigerante: number; optica: Record<PiezaOptica, number>; lupa: string; espejo: string; hielo: string[]; fracEnf: number }
   /** Capa 4 (beta, capas/capa4/colapso.ts). `encendida`: entró a la Capa 4 (la Gravedad y el tope blando de la Arena corren solo así).
-   * `colapsos`: los hechos. `masa`: la Masa solar para gastar; `masaTotal`: la ganada en toda la partida (la que cuenta para la Gravedad). */
-  estrella: { encendida: boolean; colapsos: number; masa: number; masaTotal: number }
+   * `colapsos`: los hechos. `masa`: la Masa solar para gastar; `masaTotal`: la ganada en toda la partida (la que cuenta para la Gravedad).
+   * El Núcleo (capas/capa4/nucleo.ts): `elementos`, cuántos hay en la tabla (de H en adelante); `fusion`, 0 a 1, lo que va del siguiente;
+   * `tRecord`, la Temperatura del Núcleo más alta de la partida. */
+  estrella: { encendida: boolean; colapsos: number; masa: number; masaTotal: number; elementos: number; fusion: number; tRecord: number }
   /** Logros conseguidos que dan algo (recompensas.ts). Ningún reinicio los toca; al cargar salen de `Partida.logros`. */
   logros: string[]
   tiempoTotal: number
@@ -119,7 +124,7 @@ export const COMPRAS_AUTO = ['caudal', ...CFG1.colores.map((c) => c.id), 'cascad
  * beta (la interfaz no los muestra sin la marca); solo un interruptor, sin intervalo ni cantidad. */
 export const AUTOS_BETA = ['red', 'estratos_perm', 'estratos_pres', 'termostato', 'bifurcaciones', 'lupa']
 /** Todos los interruptores, en el orden del panel. `escarcha`: romperla (Deshielo); `escarcha_mejoras`: Deshielo automático (fuego);
- * `fundicion`: la Fundición automática (Memoria eterna); `colapso`: el Colapso automático (Capa 4: lo da el Cromo, todavía nadie lo tiene). */
+ * `fundicion`: la Fundición automática (Memoria eterna); `colapso`: el Colapso automático (Capa 4: lo da el Cromo). */
 export const AUTOS = [...COMPRAS_AUTO, 'compresion_auto', 'infinito', 'escarcha', 'escarcha_mejoras', 'fundicion', 'colapso', ...AUTOS_BETA]
 export type MejoraEscarcha = 'crecimiento' | 'brillo' | 'umbral'
 export type MejoraHorno = keyof typeof CFG3.horno.mejoras
@@ -146,6 +151,7 @@ export const estadoInicial =(): State => ({
     compresion: { modo: 'umbral', segundos: 0 },
     infinito: { modo: 'llegar', log10: 0, mult: Math.log10(CFG2.infinito_auto.multiplicar_x) },
     fundicion: { modo: 'llegar', x: 1 + CFG3.fundicion.bot_multiplicar_x },
+    colapso: { modo: 'llegar', x: CFG4.colapso.auto_x },
     termostato: { alto: CFG3.pulido.temperatura.termostato.alto, bajo: CFG3.pulido.temperatura.termostato.bajo },
     segundos: 0,
     espera: 0,
@@ -164,7 +170,7 @@ export const estadoInicial =(): State => ({
     tAct: CFG3.temperatura.inicial, tMax: CFG3.temperatura.inicial, temple: 0,
     enfriando: false, pico: CFG3.temperatura.inicial, valle: CFG3.temperatura.inicial, alto: false, ciclos: 0, refrigerante: 0,
     optica: { lupa: 0, prisma: 0, espejo: 0, lente: 0 }, lupa: 'pila', espejo: '', hielo: [], fracEnf: 0 },
-  estrella: { encendida: false, colapsos: 0, masa: 0, masaTotal: 0 },
+  estrella: { encendida: false, colapsos: 0, masa: 0, masaTotal: 0, elementos: 0, fusion: 0, tRecord: 0 },
   logros: [],
   tiempoTotal: 0,
   tiempoInfinito: 0,

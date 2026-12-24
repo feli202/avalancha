@@ -1,12 +1,12 @@
 """Referencia de la Capa 4 para tests/capa4_sim.test.ts: el requisito y la Masa solar del Colapso, la Gravedad, el tope blando y unos estados
-enteros (mismo estado => misma produccion, Cristales, Brasas, Vidrio, Temperatura del Nucleo, Masa solar y Gravedad).
+enteros, el Nucleo y lo que da cada elemento (mismo estado => misma produccion, Cristales, Brasas, Vidrio, Temperatura del Nucleo, Masa solar y Gravedad).
 
 Llama a T_req, masa_colapso, Estrella.canal, ablandar, compresion, brasas, logV_parts y lograte de sim_capa4.py (sin copiarlas) y escribe
 tests/fixtures/capa4_sim.json.
 
     python balance/ref_capa4.py
 
-Volver a correrlo si cambian las formulas o las constantes de `colapso`, `gravedad` o `parte_blanda`.
+Volver a correrlo si cambian las formulas o las constantes de `colapso`, `gravedad`, `parte_blanda`, `nucleo` o `elementos`.
 """
 import json, math, os
 import sim_capa4 as S4
@@ -45,6 +45,24 @@ for nombre, masa, Btot, temple, tv, nF, fuegos, E, G, caudal, colores, cascada, 
         'colores': colores, 'cascada': cascada, 'mut': mut, 'compresiones': comp, 'red': red, 'Ctot': Ctot, 'sk': sk, 'T': F.Ta, 'partes': A.logV_parts(), 'produccion': A.lograte(),
         'cristales': lc if lc > S.NEG else None, 'brasas': S4.brasas(F, P, tv * 60), 'vidrio': vl if vl > S.NEG else None, 'Tn': Tn,
         'colapso': [{'n': n, 'masa': math.floor(S4.masa_colapso(n, Tn))} for n in (1, 4, 12)]})
+# el Nucleo: un paso de fundir_nucleo con cada elemento. Donde el simulador compra solo, el juego espera al jugador: 'z' es despues de comprar.
+out['nucleo'] = []
+for z in range(1, 26):
+    for T, Trec, fus, masa, dt in ((S4.T_min(z + 1), S4.T_min(z + 1), 0.2, 1e8, 60), (S4.T_min(z + 1) * 0.3, S4.T_min(z + 1) * 1.2, 0.5, 0, 30), (S4.T_min(z + 1) * 40, S4.T_min(z + 1) * 40, 0.1, 0, 600),
+                                    (S4.T_min(z + 1) * 0.9, S4.T_min(z + 1) * 0.99, 0.3, 1e8, 60), (S4.T_min(z + 1), S4.T_min(z + 1), 1.0, S4.costo(z + 1), 1), (S4.T_min(z + 1), S4.T_min(z + 1), 1.0, max(0, S4.costo(z + 1) - 1), 1)):
+        e = estrella(0); e.bot = 'sin_orbitas'; e.F = S4.Fuego(); e.P = S4.Jugador(e.F)
+        e.z, e.fus, e.Trec, e.masa = z, fus, Trec, masa; S4.fundir_nucleo(T, dt)
+        out['nucleo'].append(dict(de=z, T=T, tRecord=Trec, fusion=fus, masa=masa, dt=dt, z=e.z, fusionDespues=e.fus, masaDespues=e.masa))
+# lo que da cada elemento, al fabricarlo y al empezar una vuelta (tienen que coincidir)
+out['elementos'] = []
+def dado(F, P): return dict(red=dict(P.red), fuego=sorted(F.fuego), defectos=sorted(P.done), hitos=sorted(h for h in C3.PU['hitos'] if F.hito(h)), temple_x=F.bon['temple_x'], estratos=P.est_open)
+for z in range(1, 27):
+    e = estrella(0); e.bot = 'sin_orbitas'; F = S4.Fuego(); P = S4.Jugador(F); e.masa = 1e9
+    for k in range(1, z + 1): S4.ganar(k)
+    ya = dado(F, P); F = S4.Fuego(); P = S4.Jugador(F)
+    if e.tiene('N'): C3.estratos_llenos(P)
+    assert ya == dado(F, P), S4.ELEM[z - 1]
+    out['elementos'].append({'z': z, 's': S4.ELEM[z - 1], **ya})
 ruta = os.path.join(os.path.dirname(__file__), '..', 'tests', 'fixtures', 'capa4_sim.json')
 with open(ruta, 'w', encoding='utf8') as f: json.dump(out, f, ensure_ascii=False, indent=1)
 for g in out['gravedad']: print(' '.join(f'{k} {v:.4g}' for k, v in g.items()))

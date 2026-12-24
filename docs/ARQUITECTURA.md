@@ -12,7 +12,7 @@ src/capas/
   capa1/        Arena:          config, formulas, shop, compress · pantallas/{Pila,Tienda} · render/{pila,pila.worker,pilaVisual,lienzo,marcos,grillas}
   capa2/        Cristalización: config, infinito, red, relicario, estratos, defectos, escarcha, offline · pantallas/{Red,Relicario,Estratos,Defectos,Escarcha,…} · render/{estratos*,embudo,redCaras,seleccion}
   capa3/        Fuego:          config, fuego, hitos, motorPagina, optica, bifurcaciones, tope · pantallas/{Fundicion,Motor*,Temple,…} · render/motorFuego
-  capa4/        Vacío (beta):   config, colapso · pantallas/{Entrada,Colapso,Pregunta} · render/{color,estrella,pozo,llama,tokens,gl}
+  capa4/        Vacío (beta):   config, colapso, nucleo, tabla (química) · pantallas/{Entrada,Colapso,Elementos,Cabecera,Marca,Pregunta} · render/{color,espectro,estrella,pozo,llama,lienzo,tokens,gl}
 src/guardado/   guardado.ts, migraciones.ts (registro por capa), lectores/{fuego,cristalizacion,vacio,nucleo,comun}.ts, pase, beta, historial
 src/render/     compartido: paletas, miniPilas, fotos, instantanea, styles/
 src/ui/         pantallas y lógica de interfaz compartidas (App, Capas, Opciones, Logros, Automatizacion, Ayuda, juego.svelte.ts = bucle y estado vivo)

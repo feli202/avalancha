@@ -13,6 +13,7 @@ import { arranqueHitos, cristalesHito } from './hitos'
 import { fuerzaFuego, lupaX, ponerLupa, tEfectiva } from './optica'
 import { densidadHelada, glaciarX } from './bifurcaciones'
 import { bono, rebajado } from '../../core/recompensas'
+import { conElementos, templeElementos } from '../../core/elementos'
 import { canal } from '../../core/gravedad'
 import { reiniciar } from '../../core/reinicios'
 import { type CompraEsquirla, type MejoraHorno, type State } from '../../core/state'
@@ -94,7 +95,7 @@ export const comprarRefrigerante = (s: State): State =>
 export const templeCiclo = (pico: number, valle: number, x = 1) => TE.M * (Math.max(0, pico - valle) / 1000) ** TE.exp * x
 /** Eco del temple (Eco II de fuego): cada ciclo da × (1 + 0,1) de Temple. shortcut: llega junto con el ciclo, no 30 s después
  * (el simulador lo modela así); si se quiere ver el eco, guardar el pendiente y sumarlo en el tick. */
-export const ecoTempleX = (s: State) => (1 + PU.nodos.eco2.temple_eco * fuerzaFuego(s, 'eco2')) * cicloCargas(s, 'temple_x') // y las cargas 5
+export const ecoTempleX = (s: State) => (1 + PU.nodos.eco2.temple_eco * fuerzaFuego(s, 'eco2')) * cicloCargas(s, 'temple_x') * templeElementos(s) // y las cargas 5; en la Capa 4, el Oxígeno
 /** El Temple que abre la Lupa y el lado de hielo de cada bifurcación, en orden (5, 40, 80, 150, 250). */
 export const UMBRALES_TEMPLE = TE.umbrales
 /** El próximo umbral de Temple que falta (undefined pasado el último). */
@@ -188,7 +189,7 @@ export function fundir(s: State): State {
       anterior: s.fuego.fundiciones ? s.fuego.vuelta : 0, compro: false, soloEscarcha: true, hechos: hechosAlFundir(s) },
   }
   // Hitos de Fundición (con las Fundiciones de después de esta): 1e50 Cristales; compresiones, Cascada y Mutaciones al máximo.
-  const h = arranqueHitos({ ...t, ...cristalesHito(t) })
+  const h = arranqueHitos(conElementos({ ...t, ...cristalesHito(t) }))
   if (!tieneFuego(h, 'memoria')) return h
   return { ...h, compresiones: Math.max(h.compresiones, Math.min(compresionesConservadas(h), CFG1.compresion.umbrales_log10.length)) }
 }

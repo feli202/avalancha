@@ -8,6 +8,7 @@ import { lechoInfinito, tieneFuego } from '../capa3/fuego'
 import { conserva, efectoRed, memoria } from '../capa2/red'
 import { AUTOS, AUTOS_BETA, type State } from '../../core/state'
 import { bono } from '../../core/recompensas'
+import { autoElemento } from '../../core/elementos'
 import { reiniciar } from '../../core/reinicios'
 
 const U = CFG1.compresion.umbrales_log10
@@ -55,7 +56,7 @@ export const autoDisponible = (s: State, clave: string) =>
   clave === 'termostato' ? tieneHito(s, 'termostato') && tieneFuego(s, 'frio') : // Termostato: su hito, con Enfriar
   clave === 'lupa' ? tieneHito(s, 'lupa_auto') && s.fuego.optica.lupa > 0 : // la Lupa sola: su hito, con la Lupa comprada
   clave === 'bifurcaciones' ? tieneHito(s, 'bifurcaciones_auto') && tieneFuego(s, 'frio') : // los lados solos según el modo: su hito, con Enfriar
-  clave === 'colapso' ? false : // Colapso automático (Capa 4): lo da el Cromo, que todavía no existe
+  clave === 'colapso' ? autoElemento(s, 'colapso') : // Colapso automático (Capa 4): lo da el Cromo
   clave === 'fundicion' ? tieneHito(s, 'fundicion_auto') || tieneFuego(s, 'memoria') : // Fundición automática: hito 4 (o Memoria eterna, de antes)
   clave === 'red' ? tieneHito(s, 'red_auto') : // la Red hasta nv4: hito 1
   AUTOS_BETA.includes(clave) ? tieneHito(s, 'estratos_auto') : // Permeabilidad / Presión: hito 2

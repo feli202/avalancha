@@ -16,7 +16,7 @@ const ordenar = (x: any): any => Array.isArray(x) ? x.map(ordenar) : x && typeof
   ? Object.fromEntries(Object.keys(x).sort().map((k) => [k, ordenar(x[k])])) : x
 function fnv(t: string) { let h = 0x811c9dc5; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 0x01000193); return (h >>> 0).toString(16).padStart(8, '0') }
 // lo nuevo de la Capa 4, apagado, no entra en la huella: así se ve que lo demás quedó igual que antes de ella
-const sinCapa4 = ({ estrella, auto: { colapso, ...auto }, ...e }: any) => { expect([estrella.encendida, colapso]).toEqual([false, false]); return { ...e, auto } }
+const sinCapa4 = ({ estrella, auto: { colapso, ...auto }, automat: { colapso: modo, ...automat }, ...e }: any) => { expect([estrella.encendida, estrella.elementos ?? 0, colapso, modo.modo]).toEqual([false, 0, false, 'llegar']); return { ...e, auto, automat } }
 // solo el estado: la versión y las marcas de `vistos` cambian con las migraciones, a propósito
 const huella = (p: ReturnType<typeof deserializar>) => fnv(JSON.stringify(ordenar(sinCapa4(JSON.parse(serializar({ ...p, guardadoEn: 0 })).estado))))
 

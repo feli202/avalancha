@@ -1,14 +1,16 @@
 // La Ayuda por capas (ComoFunciona.svelte): una entrada por mecánica, con su desbloqueo. Los textos están en
 // strings (txt.ayuda.m) y los números salen de config y del núcleo (`valores`): nada de balance escrito acá.
 import {
-  AUTOS_BETA, CFG1, CFG2, CFG3, CARGAS, COMPRAS_ESQUIRLAS, HITOS, DEFECTOS, DEFECTOS_11, ESTRATOS, MEJORAS_HORNO, MUTACIONES, NIVEL_MAX_RED,
+  AUTOS_BETA, CFG1, CFG2, CFG3, CFG4, CARGAS, ELEMENTOS, proximoElemento, tMinima, tNucleoActual, tNucleoRecord, COMPRAS_ESQUIRLAS, HITOS, DEFECTOS, DEFECTOS_11, ESTRATOS, MEJORAS_HORNO, MUTACIONES, NIVEL_MAX_RED,
   NODOS, NODOS_FUEGO, POR_MEMORIA, SECTORES, TIPOS, baseAnillo, hayEstratos, hitoColor, hitoCristales, ignicion,
   bono, infinitoRoto, metaLog10, precioFuego, puedeFundir, topeHoras, umbralDe, tieneFuego, BIFURCACIONES, LISTA_HITOS, proximoHito, type State,
 } from '../core'
+import { FAMILIAS } from '../capas/capa4/tabla'
 import { txt } from '../strings'
 import { capasVisibles, type CapaId } from './logros'
 
-export type CapaAyuda = CapaId
+/** Las de Logros y la Capa 4 (que todavía no tiene los suyos). */
+export type CapaAyuda = CapaId | 'vacio'
 type Vistos = Record<string, boolean>
 export interface Mecanica {
   id: string
@@ -79,13 +81,20 @@ export const MECANICAS: Mecanica[] = [
   { id: 'fundicion_auto', capa: 'fuego', abierta: (s) => tieneFuego(s, 'memoria'), cubre: [fuego('memoria'), 'auto:fundicion'] },
   { id: 'cristales_s', capa: 'fuego', abierta: (s, v) => !!v.cristales_s || hitoCristales(s), cubre: ['cristales_s'] },
   { id: 'ignicion', capa: 'fuego', abierta: (s, v) => !!v.capa4 || ignicion(s), cubre: ['ignicion'] },
+
+  // ---- Capa 4 · Vacío (beta) ----
+  { id: 'nucleo', capa: 'vacio', abierta: (s) => s.estrella.elementos > 0, cubre: ['nucleo'] },
+  { id: 'tabla', capa: 'vacio', abierta: (s) => s.estrella.elementos > 0, cubre: ['elementos', 'auto:colapso'] },
+  { id: 'familias', capa: 'vacio', abierta: (s) => s.estrella.elementos > 0, cubre: ['familias'] },
 ]
 
 /** Las pestañas: solo las capas alcanzadas; la de fuego, en la beta, desde que se puede fundir. */
-export const capasAyuda = (s: State, beta: boolean): CapaAyuda[] =>
-  capasVisibles(beta)
+export const capasAyuda = (s: State, beta: boolean): CapaAyuda[] => [
+  ...capasVisibles(beta)
     .filter((c) => c.abierta(s) || (c.id === 'fuego' && puedeFundir(s)))
-    .map((c) => c.id)
+    .map((c) => c.id),
+  ...(s.estrella.encendida ? ['vacio' as const] : []),
+]
 
 const d = (x: number, dec = 4) => x.toLocaleString(txt.locale, { maximumFractionDigits: dec })
 const e = (log10: number) => `1e${Math.floor(log10 + 1e-9)}`
@@ -98,6 +107,7 @@ export function valores(s: State): Record<string, string> {
   const precios = NODOS_FUEGO.map((id) => precioFuego(id, s))
   const metas = DEFECTOS.map((id) => metaLog10(id))
   const autos = Object.values(C.autocompradores)
+  const sig = proximoElemento(s)
   const brasasCarga = F.defectos.brasas_por_carga.slice(2)
   return {
     // Capa 1
@@ -168,6 +178,10 @@ export function valores(s: State): Record<string, string> {
     lupaT: d(F.pulido.temple.umbrales[0]), lupaX: d(F.pulido.optica.lupa.x), lupaOtros: d(1 - F.pulido.optica.lupa.otros), prismaX: d(F.pulido.optica.prisma.x),
     espejoBase: d(F.pulido.optica.espejo.base), espejoPaso: d(F.pulido.optica.espejo.fuerza_paso), lenteQ: d(F.pulido.optica.lente.q),
     ign: d(F.temperatura.ignicion), falta: d(Math.max(0, Math.ceil(F.temperatura.ignicion - s.fuego.tMax))),
+    // Capa 4
+    fusExp: d(CFG4.nucleo.T_exp), fusMax: d(CFG4.nucleo.T_x_max), nucT: d(Math.floor(tNucleoActual(s)), 0), nucRec: d(Math.floor(tNucleoRecord(s)), 0),
+    nucSig: sig ? `${txt.vacio.tabla.elementos[ELEMENTOS[sig - 1]][0]}: ${d(tMinima(sig))} K` : txt.vacio.tabla.completa,
+    elementosN: d(ELEMENTOS.length), elementosHay: d(s.estrella.elementos), elementoPrimero: d(CFG4.nucleo.costo.find((c) => c > 0)!), familiasN: d(FAMILIAS.length),
   }
 }
 
@@ -186,6 +200,7 @@ export interface Entrada {
 export function entrada(m: Mecanica, s: State, v: Vistos, n = valores(s)): Entrada {
   const t = txt.ayuda.m[m.id]
   const req = t.req(n)
-  if (!m.abierta(s, v) && !s.estrella.encendida) return { id: m.id, abierta: false, titulo: txt.secreto, req, que: '', como: '', numeros: [], consejo: '' }
+  if (!m.abierta(s, v) && (m.capa === 'vacio' || !s.estrella.encendida)) // en la Capa 4, lo de las de abajo ya se conoce
+    return { id: m.id, abierta: false, titulo: txt.secreto, req, que: '', como: '', numeros: [], consejo: '' }
   return { id: m.id, abierta: true, titulo: t.titulo, req, que: t.que(n), como: t.como(n), numeros: t.numeros(n), consejo: t.consejo(n) }
 }

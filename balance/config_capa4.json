@@ -8,7 +8,9 @@
   "M": 30,
   "masa_exp": 2,
   "masa_T_exp": 1.2,
+  "auto_x": 2,
   "_req": "T_req(n) = T1 * x^(min(n, n_tope) - 1) * x_tras_tope^max(0, n - n_tope)",
+  "_auto": "auto_x: con que arranca el modo 'multiplicar mi Masa solar xN' del Colapso automatico (Cromo); el jugador lo cambia",
   "_masa": "Masa solar = floor(M * (T max / T_req)^masa_exp * (T_req / T1)^masa_T_exp * 10^canal masa)"
  },
  "parte_blanda": {
@@ -33,7 +35,33 @@
   "_nota": "T_min: Temperatura del Nucleo (K), se alcanza una vez; min: minutos de fusion antes de los multiplicadores; velocidad = min(T_x_max, (T / T_min)^T_exp) * 10^canal fus; costo en Masa solar. Listas de H a Fe"
  },
  "elementos": {
-  "oxigeno_temple_x": 2
+  "H": {"sistema": "nucleo"},
+  "He": {"red": {"memoria": 4}},
+  "Li": {"sistema": "planetas"},
+  "Be": {"sistema": "planetas"},
+  "B": {"sistema": "nebulosa"},
+  "C": {"sistema": "estelar"},
+  "N": {"red_todos": 4, "fuego": ["estratos"], "estratos_llenos": true},
+  "O": {"hitos": ["termostato"], "temple_x": 2},
+  "F": {"sistema": "pozo"},
+  "Ne": {"hitos": "todos", "fuego": ["memoria", "defectos", "sedimentacion", "cascada_plus", "mutacion_plus", "inercia"], "defectos_hechos": true},
+  "Na": {"sistema": "vacio"},
+  "Mg": {"sistema": "planetas"},
+  "Al": {"conserva": ["vidrio", "optica"]},
+  "Si": {"sistema": "telescopio"},
+  "P": {"sistema": "luz"},
+  "S": {"sistema": "vacio"},
+  "Cl": {"sistema": "tiempo"},
+  "Ar": {"sistema": "vacio"},
+  "K": {"sistema": "criticalidad"},
+  "Ca": {"sistema": "planetas"},
+  "Sc": {"sistema": "antiarena"},
+  "Ti": {"sistema": "planetas"},
+  "V": {"sistema": "oscura"},
+  "Cr": {"auto": ["colapso"]},
+  "Mn": {"sistema": "expansion"},
+  "Fe": {"sistema": "supernova"},
+  "_nota": "en orden, de H a Fe. sistema: el efecto es de ese sistema (sus numeros estan en su bloque); mientras no exista en el juego se muestra 'proximamente'. red / red_todos: nivel con que arrancan esos nodos en cada vuelta; fuego: nodos de fuego gratis; hitos: hitos de Fundicion desde el inicio; temple_x: Temple por ciclo; conserva: lo de Fuego que el Colapso no reinicia; auto: autocompradores que da"
  },
  "logros": {
   "nobles": {

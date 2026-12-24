@@ -55,6 +55,7 @@
   .cristalizacion { --c: var(--hielo); }
   .fuego { --c: #ff8a3d; }
   .secretos { --c: var(--tinta); }
+  .vacio { --c: #fff1e6; } /* la luz de una estrella de 5.778 K */
   button:hover { color: var(--tenue); }
   button[aria-selected='true'] { color: var(--c); border-bottom-color: var(--c); }
   button :global(svg) { opacity: 0.6; }

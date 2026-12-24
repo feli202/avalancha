@@ -47,3 +47,14 @@
 | 26 | Hierro | Transición | No se puede fusionar: **Supernova** y fin de la capa |
 
 Cada elemento muestra al tocarlo un dato real corto (“el oxígeno que respirás se hizo en una estrella”): la capa enseña química sin decirlo.
+
+### Cómo está hecho (prompt 5, beta)
+
+- **Núcleo** (`src/capas/capa4/nucleo.ts`): las reglas de `ganar` y `fundir_nucleo` de `sim_capa4.py`, comparadas caso por caso en `tests/capa4_sim.test.ts` (150 pasos del Núcleo y los 26 efectos). Corre en cada tick, también con la Arena frenada, dentro de un Defecto y fuera de línea.
+- **El Hidrógeno llega con el primer Infinito** de la capa y el Helio se suma solo. Desde el Litio, un elemento terminado espera a que lo compren y mientras tanto el Núcleo no fusiona el siguiente.
+- **La Masa solar mueve la velocidad por la Gravedad**: comprime el Núcleo y sube su Temperatura. No hay un factor aparte, tampoco en el simulador.
+- **Efectos** en `elementos` de `config_capa4.json`; los usan el simulador y `src/core/elementos.ts`. **Valen desde que se consigue el elemento**, sin esperar a la vuelta siguiente (con ese cambio el simulador sigue en 20/20; Supernova 18:51).
+- **Funcionan ya:** H, He, N, O, Ne, Al y Cr. Los demás dependen de sistemas que no existen y muestran "Próximamente". Al hacer un sistema, sumarlo a `SISTEMAS_HECHOS` en `nucleo.ts`.
+- **Pantalla** (`pantallas/Elementos.svelte`; lugar, familia y llama en `tabla.ts`): arrastrar gira, rueda o pellizco acerca, y de cerca arrastrar mueve. Teclas en los controles de vista: flechas, + − 0. Un elemento recién comprado revela su espectro de violeta a rojo. Las líneas son de NIST (`render/espectro.ts`), citado en los créditos.
+- **Guías** `c4_tabla`, `c4_nucleo` y `c4_familias`, con sus páginas en la Ayuda (pestaña Vacío).
+- Capturas y control de la pantalla: `node scripts/capturas-tabla.mjs`.

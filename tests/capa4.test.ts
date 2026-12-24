@@ -2,7 +2,7 @@
 import Decimal from 'break_infinity.js'
 import { describe, expect, it } from 'vitest'
 import {
-  CFG4, LISTA_HITOS, NODOS_FUEGO, RECOMPENSAS, ablandar, autoDisponible, bono, colapsar, colapsoAutoListo, congelada, encenderTodo, entrarCapa4, estadoInicial, fundir, ignicion, infinito, logrosConPremio,
+  CFG4, ELEMENTOS, LISTA_HITOS, NODOS_FUEGO, RECOMPENSAS, ablandar, autoDisponible, bono, colapsar, colapsoAutoListo, congelada, encenderTodo, entrarCapa4, estadoInicial, fundir, ignicion, infinito, logrosConPremio,
   masaAlColapsar, partesV, produccion, puedeColapsar, punado, tick, tNucleo, tReq, valor, type State,
 } from '../src/core'
 import { COPIA_CAPA4, cargar, copiarAntesDeCapa4, deserializar, exportar, importar, leerCopias, serializar, type Partida } from '../src/guardado/guardado'
@@ -13,7 +13,7 @@ import MITAD from './fixtures/mitad_capa2.json?raw'
 import CAPA1 from './fixtures/guardado_capa1_infinito.json?raw'
 
 const MARCA = { codigo: 'ABCD2345', desde: 1.71e12 }
-const APAGADA = { encendida: false, colapsos: 0, masa: 0, masaTotal: 0 }
+const APAGADA = { encendida: false, colapsos: 0, masa: 0, masaTotal: 0, elementos: 0, fusion: 0, tRecord: 0 }
 const real = importar(REAL)
 /** La partida real de Feli, llevada a la Ignición: con todo el fuego, Brasas, Vidrio, Temple y muchas Fundiciones. */
 const enIgnicion = (beta: boolean): Partida => deserializar(serializar({ // leída una vez: así queda como la deja el juego al cargar
@@ -29,7 +29,7 @@ const deAntes = (p: Partida) => {
   return JSON.stringify(d)
 }
 const memoria = (): Almacen & { m: Map<string, string> } => { const m = new Map<string, string>(); return { m, leer: (k) => m.get(k) ?? null, escribir: (k, v) => { m.set(k, v) } } }
-const encendida = (masaTotal = 0, x: Partial<State> = {}): State => ({ ...estadoInicial(), ...x, estrella: { encendida: true, colapsos: 0, masa: masaTotal, masaTotal } })
+const encendida = (masaTotal = 0, x: Partial<State> = {}): State => ({ ...estadoInicial(), ...x, estrella: { ...APAGADA, encendida: true, masa: masaTotal, masaTotal } })
 const con = (s: State, tMax: number): State => ({ ...s, fuego: { ...s.fuego, tMax, tAct: tMax } })
 
 describe('guardado: partidas de antes de la Capa 4', () => {
@@ -49,14 +49,15 @@ describe('guardado: partidas de antes de la Capa 4', () => {
     expect(colapsar(s)).toBe(s)
   })
   it('una partida dentro de la Capa 4 va y vuelve entera', () => {
-    const s = { ...entrarCapa4(enIgnicion(true).estado), estrella: { encendida: true, colapsos: 3, masa: 40, masaTotal: 310 } }
+    const s = { ...entrarCapa4(enIgnicion(true).estado), estrella: { encendida: true, colapsos: 3, masa: 40, masaTotal: 310, elementos: 7, fusion: 0.4, tRecord: 12000 } }
     const p = { ...enIgnicion(true), estado: s }
     expect(deserializar(serializar(p)).estado).toEqual(s)
     expect(importar(exportar(p)).estado).toEqual(s)
   })
   it('un guardado editado no deja una estrella imposible', () => {
     const leer = (estrella: unknown) => { const d = JSON.parse(serializar(enIgnicion(true))); d.estado.estrella = estrella; return deserializar(JSON.stringify(d)).estado.estrella }
-    expect(leer({ encendida: true, colapsos: -2, masa: 900, masaTotal: 10.7 })).toEqual({ encendida: true, colapsos: 0, masa: 10, masaTotal: 10 })
+    expect(leer({ encendida: true, colapsos: -2, masa: 900, masaTotal: 10.7 })).toEqual({ ...APAGADA, encendida: true, masa: 10, masaTotal: 10 })
+    expect(leer({ ...APAGADA, encendida: true, elementos: 99, fusion: 7, tRecord: -3 })).toEqual({ ...APAGADA, encendida: true, elementos: 26, fusion: 1 })
     expect(leer({ encendida: false, colapsos: 5, masa: 9, masaTotal: 9 })).toEqual(APAGADA)
     expect(leer({ encendida: true })).toEqual({ ...APAGADA, encendida: true })
     expect(() => leer({ encendida: 'si', colapsos: 0, masa: 0, masaTotal: 0 })).toThrow()
@@ -100,11 +101,11 @@ describe('el Colapso', () => {
   })
   it('cobra la Masa solar, reinicia las Capas 1–3 y deja la Automatización elegida', () => {
     const p = enIgnicion(true).estado
-    const s: State = { ...p, estrella: { encendida: true, colapsos: 0, masa: 5, masaTotal: 20 }, auto: { ...p.auto, caudal: false }, automat: { ...p.automat, espera: 3, infinito: { modo: 'multiplicar', log10: 0, mult: 2 } },
+    const s: State = { ...p, estrella: { ...APAGADA, encendida: true, masa: 5, masaTotal: 20 }, auto: { ...p.auto, caudal: false }, automat: { ...p.automat, espera: 3, infinito: { modo: 'multiplicar', log10: 0, mult: 2 } },
       relicario: { ...p.relicario, regla: { ...p.relicario.regla, modo: 'subir' } } }
     const m = masaAlColapsar(s), t = colapsar(s)
     expect(m).toBeGreaterThanOrEqual(CFG4.colapso.M)
-    expect(t.estrella).toEqual({ encendida: true, colapsos: 1, masa: 5 + m, masaTotal: 20 + m })
+    expect(t.estrella).toEqual({ ...APAGADA, encendida: true, colapsos: 1, masa: 5 + m, masaTotal: 20 + m })
     expect(t.fuego).toEqual(estadoInicial().fuego)
     expect([t.infinitos, t.compresiones, t.granos, t.relicario.piezas.length]).toEqual([0, 0, 0, 0])
     expect([t.auto.caudal, t.automat.espera, t.automat.infinito.modo, t.relicario.regla.modo]).toEqual([false, 0, 'multiplicar', 'subir'])
@@ -112,18 +113,22 @@ describe('el Colapso', () => {
     expect(puedeColapsar(t)).toBe(false)
   })
   it('el Infinito y la Fundición no tocan la estrella', () => {
-    const e = { encendida: true, colapsos: 2, masa: 40, masaTotal: 90 }, s = { ...enIgnicion(true).estado, estrella: e, energia: new Decimal('1e400'), cristalesTotales: new Decimal('1e320') }
+    const e = { ...APAGADA, encendida: true, colapsos: 2, masa: 40, masaTotal: 90 }, s = { ...enIgnicion(true).estado, estrella: e, energia: new Decimal('1e400'), cristalesTotales: new Decimal('1e320') }
     expect(infinito(s)).not.toBe(s)
     expect(infinito(s).estrella).toEqual(e)
     expect(fundir(s)).not.toBe(s)
     expect(fundir(s).estrella).toEqual(e)
   })
-  it('el Colapso automático está listo pero nadie lo tiene (lo da el Cromo)', () => {
-    const s: State = con({ ...encendida(), auto: { ...estadoInicial().auto, colapso: true } }, 7000)
+  it('el Colapso automático lo da el Cromo: apenas llega, o al multiplicar la Masa solar', () => {
+    const s: State = con({ ...encendida(1000), auto: { ...estadoInicial().auto, colapso: true } }, 7000)
     expect(colapsoAutoListo(s)).toBe(true)
     expect(autoDisponible(s, 'colapso')).toBe(false)
     expect(tick(s, 0.05).estrella.colapsos).toBe(0)
     expect(encenderTodo(estadoInicial(), true, true).auto.colapso).toBe(false)
+    const cromo = { ...s, estrella: { ...s.estrella, elementos: ELEMENTOS.indexOf('Cr') + 1 } }
+    expect(tick(cromo, 0.05).estrella.colapsos).toBe(1)
+    expect(tick(cromo, 0.05, false).estrella.colapsos).toBe(0) // fuera de línea no colapsa
+    expect(tick({ ...cromo, automat: { ...cromo.automat, colapso: { modo: 'multiplicar', x: 2 } } }, 0.05).estrella.colapsos).toBe(0)
   })
 })
 
@@ -141,7 +146,7 @@ describe('el tope blando de la Arena', () => {
     expect(valor(t).lt(valor(s))).toBe(true)
   })
   it('Estadísticas: el desglose de V y el de la Energía/s cuentan la Gravedad y el tope', () => {
-    const t = { ...s, estrella: { encendida: true, colapsos: 1, masa: 30, masaTotal: 30 } }
+    const t = { ...s, estrella: { ...APAGADA, encendida: true, colapsos: 1, masa: 30, masaTotal: 30 } }
     // Con fuego, los desgloses de la Capa 3 ya no sumaban justo (no cuentan el sector Pila del Motor): esa diferencia tiene que quedar igual.
     const faltaV = (x: State) => valor(x).log10() - desgloseV(x).reduce((a, f) => a + f.log, 0)
     expect(faltaV(t) / valor(t).log10()).toBeCloseTo(faltaV(s) / valor(t).log10(), 9)

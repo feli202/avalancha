@@ -2,8 +2,8 @@
 import Decimal from 'break_infinity.js'
 import { describe, expect, it } from 'vitest'
 import {
-  CANALES, RECOMPENSAS, ablandar, brasasAlFundir, canal, canalCon, colapsar, cristalesAlInfinito, estadoInicial, hornoEncendido, masaColapso, partesV, produccion, puedeColapsar, redConFuego, tEquilibrio,
-  tNucleo, tReq, vidrioLog10, type State,
+  CANALES, CFG4, DEFECTOS, ELEMENTOS, LISTA_HITOS, RECOMPENSAS, ablandar, avanzarNucleo, brasasAlFundir, canal, canalCon, colapsar, comprarElemento, costoElemento, cristalesAlInfinito, crecerEstratos, ecoTempleX, estadoInicial, hornoEncendido, masaColapso, partesV, produccion, puedeColapsar, redConFuego, tEquilibrio,
+  tieneHito, tMinima, tNucleo, tReq, vidrioLog10, type State,
 } from '../src/core'
 import REF from './fixtures/capa4_sim.json'
 
@@ -21,7 +21,7 @@ function estado(c: Caso): State {
     red: redConFuego({ ...i0.red, ...(c.red as Record<string, number>) }, c.fuegos), // un nodo de fuego está en nv4
     cristales: Decimal.pow10(c.Ctot), cristalesTotales: Decimal.pow10(c.Ctot),
     estratos: { ...i0.estratos, abiertos: c.sk ? 8 : 0, s: i0.estratos.s.map(() => c.sk) },
-    estrella: { encendida: true, colapsos: 0, masa: c.masa, masaTotal: c.masa },
+    estrella: { ...i0.estrella, encendida: true, masa: c.masa, masaTotal: c.masa },
     fuego: { ...i0.fuego, brasasTotales: c.Btot, fundiciones: c.nF, nodos: c.fuegos, temple: c.temple, vuelta: c.vuelta, cargas: i0.fuego.cargas.map(() => 1), repartos: i0.fuego.repartos.map(() => [1, 0, 0, 0, 0]) },
   }
   const T = c.nF ? tEquilibrio(s) : s.fuego.tAct // antes de la primera Fundición no hay calor
@@ -47,8 +47,32 @@ describe('contra sim_capa4.py', () => {
     for (const { n, masa } of c.colapso) {
       const t = { ...s, estrella: { ...s.estrella, colapsos: n - 1 } }
       expect(puedeColapsar(t)).toBe(masa > 0)
-      expect(colapsar(t).estrella).toEqual(masa ? { encendida: true, colapsos: n, masa: c.masa + masa, masaTotal: c.masa + masa } : t.estrella)
+      expect(colapsar(t).estrella).toEqual(masa ? { ...s.estrella, colapsos: n, masa: c.masa + masa, masaTotal: c.masa + masa } : t.estrella)
     }
+  })
+  it('el Núcleo: mismo paso de fusión, con la mínima, la velocidad y el costo de cada elemento', () => {
+    for (const c of REF.nucleo) {
+      const s: State = { ...i0, fuego: { ...i0.fuego, tAct: c.T, tMax: c.T, pico: c.T }, estrella: { ...i0.estrella, encendida: true, elementos: c.de, fusion: c.fusion, tRecord: c.tRecord, masa: c.masa } }
+      const t = comprarElemento(avanzarNucleo(s, c.dt)).estrella // el simulador compra solo; en el juego, el jugador
+      expect([c, t.elementos, t.masa]).toEqual([c, c.z, c.masaDespues])
+      cerca(t.fusion, c.fusion < 1 ? Math.min(1, c.fusionDespues) : c.fusionDespues)
+    }
+  })
+  it('lo que da cada elemento en las Capas 1–3', () => {
+    expect(ELEMENTOS).toEqual(REF.elementos.map((c) => c.s))
+    let s: State = { ...i0, infinitos: 1, estrella: { ...i0.estrella, encendida: true, masa: 1e9, masaTotal: 0 } }
+    for (const c of REF.elementos) {
+      s = c.z === 1 ? avanzarNucleo(s, 1) : comprarElemento({ ...s, estrella: { ...s.estrella, fusion: 1 } })
+      const da = (t: State) => ({ z: t.estrella.elementos, s: c.s, red: t.red, fuego: [...t.fuego.nodos].sort(), defectos: [...t.defectos.completos].sort(), hitos: LISTA_HITOS.filter((h) => tieneHito(t, h)).sort(), temple_x: ecoTempleX(t), estratos: crecerEstratos(t, 0, 0).abiertos })
+      expect(da(s)).toEqual(c) // al fabricarlo…
+      expect(da(colapsar({ ...s, fuego: { ...s.fuego, tMax: 1e9 } }))).toEqual(c) // …y al empezar la vuelta siguiente
+    }
+    expect(DEFECTOS.length).toBe(8)
+  })
+  it('el config tiene los 26, con su mínima, sus minutos y su costo', () => {
+    for (const k of ['T_min', 'min', 'costo'] as const) expect(CFG4.nucleo[k].length).toBe(ELEMENTOS.length)
+    expect([1, 2, 3].map(costoElemento)).toEqual([0, 0, CFG4.nucleo.costo[2]])
+    for (let z = 2; z <= 26; z++) expect(tMinima(z)).toBeGreaterThanOrEqual(tMinima(z - 1))
   })
   it('sin entrar a la Capa 4, la Gravedad no da nada', () => { for (const k of CANALES) expect(canal(i0, k)).toBe(0) })
 })

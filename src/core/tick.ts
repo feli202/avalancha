@@ -11,6 +11,7 @@ import { avanzarVuelta, fundicionAutoLista, fundir, fundirVidrio, hornoEncendido
 import { autoActivo, comprimir, puedeComprimir } from '../capas/capa1/compress'
 import { ladosSolos } from '../capas/capa3/bifurcaciones'
 import { colapsar, colapsoAutoListo } from '../capas/capa4/colapso'
+import { avanzarNucleo } from '../capas/capa4/nucleo'
 import { GRANOS_MAX, INFINITO, caudal, congelada, enInfinito, energiaPorGrano, infinitoRoto, produccion } from '../capas/capa1/formulas'
 import { MAX_COMPRAS, comprar, comprarMax, comprarN, costo, puedeComprar, type ItemId } from '../capas/capa1/shop'
 import { conGravedad } from './gravedad'
@@ -65,12 +66,13 @@ function comprimirSola(s: State, dt: number): State {
 /** Avanza la economía dt segundos (Euler explícito, igual que balance/sim_capa1.py). `autoInfinito = false`: fuera de línea, sin
  * Infinito automático (la Energía espera en el umbral). */
 export function tick(s: State, dt: number, autoInfinito = true): State {
+  s = avanzarNucleo(s, dt) // Capa 4: el Núcleo fusiona siempre, también con la Arena frenada, en un Defecto y fuera de línea
   s = cargas1(fusionarSolas(s)) // Fallas: la carga 1 de los Defectos abiertos, para siempre // Engarces II: fusionar solas corre en el bucle, no solo al elegir (también lo que ya estaba)
   // Con Memoria nv4 y el interruptor, el Infinito se hace solo cuando lo diga su modo (bloque 10 y C6). Elige su reliquia
   // con la regla (SPEC_CAPA1 §5). Sin Romper, la economía queda congelada en 1e308 hasta el Infinito.
   // Dentro de un Defecto el Infinito automático no corre: solo termina en la meta (ganar, con la misma regla de reliquia).
   if (autoInfinito && !enDefecto(s) && enInfinito(s) && autoActivo(s, 'infinito') && infinitoAutoListo(s)) return elegirSola(infinito(s))
-  // Capa 4: el Colapso automático, con las mismas reglas (todavía nadie lo tiene: autoDisponible).
+  // Capa 4: el Colapso automático, con las mismas reglas (lo da el Cromo).
   if (autoInfinito && !enDefecto(s) && autoActivo(s, 'colapso') && colapsoAutoListo(s)) return colapsar(s)
   // Capa 3: la Fundición automática, con las mismas reglas (fuera de línea no funde; dentro de un Defecto, tampoco).
   if (autoInfinito && !enDefecto(s) && autoActivo(s, 'fundicion') && fundicionAutoLista(s)) return fundir(s)

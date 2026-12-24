@@ -1,9 +1,11 @@
 // Capa 4 (beta): la entrada y el Colapso (docs/capa4/colapso.md). Las fórmulas son T_req y masa_colapso de balance/sim_capa4.py; lo que
 // potencia la Gravedad está en core/gravedad.ts. Puro: la marca de beta la mira la interfaz (sin entrar, nada de esto corre).
+import { conElementos, conservaElemento } from '../../core/elementos'
 import { canal } from '../../core/gravedad'
 import { reiniciar } from '../../core/reinicios'
 import type { State } from '../../core/state'
 import { ignicion } from '../capa3/fuego'
+import { arranqueHitos } from '../capa3/hitos'
 import { CFG4 } from './config'
 
 const C = CFG4.colapso
@@ -31,15 +33,20 @@ export const masaAlColapsar = (s: State) => (s.estrella.encendida ? Math.floor(m
 export const entrarCapa4 = (s: State): State =>
   ignicion(s) && !s.estrella.encendida ? { ...reiniciar('entrada', s), estrella: { ...s.estrella, encendida: true } } : s
 
-/** El Colapso: cobra la Masa solar y vuelve a empezar las Capas 1–3. Quedan la Automatización elegida y la regla de las reliquias. */
+/** El Colapso: cobra la Masa solar y vuelve a empezar las Capas 1–3. Quedan la Automatización elegida, la regla de las reliquias y
+ * lo que dan los elementos. */
 export function colapsar(s: State): State {
   if (!puedeColapsar(s)) return s
   const m = masaAlColapsar(s), i = reiniciar('colapso', s)
-  return {
-    ...i, automat: { ...s.automat, espera: 0 }, relicario: { ...i.relicario, regla: s.relicario.regla },
+  const fuego = { ...i.fuego, ...(conservaElemento(s, 'vidrio') && { vidrio: s.fuego.vidrio }), ...(conservaElemento(s, 'optica') && { optica: s.fuego.optica }) } // Aluminio
+  return arranqueHitos(conElementos({
+    ...i, fuego, automat: { ...s.automat, espera: 0 }, relicario: { ...i.relicario, regla: s.relicario.regla },
     estrella: { ...s.estrella, colapsos: s.estrella.colapsos + 1, masa: s.estrella.masa + m, masaTotal: s.estrella.masaTotal + m },
-  }
+  }))
 }
 
-/** Colapso automático (lo dará el Cromo: autoDisponible): apenas llega. */
-export const colapsoAutoListo = puedeColapsar
+/** Colapso automático (lo da el Cromo: autoDisponible): apenas llega o cuando la Masa solar total quedaría ×x. */
+export function colapsoAutoListo(s: State) {
+  const { modo, x } = s.automat.colapso
+  return puedeColapsar(s) && (modo === 'llegar' || s.estrella.masaTotal + masaAlColapsar(s) >= x * s.estrella.masaTotal)
+}

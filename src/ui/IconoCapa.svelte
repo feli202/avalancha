@@ -20,6 +20,9 @@
   {:else if id === 'brasa'}
     <path d="M-8.5 3.5-6.5-4-1-8.5 5.5-6.5 9-0.5 7 6.5 0.5 9.5-6 8Z" fill="#ff7a2e" stroke="#2a110a" stroke-width="0.9" stroke-linejoin="round" />
     <path d="M-4.5-3.5-0.5-0.5 4-2.5M-0.5-0.5-1 4.5 3.5 6.5M-1 4.5-5.5 3.5" fill="none" stroke="#3a1408" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" opacity="0.75" />
+  {:else if id === 'vacio'}
+    <ellipse rx="11" ry="4.4" cy="-5.5" fill="none" stroke="#fff1e6" stroke-width="0.9" opacity="0.35" /><ellipse rx="8.2" ry="3.2" cy="-3.4" fill="none" stroke="#fff1e6" stroke-width="0.9" opacity="0.6" />
+    <circle cy="3.4" r="5" fill="#fff1e6" />
   {:else}
     <!-- Secretos: no es una capa; un signo de pregunta. -->
     <path d="M-4-4.5a4 4 0 1 1 5.5 3.7C0 0 0 1 0 3M0 7.5v.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />

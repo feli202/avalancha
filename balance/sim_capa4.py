@@ -52,6 +52,7 @@ class Estrella:
         s.neb = 0.0; s.nebm = {k: 0 for k in K['nebulosa']['mejoras']}; s.vidrio = NEG; s.optica = None; s.estelar = set(); s.eco = 0.0; s.tv = 0.0
         s.eventos = []; s.vueltas = []; s.partes = []; s.pesos = []
     def tiene(s, e): return s.z >= Z[e]
+    def efectos(s): return [K['elementos'][e] for e in ELEM[:s.z]]  # lo que dan los elementos que ya estan en la tabla
     def ev(s, nombre, nuevo=True): s.eventos.append((s.t, nombre, nuevo))
     # ---- planetas
     def periodo(s, p): return s.radio[p] ** 1.5  # Kepler
@@ -135,10 +136,13 @@ def do_shop(P, t, log, stats):
 class Jugador(C3.Jugador):
     def __init__(s, F):
         s._eq = []; super().__init__(F)
-        if ES.tiene('He'): s.red['memoria'] = 4      # Helio: la Capa 1 sola
-        if ES.tiene('N'):
-            for k in s.red: s.red[k] = 4             # Nitrogeno: la Constelacion conserva sus niveles
-        if ES.tiene('Ne'): s.done = set(S.DEFS)      # Neon: Defectos ya hechos
+        ES.P = s
+        for q in ES.efectos(): s.dar(q)
+    def dar(s, q):
+        """lo que un elemento hace en las Capas 1-2: al empezar cada vuelta y en el momento de fabricarlo"""
+        s.red.update(q.get('red', {}))                                # Helio: la Capa 1 sola
+        if 'red_todos' in q: s.red.update({k: q['red_todos'] for k in s.red})  # Nitrogeno: la Constelacion conserva sus niveles
+        if q.get('defectos_hechos'): s.done = set(S.DEFS)             # Neon
     @property
     def equipped(s):
         """los planetas reemplazan a la reliquia de su tipo: siempre engarzados, con su nivel"""
@@ -156,12 +160,13 @@ class Fuego(C3.Fuego):
     def __init__(F):
         super().__init__('normal')
         F.log = set().union(*(CAPA[n] for n in (1, 2, 3))) - {'sinAmbar'}; F.b = bonos(F.log)
-        if ES.tiene('N'): F.fuego.add('estratos')
-        if ES.tiene('Ne'): F.fuego |= {'memoria', 'defectos', *C3.LIBRES}
-        if ES.tiene('O'): F.bon['temple_x'] *= K['elementos']['oxigeno_temple_x']
-        if ES.tiene('Al') and ES.optica: F.vidrio = F.vid_tot = ES.vidrio; F.optica = dict(ES.optica)
+        ES.F = F
+        for q in ES.efectos():
+            F.dar(q)
+            if 'conserva' in q and ES.optica: F.vidrio = F.vid_tot = ES.vidrio; F.optica = dict(ES.optica)
+    def dar(F, q): F.fuego |= set(q.get('fuego', [])); F.bon['temple_x'] *= q.get('temple_x', 1)
     def hito(F, nombre):
-        return ES.tiene('Ne') or (nombre == 'termostato' and ES.tiene('O')) or super().hito(nombre)
+        return any(q.get('hitos') == 'todos' or nombre in q.get('hitos', []) for q in ES.efectos()) or super().hito(nombre)  # desde que se fabrica, sin esperar a la proxima vuelta
 def compresion(): return 10 ** ACT.get('T', 0.0)  # Temperatura del Nucleo = la del Fuego x lo que comprime la estrella
 
 def ablandar(x):
@@ -239,6 +244,8 @@ def fundir_nucleo(T, dt):
     if s.fus >= 1 and s.masa >= costo(s.z + 1): ganar(s.z + 1)
 def ganar(z):
     s = ES; s.masa -= costo(z); s.z = z; s.fus = 0.0; e = ELEM[z - 1]; s.ev(f'elemento {e}')
+    s.F.dar(K['elementos'][e]); s.P.dar(K['elementos'][e])  # vale desde ya, no desde la proxima vuelta
+    if K['elementos'][e].get('estratos_llenos'): C3.estratos_llenos(s.P)
     pl = {'Li': 'cauce', 'Be': 'cascada', 'Mg': 'mutaciones', 'Ca': 'cometa'}.get(e)
     if pl and pl != 'cometa': s.xp[pl] = 0.0; s.radio[pl] = K['planetas']['radio_inicial']
     acomodar()

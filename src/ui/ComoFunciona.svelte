@@ -186,7 +186,7 @@
     return ks.flatMap((k) => todas.find((x) => x.id === k)?.f ?? [])
   }
 
-  const ACENTO: Record<string, string> = { pila: 'var(--ambar)', cristalizacion: 'var(--hielo)', fuego: '#ff8a3d' }
+  const ACENTO: Record<string, string> = { pila: 'var(--ambar)', cristalizacion: 'var(--hielo)', fuego: '#ff8a3d', vacio: '#fff1e6' }
   const beta = true // desde la 2.0 la Capa 3 es pública
   const capas = $derived(capasAyuda(juego.s, beta))
   let capaElegida = $state<string>(recuerdo.capa)

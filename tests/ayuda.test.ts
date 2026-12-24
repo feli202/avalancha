@@ -27,6 +27,7 @@ function todo(): State {
     red: { ...s.red, estratos: 1, ruptura: 1, defectos: 1, memoria: 4 },
     escarcha: { ...s.escarcha, abierta: true },
     fuego: { ...s.fuego, fundiciones: 3, nodos: [...NODOS_FUEGO], brasasTotales: 1e9 },
+    estrella: { ...s.estrella, encendida: true, elementos: 26 },
   }
 }
 const vistosTodos = Object.fromEntries(['tienda', 'color0', 'anillos', 'compresion', 'cascada', 'mutaciones', 'auto', 'capa4', 'cristales_s'].map((k) => [k, true]))

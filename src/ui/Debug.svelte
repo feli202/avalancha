@@ -1,7 +1,7 @@
 <script lang="ts">
   // Panel de debug: solo se monta en desarrollo (ver App.svelte).
   import Decimal from 'break_infinity.js'
-  import { CFG1, CFG3, INFINITO, compresionNucleo, estadoInicial, proximoColapso, tReq } from '../core'
+  import { CFG1, CFG3, INFINITO, compresionNucleo, estadoInicial, proximoColapso, proximoElemento, tMinima, tReq } from '../core'
   import { txt } from '../strings'
   import { borrarPartida, infinitoYa, juego } from './juego.svelte'
   import { IDS, grabarClips } from './clips'
@@ -67,7 +67,8 @@
     const s = juego.s
     juego.beta ??= { codigo: 'DEBUGDEV', desde: Date.now() }
     const t = s.estrella.encendida ? (tReq(proximoColapso(s)) / compresionNucleo(s)) * (1 + 1e-9) : CFG3.temperatura.ignicion
-    juego.s = { ...s, fuego: { ...s.fuego, tMax: Math.max(s.fuego.tMax, t) } }
+    const z = proximoElemento(s), e = s.estrella // adentro, además, termina de fusionar el elemento que sigue
+    juego.s = { ...s, fuego: { ...s.fuego, tMax: Math.max(s.fuego.tMax, t) }, estrella: e.elementos && z ? { ...e, fusion: 1, tRecord: Math.max(e.tRecord, tMinima(z)) } : e }
   }
 
   function saltar() {

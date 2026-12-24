@@ -33,6 +33,7 @@
     estratos_perm: 'var(--hielo)', estratos_pres: 'var(--ambar)', // la gema de hielo y la placa de prensa de la ficha
     termostato: 'var(--hielo)', // Enfriar
     lupa: '#ffd59a', // el vidrio
+    colapso: '#fff1e6', // la estrella
   }
 
   const beta = true // desde la 2.0 la Capa 3 es pública
@@ -44,7 +45,7 @@
   const tiene = (k: string) => tieneAuto(s, beta, k)
   const POR_MEMORIA: Record<string, number> = { cascada: 2, mutaciones: 3, infinito: 4 }
   // Los de la Capa 3 se abren con su hito de Fundición (core/hitos.ts).
-  const HITO_DE: Record<string, Hito> = { red: 'red_auto', estratos_perm: 'estratos_auto', estratos_pres: 'estratos_auto', escarcha_mejoras: 'escarcha_auto', fundicion: 'fundicion_auto', termostato: 'termostato', lupa: 'lupa_auto' }
+  const HITO_DE: Record<string, Hito> = { red: 'red_auto', estratos_perm: 'estratos_auto', estratos_pres: 'estratos_auto', escarcha_mejoras: 'escarcha_auto', fundicion: 'fundicion_auto', termostato: 'termostato', lupa: 'lupa_auto', bifurcaciones: 'bifurcaciones_auto' }
   const desbloqueo = (k: string) => (beta && k in HITO_DE ? a.fundiciones(HITOS[HITO_DE[k]]) : k === 'fundicion' ? a.memoriaEterna : k === 'escarcha' ? a.deshielo : k === 'escarcha_mejoras' ? a.deshieloFuego : k in POR_MEMORIA ? a.memoria(POR_MEMORIA[k]) : a.bloqueado(CFG1.autocompradores[k]))
 
   const alternar = (k: string) => (juego.s = { ...juego.s, auto: { ...juego.s.auto, [k]: !juego.s.auto[k] } })
@@ -196,6 +197,20 @@
                         {/if}
                       {/if}
                       <small class="nota">{#if !fusionInfinito(s)}{a.fundicionApenas} {/if}{a.fundicionDaria(txt.fuego.precio(brasasAlFundir(s)))}.{#if !fusionInfinito(s)} {a.fundicionMejora}{:else if fu.modo === 'multiplicar'}{' '}{a.fundicionNota(verFactor(fu.x))}{/if}</small>
+                    {:else if si && k === 'colapso'}
+                      {@const co = s.automat.colapso}
+                      <div class="modos" role="radiogroup" aria-label="{a.condicion} · {nombreAuto(k)}">
+                        {#each Object.keys(a.colapso) as m (m)}
+                          <label><input type="radio" name="colapso" checked={co.modo === m} onchange={() => automat({ colapso: { ...juego.s.automat.colapso, modo: m as Automat['colapso']['modo'] } })} />{a.colapso[m]}</label>
+                        {/each}
+                      </div>
+                      {#if co.modo === 'multiplicar'}
+                        <label class="campo">{a.masaX}
+                          <input type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" value={verFactor(co.x)}
+                            onchange={(e) => { automat({ colapso: { ...juego.s.automat.colapso, x: factor(e) } }); e.currentTarget.value = verFactor(juego.s.automat.colapso.x) }} />
+                        </label>
+                        <small class="nota">{a.colapsoNota(verFactor(co.x))}</small>
+                      {/if}
                     {:else if si && k === 'infinito'}
                       {@const inf = s.automat.infinito}
                       <!-- Siempre apenas llega; Romper el Infinito lo mejora: en el óptimo (C6) o al dar X Cristales. -->

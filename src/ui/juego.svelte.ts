@@ -1,5 +1,5 @@
 // Bucle del juego: lo único que conoce el tiempo real. La economía vive en src/core.
-import { CFG1, CFG3, DEFECTOS, cargaActual, colapsar, entrarCapa4, puedeColapsar, abandonarDefecto, anillos, enDefecto, entrarDefecto, metaLog10, type DefectoId, autoDisponible, comprimir, conFoto, cristalesAlInfinito, campoInvalido, enInfinito, estadoInicial, logrosConPremio, infinitoRoto, fueraDeLineaPasos, finCapa2, hayEstratos, infinito, mutacionesDisponibles, hitoCristales, reliquiasPorInfinito, unaDeCada, tick, topeCristales, ultimaCompresion, umbralDe, umbralLog10, fundir, encenderFuego, relicarioFuego, inventarioLleno, TIPOS, puedeFundir, ignicion, tieneFuego, BIFURCACIONES, type Ausencia, type State } from '../core'
+import { CFG1, CFG3, ELEMENTOS, comprarElemento, elementoListo, proximoElemento, DEFECTOS, cargaActual, colapsar, entrarCapa4, puedeColapsar, abandonarDefecto, anillos, enDefecto, entrarDefecto, metaLog10, type DefectoId, autoDisponible, comprimir, conFoto, cristalesAlInfinito, campoInvalido, enInfinito, estadoInicial, logrosConPremio, infinitoRoto, fueraDeLineaPasos, finCapa2, hayEstratos, infinito, mutacionesDisponibles, hitoCristales, reliquiasPorInfinito, unaDeCada, tick, topeCristales, ultimaCompresion, umbralDe, umbralLog10, fundir, encenderFuego, relicarioFuego, inventarioLleno, TIPOS, puedeFundir, ignicion, tieneFuego, BIFURCACIONES, type Ausencia, type State } from '../core'
 import { almacenLocal, type Almacen } from '../guardado/almacen'
 import { cargar, copiarAntesDeCapa4, esBeta, guardar, type MarcaBeta, type Partida } from '../guardado/guardado'
 import { entrarBeta, volverDeBeta } from '../guardado/beta'
@@ -96,6 +96,8 @@ class Juego {
   capa = $state<'arena' | 'cristalizacion' | 'automatizacion' | 'capa3' | 'motor' | 'capa4'>('arena')
   /** La pantalla de Cristalización que se ve (Capas.svelte; la flecha "↓ Estratos" de la Arena la cambia). */
   pantalla = $state('red')
+  /** El sistema de la Capa 4 que se ve (las pestañas de capas/capa4/pantallas/Cabecera.svelte). */
+  sistema = $state<'colapso' | 'elementos'>('colapso')
   /** La cinemática que corre (Pila.svelte la dibuja): la del primer Infinito, la del fin de la Capa 2, la Fundición o la Ignición (Capa 3). */
   cinematica = $state<'' | 'infinito' | 'fin' | 'fundicion' | 'ignicion' | 'vacio' | 'colapso'>('')
   /** Lo que duran las de la Capa 4 (las dibuja Colapso.svelte): CORTA_MS sin movimiento. */
@@ -155,13 +157,15 @@ export function caminoInfinito(s: State) {
   return { p: enInfinito(s) ? 1 : Math.min(1, log10E(s) / CFG1.infinito_log10), marcas: CFG1.compresion.umbrales_log10.map((_, i) => umbralDe(s, i) / CFG1.infinito_log10) }
 }
 
-/** Capa 3: la guía de cada mecánica nueva (tarjeta + su página de la Ayuda), en el orden en que salen. Aparece la primera vez
+/** Capas 3 y 4: la guía de cada mecánica nueva (tarjeta + su página de la Ayuda), en el orden en que salen. Aparece la primera vez
  * que estás en su lugar con la mecánica abierta, también en partidas que ya la habían pasado (nunca se dan por vistas al
  * cargar): `cuando` es la mecánica, `donde` el lugar y `ayuda` la entrada de ayudaCapas.ts que abre la tarjeta. */
 const motor = () => juego.capa === 'motor'
 const arena = () => juego.capa === 'arena'
 const en = (p: string) => () => juego.capa === 'cristalizacion' && juego.pantalla === p
 const fundio = (s: State) => s.fuego.fundiciones > 0
+const enTabla = () => juego.capa === 'capa4' && juego.sistema === 'elementos'
+const conHidrogeno = (s: State) => s.estrella.elementos > 0
 export const GUIAS_C3: Record<string, { cuando: (s: State) => boolean; donde: () => boolean; ayuda: string }> = {
   c3_fundicion: { cuando: (s) => puedeFundir(s) || fundio(s), donde: arena, ayuda: 'fundicion' },
   c3_calor_pila: { cuando: fundio, donde: arena, ayuda: 'temperatura' },
@@ -180,6 +184,9 @@ export const GUIAS_C3: Record<string, { cuando: (s: State) => boolean; donde: ()
   c3_optica: { cuando: (s) => tieneFuego(s, 'estratos'), donde: () => en('estratos')() && juego.horno, ayuda: 'optica' },
   c3_escarcha: { cuando: (s) => tieneFuego(s, 'frio'), donde: en('escarcha'), ayuda: 'escarcha_eterna' },
   c3_giro: { cuando: (s) => tieneFuego(s, 'defectos') || tieneFuego(s, 'defectos2'), donde: en('defectos'), ayuda: 'cargas' },
+  c4_tabla: { cuando: conHidrogeno, donde: enTabla, ayuda: 'tabla' },
+  c4_nucleo: { cuando: conHidrogeno, donde: enTabla, ayuda: 'nucleo' },
+  c4_familias: { cuando: conHidrogeno, donde: enTabla, ayuda: 'familias' },
 }
 export const esGuiaCapa3 = (k: string) => k in GUIAS_C3
 
@@ -482,6 +489,7 @@ export function entrarCapa4Ya(): boolean {
   juego.saltos++ // la pila de pantalla arranca de cero, sin los granos de la última Compresión
   juego.guias = []; juego.aviso = null // lo que quedaba por mostrar era de la partida de antes
   juego.cineMs = ajustes.reducirDestellos ? CORTA_MS : VACIO_MS
+  juego.sistema = 'colapso' // la pantalla que dibuja la cinemática
   juego.cinematica = 'vacio'
   setTimeout(() => (juego.cinematica = ''), juego.cineMs)
   guardarYa()
@@ -494,6 +502,14 @@ export function colapsarYa() {
   juego.cinematica = 'colapso'
   setTimeout(() => { previo = juego.s = colapsar(juego.s); juego.saltos++; guardarYa() }, juego.cineMs / 2)
   setTimeout(() => (juego.cinematica = ''), juego.cineMs)
+}
+
+/** Compra el elemento que el Núcleo terminó de fusionar. */
+export function comprarElementoYa() {
+  const s = comprarElemento(juego.s)
+  if (s === juego.s) return
+  previo = juego.s = s
+  guardarYa()
 }
 
 /** Capa 3 (beta): el nivel de fuego de un nodo, con Brasas. */
@@ -713,11 +729,17 @@ export function arrancar() {
     if (s.infinitos > previo.infinitos && !s.relicario.pendiente) reliquiaAutomatica(s, inventarioLleno(previo))
     const fundio = s.fuego.fundiciones > previo.fuego.fundiciones // Capa 3: la Fundición automática (la de a mano pasa por fundirYa)
     if (fundio) avisar('auto', txt.fuego.fundidaSola(formato(s.fuego.brasasTotales - previo.fuego.brasasTotales)))
+    // Capa 4: los elementos que se suman solos, el que espera que lo compren y el Colapso automático.
+    const el = txt.vacio.tabla, nombre = (z: number) => el.elementos[ELEMENTOS[z - 1]][0]
+    const colapso = s.estrella.colapsos > previo.estrella.colapsos, nuevo = s.estrella.elementos > previo.estrella.elementos
+    if (nuevo) avisar('revelado', el.llegaste(nombre(s.estrella.elementos)))
+    else if (elementoListo(s) && !elementoListo(previo)) avisar('revelado', el.fusionado(nombre(proximoElemento(s))))
+    if (colapso) { avisar('auto', el.colapsoSolo((s.estrella.masaTotal - previo.estrella.masaTotal).toLocaleString(txt.locale))); juego.saltos++ }
     previo = s
     if (Math.floor(s.tiempoTotal) !== Math.floor(juego.s.tiempoTotal)) juego.verHistorial++
     juego.s = s
     simuladoHasta = ahora
-    if (fundio) guardarYa()
+    if (fundio || colapso || nuevo) guardarYa()
     revelar(s)
     revisarLogros(s)
     vigia.cuadro(ahora, s, !hayPanel(), new Date(ahora).getHours())

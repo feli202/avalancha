@@ -7,6 +7,7 @@ import { enVidrio } from './defectos'
 import { CFG3 } from '../capa3/config'
 import { flujoFuego, inerciaEterna, magma } from '../capa3/fuego'
 import { bono, rebajado } from '../../core/recompensas'
+import { estratosLlenosYa } from '../../core/elementos'
 import type { State } from '../../core/state'
 
 const E = CFG2.estratos
@@ -54,11 +55,11 @@ export function crecerEstratos(s: State, dt: number, logCaudal: number): State['
   return { ...e, s: n }
 }
 
-/** Capa 3 (escalado_ignicion.md): desde la primera Fundición, con el nodo Estratos nv1 se abren los 8 juntos y llenos:
+/** Capa 3 (escalado_ignicion.md): desde la primera Fundición (en la Capa 4, con Nitrógeno, siempre), con el nodo Estratos nv1 se abren los 8 juntos y llenos:
  * s_8 = 290,9 y cada uno la separación más que el de abajo (como estratos_llenos de sim_capa3.py). */
 export function abrirLlenos(s: State): State['estratos'] {
   const e = s.estratos
-  if (!s.fuego.fundiciones || e.abiertos >= ESTRATOS || !hayEstratos(s)) return e
+  if (!(s.fuego.fundiciones || estratosLlenosYa(s)) || e.abiertos >= ESTRATOS || !hayEstratos(s)) return e
   const sep = separacion(s), s8 = CFG3.escalado.estratos_llenos_s8
   return { ...e, abiertos: ESTRATOS, s: e.s.map((x, k) => Math.max(x, s8 + (ESTRATOS - 1 - k) * sep)) }
 }
@@ -91,7 +92,7 @@ export const costoMejora = (s: State, que: MejoraEstrato, k: number) => cristale
 
 /** Desde la primera Fundición no se abren de a uno: los abre abrirLlenos, juntos y llenos (si no, comprando el nodo y las 8 aperturas
  * en la misma pasada, antes del tick, quedaban abiertos sin llenar para toda la vuelta). */
-export const puedeAbrir = (s: State) => hayEstratos(s) && !s.fuego.fundiciones && s.estratos.abiertos < ESTRATOS && s.cristales.gte(costoAbrir(s))
+export const puedeAbrir = (s: State) => hayEstratos(s) && !s.fuego.fundiciones && !estratosLlenosYa(s) && s.estratos.abiertos < ESTRATOS && s.cristales.gte(costoAbrir(s))
 export const puedeMejorar = (s: State, que: MejoraEstrato, k: number) =>
   hayEstratos(s) && k >= 0 && k < s.estratos.abiertos && s.cristales.gte(costoMejora(s, que, k))
 

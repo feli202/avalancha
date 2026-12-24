@@ -6,6 +6,7 @@ import { CFG1 } from '../capa1/config'
 import { CFG3 } from './config'
 import { maxCascada, maxMutacion } from '../capa1/formulas'
 import { bono } from '../../core/recompensas'
+import { hitoElemento } from '../../core/elementos'
 import type { State } from '../../core/state'
 
 export type Hito = 'red_auto' | 'estratos_auto' | 'escarcha_auto' | 'fundicion_auto' | 'compresiones' | 'cristales_1e50' | 'termostato' | 'lupa_auto' | 'bifurcaciones_auto'
@@ -15,7 +16,7 @@ export const LISTA_HITOS = Object.keys(HITOS) as Hito[]
 /** Los que el juego ya hace; los otros se muestran como "próximamente". */
 export const HITOS_HECHOS: Hito[] = ['red_auto', 'estratos_auto', 'escarcha_auto', 'fundicion_auto', 'compresiones', 'cristales_1e50', 'termostato', 'lupa_auto', 'bifurcaciones_auto']
 
-export const tieneHito = (s: State, h: Hito) => s.fuego.fundiciones >= HITOS[h]
+export const tieneHito = (s: State, h: Hito) => s.fuego.fundiciones >= HITOS[h] || hitoElemento(s, h) // Capa 4: Oxígeno y Neón
 /** El próximo hito que falta (undefined con todos). */
 export const proximoHito = (s: State) => LISTA_HITOS.find((h) => !tieneHito(s, h))
 

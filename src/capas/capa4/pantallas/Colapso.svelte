@@ -6,7 +6,7 @@
   import '../../../ui/hielo.css'
   import '../render/vacio.css'
   import {
-    CANALES, CFG3, CFG4, canalCon, compresionNucleo, masaAlColapsar, masaColapso, masaLog10, proximoColapso, puedeColapsar, tNucleo, tReq, type Canal,
+    CANALES, CFG3, CFG4, canalCon, masaAlColapsar, masaColapso, masaLog10, proximoColapso, puedeColapsar, tNucleo, tReq, type Canal,
   } from '../../../core'
   import { txt } from '../../../strings'
   import { ajustes, quieto } from '../../../ui/ajustes.svelte'
@@ -19,6 +19,7 @@
   import { escena } from '../render/gl'
   import { crearPozo, enPantalla, type Vista } from '../render/pozo'
   import { papel, tokens } from '../render/tokens'
+  import Cabecera from './Cabecera.svelte'
   import Pregunta from './Pregunta.svelte'
 
   const v = txt.vacio
@@ -27,7 +28,6 @@
 
   const s = $derived(juego.ver)
   const T = $derived(tNucleo(s))
-  const actual = $derived(s.fuego.tAct * compresionNucleo(s))
   const N = $derived(proximoColapso(s))
   const pide = $derived(tReq(N))
   const puede = $derived(puedeColapsar(s))
@@ -46,7 +46,7 @@
   const g = (x: number) => (x * Math.PI) / 180
   /** Hasta dónde llega un rayo: lo más lejos que se pueda sin que el rótulo se salga de la escena ni pise la cabecera. */
   const largo = (gr: number) => {
-    const m = vertical ? 68 : 170, techo = (vertical ? H * 0.29 : 222) + (gr === g(270) ? 24 : 0)
+    const m = vertical ? 68 : 170, techo = (vertical ? H * 0.29 + (s.estrella.elementos && !s.estrella.colapsos ? 40 : 0) : 222) + (gr === g(270) ? 24 : 0)
     let r = 1.6
     for (; r < 6; r += 0.05) { const [x, y] = enPantalla(vista, r, gr); if (x < m + (vertical ? 0 : 90) || x > W - m || y < techo) break }
     return r
@@ -165,14 +165,9 @@
     </button>
   {/each}
 
-  <header>
-    <dl>
-      <div class="principal" style:--n={kelvin(T).length}><dt>{v.temperatura}</dt><dd>{kelvin(T)}{#if actual < T * 0.99}<small>&nbsp; {v.ahora(kelvin(actual))}</small>{/if}</dd></div>
-      <div><dt>{v.masa}</dt><dd>{entero(s.estrella.masa)}</dd></div>
-      <div><dt>{v.colapsos}</dt><dd>{entero(s.estrella.colapsos)}</dd></div>
-    </dl>
-    <p>{s.estrella.colapsos ? v.proximamente : v.primera(kelvin(tReq(1)))}</p>
-  </header>
+  <Cabecera datos={[[v.masa, entero(s.estrella.masa)], [v.colapsos, entero(s.estrella.colapsos)]]}>
+    {#if !s.estrella.colapsos}<p>{v.primera(kelvin(tReq(1)))}</p>{/if}
+  </Cabecera>
 
   {#if ficha}
     {@const c = ficha.c}{@const [a] = CFG4.gravedad[c]}
@@ -234,17 +229,10 @@
   .sombra { pointer-events: none; background: linear-gradient(#000 8.5rem, transparent 15rem), linear-gradient(0deg, #000 6rem, transparent 12rem); opacity: 0.9; }
 
   /* Durante las cinemáticas no hay nada que tocar; al entrar, tampoco cabecera. */
-  .marca, .rayo, header, footer, .sombra { transition: opacity 0.9s; }
-  .cine :is(.marca, .rayo, footer), .entrada :is(header, .sombra) { opacity: 0; transition-duration: 0.35s; }
+  .marca, .rayo, footer, .sombra { transition: opacity 0.9s; }
+  .cine :is(.marca, .rayo, footer), main.entrada :is(:global(header), .sombra) { opacity: 0; transition-duration: 0.35s; }
 
-  header { position: absolute; left: 7rem; right: 2rem; top: 2rem; pointer-events: none; }
   dl { margin: 0; }
-  header dl { display: flex; align-items: end; gap: 0.5rem 3rem; }
-  header dt { font-size: 0.875rem; color: var(--c4-media); }
-  header dd { margin: 0.125rem 0 0; font-size: 1.5rem; font-weight: 600; line-height: 1; letter-spacing: -0.02em; white-space: nowrap; }
-  header dd small { font-size: 1rem; font-weight: 500; letter-spacing: 0; color: var(--c4-media); }
-  .principal dd { font-size: clamp(2.5rem, 4vw, 3.75rem); letter-spacing: -0.03em; color: var(--c4-estrella); }
-  header p { margin: 0.75rem 0 0; max-width: 44rem; font-size: 0.9375rem; color: var(--c4-media); }
 
   .marca { position: absolute; translate: 0.5rem -50%; font-size: 0.8125rem; color: var(--c4-media); }
   .marca::before { content: ''; position: absolute; right: calc(100% + 0.25rem); top: 50%; width: 0.5rem; height: 1px; background: var(--c4-linea); }
@@ -293,14 +281,6 @@
 
   @media (orientation: portrait) and (max-width: 1100px) {
     .sombra { background: linear-gradient(#000 11.5rem, transparent 16rem), linear-gradient(0deg, #000 14rem, transparent 19rem); }
-    header { left: 1rem; right: 1rem; top: 3.5rem; }
-    header dl { gap: 0 1rem; }
-    header dt { white-space: nowrap; }
-    header dd { font-size: 1.125rem; }
-    header dd small { display: block; margin-top: 0.2rem; font-size: 0.8125rem; }
-    header dt { font-size: 0.8125rem; }
-    header p { margin-top: 0.5rem; font-size: 0.875rem; }
-    .principal dd { font-size: min(2.125rem, calc(22.5rem / var(--n))); } /* con más cifras, más chico: las tres columnas entran */
     .rayo b { font-size: 1.5rem; }
     .rayo, .rayo.der { translate: -50% calc(-100% - 0.6rem); justify-items: center; font-size: 0.875rem; }
     .rayo::before, .rayo.der::before { left: 50%; top: calc(100% + 0.6rem); }

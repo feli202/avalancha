@@ -14,6 +14,7 @@ export function leerAutomat(x: State['automat']): State['automat'] {
     // v1.0: 'optimo' ya no está en la interfaz; el que lo tenía pasa a "Apenas llegás" (con ×10 en la 1.1 casi no habría Infinitos).
     infinito: { modo: de(x.infinito.modo, ['llegar', 'multiplicar', 'cristales'], 'llegar'), log10: pos(x.infinito.log10), mult: pos(x.infinito.mult) },
     fundicion: { modo: de(x.fundicion.modo, ['llegar', 'multiplicar'], 'llegar'), x: Math.max(1, x.fundicion.x) }, // fase 9: completar() la pone
+    colapso: { modo: de(x.colapso.modo, ['llegar', 'multiplicar'], 'llegar'), x: Math.max(1, x.colapso.x) },
     termostato: limitarTermostato(x.termostato.alto, x.termostato.bajo), // pulido fase 5: completar() pone los de config
     segundos: Math.floor(pos(x.segundos)),
     espera: pos(x.espera),

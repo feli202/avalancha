@@ -1,7 +1,7 @@
 <script lang="ts">
   // Maqueta 2: la tabla periódica (docs/capa4/tabla_periodica.md). Los huecos de la tabla real son la composición: en el de arriba
   // va la placa del elemento elegido; en el de abajo, el Núcleo. En vertical la tabla se acuesta (grupos en filas) y cierra igual.
-  import { lienzo } from './lienzo'
+  import { lienzo } from '../render/lienzo'
   import { css, cuerpoNegro, type RGB } from '../render/color'
   import { papel } from '../render/tokens'
   import { dibujarEspectro, LINEAS, VISIBLE, xDeOnda } from '../render/espectro'
