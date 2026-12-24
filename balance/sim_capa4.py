@@ -9,8 +9,7 @@ rehace de verdad las Capas 1-3 desde cero, con el empuje de la Capa 4, hasta la 
 El tiempo cuenta desde la entrada a la Capa 4 (despues de la Ignicion): se conservan los logros de las Capas 1-3 con sus
 recompensas y nada mas. Constantes: config_capa4.json. Todo numero grande en log10. Sale con error si algo queda FUERA.
 
-Simplificado: sin progreso offline; Materia oscura y Expansion entran por su efecto medio (mejoras con Masa solar), no jugadas grano
-a grano; el bot cambia el papel del Sismografo antes de que se llene, juega sin parar y mira cada 15 s.
+Simplificado: sin progreso offline; el bot lee la curva de rotacion con un error y una demora fijos (bot.oscura_*), cambia el papel del Sismografo antes de que se llene, juega sin parar y mira cada 15 s.
 
 Bots: normal; sin_vacio y sin_orbitas (control: tienen que tardar al menos x1,4); bucle (entra y sale del Vacio sin parar) y
 acumula (solo entra a soltar el tiempo guardado) e implota (gasta todos los antigranos en implosiones adentro del Vacio, donde las
@@ -51,7 +50,7 @@ class Estrella:
         s.rad = s.rad_tot = 0.0; s.rec = 0.0; s.dig = 0; s.vac = {k: 0 for k in K['vacio']['mejoras']}; s.t_vacio = NEG; s.en_vacio = 0.0
         s.xp = {}; s.radio = {}; s.hereda = {}; s.guardado = 0.0; s.niv = {k: 0 for k in K['mejoras'] if k[0] != '_'}
         s.neb = 0.0; s.nebm = {k: 0 for k in K['nebulosa']['mejoras']}; s.tel = {k: 0 for k in K['nebulosa']['telescopio']}; s.tipo = 'supergigante'; s.vidrio = NEG; s.optica = None; s.estelar = set(); s.eco = 0.0; s.tv = 0.0
-        s.ng = 0; s.falta = espera(0); s.gv = s.gx = 0.0; s.anti = 0; s.centro = 0.0; s.fase = 0.0; s.rebobinada = False; s.cuenta = dict(gigantes=0, adentro=0, implosiones=0, rebobinadas=0)
+        s.ng = 0; s.falta = espera(0); s.gv = s.gx = 0.0; s.anti = 0; s.centro = 0.0; s.fase = 0.0; s.rebobinada = False; s.exp = 0.0; s.osc = dict(junta=0.0, n=0, queda=1.0, mira=K['oscura']['mira'], ve=0.0); s.cuenta = dict(gigantes=0, adentro=0, implosiones=0, rebobinadas=0)
         s.eventos = []; s.vueltas = []; s.partes = []; s.pesos = []
     def tiene(s, e): return s.z >= Z[e]
     def efectos(s): return [K['elementos'][e] for e in ELEM[:s.z]]  # lo que dan los elementos que ya estan en la tabla
@@ -68,11 +67,11 @@ class Estrella:
             n += any(abs(b / a / x - 1) < K['planetas']['tolerancia'] for x in (2, 1.5))
         return n
     def res_x(s):
-        R = K['planetas']; return R['resonancia_x'] * (R['titanio_x'] if s.tiene('Ti') else 1) * (1 + K['oscura']['resonancia'] * s.niv['oscura'])
+        R = K['planetas']; return R['resonancia_x'] * (R['titanio_x'] if s.tiene('Ti') else 1) * (1 + K['oscura']['resonancia'] * materia(s))
     def polvo(s):
         """Nebulosa: Polvo que acelera a los planetas; mas espacio con orbitas lejanas. Telescopio (Silicio): el espejo ve mas Polvo, la placa la hace crecer mas rapido"""
         if not s.tiene('B') or not s.radio: return 0.0
-        N = K['nebulosa']; esp = sum(s.radio.values()) / len(s.radio)
+        N = K['nebulosa']; esp = estira(s) * sum(s.radio.values()) / len(s.radio)  # la Expansion agranda las orbitas; el anio no cambia
         return N['polvo'] * math.sqrt(s.neb) * (1 + N['mejoras']['condensacion']['x'] * s.nebm['condensacion']) * (1 + N['telescopio']['espejo']['x'] * s.tel['espejo']) * esp ** N['espacio_exp']
     def vel(s, p): return (1 + s.polvo()) * (1 + s.res_x() * s.resonancias(p)) / s.periodo(p)
     def nivel(s, p):
@@ -99,13 +98,11 @@ class Estrella:
             if pares: f['resonancias'] = {c: v * pares * s.res_x() / K['planetas']['resonancia_x'] for c, v in K['planetas']['resonancia_canales'].items()}
             if s.tiene('B'): f['nebulosa'] = {c: l10(1 + v * math.sqrt(s.neb) * (1 + s.nebm['brillo'])) for c, v in M['brillo']['canales'].items()}
         if s.tiene('F') and pozo:
-            q = K['pozo']; x = (1 + q['fuerza_paso'] * s.niv['pozo_fuerza']) * (1 + K['oscura']['pozo'] * s.niv['oscura'])
+            q = K['pozo']; x = (1 + q['fuerza_paso'] * s.niv['pozo_fuerza']) * (1 + K['oscura']['pozo'] * materia(s))
             f['pozo'] = {c: v * x for c, v in q['canales'].items()}
         if s.tiene('P'): f['luz'] = {c: v * (1 + s.niv['luz']) for c, v in K['luz']['canales'].items()}
         if s.tiene('K'): f['criticalidad'] = {'masa': math.log10(1 + K['criticalidad']['masa'] * s.gv)}  # las gigantes de esta vuelta
-        if s.tiene('Mn'):  # la grilla crece dentro de la vuelta; la Radial la aprovecha mejor
-            q = K['expansion']; x = (1 + s.niv['hubble']) * math.log10(1 + s.tv / q['t0_s']) * (q['radial_x'] if s.dig >= 4 else 1)
-            f['expansion'] = {c: v * x for c, v in q['canales'].items()}
+        if s.tiene('Mn'): f['expansion'] = {c: v * espacio_nuevo(s) for c, v in K['expansion']['canales'].items()}
         if cometa: f['cometa'] = {c: v * cometa for c, v in K['planetas']['cometa']['canales'].items()}
         if s.estelar:  # cada nivel estelar suma un poco; Estratos, Cascada+ y Mutacion+, ademas lo suyo
             f['estelar'] = {'T': K['estelar']['por_nodo'] * len(s.estelar)}
@@ -240,7 +237,8 @@ def tick(A, dt, human, t):
     C3.tick(A, dt, human, t)
     s.Tn = max(s.Tn, F.Ta * compresion()); s.Trec = max(s.Trec, s.Tn); fundir_nucleo(F.Tef() * compresion(), dt)
     for p in s.xp: s.xp[p] += s.vel(p) * dt
-    crecer_nebulosa(dt, F.modo == 'enf'); avanzar_gigantes(dt)
+    crecer_nebulosa(dt, F.modo == 'enf'); avanzar_gigantes(dt); avanzar_oscura(dt)
+    if s.tiene('Mn'): s.exp += dt
 def crecer_nebulosa(dt, enfria):
     s = ES; N = K['nebulosa']
     if s.tiene('B'): s.neb += N['crece'] * (1 + N['telescopio']['placa']['x'] * s.tel['placa']) * dt / 3600 * (1 + N['enfriar_x'] * enfria)
@@ -285,6 +283,35 @@ def bot_anti():
     if ES.bot == 'implota':
         if ES.tiene('Sc') and not ES.centro and ES.anti >= A['implosion']: entrar_vacio(30, implota=True)
     elif ES.anti >= A['implosion'] + A['rebobinar']: implosionar()
+
+# ------------------------------------------------------------------ Materia oscura y Expansion
+def lugar_oscuro(n):
+    """a que radio (UA) esta la nube n: sin azar, con la razon aurea, asi cada una queda lejos de la anterior"""
+    a, b = K['oscura']['donde']; return a + (b - a) * ((0.5 + (n + 1) * 0.6180339887498949) % 1)
+def acierto(n, mira): return math.exp(-((mira - lugar_oscuro(n)) / K['oscura']['ancho']) ** 2)
+def materia(s):
+    """cuanta Materia oscura hay en el halo, en niveles: el juego nunca lo muestra"""
+    return K['oscura']['k'] * s.osc['junta'] ** K['oscura']['exp'] if s.tiene('V') else 0.0
+def juntar_oscura(dt):
+    """dt s con el Telescopio apuntado a un radio: junta segun lo cerca que este de la nube; vaciada, la siguiente esta en otro lado"""
+    s = ES; O = K['oscura']; o = s.osc
+    while dt > 0:
+        if s.niv['seguimiento']: o['mira'] = lugar_oscuro(o['n'])
+        ritmo = acierto(o['n'], o['mira']) / (60 * O['nube_min']); usa = min(dt, o['queda'] / ritmo) if ritmo * dt > 1e-12 else dt
+        o['junta'] += (1 + O['detector_x'] * s.niv['oscura']) * ritmo * usa; o['queda'] -= ritmo * usa; o['ve'] += usa; dt -= usa
+        if o['queda'] < 1e-9: o['n'] += 1; o['queda'] = 1.0; o['ve'] = 0.0
+def avanzar_oscura(dt):
+    s = ES; o = s.osc
+    if not s.tiene('V'): return
+    if o['ve'] >= K['bot']['oscura_demora_s']: o['mira'] = lugar_oscuro(o['n']) + K['bot']['oscura_error']  # leyo la curva
+    juntar_oscura(dt)
+def espacio_nuevo(s):
+    """lo que rinden las celdas nuevas: aparecen siempre al mismo ritmo, pero la que aparecio cuando el borde estaba en z rinde 1 / (1 + z), con
+    z = segundos de la vuelta / t0. La suma es un logaritmo"""
+    q = K['expansion']; return (1 + s.niv['hubble']) * math.log10(1 + s.exp / q['t0_s']) * (q['radial_x'] if s.dig >= 4 else 1) if s.tiene('Mn') else 0.0
+def estira(s):
+    """por cuanto se agrando el radio de la grilla (y el de las orbitas)"""
+    q = K['expansion']; return min(q['radio_max'], math.sqrt(1 + q['area'] * espacio_nuevo(s)))
 
 def T_min(z): return K['nucleo']['T_min'][z - 1]
 def costo(z): return K['nucleo']['costo'][z - 1]
@@ -422,7 +449,7 @@ def vuelta(tmax, check):
     base = (L2['estratos']['permeabilidad']['suma_gamma'], None, {k: M[k]['paso'] for k in M}); S.COMP[:] = C3.COMP0
     t0 = s.t; s.tv = 0.0; s.Tn = 0.0; s.hereda = {}; F = Fuego(); s.calor0 = F.bon['calor_x']; stats = dict(rupturas_escarcha=0); primera_vuelta = s.n == 1
     marca = lambda nombre, sentida=True, t=None: s.ev('fuego ' + nombre, False) if primera_vuelta else None
-    s.gv = 0.0; s.rebobinada = False
+    s.gv = s.exp = 0.0; s.rebobinada = False
     if s.bot != 'implota': rebobinar()
     ACT.clear(); ACT.update({c: s.canal(c, pozo=False) for c in CANALES})
     tv = None; mejor = (0.0, 0.0); ult = None; nf = 0; tf1 = None; vistos = None
@@ -552,7 +579,7 @@ def reporte(s, vueltas=False, detalle=False):
     """imprime todo y devuelve si entro"""
     filas, huecos = chequear(s); fin = primera(s, 'Supernova')
     print(f"Capa 4, bot {s.bot}: {'Supernova a las ' + hm(fin) if fin else 'NO llega; corte a las ' + hm(s.t)}, {s.n - 1} Colapsos, Masa total {s.mtot:.4g}, {s.dig} cifras, Radianes {s.rad_tot:.4g}, {hm(s.en_vacio)} h en el Vacio")
-    print('  ' + ', '.join(f'{v} {k}' for k, v in s.cuenta.items()).replace('adentro', 'de ellas adentro del Vacio'))
+    print('  ' + ', '.join(f'{v} {k}' for k, v in s.cuenta.items()).replace('adentro', 'de ellas adentro del Vacio') + f", {s.osc['n']} nubes oscuras (nivel {materia(s):.2f})")
     print(f"  {'Hito':44s} {'Objetivo':>13s} {'Sim':>6s} {'Dif':>7s}")
     for nombre, a, b, t, ok in filas:
         obj = hm(a * 3600) if a == b else f'{hm(a * 3600)}-{hm(b * 3600)}'

@@ -14,8 +14,8 @@ export type PiezaTelescopio = 'espejo' | 'placa'
 /** El Vacío: lo que se compra adentro (se pierde al salir) y lo que se compra con Radianes (queda). */
 export type MejoraAdentro = 'granos' | 'seguido' | 'lugar'
 export type MejoraVacio = 'fuerza' | 'redondeo'
-/** Lo que se compra con Masa solar: el espacio-tiempo (core/espacio.ts), la Criticalidad y la Antiarena. */
-export type MejoraEspacio = 'pozo_dura' | 'pozo_recarga' | 'pozo_fuerza' | 'luz' | 'tiempo' | 'suelta' | 'criticalidad' | 'papel' | 'rebobinar' | 'antiarena'
+/** Lo que se compra con Masa solar: el espacio-tiempo (core/espacio.ts), la Criticalidad, la Antiarena, los Detectores del Telescopio y la constante de Hubble. */
+export type MejoraEspacio = 'pozo_dura' | 'pozo_recarga' | 'pozo_fuerza' | 'luz' | 'tiempo' | 'suelta' | 'criticalidad' | 'papel' | 'rebobinar' | 'antiarena' | 'oscura' | 'seguimiento' | 'hubble'
 /** Un planeta por tipo de reliquia (core/planetas.ts); el cuarto es el Cometa, que no se acomoda. */
 export type Planeta = 'cauce' | 'cascada' | 'mutaciones'
 interface NodoEstelar { costo: number; x?: number; tipos?: Record<TipoEstrella, Partial<Record<Empuje, number>>>; sistema?: string }
@@ -49,7 +49,7 @@ export interface Config4 {
   }
   /** La fórmula entera está en `_nota` del config. Costos de adentro en log10 de su energía; los de `mejoras`, en Radianes: c0 · x^nivel. */
   vacio: {
-    exponente: number; base: number; tau0_s: number; geo_exp: number; ordenes_por_cifra: number; redondez: number[]; rad_M: number; rad_ordenes: number; azufre_x: number; azufre_rad_x: number
+    exponente: number; base: number; tau0_s: number; geo_exp: number; ordenes_por_cifra: number; redondez: number[]; rad_M: number; rad_ordenes: number; azufre_x: number; azufre_rad_x: number; expansion: number
     adentro: { granos: { c0: number; paso: number; x: number }; seguido: { c0: number; paso: number; suma: number }; lugar: { c0: number; paso: number; suma: number }; max: number }
     mejoras: Record<MejoraVacio, { c0: number; x: number; suma: number }>
     /** Exponente de los Radianes en cada canal. */
@@ -61,6 +61,10 @@ export interface Config4 {
   tiempo: { por_s: number; techo_s: number; s_por_cifra: number }
   criticalidad: { cada_s: number; exp: number; max: number; desde: number; masa: number; rad_x: number; papel: number; aviso_s: number }
   antiarena: { eco: number; eco_max: number; gigante: number; implosion: number; devuelve: number; rebobinar: number; centro_s: number; llega_s: number }
+  /** `curva` es solo el dibujo: masas en masas de la estrella, radios en UA. */
+  oscura: { pozo: number; resonancia: number; k: number; exp: number; nube_min: number; ancho: number; donde: [number, number]; mira: number; detector_x: number
+    curva: { nube: number; halo: number; borde: number; puntos: number; punto_x: number; ruido: number; ruido_x: number } }
+  expansion: { t0_s: number; radial_x: number; canales: Record<string, number>; area: number; radio_max: number }
   /** Con Masa solar: c0 · x^nivel, hasta `max`; `con`: el elemento que la abre. */
   mejoras: Record<MejoraEspacio, { con: string; c0: number; x: number; max: number }>
   /** Una por decimal de π: Cruz, Espiral, Hexagonal, Diagonal, Radial; los decimales de más multiplican por `digito_extra_x`. `canales`: exponente del multiplicador. */

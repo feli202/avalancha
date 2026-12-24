@@ -2,7 +2,7 @@
   // La pila ocupa toda la ventana, detrás de la interfaz. Clic, toque o barra espaciadora = Puñado.
   import { onMount } from 'svelte'
   import { Tween } from 'svelte/motion'
-  import { CFG1, CFG3, anillos, bono, fatigaLog10, pareja, reglaCalor, canalEspacio, caudal, densidad, enfriando, escarchaActiva, estadoPozo, hayLuz, hayPozo, pozoActivo, golpeCalor, tEquilibrio, puntoRuptura, multAnillos, multColor, punado, type DefectoId } from '../../../core'
+  import { CFG1, CFG3, CFG4, estira, hayExpansion, rojoPorArea, anillos, bono, fatigaLog10, pareja, reglaCalor, canalEspacio, caudal, densidad, enfriando, escarchaActiva, estadoPozo, hayLuz, hayPozo, pozoActivo, golpeCalor, tEquilibrio, puntoRuptura, multAnillos, multColor, punado, type DefectoId } from '../../../core'
   import { ALTURA_DE_COLOR, COLOR_CSS, PilaVisual, RITMO_MAX, brillo } from '../render/pilaVisual'
 import { SKIN_DEFECTO } from '../render/lienzo'
   import { txt } from '../../../strings'
@@ -216,6 +216,10 @@ import { SKIN_DEFECTO } from '../render/lienzo'
     $effect(() => void (pila.frio = Math.round(100 * frio.current) / 100))
     $effect(() => void hundido.set(pozoActivo(juego.s) ? 1 : 0, { duration: quieto() ? 0 : 1400 }))
     $effect(() => void (pila.pozo = Math.round(100 * hundido.current) / 100))
+    // La Expansión: la grilla arranca en una parte de su máximo y crece hasta él, así nunca pesa más que la de siempre.
+    const MAXIMO = CFG4.expansion.radio_max
+    $effect(() => void (pila.grilla = hayExpansion(juego.s) ? estira(juego.s) / MAXIMO : 0))
+    $effect(() => void (pila.rojo = hayExpansion(juego.s) ? [1 / MAXIMO, rojoPorArea(juego.s)] : [0, 0]))
     $effect(() => void (pila.luz = hayLuz(juego.s) ? LUZ * 10 ** canalEspacio(juego.s, 'T').luz : 0))
     $effect(() => void (pila.radioMax = radioMax || Infinity))
     $effect(() => void (pila.acercar = juego.zoom))

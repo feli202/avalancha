@@ -7,6 +7,7 @@ import { tieneElemento } from '../../core/elementos'
 import { hayTiempo, picoDe, techoTiempo } from '../../core/espacio'
 import { canal } from '../../core/gravedad'
 import type { State } from '../../core/state'
+import { expansionVacio } from '../../core/universo'
 import { autoActivo } from '../capa1/compress'
 import { CFG4, type MejoraAdentro, type MejoraVacio } from './config'
 
@@ -27,7 +28,7 @@ const L = (reloj: number) => Math.log10(1 + reloj / V.tau0_s)
 /** log10 de la energía que junta la pila diminuta en 10 minutos, sin las mejoras de adentro. */
 export const fuerzaVacio = (s: State) =>
   V.base * V.exponente * (1 + canal(s, 'prod')) * (1 + V.mejoras.fuerza.suma * s.estrella.vacio.mejoras.fuerza) *
-  CFG4.geometrias.multiplicador[geometria(s)] ** V.geo_exp * (tieneElemento(s, 'S') ? V.azufre_x : 1)
+  CFG4.geometrias.multiplicador[geometria(s)] ** V.geo_exp * (tieneElemento(s, 'S') ? V.azufre_x : 1) * expansionVacio(s)
 /** log10 de la energía que queda para gastar. */
 export const saldoVacio = ({ total, gastado }: Vacio) => resta(total, Math.log10(gastado))
 export const costoAdentroLog10 = (k: MejoraAdentro, nivel: number) => V.adentro[k].c0 + V.adentro[k].paso * nivel

@@ -4,6 +4,7 @@
 import { CFG4, type MejoraEspacio } from '../capas/capa4/config'
 import { tieneElemento } from './elementos'
 import type { State } from './state'
+import { oscuraPozo } from './universo'
 
 const P = CFG4.pozo
 type ConEstrella = Pick<State, 'estrella'>
@@ -30,8 +31,8 @@ export function segundosActivos(s: ConEstrella, dt: number) {
   const hasta = (t: number) => Math.floor(t / ciclo) * dura + Math.min(t % ciclo, dura)
   return recarga ? hasta(r + dt) - hasta(r) : dt
 }
-/** Lo que multiplica la mejora de fuerza a lo que da el Pozo. */
-export const fuerzaPozo = (s: ConEstrella) => 1 + P.fuerza_paso * nivelEspacio(s, 'pozo_fuerza')
+/** Lo que multiplican la mejora de fuerza y la Materia oscura a lo que da el Pozo. */
+export const fuerzaPozo = (s: ConEstrella) => (1 + P.fuerza_paso * nivelEspacio(s, 'pozo_fuerza')) * oscuraPozo(s)
 /** Lo que el Pozo y la Velocidad de la luz suman en un canal. */
 export const canalEspacio = (s: ConEstrella, c: string) => ({
   pozo: pozoActivo(s) ? (P.canales[c] ?? 0) * fuerzaPozo(s) : 0,

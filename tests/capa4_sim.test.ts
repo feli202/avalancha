@@ -2,6 +2,7 @@
 import Decimal from 'break_infinity.js'
 import { describe, expect, it } from 'vitest'
 import {
+  avanzarOscura, espacioNuevo, estira, materiaOscura,
   avanzarGigantes, espera, implosionar, puedeImplosionar, rebobinar, tamano,
   costoEspacio, estadoPozo, picoDe, pulsoPozo, soltarTiempo, techoTiempo, type MejoraEspacio,
   MEJORAS_ADENTRO, MEJORAS_VACIO, comprarAdentro, costoAdentroLog10, costoVacio, entrarVacio, fuerzaVacio, mejorarVacio, precisionPi, salirVacio, type MejoraAdentro,
@@ -173,6 +174,26 @@ describe('contra sim_capa4.py', () => {
       const r = rebobinar(s)
       expect([r !== s, r.estrella.antiarena.antigranos]).toEqual([c.si, c.quedan])
       cerca(brasasMemoria(r), c.brasas)
+    }
+  })
+  it('la Materia oscura: mismas nubes, misma cantidad y lo mismo sobre el Pozo y las resonancias', () => {
+    for (const c of REF.oscura) {
+      let s: State = { ...i0, estrella: { ...i0.estrella, encendida: true, masaTotal: 1e5, elementos: c.z, cometa: 1e3, orbitas: { cauce: { xp: 20 * 3600, radio: 1 }, cascada: { xp: 14 * 3600, radio: 2 ** (2 / 3) }, mutaciones: { xp: 6 * 3600, radio: 2 ** (4 / 3) } },
+        espacio: { reloj: 0, guardado: 0, niveles: { ...i0.estrella.espacio.niveles, oscura: c.detectores, seguimiento: c.seguimiento } } } }
+      for (const p of c.pasos) {
+        s = avanzarOscura({ ...s, estrella: { ...s.estrella, oscura: { ...s.estrella.oscura, mira: p.mira } } }, p.dt)
+        expect(s.estrella.oscura.n).toBe(p.n)
+        cerca(s.estrella.oscura.queda, p.queda); cerca(s.estrella.oscura.junta, p.junta); cerca(materiaOscura(s), p.materia); cerca(velocidadPlaneta(s, 'cauce'), p.vel)
+        for (const k of ['prod', 'T', 'fus'] as const) cerca(canal(s, k), p.prendido[k])
+      }
+    }
+  })
+  it('la Expansión: rinde lo mismo, agranda lo mismo y pesa lo mismo en el Polvo y en el Vacío', () => {
+    for (const c of REF.expansion) {
+      const s: State = { ...i0, estrella: { ...i0.estrella, encendida: true, masaTotal: 1e5, elementos: c.z, cometa: 1e3, neb: 30, expansion: c.segundos, orbitas: { cauce: { xp: 20 * 3600, radio: 1 }, cascada: { xp: 14 * 3600, radio: 2 }, mutaciones: { xp: 6 * 3600, radio: 5 } },
+        vacio: { ...i0.estrella.vacio, cifras: c.cifras }, espacio: { ...i0.estrella.espacio, reloj: 100, niveles: { ...i0.estrella.espacio.niveles, hubble: c.hubble } } } }
+      cerca(espacioNuevo(s), c.nuevo); cerca(estira(s), c.estira); cerca(polvo(s), c.polvo); cerca(fuerzaVacio(s), c.fuerza)
+      for (const k of ['prod', 'T', 'fus'] as const) cerca(canal(s, k), c.canales[k])
     }
   })
   it('el config tiene los 26, con su mínima, sus minutos y su costo', () => {

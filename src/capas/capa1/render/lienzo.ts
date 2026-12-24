@@ -141,6 +141,7 @@ uniform int u_defecto2;    // carga 4 combinada: la skin de la pareja, encima; 0
 uniform float u_fundida;   // carga 5 fundida: 0 / 1, vetas de metal fundido y borde al rojo
 uniform float u_escarcha;  // SPEC_CAPA1 §9: 0 sin Escarcha → 1 gruesa
 uniform float u_cielo;     // Capa 4: 1 = granos de luz (cada celda alumbra; el relieve lo da el centro de la pila)
+uniform vec2 u_rojo;       // Capa 4, la Expansión: radio en celdas donde empieza el corrimiento al rojo (0 = no hay) y cuánto crece con el área
 uniform vec2 u_pozo;       // Capa 4, el Pozo gravitatorio: cuánto está hundido el centro (0 a 1) y el radio de la pila en celdas
 uniform float u_frio;      // Capa 3, Enfriar (el Temple): 0 → 1, la pila se escarcha entera
 uniform float u_desgaste;  // Fatiga: 0 al empezar la corrida → 1 (hasta dónde llegan las grietas)
@@ -507,6 +508,11 @@ void main() {
         a += arenaEn(deforma(hunde((p + (vec2(i, j) + 0.5) / n - 0.5) / u_escala + L * 0.5)));
     a /= n * n;
     if (u_pozo.x > 0.0) a.rgb *= 1.0 - 0.55 * hondo(p / u_escala);
+    if (u_rojo.x > 0.0) {
+      vec2 lejosDe = (q - L * 0.5) / u_rojo.x;
+      float rinde = pow(10.0, -max(0.0, dot(lejosDe, lejosDe) - 1.0) * u_rojo.y); // 1 / (1 + z)
+      a.rgb = mix(a.rgb, dot(a.rgb, vec3(0.3, 0.6, 0.1)) * vec3(1.5, 0.28, 0.1), 1.0 - rinde) * mix(0.45, 1.0, rinde);
+    }
     col = col * (1.0 - a.a) + a.rgb;
     if (u_defecto > 0) col = marcaDefecto(u_defecto, col, fondo, a, q);
     if (u_defecto2 > 0) col = marcaDefecto(u_defecto2, col, fondo, a, q);
@@ -544,7 +550,7 @@ export class Lienzo {
 
   /** I7: el contexto volvió después de perderse; lo dibujado se sube de nuevo (PilaVisual). */
   alRestaurar?: () => void
-  private valores = { geometria: 'cruz' as Geometria, colores: COLORES_PILA, destello: 1, fuerza: 1, efecto: 0, fondo: 'noche', fondoPila: null as Uint8Array | null, defecto: 0, defecto2: 0, fundida: 0, desgaste: 0, escarcha: 0, frio: 0, pozo: [0, 1] as [number, number], cielo: 0, calor: 0, estela: [1, 0] as [number, number] }
+  private valores = { geometria: 'cruz' as Geometria, colores: COLORES_PILA, destello: 1, fuerza: 1, efecto: 0, fondo: 'noche', fondoPila: null as Uint8Array | null, defecto: 0, defecto2: 0, fundida: 0, desgaste: 0, escarcha: 0, frio: 0, pozo: [0, 1] as [number, number], rojo: [0, 0] as [number, number], cielo: 0, calor: 0, estela: [1, 0] as [number, number] }
 
   constructor(readonly canvas: HTMLCanvasElement | OffscreenCanvas) {
     this.gl = canvas.getContext('webgl2', { alpha: false, antialias: false }) as WebGL2RenderingContext | null
@@ -578,7 +584,7 @@ export class Lienzo {
       return prog
     }
     this.progCeldas = programa(FRAG_CELDAS, ['u_alturas', 'u_derrumbe', 'u_ahora', 'u_destello', 'u_brillo', 'u_color', 'u_efecto', 'u_fuerza', 'u_prevC', 'u_prevL', 'u_suave', 'u_calor', 'u_estela', 'u_geo'], this.uniC)
-    this.progPantalla = programa(FRAG_PANTALLA, ['u_celdas', 'u_luz', 'u_tam', 'u_escala', 'u_ahora', 'u_destello', 'u_dpr', 'u_brillo', 'u_ss', 'u_viejo', 'u_fundido', 'u_foco', 'u_fondo', 'u_fondoPila', 'u_colorP', 'u_defecto', 'u_defecto2', 'u_fundida', 'u_desgaste', 'u_escarcha', 'u_frio', 'u_pozo', 'u_cielo', 'u_centroY', 'u_geo'], this.uniP)
+    this.progPantalla = programa(FRAG_PANTALLA, ['u_celdas', 'u_luz', 'u_tam', 'u_escala', 'u_ahora', 'u_destello', 'u_dpr', 'u_brillo', 'u_ss', 'u_viejo', 'u_fundido', 'u_foco', 'u_fondo', 'u_fondoPila', 'u_colorP', 'u_defecto', 'u_defecto2', 'u_fundida', 'u_desgaste', 'u_escarcha', 'u_frio', 'u_pozo', 'u_rojo', 'u_cielo', 'u_centroY', 'u_geo'], this.uniP)
     gl.bindVertexArray(gl.createVertexArray())
     gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1) // 513 no es múltiplo de 4
     const textura = (unidad: number, interno: number, niveles = 1) => {
@@ -633,6 +639,7 @@ export class Lienzo {
     this.escarcha = this.valores.escarcha
     this.frio = this.valores.frio
     this.pozo = this.valores.pozo
+    this.rojo = this.valores.rojo
     this.cielo = this.valores.cielo
     this.desgaste = this.valores.desgaste
     this.calor = this.valores.calor
@@ -762,6 +769,15 @@ export class Lienzo {
     if (!gl) return
     gl.useProgram(this.progPantalla)
     gl.uniform2f(this.uniP.u_pozo, p[0], Math.max(1, p[1]))
+  }
+
+  /** Capa 4, la Expansión: [radio en celdas donde empieza el rojo (0 = no hay), cuánto crece con el área]. */
+  set rojo(r: [number, number]) {
+    this.valores.rojo = r
+    const { gl } = this
+    if (!gl) return
+    gl.useProgram(this.progPantalla)
+    gl.uniform2f(this.uniP.u_rojo, r[0], r[1])
   }
 
   /** Capa 4: 1 = la arena es de granos de luz. */

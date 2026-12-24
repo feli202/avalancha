@@ -4,6 +4,7 @@
 import { CFG4, type Planeta } from '../capas/capa4/config'
 import { tieneElemento } from './elementos'
 import type { State } from './state'
+import { oscuraResonancia } from './universo'
 
 const R = CFG4.planetas
 type ConEstrella = Pick<State, 'estrella'>
@@ -29,8 +30,8 @@ export function resonancias(s: ConEstrella): [Planeta, Planeta, number][] {
   const ps = planetas(s), o = s.estrella.orbitas
   return ps.flatMap((p, i) => ps.slice(i + 1).map((q): [Planeta, Planeta, number] => [p, q, razonResonante(periodoOrbita(o[p].radio), periodoOrbita(o[q].radio))])).filter(([, , x]) => x)
 }
-/** Lo que suma cada resonancia a la velocidad de nivel de sus dos planetas (el doble con Titanio). */
-export const resonanciaX = (s: ConEstrella) => R.resonancia_x * (tieneElemento(s, 'Ti') ? R.titanio_x : 1)
+/** Lo que suma cada resonancia a la velocidad de nivel de sus dos planetas (el doble con Titanio), más lo que las refuerza la Materia oscura. */
+export const resonanciaX = (s: ConEstrella) => R.resonancia_x * (tieneElemento(s, 'Ti') ? R.titanio_x : 1) * oscuraResonancia(s)
 
 /** El nivel del planeta: lo que ya giró, permanente. */
 export const nivelPlaneta = (s: ConEstrella, p: Planeta) => Math.floor(R.nivel_k * (s.estrella.orbitas[p].xp / 3600) ** R.nivel_exp)

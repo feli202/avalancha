@@ -19,11 +19,18 @@ Diseño en `docs/capa4/` (mapa en `docs/INDICE.md`). Un prompt por conversación
 - [x] **8 · El Vacío, π y geometrías** (Opus, xhigh): hecho en la rama `felipe/capa4-colapso` (2026-12-24), detrás de la beta, **sin push, esperando el OK de Feli**. Detalle en Estado y en `docs/capa4/vacio_pi.md`.
 - [x] **9 · Espacio-tiempo** (Opus, xhigh): hecho en la rama `felipe/capa4-colapso` (2026-12-24), detrás de la beta, **subido a la rama**. Detalle en Estado y en `docs/capa4/espacio_tiempo.md`.
 - [x] **10 · Criticalidad y Antiarena** (Opus, high): hecho en la rama `felipe/capa4-colapso` (2026-12-24), detrás de la beta, **sin push, esperando el OK de Feli**. Detalle en Estado y en `docs/capa4/endgame.md`.
-- [ ] **11 · Materia oscura y Expansión** (Opus, high): y Colapso automático con el Cromo.
+- [x] **11 · Materia oscura y Expansión** (Opus, high): y Colapso automático con el Cromo. Hecho en la rama `felipe/capa4-colapso` (2026-12-24), detrás de la beta, **sin push, esperando el OK de Feli**. Detalle en Estado y en `docs/capa4/endgame.md`.
 - [ ] **12 · Supernova, logros, guías y balance** (Opus, xhigh): test de punta a punta contra `ritmo.md`.
 - [ ] **13 · Auditoría y publicación**: 13A auditoría (Opus, xhigh), 13B revisión visual y capturas (Opus, high), 13C abrir la capa a todos, changelog 3.0 y push a `main` (Sonnet, medium).
 
 ## Estado (2026-12-24)
+
+**2026-12-24, Capa 4: Materia oscura, Expansión y Colapso automático (beta, rama `felipe/capa4-colapso`, sin push, esperando OK):** con el Vanadio se abre la Materia oscura: una curva de rotación con mediciones, y hay que apuntar el Telescopio adonde saltan. Nunca se muestra cuánta hay; hace más fuertes al Pozo y a las resonancias. Con el Manganeso, la Expansión: la grilla de la Arena arranca más chica y crece durante la vuelta, con el borde rojo que rinde menos; las órbitas se agrandan, Hubble la acelera y la Radial la aprovecha ×1,5. Con el Cromo, “Colapsar solo” también está a mano bajo el botón (los dos modos, en Automatización). Cuatro guías con su Ayuda. Capturas en `capturas/capa4_universo/`.
+- **Con test:** números contra el simulador (`tests/capa4_sim.test.ts`), partidas viejas y reglas (`tests/capa4_universo.test.ts`), grilla que crece (`tests/grillas_borde.test.ts`).
+- **Simulador:** 20/20 hitos, Supernova 17:42 (antes 17:55), 56 Colapsos, bots ok, **hueco máximo 40 min, justo en el límite**.
+- **Celular emulado:** la Arena con la grilla al máximo rinde como sin Expansión (31–33 cuadros por segundo, 26–30 MB). Detalle en `docs/capa4/arte.md`.
+- **A confirmar por Feli:** que la grilla crezca hasta el tamaño de siempre en vez de superarlo, y los precios: Detectores baja de 6.000.000 a 600.000 (×4 por nivel, hasta 10) y Seguimiento es nuevo (2.000.000). Hubble no cambió.
+- **Falta** que Feli lo pruebe con su partida y medirlo en un celular real.
 
 **2026-12-24, Capa 4: Criticalidad y Antiarena (beta, rama `felipe/capa4-colapso`, sin push, esperando OK):** con el Potasio se abre el Sismógrafo: una pila de verdad que anota cada avalancha y las cuenta por tamaño (ley de potencia). Las gigantes dan Masa solar afuera y el doble, en Radianes, adentro del Vacío; en el papel entran 3 y hay que cambiarlo. Con el Escandio, la Antiarena: las gigantes dejan antigranos para Implosionar (vacía el centro, reinicia el Pozo y trae una gigante) o Rebobinar (Brasas de la vuelta anterior, una vez por vuelta). El Cromo y el Manganeso automatizan cada una. Cinco guías con su Ayuda. Con siete pestañas, en el celular solo la elegida dice su nombre. Capturas en `capturas/capa4_criticalidad/`.
 - **Con test** (`tests/capa4_criticalidad.test.ts`): una implosión no rompe el Pozo ni el Vacío, ninguna cadena se paga sola y las partidas viejas cargan igual.

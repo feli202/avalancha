@@ -6,7 +6,7 @@ tests/fixtures/capa4_sim.json.
 
     python balance/ref_capa4.py
 
-Volver a correrlo si cambian las formulas o las constantes de `colapso`, `gravedad`, `parte_blanda`, `nucleo`, `elementos`, `nebulosa`, `estelar`, `planetas`, `vacio`, `geometrias`, `pozo`, `luz`, `tiempo`, `criticalidad`, `antiarena` o `mejoras`.
+Volver a correrlo si cambian las formulas o las constantes de `colapso`, `gravedad`, `parte_blanda`, `nucleo`, `elementos`, `nebulosa`, `estelar`, `planetas`, `vacio`, `geometrias`, `pozo`, `luz`, `tiempo`, `criticalidad`, `antiarena`, `oscura`, `expansion` o `mejoras`.
 """
 import json, math, os
 import sim_capa4 as S4
@@ -63,7 +63,7 @@ for z in range(1, 27):
     if e.tiene('N'): C3.estratos_llenos(P)
     assert ya == dado(F, P), S4.ELEM[z - 1]
     out['elementos'].append({'z': z, 's': S4.ELEM[z - 1], **ya})
-FUENTES = ('gravedad', 'nebulosa', 'estelar', 'planetas', 'resonancias', 'cometa', 'geometria', 'radianes', 'pozo', 'luz', 'criticalidad')  # las que el juego ya hace
+FUENTES = ('gravedad', 'nebulosa', 'estelar', 'planetas', 'resonancias', 'cometa', 'geometria', 'radianes', 'pozo', 'luz', 'criticalidad', 'expansion')
 def canales(e, **kw):
     f = e.fuentes(**{'pozo': False, **kw}); return {c: sum(f[k].get(c, 0.0) for k in FUENTES if k in f) for c in ('prod', 'bras', 'T', 'fus', 'calor', 'masa')}
 def orbitas(e, radios, horas):
@@ -87,12 +87,12 @@ for z, radios, horas, hereda, neb, nebm, tel in ((3, (4.0,), (0.5,), (3,), 0, (0
         cada=[dict(periodo=e.periodo(p), resonancias=e.resonancias(p), vel=e.vel(p), nivel=e.nivel(p), nivelReliquia=e.nivel_rel(p)) for p in e.xp])
     e.masa = 10; S4.acomodar(); out['planetas'].append({**caso, 'acomodada': [e.radio[p] for p in e.xp], 'masa': e.masa})
 out['costosNebulosa'] = [{'k': k, 'nivel': n, 'costo': q['c0'] + q['paso'] * n} for g in ('mejoras', 'telescopio') for k, q in S4.K['nebulosa'][g].items() for n in (0, 1, 5)]
-# el Vacio: la energia de una visita comprando apenas alcanza, lo que paga al salir, las mejoras con Radianes y lo que da afuera (hasta el Escandio: la Expansion no existe todavia); con el Potasio, las gigantes que caen adentro, y una implosion al entrar
+# el Vacio: la energia de una visita comprando apenas alcanza, lo que paga al salir, las mejoras con Radianes y lo que da afuera ; con el Potasio, las gigantes que caen adentro, y una implosion al entrar
 out['vacio'] = []
 for z, nodos, dig, vac, rad, rec, tau, gu, crit, implota in (*((*c, 0, 0, False) for c in ((11, [], 0, (0, 0), 0, 0.0, 30), (11, [], 0, (0, 0), 0, 0.0, 300), (11, [], 1, (2, 1), 40, 9.0, 600), (16, ['defectos'], 2, (3, 3), 900, 12.0, 300), (18, ['defectos'], 3, (6, 7), 5e4, 30.0, 900),
         (18, [], 4, (10, 9), 1e7, 5.0, 1800), (18, [], 6, (12, 11), 1e9, 900.0, 60))),
         (17, [], 2, (3, 3), 900, 12.0, 300, 90, 0, False), (17, [], 2, (3, 3), 900, 40.0, 120, 600, 0, False), (18, [], 3, (6, 7), 5e4, 30.0, 600, 3600, 0, False), (16, [], 2, (3, 3), 900, 12.0, 300, 600, 0, False),
-        (19, [], 3, (6, 7), 5e4, 30.0, 100, 0, 0, False), (19, ['defectos'], 3, (6, 7), 5e4, 30.0, 900, 600, 4, False), (21, [], 4, (10, 9), 1e7, 5.0, 120, 0, 0, True), (21, [], 4, (10, 9), 1e7, 5.0, 600, 3600, 9, True)):
+        (19, [], 3, (6, 7), 5e4, 30.0, 100, 0, 0, False), (19, ['defectos'], 3, (6, 7), 5e4, 30.0, 900, 600, 4, False), (21, [], 4, (10, 9), 1e7, 5.0, 120, 0, 0, True), (21, [], 4, (10, 9), 1e7, 5.0, 600, 3600, 9, True), (25, [], 4, (10, 9), 1e7, 5.0, 600, 3600, 9, False)):
     e = estrella(5e4); e.z = z; e.estelar = set(nodos); e.dig = dig; e.vac = dict(zip(e.vac, vac)); e.rad_tot = rad; e.rec = rec; e.guardado = gu; e.niv['criticalidad'] = crit; e.anti = S4.K['antiarena']['implosion'] if implota else 0; orbitas(e, (4.0, 4.0, 4.0), (0, 0, 0)); S4.ACT['prod'] = canales(e)['prod']
     caso = dict(z=z, estelar=nodos, cifras=dig, mejoras=dict(e.vac), radTotal=rad, record=rec, tau=tau, guardado=gu, criticalidad=crit, implota=implota, fuerza=S4.fuerza_vacio(), energia=S4.energia_vacio(tau), precision=S4.precision(S4.energia_vacio(tau)))
     S4.entrar_vacio(tau, implota=implota); out['vacio'].append({**caso, 'despues': dict(gigantes=e.gx, antigranos=e.anti, rad=e.rad, radTotal=e.rad_tot, record=e.rec, cifras=e.dig, mejoras=dict(e.vac)), 'canales': canales(e)})
@@ -104,7 +104,7 @@ for z, n in ((9, (0, 0, 0, 0, 0)), (9, (1, 0, 2, 0, 0)), (15, (2, 3, 5, 4, 0)), 
     out['espacio'].append(dict(z=z, niveles={k: e.niv[k] for k in ('pozo_dura', 'pozo_recarga', 'pozo_fuerza', 'luz', 'tiempo')}, dura=d, recarga=r, activo=[[t, t % (d + r) < d] for t in (0, 9, 11, 100, 299, 301, 12345)],
         techo=S4.techo(e), prendido=canales(e, pozo=True), apagado=canales(e)))
 out['suelta'] = [{'s': g, 'pico': S4.suelta(g)} for g in (0, 1, 600, 1800, 3599, 3600, 1e6)]
-out['costosEspacio'] = [{'k': k, 'nivel': n, 'costo': q['c0'] * q['x'] ** n, 'max': q['max']} for k, q in S4.K['mejoras'].items() if k[0] != '_' and k not in ('oscura', 'hubble') for n in (0, 1, q['max'] - 1)]
+out['costosEspacio'] = [{'k': k, 'nivel': n, 'costo': q['c0'] * q['x'] ** n, 'max': q['max']} for k, q in S4.K['mejoras'].items() if k[0] != '_' for n in sorted({0, min(1, q['max'] - 1), q['max'] - 1})]
 # la Criticalidad y la Antiarena: cuando cae cada gigante y su tamano; una vuelta entera (la implosion trae la siguiente) y las Brasas de Rebobinar
 out['gigantes'] = [{'n': n, 'espera': S4.espera(n), 'tamano': S4.tamano(n)} for n in (*range(12), 99, 1000)]
 out['criticalidad'] = []
@@ -118,6 +118,20 @@ out['rebobinar'] = []
 for nivel, nodos, eco, anti in ((0, [], 1e6, 6), (3, [], 1e40, 20), (7, ['memoria'], 1e40, 6), (0, ['memoria'], 0, 6), (2, ['memoria'], 1e12, 5)):
     e = estrella(1e5); e.z = 21; e.niv['rebobinar'] = nivel; e.estelar = set(nodos); e.eco = eco; e.anti = anti; si = S4.rebobinar()
     out['rebobinar'].append(dict(nivel=nivel, estelar=nodos, brasasAntes=eco, antigranos=anti, si=si, quedan=e.anti, brasas=S4.brasas_eco(e) if S4.eco(e) else 0))
+# la Materia oscura: lo que junta el Telescopio apuntado a un radio, las nubes que vacia y lo que refuerza; y la Expansion: lo que rinde y cuanto agranda
+out['oscura'] = []
+for z, det, solo, miras in ((22, 0, 0, (4.5,)), (23, 0, 0, (4.5, 2.0, 6.6)), (23, 3, 0, (5.0, 1.0, 7.2)), (25, 10, 1, (4.5, 4.5, 4.5))):
+    e = estrella(1e5); e.z = z; e.niv['oscura'] = det; e.niv['seguimiento'] = solo; orbitas(e, (1.0, 2 ** (2 / 3), 2 ** (4 / 3)), (20, 14, 6)); pasos = []
+    for mira in miras:
+        for dt in (60, 900, 7200):
+            e.osc['mira'] = mira
+            if e.tiene('V'): S4.juntar_oscura(dt)
+            pasos.append(dict(mira=mira, dt=dt, n=e.osc['n'], queda=e.osc['queda'], junta=e.osc['junta'], materia=S4.materia(e), prendido=canales(e, pozo=True), vel=e.vel('cauce')))
+    out['oscura'].append(dict(z=z, detectores=det, seguimiento=solo, pasos=pasos))
+out['expansion'] = []
+for z, hub, dig, seg in ((24, 0, 4, 600), (25, 0, 0, 0), (25, 0, 3, 60), (25, 0, 4, 60), (25, 2, 4, 1200), (26, 7, 4, 36000)):
+    e = estrella(1e5); e.z = z; e.niv['hubble'] = hub; e.dig = dig; e.exp = seg; e.neb = 30; orbitas(e, (1.0, 2.0, 5.0), (20, 14, 6))
+    out['expansion'].append(dict(z=z, hubble=hub, cifras=dig, segundos=seg, nuevo=S4.espacio_nuevo(e), estira=S4.estira(e), polvo=e.polvo(), canales=canales(e), fuerza=S4.fuerza_vacio()))
 ruta = os.path.join(os.path.dirname(__file__), '..', 'tests', 'fixtures', 'capa4_sim.json')
 with open(ruta, 'w', encoding='utf8') as f: json.dump(out, f, ensure_ascii=False, indent=1)
 for g in out['gravedad']: print(' '.join(f'{k} {v:.4g}' for k, v in g.items()))

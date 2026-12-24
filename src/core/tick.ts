@@ -17,12 +17,14 @@ import { avanzarPlanetas } from '../capas/capa4/planetas'
 import { avanzarEspacio } from '../capas/capa4/espacio'
 import { avanzarGigantes } from '../capas/capa4/criticalidad'
 import { antiarenaSola } from '../capas/capa4/antiarena'
+import { avanzarOscura } from '../capas/capa4/oscura'
 import { avanzarVacio, enVacio, salirVacio } from '../capas/capa4/vacio'
 import { GRANOS_MAX, INFINITO, caudal, congelada, enInfinito, energiaPorGrano, infinitoRoto, produccion } from '../capas/capa1/formulas'
 import { MAX_COMPRAS, comprar, comprarMax, comprarN, costo, puedeComprar, type ItemId } from '../capas/capa1/shop'
 import { conGravedad } from './gravedad'
 import { bono } from './recompensas'
 import type { State } from './state'
+import { hayExpansion } from './universo'
 
 /** SPEC 4.8 y bloque 10: cada autocomprador encendido compra, cada `intervalo` segundos, su `cantidad` (×1, ×10 o el máximo). */
 export function autocomprar(s: State): State {
@@ -77,6 +79,8 @@ export const alIrse = salirVacio
 export function tick(s: State, dt: number, autoInfinito = true): State {
   if (enVacio(s)) return avanzarVacio(avanzarGigantes(s, dt), dt) // Capa 4: adentro del Vacío la vuelta entera queda congelada, también sus relojes; las gigantes siguen cayendo
   s = antiarenaSola(avanzarGigantes(avanzarEspacio(crecerNebulosa(avanzarPlanetas(avanzarNucleo(s, dt), dt), dt), dt), dt)) // Capa 4: el Núcleo fusiona, los planetas giran, el Pozo late y las gigantes caen siempre, también con la Arena frenada, en un Defecto y fuera de línea
+  s = avanzarOscura(s, dt)
+  if (hayExpansion(s)) s = { ...s, estrella: { ...s.estrella, expansion: s.estrella.expansion + dt } }
   s = cargas1(fusionarSolas(s)) // Fallas: la carga 1 de los Defectos abiertos, para siempre // Engarces II: fusionar solas corre en el bucle, no solo al elegir (también lo que ya estaba)
   // Con Memoria nv4 y el interruptor, el Infinito se hace solo cuando lo diga su modo (bloque 10 y C6). Elige su reliquia
   // con la regla (SPEC_CAPA1 §5). Sin Romper, la economía queda congelada en 1e308 hasta el Infinito.

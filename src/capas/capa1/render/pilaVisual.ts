@@ -2,7 +2,7 @@
 // No conoce la economía: recibe G, el Caudal y el brillo de cada altura.
 import { LADO } from './pila'
 import { FOTOS } from '../../../render/fotos'
-import type { Geometria } from './grillas'
+import { radioTope, type Geometria } from './grillas'
 import type { Pedido, Respuesta } from './pila.worker'
 import { BRASA_S, ESTELA_S, Lienzo } from './lienzo'
 import type { Toma } from './marcos'
@@ -159,9 +159,30 @@ export class PilaVisual {
   private geo: Geometria = 'cruz'
   private get fotos() { return FOTOS[this.geo] }
   /** Granos que entran hasta que el primero cae al sumidero. */
-  private get capacidad() { return this.fotos.capacidad }
+  private get capacidad() { return this.fotos.capacidad * this.parte ** 2 }
   /** Granos de la pila llena y redonda (la última foto: capacidad + 12 %, ver scripts/snapshots.mjs). */
-  private get llena() { return this.fotos.granos[this.fotos.granos.length - 1] }
+  private get llena() { return this.fotos.granos[this.fotos.granos.length - 1] * this.parte ** 2 }
+
+  /** Capa 4, la Expansión: qué parte del radio máximo tiene la grilla ahora (0 = no hay Expansión, entera). La arena que había queda donde estaba. */
+  set grilla(x: number) {
+    const { borde, parte, capacidad } = this
+    this.grillaX = x
+    if (this.borde === borde) return
+    if (!borde || this.borde < borde) this.vaciar()
+    else if (this.soltados >= capacidad) this.soltados *= (this.parte / parte) ** 2 // las celdas nuevas aparecen con su arena (pila.worker.ts)
+  }
+  private grillaX = 0
+  /** A cuántas celdas está el borde (0 = la grilla entera) y qué parte del máximo es. */
+  private get borde() { return Math.round(this.grillaX * radioTope(this.geo)) }
+  private get parte() { return this.borde ? this.borde / radioTope(this.geo) : 1 }
+  /** El corrimiento al rojo: [parte del radio máximo donde empieza, órdenes de 1 + z por cada vez que el área de ahí vuelve a entrar]. */
+  set rojo([desde, k]: [number, number]) {
+    if (desde === this.rojoX[0] && k === this.rojoX[1]) return
+    this.rojoX = [desde, k]
+    this.lz.rojo = [desde * radioTope(this.geo), k]
+    this.redibujar = true
+  }
+  private rojoX = [0, 0]
 
   /** Velocidad del reloj de la pila: 1 normal, menos de 1 cámara lenta (destellos, granos y worker). Modo grabación. */
   ritmo = 1
@@ -215,6 +236,7 @@ export class PilaVisual {
     if (g === this.geo) return
     this.geo = g
     this.lz.geometria = g
+    this.lz.rojo = [this.rojoX[0] * radioTope(g), this.rojoX[1]]
     this.vaciar()
     if (this.conFractal) this.fractal()
   }
@@ -482,7 +504,7 @@ export class PilaVisual {
     if (porSeg && !this.reiniciar && foto < 0 && ahora - this.pedidoEn < 1000 / porSeg / this.ritmo) return
     this.pedidoEn = ahora
     const p: Pedido = {
-      granos: Math.floor(this.pendientes), reiniciar: this.reiniciar, gen: this.gen, foto, geometria: this.geo,
+      granos: Math.floor(this.pendientes), reiniciar: this.reiniciar, gen: this.gen, foto, geometria: this.geo, radio: this.borde,
       presupuesto: presupuesto * this.ritmo,
       ...(this.devolver && { devuelto: this.devolver }),
     }
@@ -496,6 +518,7 @@ export class PilaVisual {
   private fotoQueConviene() {
     if (this.sinFotos || this.fundir || this.fundidoDesde >= 0 || this.objetivo - this.soltados <= RITMO_MAX) return -1
     const { granos } = this.fotos
+    if (this.borde && this.objetivo >= this.llena) return this.soltados < this.capacidad ? granos.length - 1 : -1 // la llena, recortada al borde
     let i = granos.length - 1
     while (i >= 0 && granos[i] > this.objetivo) i--
     return i >= 0 && granos[i] > this.soltados ? i : -1
@@ -505,7 +528,7 @@ export class PilaVisual {
     this.ocupado = false
     if (r.sinFotos) this.sinFotos = true
     if (r.gen === this.gen && r.foto >= 0) {
-      this.soltados = this.fotos.granos[r.foto]
+      this.soltados = Math.min(this.fotos.granos[r.foto], this.llena)
       this.pendientes = 0
       this.estable = true
       this.radio = r.radio

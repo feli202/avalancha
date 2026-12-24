@@ -33,7 +33,7 @@
     estratos_perm: 'var(--hielo)', estratos_pres: 'var(--acento, var(--ambar))', // la gema de hielo y la placa de prensa de la ficha
     termostato: 'var(--hielo)', // Enfriar
     lupa: '#ffd59a', // el vidrio
-    colapso: '#fff1e6', orbitas: '#fff1e6', vacio: '#fff1e6', suelta: '#fff1e6', papel: '#fff1e6', antiarena: '#fff1e6', // la estrella
+    colapso: '#fff1e6', orbitas: '#fff1e6', vacio: '#fff1e6', suelta: '#fff1e6', papel: '#fff1e6', antiarena: '#fff1e6', seguimiento: '#fff1e6', // la estrella
   }
 
   const beta = true // desde la 2.0 la Capa 3 es pública
@@ -204,6 +204,7 @@
                     {:else if si && k === 'suelta'}<small class="nota">{a.sueltaNota}</small>
                     {:else if si && k === 'papel'}<small class="nota">{a.papelNota}</small>
                     {:else if si && k === 'antiarena'}<small class="nota">{a.antiarenaNota}</small>
+                    {:else if si && k === 'seguimiento'}<small class="nota">{a.seguimientoNota}</small>
                     {:else if si && k === 'colapso'}
                       {@const co = s.automat.colapso}
                       <div class="modos" role="radiogroup" aria-label="{a.condicion} · {nombreAuto(k)}">

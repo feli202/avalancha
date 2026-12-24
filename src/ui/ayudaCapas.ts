@@ -1,7 +1,7 @@
 // La Ayuda por capas (ComoFunciona.svelte): una entrada por mecánica, con su desbloqueo. Los textos están en
 // strings (txt.ayuda.m) y los números salen de config y del núcleo (`valores`): nada de balance escrito acá.
 import {
-  AUTOS_BETA, CFG1, CFG2, CFG3, CFG4, CARGAS, ELEMENTOS, geometria, ecoRebobinar, hayAntiarena, hayCriticalidad, masaGigantes, ritmoGigantes, canalEspacio, fuerzaPozo, hayLuz, hayPozo, hayTiempo, hayVacio, pozoSiempre, pulsoPozo, techoTiempo, proximoElemento, tMinima, tNucleoActual, tNucleoRecord, COMPRAS_ESQUIRLAS, HITOS, DEFECTOS, DEFECTOS_11, ESTRATOS, MEJORAS_HORNO, MUTACIONES, NIVEL_MAX_RED,
+  AUTOS_BETA, CFG1, CFG2, CFG3, CFG4, CARGAS, ELEMENTOS, estira, corrimiento, espacioNuevo, geometria, ecoRebobinar, hayAntiarena, hayCriticalidad, hayExpansion, hayOscura, masaGigantes, ritmoGigantes, canalEspacio, fuerzaPozo, hayLuz, hayPozo, hayTiempo, hayVacio, pozoSiempre, pulsoPozo, techoTiempo, proximoElemento, tMinima, tNucleoActual, tNucleoRecord, COMPRAS_ESQUIRLAS, HITOS, DEFECTOS, DEFECTOS_11, ESTRATOS, MEJORAS_HORNO, MUTACIONES, NIVEL_MAX_RED,
   NODOS, NODOS_FUEGO, POR_MEMORIA, SECTORES, TIPOS, baseAnillo, hayEstratos, hitoColor, hitoCristales, ignicion,
   bono, infinitoRoto, metaLog10, precioFuego, puedeFundir, topeHoras, umbralDe, tieneFuego, BIFURCACIONES, LISTA_HITOS, proximoHito, hayEstelar, hayNebulosa, hayCometa, hayResonancias, planetas, polvo, resonancias, resonanciaX, type State,
 } from '../core'
@@ -98,6 +98,8 @@ export const MECANICAS: Mecanica[] = [
   { id: 'tiempo', capa: 'vacio', abierta: hayTiempo, cubre: ['tiempo', 'auto:suelta'] },
   { id: 'criticalidad', capa: 'vacio', abierta: hayCriticalidad, cubre: ['criticalidad', 'auto:papel'] },
   { id: 'antiarena', capa: 'vacio', abierta: hayAntiarena, cubre: ['antiarena', 'auto:antiarena'] },
+  { id: 'oscura', capa: 'vacio', abierta: hayOscura, cubre: ['oscura', 'auto:seguimiento'] },
+  { id: 'expansion', capa: 'vacio', abierta: hayExpansion, cubre: ['expansion'] },
   { id: 'resonancias', capa: 'vacio', abierta: hayResonancias, cubre: ['resonancias'] },
   { id: 'cometa', capa: 'vacio', abierta: hayCometa, cubre: ['cometa'] },
 ]
@@ -210,6 +212,7 @@ export function valores(s: State): Record<string, string> {
     tiempoHay: txt.reloj(s.estrella.espacio.guardado), tiempoTecho: txt.reloj(techoTiempo(s)), tiempoCifra: txt.reloj(CFG4.tiempo.s_por_cifra),
     gigDesde: d(CFG4.criticalidad.desde), gigCada: txt.reloj(1 / ritmoGigantes(s)), gigMasa: d(masaGigantes(s), 2), gigLey: d(10 ** -CFG4.criticalidad.exp, 1), gigPapel: d(CFG4.criticalidad.papel), gigAviso: d(CFG4.criticalidad.aviso_s),
     antiHay: d(s.estrella.antiarena.antigranos), antiDeja: d(CFG4.antiarena.gigante), antiImplosion: d(CFG4.antiarena.implosion), antiVuelve: d(CFG4.antiarena.devuelve), antiCentro: d(CFG4.antiarena.centro_s), antiRebobinar: d(CFG4.antiarena.rebobinar), antiEco: d(ecoRebobinar(s)),
+    oscNube: d(CFG4.oscura.nube_min), expZ: d(corrimiento(s), 2), expRinde: d(1 / (1 + corrimiento(s)), 2), expGrilla: d(estira(s), 2), expT: d(10 ** (CFG4.expansion.canales.T * espacioNuevo(s)), 2), expRadial: d(CFG4.expansion.radial_x),
   }
 }
 

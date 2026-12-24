@@ -5,7 +5,7 @@
   import '../../../ui/hielo.css'
   import '../render/vacio.css'
   import {
-    CFG4, autoActivo, autoDisponible, cometaCerca, conRadio, efectoTipo, elegirGemelo, faltaCometa, faltaNivel, fuentesCanal, hayCometa, hayNebulosa, hayResonancias, moverOrbita, nivelPlaneta, nivelReliquia,
+    CFG4, autoActivo, autoDisponible, cometaCerca, conRadio, efectoTipo, elegirGemelo, estira, faltaCometa, faltaNivel, fuentesCanal, hayCometa, hayNebulosa, hayResonancias, moverOrbita, nivelPlaneta, nivelReliquia,
     periodoOrbita, planetas, polvo, puedeMoverOrbita, razonResonante, resonancias, tNucleo, tieneEstelar, type Planeta, type State,
   } from '../../../core'
   import { txt } from '../../../strings'
@@ -33,6 +33,8 @@
   const elegir = (p: Planeta | 'cometa') => { if (p !== sel) { sel = p; previa = null } }
   const solas = $derived(autoActivo(s, 'orbitas'))
   const radio = $derived(sel === 'cometa' ? 0 : solas || previa === null ? s.estrella.orbitas[sel].radio : previa)
+  /** Las órbitas se agrandan con la Expansión: se dibujan donde están ahora y se eligen por el radio con el que empezaron, el que fija su año. */
+  const crece = $derived(estira(s))
   /** El sistema como quedaría con la órbita que se está probando. */
   const sp = $derived(sel === 'cometa' ? s : conRadio(s, sel, radio))
   const cambia = $derived(sel !== 'cometa' && radio !== s.estrella.orbitas[sel].radio)
@@ -67,7 +69,7 @@
     return { x: (x0 + x1) / 2, y: (y0 + y1) / 2, R: Math.max(40, Math.min(x1 - x0, y1 - y0) / 2) }
   })
   /** Hasta dónde se ve, en UA: la órbita más lejana, con aire; mirando el Cometa, todo su paso cercano. */
-  const hasta = $derived(1.1 * Math.max(sel === 'cometa' ? 6 : 1.6, radio, ...ps.map((p) => s.estrella.orbitas[p].radio)))
+  const hasta = $derived(1.1 * Math.max(sel === 'cometa' ? 6 : 1.6, crece * radio, ...ps.map((p) => crece * s.estrella.orbitas[p].radio)))
   let alcance = $state(0), arrastra = $state(false)
   const ppu = $derived(zona.R / (alcance || hasta))
   const Rs = $derived(Math.min(vertical ? 20 : 30, 0.55 * ppu))
@@ -80,7 +82,7 @@
   function alineacion(a: Planeta, b: Planeta) {
     const [i, j] = s.estrella.orbitas[a].radio <= s.estrella.orbitas[b].radio ? [a, b] : [b, a], w = (p: Planeta) => 1 / periodoOrbita(sp.estrella.orbitas[p].radio)
     const vuelta = 2 * Math.PI, d = (((ang[j] - ang[i]) % vuelta) + vuelta) % vuelta
-    return { l: ang[i] + (w(i) * d) / (w(i) - w(j)), ri: sp.estrella.orbitas[i].radio, rj: sp.estrella.orbitas[j].radio }
+    return { l: ang[i] + (w(i) * d) / (w(i) - w(j)), ri: crece * sp.estrella.orbitas[i].radio, rj: crece * sp.estrella.orbitas[j].radio }
   }
   /** El Cometa: la ecuación de Kepler con su reloj. El paso cercano está centrado en el perihelio. */
   const cometa = $derived.by(() => {
@@ -109,7 +111,7 @@
 
   /** Los rótulos, en una columna a la izquierda: la órbita más lejana arriba, cada uno con su línea hasta la órbita. No se pisan nunca. */
   const rotulos = $derived([...ps].sort((a, b) => s.estrella.orbitas[b].radio - s.estrella.orbitas[a].radio).map((p, i, { length: n }) => {
-    const d = i - (n - 1) / 2, [x, y] = punto(s.estrella.orbitas[p].radio, Math.PI - (n > 1 ? -d : 0.4) * 0.75)
+    const d = i - (n - 1) / 2, [x, y] = punto(crece * s.estrella.orbitas[p].radio, Math.PI - (n > 1 ? -d : 0.4) * 0.75)
     return { p, x, y, ty: zona.y + (n > 1 ? d : -0.5) * (vertical ? 50 : 84) }
   }))
   const colX = $derived(vertical ? 16 : 112)
@@ -117,7 +119,7 @@
 
   // Arrastrar una órbita la prueba en otro radio; tocarla la elige.
   let desde = 0
-  const radioDe = (ev: PointerEvent) => Math.hypot(ev.clientX - zona.x, ev.clientY - zona.y) / ppu
+  const radioDe = (ev: PointerEvent) => Math.hypot(ev.clientX - zona.x, ev.clientY - zona.y) / ppu / crece
   function bajar(ev: PointerEvent) {
     const r = radioDe(ev), suyo = (p: Planeta) => (p === sel ? radio : s.estrella.orbitas[p].radio)
     const p = [...ps].sort((a, b) => Math.abs(suyo(a) - r) - Math.abs(suyo(b) - r) || +(b === sel) - +(a === sel))[0]
@@ -149,9 +151,9 @@
         <ellipse class="orbita cometa" class:elegida={sel === 'cometa'} {cx} {cy} rx={A * ppu} ry={A * Math.sqrt(1 - E * E) * ppu} transform="rotate({grados(OMEGA)} {cx} {cy})" />
       {/if}
       {#each ps as p (p)}
-        <circle class="orbita" class:elegida={sel === p} class:resuena={resonancias(s).some((r) => r.includes(p))} cx={zona.x} cy={zona.y} r={s.estrella.orbitas[p].radio * ppu} />
+        <circle class="orbita" class:elegida={sel === p} class:resuena={resonancias(s).some((r) => r.includes(p))} cx={zona.x} cy={zona.y} r={crece * s.estrella.orbitas[p].radio * ppu} />
       {/each}
-      {#if cambia}<circle class="previa" cx={zona.x} cy={zona.y} r={radio * ppu} />{/if}
+      {#if cambia}<circle class="previa" cx={zona.x} cy={zona.y} r={crece * radio * ppu} />{/if}
       <g class="regla">
         <line x1={zona.x + Rs} y1={zona.y} x2={zona.x + zona.R} y2={zona.y} />
         {#each { length: Math.floor(alcance || hasta) } as _, i}
@@ -171,14 +173,14 @@
         </g>
       {/each}
       {#each ps as p (p)}
-        {@const o = s.estrella.orbitas[p]}{@const [x, y] = punto(o.radio, ang[p])}{@const q = tam(p)}
+        {@const o = s.estrella.orbitas[p]}{@const [x, y] = punto(crece * o.radio, ang[p])}{@const q = tam(p)}
         <g class="cuerpo" transform="translate({x} {y}) rotate({grados(ang[p])})">
           {#if sel === p}<circle class="aro" r={q + 5} />{/if}
           <circle class="noche" r={q} /><path class="dia" d="M0 {-q}A{q} {q} 0 0 0 0 {q}Z" />
         </g>
         {#if s.estrella.gemelo === p && tieneEstelar(s, 'engarces')}
           <!-- El quinto planeta: un troyano, 60° adelante en la misma órbita, donde una órbita compartida es estable. -->
-          {@const [gx, gy] = punto(o.radio, ang[p] + Math.PI / 3)}
+          {@const [gx, gy] = punto(crece * o.radio, ang[p] + Math.PI / 3)}
           <g class="cuerpo" transform="translate({gx} {gy}) rotate({grados(ang[p] + Math.PI / 3)})"><circle class="noche" r={q * 0.75} /><path class="dia" d="M0 {-q * 0.75}A{q * 0.75} {q * 0.75} 0 0 0 0 {q * 0.75}Z" /></g>
         {/if}
       {/each}
@@ -228,6 +230,7 @@
 
       <div class="orbitas">
         <p class="cifras"><label for="radio">{t.radio}</label> <b>{n2(radio)}</b> {t.ua}<span class="periodo">{t.periodo}</span><b class="luz">{t.anios(n2(periodoOrbita(radio)))}</b></p>
+        {#if crece > 1.005}<p>{t.crecio(n2(crece * radio))}</p>{/if}
         {#if !solas}<div class="control">
           <button aria-label={t.acercar} title={t.acercar} disabled={radio <= R.radio_min} onclick={() => probar(radio - 0.01)}><svg viewBox="-8 -8 16 16" aria-hidden="true"><path d="M-5 0H5" /></svg></button>
           <input id="radio" type="range" min={R.radio_min} max={R.radio_max} step="0.01" value={radio} aria-valuetext="{n2(radio)} {t.ua}, {t.anios(n2(periodoOrbita(radio)))}" oninput={(ev) => probar(ev.currentTarget.valueAsNumber)} />

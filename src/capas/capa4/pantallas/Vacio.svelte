@@ -6,7 +6,7 @@
   import {
     autoActivo, cambiarPapel, faltaGigante, hayAntiarena, hayCriticalidad, implosionar, papelLleno, puedeImplosionar, radianesGigantes, tieneElemento,
     CFG4, MEJORAS_ADENTRO, MEJORAS_VACIO, PI_TEXTO, cifrasAlSalir, comprarAdentro, costoAdentroLog10, costoVacio, enVacio, energiaProxima, energiaVisita, estimacionPi, fuentesCanal, geometria, mejorarVacio,
-    hayTiempo, picoDe, puedeAdentro, puedeMejorarVacio, puedeSoltar, radianesAlSalir, soltarTiempo, saldoVacio, tNucleo, type MejoraAdentro, type MejoraVacio,
+    expansionVacio, hayTiempo, picoDe, puedeAdentro, puedeMejorarVacio, puedeSoltar, radianesAlSalir, soltarTiempo, saldoVacio, tNucleo, type MejoraAdentro, type MejoraVacio,
   } from '../../../core'
   import Decimal from 'break_infinity.js'
   import { txt } from '../../../strings'
@@ -79,7 +79,7 @@
   })
   let quieta = $state.raw<Foto>()
   $effect(() => { if (zona.R && !dentro) pilaPara(zona.R * devicePixelRatio, geoPila()).then((f) => (quieta = f)) })
-  const lugar = $derived(16 + 2 * va.niveles.lugar), lluvia = $derived(8 * (1 + va.niveles.granos) * (1 + va.niveles.seguido / 2))
+  const lugar = $derived(Math.min(64, Math.round((16 + 2 * va.niveles.lugar) * expansionVacio(s)))), lluvia = $derived(8 * (1 + va.niveles.granos) * (1 + va.niveles.seguido / 2))
   let largo = $state(1) // hasta dónde llegó la arena, en radios del transportador
   const pintar = escena((gl) => {
     const estrella = crearEstrella(gl)

@@ -42,11 +42,26 @@
 - Se invierte “a ciegas” en detectores, y los detectores dan pistas: velocidades de órbita, curvas de rotación. Leer las pistas bien es la habilidad.
 - Afecta la gravedad: fortalece el Pozo (× (1 + 0,04 · nivel)) y las resonancias (× (1 + 0,1 · nivel)).
 
+**Cómo quedó** (`oscura.ts`, `core/universo.ts`, constantes en `oscura` del config):
+
+- **Está en nubes, de a una**, a un radio escondido entre 1,3 y 7,3 UA (secuencia fija, sin azar). El Telescopio junta lo que tiene adelante: apuntando justo, una nube se vacía en 15 min; a 0,6 UA de distancia, rinde poco más de un tercio. Vaciada, la siguiente está en otro lado. Apuntar es gratis.
+- **La pista es la curva de rotación** (`pantallas/Oscura.svelte`): la velocidad de cada órbita contra la que daría la estrella sola. Donde las mediciones saltan por encima de la punteada, empieza una nube; si acertaste, el salto se achica. Los planetas también miden, donde los tengas.
+- **Detectores** (Masa solar): 4 mediciones más y menos error por nivel, y junta más rápido. Con el Manganeso, **Seguimiento** apunta solo.
+- **El nivel** es 0,4 · √(lo juntado) y no aparece en ningún lado, ni en la Ayuda. El Colapso no lo reinicia. Adentro del Vacío no se junta.
+
 ### Expansión del universo (Manganeso)
 
 - La grilla **se expande** con el tiempo y aparecen celdas nuevas en el borde.
 - Lo lejano rinde menos (**corrimiento al rojo**: el borde de la pila se ve rojizo), pero hay mucho más espacio para avalanchas.
 - **También agranda la pila del Vacío:** es lo que trae los dígitos 6 y 7 (3,141592 y 3,1415926), entre el Manganeso y el Hierro.
 - Se mejora con la **constante de Hubble**. La geometría Radial aprovecha mejor la expansión, y las órbitas de los planetas se agrandan solas.
+
+**Cómo quedó** (`core/universo.ts`, constantes en `expansion` del config):
+
+- **Cuentas:** el corrimiento del borde es z = segundos de la vuelta / 60 y una celda a z rinde 1 / (1 + z). La suma es un logaritmo: crece siempre y cada vez menos. **Hubble** la multiplica y con la Radial rinde ×1,5. Suma en la Temperatura y agranda la pila del Vacío. El Colapso la vuelve a cero.
+- **La grilla de la Arena arranca más chica y crece hasta el tamaño de siempre** (radio ×1,5; 513 × 513 celdas), en vez de pasarse: así no pide más memoria ni más cuadros que antes. Lo que crece después cuenta, pero no se dibuja, y la pantalla lo dice.
+- **El borde enrojece** en la Arena y en su pantalla (`pantallas/Expansion.svelte`) según lo que rinde cada celda.
+- **Las órbitas** se agrandan igual que la grilla y juntan más Polvo. El período no cambia, para que las resonancias no se rompan solas.
+- **Tests de las dos:** `tests/capa4_universo.test.ts`, `tests/grillas_borde.test.ts` y los números contra el simulador en `tests/capa4_sim.test.ts`. Capturas y control: `node scripts/capturas-universo.mjs`.
 
 Cada una arranca manual y tiene su automatización más adelante, ganada con mejoras propias.

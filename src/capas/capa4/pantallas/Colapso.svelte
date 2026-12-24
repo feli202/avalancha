@@ -6,7 +6,7 @@
   import '../../../ui/hielo.css'
   import '../render/vacio.css'
   import {
-    CANALES, CFG3, CFG4, canalCon, fuentesCanal, masaAlColapsar, masaColapso, masaLog10, proximoColapso, puedeColapsar, tNucleo, tReq, type Canal,
+    CANALES, CFG3, CFG4, autoDisponible, canalCon, fuentesCanal, masaAlColapsar, masaColapso, masaLog10, proximoColapso, puedeColapsar, tNucleo, tReq, type Canal,
   } from '../../../core'
   import { txt } from '../../../strings'
   import { ajustes, quieto } from '../../../ui/ajustes.svelte'
@@ -180,7 +180,7 @@
       <dl>
         <div><dt>{v.desglose.entrar}</dt><dd>{exponente(c) ? `^${formatoMult(1 + a)}` : parte(c, a)}</dd></div>
         <div><dt>{v.desglose.masa(entero(total))}</dt><dd>{parte(c, canalCon(total, c) - a)}</dd></div>
-        {#each ['nebulosa', 'estelar', 'planetas', 'resonancias', 'cometa', 'geometria', 'radianes', 'pozo', 'luz'] as const as k (k)}{@const x = fuentesCanal(s, c)[k]}{#if x > 0}<div><dt>{v.desglose[k]}</dt><dd>{parte(c, x)}</dd></div>{/if}{/each}
+        {#each ['nebulosa', 'estelar', 'planetas', 'resonancias', 'cometa', 'geometria', 'radianes', 'pozo', 'luz', 'expansion'] as const as k (k)}{@const x = fuentesCanal(s, c)[k]}{#if x > 0}<div><dt>{v.desglose[k]}</dt><dd>{parte(c, x)}</dd></div>{/if}{/each}
         <div class="total"><dt>{v.desglose.total}</dt><dd>{da(c, total)}</dd></div>
         <div><dt>{v.desglose.proximo}</dt><dd>{da(c, total + gana)}</dd></div>
       </dl>
@@ -210,6 +210,9 @@
       <p>{v.pide(entero(N), kelvin(pide))}</p>
     </div>
     <button class="gema vacio" aria-disabled={!puede} onclick={colapso}><span>{v.colapsar}</span><b>+{entero(gana)}</b><small>{puede ? v.masas : v.masasAl(kelvin(pide))}</small></button>
+    {#if autoDisponible(s, 'colapso')}
+      <label class="solo" data-guia="c4_colapso_solo"><input type="checkbox" checked={juego.s.auto.colapso} onchange={(ev) => (juego.s = { ...juego.s, auto: { ...juego.s.auto, colapso: ev.currentTarget.checked } })} />{s.automat.colapso.modo === 'llegar' ? v.solo : v.soloX(formatoMult(s.automat.colapso.x))}</label>
+    {/if}
   </footer>
   {#if juego.cinematica === 'colapso' && juego.cineMs !== CORTA_MS}<div class="destello" class:calma={ajustes.calma} style:--ms="{juego.cineMs}ms"></div>{/if}
 </main>
@@ -277,6 +280,9 @@
   .gema[aria-disabled='true'] b { color: inherit; }
   .gema small { grid-column: 1 / -1; font-size: 0.8125rem; color: var(--c4-media); }
 
+  .solo { grid-column: 2; display: flex; align-items: center; gap: 0.6rem; margin-top: -1.75rem; font-size: 0.9375rem; cursor: var(--mano, pointer); }
+  .solo input { width: 1.1rem; height: 1.1rem; margin: 0; accent-color: var(--c4-estrella); }
+
   /* Un solo destello, cuando la estrella ya es un grano. Con "Reducir destellos", tenue. */
   .destello { --pico: 0.95; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: #fff; opacity: 0; animation: destello var(--ms) linear; }
   .destello.calma { --pico: 0.35; }
@@ -290,5 +296,6 @@
     .rayo.abajo { translate: -50% 0.6rem; }
     .rayo.abajo::before { top: -0.6rem; }
     footer { left: 1rem; right: 1rem; bottom: calc(var(--nav) + 0.75rem); grid-template-columns: 1fr; gap: 0.6rem; }
+    .solo { grid-column: 1; margin-top: 0; }
   }
 </style>

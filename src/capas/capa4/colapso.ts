@@ -43,7 +43,7 @@ export function colapsar(s: State): State {
     ...i, fuego, automat: { ...s.automat, espera: 0 }, relicario: { ...i.relicario, regla: s.relicario.regla },
     estrella: { ...s.estrella, colapsos: s.estrella.colapsos + 1, masa: s.estrella.masa + m, masaTotal: s.estrella.masaTotal + m,
       tVuelta: 0, tipo: s.estrella.tipoProximo, brasasAntes: s.fuego.brasasTotales, hereda: estadoInicial().estrella.hereda,
-      criticalidad: { ...s.estrella.criticalidad, papel: 0, vuelta: 0 }, antiarena: { ...s.estrella.antiarena, rebobinada: false } },
+      criticalidad: { ...s.estrella.criticalidad, papel: 0, vuelta: 0 }, antiarena: { ...s.estrella.antiarena, rebobinada: false }, expansion: 0 },
   }))
 }
 

@@ -27,6 +27,8 @@ export function leerEstrella(x: State['estrella'], cruda: Partial<State['estrell
     espacio: { reloj: pos(x.espacio.reloj), guardado: 0, niveles: { ...cero.espacio.niveles } }, vacio: leerVacio(x.vacio),
     criticalidad: { falta: Math.min(espera(n), pos(x.criticalidad.falta)), n, papel: ent(x.criticalidad.papel, CFG4.criticalidad.papel), vuelta: pos(x.criticalidad.vuelta), visita: pos(x.criticalidad.visita) },
     antiarena: { antigranos: ent(x.antiarena.antigranos), centro: Math.min(CFG4.antiarena.centro_s, pos(x.antiarena.centro)), rebobinada: x.antiarena.rebobinada === true },
+    oscura: { junta: pos(x.oscura.junta), n: ent(x.oscura.n), queda: Math.min(1, pos(x.oscura.queda)) || 1, mira: Math.min(radio_max, Math.max(radio_min, pos(x.oscura.mira))), leida: x.oscura.leida === true },
+    expansion: pos(x.expansion),
   }
   for (const k of Object.keys(cero.espacio.niveles) as MejoraEspacio[]) e.espacio.niveles[k] = ent(x.espacio.niveles[k], CFG4.mejoras[k].max)
   e.espacio.guardado = Math.min(techoTiempo({ estrella: e }), pos(x.espacio.guardado))

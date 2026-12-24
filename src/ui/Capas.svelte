@@ -31,12 +31,14 @@
   import Espacio from '../capas/capa4/pantallas/Espacio.svelte'
   import Criticalidad from '../capas/capa4/pantallas/Criticalidad.svelte'
   import Antiarena from '../capas/capa4/pantallas/Antiarena.svelte'
+  import Oscura from '../capas/capa4/pantallas/Oscura.svelte'
+  import Expansion from '../capas/capa4/pantallas/Expansion.svelte'
   import { conPunto } from '../capas/capa4/pantallas/Cabecera.svelte'
   import Entrada from '../capas/capa4/pantallas/Entrada.svelte'
   import Vacio from '../capas/capa4/pantallas/Vacio.svelte'
   import { css, cuerpoNegro } from '../capas/capa4/render/color'
   import { esBeta } from '../guardado/guardado'
-  import { CFG3, cristalesPorSegundo, enVacio, etapaMotor, hayAntiarena, hayCriticalidad, hayPozo, hayVacio, hitoCristales, horizonteX, ignicion, planetas, relicarioResumen, tNucleo, tiposReliquia } from '../core'
+  import { CFG3, cristalesPorSegundo, enVacio, etapaMotor, hayAntiarena, hayCriticalidad, hayExpansion, hayOscura, hayPozo, hayVacio, hitoCristales, horizonteX, ignicion, planetas, relicarioResumen, tNucleo, tiposReliquia } from '../core'
 
   const s = $derived(juego.s)
   // Capa 4: con los tres tipos hechos planetas ya no hay reliquias.
@@ -145,7 +147,7 @@
         </div>
       </main>
     {:else if juego.capa === 'capa4' && s.estrella.encendida}
-      {#if (juego.sistema === 'vacio' || enVacio(s)) && hayVacio(s)}<Vacio />{:else if juego.sistema === 'elementos' && s.estrella.elementos}<Elementos />{:else if juego.sistema === 'planetas' && planetas(s).length}<Planetas />{:else if juego.sistema === 'espacio' && hayPozo(s)}<Espacio />{:else if juego.sistema === 'criticalidad' && hayCriticalidad(s)}<Criticalidad />{:else if juego.sistema === 'antiarena' && hayAntiarena(s)}<Antiarena />{:else}<Colapso />{/if}
+      {#if (juego.sistema === 'vacio' || enVacio(s)) && hayVacio(s)}<Vacio />{:else if juego.sistema === 'elementos' && s.estrella.elementos}<Elementos />{:else if juego.sistema === 'planetas' && planetas(s).length}<Planetas />{:else if juego.sistema === 'espacio' && hayPozo(s)}<Espacio />{:else if juego.sistema === 'criticalidad' && hayCriticalidad(s)}<Criticalidad />{:else if juego.sistema === 'antiarena' && hayAntiarena(s)}<Antiarena />{:else if juego.sistema === 'oscura' && hayOscura(s)}<Oscura />{:else if juego.sistema === 'expansion' && hayExpansion(s)}<Expansion />{:else}<Colapso />{/if}
     {:else if juego.capa === 'capa4'}
       <!-- Capa 3, fase 10: después de la Ignición, un círculo de plasma detrás de la placa. En la beta, la entrada a la Capa 4. -->
       <main class="proxima plasma">

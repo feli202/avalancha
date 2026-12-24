@@ -1,12 +1,13 @@
 <script module lang="ts">
-  import { autoActivo, hayAntiarena, hayCriticalidad, hayPozo, hayVacio, papelLleno, planetas, puedeColapsar, puedeComprarElemento, puedeImplosionar, puedeRebobinar, type State } from '../../../core'
+  import { autoActivo, hayAntiarena, hayCriticalidad, hayExpansion, hayOscura, hayPozo, hayVacio, papelLleno, planetas, puedeColapsar, puedeComprarElemento, puedeImplosionar, puedeRebobinar, type State } from '../../../core'
 
-  export type Sistema = 'colapso' | 'elementos' | 'planetas' | 'vacio' | 'espacio' | 'criticalidad' | 'antiarena'
+  export type Sistema = 'colapso' | 'elementos' | 'planetas' | 'vacio' | 'espacio' | 'criticalidad' | 'antiarena' | 'oscura' | 'expansion'
   /** Los sistemas que tienen algo nuevo o esperándote: el punto de su pestaña y el de la capa. */
   export const conPunto = (s: State, vistos: Record<string, boolean>): Sistema[] => ([
     ['colapso', puedeColapsar(s)], ['elementos', puedeComprarElemento(s) || (s.estrella.elementos > 0 && !vistos.c4_tabla)], ['planetas', planetas(s).length > 0 && !vistos.c4_planetas],
     ['espacio', hayPozo(s) && !vistos.c4_pozo], ['criticalidad', hayCriticalidad(s) && (!vistos.c4_sismo || (papelLleno(s) && !autoActivo(s, 'papel')))],
     ['antiarena', hayAntiarena(s) && (!vistos.c4_antiarena || (!autoActivo(s, 'antiarena') && (puedeImplosionar(s) || puedeRebobinar(s))))], ['vacio', hayVacio(s) && !vistos.c4_vacio],
+    ['oscura', hayOscura(s) && (!vistos.c4_oscura || (!s.estrella.oscura.leida && !autoActivo(s, 'seguimiento')))], ['expansion', hayExpansion(s) && !vistos.c4_expansion],
   ] as [Sistema, boolean][]).filter(([, si]) => si).map(([id]) => id)
 </script>
 
@@ -31,10 +32,12 @@
     ['espacio', 'M-5.5-5.4 5.5 5.4M5.5-5.4-5.5 5.4M-5.5-5.4a5.5 1.7 0 1 0 11 0 5.5 1.7 0 1 0-11 0M-5.5 5.4a5.5 1.7 0 1 0 11 0 5.5 1.7 0 1 0-11 0'], // el cono de luz
     ['criticalidad', 'M-8 2H-5L-3.5-1-2 4.5 0.5-7 3 5.5 4.5 0.5 5.5 2H8'], // la aguja
     ['antiarena', 'M0 0m-7 0a7 7 0 1 0 14 0 7 7 0 1 0-14 0M0-5V-1.5M-1.6-3 0-1.5 1.6-3M0 5V1.5M-1.6 3 0 1.5 1.6 3M-5 0H-1.5M-3-1.6-1.5 0-3 1.6M5 0H1.5M3-1.6 1.5 0 3 1.6'], // todo cae al centro
+    ['oscura', 'M-7-7.5V7H7.5M-5-3C-3-6.5-1.5-1.5 0.5-1.5S4-4 7.5-4M-5-1.5-4.4-0.7M-2.8 1.2-2 1.9M-0.2 3 0.8 3.4M3 4.1 4.1 4.3M6.3 4.7 7.4 4.8'], // la curva de rotación, y la de Kepler punteada
+    ['expansion', 'M0 0m-2.6 0a2.6 2.6 0 1 0 5.2 0 2.6 2.6 0 1 0-5.2 0M0-4.4V-7.8M-1.6-6.2 0-7.8 1.6-6.2M0 4.4V7.8M-1.6 6.2 0 7.8 1.6 6.2M-4.4 0H-7.8M-6.2-1.6-7.8 0-6.2 1.6M4.4 0H7.8M6.2-1.6 7.8 0 6.2 1.6'], // todo se aleja
   ] as const
   const punto = $derived(conPunto(s, juego.vistos))
-  const abierto = (id: string) => (id === 'planetas' ? planetas(s).length > 0 : id === 'espacio' ? hayPozo(s) : id === 'criticalidad' ? hayCriticalidad(s) : id === 'antiarena' ? hayAntiarena(s) : id !== 'vacio' || hayVacio(s))
-  const pestanas = $derived(SISTEMAS.filter(([id]) => abierto(id)))
+  const ABRE: Partial<Record<Sistema, (s: State) => boolean>> = { planetas: (s) => planetas(s).length > 0, vacio: hayVacio, espacio: hayPozo, criticalidad: hayCriticalidad, antiarena: hayAntiarena, oscura: hayOscura, expansion: hayExpansion }
+  const pestanas = $derived(SISTEMAS.filter(([id]) => ABRE[id]?.(s) ?? true))
 </script>
 
 <header>
@@ -44,7 +47,7 @@
   </dl>
   <div class="fila">
   {#if s.estrella.elementos}
-    <nav class="pestanas-hielo" class:muchas={pestanas.length > 5} aria-label={v.sistemas}>
+    <nav class="pestanas-hielo" class:muchas={pestanas.length > 5} class:todas={pestanas.length > 7} aria-label={v.sistemas}>
       {#each pestanas as [id, d] (id)}
         <button aria-current={juego.sistema === id ? 'page' : undefined} aria-label={v.pantallas[id]} title={v.pantallas[id]} onclick={() => (juego.sistema = id)}>
           <svg viewBox="-8 -8 16 16" aria-hidden="true"><path {d} /></svg><span class="nombre">{v.pantallas[id]}</span>{#if punto.includes(id) && juego.sistema !== id}<i></i>{/if}
@@ -70,6 +73,7 @@
   /* Con las siete: más juntas y, si el panel de la derecha las taparía, solo la que mirás dice su nombre. */
   .muchas { column-gap: 1.15rem; }
   @media (max-width: 1359px) { .muchas button:not([aria-current]) .nombre { display: none; } }
+  .todas button:not([aria-current]) .nombre { display: none; }
   .pestanas-hielo i { width: 0.4rem; height: 0.4rem; rotate: 45deg; background: var(--c4-estrella); }
   header :global(p) { margin: 0; max-width: 44rem; font-size: 0.9375rem; color: var(--c4-media); }
   @media (orientation: portrait) and (max-width: 1100px) {

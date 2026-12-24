@@ -7,6 +7,7 @@ import { masaGigantes } from './criticalidad'
 import { canalEspacio } from './espacio'
 import { canalPlanetas } from './planetas'
 import type { State } from './state'
+import { canalExpansion } from './universo'
 
 /** Los ×10 de Masa solar total que cuentan para la Gravedad. */
 export const masaLog10 = (masaTotal: number) => Math.log10(1 + masaTotal)
@@ -19,7 +20,7 @@ type ConEstrella = Pick<State, 'estrella'>
 const NS = CFG4.estelar.nodos
 /** Lo que da cada fuente en un canal. Los niveles estelares suman un poco de Temperatura cada uno y, algunos, lo suyo: Capas estelares
  * (Estratos), Lluvia de meteoros (Cascada+) y Evolución estelar (Mutación+). La Nebulosa calienta el Núcleo (Brillo estelar). Los
- * planetas, sus resonancias y el Cometa: planetas.ts. El Pozo y la Velocidad de la luz: espacio.ts. Las avalanchas gigantes: criticalidad.ts. El Vacío: la geometría de la pila (y los decimales de π de más) y los Radianes ganados. */
+ * planetas, sus resonancias y el Cometa: planetas.ts. El Pozo y la Velocidad de la luz: espacio.ts. Las avalanchas gigantes: criticalidad.ts. La Expansión: universo.ts. El Vacío: la geometría de la pila (y los decimales de π de más) y los Radianes ganados. */
 export function fuentesCanal(s: ConEstrella, c: Empuje) {
   const e = s.estrella
   const nodo = (id: string) => (e.estelar.includes(id) ? NS[id].x! : 0)
@@ -32,6 +33,7 @@ export function fuentesCanal(s: ConEstrella, c: Empuje) {
     estelar,
     ...canalPlanetas(s, c),
     ...canalEspacio(s, c),
+    expansion: canalExpansion(s, c),
     criticalidad: c === 'masa' ? Math.log10(masaGigantes(s)) : 0,
     geometria: (G.canales[c] ?? 0) * (Math.log10(G.multiplicador[Math.min(n, tope)]) + Math.max(0, n - tope) * Math.log10(G.digito_extra_x)),
     radianes: (CFG4.vacio.afuera[c] ?? 0) * Math.log10(1 + e.vacio.radTotal),

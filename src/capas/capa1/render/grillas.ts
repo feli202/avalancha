@@ -118,8 +118,10 @@ export class PilaGeo {
   radio = 0
   estable = true
   readonly geo: Geometria
-  readonly R: number
+  R: number
   private t: Tabla
+  /** La tabla sin tocar: la comparten todas las pilas iguales. */
+  private entera: Tabla
   /** Espiral: a qué diagonal le toca el próximo grano. */
   private giro: Uint8Array | null
   private cola = new Int32Array(MASCARA + 1)
@@ -132,7 +134,7 @@ export class PilaGeo {
     this.geo = geo
     this.R = R
     const k = `${geo} ${R}`
-    this.t = tablas.get(k) ?? tablas.set(k, tabla(geo, R)).get(k)!
+    this.t = this.entera = tablas.get(k) ?? tablas.set(k, tabla(geo, R)).get(k)!
     this.giro = geo === 'espiral' ? new Uint8Array(TAM) : null
     for (const u of new Set(this.t.umbral)) if (u) this.niveles[u] = Uint8Array.from({ length: 256 }, (_, h) => (u === SUMIDERO ? 0 : nivelDe(h, u)))
   }
@@ -199,6 +201,20 @@ export class PilaGeo {
   invertir() {
     const { h } = this, { umbral } = this.t
     for (let i = 0; i < TAM; i++) if (umbral[i] && umbral[i] !== SUMIDERO) h[i] = umbral[i] - 1 - h[i]
+  }
+
+  /** La Expansión (Capa 4): el sumidero pasa a estar a R celdas, hasta las que tenía al armarse, sin hacer otra tabla. Solo con la pila estable. */
+  borde(R: number) {
+    const { ini, vecinas, dist } = this.entera, umbral = this.entera.umbral.slice(), borde = new Set<number>()
+    for (let i = 0; i < TAM; i++) {
+      if (!(dist[i] < R && dist[i] >= R - 2) || !umbral[i] || umbral[i] === SUMIDERO) continue
+      for (let p = ini[i]; p < ini[i + 1]; p++) if (!(dist[vecinas[p]] < R)) borde.add(vecinas[p])
+      if (this.giro) for (const [x, y] of DIAG) { const j = i + x + y * LADO; if (!(dist[j] < R)) borde.add(j) }
+    }
+    for (const j of borde) umbral[j] = SUMIDERO
+    this.R = R
+    this.t = { ...this.entera, umbral, sumidero: Int32Array.from(borde) }
+    this.niveles[SUMIDERO] ??= new Uint8Array(256)
   }
 
   /** Sigue desde los granos de otra pila de la misma geometría (Más lugar agranda el círculo). */

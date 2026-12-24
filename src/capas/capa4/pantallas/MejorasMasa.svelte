@@ -1,7 +1,7 @@
 <script lang="ts">
-  // Las mejoras que se pagan con Masa solar (Espacio-tiempo, Criticalidad y Antiarena). Las que automatizan, compradas, pasan a ser su interruptor.
+  // Las mejoras que se pagan con Masa solar (Espacio-tiempo, Criticalidad, Antiarena, Materia oscura y Expansión). Las que automatizan, compradas, pasan a ser su interruptor.
   import {
-    autoDisponible, canalEspacio, costoEspacio, ecoRebobinar, fuerzaPozo, hayMejoraEspacio, mejorarEspacio, pozoSiempre, puedeEspacio, pulsoPozo, ritmoGigantes, techoTiempo, topeEspacio, type MejoraEspacio, type State,
+    autoDisponible, canalEspacio, costoEspacio, ecoRebobinar, fuerzaPozo, hayMejoraEspacio, hubble, mediciones, mejorarEspacio, pozoSiempre, puedeEspacio, pulsoPozo, ritmoGigantes, techoTiempo, topeEspacio, type MejoraEspacio, type State,
   } from '../../../core'
   import { txt } from '../../../strings'
   import { formato, formatoMult } from '../../../ui/formato'
@@ -17,6 +17,7 @@
     pozo_dura: (s) => (pozoSiempre(s) ? t.siempre : txt.reloj(pulsoPozo(s).dura)), pozo_recarga: (s) => (pozoSiempre(s) ? t.siempre : txt.reloj(pulsoPozo(s).recarga)),
     pozo_fuerza: (s) => txt.mult(formatoMult(fuerzaPozo(s))), luz: (s) => txt.mult(formatoMult(10 ** canalEspacio(s, 'T').luz)), tiempo: (s) => txt.reloj(techoTiempo(s)),
     criticalidad: (s) => txt.reloj(1 / ritmoGigantes(s)), rebobinar: (s) => `^${formatoMult(ecoRebobinar(s))}`,
+    oscura: (s) => t.mide(mediciones(s).length), hubble: (s) => `H ${txt.mult(formatoMult(hubble(s)))}`,
   }
   /** Lo que da ahora y lo que daría con un nivel más. */
   function cambio(k: MejoraEspacio) {
@@ -61,6 +62,6 @@
     .gema { padding: 0.45rem 0.7rem; grid-template-columns: 1fr; gap: 0; }
     b { font-size: 0.875rem; font-weight: 400; }
     small { font-size: 0.8125rem; white-space: nowrap; }
-    .sola { grid-column: 1 / -1; }
+    .sola, li:only-child { grid-column: 1 / -1; }
   }
 </style>
