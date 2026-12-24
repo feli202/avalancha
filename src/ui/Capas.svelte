@@ -1,6 +1,7 @@
 <script lang="ts">
   // SPEC_CAPA1 §11: la barra lateral de capas (Arena / Cristalización) y la pantalla de Cristalización con su segunda barra.
   // Aparecen con el primer Infinito. Las pantallas de cada sistema llegan con su hito (C2–C10): por ahora, solo el nombre.
+  import { untrack } from 'svelte'
   import { txt } from '../strings'
   import { ajustes, quieto } from './ajustes.svelte'
   import { formato } from './formato'
@@ -42,7 +43,8 @@
   $effect(() => {
     const c = juego.capa
     if ((c !== 'capa2' && c !== 'capa3') || resumenes[c]) return
-    imagenResumen(c === 'capa3' ? 2 : 1).then((b) => b && (resumenes = { ...resumenes, [c]: { blob: b, url: URL.createObjectURL(b) } })).catch((e) => console.warn(e))
+    // Sin seguir lo que lee (la partida entera): si no, arranca otra imagen de 2048 px con cada tick hasta que termina la primera.
+    untrack(() => imagenResumen(c === 'capa3' ? 2 : 1)).then((b) => b && (resumenes = { ...resumenes, [c]: { blob: b, url: URL.createObjectURL(b) } })).catch((e) => console.warn(e))
   })
   const resumen = $derived(resumenes[juego.capa] ?? null)
   const descargar = () => resumen && entregar(new File([resumen.blob], capaFin === 2 ? txt.resumen.capa2.archivo : txt.resumen.archivo, { type: 'image/png' }))
