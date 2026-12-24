@@ -4,8 +4,8 @@
   import '../../../ui/hielo.css'
   import '../render/vacio.css'
   import {
-    CFG4, MEJORAS_ADENTRO, MEJORAS_VACIO, PI_TEXTO, cifrasAlSalir, comprarAdentro, costoAdentroLog10, costoVacio, enVacio, energiaProxima, estimacionPi, fuentesCanal, geometria, mejorarVacio,
-    puedeAdentro, puedeMejorarVacio, radianesAlSalir, saldoVacio, tNucleo, type MejoraAdentro, type MejoraVacio,
+    CFG4, MEJORAS_ADENTRO, MEJORAS_VACIO, PI_TEXTO, cifrasAlSalir, comprarAdentro, costoAdentroLog10, costoVacio, enVacio, energiaProxima, energiaVisita, estimacionPi, fuentesCanal, geometria, mejorarVacio,
+    hayTiempo, picoDe, puedeAdentro, puedeMejorarVacio, puedeSoltar, radianesAlSalir, soltarTiempo, saldoVacio, tNucleo, type MejoraAdentro, type MejoraVacio,
   } from '../../../core'
   import Decimal from 'break_infinity.js'
   import { txt } from '../../../strings'
@@ -51,6 +51,11 @@
     juego.s = n
     sonido.compra('other')
   }
+  function soltar() {
+    if (!puedeSoltar(juego.s)) return
+    juego.s = soltarTiempo(juego.s)
+    sonido.hito('color')
+  }
   function cruzar() {
     if (dentro) { if (nuevo) sonido.hito('color'); salirVacioYa() } else entrarVacioYa()
   }
@@ -69,7 +74,7 @@
   let largo = $state(1) // hasta dónde llegó la arena, en radios del transportador
   const pintar = escena((gl) => {
     const estrella = crearEstrella(gl)
-    let viva: PilaViva | null = null, foto: Foto | undefined, granos = 0, vista = 0, antes = 0, echado = 0
+    let viva: PilaViva | null = null, foto: Foto | undefined, granos = 0, vista = 0, antes = 0, echado = 0, chorro = 0, pico = Infinity // leer `va` acá rearmaría la escena en cada tick
     return (w, h, dpr, seg) => {
       const dt = Math.min(0.25, Math.max(0, seg - antes))
       antes = seg
@@ -79,7 +84,10 @@
         // Al entrar arranca vacía; si se volvió a armar la pantalla con la visita empezada, con lo que ya había caído (o llena).
         if (!viva) { viva = new PilaViva(geoPila(), lugar); vista = lugar; foto = viva.echar(1 + Math.min(4 * lugar * lugar, Math.floor(lluvia * va.reloj))); granos = 0 }
         if (viva.R !== lugar) viva.agrandar(lugar)
-        granos += lluvia * (dt || 0.25) // quieta (Reducir movimiento), el reloj de la escena no corre
+        if (va.pico > pico) chorro = 1.5 // el tiempo soltado cae de golpe, en segundos
+        pico = va.pico
+        chorro = Math.max(0, chorro - dt)
+        granos += lluvia * (chorro ? 12 : 1) * (dt || 0.25) // quieta (Reducir movimiento), el reloj de la escena no corre
         if (granos >= 1 && performance.now() - echado > 60) { echado = performance.now(); foto = viva.echar(Math.floor(granos)); granos %= 1 }
         vista += (lugar - vista) * Math.min(1, dt ? dt * 4 : 1)
         foto!.radio = vista
@@ -125,7 +133,7 @@
   {#if dentro}
     <dl class="energia">
       <div class="principal"><dt>{t.energia}</dt><dd>{e10(saldoVacio(va))}</dd></div>
-      <div><dt>{t.visita}</dt><dd>{e10(va.total)}</dd></div>
+      <div><dt>{t.visita}</dt><dd>{e10(energiaVisita(s))}</dd></div>
     </dl>
     <div class="salida">
       <button class="gema vacio" onclick={cruzar}>{t.salir}</button>
@@ -136,6 +144,11 @@
       {#each MEJORAS_ADENTRO as k (k)}{@const n = va.niveles[k]}
         {@render mejora(k, t.adentro[k][0], t.adentro[k][1], n < D.max ? txt.vacio.nebulosa.efecto(efectoAdentro[k](n), efectoAdentro[k](n + 1)) : efectoAdentro[k](n), e10(costoAdentroLog10(k, n)), puedeAdentro(s, k), n >= D.max)}
       {/each}
+      {#if hayTiempo(s)}{@const g = s.estrella.espacio.guardado}
+        <li data-guia="c4_suelta"><button class="gema vacio" aria-disabled={!puedeSoltar(s)} title={t.soltarQue} onclick={soltar}>
+          <span class="nombre">{va.pico ? t.soltado : t.soltar(txt.reloj(g))}</span><small>{t.pico(formatoMult(10 ** (va.pico || picoDe(g))))}</small>
+        </button></li>
+      {/if}
     </ul>
   {:else}
     <Cabecera datos={[[t.radianes, formato(va.rad)], [t.decimales, String(va.cifras)]]} />
@@ -227,6 +240,8 @@
     .salida { right: 1rem; top: 3.75rem; max-width: 13rem; font-size: 0.8125rem; }
     .dentro ul { left: 1rem; right: 1rem; bottom: 1rem; display: grid; gap: 0.4rem; }
     .dentro li { width: auto; }
+    .dentro ul:has(li:nth-child(4)) { grid-template-columns: 1fr 1fr; }
+    .dentro ul:has(li:nth-child(4)) .gema { padding: 0.5rem 0.7rem; gap: 0.1rem 0.4rem; font-size: 0.9375rem; }
     .panel { --f: 0.8rem; left: 0.5rem; right: 0.5rem; top: auto; bottom: calc(var(--nav) + 0.5rem); width: auto; gap: 0.5rem; padding: 0.6rem 1rem 0.75rem; font-size: 0.875rem; }
     thead .tu { font-size: 0.9375rem; }
     .explica { display: none; } /* lo dice la guía */

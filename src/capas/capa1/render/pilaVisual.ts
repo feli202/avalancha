@@ -39,6 +39,10 @@ const FUERZA_CALMA = 0.5
 // el parpadeo de una celda no depende de los fps.
 const ACTIVA_CELDAS = 2000
 const SUBIDAS_ACTIVA_S = 1 / 15
+// Con la velocidad de la luz (Capa 4) los derrumbes salen del centro en ondas. Una sola a la vez y con la cresta fuerte: más seguidas o más suaves,
+// la pila brilla pareja y no se ve viajar nada. Ninguna celda destella más de una vez por onda.
+const ONDA_CADA_S = 1.6
+const FUERZA_ONDA = 3
 
 /** Altura de celda de cada color, en el orden de CFG1.colores (Ámbar, Coral, Jade, Violeta). */
 export const ALTURA_DE_COLOR = [3, 2, 0, 1]
@@ -281,6 +285,46 @@ export class PilaVisual {
   }
   private frioX = 0
 
+  /** Capa 4, el Pozo gravitatorio: cuánto está hundido el centro, 0..1. */
+  set pozo(x: number) {
+    if (x === this.pozoX) return
+    this.pozoX = x
+    this.lz.pozo = [x, this.radio + 1]
+    this.redibujar = true
+  }
+  private pozoX = 0
+
+  /** Capa 4, la velocidad de la luz: a cuántas celdas por segundo viaja un derrumbe por la pila; 0 = llega a todos lados a la vez. */
+  set luz(x: number) {
+    const cambia = !x !== !this.luzX
+    this.luzX = x
+    if (cambia) this.ponerFuerza()
+  }
+  private luzX = 0
+  /** Segundo en que salió la primera onda de la actividad en curso. */
+  private ondaDesde = 0
+  /** Anota los derrumbes: cada celda destella cuando le llega la próxima onda que sale del centro. */
+  private derrumbar(celdas: ArrayLike<number>) {
+    const { ahora, luzX: luz, tDerrumbe } = this
+    if (!luz || !this.destello) {
+      for (let k = 0; k < celdas.length; k++) tDerrumbe[celdas[k]] = ahora
+      this.derrumboEn = ahora
+      return
+    }
+    if (ahora - this.derrumboEn > ONDA_CADA_S) this.ondaDesde = ahora
+    const C = LADO >> 1
+    let ultimo = Math.max(this.derrumboEn, ahora)
+    for (let k = 0; k < celdas.length; k++) {
+      const i = celdas[k]
+      if (tDerrumbe[i] > ahora - 0.75 * ONDA_CADA_S) continue // ya espera una onda, o la que le llegó todavía brilla
+      const llega = this.ondaDesde + Math.hypot((i % LADO) - C, Math.floor(i / LADO) - C) / luz
+      const t = llega + Math.max(0, Math.ceil((ahora - llega) / ONDA_CADA_S)) * ONDA_CADA_S
+      tDerrumbe[i] = t
+      if (t > ultimo) ultimo = t
+    }
+    this.derrumboEn = ultimo
+  }
+
   /** Capa 4: granos de luz en vez de arena. */
   set cielo(si: boolean) {
     this.lz.cielo = si ? 1 : 0
@@ -319,9 +363,10 @@ export class PilaVisual {
   set calma(si: boolean) {
     this.conEstela = !si
     this.tau = si ? FUNDIDO_CELDA_CALMA_S : FUNDIDO_CELDA_S
-    this.lz.fuerza = si ? FUERZA_CALMA : 1
+    this.ponerFuerza()
     this.redibujar = true
   }
+  private ponerFuerza() { this.lz.fuerza = this.luzX ? FUERZA_ONDA : this.conEstela ? 1 : FUERZA_CALMA }
 
   /** No hay WebGL2: la pila no se puede dibujar (Pila.svelte muestra un aviso). */
   get sinWebGL() {
@@ -476,8 +521,7 @@ export class PilaVisual {
       this.estable = r.estable
       this.avalancha = r.tamano
       this.radio = r.radio
-      for (const i of r.celdas) this.tDerrumbe[i] = this.ahora
-      if (r.celdas.length) this.derrumboEn = this.ahora
+      if (r.celdas.length) this.derrumbar(r.celdas)
       if (r.hechos) this.cambioEn = this.ahora
       this.activas += r.celdas.length
       this.guardarAlturas(r.alturas)
@@ -512,7 +556,7 @@ export class PilaVisual {
     const veces = this.avPromedio ? porGrano / this.avPromedio : 0
     if (this.avCuenta >= AVALANCHAS_PARA_PROMEDIO && veces > AVALANCHA_GRANDE) {
       // Capa 3: las celdas de esta avalancha dejan una estela de brasas (no con Reducir destellos ni sin fuego).
-      if (this.calorX > 0 && this.conEstela && this.destello) (this.lz.estela = [this.avDesde, this.ahora]), (this.estelaHasta = this.ahora)
+      if (this.calorX > 0 && this.conEstela && this.destello) (this.estelaHasta = Math.max(this.ahora, this.derrumboEn)), (this.lz.estela = [this.avDesde, this.estelaHasta])
       this.alAvalancha?.(Math.round(veces))
     }
     // Promedio móvil: sigue al crecimiento de la pila (las avalanchas promedio crecen con el radio).
@@ -567,6 +611,7 @@ export class PilaVisual {
       if (f <= 0) (this.fundidoDesde = -1), (f = 0)
     }
     this.ultimosBrillos = brillos
+    if (this.pozoX) lz.pozo = [this.pozoX, this.radio + 1]
     lz.pintar(px, brillos, f, this.ahora, this.dpr, this.focoDe(px), suave)
   }
 

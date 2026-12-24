@@ -1,5 +1,5 @@
 // Lector de la Capa 4 (Vacío). Las partidas de antes no traen `estrella`: completar() pone la del modelo, apagada y en cero.
-import { CFG4, ELEMENTOS, PLANETAS, TIPOS_ESTRELLA, canal, estadoInicial, salirVacio, tReq, type State } from '../../core'
+import { CFG4, ELEMENTOS, MEJORAS_ESPACIO, PLANETAS, TIPOS_ESTRELLA, canal, estadoInicial, salirVacio, tReq, techoTiempo, type State } from '../../core'
 import { ent, pos } from './comun'
 
 const nivelesDe = <K extends string>(x: Record<K, number>, modelo: Record<K, number>) => Object.fromEntries(Object.keys(modelo).map((k) => [k, ent(x[k as K])])) as Record<K, number>
@@ -7,7 +7,7 @@ const tipoDe = (t: State['estrella']['tipo']) => (TIPOS_ESTRELLA.includes(t) ? t
 
 function leerVacio(v: State['estrella']['vacio']): State['estrella']['vacio'] {
   const cero = estadoInicial().estrella.vacio, radTotal = pos(v.radTotal)
-  return { adentro: v.adentro === true, reloj: pos(v.reloj), total: pos(v.total), gastado: pos(v.gastado), niveles: nivelesDe(v.niveles, cero.niveles),
+  return { adentro: v.adentro === true, reloj: pos(v.reloj), total: pos(v.total), pico: Math.min(CFG4.vacio.ordenes_por_cifra, pos(v.pico)), gastado: pos(v.gastado), niveles: nivelesDe(v.niveles, cero.niveles),
     rad: Math.min(radTotal, pos(v.rad)), radTotal, record: pos(v.record), cifras: ent(v.cifras), mejoras: nivelesDe(v.mejoras, cero.mejoras) }
 }
 
@@ -24,8 +24,10 @@ export function leerEstrella(x: State['estrella'], cruda: Partial<State['estrell
     tVuelta: pos(x.tVuelta), neb: pos(x.neb), nebulosa: nivelesDe(x.nebulosa, cero.nebulosa), telescopio: nivelesDe(x.telescopio, cero.telescopio),
     estelar: [...new Set(x.estelar)].filter((id) => id in CFG4.estelar.nodos), tipo: tipoDe(x.tipo), tipoProximo: tipoDe(x.tipoProximo), brasasAntes: pos(x.brasasAntes),
     orbitas: { ...cero.orbitas }, hereda: { ...cero.hereda }, cometa: pos(x.cometa) % (CFG4.planetas.cometa.cada_min * 60), gemelo: PLANETAS.includes(x.gemelo) ? x.gemelo : 'cauce',
-    vacio: leerVacio(x.vacio),
+    espacio: { reloj: pos(x.espacio.reloj), guardado: 0, niveles: { ...cero.espacio.niveles } }, vacio: leerVacio(x.vacio),
   }
+  for (const k of MEJORAS_ESPACIO) e.espacio.niveles[k] = ent(x.espacio.niveles[k], CFG4.mejoras[k].max)
+  e.espacio.guardado = Math.min(techoTiempo({ estrella: e }), pos(x.espacio.guardado))
   for (const p of PLANETAS) {
     e.orbitas[p] = { xp: pos(x.orbitas[p].xp), radio: Math.min(radio_max, Math.max(radio_min, pos(x.orbitas[p].radio))) }
     e.hereda[p] = ent(x.hereda[p])

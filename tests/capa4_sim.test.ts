@@ -2,6 +2,7 @@
 import Decimal from 'break_infinity.js'
 import { describe, expect, it } from 'vitest'
 import {
+  costoEspacio, estadoPozo, picoDe, pulsoPozo, soltarTiempo, techoTiempo, type MejoraEspacio,
   MEJORAS_ADENTRO, MEJORAS_VACIO, comprarAdentro, costoAdentroLog10, costoVacio, entrarVacio, fuerzaVacio, mejorarVacio, precisionPi, salirVacio, type MejoraAdentro,
   PLANETAS, acomodarOrbitas, cometaCerca, nivelPlaneta, nivelReliquia, periodoOrbita, planetas, resonancias, velocidadPlaneta,
   brasasMemoria, costoNebulosaLog10, polvo, ritmoNebulosa, velocidadFusion, type CompraNebulosa, type TipoEstrella,
@@ -10,7 +11,9 @@ import {
 } from '../src/core'
 import REF from './fixtures/capa4_sim.json'
 
-const i0 = estadoInicial()
+const base = estadoInicial()
+/** Con el Pozo recargándose: la referencia lo mide aparte, activo y apagado. */
+const i0: State = { ...base, estrella: { ...base.estrella, espacio: { ...base.estrella.espacio, reloj: CFG4.pozo.dura_s } } }
 /** Iguales salvo redondeos (el simulador usa 0,30103 y 0,4771 por log10 de 2 y 3). */
 const cerca = (a: number, b: number, tol = 1e-9) => expect(Math.abs(a - b), `${a} vs ${b}`).toBeLessThanOrEqual(tol * Math.max(1, Math.abs(b)))
 
@@ -55,7 +58,9 @@ describe('contra sim_capa4.py', () => {
   })
   it('el Núcleo: mismo paso de fusión, con la mínima, la velocidad y el costo de cada elemento', () => {
     for (const c of REF.nucleo) {
-      const s: State = { ...i0, fuego: { ...i0.fuego, tAct: c.T, tMax: c.T, pico: c.T }, estrella: { ...i0.estrella, encendida: true, elementos: c.de, fusion: c.fusion, tRecord: c.tRecord, masa: c.masa, cometa: 1e3 } } // con el Cometa lejos
+      const estrella = { ...i0.estrella, encendida: true, elementos: c.de, fusion: c.fusion, tRecord: c.tRecord, masa: c.masa, cometa: 1e3 } // con el Cometa lejos
+      const T = c.T / 10 ** canal({ ...i0, estrella }, 'T') // c.T es la del Núcleo, y desde el Fósforo la luz ya la sube
+      const s: State = { ...i0, fuego: { ...i0.fuego, tAct: T, tMax: T, pico: T }, estrella }
       const t = comprarElemento(avanzarNucleo(s, c.dt)).estrella // el simulador compra solo; en el juego, el jugador
       expect([c, t.elementos, t.masa]).toEqual([c, c.z, c.masaDespues])
       cerca(t.fusion, c.fusion < 1 ? Math.min(1, c.fusionDespues) : c.fusionDespues)
@@ -106,7 +111,7 @@ describe('contra sim_capa4.py', () => {
   it('el Vacío: misma energía de la visita, mismos Radianes, decimales, mejoras y bonus de afuera', () => {
     for (const c of REF.costosVacio) cerca(costoAdentroLog10(c.k as MejoraAdentro, c.nivel), c.log10)
     for (const c of REF.vacio) {
-      const estrella: State['estrella'] = { ...i0.estrella, encendida: true, masaTotal: 5e4, elementos: c.z, estelar: c.estelar, cometa: 1e3, vacio: { ...i0.estrella.vacio, cifras: c.cifras, mejoras: c.mejoras, radTotal: c.radTotal, record: c.record } }
+      const estrella: State['estrella'] = { ...i0.estrella, encendida: true, masaTotal: 5e4, elementos: c.z, estelar: c.estelar, cometa: 1e3, espacio: { ...i0.estrella.espacio, guardado: c.guardado }, vacio: { ...i0.estrella.vacio, cifras: c.cifras, mejoras: c.mejoras, radTotal: c.radTotal, record: c.record } }
       let s = entrarVacio({ ...i0, estrella })
       cerca(fuerzaVacio(s), c.fuerza)
       for (let t = 0; t < c.tau; t += 5) { // como el bot: de a 5 s, y compra lo más barato apenas alcanza
@@ -119,7 +124,7 @@ describe('contra sim_capa4.py', () => {
         }
       }
       cerca(s.estrella.vacio.total, c.energia); cerca(precisionPi(s), c.precision)
-      s = salirVacio(s)
+      s = salirVacio(soltarTiempo(s)) // el bot suelta al salir; sin el Cloro no hay nada que soltar
       for (;;) {
         const n = s.estrella.vacio.mejoras, k = [...MEJORAS_VACIO].sort((a, b) => costoVacio(a, n[a]) - costoVacio(b, n[b]))[0], b = mejorarVacio(s, k)
         if (b === s) break
@@ -129,6 +134,20 @@ describe('contra sim_capa4.py', () => {
       cerca(v.rad, d.rad, 1e-6); cerca(v.radTotal, d.radTotal); cerca(v.record, d.record)
       expect([v.cifras, v.mejoras]).toEqual([d.cifras, d.mejoras])
       for (const k of ['prod', 'T', 'fus'] as const) cerca(canal(s, k), c.canales[k])
+    }
+  })
+  it('el espacio-tiempo: mismo pulso, mismo techo, mismo pico y lo mismo en cada canal', () => {
+    for (const c of REF.costosEspacio) { cerca(costoEspacio(c.k as MejoraEspacio, c.nivel), c.costo); expect(CFG4.mejoras[c.k as MejoraEspacio].max).toBe(c.max) }
+    for (const c of REF.suelta) cerca(picoDe(c.s), c.pico)
+    for (const c of REF.espacio) {
+      const en = (reloj: number): State => ({ ...i0, estrella: { ...i0.estrella, encendida: true, masaTotal: 1e5, elementos: c.z, cometa: 1e3, espacio: { reloj, guardado: 0, niveles: { ...c.niveles, suelta: 0 } } } })
+      const p = pulsoPozo(en(0))
+      cerca(p.dura, c.dura); cerca(p.recarga, c.recarga); cerca(techoTiempo(en(0)), c.techo)
+      for (const [t, activo] of c.activo as [number, boolean][]) {
+        const s = en(t)
+        expect([t, estadoPozo(s).activo]).toEqual([t, activo])
+        for (const k of ['prod', 'T', 'fus'] as const) cerca(canal(s, k), (activo ? c.prendido : c.apagado)[k])
+      }
     }
   })
   it('el config tiene los 26, con su mínima, sus minutos y su costo', () => {

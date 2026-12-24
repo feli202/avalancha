@@ -95,7 +95,7 @@ void nueva(ivec2 c) {
   em += u_destello * u_fuerza * f * f * fc * smoothstep(0.0, 0.08, u_ahora - t);
   // Capa 3: las celdas que se derrumban seguido quedan incandescentes, del rojo al blanco según la Temperatura actual; las de
   // una avalancha grande dejan una estela de brasas que se apaga despacio. Se funden como todo (fundir), sin destellos.
-  if (u_calor > 0.0 && t > 0.0) {
+  if (u_calor > 0.0 && t > 0.0 && t <= u_ahora) { // a la que está más lejos la onda todavía no le llegó (pilaVisual.ts, luz)
     vec3 brasa = mix(mix(vec3(1.1, 0.12, 0.02), vec3(1.8, 0.6, 0.08), smoothstep(0.0, 0.45, u_calor)), vec3(2.1, 1.8, 1.3), smoothstep(0.45, 1.0, u_calor));
     float a = u_ahora - t;
     em += brasa * (0.12 + 0.4 * u_calor) * clamp(1.0 - a / ${BRASA_S.toFixed(2)}, 0.0, 1.0);
@@ -141,6 +141,7 @@ uniform int u_defecto2;    // carga 4 combinada: la skin de la pareja, encima; 0
 uniform float u_fundida;   // carga 5 fundida: 0 / 1, vetas de metal fundido y borde al rojo
 uniform float u_escarcha;  // SPEC_CAPA1 §9: 0 sin Escarcha → 1 gruesa
 uniform float u_cielo;     // Capa 4: 1 = granos de luz (cada celda alumbra; el relieve lo da el centro de la pila)
+uniform vec2 u_pozo;       // Capa 4, el Pozo gravitatorio: cuánto está hundido el centro (0 a 1) y el radio de la pila en celdas
 uniform float u_frio;      // Capa 3, Enfriar (el Temple): 0 → 1, la pila se escarcha entera
 uniform float u_desgaste;  // Fatiga: 0 al empezar la corrida → 1 (hasta dónde llegan las grietas)
 const float L = ${LADO}.0;
@@ -258,6 +259,9 @@ vec2 voro(vec2 x, float s, out vec2 id) {
     }
   return r * s;
 }
+// El Pozo: el centro se hunde, así que se ve más lejos (las celdas, más chicas y juntas) y le llega menos luz.
+float hondo(vec2 d) { float s = 0.34 * u_pozo.y; return u_pozo.x * exp(-dot(d, d) / (2.0 * s * s)); }
+vec2 hunde(vec2 q) { vec2 d = q - L * 0.5; return u_pozo.x > 0.0 ? L * 0.5 + d * (1.0 + 1.3 * hondo(d)) : q; }
 vec2 deforma(vec2 q) {
   vec2 d = q - L * 0.5;
   float t = u_ahora * u_destello;
@@ -489,7 +493,7 @@ void main() {
 
   // Con la pila alejada (menos de ~2,5 px por celda) varias celdas caen en un píxel: se promedian u_ss × u_ss
   // muestras para que el centro no titile como ruido. Con celdas grandes, una sola: nítida.
-  vec2 q = p / u_escala + L * 0.5;
+  vec2 q = hunde(p / u_escala + L * 0.5);
   // Zoom: 0 dentro del foco, 1 afuera, con un borde suave.
   float m = u_foco > 0.0 ? smoothstep(u_foco, u_foco * 1.3, length(p)) : 0.0;
   vec3 fondo = col;
@@ -500,8 +504,9 @@ void main() {
     float n = float(u_ss);
     for (int i = 0; i < u_ss; i++)
       for (int j = 0; j < u_ss; j++)
-        a += arenaEn(deforma((p + (vec2(i, j) + 0.5) / n - 0.5) / u_escala + L * 0.5));
+        a += arenaEn(deforma(hunde((p + (vec2(i, j) + 0.5) / n - 0.5) / u_escala + L * 0.5)));
     a /= n * n;
+    if (u_pozo.x > 0.0) a.rgb *= 1.0 - 0.55 * hondo(p / u_escala);
     col = col * (1.0 - a.a) + a.rgb;
     if (u_defecto > 0) col = marcaDefecto(u_defecto, col, fondo, a, q);
     if (u_defecto2 > 0) col = marcaDefecto(u_defecto2, col, fondo, a, q);
@@ -539,7 +544,7 @@ export class Lienzo {
 
   /** I7: el contexto volvió después de perderse; lo dibujado se sube de nuevo (PilaVisual). */
   alRestaurar?: () => void
-  private valores = { geometria: 'cruz' as Geometria, colores: COLORES_PILA, destello: 1, fuerza: 1, efecto: 0, fondo: 'noche', fondoPila: null as Uint8Array | null, defecto: 0, defecto2: 0, fundida: 0, desgaste: 0, escarcha: 0, frio: 0, cielo: 0, calor: 0, estela: [1, 0] as [number, number] }
+  private valores = { geometria: 'cruz' as Geometria, colores: COLORES_PILA, destello: 1, fuerza: 1, efecto: 0, fondo: 'noche', fondoPila: null as Uint8Array | null, defecto: 0, defecto2: 0, fundida: 0, desgaste: 0, escarcha: 0, frio: 0, pozo: [0, 1] as [number, number], cielo: 0, calor: 0, estela: [1, 0] as [number, number] }
 
   constructor(readonly canvas: HTMLCanvasElement | OffscreenCanvas) {
     this.gl = canvas.getContext('webgl2', { alpha: false, antialias: false }) as WebGL2RenderingContext | null
@@ -573,7 +578,7 @@ export class Lienzo {
       return prog
     }
     this.progCeldas = programa(FRAG_CELDAS, ['u_alturas', 'u_derrumbe', 'u_ahora', 'u_destello', 'u_brillo', 'u_color', 'u_efecto', 'u_fuerza', 'u_prevC', 'u_prevL', 'u_suave', 'u_calor', 'u_estela', 'u_geo'], this.uniC)
-    this.progPantalla = programa(FRAG_PANTALLA, ['u_celdas', 'u_luz', 'u_tam', 'u_escala', 'u_ahora', 'u_destello', 'u_dpr', 'u_brillo', 'u_ss', 'u_viejo', 'u_fundido', 'u_foco', 'u_fondo', 'u_fondoPila', 'u_colorP', 'u_defecto', 'u_defecto2', 'u_fundida', 'u_desgaste', 'u_escarcha', 'u_frio', 'u_cielo', 'u_centroY', 'u_geo'], this.uniP)
+    this.progPantalla = programa(FRAG_PANTALLA, ['u_celdas', 'u_luz', 'u_tam', 'u_escala', 'u_ahora', 'u_destello', 'u_dpr', 'u_brillo', 'u_ss', 'u_viejo', 'u_fundido', 'u_foco', 'u_fondo', 'u_fondoPila', 'u_colorP', 'u_defecto', 'u_defecto2', 'u_fundida', 'u_desgaste', 'u_escarcha', 'u_frio', 'u_pozo', 'u_cielo', 'u_centroY', 'u_geo'], this.uniP)
     gl.bindVertexArray(gl.createVertexArray())
     gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1) // 513 no es múltiplo de 4
     const textura = (unidad: number, interno: number, niveles = 1) => {
@@ -627,6 +632,7 @@ export class Lienzo {
     this.fundida = this.valores.fundida
     this.escarcha = this.valores.escarcha
     this.frio = this.valores.frio
+    this.pozo = this.valores.pozo
     this.cielo = this.valores.cielo
     this.desgaste = this.valores.desgaste
     this.calor = this.valores.calor
@@ -747,6 +753,15 @@ export class Lienzo {
     if (!gl) return
     gl.useProgram(this.progPantalla)
     gl.uniform1f(this.uniP.u_frio, x)
+  }
+
+  /** Capa 4, el Pozo gravitatorio: [cuánto está hundido el centro, 0..1; radio de la pila en celdas]. */
+  set pozo(p: [number, number]) {
+    this.valores.pozo = p
+    const { gl } = this
+    if (!gl) return
+    gl.useProgram(this.progPantalla)
+    gl.uniform2f(this.uniP.u_pozo, p[0], Math.max(1, p[1]))
   }
 
   /** Capa 4: 1 = la arena es de granos de luz. */

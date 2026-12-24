@@ -17,13 +17,19 @@ Diseño en `docs/capa4/` (mapa en `docs/INDICE.md`). Un prompt por conversación
 - [x] **6 · Reskin de Capas 1–3, Constelación y Nebulosa** (Opus, high): hecho en la rama `felipe/capa4-colapso` (2026-12-24), detrás de la beta, **sin push, esperando el OK de Feli**. Detalle en Estado y en `docs/capa4/nebulosa_constelacion.md`.
 - [x] **7 · Planetas** (Opus, high): hecho en la rama `felipe/capa4-colapso` (2026-12-24), detrás de la beta, **subido a la rama**. Detalle en Estado y en `docs/capa4/planetas.md`.
 - [x] **8 · El Vacío, π y geometrías** (Opus, xhigh): hecho en la rama `felipe/capa4-colapso` (2026-12-24), detrás de la beta, **sin push, esperando el OK de Feli**. Detalle en Estado y en `docs/capa4/vacio_pi.md`.
-- [ ] **9 · Espacio-tiempo** (Opus, xhigh): Pozo, luz, tiempo guardado.
+- [x] **9 · Espacio-tiempo** (Opus, xhigh): hecho en la rama `felipe/capa4-colapso` (2026-12-24), detrás de la beta, **subido a la rama**. Detalle en Estado y en `docs/capa4/espacio_tiempo.md`.
 - [ ] **10 · Criticalidad y Antiarena** (Opus, high).
 - [ ] **11 · Materia oscura y Expansión** (Opus, high): y Colapso automático con el Cromo.
 - [ ] **12 · Supernova, logros, guías y balance** (Opus, xhigh): test de punta a punta contra `ritmo.md`.
 - [ ] **13 · Auditoría y publicación**: 13A auditoría (Opus, xhigh), 13B revisión visual y capturas (Opus, high), 13C abrir la capa a todos, changelog 3.0 y push a `main` (Sonnet, medium).
 
 ## Estado (2026-12-24)
+
+**2026-12-24, Capa 4: el espacio-tiempo (beta, rama `felipe/capa4-colapso`, subida):** con el Flúor se abre la pestaña Espacio-tiempo. El Pozo late (10 s cada 5 min) y con Duración y Recarga al máximo queda activo siempre; aro alrededor de la pila y centro que se hunde. Con el Fósforo los derrumbes viajan por la pila en ondas. Con el Cloro se junta tiempo en los pulsos y se suelta en el Vacío, una vez por visita. Con el Argón se puede comprar que se suelte solo. Cuatro guías con su Ayuda. Capturas en `capturas/capa4_espacio/`.
+- **Anti-trampas, con test** (`tests/capa4_espacio.test.ts`): una suelta nunca da más de un decimal de π, los Radianes siguen pagando solo récords y el pico no compra mejoras de adentro.
+- **Simulador:** 20/20 hitos, Supernova 18:27 (antes 18:17), 58 Colapsos, bots ok, **hueco máximo 40 min, justo en el límite** (antes 38).
+- **A confirmar por Feli, constantes nuevas:** la mejora de pulsos se partió en dos (Duración y Recarga, desde 25 Masa solar cada una; juntas cuestan lo mismo que antes) y Soltar solo cuesta 100.000.
+- **Falta** que Feli lo pruebe con su partida y medirlo en un celular real.
 
 **2026-12-24, Capa 4: el Vacío, π y las 5 geometrías (beta, rama `felipe/capa4-colapso`, sin push, esperando OK):** con el Sodio se abre la pestaña Vacío: se entra y se sale cuando se quiere, adentro hay una pila diminuta con 3 mejoras propias y la medida de π dígito por dígito. Cada decimal abre una geometría (Espiral, Hexagonal, Diagonal, Radial) que cambia la pila en todas las capas. Radianes con 2 mejoras y bonus afuera; el Argón compra solo lo de adentro; Azufre y Anomalías funcionan. Tres guías con su Ayuda. Capturas en `capturas/capa4_vacio/`.
 - **Anti-trampas, todas con test** (`tests/capa4_vacio.test.ts`): Radianes solo por récord, lo de adentro se pierde al salir, afuera congelado, sin offline adentro, y los dos bots tramposos.

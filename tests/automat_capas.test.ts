@@ -26,7 +26,7 @@ describe('Automatización: cada automático en la pestaña de su capa', () => {
     expect(deCapa('cristalizacion').sort()).toEqual(['escarcha', 'escarcha_mejoras', 'infinito', 'regla'])
   })
   it('Capa 3: Fundición, la Red, los Estratos (Permeabilidad y Presión) el Termostato y la Lupa', () => {
-    expect(GRUPOS_AUTO.fuego.flat().map((g) => [g.id, g.autos])).toEqual([['fundicion', ['fundicion', 'colapso', 'orbitas', 'vacio']], ['red', ['red']], ['estratos', ['estratos_perm', 'estratos_pres']], ['temple', ['termostato', 'bifurcaciones']], ['optica', ['lupa']]])
+    expect(GRUPOS_AUTO.fuego.flat().map((g) => [g.id, g.autos])).toEqual([['fundicion', ['fundicion', 'colapso', 'orbitas', 'vacio', 'suelta']], ['red', ['red']], ['estratos', ['estratos_perm', 'estratos_pres']], ['temple', ['termostato', 'bifurcaciones']], ['optica', ['lupa']]])
   })
   it('la pestaña de la Capa 3 existe solo con la marca de beta', () => {
     expect(capasVisibles(false).map((c) => c.id)).toEqual(['pila', 'cristalizacion'])

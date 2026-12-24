@@ -3,6 +3,7 @@
 // Sin la estrella encendida todo devuelve lo mismo que recibe: las partidas que no entraron a la Capa 4 no cambian.
 import Decimal from 'break_infinity.js'
 import { CFG4, type Canal, type Empuje } from '../capas/capa4/config'
+import { canalEspacio } from './espacio'
 import { canalPlanetas } from './planetas'
 import type { State } from './state'
 
@@ -17,7 +18,7 @@ type ConEstrella = Pick<State, 'estrella'>
 const NS = CFG4.estelar.nodos
 /** Lo que da cada fuente en un canal. Los niveles estelares suman un poco de Temperatura cada uno y, algunos, lo suyo: Capas estelares
  * (Estratos), Lluvia de meteoros (Cascada+) y Evolución estelar (Mutación+). La Nebulosa calienta el Núcleo (Brillo estelar). Los
- * planetas, sus resonancias y el Cometa: planetas.ts. El Vacío: la geometría de la pila (y los decimales de π de más) y los Radianes ganados. */
+ * planetas, sus resonancias y el Cometa: planetas.ts. El Pozo y la Velocidad de la luz: espacio.ts. El Vacío: la geometría de la pila (y los decimales de π de más) y los Radianes ganados. */
 export function fuentesCanal(s: ConEstrella, c: Empuje) {
   const e = s.estrella
   const nodo = (id: string) => (e.estelar.includes(id) ? NS[id].x! : 0)
@@ -29,6 +30,7 @@ export function fuentesCanal(s: ConEstrella, c: Empuje) {
     nebulosa: c === 'T' ? Math.log10(1 + CFG4.nebulosa.mejoras.brillo.canales.T * Math.sqrt(e.neb) * (1 + e.nebulosa.brillo)) : 0,
     estelar,
     ...canalPlanetas(s, c),
+    ...canalEspacio(s, c),
     geometria: (G.canales[c] ?? 0) * (Math.log10(G.multiplicador[Math.min(n, tope)]) + Math.max(0, n - tope) * Math.log10(G.digito_extra_x)),
     radianes: (CFG4.vacio.afuera[c] ?? 0) * Math.log10(1 + e.vacio.radTotal),
   }

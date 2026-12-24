@@ -12,11 +12,11 @@ import { MECANICAS, capasAyuda, entrada, valores } from '../src/ui/ayudaCapas'
 const DEL_JUEGO = [
   'pila', 'caudal', 'anillos', 'compresion', 'infinito', 'fuera_de_linea',
   ...CFG1.colores.map((_, i) => `color${i}`), ...MUTACIONES.map((m) => `mut_${m}`),
-  ...[...Object.keys(CFG1.autocompradores), ...Object.keys(POR_MEMORIA), ...AUTOS_BETA, 'escarcha', 'escarcha_mejoras', 'fundicion', 'colapso', 'orbitas'].map((k) => `auto:${k}`),
+  ...[...Object.keys(CFG1.autocompradores), ...Object.keys(POR_MEMORIA), ...AUTOS_BETA, 'escarcha', 'escarcha_mejoras', 'fundicion', 'colapso', 'orbitas', 'vacio', 'suelta'].map((k) => `auto:${k}`),
   'cristales', 'automatizacion', 'memoria', 'romper', 'pulido', ...Object.keys(es.cristal.pantallas).map((k) => `pantalla:${k}`),
   'fundicion', 'temperatura', 'temple', 'refrigerante', 'cristales_s', 'ignicion',
   ...NODOS_FUEGO.map((k) => `fuego:${k}`), ...SECTORES.map((k) => `sector:${k}`),
-  'planetas', 'resonancias', 'cometa',
+  'planetas', 'resonancias', 'cometa', 'vacio', 'pi', 'geometrias', 'pozo', 'luz', 'tiempo',
   ...MEJORAS_HORNO.map((k) => `horno:${k}`), ...COMPRAS_ESQUIRLAS.map((k) => `esq:${k}`),
 ]
 

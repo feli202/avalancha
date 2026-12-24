@@ -1,7 +1,7 @@
 <script lang="ts">
   // La cabecera de las pantallas de la Capa 4: la Temperatura del Núcleo en grande, dos datos y las pestañas de los sistemas.
   import type { Snippet } from 'svelte'
-  import { compresionNucleo, hayVacio, planetas, puedeColapsar, puedeComprarElemento, tNucleo } from '../../../core'
+  import { compresionNucleo, hayPozo, hayVacio, planetas, puedeColapsar, puedeComprarElemento, tNucleo } from '../../../core'
   import { txt } from '../../../strings'
   import { juego } from '../../../ui/juego.svelte'
 
@@ -16,9 +16,10 @@
     ['elementos', 'M-7-7h3.5V7H-7ZM3.5-7H7V7H3.5ZM-3.5 0h7M-3.5 7h7M0 0V7M-7-3.5h3.5M-7 0h3.5M-7 3.5H7M3.5-3.5H7M3.5 0H7'],
     ['planetas', 'M0 0m-1.6 0a1.6 1.6 0 1 0 3.2 0 1.6 1.6 0 1 0-3.2 0M0 0m-7 0a7 7 0 1 0 14 0 7 7 0 1 0-14 0M0 0m-4.3 0a4.3 4.3 0 1 0 8.6 0 4.3 4.3 0 1 0-8.6 0'],
     ['vacio', 'M0 0m-6 0a6 6 0 1 0 12 0 6 6 0 1 0-12 0M0 0H6M0-8V-6M0 6V8M-8 0H-6M6 0H8'],
+    ['espacio', 'M-5.5-5.4 5.5 5.4M5.5-5.4-5.5 5.4M-5.5-5.4a5.5 1.7 0 1 0 11 0 5.5 1.7 0 1 0-11 0M-5.5 5.4a5.5 1.7 0 1 0 11 0 5.5 1.7 0 1 0-11 0'], // el cono de luz
   ] as const
-  const punto = $derived({ colapso: puedeColapsar(s), elementos: puedeComprarElemento(s) || !juego.vistos.c4_tabla, planetas: !juego.vistos.c4_planetas, vacio: !juego.vistos.c4_vacio })
-  const abierto = (id: string) => (id === 'planetas' ? planetas(s).length > 0 : id !== 'vacio' || hayVacio(s))
+  const punto = $derived({ colapso: puedeColapsar(s), elementos: puedeComprarElemento(s) || !juego.vistos.c4_tabla, planetas: !juego.vistos.c4_planetas, vacio: !juego.vistos.c4_vacio, espacio: !juego.vistos.c4_pozo })
+  const abierto = (id: string) => (id === 'planetas' ? planetas(s).length > 0 : id === 'espacio' ? hayPozo(s) : id !== 'vacio' || hayVacio(s))
 </script>
 
 <header>
@@ -61,6 +62,7 @@
     small { display: block; margin: 0.2rem 0 0; font-size: 0.8125rem; }
     .principal dd { font-size: min(2.125rem, calc(22.5rem / var(--n))); } /* con más cifras, más chico: las tres columnas entran */
     .fila { display: grid; gap: 0.5rem; margin-top: 0.375rem; min-height: 0; }
+    .pestanas-hielo button { flex: 1 1 auto; } /* cada pestaña según su nombre: así entran las cinco */
     header :global(p) { font-size: 0.875rem; }
   }
 </style>

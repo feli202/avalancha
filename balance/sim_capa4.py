@@ -48,7 +48,7 @@ class Estrella:
         s.bot = bot; s.t = 0.0; s.n = 1  # n: el proximo Colapso
         s.masa = s.mtot = 0.0; s.z = 0; s.fus = s.Trec = 0.0
         s.rad = s.rad_tot = 0.0; s.rec = 0.0; s.dig = 0; s.vac = {k: 0 for k in K['vacio']['mejoras']}; s.t_vacio = NEG; s.en_vacio = 0.0
-        s.xp = {}; s.radio = {}; s.hereda = {}; s.guardado = 0.0; s.niv = {k: 0 for k in K['mejoras']}
+        s.xp = {}; s.radio = {}; s.hereda = {}; s.guardado = 0.0; s.niv = {k: 0 for k in K['mejoras'] if k[0] != '_'}
         s.neb = 0.0; s.nebm = {k: 0 for k in K['nebulosa']['mejoras']}; s.tel = {k: 0 for k in K['nebulosa']['telescopio']}; s.tipo = 'supergigante'; s.vidrio = NEG; s.optica = None; s.estelar = set(); s.eco = 0.0; s.tv = 0.0
         s.eventos = []; s.vueltas = []; s.partes = []; s.pesos = []
     def tiene(s, e): return s.z >= Z[e]
@@ -244,8 +244,8 @@ def crecer_nebulosa(dt, enfria):
     if s.tiene('B'): s.neb += N['crece'] * (1 + N['telescopio']['placa']['x'] * s.tel['placa']) * dt / 3600 * (1 + N['enfriar_x'] * enfria)
 
 def pozo_pulso(s):
-    q = K['pozo']; n = s.niv['pozo_pulso']
-    d = q['dura_s'] * q['dura_x'] ** n; r = q['recarga_s'] * q['recarga_x'] ** n / (K['antiarena']['recarga_x'] if s.tiene('Sc') else 1)
+    q = K['pozo']
+    d = q['dura_s'] * q['dura_x'] ** s.niv['pozo_dura']; r = q['recarga_s'] * q['recarga_x'] ** s.niv['pozo_recarga'] / (K['antiarena']['recarga_x'] if s.tiene('Sc') else 1)
     return (d, 0.0) if d >= r else (d, r)  # maxeado: activo siempre
 def techo(s): return K['tiempo']['techo_s'] * (1 + s.niv['tiempo'])
 
@@ -284,6 +284,7 @@ def comprar4(F):
     while True:
         ops = []
         for k, q in K['mejoras'].items():
+            if k in ('pozo_dura', 'pozo_recarga') and not pozo_pulso(s)[1]: continue  # activo siempre: no hay nada que mejorar
             if k[0] != '_' and s.tiene(q['con']) and s.niv[k] < q['max']: ops.append((q['c0'] * q['x'] ** s.niv[k], 'm', k))
         if s.tiene('C'):
             for k, q in K['estelar']['nodos'].items():

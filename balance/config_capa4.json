@@ -264,12 +264,14 @@
   "canales": {
    "T": 0.15,
    "fus": 0.15
-  }
+  },
+  "_nota": "un pulso dura dura_s * dura_x^nivel y recarga en recarga_s * recarga_x^nivel; cuando la duracion alcanza a la recarga queda activo siempre. canales: log10 mientras esta activo, por (1 + fuerza_paso * nivel de fuerza)"
  },
  "luz": {
   "canales": {
    "T": 0.05
-  }
+  },
+  "_nota": "log10 por (1 + nivel)"
  },
  "tiempo": {
   "por_s": 1,
@@ -365,11 +367,18 @@
   }
  },
  "mejoras": {
-  "pozo_pulso": {
+  "_nota": "costo en Masa solar: c0 * x^nivel. pozo_dura y pozo_recarga dejan de venderse cuando el Pozo ya esta activo siempre; tiempo: techo; suelta: suelta sola el tiempo guardado",
+  "pozo_dura": {
    "con": "F",
-   "c0": 30,
+   "c0": 25,
    "x": 5,
-   "max": 6
+   "max": 5
+  },
+  "pozo_recarga": {
+   "con": "F",
+   "c0": 25,
+   "x": 5,
+   "max": 5
   },
   "pozo_fuerza": {
    "con": "F",
@@ -388,6 +397,12 @@
    "c0": 2500,
    "x": 5,
    "max": 5
+  },
+  "suelta": {
+   "con": "Ar",
+   "c0": 100000,
+   "x": 1,
+   "max": 1
   },
   "criticalidad": {
    "con": "K",

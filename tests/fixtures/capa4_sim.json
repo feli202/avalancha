@@ -4219,7 +4219,7 @@
    "canales": {
     "prod": 1.15,
     "bras": 1.5,
-    "T": 1.0615358446430272,
+    "T": 1.1115358446430272,
     "fus": 0.9599948383284161,
     "calor": 0.0,
     "masa": 0.0
@@ -4227,7 +4227,7 @@
    "conCometa": {
     "prod": 1.15,
     "bras": 2.0,
-    "T": 1.0615358446430272,
+    "T": 1.1115358446430272,
     "fus": 1.259994838328416,
     "calor": 0.0,
     "masa": 0.0
@@ -4293,7 +4293,7 @@
    "canales": {
     "prod": 1.15,
     "bras": 1.5,
-    "T": 1.4951832916307273,
+    "T": 1.5451832916307273,
     "fus": 1.9667260555800519,
     "calor": 0.0,
     "masa": 0.0
@@ -4301,7 +4301,7 @@
    "conCometa": {
     "prod": 1.15,
     "bras": 2.0,
-    "T": 1.4951832916307273,
+    "T": 1.5451832916307273,
     "fus": 2.266726055580052,
     "calor": 0.0,
     "masa": 0.0
@@ -4426,6 +4426,7 @@
    "radTotal": 0,
    "record": 0.0,
    "tau": 30,
+   "guardado": 0,
    "fuerza": 6.449999999999999,
    "energia": 1.6696230625775987,
    "precision": 0.16696230625775987,
@@ -4459,6 +4460,7 @@
    "radTotal": 0,
    "record": 0.0,
    "tau": 300,
+   "guardado": 0,
    "fuerza": 6.449999999999999,
    "energia": 7.944859600125078,
    "precision": 0.7944859600125078,
@@ -4492,6 +4494,7 @@
    "radTotal": 40,
    "record": 9.0,
    "tau": 600,
+   "guardado": 0,
    "fuerza": 6.965999999999999,
    "energia": 12.116001079136947,
    "precision": 1.5616001079136947,
@@ -4527,6 +4530,7 @@
    "radTotal": 900,
    "record": 12.0,
    "tau": 300,
+   "guardado": 0,
    "fuerza": 7.946400000000001,
    "energia": 11.000967261861184,
    "precision": 1.9500967261861186,
@@ -4543,7 +4547,7 @@
    "canales": {
     "prod": 1.15,
     "bras": 1.5,
-    "T": 0.7401078548780994,
+    "T": 0.7901078548780994,
     "fus": 0.6829045952224038,
     "calor": 0.0,
     "masa": 0.0
@@ -4562,6 +4566,7 @@
    "radTotal": 50000.0,
    "record": 30.0,
    "tau": 900,
+   "guardado": 0,
    "fuerza": 8.7978,
    "energia": 16.750080117086913,
    "precision": 3.3250080117086913,
@@ -4578,7 +4583,7 @@
    "canales": {
     "prod": 1.15,
     "bras": 1.5,
-    "T": 1.016376786056135,
+    "T": 1.066376786056135,
     "fus": 1.0768820454503985,
     "calor": 0.0,
     "masa": 0.0
@@ -4595,6 +4600,7 @@
    "radTotal": 10000000.0,
    "record": 5.0,
    "tau": 1800,
+   "guardado": 0,
    "fuerza": 9.932999999999998,
    "energia": 21.756056975431754,
    "precision": 4.325605697543175,
@@ -4611,7 +4617,7 @@
    "canales": {
     "prod": 1.15,
     "bras": 1.5,
-    "T": 1.2839919091996657,
+    "T": 1.3339919091996657,
     "fus": 1.539497914105334,
     "calor": 0.0,
     "masa": 0.0
@@ -4628,6 +4634,7 @@
    "radTotal": 1000000000.0,
    "record": 900.0,
    "tau": 60,
+   "guardado": 0,
    "fuerza": 10.5006,
    "energia": 5.303294818438512,
    "precision": 2.9803294818438513,
@@ -4644,8 +4651,144 @@
    "canales": {
     "prod": 1.15,
     "bras": 1.5,
-    "T": 1.4667043091811238,
+    "T": 1.5167043091811236,
     "fus": 1.8972287623218724,
+    "calor": 0.0,
+    "masa": 0.0
+   }
+  },
+  {
+   "z": 17,
+   "estelar": [],
+   "cifras": 2,
+   "mejoras": {
+    "fuerza": 3,
+    "redondeo": 3
+   },
+   "radTotal": 900,
+   "record": 12.0,
+   "tau": 300,
+   "guardado": 90,
+   "fuerza": 7.946400000000001,
+   "energia": 11.000967261861184,
+   "precision": 1.9500967261861186,
+   "despues": {
+    "rad": 0.0,
+    "radTotal": 900,
+    "record": 12.0,
+    "cifras": 2,
+    "mejoras": {
+     "fuerza": 3,
+     "redondeo": 3
+    }
+   },
+   "canales": {
+    "prod": 1.15,
+    "bras": 1.5,
+    "T": 0.7751078548780994,
+    "fus": 0.6829045952224038,
+    "calor": 0.0,
+    "masa": 0.0
+   }
+  },
+  {
+   "z": 17,
+   "estelar": [],
+   "cifras": 2,
+   "mejoras": {
+    "fuerza": 3,
+    "redondeo": 3
+   },
+   "radTotal": 900,
+   "record": 40.0,
+   "tau": 120,
+   "guardado": 600,
+   "fuerza": 7.946400000000001,
+   "energia": 6.153237975856735,
+   "precision": 1.4653237975856734,
+   "despues": {
+    "rad": 0.0,
+    "radTotal": 900,
+    "record": 40.0,
+    "cifras": 2,
+    "mejoras": {
+     "fuerza": 3,
+     "redondeo": 3
+    }
+   },
+   "canales": {
+    "prod": 1.15,
+    "bras": 1.5,
+    "T": 0.7751078548780994,
+    "fus": 0.6829045952224038,
+    "calor": 0.0,
+    "masa": 0.0
+   }
+  },
+  {
+   "z": 18,
+   "estelar": [],
+   "cifras": 3,
+   "mejoras": {
+    "fuerza": 6,
+    "redondeo": 7
+   },
+   "radTotal": 50000.0,
+   "record": 30.0,
+   "tau": 600,
+   "guardado": 3600,
+   "fuerza": 8.7978,
+   "energia": 15.156995975320749,
+   "precision": 3.1656995975320745,
+   "despues": {
+    "rad": 0.0,
+    "radTotal": 50000.0,
+    "record": 30.0,
+    "cifras": 4,
+    "mejoras": {
+     "fuerza": 6,
+     "redondeo": 7
+    }
+   },
+   "canales": {
+    "prod": 1.15,
+    "bras": 1.5,
+    "T": 1.2188678733498988,
+    "fus": 1.194125806556033,
+    "calor": 0.0,
+    "masa": 0.0
+   }
+  },
+  {
+   "z": 16,
+   "estelar": [],
+   "cifras": 2,
+   "mejoras": {
+    "fuerza": 3,
+    "redondeo": 3
+   },
+   "radTotal": 900,
+   "record": 12.0,
+   "tau": 300,
+   "guardado": 600,
+   "fuerza": 7.946400000000001,
+   "energia": 11.000967261861184,
+   "precision": 1.9500967261861186,
+   "despues": {
+    "rad": 0.0,
+    "radTotal": 900,
+    "record": 12.0,
+    "cifras": 2,
+    "mejoras": {
+     "fuerza": 3,
+     "redondeo": 3
+    }
+   },
+   "canales": {
+    "prod": 1.15,
+    "bras": 1.5,
+    "T": 0.7751078548780994,
+    "fus": 0.6829045952224038,
     "calor": 0.0,
     "masa": 0.0
    }
@@ -4696,6 +4839,561 @@
    "k": "lugar",
    "nivel": 4,
    "log10": 10
+  }
+ ],
+ "espacio": [
+  {
+   "z": 9,
+   "niveles": {
+    "pozo_dura": 0,
+    "pozo_recarga": 0,
+    "pozo_fuerza": 0,
+    "luz": 0,
+    "tiempo": 0
+   },
+   "dura": 10.0,
+   "recarga": 290.0,
+   "activo": [
+    [
+     0,
+     true
+    ],
+    [
+     9,
+     true
+    ],
+    [
+     11,
+     false
+    ],
+    [
+     100,
+     false
+    ],
+    [
+     299,
+     false
+    ],
+    [
+     301,
+     true
+    ],
+    [
+     12345,
+     false
+    ]
+   ],
+   "techo": 600,
+   "prendido": {
+    "prod": 1.15,
+    "bras": 1.5,
+    "T": 0.4000002171461552,
+    "fus": 0.15,
+    "calor": 0.0,
+    "masa": 0.0
+   },
+   "apagado": {
+    "prod": 1.15,
+    "bras": 1.5,
+    "T": 0.2500002171461552,
+    "fus": 0.0,
+    "calor": 0.0,
+    "masa": 0.0
+   }
+  },
+  {
+   "z": 9,
+   "niveles": {
+    "pozo_dura": 1,
+    "pozo_recarga": 0,
+    "pozo_fuerza": 2,
+    "luz": 0,
+    "tiempo": 0
+   },
+   "dura": 16.0,
+   "recarga": 290.0,
+   "activo": [
+    [
+     0,
+     true
+    ],
+    [
+     9,
+     true
+    ],
+    [
+     11,
+     true
+    ],
+    [
+     100,
+     false
+    ],
+    [
+     299,
+     false
+    ],
+    [
+     301,
+     false
+    ],
+    [
+     12345,
+     false
+    ]
+   ],
+   "techo": 600,
+   "prendido": {
+    "prod": 1.15,
+    "bras": 1.5,
+    "T": 0.46000021714615524,
+    "fus": 0.21,
+    "calor": 0.0,
+    "masa": 0.0
+   },
+   "apagado": {
+    "prod": 1.15,
+    "bras": 1.5,
+    "T": 0.2500002171461552,
+    "fus": 0.0,
+    "calor": 0.0,
+    "masa": 0.0
+   }
+  },
+  {
+   "z": 15,
+   "niveles": {
+    "pozo_dura": 2,
+    "pozo_recarga": 3,
+    "pozo_fuerza": 5,
+    "luz": 4,
+    "tiempo": 0
+   },
+   "dura": 25.600000000000005,
+   "recarga": 122.34375,
+   "activo": [
+    [
+     0,
+     true
+    ],
+    [
+     9,
+     true
+    ],
+    [
+     11,
+     true
+    ],
+    [
+     100,
+     false
+    ],
+    [
+     299,
+     true
+    ],
+    [
+     301,
+     true
+    ],
+    [
+     12345,
+     false
+    ]
+   ],
+   "techo": 600,
+   "prendido": {
+    "prod": 1.15,
+    "bras": 1.5,
+    "T": 0.8000002171461552,
+    "fus": 0.3,
+    "calor": 0.0,
+    "masa": 0.0
+   },
+   "apagado": {
+    "prod": 1.15,
+    "bras": 1.5,
+    "T": 0.5000002171461553,
+    "fus": 0.0,
+    "calor": 0.0,
+    "masa": 0.0
+   }
+  },
+  {
+   "z": 17,
+   "niveles": {
+    "pozo_dura": 4,
+    "pozo_recarga": 4,
+    "pozo_fuerza": 8,
+    "luz": 10,
+    "tiempo": 3
+   },
+   "dura": 65.53600000000002,
+   "recarga": 91.7578125,
+   "activo": [
+    [
+     0,
+     true
+    ],
+    [
+     9,
+     true
+    ],
+    [
+     11,
+     true
+    ],
+    [
+     100,
+     false
+    ],
+    [
+     299,
+     false
+    ],
+    [
+     301,
+     false
+    ],
+    [
+     12345,
+     false
+    ]
+   ],
+   "techo": 2400,
+   "prendido": {
+    "prod": 1.15,
+    "bras": 1.5,
+    "T": 1.1900002171461552,
+    "fus": 0.39,
+    "calor": 0.0,
+    "masa": 0.0
+   },
+   "apagado": {
+    "prod": 1.15,
+    "bras": 1.5,
+    "T": 0.8000002171461553,
+    "fus": 0.0,
+    "calor": 0.0,
+    "masa": 0.0
+   }
+  },
+  {
+   "z": 18,
+   "niveles": {
+    "pozo_dura": 5,
+    "pozo_recarga": 3,
+    "pozo_fuerza": 12,
+    "luz": 13,
+    "tiempo": 4
+   },
+   "dura": 104.85760000000002,
+   "recarga": 122.34375,
+   "activo": [
+    [
+     0,
+     true
+    ],
+    [
+     9,
+     true
+    ],
+    [
+     11,
+     true
+    ],
+    [
+     100,
+     true
+    ],
+    [
+     299,
+     true
+    ],
+    [
+     301,
+     true
+    ],
+    [
+     12345,
+     true
+    ]
+   ],
+   "techo": 3000,
+   "prendido": {
+    "prod": 1.15,
+    "bras": 1.5,
+    "T": 1.4600002171461552,
+    "fus": 0.51,
+    "calor": 0.0,
+    "masa": 0.0
+   },
+   "apagado": {
+    "prod": 1.15,
+    "bras": 1.5,
+    "T": 0.9500002171461552,
+    "fus": 0.0,
+    "calor": 0.0,
+    "masa": 0.0
+   }
+  },
+  {
+   "z": 18,
+   "niveles": {
+    "pozo_dura": 5,
+    "pozo_recarga": 4,
+    "pozo_fuerza": 15,
+    "luz": 17,
+    "tiempo": 5
+   },
+   "dura": 104.85760000000002,
+   "recarga": 0.0,
+   "activo": [
+    [
+     0,
+     true
+    ],
+    [
+     9,
+     true
+    ],
+    [
+     11,
+     true
+    ],
+    [
+     100,
+     true
+    ],
+    [
+     299,
+     true
+    ],
+    [
+     301,
+     true
+    ],
+    [
+     12345,
+     true
+    ]
+   ],
+   "techo": 3600,
+   "prendido": {
+    "prod": 1.15,
+    "bras": 1.5,
+    "T": 1.7500002171461553,
+    "fus": 0.6,
+    "calor": 0.0,
+    "masa": 0.0
+   },
+   "apagado": {
+    "prod": 1.15,
+    "bras": 1.5,
+    "T": 1.1500002171461552,
+    "fus": 0.0,
+    "calor": 0.0,
+    "masa": 0.0
+   }
+  },
+  {
+   "z": 18,
+   "niveles": {
+    "pozo_dura": 5,
+    "pozo_recarga": 5,
+    "pozo_fuerza": 20,
+    "luz": 20,
+    "tiempo": 5
+   },
+   "dura": 104.85760000000002,
+   "recarga": 0.0,
+   "activo": [
+    [
+     0,
+     true
+    ],
+    [
+     9,
+     true
+    ],
+    [
+     11,
+     true
+    ],
+    [
+     100,
+     true
+    ],
+    [
+     299,
+     true
+    ],
+    [
+     301,
+     true
+    ],
+    [
+     12345,
+     true
+    ]
+   ],
+   "techo": 3600,
+   "prendido": {
+    "prod": 1.15,
+    "bras": 1.5,
+    "T": 2.050000217146155,
+    "fus": 0.75,
+    "calor": 0.0,
+    "masa": 0.0
+   },
+   "apagado": {
+    "prod": 1.15,
+    "bras": 1.5,
+    "T": 1.3000002171461553,
+    "fus": 0.0,
+    "calor": 0.0,
+    "masa": 0.0
+   }
+  }
+ ],
+ "suelta": [
+  {
+   "s": 0,
+   "pico": 0.0
+  },
+  {
+   "s": 1,
+   "pico": 0.002777777777777778
+  },
+  {
+   "s": 600,
+   "pico": 1.6666666666666665
+  },
+  {
+   "s": 1800,
+   "pico": 5.0
+  },
+  {
+   "s": 3599,
+   "pico": 9.997222222222222
+  },
+  {
+   "s": 3600,
+   "pico": 10.0
+  },
+  {
+   "s": 1000000.0,
+   "pico": 10.0
+  }
+ ],
+ "costosEspacio": [
+  {
+   "k": "pozo_dura",
+   "nivel": 0,
+   "costo": 25,
+   "max": 5
+  },
+  {
+   "k": "pozo_dura",
+   "nivel": 1,
+   "costo": 125,
+   "max": 5
+  },
+  {
+   "k": "pozo_dura",
+   "nivel": 4,
+   "costo": 15625,
+   "max": 5
+  },
+  {
+   "k": "pozo_recarga",
+   "nivel": 0,
+   "costo": 25,
+   "max": 5
+  },
+  {
+   "k": "pozo_recarga",
+   "nivel": 1,
+   "costo": 125,
+   "max": 5
+  },
+  {
+   "k": "pozo_recarga",
+   "nivel": 4,
+   "costo": 15625,
+   "max": 5
+  },
+  {
+   "k": "pozo_fuerza",
+   "nivel": 0,
+   "costo": 40,
+   "max": 20
+  },
+  {
+   "k": "pozo_fuerza",
+   "nivel": 1,
+   "costo": 320,
+   "max": 20
+  },
+  {
+   "k": "pozo_fuerza",
+   "nivel": 19,
+   "costo": 5764607523034234880,
+   "max": 20
+  },
+  {
+   "k": "luz",
+   "nivel": 0,
+   "costo": 500,
+   "max": 20
+  },
+  {
+   "k": "luz",
+   "nivel": 1,
+   "costo": 4000,
+   "max": 20
+  },
+  {
+   "k": "luz",
+   "nivel": 19,
+   "costo": 72057594037927936000,
+   "max": 20
+  },
+  {
+   "k": "tiempo",
+   "nivel": 0,
+   "costo": 2500,
+   "max": 5
+  },
+  {
+   "k": "tiempo",
+   "nivel": 1,
+   "costo": 12500,
+   "max": 5
+  },
+  {
+   "k": "tiempo",
+   "nivel": 4,
+   "costo": 1562500,
+   "max": 5
+  },
+  {
+   "k": "suelta",
+   "nivel": 0,
+   "costo": 100000,
+   "max": 1
+  },
+  {
+   "k": "suelta",
+   "nivel": 1,
+   "costo": 100000,
+   "max": 1
+  },
+  {
+   "k": "suelta",
+   "nivel": 0,
+   "costo": 100000,
+   "max": 1
   }
  ]
 }

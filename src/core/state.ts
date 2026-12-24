@@ -2,7 +2,7 @@ import Decimal from 'break_infinity.js'
 import { CFG1, type MutId } from '../capas/capa1/config'
 import { CFG2 } from '../capas/capa2/config'
 import { CFG3 } from '../capas/capa3/config'
-import { CFG4, type MejoraAdentro, type MejoraNebulosa, type MejoraVacio, type PiezaTelescopio, type Planeta, type TipoEstrella } from '../capas/capa4/config'
+import { CFG4, type MejoraAdentro, type MejoraEspacio, type MejoraNebulosa, type MejoraVacio, type PiezaTelescopio, type Planeta, type TipoEstrella } from '../capas/capa4/config'
 import { DEFECTOS } from '../capas/capa2/defectos'
 import { NODOS } from '../capas/capa2/red'
 import type { PiezaOptica } from '../capas/capa3/optica'
@@ -110,10 +110,12 @@ export interface State {
     neb: number; nebulosa: Record<MejoraNebulosa, number>; telescopio: Record<PiezaTelescopio, number>
     estelar: string[]; tipo: TipoEstrella; tipoProximo: TipoEstrella; brasasAntes: number
     orbitas: Record<Planeta, { xp: number; radio: number }>; hereda: Record<Planeta, number>; cometa: number; gemelo: Planeta
+    /** El espacio-tiempo (core/espacio.ts): `reloj`, los segundos del ciclo del Pozo; `guardado`, los segundos juntados; `niveles`, sus mejoras. */
+    espacio: { reloj: number; guardado: number; niveles: Record<MejoraEspacio, number> }
     /** El Vacío (capas/capa4/vacio.ts). De la visita en curso, y en cero afuera: `adentro`, `reloj` (s), `total` (log10 de toda la energía juntada),
-     * `gastado` y `niveles` de las tres mejoras. Para siempre: `rad` y `radTotal`, los Radianes para gastar y los ganados; `record`, el mejor
+     * `pico` (log10 de lo que multiplicó el tiempo soltado: cuenta para la medida, no se gasta), `gastado` y `niveles` de las tres mejoras. Para siempre: `rad` y `radTotal`, los Radianes para gastar y los ganados; `record`, el mejor
      * `total` ya cobrado; `cifras`, los decimales de π logrados (de ahí sale la geometría de la pila); `mejoras`, lo comprado con Radianes. */
-    vacio: { adentro: boolean; reloj: number; total: number; gastado: number; niveles: Record<MejoraAdentro, number>; rad: number; radTotal: number; record: number; cifras: number; mejoras: Record<MejoraVacio, number> } }
+    vacio: { adentro: boolean; reloj: number; total: number; pico: number; gastado: number; niveles: Record<MejoraAdentro, number>; rad: number; radTotal: number; record: number; cifras: number; mejoras: Record<MejoraVacio, number> } }
   /** Logros conseguidos que dan algo (recompensas.ts). Ningún reinicio los toca; al cargar salen de `Partida.logros`. */
   logros: string[]
   tiempoTotal: number
@@ -139,7 +141,7 @@ export const AUTOS_BETA = ['red', 'estratos_perm', 'estratos_pres', 'termostato'
 /** Todos los interruptores, en el orden del panel. `escarcha`: romperla (Deshielo); `escarcha_mejoras`: Deshielo automático (fuego);
  * `fundicion`: la Fundición automática (Memoria eterna); `colapso`: el Colapso automático (Capa 4: lo da el Cromo);
  * `orbitas` y `vacio`: los planetas se acomodan solos y el Vacío compra solo sus mejoras de adentro (Capa 4: los da el Argón). */
-export const AUTOS = [...COMPRAS_AUTO, 'compresion_auto', 'infinito', 'escarcha', 'escarcha_mejoras', 'fundicion', 'colapso', 'orbitas', 'vacio', ...AUTOS_BETA]
+export const AUTOS = [...COMPRAS_AUTO, 'compresion_auto', 'infinito', 'escarcha', 'escarcha_mejoras', 'fundicion', 'colapso', 'orbitas', 'vacio', 'suelta', ...AUTOS_BETA]
 export type MejoraEscarcha = 'crecimiento' | 'brillo' | 'umbral'
 export type MejoraHorno = keyof typeof CFG3.horno.mejoras
 export type CompraEsquirla = 'geoda'
@@ -188,7 +190,8 @@ export const estadoInicial =(): State => ({
   estrella: { encendida: false, colapsos: 0, masa: 0, masaTotal: 0, elementos: 0, fusion: 0, tRecord: 0, tVuelta: 0,
     neb: 0, nebulosa: { condensacion: 0, brillo: 0, acrecion: 0 }, telescopio: { espejo: 0, placa: 0 }, estelar: [], tipo: 'supergigante', tipoProximo: 'supergigante', brasasAntes: 0,
     orbitas: porPlaneta({ xp: 0, radio: CFG4.planetas.radio_inicial }), hereda: porPlaneta(0), cometa: 0, gemelo: 'cauce',
-    vacio: { adentro: false, reloj: 0, total: 0, gastado: 0, niveles: { granos: 0, seguido: 0, lugar: 0 }, rad: 0, radTotal: 0, record: 0, cifras: 0, mejoras: { fuerza: 0, redondeo: 0 } } },
+    espacio: { reloj: 0, guardado: 0, niveles: { pozo_dura: 0, pozo_recarga: 0, pozo_fuerza: 0, luz: 0, tiempo: 0, suelta: 0 } },
+    vacio: { adentro: false, reloj: 0, total: 0, pico: 0, gastado: 0, niveles: { granos: 0, seguido: 0, lugar: 0 }, rad: 0, radTotal: 0, record: 0, cifras: 0, mejoras: { fuerza: 0, redondeo: 0 } } },
   logros: [],
   tiempoTotal: 0,
   tiempoInfinito: 0,

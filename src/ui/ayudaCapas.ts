@@ -1,7 +1,7 @@
 // La Ayuda por capas (ComoFunciona.svelte): una entrada por mecánica, con su desbloqueo. Los textos están en
 // strings (txt.ayuda.m) y los números salen de config y del núcleo (`valores`): nada de balance escrito acá.
 import {
-  AUTOS_BETA, CFG1, CFG2, CFG3, CFG4, CARGAS, ELEMENTOS, geometria, hayVacio, proximoElemento, tMinima, tNucleoActual, tNucleoRecord, COMPRAS_ESQUIRLAS, HITOS, DEFECTOS, DEFECTOS_11, ESTRATOS, MEJORAS_HORNO, MUTACIONES, NIVEL_MAX_RED,
+  AUTOS_BETA, CFG1, CFG2, CFG3, CFG4, CARGAS, ELEMENTOS, geometria, canalEspacio, fuerzaPozo, hayLuz, hayPozo, hayTiempo, hayVacio, pozoSiempre, pulsoPozo, techoTiempo, proximoElemento, tMinima, tNucleoActual, tNucleoRecord, COMPRAS_ESQUIRLAS, HITOS, DEFECTOS, DEFECTOS_11, ESTRATOS, MEJORAS_HORNO, MUTACIONES, NIVEL_MAX_RED,
   NODOS, NODOS_FUEGO, POR_MEMORIA, SECTORES, TIPOS, baseAnillo, hayEstratos, hitoColor, hitoCristales, ignicion,
   bono, infinitoRoto, metaLog10, precioFuego, puedeFundir, topeHoras, umbralDe, tieneFuego, BIFURCACIONES, LISTA_HITOS, proximoHito, hayEstelar, hayNebulosa, hayCometa, hayResonancias, planetas, polvo, resonancias, resonanciaX, type State,
 } from '../core'
@@ -93,6 +93,9 @@ export const MECANICAS: Mecanica[] = [
   { id: 'vacio', capa: 'vacio', abierta: hayVacio, cubre: ['vacio', 'auto:vacio'] },
   { id: 'pi', capa: 'vacio', abierta: hayVacio, cubre: ['pi', 'radianes'] },
   { id: 'geometrias', capa: 'vacio', abierta: hayVacio, cubre: ['geometrias'] },
+  { id: 'pozo', capa: 'vacio', abierta: hayPozo, cubre: ['pozo'] },
+  { id: 'luz', capa: 'vacio', abierta: hayLuz, cubre: ['luz'] },
+  { id: 'tiempo', capa: 'vacio', abierta: hayTiempo, cubre: ['tiempo', 'auto:suelta'] },
   { id: 'resonancias', capa: 'vacio', abierta: hayResonancias, cubre: ['resonancias'] },
   { id: 'cometa', capa: 'vacio', abierta: hayCometa, cubre: ['cometa'] },
 ]
@@ -199,6 +202,10 @@ export function valores(s: State): Record<string, string> {
     vacioExp: d(CFG4.vacio.exponente), vacioMax: d(CFG4.vacio.adentro.max), vacioCifra: d(CFG4.vacio.ordenes_por_cifra), cifrasHay: d(s.estrella.vacio.cifras),
     radHay: d(s.estrella.vacio.radTotal, 0), radT: d(CFG4.vacio.afuera.T), radFus: d(CFG4.vacio.afuera.fus), geoNombre2: txt.vacio.pi.geometrias[geometria(s)],
     geoLista: lista(txt.vacio.pi.geometrias.map((g, i) => `${g} ×${d(CFG4.geometrias.multiplicador[i])}`)), geoExtra: d(CFG4.geometrias.digito_extra_x),
+    pozoCiclo: pozoSiempre(s) ? txt.vacio.espacio.siempre : txt.vacio.espacio.ciclo(txt.reloj(pulsoPozo(s).dura), txt.reloj(pulsoPozo(s).dura + pulsoPozo(s).recarga)),
+    pozoT: d(10 ** (CFG4.pozo.canales.T * fuerzaPozo(s)), 2), pozoFus: d(10 ** (CFG4.pozo.canales.fus * fuerzaPozo(s)), 2),
+    luzT: d(10 ** canalEspacio(s, 'T').luz, 2), luzPaso: d(10 ** CFG4.luz.canales.T, 2),
+    tiempoHay: txt.reloj(s.estrella.espacio.guardado), tiempoTecho: txt.reloj(techoTiempo(s)), tiempoCifra: txt.reloj(CFG4.tiempo.s_por_cifra),
   }
 }
 

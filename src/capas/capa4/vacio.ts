@@ -3,6 +3,7 @@
 // tick.ts: afuera no corre nada mientras estás adentro, los Radianes pagan solo la diferencia con tu récord, lo comprado adentro se pierde al
 // salir, y cerrar el juego adentro es salir.
 import { tieneElemento } from '../../core/elementos'
+import { hayTiempo, picoDe, techoTiempo } from '../../core/espacio'
 import { canal } from '../../core/gravedad'
 import type { State } from '../../core/state'
 import { autoActivo } from '../capa1/compress'
@@ -40,7 +41,7 @@ export function comprarAdentro(s: State, k: MejoraAdentro): State {
   return conVacio(s, { gastado: v.gastado + 10 ** costoAdentroLog10(k, v.niveles[k]), niveles: { ...v.niveles, [k]: v.niveles[k] + 1 } })
 }
 
-const AFUERA = { adentro: false, reloj: 0, total: 0, gastado: 0, niveles: { granos: 0, seguido: 0, lugar: 0 } }
+const AFUERA = { adentro: false, reloj: 0, total: 0, pico: 0, gastado: 0, niveles: { granos: 0, seguido: 0, lugar: 0 } }
 export const entrarVacio = (s: State): State => (hayVacio(s) && !enVacio(s) ? conVacio(s, { ...AFUERA, adentro: true }) : s)
 
 /** dt segundos adentro: lo único que corre (tick.ts). La energía crece como (1 + reloj / tau0)^a, así que da lo mismo en pasos chicos o en uno. */
@@ -48,6 +49,7 @@ export function avanzarVacio(s: State, dt: number): State {
   const v = s.estrella.vacio, D = V.adentro
   const a = (fuerzaVacio(s) / L(600)) * (1 + D.lugar.suma * v.niveles.lugar), reloj = v.reloj + dt * (1 + D.seguido.suma * v.niveles.seguido)
   s = conVacio(s, { reloj, total: suma(v.total, v.niveles.granos * Math.log10(D.granos.x) + resta(a * L(reloj), a * L(v.reloj))) })
+  if (autoActivo(s, 'suelta') && convieneSoltar(s)) s = soltarTiempo(s)
   if (!autoActivo(s, 'vacio')) return s
   // Argón: compra solo, lo más barato primero.
   for (;;) {
@@ -57,11 +59,30 @@ export function avanzarVacio(s: State, dt: number): State {
   }
 }
 
+// ---------- el tiempo guardado ----------
+/** log10 de la energía que cuenta para π y los Radianes: la juntada, por el pico del tiempo soltado. Aparte de `total` a propósito: así da lo
+ * mismo soltar al entrar que al salir, y el pico no compra mejoras de adentro. */
+export const energiaVisita = (s: State) => s.estrella.vacio.total + s.estrella.vacio.pico
+export const puedeSoltar = (s: State) => enVacio(s) && hayTiempo(s) && s.estrella.espacio.guardado > 0
+/** Suelta todo lo guardado: un solo pico, de un decimal como mucho. Adentro no se junta más tiempo, así que hay uno por visita. */
+export function soltarTiempo(s: State): State {
+  if (!puedeSoltar(s)) return s
+  const e = s.estrella
+  return conVacio({ ...s, estrella: { ...e, espacio: { ...e.espacio, guardado: 0 } } }, { pico: Math.min(V.ordenes_por_cifra, e.vacio.pico + picoDe(e.espacio.guardado)) })
+}
+/** El mejor momento, para la suelta automática: cuando el pico completa un decimal que la pila sola no mide, o con el techo lleno (esperar ya
+ * no suma) si alcanza para superar tu mejor visita. */
+export function convieneSoltar(s: State) {
+  if (!puedeSoltar(s)) return false
+  const { cifras, record } = s.estrella.vacio, g = s.estrella.espacio.guardado, ya = precisionPi(s), con = energiaVisita(s) + picoDe(g)
+  return (ya < cifras + 1 && ya + picoDe(g) / V.ordenes_por_cifra >= cifras + 1) || (g >= techoTiempo(s) && con > record)
+}
+
 // ---------- la medición de π y los Radianes ----------
 /** Cuántos decimales de π mide la pila, con fracción: la redondez de la geometría, el Redondeo y la energía de la visita. */
 export const precisionPi = (s: State) => {
   const v = s.estrella.vacio
-  return V.redondez[geometria(s)] + V.mejoras.redondeo.suma * v.mejoras.redondeo + v.total / V.ordenes_por_cifra
+  return V.redondez[geometria(s)] + V.mejoras.redondeo.suma * v.mejoras.redondeo + energiaVisita(s) / V.ordenes_por_cifra
 }
 /** Los que quedan si salís ahora: a lo sumo uno más por visita (la geometría nueva cambia la pila). */
 export const cifrasAlSalir = (s: State) => s.estrella.vacio.cifras + (enVacio(s) && precisionPi(s) >= s.estrella.vacio.cifras + 1 ? 1 : 0)
@@ -82,13 +103,13 @@ export function estimacionPi(s: State, cola = 4) {
 const radianesDe = (e: number) => (e > 0 ? V.rad_M * 10 ** (e / V.rad_ordenes) : 0)
 /** Lo que pagaría salir ahora: solo lo que supera a la mejor visita de la partida. */
 export const radianesAlSalir = (s: State) => {
-  const { total, record } = s.estrella.vacio
+  const { record } = s.estrella.vacio, total = energiaVisita(s)
   return total > record ? (radianesDe(total) - radianesDe(record)) * (tieneElemento(s, 'S') ? V.azufre_rad_x : 1) * (1 + (s.estrella.estelar.includes('defectos') ? CFG4.estelar.nodos.defectos.x! : 0)) : 0
 }
 export function salirVacio(s: State): State {
   if (!enVacio(s)) return s
   const v = s.estrella.vacio, gana = radianesAlSalir(s)
-  return conVacio(s, { ...AFUERA, rad: v.rad + gana, radTotal: v.radTotal + gana, record: Math.max(v.record, v.total), cifras: cifrasAlSalir(s) })
+  return conVacio(s, { ...AFUERA, rad: v.rad + gana, radTotal: v.radTotal + gana, record: Math.max(v.record, energiaVisita(s)), cifras: cifrasAlSalir(s) })
 }
 
 // ---------- afuera ----------

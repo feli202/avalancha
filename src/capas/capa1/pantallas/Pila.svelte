@@ -2,7 +2,7 @@
   // La pila ocupa toda la ventana, detrás de la interfaz. Clic, toque o barra espaciadora = Puñado.
   import { onMount } from 'svelte'
   import { Tween } from 'svelte/motion'
-  import { CFG1, CFG3, anillos, bono, fatigaLog10, pareja, reglaCalor, caudal, densidad, enfriando, escarchaActiva, golpeCalor, tEquilibrio, puntoRuptura, multAnillos, multColor, punado, type DefectoId } from '../../../core'
+  import { CFG1, CFG3, anillos, bono, fatigaLog10, pareja, reglaCalor, canalEspacio, caudal, densidad, enfriando, escarchaActiva, estadoPozo, hayLuz, hayPozo, pozoActivo, golpeCalor, tEquilibrio, puntoRuptura, multAnillos, multColor, punado, type DefectoId } from '../../../core'
   import { ALTURA_DE_COLOR, COLOR_CSS, PilaVisual, brillo } from '../render/pilaVisual'
 import { SKIN_DEFECTO } from '../render/lienzo'
   import { txt } from '../../../strings'
@@ -70,6 +70,12 @@ import { SKIN_DEFECTO } from '../render/lienzo'
   let sinWebGL = $state(false)
   const comp = $derived(progresoCompresion(juego.s))
   const ra = $derived(juego.radioPila + ANILLO_SEP)
+  /** El aro del Pozo gravitatorio (Capa 4), por afuera del de Compresión: se vacía con el pulso y se llena con la recarga. */
+  const pulso = $derived.by(() => {
+    if (!hayPozo(juego.s)) return null
+    const { activo, falta, dura, recarga } = estadoPozo(juego.s)
+    return { activo, p: !recarga ? 1 : activo ? falta / dura : 1 - falta / recarga }
+  })
   // Textos flotantes y anillos (SPEC 6.2). Animaciones de CSS (transform y opacidad): no pasan por el hilo principal.
   type Efecto = {
     id: number; texto?: string; anillo?: { r: number; color: string }; ola?: { r: number; color: string }
@@ -141,6 +147,8 @@ import { SKIN_DEFECTO } from '../render/lienzo'
     soltar()
   }
 
+  const LUZ = 80 // celdas por segundo que recorre una avalancha con la Velocidad de la luz sin mejorar; sube lo mismo que lo que calienta (solo se ve)
+  const hundido = new Tween(0) // el Pozo gravitatorio: cuánto está hundido el centro (0..1)
   const frio = new Tween(0) // Enfriar: la pila escarchada (0..1)
   onMount(() => {
     const pila = new PilaVisual(canvas)
@@ -206,6 +214,9 @@ import { SKIN_DEFECTO } from '../render/lienzo'
       frio.set(enfriando(juego.s) ? 0.35 + 0.65 * hondo : 0, { duration: quieto() ? 0 : 1500 })
     })
     $effect(() => void (pila.frio = Math.round(100 * frio.current) / 100))
+    $effect(() => void hundido.set(pozoActivo(juego.s) ? 1 : 0, { duration: quieto() ? 0 : 1400 }))
+    $effect(() => void (pila.pozo = Math.round(100 * hundido.current) / 100))
+    $effect(() => void (pila.luz = hayLuz(juego.s) ? LUZ * 10 ** canalEspacio(juego.s, 'T').luz : 0))
     $effect(() => void (pila.radioMax = radioMax || Infinity))
     $effect(() => void (pila.acercar = juego.zoom))
     canvas.addEventListener('wheel', rueda, { passive: false })
@@ -374,6 +385,13 @@ import { SKIN_DEFECTO } from '../render/lienzo'
         <circle class="arco" r={ra} pathLength="1" stroke-dashoffset={1 - comp.p} />
       </svg>
     {/if}
+    {#if pulso}
+      {@const rp = ra + 7}
+      <svg class="pulso" class:activo={pulso.activo} width={2 * rp + 8} height={2 * rp + 8} viewBox="{-rp - 4} {-rp - 4} {2 * rp + 8} {2 * rp + 8}">
+        <circle class="via" r={rp} />
+        <circle class="arco" r={rp} pathLength="1" stroke-dashoffset={1 - pulso.p} />
+      </svg>
+    {/if}
     {#if juego.cinematica === 'fin'}
       <!-- C13, fin de la Capa 2: el hielo cubre la pila entera y se queda; se agrieta desde el centro y por las grietas
            sale un resplandor de brasas, como si hubiera calor debajo. Sin texto. -->
@@ -467,12 +485,15 @@ import { SKIN_DEFECTO } from '../render/lienzo'
   .implota.quieto .marco { animation: apagar 0.9s ease-in forwards; }
   .efectos { position: absolute; left: 50%; top: 50%; width: 0; height: 0; pointer-events: none; }
   .compresion { position: absolute; translate: -50% -50%; overflow: visible; transition: width 0.6s, height 0.6s; }
+  .pulso { position: absolute; translate: -50% -50%; overflow: visible; }
   circle { fill: none; stroke-width: 1.5; }
   .via { stroke: rgb(232 233 243 / 0.06); }
   .arco {
     stroke: rgb(232 233 243 / 0.7); stroke-dasharray: 1; rotate: -90deg; stroke-linecap: round;
     transition: stroke-dashoffset 0.3s linear, stroke 0.6s;
   }
+  .efectos .pulso .arco { stroke: var(--c4-linea, rgb(232 233 243 / 0.38)); filter: none; transition: stroke 0.9s; }
+  .efectos .pulso.activo .arco { stroke: var(--c4-estrella, #fff1e6); stroke-width: 3; }
   /* Se puede comprimir (.lista en App.svelte): brilla y late a la vez que el botón. */
   /* Late el svg entero (opacidad de un elemento: se compone sola); latiendo el circle, con su drop-shadow, se repintaba. */
   :global(.lista) .arco { stroke: var(--tinta); filter: drop-shadow(0 0 5px rgb(232 233 243 / 0.8)); }

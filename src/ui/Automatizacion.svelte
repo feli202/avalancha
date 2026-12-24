@@ -33,7 +33,7 @@
     estratos_perm: 'var(--hielo)', estratos_pres: 'var(--acento, var(--ambar))', // la gema de hielo y la placa de prensa de la ficha
     termostato: 'var(--hielo)', // Enfriar
     lupa: '#ffd59a', // el vidrio
-    colapso: '#fff1e6', orbitas: '#fff1e6', vacio: '#fff1e6', // la estrella
+    colapso: '#fff1e6', orbitas: '#fff1e6', vacio: '#fff1e6', suelta: '#fff1e6', // la estrella
   }
 
   const beta = true // desde la 2.0 la Capa 3 es pública
@@ -201,6 +201,7 @@
                       <small class="nota">{#if !fusionInfinito(s)}{a.fundicionApenas} {/if}{a.fundicionDaria(txt.fuego.precio(brasasAlFundir(s)))}.{#if !fusionInfinito(s)} {a.fundicionMejora}{:else if fu.modo === 'multiplicar'}{' '}{a.fundicionNota(verFactor(fu.x))}{/if}</small>
                     {:else if si && k === 'orbitas'}<small class="nota">{a.orbitasNota}</small>
                     {:else if si && k === 'vacio'}<small class="nota">{a.vacioNota}</small>
+                    {:else if si && k === 'suelta'}<small class="nota">{a.sueltaNota}</small>
                     {:else if si && k === 'colapso'}
                       {@const co = s.automat.colapso}
                       <div class="modos" role="radiogroup" aria-label="{a.condicion} · {nombreAuto(k)}">
