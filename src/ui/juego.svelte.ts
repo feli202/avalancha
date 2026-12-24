@@ -1,5 +1,5 @@
 // Bucle del juego: lo único que conoce el tiempo real. La economía vive en src/core.
-import { CFG1, CFG3, ELEMENTOS, comprarElemento, elementoListo, proximoElemento, DEFECTOS, cargaActual, colapsar, entrarCapa4, puedeColapsar, abandonarDefecto, anillos, enDefecto, entrarDefecto, metaLog10, type DefectoId, autoDisponible, comprimir, conFoto, cristalesAlInfinito, campoInvalido, enInfinito, estadoInicial, logrosConPremio, infinitoRoto, fueraDeLineaPasos, finCapa2, hayEstratos, infinito, mutacionesDisponibles, hitoCristales, reliquiasPorInfinito, unaDeCada, tick, topeCristales, ultimaCompresion, umbralDe, umbralLog10, fundir, encenderFuego, relicarioFuego, inventarioLleno, TIPOS, puedeFundir, ignicion, tieneFuego, BIFURCACIONES, hayEstelar, hayNebulosa, type Ausencia, type State } from '../core'
+import { CFG1, CFG3, ELEMENTOS, comprarElemento, elementoListo, proximoElemento, DEFECTOS, cargaActual, colapsar, entrarCapa4, puedeColapsar, abandonarDefecto, anillos, enDefecto, entrarDefecto, metaLog10, type DefectoId, autoDisponible, comprimir, conFoto, cristalesAlInfinito, campoInvalido, enInfinito, estadoInicial, logrosConPremio, infinitoRoto, fueraDeLineaPasos, finCapa2, hayEstratos, infinito, mutacionesDisponibles, hitoCristales, reliquiasPorInfinito, unaDeCada, tick, topeCristales, ultimaCompresion, umbralDe, umbralLog10, fundir, encenderFuego, relicarioFuego, inventarioLleno, tiposReliquia, cometaCerca, hayCometa, hayResonancias, planetas, puedeFundir, ignicion, tieneFuego, BIFURCACIONES, hayEstelar, hayNebulosa, type Ausencia, type State } from '../core'
 import { almacenLocal, type Almacen } from '../guardado/almacen'
 import { cargar, copiarAntesDeCapa4, esBeta, guardar, type MarcaBeta, type Partida } from '../guardado/guardado'
 import { entrarBeta, volverDeBeta } from '../guardado/beta'
@@ -97,7 +97,7 @@ class Juego {
   /** La pantalla de Cristalización que se ve (Capas.svelte; la flecha "↓ Estratos" de la Arena la cambia). */
   pantalla = $state('red')
   /** El sistema de la Capa 4 que se ve (las pestañas de capas/capa4/pantallas/Cabecera.svelte). */
-  sistema = $state<'colapso' | 'elementos'>('colapso')
+  sistema = $state<'colapso' | 'elementos' | 'planetas'>('colapso')
   /** La cinemática que corre (Pila.svelte la dibuja): la del primer Infinito, la del fin de la Capa 2, la Fundición o la Ignición (Capa 3). */
   cinematica = $state<'' | 'infinito' | 'fin' | 'fundicion' | 'ignicion' | 'vacio' | 'colapso'>('')
   /** Lo que duran las de la Capa 4 (las dibuja Colapso.svelte): CORTA_MS sin movimiento. */
@@ -165,6 +165,7 @@ const arena = () => juego.capa === 'arena'
 const en = (p: string) => () => juego.capa === 'cristalizacion' && juego.pantalla === p
 const fundio = (s: State) => s.fuego.fundiciones > 0
 const enTabla = () => juego.capa === 'capa4' && juego.sistema === 'elementos'
+const enPlanetas = () => juego.capa === 'capa4' && juego.sistema === 'planetas'
 const conHidrogeno = (s: State) => s.estrella.elementos > 0
 export const GUIAS_C3: Record<string, { cuando: (s: State) => boolean; donde: () => boolean; ayuda: string }> = {
   c3_fundicion: { cuando: (s) => puedeFundir(s) || fundio(s), donde: arena, ayuda: 'fundicion' },
@@ -190,6 +191,9 @@ export const GUIAS_C3: Record<string, { cuando: (s: State) => boolean; donde: ()
   c4_piel: { cuando: (s) => s.estrella.encendida, donde: en('red'), ayuda: 'pieles' },
   c4_estelar: { cuando: hayEstelar, donde: en('red'), ayuda: 'constelacion' },
   c4_nebulosa: { cuando: hayNebulosa, donde: en('escarcha'), ayuda: 'nebulosa' },
+  c4_planetas: { cuando: (s) => planetas(s).length > 0, donde: enPlanetas, ayuda: 'planetas' },
+  c4_resonancias: { cuando: hayResonancias, donde: enPlanetas, ayuda: 'resonancias' },
+  c4_cometa: { cuando: hayCometa, donde: enPlanetas, ayuda: 'cometa' },
 }
 export const esGuiaCapa3 = (k: string) => k in GUIAS_C3
 
@@ -288,7 +292,7 @@ const reglaPorDefecto = (s: State) => JSON.stringify(s.relicario.regla) === JSON
 function reliquiaAutomatica(s: State, lleno: boolean) {
   // shortcut: toma el tipo de `ultimo`; con Engarces nv3 cuenta las dos como de ese tipo aunque la regla haya elegido dos distintos.
   // Relicario de fuego o Engarces nv4: una de cada tipo, sin regla ni nota; solo el aviso juntado (opcional en Ajustes).
-  if (relicarioFuego(s) || unaDeCada(s)) { for (const k of TIPOS) auto.reliquias[k] = (auto.reliquias[k] ?? 0) + 1; return }
+  if (relicarioFuego(s) || unaDeCada(s)) { for (const k of tiposReliquia(s)) auto.reliquias[k] = (auto.reliquias[k] ?? 0) + 1; return }
   const t = s.relicario.ultimo
   if (!t) return
   if (lleno) auto.lleno = t // tipoAutomatico priorizó el que fusiona: va en el aviso juntado
@@ -737,6 +741,7 @@ export function arrancar() {
     const colapso = s.estrella.colapsos > previo.estrella.colapsos, nuevo = s.estrella.elementos > previo.estrella.elementos
     if (nuevo) avisar('revelado', el.llegaste(nombre(s.estrella.elementos)))
     else if (elementoListo(s) && !elementoListo(previo)) avisar('revelado', el.fusionado(nombre(proximoElemento(s))))
+    if (cometaCerca(s) && !cometaCerca(previo)) avisar('revelado', txt.vacio.planetas.cometaAviso)
     if (colapso) { avisar('auto', el.colapsoSolo((s.estrella.masaTotal - previo.estrella.masaTotal).toLocaleString(txt.locale))); juego.saltos++ }
     previo = s
     if (Math.floor(s.tiempoTotal) !== Math.floor(juego.s.tiempoTotal)) juego.verHistorial++

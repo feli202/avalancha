@@ -2,7 +2,7 @@
 // dónde va lo que da, con el número de ahora y un toque que lleva a esa pantalla (Conexiones.svelte). Solo lecturas del núcleo.
 import Decimal from 'break_infinity.js'
 import {
-  TIPOS, aporteEscarcha, calorPila, tiroX, brasasAlFundir, cristalesAlInfinito, densidad, escarchaEterna, extraSector, hornoEncendido, nivelOptica,
+  tiposReliquia, aporteEscarcha, calorPila, tiroX, brasasAlFundir, cristalesAlInfinito, densidad, escarchaEterna, extraSector, hornoEncendido, nivelOptica,
   piezaAbierta, presion, produccion, refrigeranteX, relicarioFuego, reliquiasPorInfinito, sectorAbierto, templadoX, tieneFuego, vidrioPorSegundo, type Sector, type State,
 } from '../core'
 import { descargaPorSegundo } from '../capas/capa3/motorPagina'
@@ -10,7 +10,7 @@ import { txt } from '../strings'
 import { formato, formatoMult } from './formato'
 
 /** A dónde lleva el toque: una capa, una pantalla de la Cristalización y, en Estratos, directo al Horno. */
-export interface Destino { capa: 'arena' | 'motor' | 'cristalizacion'; pantalla?: string; horno?: boolean }
+export interface Destino { capa: 'arena' | 'motor' | 'cristalizacion' | 'capa4'; pantalla?: string; horno?: boolean }
 /** Una conexión: `id` (nombre y explicación en strings), su número de ahora (`valor`, a la vista: siempre con su unidad; `detalle`,
  * solo en el tooltip), el ícono (ICONOS o 'llama'), adónde lleva y si es del
  * lado frío (hielo) o caliente (fuego). */
@@ -37,7 +37,7 @@ export function conexiones(s: State, pantalla: string, horno = false): { entra: 
       const temple = templadoX(conRecocido) - 1, recocido = templadoX(s) - 1 - temple
       return {
         entra: [
-          { id: 'infinito', valor: t().reliquias(relicarioFuego(s) ? TIPOS.length : reliquiasPorInfinito(s)), icono: 'pila', ir: ARENA, frio: true },
+          { id: 'infinito', valor: t().reliquias(relicarioFuego(s) ? tiposReliquia(s).length : reliquiasPorInfinito(s)), icono: 'pila', ir: ARENA, frio: true },
           ...(tieneFuego(s, 'estratos') ? [{ id: 'recocido', valor: `+${formatoMult(recocido)}`, icono: 'estratos', ir: HORNO }] : []),
           ...(temple > 0 ? [{ id: 'temple', valor: `+${formatoMult(temple)}`, icono: 'temple', ir: MOTOR }] : []),
           ...sector(s, 'relicario'),
@@ -51,7 +51,8 @@ export function conexiones(s: State, pantalla: string, horno = false): { entra: 
         entra: [{ id: 'calor', valor: txt.fuego.kelvin(s.fuego.tAct), icono: 'llama', ir: MOTOR }, ...sector(s, 'estratos')],
         sale: [
           { id: 'vidrio', valor: t().porSeg(formato(vidrioPorSegundo(s))), icono: 'estratos', ir: HORNO },
-          { id: 'recocido', valor: x(templadoX(s)), icono: 'relicario', ir: { capa: 'cristalizacion', pantalla: 'relicario' }, frio: true },
+          tiposReliquia(s).length ? { id: 'recocido', valor: x(templadoX(s)), icono: 'relicario', ir: { capa: 'cristalizacion', pantalla: 'relicario' }, frio: true }
+            : { id: 'recocido_planetas', valor: x(templadoX(s)), icono: 'relicario', ir: { capa: 'capa4', pantalla: 'planetas' }, frio: true }, // Capa 4: ya no quedan reliquias
           ...(nivelOptica(s, 'lupa') ? [{ id: 'lupa', icono: 'lupa', ir: MOTOR }] : []),
         ],
       }

@@ -3,6 +3,7 @@
 // Sin la estrella encendida todo devuelve lo mismo que recibe: las partidas que no entraron a la Capa 4 no cambian.
 import Decimal from 'break_infinity.js'
 import { CFG4, type Canal, type Empuje } from '../capas/capa4/config'
+import { canalPlanetas } from './planetas'
 import type { State } from './state'
 
 /** Los ×10 de Masa solar total que cuentan para la Gravedad. */
@@ -15,8 +16,10 @@ export const canalCon = (masaTotal: number, c: Canal) => {
 type ConEstrella = Pick<State, 'estrella'>
 const NS = CFG4.estelar.nodos
 /** Lo que da cada fuente en un canal. Los niveles estelares suman un poco de Temperatura cada uno y, algunos, lo suyo: Capas estelares
- * (Estratos), Lluvia de meteoros (Cascada+) y Evolución estelar (Mutación+). La Nebulosa calienta el Núcleo (Brillo estelar). */
-export function fuentesCanal({ estrella: e }: ConEstrella, c: Empuje) {
+ * (Estratos), Lluvia de meteoros (Cascada+) y Evolución estelar (Mutación+). La Nebulosa calienta el Núcleo (Brillo estelar). Los
+ * planetas, sus resonancias y el Cometa: planetas.ts. */
+export function fuentesCanal(s: ConEstrella, c: Empuje) {
+  const e = s.estrella
   const nodo = (id: string) => (e.estelar.includes(id) ? NS[id].x! : 0)
   const estelar = c === 'T' ? CFG4.estelar.por_nodo * e.estelar.length
     : (c === 'fus' ? nodo('estratos') : c === 'calor' ? nodo('cascada_plus') : 0) + (e.estelar.includes('mutacion_plus') ? NS.mutacion_plus.tipos![e.tipo][c] ?? 0 : 0)
@@ -24,9 +27,10 @@ export function fuentesCanal({ estrella: e }: ConEstrella, c: Empuje) {
     gravedad: e.encendida && c in CFG4.gravedad ? canalCon(e.masaTotal, c as Canal) : 0,
     nebulosa: c === 'T' ? Math.log10(1 + CFG4.nebulosa.mejoras.brillo.canales.T * Math.sqrt(e.neb) * (1 + e.nebulosa.brillo)) : 0,
     estelar,
+    ...canalPlanetas(s, c),
   }
 }
-export const canal = (s: ConEstrella, c: Empuje) => { const f = fuentesCanal(s, c); return f.gravedad + f.nebulosa + f.estelar }
+export const canal = (s: ConEstrella, c: Empuje) => Object.values(fuentesCanal(s, c)).reduce((a, b) => a + b, 0)
 
 /** Horizonte de sucesos (Ruptura): los Cristales por segundo son los del último Infinito por esto (0 sin el nodo). */
 export const horizonteX = (s: ConEstrella) => (s.estrella.estelar.includes('ruptura') ? NS.ruptura.x! : 0)

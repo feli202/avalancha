@@ -1,7 +1,7 @@
 <script lang="ts">
   // La cabecera de las pantallas de la Capa 4: la Temperatura del Núcleo en grande, dos datos y las pestañas de los sistemas.
   import type { Snippet } from 'svelte'
-  import { compresionNucleo, puedeColapsar, puedeComprarElemento, tNucleo } from '../../../core'
+  import { compresionNucleo, planetas, puedeColapsar, puedeComprarElemento, tNucleo } from '../../../core'
   import { txt } from '../../../strings'
   import { juego } from '../../../ui/juego.svelte'
 
@@ -14,8 +14,9 @@
   const SISTEMAS = [
     ['colapso', 'M-7.5-4C-3.5-3.5-3.5 6 0 6S3.5-3.5 7.5-4M0 2.5m-2.6-2.5a2.6 2.6 0 1 0 5.2 0 2.6 2.6 0 1 0-5.2 0'],
     ['elementos', 'M-7-7h3.5V7H-7ZM3.5-7H7V7H3.5ZM-3.5 0h7M-3.5 7h7M0 0V7M-7-3.5h3.5M-7 0h3.5M-7 3.5H7M3.5-3.5H7M3.5 0H7'],
+    ['planetas', 'M0 0m-1.6 0a1.6 1.6 0 1 0 3.2 0 1.6 1.6 0 1 0-3.2 0M0 0m-7 0a7 7 0 1 0 14 0 7 7 0 1 0-14 0M0 0m-4.3 0a4.3 4.3 0 1 0 8.6 0 4.3 4.3 0 1 0-8.6 0'],
   ] as const
-  const punto = $derived({ colapso: puedeColapsar(s), elementos: puedeComprarElemento(s) || !juego.vistos.c4_tabla })
+  const punto = $derived({ colapso: puedeColapsar(s), elementos: puedeComprarElemento(s) || !juego.vistos.c4_tabla, planetas: !juego.vistos.c4_planetas })
 </script>
 
 <header>
@@ -26,7 +27,7 @@
   <div class="fila">
   {#if s.estrella.elementos}
     <nav class="pestanas-hielo" aria-label={v.sistemas}>
-      {#each SISTEMAS as [id, d]}
+      {#each SISTEMAS.filter(([id]) => id !== 'planetas' || planetas(s).length) as [id, d] (id)}
         <button aria-current={juego.sistema === id ? 'page' : undefined} onclick={() => (juego.sistema = id)}>
           <svg viewBox="-8 -8 16 16" aria-hidden="true"><path {d} /></svg><span class="nombre">{v.pantallas[id]}</span>{#if punto[id] && juego.sistema !== id}<i></i>{/if}
         </button>

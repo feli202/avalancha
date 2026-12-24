@@ -27,13 +27,16 @@
   import RelicarioResumen from '../capas/capa2/pantallas/RelicarioResumen.svelte'
   import Colapso from '../capas/capa4/pantallas/Colapso.svelte'
   import Elementos from '../capas/capa4/pantallas/Elementos.svelte'
+  import Planetas from '../capas/capa4/pantallas/Planetas.svelte'
   import Entrada from '../capas/capa4/pantallas/Entrada.svelte'
   import { css, cuerpoNegro } from '../capas/capa4/render/color'
   import { esBeta } from '../guardado/guardado'
-  import { CFG3, cristalesPorSegundo, etapaMotor, hitoCristales, horizonteX, ignicion, puedeColapsar, puedeComprarElemento, relicarioResumen, tNucleo } from '../core'
+  import { CFG3, cristalesPorSegundo, etapaMotor, hitoCristales, horizonteX, ignicion, planetas, puedeColapsar, puedeComprarElemento, relicarioResumen, tNucleo, tiposReliquia } from '../core'
 
-  const PANTALLAS = ['relicario', 'red', 'estratos', 'defectos', 'escarcha']
   const s = $derived(juego.s)
+  // Capa 4: con los tres tipos hechos planetas ya no hay reliquias.
+  const PANTALLAS = $derived([...(tiposReliquia(s).length ? ['relicario'] : []), 'red', 'estratos', 'defectos', 'escarcha'])
+  $effect(() => { if (!PANTALLAS.includes(juego.pantalla)) juego.pantalla = 'red' })
   // Capa 3 (beta): el Motor de Brasas, desde la primera Fundición. Con él, la barra queda aunque la vuelta no tenga Infinitos.
   const motor = $derived(etapaMotor(s) > 0)
   /** La estrella se está encogiendo: la pantalla del Colapso anima y la barra no se toca. */
@@ -136,7 +139,7 @@
         </div>
       </main>
     {:else if juego.capa === 'capa4' && s.estrella.encendida}
-      {#if juego.sistema === 'elementos' && s.estrella.elementos}<Elementos />{:else}<Colapso />{/if}
+      {#if juego.sistema === 'elementos' && s.estrella.elementos}<Elementos />{:else if juego.sistema === 'planetas' && planetas(s).length}<Planetas />{:else}<Colapso />{/if}
     {:else if juego.capa === 'capa4'}
       <!-- Capa 3, fase 10: después de la Ignición, un círculo de plasma detrás de la placa. En la beta, la entrada a la Capa 4. -->
       <main class="proxima plasma">
@@ -195,7 +198,7 @@
             <circle cy="3.4" r="5" fill="var(--c)" /><path d="M-1.6 0.4h3.2v1.4h1.4v3.2h-1.4v1.4h-3.2v-1.4h-1.4v-3.2h1.4Z" fill="#fff" opacity="0.85" />
           </svg>
           <span>{txt.capas.capa4}</span>
-          {#if puedeColapsar(s) || puedeComprarElemento(s) || (s.estrella.elementos && !juego.vistos.c4_tabla)}<i class="punto" title={puedeColapsar(s) ? txt.vacio.colapsar : txt.vacio.pantallas.elementos}></i>{/if}
+          {#if puedeColapsar(s) || puedeComprarElemento(s) || (s.estrella.elementos && !juego.vistos.c4_tabla) || (planetas(s).length && !juego.vistos.c4_planetas)}<i class="punto" title={puedeColapsar(s) ? txt.vacio.colapsar : puedeComprarElemento(s) || !juego.vistos.c4_tabla ? txt.vacio.pantallas.elementos : txt.vacio.pantallas.planetas}></i>{/if}
         </button>
       {:else if juego.vistos.capa4}
         <!-- Capa 3, fase 10: la Capa 4 como silueta, un círculo oscuro con el borde apenas encendido de plasma. -->

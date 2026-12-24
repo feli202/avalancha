@@ -24,11 +24,11 @@
 
 ### Cómo está hecho (prompt 6, beta)
 
-- **Nivel estelar** (`src/capas/capa4/estelar.ts`): pide el Carbono, el fuego del nodo y Masa solar; queda para siempre. **Funcionan 5 de los 7**: Horizonte de sucesos, Capas estelares, Lluvia de meteoros, Evolución estelar y Memoria cósmica. Sistema planetario espera a los planetas (prompt 7) y Anomalías, al Vacío (prompt 8). Esos dos y los otros 18 dicen "Próximamente" y no se venden.
+- **Nivel estelar** (`src/capas/capa4/estelar.ts`): pide el Carbono, el fuego del nodo y Masa solar; queda para siempre. **Funcionan 6 de los 7**: Horizonte de sucesos, Capas estelares, Lluvia de meteoros, Evolución estelar, Sistema planetario y Memoria cósmica. Anomalías espera al Vacío (prompt 8). Ese y los otros 18 dicen "Próximamente" y no se venden.
 - **Ojo:** el simulador sí compra los 25 y cuenta el ×1,035 de cada uno. Hasta que existan todos, el juego va un poco más lento que la tabla de `ritmo.md`.
 - **Evolución estelar:** enana (el Núcleo fusiona ×1,58), gigante (las avalanchas calientan ×2), supergigante (cada Colapso da ×1,58 Masa solar, la de inicio). Se elige en la ficha de Mutación+ y vale desde el próximo Colapso.
 - **Lluvia de meteoros** suma calor a las avalanchas; que empiecen en varios puntos a la vez no se dibuja todavía.
-- **Nebulosa** (`nebulosa.ts`): crece por horas, también fuera de línea, y ningún Colapso la reinicia. Enfriar la acelera ×2. Ya calienta el Núcleo; el Polvo se junta pero no hace nada hasta que haya planetas, y Acreción espera lo mismo.
+- **Nebulosa** (`nebulosa.ts`): crece por horas, también fuera de línea, y ningún Colapso la reinicia. Enfriar la acelera ×2. Calienta el Núcleo; el Polvo acelera a los planetas y Acreción sube lo que le dan a la fusión y a la Temperatura (prompt 7).
 - **Telescopio** (Silicio): Espejo, más Polvo (+0,25 por nivel), y Placa fotográfica, la Nebulosa crece más rápido (+0,2 por nivel). Se pagan con Vidrio.
 - **Horizonte de sucesos** no corre fuera de línea, igual que el hito de 3.000 K.
 - Tests: `tests/capa4_sistemas.test.ts` y, contra el simulador, `tests/capa4_sim.test.ts`.

@@ -27,7 +27,7 @@ describe('nivel estelar (Carbono)', () => {
   })
   it('los que todavía no tienen efecto no se venden', () => {
     const ya = Object.keys(NODOS).filter((id) => !estelarProximamente(id))
-    expect(ya.sort()).toEqual(['cascada_plus', 'estratos', 'memoria', 'mutacion_plus', 'ruptura'])
+    expect(ya.sort()).toEqual(['cascada_plus', 'engarces', 'estratos', 'memoria', 'mutacion_plus', 'ruptura'])
     for (const id of Object.keys(NODOS)) if (!ya.includes(id)) expect(comprarEstelar(rico, id)).toBe(rico)
   })
   it('cada uno calienta el Núcleo y algunos empujan lo suyo; quedan después de colapsar', () => {
@@ -67,9 +67,9 @@ describe('Nebulosa (Boro) y Telescopio (Silicio)', () => {
     expect(polvo(s)).toBeGreaterThan(0)
     expect(colapsar(s).estrella.neb).toBeCloseTo(1)
   })
-  it('las mejoras se pagan con Vidrio; Acreción espera a los planetas y el Telescopio, al Silicio', () => {
+  it('las mejoras se pagan con Vidrio; el Telescopio espera al Silicio', () => {
     const s = con({ elementos: 5, neb: 4 }, { fuego: fuego({ vidrio: V }) })
-    expect(MEJORAS_NEBULOSA.filter((k) => puedeComprarNebulosa(s, k))).toEqual(['condensacion', 'brillo'])
+    expect(MEJORAS_NEBULOSA.filter((k) => puedeComprarNebulosa(s, k))).toEqual(['condensacion', 'brillo', 'acrecion'])
     expect(puedeComprarNebulosa(s, 'espejo')).toBe(false)
     expect(puedeComprarNebulosa(con({ elementos: 14 }, { fuego: fuego({ vidrio: V }) }), 'espejo')).toBe(true)
     const justo = Decimal.pow10(costoNebulosaLog10('brillo', 0)), c = comprarNebulosa({ ...s, fuego: fuego({ vidrio: justo }) }, 'brillo')

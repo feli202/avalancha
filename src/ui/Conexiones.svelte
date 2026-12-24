@@ -18,7 +18,8 @@
   const lugar = (d: Destino) => { const k = d.horno ? 'horno' : (d.pantalla ?? d.capa); return lugarPiel(k, c.lugares[k]) }
   function ir(d: Destino) {
     juego.horno = !!d.horno
-    if (d.pantalla) juego.pantalla = d.pantalla
+    if (d.capa === 'capa4') juego.sistema = 'planetas'
+    else if (d.pantalla) juego.pantalla = d.pantalla
     juego.capa = d.capa
   }
   /** Con la piel de la Capa 4, el calor es del Núcleo. */

@@ -1,6 +1,6 @@
 // Guardado (SPEC 8): la partida como JSON con versión. Puro: el almacenamiento entra como Almacen.
 import Decimal from 'break_infinity.js'
-import { cargas1, CFG1, campoInvalido, ESTRATOS, MUTACIONES, NIVEL_MAX_RED, redConFuego, espacios, estadoInicial, infinito, logrosConPremio, maxCascada, maxMutacion, ordenarDeFuego, ordenarResumen, devolverPulido, relicarioFuego, toparCristales, type State } from '../core'
+import { cargas1, CFG1, campoInvalido, ESTRATOS, MUTACIONES, NIVEL_MAX_RED, redConFuego, espacios, estadoInicial, infinito, logrosConPremio, maxCascada, maxMutacion, ordenarDeFuego, ordenarResumen, devolverPulido, reemplazarReliquias, relicarioFuego, toparCristales, type State } from '../core'
 import type { Almacen } from './almacen'
 import { leerFuego } from './lectores/fuego'
 import { leerAutomat } from './lectores/nucleo'
@@ -138,7 +138,7 @@ export function deserializar(texto: string): Partida {
     // Capa 3, fase 7: con el Relicario de fuego, el Relicario queda ordenado (migración de la regla y lo engarzado, sin perder poder).
     // Fallas: las partidas que ya la tenían reciben la carga 1 de los Defectos al cargar (cargas1).
     // Limpieza: el Pulido de reliquias se va (desde la primera Fundición) y devuelve sus Esquirlas (las gastadas desde que se cuentan).
-    estado: cargas1(deCapa1 && estado.infinitos > 0 ? infinito({ ...estado, infinitos: 0 }) : relicarioFuego(estado) ? ordenarDeFuego(devolverPulido(estado)) : ordenarResumen(devolverPulido(estado))),
+    estado: cargas1(deCapa1 && estado.infinitos > 0 ? infinito({ ...estado, infinitos: 0 }) : reemplazarReliquias(relicarioFuego(estado) ? ordenarDeFuego(devolverPulido(estado)) : ordenarResumen(devolverPulido(estado)))), // Capa 4: las reliquias de las partidas beta que ya tenían planetas
     guardadoEn: d.guardadoEn,
     vistos: d.vistos,
     record: d.record,

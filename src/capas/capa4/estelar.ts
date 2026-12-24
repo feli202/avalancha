@@ -13,7 +13,7 @@ export const costoEstelar = (id: string) => NODOS_ESTELARES[id].costo
 /** Sin efecto propio definido, o de un sistema que todavía no está. */
 export const estelarProximamente = (id: string) => {
   const q = NODOS_ESTELARES[id]
-  return !sistemaHecho(q.sistema) || (q.x === undefined && !q.tipos)
+  return !sistemaHecho(q.sistema) || (q.x === undefined && !q.tipos && !q.sistema)
 }
 /** Pide el nivel de fuego del nodo, como la llama pide el nv4. */
 export const puedeComprarEstelar = (s: State, id: string) =>

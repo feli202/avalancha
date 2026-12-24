@@ -7,7 +7,7 @@
   // Aparecen los que el jugador tiene, más el siguiente de la capa como silueta. Pantalla fija: solo scrollea cada lista.
   import { flip } from 'svelte/animate'
   import {
-    AUTOS_BETA, CFG1, CFG3, COMPRAS_AUTO, limitarTermostato, HITOS, MODOS, brasasAlFundir, esquirlasAlRomper, cristalesAlInfinito, encenderTodo, fusionAutomatica, fusionInfinito, infinitoRoto, relicarioFuego,
+    AUTOS_BETA, CFG1, CFG3, COMPRAS_AUTO, limitarTermostato, HITOS, MODOS, brasasAlFundir, esquirlasAlRomper, cristalesAlInfinito, encenderTodo, esPlaneta, fusionAutomatica, fusionInfinito, infinitoRoto, relicarioFuego,
     type Automat, type Cantidad, type Hito, type Regla,
   } from '../core'
   import { txt } from '../strings'
@@ -33,7 +33,7 @@
     estratos_perm: 'var(--hielo)', estratos_pres: 'var(--acento, var(--ambar))', // la gema de hielo y la placa de prensa de la ficha
     termostato: 'var(--hielo)', // Enfriar
     lupa: '#ffd59a', // el vidrio
-    colapso: '#fff1e6', // la estrella
+    colapso: '#fff1e6', orbitas: '#fff1e6', // la estrella
   }
 
   const beta = true // desde la 2.0 la Capa 3 es pública
@@ -51,7 +51,9 @@
   const alternar = (k: string) => (juego.s = { ...juego.s, auto: { ...juego.s.auto, [k]: !juego.s.auto[k] } })
   const automat = (cambio: Partial<Automat>) => (juego.s = { ...juego.s, automat: { ...juego.s.automat, ...cambio } })
   const regla = (cambio: Partial<Regla>) => (juego.s = { ...juego.s, relicario: { ...juego.s.relicario, regla: { ...juego.s.relicario.regla, ...cambio } } })
-  const subir = (i: number) => { const o = [...s.relicario.regla.orden]; [o[i - 1], o[i]] = [o[i], o[i - 1]]; regla({ orden: o }) }
+  // Capa 4: los tipos que ya son planetas no se ordenan (quedan al final).
+  const orden = $derived(s.relicario.regla.orden.filter((t) => !esPlaneta(s, t)))
+  const subir = (i: number) => { const o = [...orden]; [o[i - 1], o[i]] = [o[i], o[i - 1]]; regla({ orden: [...o, ...s.relicario.regla.orden.filter((t) => esPlaneta(s, t))] }) }
   /** Un número de un campo: entero entre min y MAX_S; vacío o inválido, el mínimo. */
   const num = (e: Event, min: number) => Math.min(MAX_S, Math.max(min, Math.floor(Number((e.currentTarget as HTMLInputElement).value)) || min))
   const nombreTipo = (t: string) => rr.tipos[t]?.[0] ?? t
@@ -115,7 +117,7 @@
                     </div>
                     {#if s.relicario.regla.modo === 'fijo' || s.relicario.regla.modo === 'prioridad'}
                       <ol class="orden" aria-label={rr.regla.orden}>
-                        {#each s.relicario.regla.orden as t, i (t)}
+                        {#each orden as t, i (t)}
                           <li animate:flip={{ duration: 200 }}><span class="ic"><IconoTipo tipo={t} /></span>{nombreTipo(t)}{#if i}<button onclick={() => subir(i)} aria-label={rr.regla.subir(nombreTipo(t))}>↑</button>{/if}</li>
                         {/each}
                       </ol>
@@ -197,6 +199,7 @@
                         {/if}
                       {/if}
                       <small class="nota">{#if !fusionInfinito(s)}{a.fundicionApenas} {/if}{a.fundicionDaria(txt.fuego.precio(brasasAlFundir(s)))}.{#if !fusionInfinito(s)} {a.fundicionMejora}{:else if fu.modo === 'multiplicar'}{' '}{a.fundicionNota(verFactor(fu.x))}{/if}</small>
+                    {:else if si && k === 'orbitas'}<small class="nota">{a.orbitasNota}</small>
                     {:else if si && k === 'colapso'}
                       {@const co = s.automat.colapso}
                       <div class="modos" role="radiogroup" aria-label="{a.condicion} · {nombreAuto(k)}">

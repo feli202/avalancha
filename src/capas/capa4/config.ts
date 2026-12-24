@@ -11,6 +11,8 @@ export const TIPOS_ESTRELLA = ['enana', 'gigante', 'supergigante'] as const
 export type TipoEstrella = (typeof TIPOS_ESTRELLA)[number]
 export type MejoraNebulosa = 'condensacion' | 'brillo' | 'acrecion'
 export type PiezaTelescopio = 'espejo' | 'placa'
+/** Un planeta por tipo de reliquia (core/planetas.ts); el cuarto es el Cometa, que no se acomoda. */
+export type Planeta = 'cauce' | 'cascada' | 'mutaciones'
 interface NodoEstelar { costo: number; x?: number; tipos?: Record<TipoEstrella, Partial<Record<Empuje, number>>>; sistema?: string }
 
 /** Lo que da un elemento (config: `elementos`). `sistema`: el efecto es de un sistema que el juego todavía no hace ("próximamente"). */
@@ -35,6 +37,11 @@ export interface Config4 {
     mejoras: { condensacion: { c0: number; paso: number; x: number; sistema?: string }; brillo: { c0: number; paso: number; canales: { T: number }; sistema?: string }; acrecion: { c0: number; paso: number; x: number; sistema?: string } }
   }
   estelar: { por_nodo: number; nodos: Record<string, NodoEstelar> }
+  /** Radios en UA; canales en log10. */
+  planetas: {
+    radio_inicial: number; radio_min: number; radio_max: number; costo_orbita: number; tolerancia: number; resonancia_x: number; resonancia_canales: Record<string, number>; titanio_x: number
+    nivel_k: number; nivel_exp: number; nivel_reliquia: number; canales: Record<string, number>; cometa: { cada_min: number; dura_min: number; canales: Record<string, number> }
+  }
 }
 
 export const CFG4 = crudo as unknown as Config4

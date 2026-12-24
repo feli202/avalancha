@@ -2,6 +2,7 @@
 // (nebulosa) y comprar4 de balance/sim_capa4.py. Lo que calienta la Nebulosa está en core/gravedad.ts (canal T).
 import Decimal from 'break_infinity.js'
 import { tieneElemento } from '../../core/elementos'
+import { planetas } from '../../core/planetas'
 import type { State } from '../../core/state'
 import { enfriando } from '../capa3/fuego'
 import { CFG4, type MejoraNebulosa, type PiezaTelescopio } from './config'
@@ -18,10 +19,13 @@ const esPieza = (k: CompraNebulosa): k is PiezaTelescopio => k in N.telescopio
 /** Horas de Nebulosa que junta por hora: la placa la hace crecer más rápido y enfriar, el doble. */
 export const ritmoNebulosa = (s: State) =>
   N.crece * (1 + N.telescopio.placa.x * s.estrella.telescopio.placa) * (1 + (enfriando(s) ? N.enfriar_x : 0))
-/** Polvo: lo que acelera a los planetas (velocidad × (1 + Polvo)).
- * shortcut: sin el factor del espacio (órbita media ^0,5), que llega con los planetas (prompt 7). */
-export const polvo = (s: State) =>
-  N.polvo * Math.sqrt(s.estrella.neb) * (1 + N.mejoras.condensacion.x * s.estrella.nebulosa.condensacion) * (1 + N.telescopio.espejo.x * s.estrella.telescopio.espejo)
+/** Polvo: lo que acelera a los planetas (velocidad × (1 + Polvo)). Las órbitas lejanas le dejan más espacio: cuenta el radio medio. */
+export function polvo(s: State) {
+  const ps = planetas(s)
+  if (!ps.length) return 0
+  const espacio = (ps.reduce((r, p) => r + s.estrella.orbitas[p].radio, 0) / ps.length) ** N.espacio_exp
+  return N.polvo * espacio * Math.sqrt(s.estrella.neb) * (1 + N.mejoras.condensacion.x * s.estrella.nebulosa.condensacion) * (1 + N.telescopio.espejo.x * s.estrella.telescopio.espejo)
+}
 
 export const nivelNebulosa = (s: State, k: CompraNebulosa) => (esPieza(k) ? s.estrella.telescopio[k] : s.estrella.nebulosa[k])
 export const costoNebulosaLog10 = (k: CompraNebulosa, nivel: number) => {

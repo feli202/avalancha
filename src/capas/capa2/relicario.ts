@@ -7,11 +7,14 @@ import { efectoRed } from './red'
 import { enVidrio } from './defectos'
 import { CFG3 } from '../capa3/config'
 import { comprarFuego, extraSector, templadoX, tieneFuego } from '../capa3/fuego'
+import { esPlaneta, nivelReliquia } from '../../core/planetas'
 import { bono } from '../../core/recompensas'
 import type { Pieza, Regla, State } from '../../core/state'
 
 const R = CFG2.relicario
 export const TIPOS: string[] = R.tipos
+/** Los tipos que todavía dan reliquias: en la Capa 4 cada planeta reemplaza a la del suyo. */
+export const tiposReliquia = (s: State) => TIPOS.filter((t) => !esPlaneta(s, t))
 export const MODOS: Regla['modo'][] = ['completar', 'fijo', 'rotar', 'subir', 'prioridad']
 
 /** Escalera: el color (0 Ámbar … 3 Violeta) y cuántas vueltas lleva (el "+1"). */
@@ -162,14 +165,15 @@ const ambar = (s: State, t: string) => s.relicario.piezas.filter((p) => p.tipo =
 /** El tipo que elige la regla automática (bloque 8). En empate gana el primero del orden de la regla. */
 export function tipoAutomatico(s: State): string {
   const { regla, ultimo } = s.relicario
-  const orden = [...regla.orden.filter((t) => TIPOS.includes(t)), ...TIPOS.filter((t) => !regla.orden.includes(t))]
+  const tipos = tiposReliquia(s)
+  const orden = [...regla.orden.filter((t) => tipos.includes(t)), ...tipos.filter((t) => !regla.orden.includes(t))]
   const menor = (f: (t: string) => number) => orden.reduce((a, b) => (f(b) < f(a) ? b : a))
   // Inventario lleno: primero el tipo cuya Ámbar completa tres (se fusiona y hace lugar); si no hay, la regla.
   const fusiona = inventarioLleno(s) ? orden.find((t) => ambar(s, t) % 3 === 2) : undefined
   if (fusiona) return fusiona
   switch (regla.modo) {
     case 'fijo': return orden[0]
-    case 'rotar': return TIPOS[(TIPOS.indexOf(ultimo) + 1) % TIPOS.length]
+    case 'rotar': return tipos[(tipos.indexOf(ultimo) + 1) % tipos.length]
     // Al que le falte menos para la próxima fusión (3 Ámbar); en empate, el que tiene alguna engarzada.
     case 'completar': return menor((t) => (3 - (ambar(s, t) % 3)) * 2 - (mejorNivel(s, t, true) >= 0 ? 1 : 0))
     case 'subir': return menor((t) => mejorNivel(s, t, true))
@@ -184,7 +188,7 @@ export function tipoAutomatico(s: State): string {
  * Sin Infinito pendiente o con un tipo que no existe, el mismo estado. */
 export function elegir(s: State, t: string): State {
   const rel = s.relicario
-  if (!rel.pendiente || !TIPOS.includes(t)) return s
+  if (!rel.pendiente || !tiposReliquia(s).includes(t)) return s
   const p: Pieza = { id: nuevoId(s), tipo: t, nivel: 0, foto: rel.foto, inf: rel.pendiente }
   const faltan = Math.max(1, rel.faltan) - 1
   const sigue = faltan ? { faltan } : { pendiente: 0, faltan: 0, foto: '' }
@@ -202,12 +206,14 @@ export function elegir(s: State, t: string): State {
 /** Las reliquias del Infinito inf: quedan esperando su tipo (antes se elige sola la que quedara sin elegir); con Engarces nv4,
  * una de cada tipo ya elegida (pasa por elegir: fusión, espera y engarzar como siempre). */
 export function reliquiasDelInfinito(s: State, inf: number): State {
-  s = conRel(elegirSola(s), { pendiente: inf, faltan: reliquiasPorInfinito(s), foto: '' })
-  return unaDeCada(s) ? TIPOS.reduce((n, t) => elegir(n, t), s) : s
+  const tipos = tiposReliquia(s)
+  if (!tipos.length) return s // los tres son planetas
+  s = conRel(elegirSola(s), { pendiente: inf, faltan: Math.min(reliquiasPorInfinito(s), unaDeCada(s) ? tipos.length : Infinity), foto: '' })
+  return unaDeCada(s) ? tipos.reduce((n, t) => elegir(n, t), s) : s
 }
 /** Sin elegir a tiempo, o con Infinito automático: la regla, para cada reliquia que falte. */
 export function elegirSola(s: State): State {
-  for (let k = 0; s.relicario.pendiente && k < 4; k++) s = elegir(s, tipoAutomatico(s))
+  for (let k = 0; s.relicario.pendiente && tiposReliquia(s).length && k < 4; k++) s = elegir(s, tipoAutomatico(s))
   return s
 }
 
@@ -240,7 +246,7 @@ export function ordenarDeFuego(s: State): State {
 export function reliquiasDeFuego(s: State, inf: number, k = 1): State {
   let id = nuevoId(s)
   const nuevas: Pieza[] = []
-  for (const tipo of TIPOS)
+  for (const tipo of tiposReliquia(s))
     for (let c = Math.floor(k), nivel = 0; c > 0; c = Math.floor(c / 3), nivel++)
       for (let j = 0; j < c % 3; j++) nuevas.push({ id: id++, tipo, nivel, foto: '', inf })
   return nuevas.length ? ordenarDeFuego(conRel(s, { espera: [...s.relicario.espera, ...nuevas] })) : s
@@ -265,11 +271,16 @@ const POR_NIVEL: Record<string, number> = {
 }
 /** El efecto de una pieza del tipo y nivel dados. */
 export const efectoNivel = (t: string, nivel: number) => (nivel < 0 ? 0 : POR_NIVEL[t] * (nivel + 1))
+/** Los niveles de más de cada engarzada (Engaste de lava). */
+const mas = (s: State) => (lava(s) ? CFG3.red_fuego.engarces2.niveles : 0)
+/** Las engarzadas de un tipo como una sola pieza: el nivel que daría lo mismo (dos del mismo tipo se suman). −1 o menos, ninguna. */
+export const nivelEngarzado = (s: State, t: string) => equipadas(s).reduce((a, p) => a + (p.tipo === t ? p.nivel + 1 + mas(s) : 0), 0) - 1 - mas(s)
 /** El efecto de las engarzadas de un tipo: × Templado del Horno × sector Relicario del Motor × Relicario de fuego; con Engaste de lava, un nivel más. */
 export const efectoTipo = (s: State, t: string) => {
   if (enVidrio(s)) return 0
-  const mas = lava(s) ? CFG3.red_fuego.engarces2.niveles : 0
-  return templadoX(s) * extraSector(s, 'relicario') * fuegoRelX(s) * equipadas(s).reduce((a, p) => a + (p.tipo === t ? efectoNivel(t, p.nivel + mas) : 0), 0)
+  // En la Capa 4 el planeta de ese tipo está siempre puesto; con Sistema planetario, el quinto repite al elegido.
+  const planeta = esPlaneta(s, t) ? efectoNivel(t, nivelReliquia(s, t) + mas(s)) * (s.estrella.estelar.includes('engarces') && s.estrella.gemelo === t ? 2 : 1) : 0
+  return templadoX(s) * extraSector(s, 'relicario') * fuegoRelX(s) * (planeta + equipadas(s).reduce((a, p) => a + (p.tipo === t ? efectoNivel(t, p.nivel + mas(s)) : 0), 0))
 }
 const efecto = efectoTipo
 /** Cauce: los colores valen (log10) × (1 + esto). */

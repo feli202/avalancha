@@ -2,7 +2,7 @@
   // Lo que flota sobre la pila: "Mientras no estabas" y el guardado dañado. Y Escape y el foco de todas las pantallas.
   // Un solo lenguaje: velo oscuro translúcido, sin cajas, jerarquía por tamaño, números con cifras tabulares.
   import { untrack } from 'svelte'
-  import { CFG1, TIPOS, efectoNivel, elegir, fusionables, fusionarTodo, inventarioLleno, topeHoras } from '../core'
+  import { CFG1, tiposReliquia, efectoNivel, elegir, fusionables, fusionarTodo, inventarioLleno, topeHoras } from '../core'
   import { caraReliquia } from '../render/miniPilas'
   import IconoTipo from './IconoTipo.svelte'
   import * as sonido from './sonido'
@@ -138,7 +138,7 @@
       <p id="reliquia-d" class="texto">{lleno ? r.llenoPop : r.elegirQue}</p>
       {#if lleno && fusionables(juego.s).length}<button class="gema fusionar" onclick={() => (juego.s = fusionarTodo(juego.s))}>{r.fusionarTodo}</button>{/if}
       <div class="tipos">
-        {#each TIPOS as t, i (t)}
+        {#each tiposReliquia(juego.s) as t, i (t)}
           <button class="gema" style:--c="var(--ambar)" use:enfocar={i === 0} onclick={() => tomar(t)}>
             <span class="sello"><IconoTipo tipo={t} /></span>
             <b>{r.tipos[t][0]}</b>

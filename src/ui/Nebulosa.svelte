@@ -3,7 +3,7 @@
   // de la Escarcha evolucionadas y el Telescopio. Todo se paga con Vidrio. Las reglas están en capas/capa4/nebulosa.ts.
   import {
     MEJORAS_NEBULOSA, PIEZAS_TELESCOPIO, comprarNebulosa, costoNebulosaLog10, fuentesCanal, hayTelescopio, nebulosaProximamente, nivelNebulosa, polvo,
-    puedeComprarNebulosa, ritmoNebulosa, sistemaHecho, type CompraNebulosa, type State,
+    puedeComprarNebulosa, ritmoNebulosa, type CompraNebulosa, type State,
   } from '../core'
   import Decimal from 'break_infinity.js'
   import { txt } from '../strings'
@@ -18,7 +18,7 @@
   const calienta = (e: State) => 10 ** fuentesCanal(e, 'T').nebulosa
   /** Lo que mueve cada compra, en el nivel que tenga `e`. */
   const MIDE: Record<CompraNebulosa, (e: State) => number> = {
-    condensacion: (e) => polvo(e) / polvo(con(e, 'condensacion', 0)), brillo: calienta, acrecion: () => 1,
+    condensacion: (e) => polvo(e) / polvo(con(e, 'condensacion', 0)), brillo: calienta, acrecion: (e) => 10 ** fuentesCanal(e, 'fus').planetas,
     espejo: (e) => polvo(e) / polvo(con(e, 'espejo', 0)), placa: (e) => ritmoNebulosa(e) / ritmoNebulosa(con(e, 'placa', 0)),
   }
   function con(e: State, k: CompraNebulosa, n: number): State {
@@ -53,7 +53,7 @@
   <div use:ayuda={() => ({ titulo: t.calienta, que: t.calientaQue })}><dt>{t.calienta}</dt><dd class="luz">×{formatoMult(calienta(s))}</dd></div>
   <div use:ayuda={() => ({ titulo: t.edad, que: t.edadQue })}><dt>{t.edad}</dt><dd>{t.horas(n2(s.estrella.neb))}</dd><small>{t.ritmo(formatoMult(ritmoNebulosa(s)))}</small></div>
 </dl>
-<p class="nota num">{#if !sistemaHecho('planetas')}{t.planetas}{" "}{/if}<b>{t.vidrio(formato(s.fuego.vidrio))}</b></p>
+<p class="nota num"><b>{t.vidrio(formato(s.fuego.vidrio))}</b></p>
 {#each MEJORAS_NEBULOSA as k (k)}{@render compra(k)}{/each}
 <h3>{t.telescopio}</h3>
 {#if hayTelescopio(s)}{#each PIEZAS_TELESCOPIO as k (k)}{@render compra(k)}{/each}{:else}<p class="nota">{t.abreTelescopio}</p>{/if}

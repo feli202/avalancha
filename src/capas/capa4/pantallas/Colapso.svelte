@@ -101,8 +101,8 @@
 
   // ---------- lo que da cada línea ----------
   const exponente = (c: Canal) => c === 'prod' || c === 'cris'
-  /** Lo que suman la Nebulosa y los niveles estelares, que no dependen de la Masa solar. */
-  const otras = (c: Canal) => { const f = fuentesCanal(s, c); return f.nebulosa + f.estelar }
+  /** Lo que suman la Nebulosa, los niveles estelares y los planetas, que no dependen de la Masa solar. */
+  const otras = (c: Canal) => { const { gravedad, ...f } = fuentesCanal(s, c); return Object.values(f).reduce((a, b) => a + b, 0) }
   /** Lo que da un canal con esa Masa solar total: ^ para la Arena y los Cristales, × para el resto. */
   const da = (c: Canal, masa: number) => { const l = canalCon(masa, c) + otras(c); return exponente(c) ? `^${formatoMult(1 + l)}` : txt.mult(formatoMult(Decimal.pow10(l))) }
   /** Una parte sola: los exponentes suman, los multiplicadores multiplican. */
@@ -180,7 +180,7 @@
       <dl>
         <div><dt>{v.desglose.entrar}</dt><dd>{exponente(c) ? `^${formatoMult(1 + a)}` : parte(c, a)}</dd></div>
         <div><dt>{v.desglose.masa(entero(total))}</dt><dd>{parte(c, canalCon(total, c) - a)}</dd></div>
-        {#each [['nebulosa', fuentesCanal(s, c).nebulosa], ['estelar', fuentesCanal(s, c).estelar]] as const as [k, x] (k)}{#if x > 0}<div><dt>{v.desglose[k]}</dt><dd>{parte(c, x)}</dd></div>{/if}{/each}
+        {#each ['nebulosa', 'estelar', 'planetas', 'resonancias', 'cometa'] as const as k (k)}{@const x = fuentesCanal(s, c)[k]}{#if x > 0}<div><dt>{v.desglose[k]}</dt><dd>{parte(c, x)}</dd></div>{/if}{/each}
         <div class="total"><dt>{v.desglose.total}</dt><dd>{da(c, total)}</dd></div>
         <div><dt>{v.desglose.proximo}</dt><dd>{da(c, total + gana)}</dd></div>
       </dl>

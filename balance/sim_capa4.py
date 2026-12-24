@@ -48,7 +48,7 @@ class Estrella:
         s.bot = bot; s.t = 0.0; s.n = 1  # n: el proximo Colapso
         s.masa = s.mtot = 0.0; s.z = 0; s.fus = s.Trec = 0.0
         s.rad = s.rad_tot = 0.0; s.rec = 0.0; s.dig = 0; s.vac = {k: 0 for k in K['vacio']['mejoras']}; s.t_vacio = NEG; s.en_vacio = 0.0
-        s.xp = {}; s.radio = {}; s.guardado = 0.0; s.niv = {k: 0 for k in K['mejoras']}
+        s.xp = {}; s.radio = {}; s.hereda = {}; s.guardado = 0.0; s.niv = {k: 0 for k in K['mejoras']}
         s.neb = 0.0; s.nebm = {k: 0 for k in K['nebulosa']['mejoras']}; s.tel = {k: 0 for k in K['nebulosa']['telescopio']}; s.tipo = 'supergigante'; s.vidrio = NEG; s.optica = None; s.estelar = set(); s.eco = 0.0; s.tv = 0.0
         s.eventos = []; s.vueltas = []; s.partes = []; s.pesos = []
     def tiene(s, e): return s.z >= Z[e]
@@ -75,6 +75,9 @@ class Estrella:
     def vel(s, p): return (1 + s.polvo()) * (1 + s.res_x() * s.resonancias(p)) / s.periodo(p)
     def nivel(s, p):
         R = K['planetas']; return int(R['nivel_k'] * (s.xp[p] / 3600) ** R['nivel_exp'])
+    def nivel_rel(s, p):
+        """la reliquia que vale el planeta; hasta el proximo Colapso, nunca menos que lo mejor que hubo engarzado de su tipo en la vuelta"""
+        return max(int(s.nivel(p) * K['planetas']['nivel_reliquia']), s.hereda.get(p, 0))
     # ---- fuentes: {fuente: {canal: valor}}
     def fuentes(s, pozo=True, cometa=0.0):
         lg = math.log10(1 + s.mtot); f = {}
@@ -148,15 +151,25 @@ class Jugador(C3.Jugador):
     @property
     def equipped(s):
         """los planetas reemplazan a la reliquia de su tipo: siempre engarzados, con su nivel"""
-        pl = [(t, int(ES.nivel(t) * K['planetas']['nivel_reliquia'])) for t in C3.TIPOS if t in ES.xp]
+        pl = [(t, ES.nivel_rel(t)) for t in TODOS if t in ES.xp]
         if 'engarces' in ES.estelar and pl: pl.append(max(pl, key=lambda p: p[1]))
         return [p for p in s._eq if p[0] not in ES.xp] + pl
     @equipped.setter
-    def equipped(s, v): s._eq = v
+    def equipped(s, v):
+        s._eq = v; mas = C3.RF['engarces2']['niveles'] if v and s.F.tiene('engarces2') else 0
+        for t in TODOS:  # dos del mismo tipo se suman: (nivel + 1) de cada una, y el Engaste de lava cuenta en las dos
+            if t not in ES.xp: ES.hereda[t] = max(ES.hereda.get(t, 0), sum(n + 1 + mas for u, n in v if u == t) - 1 - mas)
     def open_nodes(s):
         k = (*s.red.values(), s.esc_on)
         if k not in _abiertos: _abiertos[k] = super().open_nodes()
         return _abiertos[k]
+
+TODOS = list(C3.TIPOS)
+def tipos_reliquia():
+    """solo hay reliquias de los tipos que todavia no son planeta (C3.TIPOS es la lista de la Capa 2: las dos capas la miran)"""
+    C3.TIPOS[:] = [t for t in TODOS if t not in ES.xp]
+def reliquias(F, P, A):
+    if C3.TIPOS: C3.reliquias(F, P, A) if F.nF else S.pick_relic(P, A)
 
 class Fuego(C3.Fuego):
     def __init__(F):
@@ -252,7 +265,7 @@ def ganar(z):
     s.F.dar(K['elementos'][e]); s.P.dar(K['elementos'][e])  # vale desde ya, no desde la proxima vuelta
     if K['elementos'][e].get('estratos_llenos'): C3.estratos_llenos(s.P)
     pl = {'Li': 'cauce', 'Be': 'cascada', 'Mg': 'mutaciones', 'Ca': 'cometa'}.get(e)
-    if pl and pl != 'cometa': s.xp[pl] = 0.0; s.radio[pl] = K['planetas']['radio_inicial']
+    if pl and pl != 'cometa': s.xp[pl] = 0.0; s.radio[pl] = K['planetas']['radio_inicial']; tipos_reliquia()
     acomodar()
 
 def acomodar():
@@ -348,7 +361,7 @@ def vuelta(tmax, check):
     """devuelve True si colapso, False si se acabo el tiempo. Copia el orden de C3._simular, con la primera Fundicion desde la Capa 1"""
     s = ES; PU = C3.PU; REQ = L3['fundicion']['requisito_log10']; M = L2['escarcha']['mejoras']; req = T_req(s.n)
     base = (L2['estratos']['permeabilidad']['suma_gamma'], None, {k: M[k]['paso'] for k in M}); S.COMP[:] = C3.COMP0
-    t0 = s.t; s.tv = 0.0; s.Tn = 0.0; F = Fuego(); s.calor0 = F.bon['calor_x']; stats = dict(rupturas_escarcha=0); primera_vuelta = s.n == 1
+    t0 = s.t; s.tv = 0.0; s.Tn = 0.0; s.hereda = {}; F = Fuego(); s.calor0 = F.bon['calor_x']; stats = dict(rupturas_escarcha=0); primera_vuelta = s.n == 1
     marca = lambda nombre, sentida=True, t=None: s.ev('fuego ' + nombre, False) if primera_vuelta else None
     ACT.clear(); ACT.update({c: s.canal(c, pozo=False) for c in CANALES})
     tv = None; mejor = (0.0, 0.0); ult = None; nf = 0; tf1 = None; vistos = None
@@ -394,7 +407,7 @@ def vuelta(tmax, check):
                     if (H or F.Tmax >= L3['cristales_por_segundo']['temperatura']) and u > NEG and not d: lc = addlog(lc, u + l10(dur * (K['estelar']['nodos']['ruptura']['x'] if H else 1)))
                     P.C = addlog(P.C, lc); P.Ctot = addlog(P.Ctot, lc)
                     if not F.tiene('ruptura'): P.C = min(P.C, INF); P.Ctot = min(P.Ctot, INF)
-                if not ab: C3.reliquias(F, P, A) if F.nF else S.pick_relic(P, A)
+                if not ab: reliquias(F, P, A)
                 P.last_logG = max(10.0, A.lG)
                 vl = C3.vidrio_log(F, P) + ACT.get('vid', 0.0)
                 if vl > NEG and r5 != 'horno_apagado':
@@ -445,7 +458,7 @@ def vuelta(tmax, check):
 def simular(bot='normal', tmax=22 * 3600, check=15.0, desde=None, hasta_n=None, verbose=False):
     """una partida entera; desde: una Estrella ya empezada (para calibrar por tramos)"""
     global ES
-    C3.cargar_pulido(); S.TICK = tick; S.red_cost = red_cost; ES = desde or Estrella(bot); ES.bot = bot
+    C3.cargar_pulido(); S.TICK = tick; S.red_cost = red_cost; ES = desde or Estrella(bot); ES.bot = bot; tipos_reliquia()
     while ES.t < tmax and ES.z < 26 and (hasta_n is None or ES.n <= hasta_n):
         if not vuelta(tmax, check): break
         if verbose: linea(ES.vueltas[-1])

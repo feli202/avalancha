@@ -3578,6 +3578,7 @@
    "eco": 0,
    "canales": {
     "prod": 1.0,
+    "bras": 0.6,
     "T": 0.0,
     "fus": 0.0,
     "calor": 0.0,
@@ -3607,12 +3608,13 @@
    "eco": 1000000.0,
    "canales": {
     "prod": 1.1349918862933623,
+    "bras": 1.4099513177601737,
     "T": 0.19162546133963665,
     "fus": 0.2,
     "calor": 0.0,
     "masa": 0.0
    },
-   "polvo": 0.6640783086353595,
+   "polvo": 1.328156617270719,
    "memoria": 0,
    "crece": 1.0
   },
@@ -3639,12 +3641,13 @@
    "eco": 3000000000000.0,
    "canales": {
     "prod": 1.15,
+    "bras": 1.5,
     "T": 0.40337061966917503,
     "fus": 0.4,
     "calor": 0.3,
     "masa": 0.0
    },
-   "polvo": 2.025,
+   "polvo": 4.05,
    "memoria": 4,
    "crece": 1.1999999999999993
   },
@@ -3667,12 +3670,13 @@
    "eco": 0,
    "canales": {
     "prod": 1.15,
+    "bras": 1.5,
     "T": 0.34337061966917504,
     "fus": 0.0,
     "calor": 0.3,
     "masa": 0.0
    },
-   "polvo": 2.835,
+   "polvo": 5.67,
    "memoria": 0,
    "crece": 1.4000000000000004
   },
@@ -3719,12 +3723,13 @@
    "eco": 1e+40,
    "canales": {
     "prod": 1.15,
+    "bras": 1.5,
     "T": 1.0302725053204533,
     "fus": 0.2,
     "calor": 0.3,
     "masa": 0.2
    },
-   "polvo": 8.775,
+   "polvo": 17.55,
    "memoria": 100,
    "crece": 1.8000000000000007
   },
@@ -3771,14 +3776,565 @@
    "eco": 1e+40,
    "canales": {
     "prod": 1.15,
+    "bras": 1.5,
     "T": 1.0302725053204533,
     "fus": 0.2,
     "calor": 0.6,
     "masa": 0.0
    },
-   "polvo": 8.775,
+   "polvo": 17.55,
    "memoria": 100,
    "crece": 1.8000000000000007
+  }
+ ],
+ "planetas": [
+  {
+   "z": 3,
+   "neb": 0,
+   "nebm": {
+    "condensacion": 0,
+    "brillo": 0,
+    "acrecion": 0
+   },
+   "tel": {
+    "espejo": 0,
+    "placa": 0
+   },
+   "hereda": [
+    3
+   ],
+   "radios": [
+    4.0
+   ],
+   "horas": [
+    0.5
+   ],
+   "polvo": 0.0,
+   "canales": {
+    "prod": 1.15,
+    "bras": 1.5,
+    "T": 0.26283744185132746,
+    "fus": 0.04921802267018165,
+    "calor": 0.0,
+    "masa": 0.0
+   },
+   "conCometa": {
+    "prod": 1.15,
+    "bras": 2.0,
+    "T": 0.26283744185132746,
+    "fus": 0.34921802267018165,
+    "calor": 0.0,
+    "masa": 0.0
+   },
+   "cada": [
+    {
+     "periodo": 8.0,
+     "resonancias": 0,
+     "vel": 0.125,
+     "nivel": 3,
+     "nivelReliquia": 3
+    }
+   ],
+   "acomodada": [
+    1.0
+   ],
+   "masa": 9
+  },
+  {
+   "z": 4,
+   "neb": 0,
+   "nebm": {
+    "condensacion": 0,
+    "brillo": 0,
+    "acrecion": 0
+   },
+   "tel": {
+    "espejo": 0,
+    "placa": 0
+   },
+   "hereda": [
+    0,
+    2
+   ],
+   "radios": [
+    1.0,
+    1.5874010519681994
+   ],
+   "horas": [
+    2,
+    1
+   ],
+   "polvo": 0.0,
+   "canales": {
+    "prod": 1.15,
+    "bras": 1.5,
+    "T": 0.2992182398163369,
+    "fus": 0.17026171539495738,
+    "calor": 0.0,
+    "masa": 0.0
+   },
+   "conCometa": {
+    "prod": 1.15,
+    "bras": 2.0,
+    "T": 0.2992182398163369,
+    "fus": 0.47026171539495737,
+    "calor": 0.0,
+    "masa": 0.0
+   },
+   "cada": [
+    {
+     "periodo": 1.0,
+     "resonancias": 0,
+     "vel": 1.0,
+     "nivel": 7,
+     "nivelReliquia": 2
+    },
+    {
+     "periodo": 1.9999999999999998,
+     "resonancias": 0,
+     "vel": 0.5000000000000001,
+     "nivel": 5,
+     "nivelReliquia": 2
+    }
+   ],
+   "acomodada": [
+    1.0,
+    1.5874010519681994
+   ],
+   "masa": 10
+  },
+  {
+   "z": 5,
+   "neb": 4,
+   "nebm": {
+    "condensacion": 1,
+    "brillo": 0,
+    "acrecion": 1
+   },
+   "tel": {
+    "espejo": 0,
+    "placa": 0
+   },
+   "hereda": [
+    0,
+    0
+   ],
+   "radios": [
+    1.0,
+    1.59
+   ],
+   "horas": [
+    3,
+    2.2
+   ],
+   "polvo": 0.819346080725355,
+   "canales": {
+    "prod": 1.15,
+    "bras": 1.5,
+    "T": 0.3361464078320564,
+    "fus": 0.22788670461367352,
+    "calor": 0.0,
+    "masa": 0.0
+   },
+   "conCometa": {
+    "prod": 1.15,
+    "bras": 2.0,
+    "T": 0.3361464078320564,
+    "fus": 0.5278867046136735,
+    "calor": 0.0,
+    "masa": 0.0
+   },
+   "cada": [
+    {
+     "periodo": 1.0,
+     "resonancias": 0,
+     "vel": 1.819346080725355,
+     "nivel": 8,
+     "nivelReliquia": 2
+    },
+    {
+     "periodo": 2.0049137138540405,
+     "resonancias": 0,
+     "vel": 0.907443581314046,
+     "nivel": 7,
+     "nivelReliquia": 2
+    }
+   ],
+   "acomodada": [
+    1.0,
+    1.5874010519681994
+   ],
+   "masa": 9
+  },
+  {
+   "z": 12,
+   "neb": 30,
+   "nebm": {
+    "condensacion": 3,
+    "brillo": 2,
+    "acrecion": 2
+   },
+   "tel": {
+    "espejo": 0,
+    "placa": 0
+   },
+   "hereda": [
+    0,
+    0,
+    0
+   ],
+   "radios": [
+    1.0,
+    1.5874010519681994,
+    2.5198420997897464
+   ],
+   "horas": [
+    20,
+    14,
+    6
+   ],
+   "polvo": 3.4303189679168766,
+   "canales": {
+    "prod": 1.15,
+    "bras": 1.5,
+    "T": 0.6776794412092384,
+    "fus": 0.9686709780098968,
+    "calor": 0.0,
+    "masa": 0.0
+   },
+   "conCometa": {
+    "prod": 1.15,
+    "bras": 2.0,
+    "T": 0.6776794412092384,
+    "fus": 1.2686709780098968,
+    "calor": 0.0,
+    "masa": 0.0
+   },
+   "cada": [
+    {
+     "periodo": 1.0,
+     "resonancias": 1,
+     "vel": 6.645478451875316,
+     "nivel": 22,
+     "nivelReliquia": 6
+    },
+    {
+     "periodo": 1.9999999999999998,
+     "resonancias": 2,
+     "vel": 4.430318967916878,
+     "nivel": 18,
+     "nivelReliquia": 5
+    },
+    {
+     "periodo": 4.0,
+     "resonancias": 1,
+     "vel": 1.661369612968829,
+     "nivel": 12,
+     "nivelReliquia": 3
+    }
+   ],
+   "acomodada": [
+    1.0,
+    1.5874010519681994,
+    2.5198420997897464
+   ],
+   "masa": 10
+  },
+  {
+   "z": 12,
+   "neb": 30,
+   "nebm": {
+    "condensacion": 3,
+    "brillo": 2,
+    "acrecion": 2
+   },
+   "tel": {
+    "espejo": 0,
+    "placa": 0
+   },
+   "hereda": [
+    0,
+    7,
+    0
+   ],
+   "radios": [
+    1.0,
+    1.31,
+    1.717
+   ],
+   "horas": [
+    20,
+    14,
+    6
+   ],
+   "polvo": 3.0460151017353807,
+   "canales": {
+    "prod": 1.15,
+    "bras": 1.5,
+    "T": 0.6776794412092384,
+    "fus": 0.9686709780098968,
+    "calor": 0.0,
+    "masa": 0.0
+   },
+   "conCometa": {
+    "prod": 1.15,
+    "bras": 2.0,
+    "T": 0.6776794412092384,
+    "fus": 1.2686709780098968,
+    "calor": 0.0,
+    "masa": 0.0
+   },
+   "cada": [
+    {
+     "periodo": 1.0,
+     "resonancias": 1,
+     "vel": 6.069022652603071,
+     "nivel": 22,
+     "nivelReliquia": 6
+    },
+    {
+     "periodo": 1.4993635316360072,
+     "resonancias": 2,
+     "vel": 5.3969768056458385,
+     "nivel": 18,
+     "nivelReliquia": 7
+    },
+    {
+     "periodo": 2.249859731849966,
+     "resonancias": 1,
+     "vel": 2.6975115678046144,
+     "nivel": 12,
+     "nivelReliquia": 3
+    }
+   ],
+   "acomodada": [
+    1.0,
+    1.5874010519681994,
+    2.5198420997897464
+   ],
+   "masa": 8
+  },
+  {
+   "z": 14,
+   "neb": 60,
+   "nebm": {
+    "condensacion": 4,
+    "brillo": 3,
+    "acrecion": 3
+   },
+   "tel": {
+    "espejo": 1,
+    "placa": 1
+   },
+   "hereda": [
+    0,
+    0,
+    0
+   ],
+   "radios": [
+    1.0,
+    1.0,
+    1.31
+   ],
+   "horas": [
+    40,
+    30,
+    25
+   ],
+   "polvo": 5.492028313838157,
+   "canales": {
+    "prod": 1.15,
+    "bras": 1.5,
+    "T": 0.8825417770189911,
+    "fus": 1.164475027434409,
+    "calor": 0.0,
+    "masa": 0.0
+   },
+   "conCometa": {
+    "prod": 1.15,
+    "bras": 2.0,
+    "T": 0.8825417770189911,
+    "fus": 1.464475027434409,
+    "calor": 0.0,
+    "masa": 0.0
+   },
+   "cada": [
+    {
+     "periodo": 1.0,
+     "resonancias": 1,
+     "vel": 9.738042470757236,
+     "nivel": 31,
+     "nivelReliquia": 9
+    },
+    {
+     "periodo": 1.0,
+     "resonancias": 1,
+     "vel": 9.738042470757236,
+     "nivel": 27,
+     "nivelReliquia": 8
+    },
+    {
+     "periodo": 1.4993635316360072,
+     "resonancias": 2,
+     "vel": 8.659712173677429,
+     "nivel": 25,
+     "nivelReliquia": 7
+    }
+   ],
+   "acomodada": [
+    1.0,
+    1.5874010519681994,
+    2.5198420997897464
+   ],
+   "masa": 8
+  },
+  {
+   "z": 20,
+   "neb": 90,
+   "nebm": {
+    "condensacion": 6,
+    "brillo": 5,
+    "acrecion": 5
+   },
+   "tel": {
+    "espejo": 3,
+    "placa": 2
+   },
+   "hereda": [
+    0,
+    0,
+    0
+   ],
+   "radios": [
+    2.0,
+    3.0,
+    8.0
+   ],
+   "horas": [
+    90,
+    70,
+    33.3
+   ],
+   "polvo": 22.809422395141883,
+   "canales": {
+    "prod": 1.15,
+    "bras": 1.5,
+    "T": 1.0615358446430272,
+    "fus": 0.9599948383284161,
+    "calor": 0.0,
+    "masa": 0.0
+   },
+   "conCometa": {
+    "prod": 1.15,
+    "bras": 2.0,
+    "T": 1.0615358446430272,
+    "fus": 1.259994838328416,
+    "calor": 0.0,
+    "masa": 0.0
+   },
+   "cada": [
+    {
+     "periodo": 2.8284271247461903,
+     "resonancias": 0,
+     "vel": 8.417902015869837,
+     "nivel": 47,
+     "nivelReliquia": 14
+    },
+    {
+     "periodo": 5.196152422706632,
+     "resonancias": 0,
+     "vel": 4.582125476361557,
+     "nivel": 41,
+     "nivelReliquia": 12
+    },
+    {
+     "periodo": 22.627416997969522,
+     "resonancias": 0,
+     "vel": 1.0522377519837296,
+     "nivel": 28,
+     "nivelReliquia": 8
+    }
+   ],
+   "acomodada": [
+    1.0,
+    1.5874010519681994,
+    2.5198420997897464
+   ],
+   "masa": 7
+  },
+  {
+   "z": 22,
+   "neb": 120,
+   "nebm": {
+    "condensacion": 8,
+    "brillo": 7,
+    "acrecion": 6
+   },
+   "tel": {
+    "espejo": 4,
+    "placa": 3
+   },
+   "hereda": [
+    0,
+    0,
+    0
+   ],
+   "radios": [
+    1.5,
+    2.38,
+    3.12
+   ],
+   "horas": [
+    200,
+    150,
+    99
+   ],
+   "polvo": 26.103792827863156,
+   "canales": {
+    "prod": 1.15,
+    "bras": 1.5,
+    "T": 1.4951832916307273,
+    "fus": 1.9667260555800519,
+    "calor": 0.0,
+    "masa": 0.0
+   },
+   "conCometa": {
+    "prod": 1.15,
+    "bras": 2.0,
+    "T": 1.4951832916307273,
+    "fus": 2.266726055580052,
+    "calor": 0.0,
+    "masa": 0.0
+   },
+   "cada": [
+    {
+     "periodo": 1.8371173070873836,
+     "resonancias": 1,
+     "vel": 29.50687223216492,
+     "nivel": 70,
+     "nivelReliquia": 21
+    },
+    {
+     "periodo": 3.6716851716888796,
+     "resonancias": 2,
+     "vel": 22.14552029421094,
+     "nivel": 61,
+     "nivelReliquia": 18
+    },
+    {
+     "periodo": 5.511018780588577,
+     "resonancias": 1,
+     "vel": 9.836218640128992,
+     "nivel": 49,
+     "nivelReliquia": 14
+    }
+   ],
+   "acomodada": [
+    1.0,
+    1.5874010519681994,
+    2.5198420997897464
+   ],
+   "masa": 7
   }
  ],
  "costosNebulosa": [

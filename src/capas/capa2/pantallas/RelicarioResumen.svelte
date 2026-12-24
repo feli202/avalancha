@@ -4,7 +4,7 @@
   // las multiplica (Recocido del Horno, Temple y el sector del Motor, cada fila lleva a su pantalla) y lo que llega a la Arena.
   // Fusionar y engarzar las mejores son automáticos (núcleo, relicarioResumen); el tipo de la reliquia nueva se sigue eligiendo.
   import {
-    CFG3, TIPOS, casilleros, efectoNivel, efectoTipo, elegir, equipadas, escalon, espacios, extraSector, fuegoRelX, relicarioFuego, sectorAbierto, templadoX, tieneFuego,
+    CFG3, tiposReliquia, casilleros, efectoNivel, efectoTipo, elegir, equipadas, escalon, espacios, extraSector, fuegoRelX, relicarioFuego, sectorAbierto, templadoX, tieneFuego,
   } from '../../../core'
   import { caraReliquia } from '../../../render/miniPilas'
   import { txt } from '../../../strings'
@@ -22,7 +22,7 @@
   const color = (nivel: number) => COLORES[escalon(nivel).color]
   const lava = $derived(tieneFuego(s, 'engarces2'))
   const huecos = $derived(Array.from({ length: espacios(s) }, (_, i) => equipadas(s)[i] ?? null))
-  const totales = $derived(TIPOS.map((t) => [t, efectoTipo(s, t)] as const).filter(([, x]) => x > 0))
+  const totales = $derived(tiposReliquia(s).map((t) => [t, efectoTipo(s, t)] as const).filter(([, x]) => x > 0))
   // La cuenta: Recocido (sin el Temple) y Temple por separado, como templadoX los suma.
   const temple = $derived(templadoX({ ...s, fuego: { ...s.fuego, horno: { ...s.fuego.horno, templado: 0 } } }) - 1)
   const recocido = $derived(templadoX(s) - 1 - temple)
@@ -34,7 +34,7 @@
   ])
   // El inventario por tipo, del nivel más alto al más bajo; la engarzada, marcada.
   const puestas = $derived(new Set(rel.equipadas.slice(0, espacios(s))))
-  const inventario = $derived(TIPOS.map((t) => [t, rel.piezas.filter((p) => p.tipo === t).sort((a, b) => b.nivel - a.nivel)] as const))
+  const inventario = $derived(tiposReliquia(s).map((t) => [t, rel.piezas.filter((p) => p.tipo === t).sort((a, b) => b.nivel - a.nivel)] as const))
   const guardadas = $derived(rel.piezas.length + rel.espera.length)
   function tomar(t: string) {
     juego.s = elegir(juego.s, t)
@@ -100,7 +100,7 @@
     <div class="eleccion" role="group" aria-label={r.elegir}>
       <h2>{r.elegir}</h2>
       <div class="tipos">
-        {#each TIPOS as t (t)}
+        {#each tiposReliquia(s) as t (t)}
           <button class="gema" style:--c={color(0)} onclick={() => tomar(t)}>
             <span class="sello"><IconoTipo tipo={t} /></span><b>{nombre(t)}</b><span>{r.tipos[t][1](efectoNivel(t, 0))}</span>
           </button>

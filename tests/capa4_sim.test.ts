@@ -2,6 +2,7 @@
 import Decimal from 'break_infinity.js'
 import { describe, expect, it } from 'vitest'
 import {
+  PLANETAS, acomodarOrbitas, cometaCerca, nivelPlaneta, nivelReliquia, periodoOrbita, planetas, resonancias, velocidadPlaneta,
   brasasMemoria, costoNebulosaLog10, polvo, ritmoNebulosa, velocidadFusion, type CompraNebulosa, type TipoEstrella,
   CANALES, CFG4, DEFECTOS, ELEMENTOS, LISTA_HITOS, RECOMPENSAS, ablandar, avanzarNucleo, brasasAlFundir, canal, canalCon, colapsar, comprarElemento, costoElemento, cristalesAlInfinito, crecerEstratos, ecoTempleX, estadoInicial, hornoEncendido, masaColapso, partesV, produccion, puedeColapsar, redConFuego, tEquilibrio,
   tieneHito, tMinima, tNucleo, tReq, vidrioLog10, type State,
@@ -53,7 +54,7 @@ describe('contra sim_capa4.py', () => {
   })
   it('el Núcleo: mismo paso de fusión, con la mínima, la velocidad y el costo de cada elemento', () => {
     for (const c of REF.nucleo) {
-      const s: State = { ...i0, fuego: { ...i0.fuego, tAct: c.T, tMax: c.T, pico: c.T }, estrella: { ...i0.estrella, encendida: true, elementos: c.de, fusion: c.fusion, tRecord: c.tRecord, masa: c.masa } }
+      const s: State = { ...i0, fuego: { ...i0.fuego, tAct: c.T, tMax: c.T, pico: c.T }, estrella: { ...i0.estrella, encendida: true, elementos: c.de, fusion: c.fusion, tRecord: c.tRecord, masa: c.masa, cometa: 1e3 } } // con el Cometa lejos
       const t = comprarElemento(avanzarNucleo(s, c.dt)).estrella // el simulador compra solo; en el juego, el jugador
       expect([c, t.elementos, t.masa]).toEqual([c, c.z, c.masaDespues])
       cerca(t.fusion, c.fusion < 1 ? Math.min(1, c.fusionDespues) : c.fusionDespues)
@@ -79,6 +80,27 @@ describe('contra sim_capa4.py', () => {
       cerca(velocidadFusion({ ...s, fuego: { ...s.fuego, tAct: 1e9 } }), CFG4.nucleo.T_x_max * 10 ** c.canales.fus)
     }
     for (const c of REF.costosNebulosa) cerca(costoNebulosaLog10(c.k as CompraNebulosa, c.nivel), c.costo)
+  })
+  it('los planetas: período, resonancias, velocidad, nivel y lo que empujan, con y sin Cometa', () => {
+    const porPlaneta = <T>(f: (i: number) => T) => Object.fromEntries(PLANETAS.map((p, i) => [p, f(i)])) as Record<(typeof PLANETAS)[number], T>
+    for (const c of REF.planetas) {
+      const estrella: State['estrella'] = { ...i0.estrella, encendida: true, masa: 10, masaTotal: 1e5, elementos: c.z, neb: c.neb, nebulosa: c.nebm, telescopio: c.tel, cometa: 1e3,
+        orbitas: porPlaneta((i) => ({ xp: (c.horas[i] ?? 0) * 3600, radio: c.radios[i] ?? 4 })), hereda: porPlaneta((i) => c.hereda[i] ?? 0) }
+      const s = { ...i0, estrella }
+      expect(planetas(s).length).toBe(c.cada.length)
+      planetas(s).forEach((p, i) => {
+        const q = c.cada[i]
+        cerca(periodoOrbita(estrella.orbitas[p].radio), q.periodo); cerca(velocidadPlaneta(s, p), q.vel)
+        expect([resonancias(s).filter((r) => r.includes(p)).length, nivelPlaneta(s, p), nivelReliquia(s, p)]).toEqual([q.resonancias, q.nivel, q.nivelReliquia])
+      })
+      cerca(polvo(s), c.polvo)
+      const pasa = { ...s, estrella: { ...estrella, cometa: 0 } }
+      for (const k of ['prod', 'bras', 'T', 'fus', 'calor', 'masa'] as const) { cerca(canal(s, k), c.canales[k]); if (c.z >= 20) cerca(canal(pasa, k), c.conCometa[k]) }
+      expect([cometaCerca(pasa), cometaCerca(s)]).toEqual([c.z >= 20, false])
+      // El Argón arma la misma cadena que el bot; una que el jugador ya encadenó entera la deja como está.
+      const a = acomodarOrbitas(s).estrella, encadenada = c.cada.length > 1 && resonancias(s).length >= c.cada.length - 1
+      expect([a.masa, planetas(s).map((p) => a.orbitas[p].radio)]).toEqual(encadenada ? [10, c.radios] : [c.masa, c.acomodada])
+    }
   })
   it('el config tiene los 26, con su mínima, sus minutos y su costo', () => {
     for (const k of ['T_min', 'min', 'costo'] as const) expect(CFG4.nucleo[k].length).toBe(ELEMENTOS.length)

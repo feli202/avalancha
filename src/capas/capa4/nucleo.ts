@@ -6,6 +6,7 @@ import type { State } from '../../core/state'
 import { tEfectiva } from '../capa3/optica'
 import { compresionNucleo, tNucleo } from './colapso'
 import { CFG4 } from './config'
+import { reemplazarReliquias } from './planetas'
 import { sistemaHecho } from './sistemas'
 
 const N = CFG4.nucleo
@@ -34,7 +35,7 @@ export const puedeComprarElemento = (s: State) => elementoListo(s) && s.estrella
 /** Suma el elemento a la tabla para siempre; lo que da vale desde ya. */
 export const comprarElemento = (s: State): State => (puedeComprarElemento(s) ? ganar(s) : s)
 const ganar = (s: State) =>
-  conElementos({ ...s, estrella: { ...s.estrella, masa: s.estrella.masa - costoElemento(s.estrella.elementos + 1), elementos: s.estrella.elementos + 1, fusion: 0 } })
+  reemplazarReliquias(conElementos({ ...s, estrella: { ...s.estrella, masa: s.estrella.masa - costoElemento(s.estrella.elementos + 1), elementos: s.estrella.elementos + 1, fusion: 0 } }))
 
 /** dt segundos del Núcleo. El Hidrógeno llega con el primer Infinito de la capa; los que no cuestan nada se suman solos. */
 export function avanzarNucleo(s: State, dt: number): State {

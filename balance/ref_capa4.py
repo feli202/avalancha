@@ -6,7 +6,7 @@ tests/fixtures/capa4_sim.json.
 
     python balance/ref_capa4.py
 
-Volver a correrlo si cambian las formulas o las constantes de `colapso`, `gravedad`, `parte_blanda`, `nucleo`, `elementos`, `nebulosa` o `estelar`.
+Volver a correrlo si cambian las formulas o las constantes de `colapso`, `gravedad`, `parte_blanda`, `nucleo`, `elementos`, `nebulosa`, `estelar` o `planetas`.
 """
 import json, math, os
 import sim_capa4 as S4
@@ -63,15 +63,29 @@ for z in range(1, 27):
     if e.tiene('N'): C3.estratos_llenos(P)
     assert ya == dado(F, P), S4.ELEM[z - 1]
     out['elementos'].append({'z': z, 's': S4.ELEM[z - 1], **ya})
-# la Nebulosa, el Telescopio y los niveles estelares (sin planetas: Polvo con una orbita en 1, que no lo cambia)
+FUENTES = ('gravedad', 'nebulosa', 'estelar', 'planetas', 'resonancias', 'cometa')  # las que el juego ya hace
+def canales(e, **kw):
+    f = e.fuentes(pozo=False, **kw); return {c: sum(f[k].get(c, 0.0) for k in FUENTES if k in f) for c in ('prod', 'bras', 'T', 'fus', 'calor', 'masa')}
+def orbitas(e, radios, horas):
+    for p, r, h in zip(S4.TODOS, radios, horas): e.radio[p] = r; e.xp[p] = h * 3600.0
+    return dict(radios=radios, horas=horas)
+# la Nebulosa, el Telescopio y los niveles estelares, con los tres planetas quietos en 4 UA
 out['estelares'] = []; TODOS = list(S4.K['estelar']['nodos'])
 for masa, neb, nebm, tel, nodos, tipo, eco in ((0, 0, (0, 0, 0), (0, 0), [], 'supergigante', 0), (500, 2.5, (2, 1, 0), (0, 0), ['ruptura', 'estratos'], 'supergigante', 1e6),
         (5e4, 9, (4, 3, 2), (1, 1), ['ruptura', 'estratos', 'cascada_plus', 'mutacion_plus', 'memoria'], 'enana', 3e12), (5e4, 9, (4, 3, 2), (3, 2), ['mutacion_plus'], 'gigante', 0),
         (1e8, 25, (8, 7, 5), (5, 4), TODOS, 'supergigante', 1e40), (1e8, 25, (8, 7, 5), (5, 4), TODOS, 'gigante', 1e40)):
-    e = estrella(masa); e.z = 14; e.neb = neb; e.nebm = dict(zip(e.nebm, nebm)); e.tel = dict(zip(e.tel, tel)); e.estelar = set(nodos); e.tipo = tipo; e.eco = eco; e.radio = {'cauce': 1.0}; e.xp = {'cauce': 0.0}
-    f = e.fuentes(pozo=False); can = {c: sum(f[k].get(c, 0.0) for k in ('gravedad', 'nebulosa', 'estelar') if k in f) for c in ('prod', 'T', 'fus', 'calor', 'masa')}
-    caso = dict(masa=masa, neb=neb, nebm=e.nebm, tel=e.tel, estelar=nodos, tipo=tipo, eco=eco, canales=can, polvo=e.polvo(), memoria=S4.brasas_eco(e) if 'memoria' in nodos else 0)
+    e = estrella(masa); e.z = 14; e.neb = neb; e.nebm = dict(zip(e.nebm, nebm)); e.tel = dict(zip(e.tel, tel)); e.estelar = set(nodos); e.tipo = tipo; e.eco = eco; orbitas(e, (4.0, 4.0, 4.0), (0, 0, 0))
+    caso = dict(masa=masa, neb=neb, nebm=e.nebm, tel=e.tel, estelar=nodos, tipo=tipo, eco=eco, canales=canales(e), polvo=e.polvo(), memoria=S4.brasas_eco(e) if 'memoria' in nodos else 0)
     S4.crecer_nebulosa(3600, False); out['estelares'].append({**caso, 'crece': e.neb - neb})
+# los planetas: periodo, resonancias, velocidad, nivel, la reliquia que valen y lo que empujan, con y sin Cometa; y la cadena que arma el bot
+out['planetas'] = []
+for z, radios, horas, hereda, neb, nebm, tel in ((3, (4.0,), (0.5,), (3,), 0, (0, 0, 0), (0, 0)), (4, (1.0, 2 ** (2 / 3)), (2, 1), (0, 2), 0, (0, 0, 0), (0, 0)), (5, (1.0, 1.59), (3, 2.2), (0, 0), 4, (1, 0, 1), (0, 0)),
+        (12, (1.0, 2 ** (2 / 3), 2 ** (4 / 3)), (20, 14, 6), (0, 0, 0), 30, (3, 2, 2), (0, 0)), (12, (1.0, 1.31, 1.717), (20, 14, 6), (0, 7, 0), 30, (3, 2, 2), (0, 0)), (14, (1.0, 1.0, 1.31), (40, 30, 25), (0, 0, 0), 60, (4, 3, 3), (1, 1)),
+        (20, (2.0, 3.0, 8.0), (90, 70, 33.3), (0, 0, 0), 90, (6, 5, 5), (3, 2)), (22, (1.5, 2.38, 3.12), (200, 150, 99), (0, 0, 0), 120, (8, 7, 6), (4, 3))):
+    e = estrella(1e5); e.z = z; e.neb = neb; e.nebm = dict(zip(e.nebm, nebm)); e.tel = dict(zip(e.tel, tel)); o = orbitas(e, radios, horas); e.hereda = dict(zip(S4.TODOS, hereda))
+    caso = dict(z=z, neb=neb, nebm=e.nebm, tel=e.tel, hereda=hereda, **o, polvo=e.polvo(), canales=canales(e), conCometa=canales(e, cometa=1.0),
+        cada=[dict(periodo=e.periodo(p), resonancias=e.resonancias(p), vel=e.vel(p), nivel=e.nivel(p), nivelReliquia=e.nivel_rel(p)) for p in e.xp])
+    e.masa = 10; S4.acomodar(); out['planetas'].append({**caso, 'acomodada': [e.radio[p] for p in e.xp], 'masa': e.masa})
 out['costosNebulosa'] = [{'k': k, 'nivel': n, 'costo': q['c0'] + q['paso'] * n} for g in ('mejoras', 'telescopio') for k, q in S4.K['nebulosa'][g].items() for n in (0, 1, 5)]
 ruta = os.path.join(os.path.dirname(__file__), '..', 'tests', 'fixtures', 'capa4_sim.json')
 with open(ruta, 'w', encoding='utf8') as f: json.dump(out, f, ensure_ascii=False, indent=1)

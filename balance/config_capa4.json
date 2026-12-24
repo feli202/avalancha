@@ -52,7 +52,7 @@
   "P": {"sistema": "luz"},
   "S": {"sistema": "vacio"},
   "Cl": {"sistema": "tiempo"},
-  "Ar": {"sistema": "vacio"},
+  "Ar": {"sistema": "vacio", "auto": ["orbitas"]},
   "K": {"sistema": "criticalidad"},
   "Ca": {"sistema": "planetas"},
   "Sc": {"sistema": "antiarena"},
@@ -61,7 +61,7 @@
   "Cr": {"auto": ["colapso"]},
   "Mn": {"sistema": "expansion"},
   "Fe": {"sistema": "supernova"},
-  "_nota": "en orden, de H a Fe. sistema: el efecto es de ese sistema (sus numeros estan en su bloque); mientras no exista en el juego se muestra 'proximamente'. red / red_todos: nivel con que arrancan esos nodos en cada vuelta; fuego: nodos de fuego gratis; hitos: hitos de Fundicion desde el inicio; temple_x: Temple por ciclo; conserva: lo de Fuego que el Colapso no reinicia; auto: autocompradores que da"
+  "_nota": "en orden, de H a Fe. sistema: el efecto es de ese sistema (sus numeros estan en su bloque); mientras no exista en el juego se muestra 'proximamente'. red / red_todos: nivel con que arrancan esos nodos en cada vuelta; fuego: nodos de fuego gratis; hitos: hitos de Fundicion desde el inicio; temple_x: Temple por ciclo; conserva: lo de Fuego que el Colapso no reinicia; auto: autocompradores que da (colapso; orbitas: arma la cadena 1:2:4)"
  },
  "logros": {
   "nobles": {
@@ -92,6 +92,7 @@
  "planetas": {
   "radio_inicial": 4,
   "radio_min": 1,
+  "radio_max": 8,
   "costo_orbita": 1,
   "tolerancia": 0.02,
   "resonancia_x": 0.5,
@@ -115,7 +116,7 @@
     "fus": 0.3
    }
   },
-  "_nota": "periodo = radio^1,5; nivel = nivel_k * (horas de orbita)^nivel_exp; canales: log10(1 + v * niveles * Acrecion); resonancia_canales: log10 por par en resonancia; la reliquia equivalente vale nivel * nivel_reliquia"
+  "_nota": "radios en UA (radio_max: hasta donde se puede alejar una orbita; el bot no pasa de radio_inicial); periodo = radio^1,5; nivel = nivel_k * (horas de orbita)^nivel_exp; canales: log10(1 + v * niveles * Acrecion); resonancia_canales: log10 por par en resonancia; la reliquia equivalente vale nivel * nivel_reliquia"
  },
  "nebulosa": {
   "crece": 1,

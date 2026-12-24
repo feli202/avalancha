@@ -12,10 +12,11 @@ import { MECANICAS, capasAyuda, entrada, valores } from '../src/ui/ayudaCapas'
 const DEL_JUEGO = [
   'pila', 'caudal', 'anillos', 'compresion', 'infinito', 'fuera_de_linea',
   ...CFG1.colores.map((_, i) => `color${i}`), ...MUTACIONES.map((m) => `mut_${m}`),
-  ...[...Object.keys(CFG1.autocompradores), ...Object.keys(POR_MEMORIA), ...AUTOS_BETA, 'escarcha', 'escarcha_mejoras', 'fundicion'].map((k) => `auto:${k}`),
+  ...[...Object.keys(CFG1.autocompradores), ...Object.keys(POR_MEMORIA), ...AUTOS_BETA, 'escarcha', 'escarcha_mejoras', 'fundicion', 'colapso', 'orbitas'].map((k) => `auto:${k}`),
   'cristales', 'automatizacion', 'memoria', 'romper', 'pulido', ...Object.keys(es.cristal.pantallas).map((k) => `pantalla:${k}`),
   'fundicion', 'temperatura', 'temple', 'refrigerante', 'cristales_s', 'ignicion',
   ...NODOS_FUEGO.map((k) => `fuego:${k}`), ...SECTORES.map((k) => `sector:${k}`),
+  'planetas', 'resonancias', 'cometa',
   ...MEJORAS_HORNO.map((k) => `horno:${k}`), ...COMPRAS_ESQUIRLAS.map((k) => `esq:${k}`),
 ]
 
@@ -89,6 +90,9 @@ describe('Ayuda por capas', () => {
   it('no nombra lo que ya no existe', () => {
     const n = valores(todo())
     const todos = [es, en].flatMap((t) => Object.values(t.ayuda.m).flatMap((x) => [x.titulo, x.req(n), x.que(n), x.como(n), x.consejo(n), ...x.numeros(n)])).join('\n')
-    expect(todos).not.toMatch(/segundo embudo|second funnel|resonancia|resonance|pila doble|pilas dobles|double pile|próxima compresión|next compression/i)
+    // La Resonancia vieja era una mejora de la Arena; la de los planetas (Capa 4) es otra cosa.
+    const abajo = [es, en].flatMap((t) => MECANICAS.filter((m) => m.capa !== 'vacio').flatMap(({ id }) => { const x = t.ayuda.m[id]; return [x.titulo, x.que(n), x.como(n), x.consejo(n)] })).join('\n')
+    expect(abajo).not.toMatch(/resonancia|resonance/i)
+    expect(todos).not.toMatch(/segundo embudo|second funnel|pila doble|pilas dobles|double pile|próxima compresión|next compression/i)
   })
 })

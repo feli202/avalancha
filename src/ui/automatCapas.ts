@@ -1,6 +1,6 @@
 // Automatización por capa (Automatizacion.svelte): en qué pestaña y grupo va cada automático y cuáles se ven.
 // Las pestañas son las de Logros (PestanasCapa); la de fuego solo en la beta. Los interruptores siguen en `s.auto`.
-import { AUTOS_BETA, COMPRAS_AUTO, autoDisponible, escarchaEterna, type State } from '../core'
+import { AUTOS_BETA, COMPRAS_AUTO, autoDisponible, escarchaEterna, tiposReliquia, type State } from '../core'
 import type { CapaId } from './logros'
 
 export interface GrupoAuto { id: string; autos: string[] }
@@ -8,7 +8,7 @@ export interface GrupoAuto { id: string; autos: string[] }
 export const GRUPOS_AUTO: Record<CapaId, GrupoAuto[][]> = {
   pila: [[{ id: 'arena', autos: COMPRAS_AUTO }], [{ id: 'compresion', autos: ['compresion_auto'] }]],
   cristalizacion: [[{ id: 'cristalizacion', autos: ['infinito'] }, { id: 'escarcha', autos: ['escarcha', 'escarcha_mejoras'] }], [{ id: 'reliquias', autos: ['regla'] }]],
-  fuego: [[{ id: 'fundicion', autos: ['fundicion', 'colapso'] }, { id: 'red', autos: ['red'] }], [{ id: 'estratos', autos: ['estratos_perm', 'estratos_pres'] }, { id: 'temple', autos: ['termostato', 'bifurcaciones'] }, { id: 'optica', autos: ['lupa'] }]],
+  fuego: [[{ id: 'fundicion', autos: ['fundicion', 'colapso', 'orbitas'] }, { id: 'red', autos: ['red'] }], [{ id: 'estratos', autos: ['estratos_perm', 'estratos_pres'] }, { id: 'temple', autos: ['termostato', 'bifurcaciones'] }, { id: 'optica', autos: ['lupa'] }]],
 }
 
 /** Lo tiene (los de la beta, solo con la marca). */
@@ -23,8 +23,8 @@ export function gruposVisibles(s: State, beta: boolean, capa: CapaId): GrupoAuto
   const columnas = GRUPOS_AUTO[capa]
   const sig = columnas.flat().flatMap((g) => g.autos).find((k) => EN_ORDEN.includes(k) && !tiene(k))
   // Romper la Escarcha: desde que se abre; con la Escarcha eterna (beta), Deshielo automático en su lugar.
-  // Colapso automático (Capa 4): solo cuando lo tenga (el Cromo). Fundición automática: desde la primera Fundición. Red y Estratos: siempre en la beta, cerrados hasta su hito de Fundición.
-  const ve = (k: string) => k === 'regla' ? tiene('infinito')
+  // Colapso automático (Capa 4): solo cuando lo tenga (el Cromo); las órbitas, con el Argón. La regla de reliquias, mientras quede algún tipo que no sea planeta. Fundición automática: desde la primera Fundición. Red y Estratos: siempre en la beta, cerrados hasta su hito de Fundición.
+  const ve = (k: string) => k === 'regla' ? tiene('infinito') && tiposReliquia(s).length > 0
     : k === 'escarcha' ? tiene(k) || (s.escarcha.abierta && !escarchaEterna(s))
     : k === 'escarcha_mejoras' ? tiene(k) || escarchaEterna(s)
     : k === 'fundicion' ? tiene(k) || s.fuego.fundiciones > 0

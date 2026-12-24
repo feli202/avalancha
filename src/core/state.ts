@@ -2,7 +2,7 @@ import Decimal from 'break_infinity.js'
 import { CFG1, type MutId } from '../capas/capa1/config'
 import { CFG2 } from '../capas/capa2/config'
 import { CFG3 } from '../capas/capa3/config'
-import { CFG4, type MejoraNebulosa, type PiezaTelescopio, type TipoEstrella } from '../capas/capa4/config'
+import { CFG4, type MejoraNebulosa, type PiezaTelescopio, type Planeta, type TipoEstrella } from '../capas/capa4/config'
 import { DEFECTOS } from '../capas/capa2/defectos'
 import { NODOS } from '../capas/capa2/red'
 import type { PiezaOptica } from '../capas/capa3/optica'
@@ -102,10 +102,14 @@ export interface State {
    * `tRecord`, la Temperatura del Núcleo más alta de la partida; `tVuelta`, la más alta desde el último Colapso.
    * La Nebulosa (nebulosa.ts): `neb`, las horas que creció; `nebulosa` y `telescopio`, niveles. La Constelación (estelar.ts): `estelar`, los
    * nodos con nivel estelar; `tipo` y `tipoProximo`, el tipo de estrella de esta vuelta y el de la que viene; `brasasAntes`, las Brasas
-   * totales de la vuelta anterior (Memoria cósmica). */
+   * totales de la vuelta anterior (Memoria cósmica).
+   * Los planetas (core/planetas.ts), estén o no: `orbitas`, los segundos de nivel que juntó cada uno y su radio en UA; `hereda`, la mejor
+   * reliquia engarzada de cada tipo en esta vuelta (el planeta nunca vale menos); `cometa`, los segundos desde su último paso; `gemelo`, el
+   * planeta que repite el quinto (Sistema planetario). */
   estrella: { encendida: boolean; colapsos: number; masa: number; masaTotal: number; elementos: number; fusion: number; tRecord: number; tVuelta: number
     neb: number; nebulosa: Record<MejoraNebulosa, number>; telescopio: Record<PiezaTelescopio, number>
-    estelar: string[]; tipo: TipoEstrella; tipoProximo: TipoEstrella; brasasAntes: number }
+    estelar: string[]; tipo: TipoEstrella; tipoProximo: TipoEstrella; brasasAntes: number
+    orbitas: Record<Planeta, { xp: number; radio: number }>; hereda: Record<Planeta, number>; cometa: number; gemelo: Planeta }
   /** Logros conseguidos que dan algo (recompensas.ts). Ningún reinicio los toca; al cargar salen de `Partida.logros`. */
   logros: string[]
   tiempoTotal: number
@@ -129,12 +133,14 @@ export const COMPRAS_AUTO = ['caudal', ...CFG1.colores.map((c) => c.id), 'cascad
  * beta (la interfaz no los muestra sin la marca); solo un interruptor, sin intervalo ni cantidad. */
 export const AUTOS_BETA = ['red', 'estratos_perm', 'estratos_pres', 'termostato', 'bifurcaciones', 'lupa']
 /** Todos los interruptores, en el orden del panel. `escarcha`: romperla (Deshielo); `escarcha_mejoras`: Deshielo automático (fuego);
- * `fundicion`: la Fundición automática (Memoria eterna); `colapso`: el Colapso automático (Capa 4: lo da el Cromo). */
-export const AUTOS = [...COMPRAS_AUTO, 'compresion_auto', 'infinito', 'escarcha', 'escarcha_mejoras', 'fundicion', 'colapso', ...AUTOS_BETA]
+ * `fundicion`: la Fundición automática (Memoria eterna); `colapso`: el Colapso automático (Capa 4: lo da el Cromo);
+ * `orbitas`: los planetas se acomodan solos (Capa 4: lo da el Argón). */
+export const AUTOS = [...COMPRAS_AUTO, 'compresion_auto', 'infinito', 'escarcha', 'escarcha_mejoras', 'fundicion', 'colapso', 'orbitas', ...AUTOS_BETA]
 export type MejoraEscarcha = 'crecimiento' | 'brillo' | 'umbral'
 export type MejoraHorno = keyof typeof CFG3.horno.mejoras
 export type CompraEsquirla = 'geoda'
 
+const porPlaneta = <T>(x: T): Record<Planeta, T> => ({ cauce: x, cascada: x, mutaciones: x })
 const ceros = () => Array<number>(CFG2.estratos.cantidad).fill(0)
 
 export const estadoInicial =(): State => ({
@@ -176,7 +182,8 @@ export const estadoInicial =(): State => ({
     enfriando: false, pico: CFG3.temperatura.inicial, valle: CFG3.temperatura.inicial, alto: false, ciclos: 0, refrigerante: 0,
     optica: { lupa: 0, prisma: 0, espejo: 0, lente: 0 }, lupa: 'pila', espejo: '', hielo: [], fracEnf: 0 },
   estrella: { encendida: false, colapsos: 0, masa: 0, masaTotal: 0, elementos: 0, fusion: 0, tRecord: 0, tVuelta: 0,
-    neb: 0, nebulosa: { condensacion: 0, brillo: 0, acrecion: 0 }, telescopio: { espejo: 0, placa: 0 }, estelar: [], tipo: 'supergigante', tipoProximo: 'supergigante', brasasAntes: 0 },
+    neb: 0, nebulosa: { condensacion: 0, brillo: 0, acrecion: 0 }, telescopio: { espejo: 0, placa: 0 }, estelar: [], tipo: 'supergigante', tipoProximo: 'supergigante', brasasAntes: 0,
+    orbitas: porPlaneta({ xp: 0, radio: CFG4.planetas.radio_inicial }), hereda: porPlaneta(0), cometa: 0, gemelo: 'cauce' },
   logros: [],
   tiempoTotal: 0,
   tiempoInfinito: 0,

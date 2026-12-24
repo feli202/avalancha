@@ -3,7 +3,7 @@
 import {
   AUTOS_BETA, CFG1, CFG2, CFG3, CFG4, CARGAS, ELEMENTOS, proximoElemento, tMinima, tNucleoActual, tNucleoRecord, COMPRAS_ESQUIRLAS, HITOS, DEFECTOS, DEFECTOS_11, ESTRATOS, MEJORAS_HORNO, MUTACIONES, NIVEL_MAX_RED,
   NODOS, NODOS_FUEGO, POR_MEMORIA, SECTORES, TIPOS, baseAnillo, hayEstratos, hitoColor, hitoCristales, ignicion,
-  bono, infinitoRoto, metaLog10, precioFuego, puedeFundir, topeHoras, umbralDe, tieneFuego, BIFURCACIONES, LISTA_HITOS, proximoHito, hayEstelar, hayNebulosa, polvo, type State,
+  bono, infinitoRoto, metaLog10, precioFuego, puedeFundir, topeHoras, umbralDe, tieneFuego, BIFURCACIONES, LISTA_HITOS, proximoHito, hayEstelar, hayNebulosa, hayCometa, hayResonancias, planetas, polvo, resonancias, resonanciaX, type State,
 } from '../core'
 import { FAMILIAS } from '../capas/capa4/tabla'
 import { txt } from '../strings'
@@ -89,6 +89,9 @@ export const MECANICAS: Mecanica[] = [
   { id: 'pieles', capa: 'vacio', abierta: () => true, cubre: ['pieles'] },
   { id: 'constelacion', capa: 'vacio', abierta: hayEstelar, cubre: ['estelar'] },
   { id: 'nebulosa', capa: 'vacio', abierta: hayNebulosa, cubre: ['nebulosa', 'telescopio'] },
+  { id: 'planetas', capa: 'vacio', abierta: (s) => planetas(s).length > 0, cubre: ['planetas', 'auto:orbitas'] },
+  { id: 'resonancias', capa: 'vacio', abierta: hayResonancias, cubre: ['resonancias'] },
+  { id: 'cometa', capa: 'vacio', abierta: hayCometa, cubre: ['cometa'] },
 ]
 
 /** Las pestañas: solo las capas alcanzadas; la de fuego, en la beta, desde que se puede fundir. */
@@ -110,7 +113,7 @@ export function valores(s: State): Record<string, string> {
   const precios = NODOS_FUEGO.map((id) => precioFuego(id, s))
   const metas = DEFECTOS.map((id) => metaLog10(id))
   const autos = Object.values(C.autocompradores)
-  const sig = proximoElemento(s)
+  const sig = proximoElemento(s), P = CFG4.planetas
   const brasasCarga = F.defectos.brasas_por_carga.slice(2)
   return {
     // Capa 1
@@ -187,6 +190,9 @@ export function valores(s: State): Record<string, string> {
     elementosN: d(ELEMENTOS.length), elementosHay: d(s.estrella.elementos), elementoPrimero: d(CFG4.nucleo.costo.find((c) => c > 0)!), familiasN: d(FAMILIAS.length),
     estelarT: d(10 ** CFG4.estelar.por_nodo), estelarHay: d(s.estrella.estelar.length), nodosN: d(Object.keys(NODOS).length),
     polvoHay: d(polvo(s), 2), nebEnfriar: d(1 + CFG4.nebulosa.enfriar_x),
+    radioMin: d(P.radio_min), radioMax: d(P.radio_max), orbitaCosto: d(P.costo_orbita), resHay: d(resonancias(s).length),
+    resT: d(10 ** (P.resonancia_canales.T * resonanciaX(s)), 2), resFus: d(10 ** (P.resonancia_canales.fus * resonanciaX(s)), 2),
+    cometaCada: d(P.cometa.cada_min), cometaDura: d(P.cometa.dura_min), cometaBras: d(10 ** P.cometa.canales.bras, 2), cometaFus: d(10 ** P.cometa.canales.fus, 2),
   }
 }
 

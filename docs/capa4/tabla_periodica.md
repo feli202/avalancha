@@ -54,7 +54,7 @@ Cada elemento muestra al tocarlo un dato real corto (“el oxígeno que respirá
 - **El Hidrógeno llega con el primer Infinito** de la capa y el Helio se suma solo. Desde el Litio, un elemento terminado espera a que lo compren y mientras tanto el Núcleo no fusiona el siguiente.
 - **La Masa solar mueve la velocidad por la Gravedad**: comprime el Núcleo y sube su Temperatura. No hay un factor aparte, tampoco en el simulador.
 - **Efectos** en `elementos` de `config_capa4.json`; los usan el simulador y `src/core/elementos.ts`. **Valen desde que se consigue el elemento**, sin esperar a la vuelta siguiente (con ese cambio el simulador sigue en 20/20; Supernova 18:51).
-- **Funcionan ya:** H, He, B, C, N, O, Ne, Al, Si y Cr. Los demás dependen de sistemas que no existen y muestran "Próximamente". Al hacer un sistema, sumarlo a `SISTEMAS_HECHOS` en `sistemas.ts`.
+- **Funcionan ya:** H, He, Li, Be, B, C, N, O, Ne, Mg, Al, Si, Ca, Ti y Cr; del Argón, solo las órbitas (el Vacío todavía no). Los demás dependen de sistemas que no existen y muestran "Próximamente". Al hacer un sistema, sumarlo a `SISTEMAS_HECHOS` en `sistemas.ts`.
 - **Pantalla** (`pantallas/Elementos.svelte`; lugar, familia y llama en `tabla.ts`): arrastrar gira, rueda o pellizco acerca, y de cerca arrastrar mueve. Teclas en los controles de vista: flechas, + − 0. Un elemento recién comprado revela su espectro de violeta a rojo. Las líneas son de NIST (`render/espectro.ts`), citado en los créditos.
 - **Guías** `c4_tabla`, `c4_nucleo` y `c4_familias`, con sus páginas en la Ayuda (pestaña Vacío).
 - Capturas y control de la pantalla: `node scripts/capturas-tabla.mjs`.

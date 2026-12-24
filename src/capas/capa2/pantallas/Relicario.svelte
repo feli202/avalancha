@@ -6,7 +6,7 @@
   import { tick as despues } from 'svelte'
   import { flip } from 'svelte/animate'
   import {
-    TIPOS, desequipar, efectoNivel, elegir, equipar, escalon, espacios, fusionables,
+    TIPOS, tiposReliquia, desequipar, efectoNivel, elegir, equipar, escalon, espacios, fusionables,
     fusionar, fusionarTodo, inventarioLleno, casilleros as capacidad, costoPulido, puedePulir, pulir, disolver, esquirlasDisolver, relicarioFuego, efectoTipo, type Pieza,
   } from '../../../core'
   import { caraReliquia } from '../../../render/miniPilas'
@@ -34,7 +34,7 @@
   const puestas = $derived(new Set(rel.equipadas.slice(0, espacios(s))))
   const grupos = $derived(fusionables(s))
   // Lo que suma de verdad: con Templado, el sector Relicario y Engaste de lava (efectoTipo).
-  const totales = $derived(TIPOS.map((t) => [t, efectoTipo(s, t)] as const).filter(([, x]) => x > 0))
+  const totales = $derived(tiposReliquia(s).map((t) => [t, efectoTipo(s, t)] as const).filter(([, x]) => x > 0))
   const deFuego = $derived(relicarioFuego(s))
 
   let elegida = $state<number | null>(null)
@@ -194,7 +194,7 @@
           {#if sinLugar}<small class="aviso">{r.llenoPop}</small>{:else}<small>{r.elegirQue}</small>{/if}
         </div>
         <div class="tipos">
-          {#each TIPOS as t (t)}
+          {#each tiposReliquia(s) as t (t)}
             <button class="gema" style:--c={color(0)} onclick={() => tomar(t)}>
               {@render sello(t)}
               <b>{nombre(t)}</b>
