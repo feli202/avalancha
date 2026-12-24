@@ -122,7 +122,18 @@
   "enfriar_x": 1,
   "polvo": 0.3,
   "espacio_exp": 0.5,
-  "telescopio_x": 2,
+  "telescopio": {
+   "espejo": {
+    "c0": 30,
+    "paso": 10,
+    "x": 0.25
+   },
+   "placa": {
+    "c0": 34,
+    "paso": 12,
+    "x": 0.2
+   }
+  },
   "mejoras": {
    "condensacion": {
     "c0": 12,
@@ -139,7 +150,8 @@
    "acrecion": {
     "c0": 16,
     "paso": 12,
-    "x": 0.15
+    "x": 0.15,
+    "sistema": "planetas"
    }
   }
  },
@@ -155,99 +167,92 @@
     "x": 0.2
    },
    "sedimentacion": {
-    "costo": 50,
-    "x": 0
+    "costo": 50
    },
    "cascada_plus": {
     "costo": 57,
     "x": 0.3
    },
    "eco": {
-    "costo": 280,
-    "x": 0
+    "costo": 280
    },
    "mutacion_plus": {
     "costo": 320,
-    "x": 0.2
+    "tipos": {
+     "enana": {
+      "fus": 0.2
+     },
+     "gigante": {
+      "calor": 0.3
+     },
+     "supergigante": {
+      "masa": 0.2
+     }
+    }
    },
    "compactacion": {
-    "costo": 430,
-    "x": 0
+    "costo": 430
    },
    "engarces": {
     "costo": 1300,
-    "x": 0
+    "sistema": "planetas"
    },
    "frio": {
-    "costo": 2400,
-    "x": 0
+    "costo": 2400
    },
    "defectos": {
     "costo": 3000,
-    "x": 0.5
+    "x": 0.5,
+    "sistema": "vacio"
    },
    "inercia": {
-    "costo": 3700,
-    "x": 0
+    "costo": 3700
    },
    "memoria": {
     "costo": 7000,
     "x": 0.05
    },
    "presion": {
-    "costo": 9300,
-    "x": 0
+    "costo": 9300
    },
    "cristalografia": {
-    "costo": 21000,
-    "x": 0
+    "costo": 21000
    },
    "germen": {
-    "costo": 77000,
-    "x": 0
+    "costo": 77000
    },
    "capilaridad": {
-    "costo": 140000,
-    "x": 0
+    "costo": 140000
    },
    "sedimento2": {
-    "costo": 230000,
-    "x": 0
+    "costo": 230000
    },
    "defectos2": {
-    "costo": 350000,
-    "x": 0
+    "costo": 350000
    },
    "compactacion2": {
-    "costo": 620000,
-    "x": 0
+    "costo": 620000
    },
    "eco2": {
-    "costo": 1100000,
-    "x": 0
+    "costo": 1100000
    },
    "deshielo": {
-    "costo": 1500000,
-    "x": 0
+    "costo": 1500000
    },
    "cristalografia2": {
-    "costo": 5100000,
-    "x": 0
+    "costo": 5100000
    },
    "engarces2": {
-    "costo": 9200000,
-    "x": 0
+    "costo": 9200000
    },
    "abismo": {
-    "costo": 15000000,
-    "x": 0
+    "costo": 15000000
    },
    "ruptura2": {
-    "costo": 30000000,
-    "x": 0
+    "costo": 30000000
    }
   },
-  "_nota": "por_nodo: log10 de T que suma cada nivel estelar; x: lo propio de cada uno"
+  "_nota": "por_nodo: log10 de T que suma cada nivel estelar; x: lo propio de cada uno; los que no tienen x, tipos ni sistema todavia no tienen efecto: Proximamente"
  },
  "pozo": {
   "dura_s": 10,

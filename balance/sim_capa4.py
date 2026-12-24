@@ -49,7 +49,7 @@ class Estrella:
         s.masa = s.mtot = 0.0; s.z = 0; s.fus = s.Trec = 0.0
         s.rad = s.rad_tot = 0.0; s.rec = 0.0; s.dig = 0; s.vac = {k: 0 for k in K['vacio']['mejoras']}; s.t_vacio = NEG; s.en_vacio = 0.0
         s.xp = {}; s.radio = {}; s.guardado = 0.0; s.niv = {k: 0 for k in K['mejoras']}
-        s.neb = 0.0; s.nebm = {k: 0 for k in K['nebulosa']['mejoras']}; s.vidrio = NEG; s.optica = None; s.estelar = set(); s.eco = 0.0; s.tv = 0.0
+        s.neb = 0.0; s.nebm = {k: 0 for k in K['nebulosa']['mejoras']}; s.tel = {k: 0 for k in K['nebulosa']['telescopio']}; s.tipo = 'supergigante'; s.vidrio = NEG; s.optica = None; s.estelar = set(); s.eco = 0.0; s.tv = 0.0
         s.eventos = []; s.vueltas = []; s.partes = []; s.pesos = []
     def tiene(s, e): return s.z >= Z[e]
     def efectos(s): return [K['elementos'][e] for e in ELEM[:s.z]]  # lo que dan los elementos que ya estan en la tabla
@@ -68,10 +68,10 @@ class Estrella:
     def res_x(s):
         R = K['planetas']; return R['resonancia_x'] * (R['titanio_x'] if s.tiene('Ti') else 1) * (1 + K['oscura']['resonancia'] * s.niv['oscura'])
     def polvo(s):
-        """Nebulosa: Polvo que acelera a los planetas; mas espacio con orbitas lejanas"""
+        """Nebulosa: Polvo que acelera a los planetas; mas espacio con orbitas lejanas. Telescopio (Silicio): el espejo ve mas Polvo, la placa la hace crecer mas rapido"""
         if not s.tiene('B') or not s.radio: return 0.0
         N = K['nebulosa']; esp = sum(s.radio.values()) / len(s.radio)
-        return N['polvo'] * math.sqrt(s.neb) * (1 + N['mejoras']['condensacion']['x'] * s.nebm['condensacion']) * (N['telescopio_x'] if s.tiene('Si') else 1) * esp ** N['espacio_exp']
+        return N['polvo'] * math.sqrt(s.neb) * (1 + N['mejoras']['condensacion']['x'] * s.nebm['condensacion']) * (1 + N['telescopio']['espejo']['x'] * s.tel['espejo']) * esp ** N['espacio_exp']
     def vel(s, p): return (1 + s.polvo()) * (1 + s.res_x() * s.resonancias(p)) / s.periodo(p)
     def nivel(s, p):
         R = K['planetas']; return int(R['nivel_k'] * (s.xp[p] / 3600) ** R['nivel_exp'])
@@ -104,8 +104,10 @@ class Estrella:
         if cometa: f['cometa'] = {c: v * cometa for c, v in K['planetas']['cometa']['canales'].items()}
         if s.estelar:  # cada nivel estelar suma un poco; Estratos, Cascada+ y Mutacion+, ademas lo suyo
             f['estelar'] = {'T': K['estelar']['por_nodo'] * len(s.estelar)}
-            for c, nodo in (('fus', 'estratos'), ('calor', 'cascada_plus'), ('masa', 'mutacion_plus')):
+            for c, nodo in (('fus', 'estratos'), ('calor', 'cascada_plus')):
                 if nodo in s.estelar: f['estelar'][c] = K['estelar']['nodos'][nodo]['x']
+            if 'mutacion_plus' in s.estelar:  # Evolucion estelar: el tipo de estrella que eligio
+                for c, v in K['estelar']['nodos']['mutacion_plus']['tipos'][s.tipo].items(): f['estelar'][c] = f['estelar'].get(c, 0.0) + v
         return f
     def canal(s, c, **kw): return sum(d.get(c, 0.0) for d in s.fuentes(**kw).values())
 
@@ -223,7 +225,10 @@ def tick(A, dt, human, t):
     C3.tick(A, dt, human, t)
     s.Tn = max(s.Tn, F.Ta * compresion()); s.Trec = max(s.Trec, s.Tn); fundir_nucleo(F.Tef() * compresion(), dt)
     for p in s.xp: s.xp[p] += s.vel(p) * dt
-    if s.tiene('B'): s.neb += K['nebulosa']['crece'] * dt / 3600 * (1 + K['nebulosa']['enfriar_x'] * (F.modo == 'enf'))
+    crecer_nebulosa(dt, F.modo == 'enf')
+def crecer_nebulosa(dt, enfria):
+    s = ES; N = K['nebulosa']
+    if s.tiene('B'): s.neb += N['crece'] * (1 + N['telescopio']['placa']['x'] * s.tel['placa']) * dt / 3600 * (1 + N['enfriar_x'] * enfria)
 
 def pozo_pulso(s):
     q = K['pozo']; n = s.niv['pozo_pulso']
@@ -277,9 +282,9 @@ def comprar4(F):
         if tipo == 'm': s.niv[k] += 1; s.ev(f'{k} nv{s.niv[k]}', s.niv[k] == 1 or s.niv[k] == K['mejoras'][k]['max'])
         else: s.estelar.add(k); s.ev(f'estelar {k}')
     while s.tiene('B'):  # se paga con Vidrio: lo gasta de verdad (el Horno y la Optica compiten)
-        c, k = min((q['c0'] + q['paso'] * s.nebm[k], k) for k, q in K['nebulosa']['mejoras'].items())
+        c, k, niv = min(((q['c0'] + q['paso'] * n[k], k, n) for n, qs in [(s.nebm, K['nebulosa']['mejoras'])] + [(s.tel, K['nebulosa']['telescopio'])] * s.tiene('Si') for k, q in qs.items()), key=lambda o: o[:2])
         if F.vidrio <= c: break
-        F.vidrio = S.sublog(F.vidrio, c); s.nebm[k] += 1; s.ev(f'nebulosa {k} nv{s.nebm[k]}', s.nebm[k] == 1)
+        F.vidrio = S.sublog(F.vidrio, c); niv[k] += 1; s.ev(f'nebulosa {k} nv{niv[k]}', niv[k] == 1)
 
 # ------------------------------------------------------------------ el Vacio
 def fuerza_vacio():
@@ -337,6 +342,7 @@ def eco(s):
     """parte del progreso (ordenes de magnitud de Brasas) de la vuelta anterior con la que arranca esta: el 40 % de las Brasas en si
     seria casi toda la Temperatura (que sube con Brasas ^0,12) y las vueltas durarian segundos"""
     A = K['antiarena']; return (min(A['eco_max'], A['eco'] * (1 + s.niv['rebobinar'])) if s.tiene('Sc') else 0) + (K['estelar']['nodos']['memoria']['x'] if 'memoria' in s.estelar else 0)
+def brasas_eco(s): return math.floor(10 ** (eco(s) * l10(max(1, s.eco)))) if s.eco else 0  # sin Rebobinar ni Memoria da 1 Brasa, que no pesa: el juego no la da
 
 def vuelta(tmax, check):
     """devuelve True si colapso, False si se acabo el tiempo. Copia el orden de C3._simular, con la primera Fundicion desde la Capa 1"""
@@ -350,7 +356,7 @@ def vuelta(tmax, check):
         while True:
             if tv is not None:  # fundir
                 F.logros(P, tv); b = brasas(F, P, tv)
-                if F.nF == 0 and s.eco: b += math.floor(10 ** (eco(s) * l10(max(1, s.eco))))  # Rebobinar y Memoria cosmica
+                if F.nF == 0: b += brasas_eco(s)  # Rebobinar y Memoria cosmica
                 F.brasas += b; F.Btot += b; F.nF += 1; F.ult_lc = NEG
                 if F.nF == 1: tf1 = s.tv; s.ev('Fundicion 1', False)
             P = Jugador(F); P.b = F.b; C3.escalado(F, base); F.reparto = {'pila': 1.0}; C3.poner_lupa(F, True)

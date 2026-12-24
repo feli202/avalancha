@@ -10,7 +10,7 @@ import { relicarioFuego, reliquiasDeFuego, reliquiasDelInfinito } from './relica
 import { frenoCristales, fusionInfinito, redLog10Motor, vidrioAlInfinito } from '../capa3/fuego'
 import { templeAlInfinito } from '../capa3/bifurcaciones'
 import { type State } from '../../core/state'
-import { canal } from '../../core/gravedad'
+import { canal, horizonteX } from '../../core/gravedad'
 import { reiniciar } from '../../core/reinicios'
 import { arranqueHitos } from '../capa3/hitos'
 
@@ -80,10 +80,11 @@ function cerrarInfinito(s: State): State {
 
 /** Hito de Temperatura (Capa 3): desde `cristales_por_segundo.temperatura`, fuera de los Defectos, los Cristales crecen
  * x × los del último Infinito por segundo (`fuego.ultimoInfinitoLog10`; fundir lo pone en 0). No los del próximo: esos
- * crecen a la par de lo que suman y el Infinito automático en "multiplicar ×N" no llegaba nunca. */
+ * crecen a la par de lo que suman y el Infinito automático en "multiplicar ×N" no llegaba nunca.
+ * Horizonte de sucesos (Capa 4) los da sin el hito y por más. */
 export const hitoCristales = (s: State) => s.fuego.fundiciones > 0 && s.fuego.tMax >= CFG3.cristales_por_segundo.temperatura
 export const cristalesPorSegundo = (s: State): Decimal =>
-  hitoCristales(s) && !enDefecto(s) && s.infinitos > 0 ? Decimal.pow10(s.fuego.ultimoInfinitoLog10).mul(CFG3.cristales_por_segundo.x) : new Decimal(0)
+  (hitoCristales(s) || horizonteX(s)) && !enDefecto(s) && s.infinitos > 0 ? Decimal.pow10(s.fuego.ultimoInfinitoLog10).mul(horizonteX(s) || CFG3.cristales_por_segundo.x) : new Decimal(0)
 export function sumarCristales(s: State, dt: number): State {
   const c = cristalesPorSegundo(s)
   if (c.lte(0)) return s

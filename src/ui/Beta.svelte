@@ -78,7 +78,7 @@
 <style>
   .fondo { position: fixed; inset: 0; z-index: 8; display: grid; place-items: center; padding: 1rem; background: rgb(3 5 10 / 0.72); animation: entrar 0.25s ease-out; }
   .tarjeta {
-    --f: 1.25rem; --luz: radial-gradient(90% 60% at 50% 115%, rgb(255 110 40 / 0.16), transparent 70%);
+    --f: 1.25rem; --luz: radial-gradient(90% 60% at 50% 115%, color-mix(in srgb, var(--br-6, #ff6e28) 16%, transparent), transparent 70%);
     position: relative; display: grid; gap: 0.75rem; width: min(100%, 26rem); max-height: 100%; overflow-y: auto; padding: 1.75rem 1.5rem 1.5rem;
     color: var(--tinta); text-align: left;
   }
@@ -86,7 +86,7 @@
   h3 { margin: 0.25rem 0 0; font-size: 1rem; font-weight: 600; color: var(--tinta); }
   p { margin: 0; color: var(--tenue); font-size: 0.9375rem; }
   .chico { font-size: 0.8125rem; }
-  .chico a { color: #ffb27a; }
+  .chico a { color: var(--br-8, #ffb27a); }
   form, .pedir { display: grid; gap: 0.5rem; }
   .pedir { padding-top: 0.75rem; border-top: 1px solid var(--borde); }
   label { font-size: 0.8125rem; color: var(--tenue); }
@@ -95,7 +95,7 @@
     flex: 1; min-width: 0; min-height: 2.75rem; padding: 0 0.75rem; border: 1px solid var(--borde); background: rgb(0 0 0 / 0.3); color: var(--tinta);
     font: inherit; letter-spacing: 0.15em; text-transform: uppercase; box-sizing: border-box;
   }
-  input:focus-visible { outline: 2px solid #ff8a3d; outline-offset: 1px; }
+  input:focus-visible { outline: 2px solid var(--br-7, #ff8a3d); outline-offset: 1px; }
   .gema { min-height: 2.75rem; padding: 0 1.25rem; font-weight: 600; }
   .link {
     display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 1rem; border: 1px solid var(--borde);
@@ -103,7 +103,7 @@
   }
   .link:hover { border-color: currentColor; }
   .discord { color: #a5b0ff; }
-  .mal { color: #ff9a8a; }
+  .mal { color: var(--br-7, #ff9a8a); }
   .acciones { display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; }
   .secundario { min-height: 2.75rem; padding: 0 1rem; border: 1px solid var(--borde); background: none; color: var(--tenue); font: inherit; cursor: var(--mano, pointer); }
   .cruz { position: absolute; top: 0.5rem; right: 0.5rem; width: 2.75rem; height: 2.75rem; display: grid; place-items: center; border: 0; background: none; color: var(--tenue); cursor: var(--mano, pointer); }

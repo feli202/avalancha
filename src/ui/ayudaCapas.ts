@@ -3,7 +3,7 @@
 import {
   AUTOS_BETA, CFG1, CFG2, CFG3, CFG4, CARGAS, ELEMENTOS, proximoElemento, tMinima, tNucleoActual, tNucleoRecord, COMPRAS_ESQUIRLAS, HITOS, DEFECTOS, DEFECTOS_11, ESTRATOS, MEJORAS_HORNO, MUTACIONES, NIVEL_MAX_RED,
   NODOS, NODOS_FUEGO, POR_MEMORIA, SECTORES, TIPOS, baseAnillo, hayEstratos, hitoColor, hitoCristales, ignicion,
-  bono, infinitoRoto, metaLog10, precioFuego, puedeFundir, topeHoras, umbralDe, tieneFuego, BIFURCACIONES, LISTA_HITOS, proximoHito, type State,
+  bono, infinitoRoto, metaLog10, precioFuego, puedeFundir, topeHoras, umbralDe, tieneFuego, BIFURCACIONES, LISTA_HITOS, proximoHito, hayEstelar, hayNebulosa, polvo, type State,
 } from '../core'
 import { FAMILIAS } from '../capas/capa4/tabla'
 import { txt } from '../strings'
@@ -86,6 +86,9 @@ export const MECANICAS: Mecanica[] = [
   { id: 'nucleo', capa: 'vacio', abierta: (s) => s.estrella.elementos > 0, cubre: ['nucleo'] },
   { id: 'tabla', capa: 'vacio', abierta: (s) => s.estrella.elementos > 0, cubre: ['elementos', 'auto:colapso'] },
   { id: 'familias', capa: 'vacio', abierta: (s) => s.estrella.elementos > 0, cubre: ['familias'] },
+  { id: 'pieles', capa: 'vacio', abierta: () => true, cubre: ['pieles'] },
+  { id: 'constelacion', capa: 'vacio', abierta: hayEstelar, cubre: ['estelar'] },
+  { id: 'nebulosa', capa: 'vacio', abierta: hayNebulosa, cubre: ['nebulosa', 'telescopio'] },
 ]
 
 /** Las pestañas: solo las capas alcanzadas; la de fuego, en la beta, desde que se puede fundir. */
@@ -182,6 +185,8 @@ export function valores(s: State): Record<string, string> {
     fusExp: d(CFG4.nucleo.T_exp), fusMax: d(CFG4.nucleo.T_x_max), nucT: d(Math.floor(tNucleoActual(s)), 0), nucRec: d(Math.floor(tNucleoRecord(s)), 0),
     nucSig: sig ? `${txt.vacio.tabla.elementos[ELEMENTOS[sig - 1]][0]}: ${d(tMinima(sig))} K` : txt.vacio.tabla.completa,
     elementosN: d(ELEMENTOS.length), elementosHay: d(s.estrella.elementos), elementoPrimero: d(CFG4.nucleo.costo.find((c) => c > 0)!), familiasN: d(FAMILIAS.length),
+    estelarT: d(10 ** CFG4.estelar.por_nodo), estelarHay: d(s.estrella.estelar.length), nodosN: d(Object.keys(NODOS).length),
+    polvoHay: d(polvo(s), 2), nebEnfriar: d(1 + CFG4.nebulosa.enfriar_x),
   }
 }
 

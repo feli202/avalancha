@@ -27,6 +27,6 @@
   .link:hover { border-color: currentColor; }
   .link svg { width: 1.375rem; height: 1.375rem; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linejoin: round; }
   .discord { color: #a5b0ff; }
-  .itch { color: #ff7a7a; }
+  .itch { color: var(--br-7, #ff7a7a); }
   .ojo { fill: currentColor; stroke: none; }
 </style>

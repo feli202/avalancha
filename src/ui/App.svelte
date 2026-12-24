@@ -350,12 +350,12 @@
 
   .izq, .sismo, .der, .aviso, .pista, .sin-guardar { text-shadow: 0 0 0.75rem var(--fondo), 0 0 0.25rem var(--fondo); }
   b { font-weight: 600; color: var(--tinta); }
-  .ambar { color: var(--ambar); }
+  .ambar { color: var(--acento, var(--ambar)); }
   /* La primera avalancha: el número salta y se enciende. */
   .salta { transform-origin: left center; animation: salta 0.7s cubic-bezier(0.3, 1.6, 0.5, 1); }
   .quieto .salta { animation-name: encender; }
-  @keyframes salta { 30% { transform: scale(1.3); color: var(--ambar); text-shadow: 0 0 1.5rem var(--ambar); } }
-  @keyframes encender { 30% { color: var(--ambar); } }
+  @keyframes salta { 30% { transform: scale(1.3); color: var(--acento, var(--ambar)); text-shadow: 0 0 1.5rem var(--acento, var(--ambar)); } }
+  @keyframes encender { 30% { color: var(--acento, var(--ambar)); } }
 
   /* Con la barra de capas (Capas.svelte) la columna izquierda le deja lugar; la pila no se mueve. */
   .juego.con-capas { --barra: 5.25rem; }
@@ -382,18 +382,18 @@
   .carambano {
     position: fixed; left: calc(var(--barra, 0px) + 0.75rem - 11px); width: 24px; outline-offset: 2px;
     top: max(22vh, calc(var(--margen) + var(--izq-alto) + 1rem)); bottom: 22vh;
-    background: linear-gradient(rgb(191 233 247 / 0.07), rgb(191 233 247 / 0.07)) center / 1px 100% no-repeat; /* la vía, apenas */
-    filter: drop-shadow(0 0 2px rgb(191 233 247 / 0.55));
+    background: linear-gradient(color-mix(in srgb, var(--fr-9, #bfe9f7) 7%, transparent), color-mix(in srgb, var(--fr-9, #bfe9f7) 7%, transparent)) center / 1px 100% no-repeat; /* la vía, apenas */
+    filter: drop-shadow(0 0 2px color-mix(in srgb, var(--fr-9, #bfe9f7) 55%, transparent));
   }
   .carambano i {
     position: absolute; left: 50%; top: 0; width: 9px; height: max(6px, calc(var(--p) * 100%)); translate: -50%;
     clip-path: polygon(0 0, 100% 0, 78% 22%, 64% 58%, 50% 100%, 38% 62%, 20% 26%);
-    background: linear-gradient(90deg, rgb(234 246 255 / 0.75), rgb(159 227 245 / 0.28) 45%, rgb(127 207 232 / 0.18) 60%, rgb(234 246 255 / 0.6));
+    background: linear-gradient(90deg, color-mix(in srgb, var(--fr-10, #eaf6ff) 75%, transparent), color-mix(in srgb, var(--fr-9, #9fe3f5) 28%, transparent) 45%, color-mix(in srgb, var(--fr-8, #7fcfe8) 18%, transparent) 60%, color-mix(in srgb, var(--fr-10, #eaf6ff) 60%, transparent));
     transition: height 0.6s ease-out;
   }
   .carambano::after { /* la brasa en la punta: solo en el último décimo, muy suave */
     content: ''; position: absolute; left: 50%; top: max(6px, calc(var(--p) * 100%)); width: 14px; height: 14px; translate: -50% -60%; border-radius: 50%;
-    background: radial-gradient(circle, rgb(255 194 122 / 0.9), rgb(255 90 31 / 0.35) 45%, transparent 70%);
+    background: radial-gradient(circle, color-mix(in srgb, var(--br-8, #ffc27a) 90%, transparent), color-mix(in srgb, var(--br-6, #ff5a1f) 35%, transparent) 45%, transparent 70%);
     opacity: calc(var(--brasa) * 0.8); animation: brasa 3.2s ease-in-out infinite alternate; pointer-events: none;
   }
   .quieto .carambano::after { animation: none; }
@@ -403,8 +403,8 @@
   .energia { font-size: clamp(2.5rem, 4vw, 3.75rem); font-weight: 600; line-height: 1; letter-spacing: -0.03em; margin: 0.125rem 0 0.5rem; }
   .linea { font-size: 1rem; color: var(--tenue); line-height: 1.6; }
   .modo { margin-top: 0.2rem; pointer-events: auto; }
-  .calor { align-self: start; padding: 0; border: 0; background: none; font: inherit; color: #ffb38a; text-align: left; cursor: var(--mano, pointer); pointer-events: auto; }
-  .calor:hover, .calor:focus-visible { color: #ffd2b0; }
+  .calor { align-self: start; padding: 0; border: 0; background: none; font: inherit; color: var(--br-8, #ffb38a); text-align: left; cursor: var(--mano, pointer); pointer-events: auto; }
+  .calor:hover, .calor:focus-visible { color: var(--ce-9, #ffd2b0); }
   .calor span { opacity: 0.6; }
   /* En el celular la columna de arriba ya va encima de la pila: el calor se ve en el Motor (a un toque, en la barra). */
   @media (max-width: 760px) { .calor { display: none; } }
@@ -488,7 +488,7 @@
   .fin .izq { animation: irse 0.8s 2.2s ease-in forwards; }
   @keyframes irse { to { opacity: 0; visibility: hidden; } }
   .hielo { color: var(--hielo); }
-  .brasa { color: #ff8a3d; }
+  .brasa { color: var(--br-7, #ff8a3d); }
   /* C6: el indicador de Cristales con el Infinito roto; en el óptimo (§4) brilla. */
   .cristales-inf { display: block; transition: text-shadow 0.4s; }
   .cristales-inf.optimo { animation: brillo-optimo 1.6s ease-in-out infinite; }

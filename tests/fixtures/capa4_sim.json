@@ -3559,5 +3559,303 @@
    "temple_x": 2.0,
    "estratos": 8
   }
+ ],
+ "estelares": [
+  {
+   "masa": 0,
+   "neb": 0,
+   "nebm": {
+    "condensacion": 0,
+    "brillo": 0,
+    "acrecion": 0
+   },
+   "tel": {
+    "espejo": 0,
+    "placa": 0
+   },
+   "estelar": [],
+   "tipo": "supergigante",
+   "eco": 0,
+   "canales": {
+    "prod": 1.0,
+    "T": 0.0,
+    "fus": 0.0,
+    "calor": 0.0,
+    "masa": 0.0
+   },
+   "polvo": 0.0,
+   "memoria": 0,
+   "crece": 1.0
+  },
+  {
+   "masa": 500,
+   "neb": 2.5,
+   "nebm": {
+    "condensacion": 2,
+    "brillo": 1,
+    "acrecion": 0
+   },
+   "tel": {
+    "espejo": 0,
+    "placa": 0
+   },
+   "estelar": [
+    "ruptura",
+    "estratos"
+   ],
+   "tipo": "supergigante",
+   "eco": 1000000.0,
+   "canales": {
+    "prod": 1.1349918862933623,
+    "T": 0.19162546133963665,
+    "fus": 0.2,
+    "calor": 0.0,
+    "masa": 0.0
+   },
+   "polvo": 0.6640783086353595,
+   "memoria": 0,
+   "crece": 1.0
+  },
+  {
+   "masa": 50000.0,
+   "neb": 9,
+   "nebm": {
+    "condensacion": 4,
+    "brillo": 3,
+    "acrecion": 2
+   },
+   "tel": {
+    "espejo": 1,
+    "placa": 1
+   },
+   "estelar": [
+    "ruptura",
+    "estratos",
+    "cascada_plus",
+    "mutacion_plus",
+    "memoria"
+   ],
+   "tipo": "enana",
+   "eco": 3000000000000.0,
+   "canales": {
+    "prod": 1.15,
+    "T": 0.40337061966917503,
+    "fus": 0.4,
+    "calor": 0.3,
+    "masa": 0.0
+   },
+   "polvo": 2.025,
+   "memoria": 4,
+   "crece": 1.1999999999999993
+  },
+  {
+   "masa": 50000.0,
+   "neb": 9,
+   "nebm": {
+    "condensacion": 4,
+    "brillo": 3,
+    "acrecion": 2
+   },
+   "tel": {
+    "espejo": 3,
+    "placa": 2
+   },
+   "estelar": [
+    "mutacion_plus"
+   ],
+   "tipo": "gigante",
+   "eco": 0,
+   "canales": {
+    "prod": 1.15,
+    "T": 0.34337061966917504,
+    "fus": 0.0,
+    "calor": 0.3,
+    "masa": 0.0
+   },
+   "polvo": 2.835,
+   "memoria": 0,
+   "crece": 1.4000000000000004
+  },
+  {
+   "masa": 100000000.0,
+   "neb": 25,
+   "nebm": {
+    "condensacion": 8,
+    "brillo": 7,
+    "acrecion": 5
+   },
+   "tel": {
+    "espejo": 5,
+    "placa": 4
+   },
+   "estelar": [
+    "ruptura",
+    "estratos",
+    "sedimentacion",
+    "cascada_plus",
+    "eco",
+    "mutacion_plus",
+    "compactacion",
+    "engarces",
+    "frio",
+    "defectos",
+    "inercia",
+    "memoria",
+    "presion",
+    "cristalografia",
+    "germen",
+    "capilaridad",
+    "sedimento2",
+    "defectos2",
+    "compactacion2",
+    "eco2",
+    "deshielo",
+    "cristalografia2",
+    "engarces2",
+    "abismo",
+    "ruptura2"
+   ],
+   "tipo": "supergigante",
+   "eco": 1e+40,
+   "canales": {
+    "prod": 1.15,
+    "T": 1.0302725053204533,
+    "fus": 0.2,
+    "calor": 0.3,
+    "masa": 0.2
+   },
+   "polvo": 8.775,
+   "memoria": 100,
+   "crece": 1.8000000000000007
+  },
+  {
+   "masa": 100000000.0,
+   "neb": 25,
+   "nebm": {
+    "condensacion": 8,
+    "brillo": 7,
+    "acrecion": 5
+   },
+   "tel": {
+    "espejo": 5,
+    "placa": 4
+   },
+   "estelar": [
+    "ruptura",
+    "estratos",
+    "sedimentacion",
+    "cascada_plus",
+    "eco",
+    "mutacion_plus",
+    "compactacion",
+    "engarces",
+    "frio",
+    "defectos",
+    "inercia",
+    "memoria",
+    "presion",
+    "cristalografia",
+    "germen",
+    "capilaridad",
+    "sedimento2",
+    "defectos2",
+    "compactacion2",
+    "eco2",
+    "deshielo",
+    "cristalografia2",
+    "engarces2",
+    "abismo",
+    "ruptura2"
+   ],
+   "tipo": "gigante",
+   "eco": 1e+40,
+   "canales": {
+    "prod": 1.15,
+    "T": 1.0302725053204533,
+    "fus": 0.2,
+    "calor": 0.6,
+    "masa": 0.0
+   },
+   "polvo": 8.775,
+   "memoria": 100,
+   "crece": 1.8000000000000007
+  }
+ ],
+ "costosNebulosa": [
+  {
+   "k": "condensacion",
+   "nivel": 0,
+   "costo": 12
+  },
+  {
+   "k": "condensacion",
+   "nivel": 1,
+   "costo": 20
+  },
+  {
+   "k": "condensacion",
+   "nivel": 5,
+   "costo": 52
+  },
+  {
+   "k": "brillo",
+   "nivel": 0,
+   "costo": 14
+  },
+  {
+   "k": "brillo",
+   "nivel": 1,
+   "costo": 24
+  },
+  {
+   "k": "brillo",
+   "nivel": 5,
+   "costo": 64
+  },
+  {
+   "k": "acrecion",
+   "nivel": 0,
+   "costo": 16
+  },
+  {
+   "k": "acrecion",
+   "nivel": 1,
+   "costo": 28
+  },
+  {
+   "k": "acrecion",
+   "nivel": 5,
+   "costo": 76
+  },
+  {
+   "k": "espejo",
+   "nivel": 0,
+   "costo": 30
+  },
+  {
+   "k": "espejo",
+   "nivel": 1,
+   "costo": 40
+  },
+  {
+   "k": "espejo",
+   "nivel": 5,
+   "costo": 80
+  },
+  {
+   "k": "placa",
+   "nivel": 0,
+   "costo": 34
+  },
+  {
+   "k": "placa",
+   "nivel": 1,
+   "costo": 46
+  },
+  {
+   "k": "placa",
+   "nivel": 5,
+   "costo": 94
+  }
  ]
 }

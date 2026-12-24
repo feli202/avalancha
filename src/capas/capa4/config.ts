@@ -5,6 +5,13 @@ import crudo from '../../../balance/config_capa4.json'
 /** Lo que potencia la Gravedad. `prod` y `cris` se suman a 1 y son exponentes; `bras`, `T` y `vid` son log10 de un multiplicador. */
 export const CANALES = ['prod', 'cris', 'bras', 'T', 'vid'] as const
 export type Canal = (typeof CANALES)[number]
+/** Lo que además mueven la Constelación y la Nebulosa: calor de la pila, velocidad de fusión y Masa solar (log10 de un multiplicador). */
+export type Empuje = Canal | 'calor' | 'fus' | 'masa'
+export const TIPOS_ESTRELLA = ['enana', 'gigante', 'supergigante'] as const
+export type TipoEstrella = (typeof TIPOS_ESTRELLA)[number]
+export type MejoraNebulosa = 'condensacion' | 'brillo' | 'acrecion'
+export type PiezaTelescopio = 'espejo' | 'placa'
+interface NodoEstelar { costo: number; x?: number; tipos?: Record<TipoEstrella, Partial<Record<Empuje, number>>>; sistema?: string }
 
 /** Lo que da un elemento (config: `elementos`). `sistema`: el efecto es de un sistema que el juego todavía no hace ("próximamente"). */
 export interface Efecto {
@@ -21,6 +28,13 @@ export interface Config4 {
   nucleo: { T_min: number[]; min: number[]; T_exp: number; T_x_max: number; costo: number[] }
   /** Por símbolo, de H a Fe (y `_nota`). */
   elementos: Record<string, Efecto>
+  /** Costos en log10 de Vidrio: c0 + paso × nivel. */
+  nebulosa: {
+    crece: number; enfriar_x: number; polvo: number; espacio_exp: number
+    telescopio: Record<PiezaTelescopio, { c0: number; paso: number; x: number }>
+    mejoras: { condensacion: { c0: number; paso: number; x: number; sistema?: string }; brillo: { c0: number; paso: number; canales: { T: number }; sistema?: string }; acrecion: { c0: number; paso: number; x: number; sistema?: string } }
+  }
+  estelar: { por_nodo: number; nodos: Record<string, NodoEstelar> }
 }
 
 export const CFG4 = crudo as unknown as Config4

@@ -19,6 +19,8 @@
   import { ICONOS } from '../../../ui/iconos'
   import { juego, tocarBrasa } from '../../../ui/juego.svelte'
   import { fichaSector } from '../../../ui/motorRequisito'
+  import { enCielo, nombrePiel } from '../../../ui/cielo.svelte'
+  import EstrellaPiel from '../../../ui/EstrellaPiel.svelte'
   import { coloresSector } from '../../../ui/sectores'
   import HitosFundicion from './HitosFundicion.svelte'
   import MotorCamino from './MotorCamino.svelte'
@@ -125,7 +127,7 @@
     return c0.map((c, j) => Math.round(c + (c1[j] - c) * f))
   }
   const colorT = (x: number) => `rgb(${rgbT(x).join(' ')})`
-  const fuego = $derived({ borde: colorT(0.04 + t * 0.4), medio: colorT(0.2 + t * 0.65), nucleo: colorT(0.5 + t * 0.5) })
+  const fuego = $derived(enCielo() ? { borde: 'var(--br-6)', medio: 'var(--br-8)', nucleo: 'var(--br-9)' } : { borde: colorT(0.04 + t * 0.4), medio: colorT(0.2 + t * 0.65), nucleo: colorT(0.5 + t * 0.5) })
 
   // El fuego, en píxeles como la arena (~3 px de pantalla cada uno): calor que sube desde el fondo y se enfría al azar.
   // La fuente calienta según la Temperatura: a 300 K, llamas cortas y rojas; en la Ignición llenan el círculo, casi blancas.
@@ -280,7 +282,8 @@
   // Beta: la ficha de un sector cerrado, con lo que falta para abrirlo. Al pasar el mouse por su ícono, al tocarlo (otro toque
   // afuera, Escape o girar la pantalla la cierran) o con el foco del teclado.
   const beta = true // desde la 2.0 la Capa 3 es pública
-  const COLOR = $derived(coloresSector(beta))
+  const sector = (k: Sector) => nombrePiel(k, m.sectores[k])
+  const COLOR = $derived(coloresSector(beta, enCielo()))
   let ficha = $state<{ k: Sector; el: Element } | null>(null)
   const datos = $derived(ficha ? fichaSector(s, ficha.k) : null)
   let caja = $state<HTMLElement>()
@@ -371,7 +374,7 @@
   <div class="escena">
     <div class="circulo" class:gl={usarGL} bind:this={circulo} style:--a={a / 104} style:--borde={fuego.borde} style:--medio={fuego.medio} style:--nucleo={fuego.nucleo}>
       <div class="halo" aria-hidden="true"></div>
-      {#if !usarGL}<div class="fuego" aria-hidden="true"><canvas bind:this={lienzo}></canvas></div>{/if}
+      {#if !usarGL && !enCielo()}<div class="fuego" aria-hidden="true"><canvas bind:this={lienzo}></canvas></div>{/if}
       <svg bind:this={svg} viewBox="-104 -104 208 208" role="group" aria-label={m.escena} onpointermove={arrastrar}
         onpointerup={() => (arrastrando = null)} onpointercancel={() => (arrastrando = null)}>
         <defs>
@@ -382,7 +385,7 @@
             <stop offset="1" stop-color="#000" stop-opacity="0" />
           </radialGradient>
           <linearGradient id="mot-hoja" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0" stop-color="#2e2622" /><stop offset="0.5" stop-color="#211b18" /><stop offset="1" stop-color="#171210" />
+            <stop offset="0" stop-color="var(--ce-2, #2e2622)" /><stop offset="0.5" stop-color="#211b18" /><stop offset="1" stop-color="#171210" />
           </linearGradient>
           <radialGradient id="mot-luz-iris" r="0.5">
             <stop offset={a / RI - 0.01} stop-color={fuego.medio} stop-opacity="0" />
@@ -393,8 +396,8 @@
           <clipPath id="mot-dentro"><circle r={RI} /></clipPath>
           <filter id="mot-brillo" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.6" /></filter>
           <radialGradient id="mot-lupa" cx="0.38" cy="0.35" r="0.7">
-            <stop offset="0" stop-color="#fffbe8" stop-opacity="0.4" /><stop offset="0.55" stop-color="#ffc46b" stop-opacity="0.18" />
-            <stop offset="1" stop-color="#ff9a3c" stop-opacity="0.32" />
+            <stop offset="0" stop-color="var(--ce-10, #fffbe8)" stop-opacity="0.4" /><stop offset="0.55" stop-color="var(--br-8, #ffc46b)" stop-opacity="0.18" />
+            <stop offset="1" stop-color="var(--br-7, #ff9a3c)" stop-opacity="0.32" />
           </radialGradient>
         </defs>
 
@@ -406,6 +409,7 @@
             <path d={c.d} stroke={COLOR[SECTORES[c.i]]} opacity={c.vacio ? 0 : 1} />
           {/each}
         </g>
+        {#if enCielo()}<circle class="regla" r={RC - 5.2} pathLength="100" /><circle class="regla diez" r={RC - 5.8} pathLength="100" />{/if}
         <path class="origen" d="M0 {-RC - 6}V{-RC + 6}" />
 
         <!-- La piedra. -->
@@ -433,7 +437,7 @@
         {/each}
 
         <!-- El iris: las hojas de piedra, abiertas según la etapa. -->
-        {#if !usarGL}
+        {#if !usarGL && !enCielo()}
           <g clip-path="url(#mot-dentro)">
             {#each hojas as h}<path class="hoja" d={h.d} /><path class="filo" d={h.filo} pathLength="1" />{/each}
             <circle r={RI} fill="url(#mot-luz-iris)" class="luz" />
@@ -453,8 +457,8 @@
 
         <!-- Manijas: los bordes entre sectores, para arrastrar (o con las flechas). -->
         {#each bordes as b (b.n)}
-          {@const na = m.sectores[SECTORES[b.i]]}
-          {@const nb = m.sectores[SECTORES[b.j]]}
+          {@const na = sector(SECTORES[b.i])}
+          {@const nb = sector(SECTORES[b.j])}
           <g class="manija" class:activa={arrastrando === b.n} transform="translate({p(b.xy)})" role="slider" tabindex="0"
             aria-label={m.borde(na, nb)} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct(rep[b.i])} aria-valuetext="{na} {pct(rep[b.i])} %, {nb} {pct(rep[b.j])} %"
             onpointerdown={(e) => agarrar(e, b.n)} onkeydown={(e) => teclaBorde(e, b.n)}>
@@ -470,7 +474,7 @@
           <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_static_element_interactions (role="button" salvo cuando se mueve sola) -->
           <g class="lupa" class:llevando={!!lupaXY} class:quieta={lupaQuieta} style:transform="translate({lupaEn[0]}px, {lupaEn[1]}px)" style:--c={COLOR[k]}
             role={lupaQuieta ? 'img' : 'button'} tabindex={lupaQuieta ? undefined : 0}
-            aria-label={lupaQuieta ? o.lupaQuieta(m.sectores[SECTORES[lupaI]]) : o.lupa(m.sectores[SECTORES[lupaI]])}
+            aria-label={lupaQuieta ? o.lupaQuieta(sector(SECTORES[lupaI])) : o.lupa(sector(SECTORES[lupaI]))}
             onpointerdown={agarrarLupa} onpointermove={moverLupa} onpointerup={soltarLupa} onpointercancel={() => (lupaXY = null)} onkeydown={teclaLupa}>
             <g transform="rotate({(Math.atan2(lupaEn[1], lupaEn[0]) * 180) / Math.PI})"><path class="mango" d="M10.5 0H17" /></g>
             <circle class="toque" r="17" /><!-- ~40 px de dedo en el celular -->
@@ -481,7 +485,8 @@
           </g>
         {/if}
       </svg>
-      {#if usarGL}<canvas class="gl" bind:this={lienzoGL} aria-hidden="true"></canvas>{/if}
+      {#if enCielo()}<!-- Capa 4: el Motor es el núcleo de la estrella. Crece con el calor. --><div class="estrella"><EstrellaPiel r={(RI / 208) * (0.5 + 0.24 * t)} alcance={1.33} /></div>
+      {:else if usarGL}<canvas class="gl" bind:this={lienzoGL} aria-hidden="true"></canvas>{/if}
       <div class="orbita" aria-hidden="true">
         {#each { length: brasasOrbita } as _, k}<i style:--g="{(k / brasasOrbita) * 360 + ((k * 47) % 13)}deg" style:--r={0.9 + ((k * 31) % 7) / 100} style:--z={0.6 + ((k * 13) % 5) / 10}></i>{/each}
         {#each { length: vidrioOrbita } as _, k}<i class="gota" style:--g="{(k / vidrioOrbita) * 360 + 11 + ((k * 29) % 17)}deg" style:--r={0.86 + ((k * 23) % 5) / 100} style:--z={0.5 + ((k * 7) % 4) / 10}></i>{/each}
@@ -526,12 +531,12 @@
       {#each SECTORES as k, i}{#if ab[i]}
         <li style:--c={COLOR[k]}>
           <svg viewBox="-8 -8 16 16" aria-hidden="true"><path d={ICONOS[k]} /></svg>
-          <span class="nombre">{m.sectores[k]}{#if conLupa && s.fuego.lupa === k}<span class="con-lupa" title={o.nombres.lupa}><PiezaOptica p="lupa" /></span>{/if}</span>
+          <span class="nombre">{sector(k)}{#if conLupa && s.fuego.lupa === k}<span class="con-lupa" title={o.nombres.lupa}><PiezaOptica p="lupa" /></span>{/if}</span>
           <span class="ctl">
-            <button class="gema fuego paso" aria-label={m.menos(m.sectores[k])} disabled={rep[i] <= 0} onclick={() => pasoPct(i, -5)}>−</button>
-            <label><input class="num" type="number" min="0" max="100" step="1" value={pct(rep[i])} aria-label={m.parte(m.sectores[k])}
+            <button class="gema fuego paso" aria-label={m.menos(sector(k))} disabled={rep[i] <= 0} onclick={() => pasoPct(i, -5)}>−</button>
+            <label><input class="num" type="number" min="0" max="100" step="1" value={pct(rep[i])} aria-label={m.parte(sector(k))}
               onchange={(e) => ponerPct(i, +e.currentTarget.value)} /><span>%</span></label>
-            <button class="gema fuego paso" aria-label={m.mas(m.sectores[k])} disabled={rep[i] >= 1} onclick={() => pasoPct(i, 5)}>+</button>
+            <button class="gema fuego paso" aria-label={m.mas(sector(k))} disabled={rep[i] >= 1} onclick={() => pasoPct(i, 5)}>+</button>
           </span>
           <span class="efecto num">{efecto(k)}</span>
         </li>
@@ -564,7 +569,7 @@
 </main>
 
 <style>
-  .chispa { fill: #ffc46b; pointer-events: none; opacity: 0; animation: chispear 0.6s ease-out; }
+  .chispa { fill: var(--br-8, #ffc46b); pointer-events: none; opacity: 0; animation: chispear 0.6s ease-out; }
   @keyframes chispear {
     from { opacity: 1; transform: rotate(var(--a)) translateX(0); }
     to { opacity: 0; transform: rotate(var(--a)) translateX(var(--l)); }
@@ -574,8 +579,8 @@
   /* Basalto y brasa: casi negro con un calor rojizo que sube desde el centro. Nada de hielo ni de tarjetas: piedra tallada,
      líneas de 1 px y el fuego como única fuente de luz. */
   .motor {
-    --brasa: #ff8a3d; --piedra: #2b2420; --ceniza: #b9a597; --hierro: #3a2e27;
-    position: fixed; inset: 0; z-index: 4; overflow: hidden; color: #f3e6dc;
+    --brasa: var(--br-7, #ff8a3d); --piedra: var(--ce-1, #2b2420); --ceniza: var(--ce-7, #b9a597); --hierro: var(--ce-2, #3a2e27);
+    position: fixed; inset: 0; z-index: 4; overflow: hidden; color: var(--ce-9, #f3e6dc);
     /* La sala de máquinas: el iris en el centro; a la izquierda los testigos, los caños y el Temple; a la derecha el Reparto. */
     display: grid; gap: 0.6rem 2.25rem;
     grid-template-columns: 17rem minmax(0, 1fr) 20rem;
@@ -583,8 +588,8 @@
     grid-template-areas: 'tmp cam mon' 'fre esc der' 'flu esc der' 'tem esc der' 'tem cor der';
     padding: 1.75rem 2.5rem 1.5rem 7rem;
     background:
-      radial-gradient(40% 55% at 50% 52%, rgb(120 36 10 / calc(0.18 + var(--t) * 0.25)), transparent 70%),
-      radial-gradient(120% 90% at 50% 120%, #1a0c07, transparent 60%),
+      radial-gradient(40% 55% at 50% 52%, color-mix(in srgb, var(--br-3, #78240a) calc((0.18 + var(--t) * 0.25) * 100%), transparent), transparent 70%),
+      radial-gradient(120% 90% at 50% 120%, var(--ce-1, #1a0c07), transparent 60%),
       radial-gradient(130% 100% at 40% 0%, #120c0b, #050405 70%);
     animation: entrar 0.4s ease-out;
   }
@@ -594,12 +599,12 @@
   .rot { font-size: 0.8125rem; color: var(--ceniza); letter-spacing: 0.02em; }
   .k {
     font-size: clamp(2.25rem, 4vw, 3.25rem); font-weight: 600; line-height: 1; letter-spacing: -0.03em;
-    background: linear-gradient(#fff3d6, #ffb067 55%, #ff6a2a); background-clip: text; color: transparent;
+    background: linear-gradient(var(--ce-10, #fff3d6), var(--br-8, #ffb067) 55%, var(--br-6, #ff6a2a)); background-clip: text; color: transparent;
   }
-  .max { margin-top: 0.3rem; font-size: 0.75rem; color: #ffb27a; }
+  .max { margin-top: 0.3rem; font-size: 0.75rem; color: var(--br-8, #ffb27a); }
   .monedas { grid-area: mon; display: flex; gap: 1.5rem; justify-content: end; align-items: end; padding-top: 1.5rem; }
   .brasas { display: grid; justify-items: end; }
-  .vidrio .num { color: #ffd59a; }
+  .vidrio .num { color: var(--ce-9, #ffd59a); }
   .brasas .num { font-size: 1.5rem; font-weight: 600; color: var(--brasa); line-height: 1; }
 
   /* En la PC las tarjetas no son tarjetas: la fila (.rail) se disuelve y cada sección va a su lugar alrededor del iris. */
@@ -615,11 +620,11 @@
   .corazon { grid-area: cor; min-width: 0; }
   /* El título de cada sección: una chapa de hierro remachada a una viga que corre hacia la derecha. */
   .motor :global(.placa-hierro) {
-    display: flex; flex: 1; align-items: center; gap: 0.5rem; margin: 0; font-size: 0.9375rem; font-weight: 600; color: #ffd9b0;
+    display: flex; flex: 1; align-items: center; gap: 0.5rem; margin: 0; font-size: 0.9375rem; font-weight: 600; color: var(--ce-9, #ffd9b0);
   }
   .motor :global(.placa-hierro)::before {
     content: ''; flex: none; width: 0.4rem; height: 0.4rem; border-radius: 50%;
-    background: radial-gradient(circle at 35% 35%, #8a7466, #2b221d 70%); box-shadow: 0 0 0 1px #120d0b;
+    background: radial-gradient(circle at 35% 35%, var(--ce-5, #8a7466), var(--ce-1, #2b221d) 70%); box-shadow: 0 0 0 1px #120d0b;
   }
   .motor :global(.placa-hierro)::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, var(--hierro), transparent); }
 
@@ -632,7 +637,7 @@
   .fuego {
     --d: calc(var(--a) * 100%);
     inset: auto; left: calc(50% - var(--d) / 2 - 1%); top: calc(50% - var(--d) / 2 - 1%); width: calc(var(--d) + 2%); aspect-ratio: 1;
-    border-radius: 50%; overflow: hidden; background: radial-gradient(circle at 50% 75%, #3a0a04, #120302 70%);
+    border-radius: 50%; overflow: hidden; background: radial-gradient(circle at 50% 75%, var(--ce-1, #3a0a04), var(--ce-1, #120302) 70%);
   }
   /* Beta: la escena WebGL2 encima de la piedra (las chispas salen sobre ella); el círculo entero vibra con transform. */
   .circulo.gl { will-change: transform; }
@@ -656,26 +661,26 @@
   .arcos .brillo { stroke-width: 5; stroke-dasharray: none; }
   .origen { stroke: var(--ceniza); stroke-width: 0.8; opacity: 0.6; }
   .piedra-borde { fill: #0b0807; }
-  .dovela { stroke: rgb(255 200 160 / 0.07); stroke-width: 0.5; }
+  .dovela { stroke: color-mix(in srgb, var(--ce-8, #ffc8a0) 7%, transparent); stroke-width: 0.5; }
   .cincel { stroke: #000; stroke-width: 0.5; opacity: 0.35; }
   .luz { mix-blend-mode: screen; pointer-events: none; }
-  .arista { fill: none; stroke: rgb(255 210 170 / 0.12); stroke-width: 0.6; }
-  .enchufe circle { fill: #120e0c; stroke: #3b302a; stroke-width: 0.8; }
-  .enchufe path { fill: none; stroke: #4a3e36; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .arista { fill: none; stroke: color-mix(in srgb, var(--ce-9, #ffd2aa) 12%, transparent); stroke-width: 0.6; }
+  .enchufe circle { fill: #120e0c; stroke: var(--ce-2, #3b302a); stroke-width: 0.8; }
+  .enchufe path { fill: none; stroke: var(--ce-3, #4a3e36); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .enchufe.abierto circle { stroke: var(--c); stroke-opacity: 0.6; }
   .enchufe.abierto path { stroke: var(--c); }
   /* Beta: el ícono cerrado se puede mirar; al mirarlo, la talla toma un poco del color de su sector (sin destellos). */
   .enchufe.cerrado { cursor: help; outline: none; }
   .enchufe .toque { fill: transparent; stroke: none; }
   .enchufe.cerrado:hover circle:not(.toque), .enchufe.mirado circle:not(.toque) { stroke: var(--c); stroke-opacity: 0.45; }
-  .enchufe.cerrado:hover path, .enchufe.mirado path { stroke: color-mix(in srgb, var(--c) 45%, #4a3e36); }
-  .enchufe.cerrado:focus-visible .toque { stroke: #ffd9b0; stroke-width: 0.8; stroke-dasharray: 2 2; }
+  .enchufe.cerrado:hover path, .enchufe.mirado path { stroke: color-mix(in srgb, var(--c) 45%, var(--ce-3, #4a3e36)); }
+  .enchufe.cerrado:focus-visible .toque { stroke: var(--ce-9, #ffd9b0); stroke-width: 0.8; stroke-dasharray: 2 2; }
 
   /* La ficha del sector cerrado: la misma placa que la ficha de un nodo en la Red, con la brasa asomando desde abajo. */
   .ficha {
     position: fixed; left: 0; top: 0; z-index: 30; pointer-events: none;
     background: var(--fuego-arista), #120806; /* opaca: flota sobre el anillo y el reparto, que no se vean a través */
-    --f: 0.9rem; --luz: radial-gradient(90% 70% at 50% 120%, rgb(255 110 40 / 0.2), transparent 70%);
+    --f: 0.9rem; --luz: radial-gradient(90% 70% at 50% 120%, color-mix(in srgb, var(--br-6, #ff6e28) 20%, transparent), transparent 70%);
     display: grid; gap: 0.7rem; width: min(18rem, calc(100vw - 1.5rem)); padding: 0.95rem 1.1rem 1.05rem;
     animation: entrar 0.15s ease-out;
   }
@@ -683,8 +688,8 @@
   .ficha header { display: flex; align-items: center; gap: 0.75rem; }
   .cara { width: 2.6rem; height: 2.6rem; flex: none; }
   .cara circle { fill: #120e0c; stroke: var(--c); stroke-opacity: 0.35; stroke-width: 0.8; }
-  .cara path { fill: none; stroke: color-mix(in srgb, var(--c) 55%, #4a3e36); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
-  .ficha h3 { margin: 0; font-size: 1.125rem; font-weight: 600; line-height: 1.2; color: #ffb27a; }
+  .cara path { fill: none; stroke: color-mix(in srgb, var(--c) 55%, var(--ce-3, #4a3e36)); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+  .ficha h3 { margin: 0; font-size: 1.125rem; font-weight: 600; line-height: 1.2; color: var(--br-8, #ffb27a); }
   .ficha p { margin: 0; }
   .ficha .estado { margin-top: 0.2rem; font-size: 0.8125rem; color: var(--tenue); }
   .ficha .hace { font-size: 0.875rem; line-height: 1.4; color: var(--tinta); text-wrap: pretty; }
@@ -694,9 +699,30 @@
   .fila.listo { color: var(--c); }
   .hoja { fill: url(#mot-hoja); stroke: #0b0807; stroke-width: 1.2; }
   /* El filo de cada hoja recibe la luz del fuego: una línea nítida, la espiral del diafragma. */
-  .filo { fill: none; stroke: #ff9d5c; stroke-width: 0.7; stroke-opacity: calc(0.45 + var(--t) * 0.4); stroke-dasharray: 0.32 1; } /* solo cerca del fuego */
+  .filo { fill: none; stroke: var(--br-7, #ff9d5c); stroke-width: 0.7; stroke-opacity: calc(0.45 + var(--t) * 0.4); stroke-dasharray: 0.32 1; } /* solo cerca del fuego */
   .resplandor { fill: none; stroke-width: 2.4; opacity: 0.75; pointer-events: none; }
   .aro-iris { fill: none; stroke: #0b0807; stroke-width: 1.6; }
+
+  /* Capa 4: vidrio negro y una regla de 100 marcas, una por cada parte del calor. La luz es solo la de la estrella. */
+  .estrella { pointer-events: none; }
+  .regla { fill: none; stroke: var(--c4-linea); stroke-width: 1.6; stroke-dasharray: 0.12 0.88; stroke-dashoffset: 0.06; rotate: -90deg; }
+  .regla.diez { stroke: var(--c4-media); stroke-width: 2.8; stroke-dasharray: 0.16 9.84; stroke-dashoffset: 0.08; }
+  :global(:root.cielo) {
+    & .motor { background: radial-gradient(38% 52% at 50% 52%, color-mix(in srgb, var(--br-5) 13%, transparent), transparent 72%), var(--fondo); }
+    & .motor .k { background: none; color: var(--c4-estrella); }
+    & .motor .placa-hierro::before { width: 0.75rem; height: 1px; border-radius: 0; background: var(--c4-linea); box-shadow: none; }
+    & .motor .halo { display: none; }
+    & .motor .surco { stroke: rgb(0 0 0 / 0.6); stroke-width: 5; }
+    & .motor .arcos path { stroke-width: 2; stroke-dasharray: none; }
+    & .motor .arcos .brillo { display: none; }
+    & .motor .piedra-borde { fill: #050608; }
+    & .motor .dovela { fill: #0b0d12; stroke: var(--c4-fina); }
+    & .motor .cincel { display: none; }
+    & .motor .aro-iris { stroke: var(--c4-linea); stroke-width: 0.6; }
+    & .motor .ficha { background: var(--fuego-arista), #08090c; }
+    & .motor :is(.enchufe circle:not(.toque), .cara circle, .lupa .fondo, .perilla) { fill: #0a0b0f; }
+    & .motor .orbita i::after { width: calc(var(--z) * 0.9%); background: var(--br-8); }
+  }
 
   .manija { cursor: grab; outline: none; }
   /* La Lupa (Óptica): se desliza al sector nuevo; mientras se arrastra, sigue al dedo sin demora. */
@@ -704,40 +730,40 @@
   .lupa.llevando { cursor: grabbing; transition: none; }
   .lupa.quieta { cursor: default; }
   .quieto .lupa { transition: none; }
-  .lupa .mango { stroke: #8a6a4a; stroke-width: 3.2; stroke-linecap: round; filter: drop-shadow(0 0 1px #000); }
+  .lupa .mango { stroke: var(--ce-5, #8a6a4a); stroke-width: 3.2; stroke-linecap: round; filter: drop-shadow(0 0 1px #000); }
   .lupa .fondo { fill: #120e0c; }
   .lupa .aumento { fill: none; stroke: var(--c); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-  .lupa .vidrio { stroke: #c79a5c; stroke-width: 1.3; }
-  .lupa .brillo { fill: none; stroke: #fffdf4; stroke-width: 1; stroke-linecap: round; opacity: 0.8; }
-  .lupa:hover .vidrio, .lupa:focus-visible .vidrio, .lupa.llevando .vidrio { stroke: #ffd59a; filter: drop-shadow(0 0 3px rgb(255 196 107 / 0.7)); }
-  .lupa:focus-visible .toque { stroke: #ffd9b0; stroke-width: 0.8; stroke-dasharray: 2 2; }
+  .lupa .vidrio { stroke: var(--br-7, #c79a5c); stroke-width: 1.3; }
+  .lupa .brillo { fill: none; stroke: var(--ce-10, #fffdf4); stroke-width: 1; stroke-linecap: round; opacity: 0.8; }
+  .lupa:hover .vidrio, .lupa:focus-visible .vidrio, .lupa.llevando .vidrio { stroke: var(--ce-9, #ffd59a); filter: drop-shadow(0 0 3px color-mix(in srgb, var(--br-8, #ffc46b) 70%, transparent)); }
+  .lupa:focus-visible .toque { stroke: var(--ce-9, #ffd9b0); stroke-width: 0.8; stroke-dasharray: 2 2; }
   .con-lupa { display: inline-flex; vertical-align: -0.3rem; margin-left: 0.3rem; }
   .con-lupa :global(.pieza) { width: 1.1rem; height: 1.1rem; }
   .manija.activa { cursor: grabbing; }
   .toque { fill: transparent; }
-  .perilla { fill: #1a1411; stroke: #ffd9b0; stroke-width: 1.1; }
-  .punto { fill: #ffd9b0; }
-  .manija:hover .perilla, .manija:focus-visible .perilla, .manija.activa .perilla { stroke: #fff; fill: #3a2a20; }
-  .manija:focus-visible .toque { stroke: #ffd9b0; stroke-width: 0.8; stroke-dasharray: 2 2; }
+  .perilla { fill: #1a1411; stroke: var(--ce-9, #ffd9b0); stroke-width: 1.1; }
+  .punto { fill: var(--ce-9, #ffd9b0); }
+  .manija:hover .perilla, .manija:focus-visible .perilla, .manija.activa .perilla { stroke: #fff; fill: var(--ce-2, #3a2a20); }
+  .manija:focus-visible .toque { stroke: var(--ce-9, #ffd9b0); stroke-width: 0.8; stroke-dasharray: 2 2; }
 
   /* Las Brasas giran alrededor del canal, lentísimo: una sola capa que rota. */
   .orbita { pointer-events: none; animation: gira 140s linear infinite; will-change: transform; }
   .orbita i { position: absolute; inset: calc(3.8% + (var(--r) - 0.93) * 30%); transform: rotate(var(--g)); } /* radio ~96 de 104 */
   .orbita i::after {
     content: ''; position: absolute; left: 50%; top: 0; width: calc(var(--z) * 1.9%); aspect-ratio: 1; translate: -50% -50%; border-radius: 50%;
-    background: radial-gradient(circle, #fff0c8, #ff7a2e 42%, transparent 70%);
+    background: radial-gradient(circle, var(--ce-10, #fff0c8), var(--br-7, #ff7a2e) 42%, transparent 70%);
   }
-  .orbita i.gota::after { border-radius: 50% 50% 50% 0; rotate: -45deg; background: radial-gradient(circle at 40% 40%, #fffbe8, #ffc46b 45%, rgb(255 160 60 / 0.3) 70%, transparent 72%); }
+  .orbita i.gota::after { border-radius: 50% 50% 50% 0; rotate: -45deg; background: radial-gradient(circle at 40% 40%, var(--ce-10, #fffbe8), var(--br-8, #ffc46b) 45%, color-mix(in srgb, var(--br-7, #ffa03c) 30%, transparent) 70%, transparent 72%); }
   .orbita { inset: 0; }
   @keyframes gira { to { transform: rotate(360deg); } }
 
-  .vistas { grid-area: der; align-self: start; position: relative; z-index: 1; /* encima de la tarjeta, que comparte el área y la tapaba */ display: flex; border-bottom: 1px solid rgb(255 220 190 / 0.12); }
+  .vistas { grid-area: der; align-self: start; position: relative; z-index: 1; /* encima de la tarjeta, que comparte el área y la tapaba */ display: flex; border-bottom: 1px solid color-mix(in srgb, var(--ce-9, #ffdcbe) 12%, transparent); }
   .vistas button {
     flex: 1; min-height: 2.75rem; padding: 0 0.5rem; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px;
     background: none; color: var(--ceniza); font: inherit; font-size: 0.875rem; cursor: var(--mano, pointer);
   }
-  .vistas [aria-selected='true'] { color: #ffd9b0; border-bottom-color: var(--brasa); }
-  .vistas button:focus-visible { outline: 2px solid #ffd9b0; outline-offset: -2px; }
+  .vistas [aria-selected='true'] { color: var(--ce-9, #ffd9b0); border-bottom-color: var(--brasa); }
+  .vistas button:focus-visible { outline: 2px solid var(--ce-9, #ffd9b0); outline-offset: -2px; }
 
   /* El reparto: sin tarjeta. Una columna de piedra a la derecha, filas separadas por una línea fina. */
   /* safe: con los 5 sectores (etapa 4) no se sale hacia arriba sobre las monedas; si no entra, scrollea su caja */
@@ -754,22 +780,22 @@
     background: none; color: var(--ceniza); font: inherit; font-size: 0.6875rem; cursor: var(--mano, pointer);
   }
   .guardados i { display: block; width: 1.25rem; height: 1.25rem; border-radius: 50%; -webkit-mask: radial-gradient(circle, transparent 42%, #000 45%); mask: radial-gradient(circle, transparent 42%, #000 45%); opacity: 0.55; }
-  .guardados [aria-checked='true'] { border-color: rgb(255 138 61 / 0.45); color: #ffd9b0; background: rgb(255 120 40 / 0.07); }
+  .guardados [aria-checked='true'] { border-color: color-mix(in srgb, var(--br-7, #ff8a3d) 45%, transparent); color: var(--ce-9, #ffd9b0); background: color-mix(in srgb, var(--br-7, #ff7828) 7%, transparent); }
   .guardados [aria-checked='true'] i { opacity: 1; }
-  .guardados button:focus-visible { outline: 2px solid #ffd9b0; outline-offset: 1px; }
+  .guardados button:focus-visible { outline: 2px solid var(--ce-9, #ffd9b0); outline-offset: 1px; }
   ul { display: grid; margin: 0; padding: 0; list-style: none; }
   li {
     display: grid; grid-template-columns: 1.25rem minmax(0, 1fr) auto; grid-template-areas: 'i n c' 'i e e'; align-items: center; gap: 0.15rem 0.75rem;
-    padding: 0.65rem 0; border-top: 1px solid rgb(255 220 190 / 0.09);
+    padding: 0.65rem 0; border-top: 1px solid color-mix(in srgb, var(--ce-9, #ffdcbe) 9%, transparent);
   }
-  li:last-child { border-bottom: 1px solid rgb(255 220 190 / 0.09); }
+  li:last-child { border-bottom: 1px solid color-mix(in srgb, var(--ce-9, #ffdcbe) 9%, transparent); }
   li svg { grid-area: i; width: 1.25rem; height: 1.25rem; fill: none; stroke: var(--c); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
   .nombre { grid-area: n; font-weight: 600; }
   .beta .nombre { color: var(--c); }
   .efecto { grid-area: e; font-size: 0.8125rem; color: var(--c); }
   .ctl { grid-area: c; display: flex; align-items: center; }
   .paso { --b: 0.55rem; width: 2.5rem; height: 2.5rem; margin-inline: 0.15rem; padding: 0; font-size: 1.25rem; }
-  label { display: flex; align-items: baseline; gap: 0.1rem; border-bottom: 1px solid rgb(255 220 190 / 0.25); }
+  label { display: flex; align-items: baseline; gap: 0.1rem; border-bottom: 1px solid color-mix(in srgb, var(--ce-9, #ffdcbe) 25%, transparent); }
   label span { color: var(--ceniza); font-size: 0.8125rem; }
   input {
     width: 2.6rem; padding: 0.2rem 0; border: 0; background: none; color: #fff; font: inherit; font-size: 1.0625rem; font-weight: 600; text-align: right;
@@ -778,7 +804,7 @@
   input::-webkit-inner-spin-button, input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
   input:focus-visible { outline: none; }
   label:focus-within { border-color: var(--c); }
-  .iris { font-size: 0.8125rem; color: #ffb27a; }
+  .iris { font-size: 0.8125rem; color: var(--br-8, #ffb27a); }
   .que { font-size: 0.8125rem; line-height: 1.45; color: var(--ceniza); }
 
   /* PC angosta (1024–1280): columnas más finas. */
@@ -801,10 +827,10 @@
     .brasas .num { font-size: 1.25rem; }
     .puntos { grid-area: pun; display: flex; justify-content: center; }
     .puntos button { display: grid; place-items: center; width: 2.25rem; height: 1.6rem; padding: 0; border: 0; background: none; cursor: pointer; }
-    .puntos i { width: 0.45rem; height: 0.45rem; border-radius: 50%; background: #3a2e27; box-shadow: 0 0 0 1px #5a4a40; transition: background-color 0.2s; }
-    .puntos [aria-selected='true'] i { background: var(--brasa); box-shadow: 0 0 0 1px #ffd9b0; }
-    .puntos .aviso i { background: #c2410c; }
-    .puntos button:focus-visible { outline: 2px solid #ffd9b0; outline-offset: -2px; }
+    .puntos i { width: 0.45rem; height: 0.45rem; border-radius: 50%; background: var(--ce-2, #3a2e27); box-shadow: 0 0 0 1px var(--ce-3, #5a4a40); transition: background-color 0.2s; }
+    .puntos [aria-selected='true'] i { background: var(--brasa); box-shadow: 0 0 0 1px var(--ce-9, #ffd9b0); }
+    .puntos .aviso i { background: var(--br-5, #c2410c); }
+    .puntos button:focus-visible { outline: 2px solid var(--ce-9, #ffd9b0); outline-offset: -2px; }
     .rail {
       grid-area: rail; display: flex; gap: 0.75rem; min-height: 0; overflow-x: auto; overflow-y: hidden;
       scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none;
@@ -818,9 +844,9 @@
       flex: 0 0 100%; align-self: stretch; scroll-snap-align: start; scroll-snap-stop: always; display: grid; align-content: start; overflow-y: auto;
       padding: 0.7rem 0.9rem 0.8rem; border: 1px solid var(--hierro);
       background:
-        radial-gradient(circle at 0.45rem 0.45rem, #5a4a40 1.5px, transparent 2.5px), radial-gradient(circle at calc(100% - 0.45rem) 0.45rem, #5a4a40 1.5px, transparent 2.5px),
-        radial-gradient(circle at 0.45rem calc(100% - 0.45rem), #5a4a40 1.5px, transparent 2.5px), radial-gradient(circle at calc(100% - 0.45rem) calc(100% - 0.45rem), #5a4a40 1.5px, transparent 2.5px),
-        linear-gradient(#17110e, #0f0b09);
+        radial-gradient(circle at 0.45rem 0.45rem, var(--ce-3, #5a4a40) 1.5px, transparent 2.5px), radial-gradient(circle at calc(100% - 0.45rem) 0.45rem, var(--ce-3, #5a4a40) 1.5px, transparent 2.5px),
+        radial-gradient(circle at 0.45rem calc(100% - 0.45rem), var(--ce-3, #5a4a40) 1.5px, transparent 2.5px), radial-gradient(circle at calc(100% - 0.45rem) calc(100% - 0.45rem), var(--ce-3, #5a4a40) 1.5px, transparent 2.5px),
+        linear-gradient(var(--c4-placa-lisa, #17110e), var(--c4-placa-lisa, #0f0b09));
     }
     .t-reparto, .t-hitos, .t-bif { padding-top: 0.7rem; }
     .t-flujo, .t-hitos { grid-template-rows: minmax(0, 1fr); overflow: hidden; } /* su lista scrollea adentro */

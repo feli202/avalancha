@@ -47,15 +47,15 @@
 <style>
   .capas-tabs { display: flex; gap: 0.25rem; }
   button {
-    --c: var(--ambar);
+    --c: var(--acento, var(--ambar));
     display: grid; justify-items: center; align-content: center; gap: 0.2rem; flex: 0 1 7rem; min-width: 0; min-height: 3.5rem; padding: 0.25rem 0.125rem;
     border: 0; border-bottom: 2px solid transparent; background: none; color: var(--apagado); font: inherit; font-size: 0.75rem; font-weight: 600;
     cursor: pointer; transition: color 0.15s;
   }
   .cristalizacion { --c: var(--hielo); }
-  .fuego { --c: #ff8a3d; }
+  .fuego { --c: var(--br-7, #ff8a3d); }
   .secretos { --c: var(--tinta); }
-  .vacio { --c: #fff1e6; } /* la luz de una estrella de 5.778 K */
+  .vacio { --c: var(--ce-10, #fff1e6); } /* la luz de una estrella de 5.778 K */
   button:hover { color: var(--tenue); }
   button[aria-selected='true'] { color: var(--c); border-bottom-color: var(--c); }
   button :global(svg) { opacity: 0.6; }

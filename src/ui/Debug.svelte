@@ -149,10 +149,10 @@
 <style>
   details {
     position: fixed; left: 3.5rem; top: 50%; translate: 0 -50%; z-index: 10; display: grid; gap: 0.5rem; padding: 0.75rem;
-    border: 1px solid #ffb547; background: #07080f; font-size: 0.85rem; max-height: 90vh; overflow: auto;
+    border: 1px solid var(--br-8, #ffb547); background: #07080f; font-size: 0.85rem; max-height: 90vh; overflow: auto;
   }
   input { width: 3.5rem; }
   dl { display: grid; grid-template-columns: 1fr auto; gap: 0.1rem 0.75rem; margin: 0; font-variant-numeric: tabular-nums; }
   dd { margin: 0; text-align: right; }
-  button[aria-pressed='true'] { outline: 2px solid #ffb547; }
+  button[aria-pressed='true'] { outline: 2px solid var(--br-8, #ffb547); }
 </style>

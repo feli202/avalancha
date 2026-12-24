@@ -1,8 +1,8 @@
-// Capa 4: lo que la Gravedad potencia en las Capas 1–3 (docs/capa4/colapso.md), igual que Estrella.fuentes() y ablandar() de
+// Capa 4: lo que la Gravedad, la Nebulosa y la Constelación potencian en las Capas 1–3 (docs/capa4/colapso.md), igual que Estrella.fuentes() y ablandar() de
 // balance/sim_capa4.py. Como recompensas.ts, vive en el núcleo: las fórmulas de abajo preguntan acá sin importar la Capa 4.
 // Sin la estrella encendida todo devuelve lo mismo que recibe: las partidas que no entraron a la Capa 4 no cambian.
 import Decimal from 'break_infinity.js'
-import { CFG4, type Canal } from '../capas/capa4/config'
+import { CFG4, type Canal, type Empuje } from '../capas/capa4/config'
 import type { State } from './state'
 
 /** Los ×10 de Masa solar total que cuentan para la Gravedad. */
@@ -12,7 +12,27 @@ export const canalCon = (masaTotal: number, c: Canal) => {
   const [a, b, tope] = CFG4.gravedad[c]
   return a + b * Math.min(masaLog10(masaTotal), tope)
 }
-export const canal = (s: Pick<State, 'estrella'>, c: Canal) => (s.estrella.encendida ? canalCon(s.estrella.masaTotal, c) : 0)
+type ConEstrella = Pick<State, 'estrella'>
+const NS = CFG4.estelar.nodos
+/** Lo que da cada fuente en un canal. Los niveles estelares suman un poco de Temperatura cada uno y, algunos, lo suyo: Capas estelares
+ * (Estratos), Lluvia de meteoros (Cascada+) y Evolución estelar (Mutación+). La Nebulosa calienta el Núcleo (Brillo estelar). */
+export function fuentesCanal({ estrella: e }: ConEstrella, c: Empuje) {
+  const nodo = (id: string) => (e.estelar.includes(id) ? NS[id].x! : 0)
+  const estelar = c === 'T' ? CFG4.estelar.por_nodo * e.estelar.length
+    : (c === 'fus' ? nodo('estratos') : c === 'calor' ? nodo('cascada_plus') : 0) + (e.estelar.includes('mutacion_plus') ? NS.mutacion_plus.tipos![e.tipo][c] ?? 0 : 0)
+  return {
+    gravedad: e.encendida && c in CFG4.gravedad ? canalCon(e.masaTotal, c as Canal) : 0,
+    nebulosa: c === 'T' ? Math.log10(1 + CFG4.nebulosa.mejoras.brillo.canales.T * Math.sqrt(e.neb) * (1 + e.nebulosa.brillo)) : 0,
+    estelar,
+  }
+}
+export const canal = (s: ConEstrella, c: Empuje) => { const f = fuentesCanal(s, c); return f.gravedad + f.nebulosa + f.estelar }
+
+/** Horizonte de sucesos (Ruptura): los Cristales por segundo son los del último Infinito por esto (0 sin el nodo). */
+export const horizonteX = (s: ConEstrella) => (s.estrella.estelar.includes('ruptura') ? NS.ruptura.x! : 0)
+/** Memoria cósmica: las Brasas de más de la primera Fundición de la vuelta, una parte de los ×10 de la vuelta anterior. */
+export const brasasMemoria = (s: ConEstrella) =>
+  s.estrella.estelar.includes('memoria') && s.estrella.brasasAntes >= 1 ? Math.floor(10 ** (NS.memoria.x! * Math.log10(s.estrella.brasasAntes))) : 0
 
 /** Energía^(1 + prod): solo por encima de 1 (por debajo, el exponente restaría). */
 export const conGravedad = (s: State, e: Decimal) => (s.estrella.encendida && e.gt(1) ? e.pow(1 + canal(s, 'prod')) : e)

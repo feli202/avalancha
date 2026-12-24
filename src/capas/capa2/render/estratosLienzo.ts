@@ -25,6 +25,16 @@ export interface Datos extends Entrada {
 
 const MARGEN_ARRIBA = 0.11 // del alto: lugar para la base de la pila
 const HIELO = [159, 227, 245], SED = [122, 78, 40], NOCHE = [4, 6, 13]
+/** Con qué se dibuja todo lo que no es arena. `CIELO`, la piel de la Capa 4: una cuña del interior de la estrella, más caliente hacia el núcleo. */
+interface Piel { hielo: number[]; sed: number[]; muro: number[]; rocas: number[][]; horno: number[]; brasa: number[]; ascua: number[]; vidrio: [number[], number[]]; veta: string; linea: string; calor: string; textoHorno: string; cielo: boolean }
+const HIELO_PIEL = (): Piel => ({ hielo: HIELO, sed: SED, muro: MURO, rocas: ROCAS, horno: HORNO_C, brasa: HORNO_BRASA, ascua: ASCUA, vidrio: [[255, 150, 60], [255, 205, 130]], veta: '194 168 255', linea: '159 227 245', calor: '255 140 50', textoHorno: '255 176 112', cielo: false })
+const pielCielo = (luz: number[], papel: number[]): Piel => {
+  const k = (c: number[], f: number) => c.map((v) => Math.round(v * f))
+  return { hielo: k(luz, 0.5), sed: luz, muro: [...k(papel, 0.36), 255], rocas: [0.03, 0.04, 0.05, 0.075].map((f) => [...k(papel, f), 255]), horno: [...k(luz, 0.25), 255], brasa: [...k(luz, 0.12), 255], ascua: luz,
+    vidrio: [k(luz, 0.8), [255, 255, 255]], veta: luz.join(' '), linea: luz.join(' '), calor: luz.join(' '), textoHorno: luz.join(' '), cielo: true }
+}
+/** Cuánta luz tiene cada estrato: crece hacia el núcleo. */
+const LUZ_ESTRATO = (k: number) => 0.5 + 0.07 * k
 const mezcla = (a: number[], b: number[], t: number) => a.map((v, k) => Math.round(v + (b[k] - v) * t))
 const hash = (i: number) => { const s = Math.sin(i * 127.1) * 43758.5; return s - Math.floor(s) }
 const rgb = (c: number) => [c >> 16, (c >> 8) & 255, c & 255]
@@ -46,6 +56,7 @@ export class EstratosLienzo {
   private poros: boolean[] = []
   private d?: Datos
   private colores: number[][] = []
+  private piel = HIELO_PIEL()
   private madre?: HTMLCanvasElement
   private trozos: Trozo[] = []
   private cuadro = 0
@@ -81,6 +92,12 @@ export class EstratosLienzo {
   paleta(c: number[]) {
     this.colores = c.map(rgb)
     this.madre = undefined
+    this.pedir()
+  }
+
+  /** Capa 4: el color de la estrella y el del papel (0 a 255). Sin nada, el hielo de siempre. */
+  vestir(luz?: number[], papel?: number[]) {
+    this.piel = luz && papel ? pielCielo(luz, papel) : HIELO_PIEL()
     this.pedir()
   }
 
@@ -136,7 +153,7 @@ export class EstratosLienzo {
     const b = banda(k)
     for (let n = 0; n < 160; n++) {
       const x = b.a + hash(n * 3.1 + k) * (b.b - b.a), y = b.y + hash(n * 7.7 + k) * (b.piso - b.y)
-      this.trozos.push({ x, y, vx: (hash(n * 1.3) - 0.5) * 30, vy: -10 - hash(n * 5.9) * 25, c: ['#151a24', '#1b2130', '#0d1017', '#27303f'][n & 3], t: 0 })
+      this.trozos.push({ x, y, vx: (hash(n * 1.3) - 0.5) * 30, vy: -10 - hash(n * 5.9) * 25, c: `rgb(${this.piel.rocas[n & 3].slice(0, 3).join(' ')})`, t: 0 })
     }
   }
 
@@ -168,12 +185,12 @@ export class EstratosLienzo {
       // rótulos
       const fs = Math.max(11, Math.min(14, cel * 3.4))
       ctx.font = `600 ${fs}px 'Space Grotesk', system-ui, sans-serif`; ctx.textBaseline = 'middle'
-      ctx.textAlign = 'right'; ctx.fillStyle = k === d.foco ? '#9fe3f5' : k < d.abiertos ? 'rgb(232 233 243 / 0.7)' : 'rgb(232 233 243 / 0.35)'
+      ctx.textAlign = 'right'; ctx.fillStyle = k === d.foco ? `rgb(${this.piel.linea})` : k < d.abiertos ? 'rgb(232 233 243 / 0.7)' : 'rgb(232 233 243 / 0.35)'
       ctx.fillText(d.numeros[k], x0 - cel * 2 - 6, (y0 + y1) / 2)
       if (k < d.abiertos && this.angosto) { // adentro del estrato, a la derecha, con un halo oscuro para leerse sobre la arena
         ctx.textAlign = 'right'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgb(4 6 13 / 0.85)'; ctx.lineJoin = 'round'
-        ctx.strokeText(d.derecha[k], x1 - cel * 2, (y0 + y1) / 2); ctx.fillStyle = '#9fe3f5'; ctx.fillText(d.derecha[k], x1 - cel * 2, (y0 + y1) / 2)
-      } else if (k < d.abiertos) { ctx.textAlign = 'left'; ctx.fillStyle = '#9fe3f5'; ctx.fillText(d.derecha[k], x1 + cel * 2 + 6, (y0 + y1) / 2) }
+        ctx.strokeText(d.derecha[k], x1 - cel * 2, (y0 + y1) / 2); ctx.fillStyle = `rgb(${this.piel.linea})`; ctx.fillText(d.derecha[k], x1 - cel * 2, (y0 + y1) / 2)
+      } else if (k < d.abiertos) { ctx.textAlign = 'left'; ctx.fillStyle = `rgb(${this.piel.linea})`; ctx.fillText(d.derecha[k], x1 + cel * 2 + 6, (y0 + y1) / 2) }
     }
     animando = this.resaltar(ctx, d, t) || animando
     // pedazos de roca
@@ -198,7 +215,7 @@ export class EstratosLienzo {
       for (let i = 0; i < this.alturas.length; i++) {
         const v = this.alturas[i]
         if (!v) continue
-        const c = mezcla(this.colores[v - 1], NOCHE, 0.25)
+        const c = mezcla(this.colores[v - 1], NOCHE, this.piel.cielo ? 0.6 : 0.25)
         im.data.set([c[0], c[1], c[2], 255], i * 4)
       }
       g.putImageData(im, 0, 0)
@@ -219,13 +236,13 @@ export class EstratosLienzo {
   }
 
   private pintarGrilla(d: Datos, t: number) {
-    const px = this.img.data, cel = this.celdas, m = this.muro, f = banda(FONDO)
+    const p = this.piel, px = this.img.data, cel = this.celdas, m = this.muro, f = banda(FONDO)
     // Fondo de cada bandeja abierta según lo llena que está: hielo claro → sedimento compacto, más hondo de color.
     const fondo: number[][] = [], piso: number[][] = [], espesor: number[] = []
     for (let k = 0; k < BANDAS; k++) {
       const ll = Math.min(1, (this.cuentas[k] ?? 0) / Math.max(1, (banda(k).b - banda(k).a + 1) * (banda(k).piso - banda(k).y)))
-      fondo[k] = [...mezcla(mezcla(HIELO, SED, ll), NOCHE, 0.72 + k * 0.025), 255]
-      piso[k] = [...mezcla(mezcla(HIELO, SED, ll), NOCHE, 0.25 + ll * 0.3), 255]
+      fondo[k] = [...mezcla(mezcla(p.hielo, p.sed, ll), NOCHE, p.cielo ? 0.96 - k * 0.02 : 0.72 + k * 0.025), 255]
+      piso[k] = [...mezcla(mezcla(p.hielo, p.sed, ll), NOCHE, p.cielo ? 0.6 - k * 0.05 : 0.25 + ll * 0.3), 255]
       espesor[k] = 1 + Math.round(ll * 2)
     }
     // El estrato elegido: los granos saltan una vez al elegirlo y después brillan suave (fijo con Reducir destellos).
@@ -239,14 +256,14 @@ export class EstratosLienzo {
         const sube = foco && salta ? this.sel.salto(x, sb.a, sb.b, t) : 0
         const v = sube ? (y + sube < sb.piso ? cel[i + sube * ANCHO] : 0) : cel[i]
         let c: number[] | null = null
-        if (v === VIDRIO) c = gota(x, y, t)
-        else if (v && m[i] === HORNO) c = [...mezcla(this.colores[v - 1], ASCUA, 0.55), 255] // la arena que cae al Horno ya se calienta
-        else if (v && m[i] !== ROCA) { const s = this.colores[v - 1]; c = [s[0], s[1], s[2], 255] }
-        else if (m[i] === ROCA) c = ROCAS[(Math.floor(hash(x * 7.1 + y * 131.3) * 3) + (Math.sin(y * 0.9 + Math.sin(x * 0.13) * 1.6) > 0.6 ? 1 : 0))]
-        else if (m[i] === HORNO && d.horno) c = [...mezcla(HORNO_C, ASCUA, 0.22 + 0.6 * ((y - f.y) / (f.piso - f.y)) ** 1.5), 255] // encendido: más caliente abajo
-        else if (m[i] === HORNO) c = y > f.piso - 2 ? HORNO_BRASA : HORNO_C // el fondo vacío, con un rescoldo apenas tibio
+        if (v === VIDRIO) c = gota(x, y, t, p.vidrio)
+        else if (v && m[i] === HORNO) c = [...mezcla(this.colores[v - 1], p.ascua, 0.55), 255] // la arena que cae al Horno ya se calienta
+        else if (v && m[i] !== ROCA) { const s = p.cielo && k >= 0 ? mezcla(this.colores[v - 1], NOCHE, 1 - LUZ_ESTRATO(k)) : this.colores[v - 1]; c = [s[0], s[1], s[2], 255] }
+        else if (m[i] === ROCA) c = p.rocas[(Math.floor(hash(x * 7.1 + y * 131.3) * 3) + (Math.sin(y * 0.9 + Math.sin(x * 0.13) * 1.6) > 0.6 ? 1 : 0))]
+        else if (m[i] === HORNO && d.horno) c = [...mezcla(p.horno.slice(0, 3), p.ascua, 0.22 + 0.6 * ((y - f.y) / (f.piso - f.y)) ** 1.5), 255] // encendido: más caliente abajo
+        else if (m[i] === HORNO) c = y > f.piso - 2 ? p.brasa : p.horno // el fondo vacío, con un rescoldo apenas tibio
         else if (m[i] === PORO && this.poros[k]) c = null // poro abierto: hueco
-        else if (m[i] === PARED || m[i] === PORO) c = b && y === b.piso ? piso[k] : MURO
+        else if (m[i] === PARED || m[i] === PORO) c = b && y === b.piso ? piso[k] : p.muro
         else if (b && k < d.abiertos && x >= b.a && x <= b.b) c = y < b.piso ? fondo[k] : piso[k] // espesor del piso
         if (!c) { px[o + 3] = 0; continue }
         if (foco && v && m[i] !== ROCA) c = [...mezcla(c.slice(0, 3), BLANCO, luz + 0.12 * sube), 255]
@@ -259,9 +276,10 @@ export class EstratosLienzo {
   /** El Horno encendido: un resplandor naranja que sube del fondo del embudo y late lento (quieto con Reducir destellos). */
   private brillo(ctx: CanvasRenderingContext2D, t: number) {
     const f = banda(FONDO), c = this.cel, cx = this.ox + ((f.a + f.b + 1) / 2) * c, cy = this.oy + f.piso * c
-    const r = (f.b - f.a) * c * 0.8, a = t ? 0.5 + 0.1 * Math.sin(t / 650) + 0.05 * Math.sin(t / 211) : 0.52
+    const r = (f.b - f.a) * c * 0.8, a = (this.piel.cielo ? 0.35 : 0) + (t ? 0.5 + 0.1 * Math.sin(t / 650) + 0.05 * Math.sin(t / 211) : 0.52)
     const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r)
-    g.addColorStop(0, `rgb(255 140 50 / ${a})`); g.addColorStop(0.5, `rgb(230 80 30 / ${a * 0.4})`); g.addColorStop(1, 'rgb(200 50 20 / 0)')
+    const [x0, x1, x2] = this.piel.cielo ? [this.piel.calor, this.piel.calor, this.piel.calor] : [this.piel.calor, '230 80 30', '200 50 20']
+    g.addColorStop(0, `rgb(${x0} / ${a})`); g.addColorStop(0.5, `rgb(${x1} / ${a * 0.4})`); g.addColorStop(1, `rgb(${x2} / 0)`)
     ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = g
     ctx.fillRect(cx - r, cy - r, 2 * r, r + c * 2); ctx.restore()
   }
@@ -270,12 +288,12 @@ export class EstratosLienzo {
   private rotuloHorno(ctx: CanvasRenderingContext2D, d: Datos) {
     const b = banda(FONDO), c = this.cel, x0 = this.ox + b.a * c, x1 = this.ox + (b.b + 1) * c, y0 = this.oy + b.y * c, y1 = this.oy + b.piso * c, ym = (y0 + y1) / 2
     ctx.font = `600 ${Math.max(11, Math.min(14, c * 3.4))}px 'Space Grotesk', system-ui, sans-serif`; ctx.textBaseline = 'middle'
-    ctx.textAlign = 'right'; ctx.fillStyle = d.foco === FONDO ? '#ffb070' : 'rgb(255 176 112 / 0.75)'
+    ctx.textAlign = 'right'; ctx.fillStyle = `rgb(${this.piel.textoHorno} / ${d.foco === FONDO ? 1 : 0.75})`
     ctx.fillText('9', x0 - c * 2 - 6, ym)
     if (this.angosto) {
       ctx.lineWidth = 3; ctx.strokeStyle = 'rgb(4 6 13 / 0.85)'; ctx.lineJoin = 'round'
-      ctx.strokeText(d.hornoTexto, x1 - c * 2, ym); ctx.fillStyle = '#ffb070'; ctx.fillText(d.hornoTexto, x1 - c * 2, ym)
-    } else { ctx.textAlign = 'left'; ctx.fillStyle = '#ffb070'; ctx.fillText(d.hornoTexto, x1 + c * 2 + 6, ym) }
+      ctx.strokeText(d.hornoTexto, x1 - c * 2, ym); ctx.fillStyle = `rgb(${this.piel.textoHorno})`; ctx.fillText(d.hornoTexto, x1 - c * 2, ym)
+    } else { ctx.textAlign = 'left'; ctx.fillStyle = `rgb(${this.piel.textoHorno})`; ctx.fillText(d.hornoTexto, x1 + c * 2 + 6, ym) }
   }
 
   private focoAct = -2; private focoPrev = -1; private focoT = 0
@@ -296,11 +314,11 @@ export class EstratosLienzo {
     for (let k = 0; k <= ultimo; k++) {
       const w = peso(k)
       if (w < 0.01) continue
-      const [x, y, ancho, alto] = caja(k), col = k === FONDO ? '255 160 90' : '159 227 245'
+      const [x, y, ancho, alto] = caja(k), col = k === FONDO && !this.piel.cielo ? '255 160 90' : this.piel.linea
       ctx.save()
       ctx.fillStyle = `rgb(${col} / ${0.06 * w * (0.6 + 0.4 * pulso)})`; ctx.fillRect(x, y, ancho, alto)
-      ctx.strokeStyle = `rgb(${col} / ${w * (d.quieta ? 1 : 0.7 + 0.3 * pulso)})`; ctx.lineWidth = 2
-      if (!d.quieta) { ctx.shadowColor = `rgb(${col})`; ctx.shadowBlur = (6 + 8 * pulso) * w }
+      ctx.strokeStyle = `rgb(${col} / ${w * (d.quieta ? 1 : 0.7 + 0.3 * pulso)})`; ctx.lineWidth = this.piel.cielo ? 1 : 2
+      if (!d.quieta && !this.piel.cielo) { ctx.shadowColor = `rgb(${col})`; ctx.shadowBlur = (6 + 8 * pulso) * w }
       ctx.strokeRect(x, y, ancho, alto)
       ctx.restore()
     }
@@ -310,8 +328,8 @@ export class EstratosLienzo {
   /** La veta del estrato en su tope: una línea quebrada violeta que respira lento. */
   private veta(ctx: CanvasRenderingContext2D, x0: number, x1: number, y: number, t: number) {
     ctx.save()
-    ctx.strokeStyle = `rgb(194 168 255 / ${t ? 0.65 + 0.25 * Math.sin(t / 900) : 0.75})`; ctx.lineWidth = Math.max(1, this.cel * 0.5)
-    ctx.shadowColor = '#9b7bff'; ctx.shadowBlur = 6
+    ctx.strokeStyle = `rgb(${this.piel.veta} / ${t ? 0.65 + 0.25 * Math.sin(t / 900) : 0.75})`; ctx.lineWidth = Math.max(1, this.cel * 0.5)
+    if (!this.piel.cielo) { ctx.shadowColor = '#9b7bff'; ctx.shadowBlur = 6 }
     ctx.beginPath(); ctx.moveTo(x0, y)
     for (let k = 1; k <= 30; k++) ctx.lineTo(x0 + ((x1 - x0) * k) / 30, y + (hash(k * 3) - 0.5) * this.cel)
     ctx.stroke(); ctx.restore()
@@ -330,7 +348,7 @@ export class EstratosLienzo {
   }
 
   private grieta(ctx: CanvasRenderingContext2D, b: Banda, t: number) {
-    ctx.fillStyle = `rgb(159 227 245 / ${t ? 0.35 + 0.2 * Math.sin(t / 700) : 0.45})`
+    ctx.fillStyle = `rgb(${this.piel.linea} / ${t ? 0.35 + 0.2 * Math.sin(t / 700) : 0.45})`
     const c = this.cel
     let x = (b.a + b.b) / 2, y = b.y
     while (y < b.piso) { ctx.fillRect(this.ox + Math.round(x) * c, this.oy + y * c, c, c); x += Math.round((hash(y * 9 + x) - 0.5) * 3); y++ }
@@ -340,8 +358,8 @@ export class EstratosLienzo {
 const MURO = [58, 92, 118, 255], BLANCO = [255, 255, 255]
 const HORNO_C = [7, 9, 15, 255], HORNO_BRASA = [26, 14, 12, 255], ASCUA = [255, 120, 40]
 /** Una gota de vidrio fundido: ámbar claro con brillos que titilan (fijos con Reducir destellos). */
-const gota = (x: number, y: number, t: number) => {
+const gota = (x: number, y: number, t: number, [frio, claro]: [number[], number[]]) => {
   const h = hash(x * 3.7 + y * 17.3), brilla = hash(x * 1.3 + y * 5.1 + Math.floor(t / 180)) > 0.93
-  return brilla ? [255, 240, 205, 255] : [...mezcla([255, 150, 60], [255, 205, 130], h), 255]
+  return brilla ? [255, 240, 205, 255] : [...mezcla(frio, claro, h), 255]
 }
 const ROCAS = [[11, 14, 20, 255], [16, 20, 28, 255], [21, 26, 36, 255], [27, 33, 48, 255]]

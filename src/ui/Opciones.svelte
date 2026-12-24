@@ -452,8 +452,8 @@
   /* Aspecto: una grilla de tarjetas por tipo, con la vista previa hecha con el motor de la pila. */
   .grupo { margin-bottom: 2.5rem; }
   .capas-aspecto { margin-bottom: 1.5rem; }
-  .red-muestra { fill: #0f3a4d; stroke: var(--hielo); stroke-width: 1.5; }
-  .red-muestra.lava { fill: #e2461a; stroke: #ffb067; filter: drop-shadow(0 0 0.35rem rgb(255 90 31 / 0.6)); }
+  .red-muestra { fill: var(--fr-2, #0f3a4d); stroke: var(--hielo); stroke-width: 1.5; }
+  .red-muestra.lava { fill: var(--br-5, #e2461a); stroke: var(--br-8, #ffb067); filter: drop-shadow(0 0 0.35rem color-mix(in srgb, var(--br-6, #ff5a1f) 60%, transparent)); }
   .cabeza-grupo { display: flex; align-items: baseline; gap: 0.75rem; }
   h3 { margin: 0 0 0.25rem; font-size: 1.25rem; font-weight: 600; letter-spacing: -0.01em; }
   .cuenta { font-size: 0.875rem; color: var(--apagado); }

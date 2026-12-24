@@ -28,9 +28,9 @@
   const MAX_S = 3600 // tope de los campos de segundos: cosmético, la economía acepta cualquiera
   const COLOR: Record<string, string> = {
     caudal: 'var(--tinta)', ambar: 'var(--ambar)', coral: 'var(--coral)', jade: 'var(--jade)', violeta: 'var(--violeta)',
-    cascada: 'var(--ambar)', mutaciones: 'var(--ambar)', compresion_auto: 'var(--tinta)', infinito: 'var(--hielo)', escarcha: 'var(--hielo)', escarcha_mejoras: 'var(--hielo)',
+    cascada: 'var(--acento, var(--ambar))', mutaciones: 'var(--acento, var(--ambar))', compresion_auto: 'var(--tinta)', infinito: 'var(--hielo)', escarcha: 'var(--hielo)', escarcha_mejoras: 'var(--hielo)',
     fundicion: '#ff8a3d', // la brasa de la llama de la Red
-    estratos_perm: 'var(--hielo)', estratos_pres: 'var(--ambar)', // la gema de hielo y la placa de prensa de la ficha
+    estratos_perm: 'var(--hielo)', estratos_pres: 'var(--acento, var(--ambar))', // la gema de hielo y la placa de prensa de la ficha
     termostato: 'var(--hielo)', // Enfriar
     lupa: '#ffd59a', // el vidrio
     colapso: '#fff1e6', // la estrella
@@ -328,8 +328,8 @@
   .orden button { min-width: 2rem; min-height: 2rem; padding: 0 0.4rem; background: none; border: 1px solid var(--borde); color: var(--tinta); cursor: var(--mano, pointer); }
 
   /* El Infinito y sus reliquias, el detalle de la Cristalización: cristal de hielo, una luz fría arriba y líneas frías. */
-  .cristal { width: 1.15rem; height: 1.15rem; flex: none; fill: rgb(159 227 245 / 0.18); stroke: var(--hielo); stroke-width: 1.3; stroke-linejoin: round; }
-  .hielo { background: linear-gradient(170deg, rgb(159 227 245 / 0.07), transparent 40%); }
+  .cristal { width: 1.15rem; height: 1.15rem; flex: none; fill: color-mix(in srgb, var(--fr-9, #9fe3f5) 18%, transparent); stroke: var(--hielo); stroke-width: 1.3; stroke-linejoin: round; }
+  .hielo { background: linear-gradient(170deg, color-mix(in srgb, var(--fr-9, #9fe3f5) 7%, transparent), transparent 40%); }
 
   /* Celular: los grupos de la capa uno debajo del otro, en una sola caja que scrollea. Controles de 44 px. */
   @media (max-width: 760px) {

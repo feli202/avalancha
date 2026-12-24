@@ -13,4 +13,7 @@ export const COLOR_SECTOR: Record<Sector, string> = {
 // Sin la marca de beta: los de antes (Red y Estratos casi iguales).
 export const COLOR_SECTOR_PUBLICO: Record<Sector, string> = { pila: '#ffb547', red: '#ff6a3d', estratos: '#d9572b', escarcha: '#ffe1b0', relicario: '#ff9e8a' }
 
-export const coloresSector = (beta: boolean) => (beta ? COLOR_SECTOR : COLOR_SECTOR_PUBLICO)
+/** En la Capa 4 (render/piel.ts): escalones de la misma luz; los distinguen el brillo, el ícono y el nombre. */
+const COLOR_SECTOR_CIELO: Record<Sector, string> = { pila: 'var(--br-9)', red: 'var(--br-7)', estratos: 'var(--br-6)', escarcha: 'var(--ce-10)', relicario: 'var(--ce-8)' }
+
+export const coloresSector = (beta: boolean, cielo = false) => (cielo ? COLOR_SECTOR_CIELO : beta ? COLOR_SECTOR : COLOR_SECTOR_PUBLICO)

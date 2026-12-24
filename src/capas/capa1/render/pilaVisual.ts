@@ -269,6 +269,12 @@ export class PilaVisual {
   }
   private frioX = 0
 
+  /** Capa 4: granos de luz en vez de arena. */
+  set cielo(si: boolean) {
+    this.lz.cielo = si ? 1 : 0
+    this.redibujar = true
+  }
+
   /** Fondo detrás de la pila (FONDOS). El Fractal carga la pila llena la primera vez. */
   set fondo(id: string) {
     this.lz.fondo = id

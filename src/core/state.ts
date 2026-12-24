@@ -2,7 +2,7 @@ import Decimal from 'break_infinity.js'
 import { CFG1, type MutId } from '../capas/capa1/config'
 import { CFG2 } from '../capas/capa2/config'
 import { CFG3 } from '../capas/capa3/config'
-import { CFG4 } from '../capas/capa4/config'
+import { CFG4, type MejoraNebulosa, type PiezaTelescopio, type TipoEstrella } from '../capas/capa4/config'
 import { DEFECTOS } from '../capas/capa2/defectos'
 import { NODOS } from '../capas/capa2/red'
 import type { PiezaOptica } from '../capas/capa3/optica'
@@ -99,8 +99,13 @@ export interface State {
   /** Capa 4 (beta, capas/capa4/colapso.ts). `encendida`: entró a la Capa 4 (la Gravedad y el tope blando de la Arena corren solo así).
    * `colapsos`: los hechos. `masa`: la Masa solar para gastar; `masaTotal`: la ganada en toda la partida (la que cuenta para la Gravedad).
    * El Núcleo (capas/capa4/nucleo.ts): `elementos`, cuántos hay en la tabla (de H en adelante); `fusion`, 0 a 1, lo que va del siguiente;
-   * `tRecord`, la Temperatura del Núcleo más alta de la partida. */
-  estrella: { encendida: boolean; colapsos: number; masa: number; masaTotal: number; elementos: number; fusion: number; tRecord: number }
+   * `tRecord`, la Temperatura del Núcleo más alta de la partida; `tVuelta`, la más alta desde el último Colapso.
+   * La Nebulosa (nebulosa.ts): `neb`, las horas que creció; `nebulosa` y `telescopio`, niveles. La Constelación (estelar.ts): `estelar`, los
+   * nodos con nivel estelar; `tipo` y `tipoProximo`, el tipo de estrella de esta vuelta y el de la que viene; `brasasAntes`, las Brasas
+   * totales de la vuelta anterior (Memoria cósmica). */
+  estrella: { encendida: boolean; colapsos: number; masa: number; masaTotal: number; elementos: number; fusion: number; tRecord: number; tVuelta: number
+    neb: number; nebulosa: Record<MejoraNebulosa, number>; telescopio: Record<PiezaTelescopio, number>
+    estelar: string[]; tipo: TipoEstrella; tipoProximo: TipoEstrella; brasasAntes: number }
   /** Logros conseguidos que dan algo (recompensas.ts). Ningún reinicio los toca; al cargar salen de `Partida.logros`. */
   logros: string[]
   tiempoTotal: number
@@ -170,7 +175,8 @@ export const estadoInicial =(): State => ({
     tAct: CFG3.temperatura.inicial, tMax: CFG3.temperatura.inicial, temple: 0,
     enfriando: false, pico: CFG3.temperatura.inicial, valle: CFG3.temperatura.inicial, alto: false, ciclos: 0, refrigerante: 0,
     optica: { lupa: 0, prisma: 0, espejo: 0, lente: 0 }, lupa: 'pila', espejo: '', hielo: [], fracEnf: 0 },
-  estrella: { encendida: false, colapsos: 0, masa: 0, masaTotal: 0, elementos: 0, fusion: 0, tRecord: 0 },
+  estrella: { encendida: false, colapsos: 0, masa: 0, masaTotal: 0, elementos: 0, fusion: 0, tRecord: 0, tVuelta: 0,
+    neb: 0, nebulosa: { condensacion: 0, brillo: 0, acrecion: 0 }, telescopio: { espejo: 0, placa: 0 }, estelar: [], tipo: 'supergigante', tipoProximo: 'supergigante', brasasAntes: 0 },
   logros: [],
   tiempoTotal: 0,
   tiempoInfinito: 0,

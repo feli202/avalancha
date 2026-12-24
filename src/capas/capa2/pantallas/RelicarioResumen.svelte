@@ -114,7 +114,7 @@
 
 <style>
   .resumen {
-    display: grid; align-content: center; justify-items: center; gap: 1.1rem; width: min(100%, 52rem); height: 100%; min-height: 0;
+    display: grid; align-content: safe center; justify-items: center; gap: 1.1rem; width: min(100%, 52rem); height: 100%; min-height: 0;
     margin-inline: auto; padding-block: 0.5rem; overflow-y: auto; scrollbar-width: thin; animation: entrar 0.3s ease-out;
   }
   @keyframes entrar { from { opacity: 0; } }
@@ -127,31 +127,33 @@
     position: relative; display: flex; justify-content: center; gap: clamp(1rem, 4vw, 3rem); padding: 1.1rem clamp(1.5rem, 5vw, 3.5rem) 0.8rem;
     background:
       var(--tex-brasa-fria),
-      radial-gradient(60% 120% at 50% 0%, rgb(255 110 40 / 0.22), transparent 70%),
-      linear-gradient(180deg, #2b1a13, #140c09 60%, #1d120d);
+      radial-gradient(60% 120% at 50% 0%, color-mix(in srgb, var(--br-6, #ff6e28) 22%, transparent), transparent 70%),
+      linear-gradient(180deg, var(--ce-1, #2b1a13), #140c09 60%, var(--ce-1, #1d120d));
     clip-path: polygon(1.2rem 0, calc(100% - 1.2rem) 0, 100% 50%, calc(100% - 1.2rem) 100%, 1.2rem 100%, 0 50%);
-    box-shadow: inset 0 1px 0 rgb(255 190 130 / 0.35), inset 0 -2px 0 rgb(0 0 0 / 0.6);
+    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--br-8, #ffbe82) 35%, transparent), inset 0 -2px 0 rgb(0 0 0 / 0.6);
   }
+  /* Capa 4: la banda es una barra de vidrio negro; cada reliquia, un cristal engarzado sin metal caliente. */
+  :global(:root.cielo) .banda { background: linear-gradient(180deg, rgb(255 255 255 / 0.05), rgb(255 255 255 / 0.01) 45%), #07080a; box-shadow: inset 0 0 0 1px var(--c4-fina); }
   /* El filo de la banda, al rojo. */
   .banda::before {
     content: ''; position: absolute; inset: 0; pointer-events: none;
-    background: linear-gradient(90deg, transparent, rgb(255 120 50 / 0.55), rgb(255 200 140 / 0.7), rgb(255 120 50 / 0.55), transparent) top / 100% 1px no-repeat,
-      linear-gradient(90deg, transparent, rgb(255 90 30 / 0.35), transparent) bottom / 100% 1px no-repeat;
+    background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--br-7, #ff7832) 55%, transparent), color-mix(in srgb, var(--br-8, #ffc88c) 70%, transparent), color-mix(in srgb, var(--br-7, #ff7832) 55%, transparent), transparent) top / 100% 1px no-repeat,
+      linear-gradient(90deg, transparent, color-mix(in srgb, var(--br-6, #ff5a1e) 35%, transparent), transparent) bottom / 100% 1px no-repeat;
   }
   .engarce { display: grid; justify-items: center; align-content: start; gap: 0.55rem; flex: 0 1 8.5rem; min-width: 0; margin: 0; text-align: center; }
   .gema-rel {
     position: relative; display: block; width: 5.5rem; aspect-ratio: 1; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
     background: var(--hielo-hondo);
     /* El engaste: un aro de metal caliente alrededor del cristal. */
-    box-shadow: 0 0 0 0.3rem #5a2a14;
+    box-shadow: 0 0 0 0.3rem var(--ce-2, #5a2a14);
     filter: drop-shadow(0 0 0.6rem color-mix(in srgb, var(--c, transparent) 45%, transparent));
   }
   .gema-rel::after {
     content: ''; position: absolute; inset: 0; pointer-events: none;
     background: linear-gradient(155deg, rgb(255 255 255 / 0.28), transparent 32%), linear-gradient(transparent 65%, color-mix(in srgb, var(--c, #000) 30%, transparent)),
-      radial-gradient(closest-side, transparent 86%, rgb(255 140 60 / 0.55) 93%, rgb(90 30 10 / 0.9));
+      radial-gradient(closest-side, transparent 86%, color-mix(in srgb, var(--br-7, #ff8c3c) 55%, transparent) 93%, color-mix(in srgb, var(--ce-2, #5a1e0a) 90%, transparent));
   }
-  .vacio .gema-rel { background: repeating-linear-gradient(135deg, #1b110d 0 6px, #22160f 6px 12px); filter: none; }
+  .vacio .gema-rel { background: repeating-linear-gradient(135deg, var(--ce-1, #1b110d) 0 6px, var(--ce-1, #22160f) 6px 12px); filter: none; }
   .cara { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
   .emblema { position: absolute; inset: 0; display: grid; place-items: center; }
   .emblema :global(svg) { width: 42%; }
@@ -163,16 +165,16 @@
   /* La cuenta: dos columnas, qué multiplica y qué llega. Cada fila de la izquierda lleva a su pantalla. */
   .cuenta { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem; width: 100%; max-width: 44rem; }
   .multiplica li, .multiplica li > button { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; width: 100%; }
-  .multiplica li { border-bottom: 1px solid rgb(255 140 70 / 0.14); }
+  .multiplica li { border-bottom: 1px solid color-mix(in srgb, var(--br-7, #ff8c46) 14%, transparent); }
   .multiplica button {
     min-height: 2rem; padding: 0.3rem 0; border: 0; background: none; font: inherit; font-size: 0.875rem; color: var(--tenue); text-align: left; cursor: var(--mano, pointer);
   }
-  .multiplica button:hover, .multiplica button:focus-visible { color: #ffd2b0; }
+  .multiplica button:hover, .multiplica button:focus-visible { color: var(--ce-9, #ffd2b0); }
   .multiplica button span::after { content: ' →'; opacity: 0.5; }
-  .multiplica b { color: #ffb38a; }
+  .multiplica b { color: var(--br-8, #ffb38a); }
   .multiplica .sin { min-height: 2rem; align-items: center; font-size: 0.875rem; color: var(--tenue); }
   .multiplica .total { border: 0; padding-top: 0.5rem; font-weight: 600; font-size: 0.9375rem; }
-  .multiplica .total b { color: #ffd8a8; font-size: 1.0625rem; }
+  .multiplica .total b { color: var(--ce-9, #ffd8a8); font-size: 1.0625rem; }
   .llega li { display: flex; align-items: center; gap: 0.55rem; min-height: 2rem; font-size: 0.875rem; color: var(--escarcha); border-bottom: 1px solid var(--hielo-linea); }
   .sello { display: block; width: 1.1rem; height: 1.1rem; flex: none; }
 
@@ -183,9 +185,9 @@
   .piezas { display: flex; flex-wrap: wrap; gap: 0.25rem; }
   .piezas i {
     display: grid; place-items: center; min-width: 0.95rem; height: 0.95rem; padding-inline: 0.1rem; font-size: 0.5625rem; font-style: normal; font-weight: 700;
-    color: #10161c; background: var(--c);
+    color: var(--fr-1, #10161c); background: var(--c);
   }
-  .piezas i.puesta { outline: 2px solid #ffd8a8; outline-offset: 1px; }
+  .piezas i.puesta { outline: 2px solid var(--ce-9, #ffd8a8); outline-offset: 1px; }
   .eleccion { display: grid; justify-items: center; width: 100%; max-width: 44rem; }
   .tipos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; width: 100%; }
   .tipos button { display: grid; justify-items: center; gap: 0.15rem; padding: 0.6rem 1rem; }
@@ -198,7 +200,7 @@
     .banda { gap: 0.6rem; padding: 0.9rem 1.2rem 0.6rem; }
     .banda { width: 100%; box-sizing: border-box; }
     .engarce { gap: 0.35rem; }
-    .gema-rel { width: min(4.4rem, 100%); box-shadow: 0 0 0 0.2rem #5a2a14; }
+    .gema-rel { width: min(4.4rem, 100%); box-shadow: 0 0 0 0.2rem var(--ce-2, #5a2a14); }
     figcaption b { font-size: 0.8125rem; }
     figcaption small { display: none; } /* el efecto de cada una está abajo, en lo que llega */
     .cuenta { grid-template-columns: 1fr; gap: 0.9rem; }
@@ -207,7 +209,7 @@
     /* Qué las multiplica, en placas de dos por fila (entra entera sin scroll); el total, abajo a lo ancho. */
     .multiplica ul { display: grid; grid-template-columns: 1fr 1fr; gap: 0.35rem; }
     .multiplica li { border: 0; }
-    .multiplica li > button, .multiplica .sin { min-height: 2.5rem; padding: 0.25rem 0.6rem; box-shadow: inset 0 0 0 1px rgb(255 140 70 / 0.25); background: rgb(40 20 12 / 0.5); font-size: 0.75rem; }
+    .multiplica li > button, .multiplica .sin { min-height: 2.5rem; padding: 0.25rem 0.6rem; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--br-7, #ff8c46) 25%, transparent); background: color-mix(in srgb, var(--ce-1, #28140c) 50%, transparent); font-size: 0.75rem; }
     .multiplica button span::after { content: none; }
     .multiplica .total { grid-column: 1 / -1; padding: 0.2rem 0.1rem 0; }
     .llega li { min-height: 2rem; font-size: 0.8125rem; }

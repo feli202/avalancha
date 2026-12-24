@@ -7,6 +7,7 @@
   import { ayuda } from './ayudas.svelte'
   import { conexiones, type Destino, type Enlace } from './conexiones'
   import { ICONOS, LLAMA } from './iconos'
+  import { enCielo, lugarPiel } from './cielo.svelte'
   import { juego } from './juego.svelte'
 
   let { pantalla }: { pantalla: string } = $props()
@@ -14,13 +15,15 @@
   const lados = $derived(conexiones(juego.s, pantalla, juego.horno))
   // Sin ningún número la barra no dice nada que no diga la pantalla (p. ej. la Escarcha sin fuego): no va.
   const dice = $derived([...lados.entra, ...lados.sale].some((e) => e.valor || e.detalle))
-  const lugar = (d: Destino) => c.lugares[d.horno ? 'horno' : (d.pantalla ?? d.capa)]
+  const lugar = (d: Destino) => { const k = d.horno ? 'horno' : (d.pantalla ?? d.capa); return lugarPiel(k, c.lugares[k]) }
   function ir(d: Destino) {
     juego.horno = !!d.horno
     if (d.pantalla) juego.pantalla = d.pantalla
     juego.capa = d.capa
   }
-  const nombre = (e: Enlace) => `${c.nombres[e.id]}${e.valor ? ` (${e.valor})` : ''}`
+  /** Con la piel de la Capa 4, el calor es del Núcleo. */
+  const chip = (e: Enlace) => (e.id === 'motor' && enCielo() ? txt.vacio.calorNucleo : c.nombres[e.id])
+  const nombre = (e: Enlace) => `${chip(e)}${e.valor ? ` (${e.valor})` : ''}`
   const tip = (e: Enlace) => ({ titulo: nombre(e), que: c.que[e.id], ahora: e.detalle ?? (e.valor ? c.ahora(e.valor) : undefined), prox: c.ir(lugar(e.ir)), hielo: e.frio })
 </script>
 
@@ -34,7 +37,7 @@
     {#each es as e, i (e.id)}
       {#if i}<span class="punto" aria-hidden="true">·</span>{/if}
       <button class="boca" class:frio={e.frio} aria-label="{rotulo} {nombre(e)}. {c.que[e.id]} {c.ir(lugar(e.ir))}" use:ayuda={() => tip(e)} onclick={() => ir(e.ir)}>
-        {@render icono(e.icono)}<span class="nombre">{c.nombres[e.id]}</span>{#if e.valor}<span class="num">({e.valor})</span>{/if}
+        {@render icono(e.icono)}<span class="nombre">{chip(e)}</span>{#if e.valor}<span class="num">({e.valor})</span>{/if}
       </button>
     {/each}
   </div>
@@ -54,15 +57,15 @@
   .punto { color: var(--apagado); }
   .boca {
     display: flex; align-items: center; gap: 0.35rem; flex: none; min-height: 1.75rem; padding: 0.15rem 0.6rem 0.15rem 0.45rem;
-    border: 0; font: inherit; color: #ffd2b0; cursor: var(--mano, pointer); white-space: nowrap;
+    border: 0; font: inherit; color: var(--ce-9, #ffd2b0); cursor: var(--mano, pointer); white-space: nowrap;
     clip-path: polygon(0.4rem 0, 100% 0, 100% calc(100% - 0.4rem), calc(100% - 0.4rem) 100%, 0 100%, 0 0.4rem);
-    background: var(--tex-brasa-fria), linear-gradient(180deg, #2e1d16, #1a110d);
-    box-shadow: inset 0 0 0 1px rgb(255 130 60 / 0.5), inset 0 1px 0 rgb(255 200 150 / 0.28);
+    background: var(--tex-brasa-fria), linear-gradient(180deg, var(--ce-1, #2e1d16), var(--ce-1, #1a110d));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--br-7, #ff823c) 50%, transparent), inset 0 1px 0 color-mix(in srgb, var(--ce-8, #ffc896) 28%, transparent);
     transition: filter 0.2s;
   }
   .boca.frio {
     color: var(--escarcha); background: var(--tex-escarcha), linear-gradient(180deg, var(--hielo-placa), var(--hielo-placa-2));
-    box-shadow: inset 0 0 0 1px rgb(159 227 245 / 0.42), inset 0 1px 0 rgb(220 245 255 / 0.32);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fr-9, #9fe3f5) 42%, transparent), inset 0 1px 0 color-mix(in srgb, var(--fr-10, #dcf5ff) 32%, transparent);
   }
   .boca:hover, .boca:focus-visible { filter: brightness(1.3); }
   .boca svg { width: 0.9rem; flex: none; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }

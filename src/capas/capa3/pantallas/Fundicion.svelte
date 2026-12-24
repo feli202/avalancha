@@ -100,20 +100,20 @@
     border: 0; background: none; color: var(--tinta); font: inherit; text-align: left; cursor: pointer;
   }
   .fundir::before, .fundir::after { content: ''; position: absolute; top: 0; left: 0; height: 1px; pointer-events: none; }
-  .fundir::before { right: 0; background: rgb(255 138 61 / 0.18); }
-  .fundir::after { width: calc(var(--p) * 100%); background: linear-gradient(90deg, rgb(255 90 31 / 0.5), #ffb067); box-shadow: 0 0 6px rgb(255 106 42 / 0.7); transition: width 0.6s ease-out; }
+  .fundir::before { right: 0; background: color-mix(in srgb, var(--br-7, #ff8a3d) 18%, transparent); }
+  .fundir::after { width: calc(var(--p) * 100%); background: linear-gradient(90deg, color-mix(in srgb, var(--br-6, #ff5a1f) 50%, transparent), var(--br-8, #ffb067)); box-shadow: 0 0 6px color-mix(in srgb, var(--br-6, #ff6a2a) 70%, transparent); transition: width 0.6s ease-out; }
   .fundir:disabled { cursor: default; }
   .fundir .nombre { display: flex; align-items: center; gap: 0.45rem; font-size: 1.25rem; font-weight: 600; color: var(--apagado); transition: color 0.6s; }
   .fundir svg { width: 1.125rem; height: 1.125rem; flex: none; overflow: visible; }
-  .carbon { fill: #1a1214; stroke: #4a2a1e; stroke-width: 1; stroke-linejoin: round; transition: fill 0.6s; }
-  .vetas { fill: none; stroke: #ff7a2e; stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; opacity: 0.35; }
+  .carbon { fill: #1a1214; stroke: var(--ce-2, #4a2a1e); stroke-width: 1; stroke-linejoin: round; transition: fill 0.6s; }
+  .vetas { fill: none; stroke: var(--br-7, #ff7a2e); stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; opacity: 0.35; }
   .fundir .meta { font-size: 0.875rem; color: var(--tenue); }
   .fundir .meta b { font-weight: 600; color: var(--tinta); }
-  .fundir.lista .nombre { color: #ff8a3d; text-shadow: 0 0 0.75rem rgb(255 106 42 / 0.55), 0 0 0.25rem var(--fondo); animation: latido 2.4s ease-in-out infinite; }
-  .fundir.lista .carbon { fill: #ff7a2e; stroke: #2a110a; filter: drop-shadow(0 0 4px rgb(255 106 42 / 0.8)); }
-  .fundir.lista .vetas { stroke: #3a1408; opacity: 0.75; }
-  .fundir.lista .meta b { color: #ffb27a; }
-  .fundir.lista:is(:hover, :focus-visible) .nombre { color: #ffb067; }
+  .fundir.lista .nombre { color: var(--br-7, #ff8a3d); text-shadow: 0 0 0.75rem color-mix(in srgb, var(--br-6, #ff6a2a) 55%, transparent), 0 0 0.25rem var(--fondo); animation: latido 2.4s ease-in-out infinite; }
+  .fundir.lista .carbon { fill: var(--br-7, #ff7a2e); stroke: var(--ce-1, #2a110a); filter: drop-shadow(0 0 4px color-mix(in srgb, var(--br-6, #ff6a2a) 80%, transparent)); }
+  .fundir.lista .vetas { stroke: var(--ce-1, #3a1408); opacity: 0.75; }
+  .fundir.lista .meta b { color: var(--br-8, #ffb27a); }
+  .fundir.lista:is(:hover, :focus-visible) .nombre { color: var(--br-8, #ffb067); }
   /* Reducir destellos y Reducir movimiento: el brillo queda fijo, nada late. */
   .fundir.lista:is(.calma, .quieto) .nombre { animation: none; }
   @keyframes latido { 50% { opacity: 0.7; } }
@@ -126,12 +126,12 @@
 
   .fondo { position: fixed; inset: 0; z-index: 8; display: grid; place-items: center; padding: 1rem; background: rgb(3 5 10 / 0.72); animation: entrar 0.25s ease-out; }
   .tarjeta {
-    --f: 1.25rem; --luz: radial-gradient(90% 60% at 50% 115%, rgb(255 110 40 / 0.16), transparent 70%);
+    --f: 1.25rem; --luz: radial-gradient(90% 60% at 50% 115%, color-mix(in srgb, var(--br-6, #ff6e28) 16%, transparent), transparent 70%);
     display: grid; gap: 0.9rem; width: min(100%, 28rem); max-height: 100%; overflow-y: auto; padding: 1.5rem; color: var(--tinta); text-align: left;
   }
   h2 { margin: 0; font-size: 1.375rem; font-weight: 600; }
   dl { display: grid; gap: 0.6rem; margin: 0; }
-  dt { font-weight: 600; color: #ffb27a; }
+  dt { font-weight: 600; color: var(--br-8, #ffb27a); }
   dd { margin: 0.1rem 0 0; color: var(--tenue); font-size: 0.9375rem; }
   .acciones { display: flex; gap: 0.75rem; flex-wrap: wrap; }
   .acciones .gema { min-height: 2.75rem; padding: 0 1.25rem; font-weight: 600; }

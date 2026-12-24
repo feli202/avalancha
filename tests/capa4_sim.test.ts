@@ -2,6 +2,7 @@
 import Decimal from 'break_infinity.js'
 import { describe, expect, it } from 'vitest'
 import {
+  brasasMemoria, costoNebulosaLog10, polvo, ritmoNebulosa, velocidadFusion, type CompraNebulosa, type TipoEstrella,
   CANALES, CFG4, DEFECTOS, ELEMENTOS, LISTA_HITOS, RECOMPENSAS, ablandar, avanzarNucleo, brasasAlFundir, canal, canalCon, colapsar, comprarElemento, costoElemento, cristalesAlInfinito, crecerEstratos, ecoTempleX, estadoInicial, hornoEncendido, masaColapso, partesV, produccion, puedeColapsar, redConFuego, tEquilibrio,
   tieneHito, tMinima, tNucleo, tReq, vidrioLog10, type State,
 } from '../src/core'
@@ -47,7 +48,7 @@ describe('contra sim_capa4.py', () => {
     for (const { n, masa } of c.colapso) {
       const t = { ...s, estrella: { ...s.estrella, colapsos: n - 1 } }
       expect(puedeColapsar(t)).toBe(masa > 0)
-      expect(colapsar(t).estrella).toEqual(masa ? { ...s.estrella, colapsos: n, masa: c.masa + masa, masaTotal: c.masa + masa } : t.estrella)
+      expect(colapsar(t).estrella).toEqual(masa ? { ...s.estrella, colapsos: n, masa: c.masa + masa, masaTotal: c.masa + masa, brasasAntes: c.Btot } : t.estrella)
     }
   })
   it('el Núcleo: mismo paso de fusión, con la mínima, la velocidad y el costo de cada elemento', () => {
@@ -68,6 +69,16 @@ describe('contra sim_capa4.py', () => {
       expect(da(colapsar({ ...s, fuego: { ...s.fuego, tMax: 1e9 } }))).toEqual(c) // …y al empezar la vuelta siguiente
     }
     expect(DEFECTOS.length).toBe(8)
+  })
+  it('Nebulosa, Telescopio y niveles estelares: mismos canales, mismo Polvo, mismos costos', () => {
+    for (const c of REF.estelares) {
+      const estrella: State['estrella'] = { ...i0.estrella, encendida: true, masaTotal: c.masa, elementos: 14, neb: c.neb, nebulosa: c.nebm, telescopio: c.tel, estelar: c.estelar, tipo: c.tipo as TipoEstrella, brasasAntes: c.eco }
+      const s = { ...i0, estrella }
+      for (const k of ['prod', 'T', 'fus', 'calor', 'masa'] as const) cerca(canal(s, k), c.canales[k])
+      cerca(polvo(s), c.polvo); cerca(ritmoNebulosa(s), c.crece); cerca(brasasMemoria(s), c.memoria)
+      cerca(velocidadFusion({ ...s, fuego: { ...s.fuego, tAct: 1e9 } }), CFG4.nucleo.T_x_max * 10 ** c.canales.fus)
+    }
+    for (const c of REF.costosNebulosa) cerca(costoNebulosaLog10(c.k as CompraNebulosa, c.nivel), c.costo)
   })
   it('el config tiene los 26, con su mínima, sus minutos y su costo', () => {
     for (const k of ['T_min', 'min', 'costo'] as const) expect(CFG4.nucleo[k].length).toBe(ELEMENTOS.length)

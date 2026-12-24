@@ -266,7 +266,7 @@
   button { font: inherit; color: var(--escarcha); cursor: var(--mano, pointer); }
 
   .dos { display: flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; font-size: 0.875rem; cursor: var(--mano, pointer); }
-  .dos input { width: 1.1rem; height: 1.1rem; accent-color: var(--ambar); }
+  .dos input { width: 1.1rem; height: 1.1rem; accent-color: var(--acento, var(--ambar)); }
   .sello { display: block; width: 1.1rem; height: 1.1rem; flex: none; color: var(--escarcha); }
   .cara { display: block; width: 100%; height: 100%; }
   /* El emblema del tipo en el centro de cada reliquia, sobre una placa hexagonal de escarcha que deja ver la pila. */
@@ -274,8 +274,8 @@
   .emblema::before {
     content: ''; position: absolute; inset: -16%; z-index: -1;
     clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
-    background: linear-gradient(160deg, rgb(255 255 255 / 0.3), transparent 45%), var(--tex-escarcha), rgb(6 13 26 / 0.62);
-    box-shadow: inset 0 0 0 1px rgb(220 245 255 / 0.4);
+    background: linear-gradient(160deg, rgb(255 255 255 / 0.3), transparent 45%), var(--tex-escarcha), color-mix(in srgb, var(--fr-1, #060d1a) 62%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fr-10, #dcf5ff) 40%, transparent);
   }
   .izq { display: flex; flex-direction: column; gap: 1rem; min-height: 0; }
   .engarces { display: grid; justify-items: center; gap: 0.6rem; }
@@ -292,7 +292,7 @@
   .totales { display: grid; gap: 0.2rem; margin: 0; padding: 0; list-style: none; color: var(--tenue); font-size: 0.875rem; }
   .totales li { display: flex; gap: 0.45rem; align-items: center; }
   .ayuda { text-align: center; }
-  .ayuda.fuego { color: #ffb38a; }
+  .ayuda.fuego { color: var(--br-8, #ffb38a); }
   .aviso { color: var(--coral); }
 
   /* Ficha de la reliquia elegida. */
@@ -327,7 +327,7 @@
   }
   .vacio { grid-column: 1 / -1; }
   .libre, .pieza { aspect-ratio: 1; }
-  .libre { background: rgb(159 227 245 / 0.035); box-shadow: inset 0 0 0 1px rgb(159 227 245 / 0.07); clip-path: polygon(14% 0, 100% 0, 100% 86%, 86% 100%, 0 100%, 0 14%); }
+  .libre { background: color-mix(in srgb, var(--fr-9, #9fe3f5) 3.5%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fr-9, #9fe3f5) 7%, transparent); clip-path: polygon(14% 0, 100% 0, 100% 86%, 86% 100%, 0 100%, 0 14%); }
   .pieza {
     position: relative; padding: 0; border: 0; background: var(--hielo-hondo);
     clip-path: polygon(14% 0, 100% 0, 100% 86%, 86% 100%, 0 100%, 0 14%);

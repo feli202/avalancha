@@ -1,10 +1,12 @@
 // Capa 4 (beta): el Núcleo (docs/capa4/tabla_periodica.md). El Horno fusiona el último elemento en el siguiente; las reglas son las de
 // fundir_nucleo y ganar de balance/sim_capa4.py. Lo que da cada elemento está en core/elementos.ts.
 import { ELEMENTOS, conElementos, efectoElemento } from '../../core/elementos'
+import { canal } from '../../core/gravedad'
 import type { State } from '../../core/state'
 import { tEfectiva } from '../capa3/optica'
 import { compresionNucleo, tNucleo } from './colapso'
 import { CFG4 } from './config'
+import { sistemaHecho } from './sistemas'
 
 const N = CFG4.nucleo
 /** Temperatura del Núcleo que pide fusionar el elemento z: alcanza con haber llegado una vez. */
@@ -23,8 +25,8 @@ export const elementoListo = (s: State) => proximoElemento(s) > 0 && s.estrella.
 /** El Núcleo está fusionando ahora: el Hidrógeno lo enciende, y hace falta haber llegado a la mínima. */
 export const fusionando = (s: State) =>
   s.estrella.elementos > 0 && proximoElemento(s) > 0 && !elementoListo(s) && tNucleoRecord(s) >= tMinima(proximoElemento(s))
-/** Velocidad de la fusión: (T actual / mínima)^0,5, hasta ×3. */
-export const velocidadFusion = (s: State) => Math.min(N.T_x_max, (tNucleoActual(s) / tMinima(proximoElemento(s))) ** N.T_exp)
+/** Velocidad de la fusión: (T actual / mínima)^0,5, hasta ×3, por lo que suman las Capas estelares y las enanas. */
+export const velocidadFusion = (s: State) => Math.min(N.T_x_max, (tNucleoActual(s) / tMinima(proximoElemento(s))) ** N.T_exp) * 10 ** canal(s, 'fus')
 /** Segundos que faltan a la velocidad de ahora. */
 export const faltaFusion = (s: State) => ((1 - s.estrella.fusion) * N.min[proximoElemento(s) - 1] * 60) / velocidadFusion(s)
 
@@ -39,13 +41,11 @@ export function avanzarNucleo(s: State, dt: number): State {
   const e = s.estrella
   if (!e.encendida) return s
   if (!e.elementos) return s.infinitos || s.fuego.fundiciones || e.colapsos ? ganar(s) : s
-  const tRecord = tNucleoRecord(s)
-  if (!fusionando(s)) return tRecord > e.tRecord ? { ...s, estrella: { ...e, tRecord } } : s
+  const tRecord = tNucleoRecord(s), tVuelta = tNucleo(s)
+  if (!fusionando(s)) return tRecord > e.tRecord || tVuelta > e.tVuelta ? { ...s, estrella: { ...e, tRecord, tVuelta } } : s
   const z = proximoElemento(s), fusion = Math.min(1, e.fusion + (dt / 60 / N.min[z - 1]) * velocidadFusion(s))
-  const t = { ...s, estrella: { ...e, tRecord, fusion } }
+  const t = { ...s, estrella: { ...e, tRecord, tVuelta, fusion } }
   return fusion >= 1 && !costoElemento(z) ? ganar(t) : t
 }
 
-/** Sistemas de la capa que el juego ya hace; lo que un elemento da en los otros se muestra como "próximamente". */
-const SISTEMAS_HECHOS = ['nucleo']
-export const proximamente = (z: number) => { const { sistema } = efectoElemento(z); return !!sistema && !SISTEMAS_HECHOS.includes(sistema) }
+export const proximamente = (z: number) => !sistemaHecho(efectoElemento(z).sistema)

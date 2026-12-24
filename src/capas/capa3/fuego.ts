@@ -14,7 +14,7 @@ import { fuerzaFuego, lupaX, ponerLupa, tEfectiva } from './optica'
 import { densidadHelada, glaciarX } from './bifurcaciones'
 import { bono, rebajado } from '../../core/recompensas'
 import { conElementos, templeElementos } from '../../core/elementos'
-import { canal } from '../../core/gravedad'
+import { brasasMemoria, canal } from '../../core/gravedad'
 import { reiniciar } from '../../core/reinicios'
 import { type CompraEsquirla, type MejoraHorno, type State } from '../../core/state'
 
@@ -59,7 +59,7 @@ export const densidadFuego = (s: State) =>
 export const calorPila = (s: State) => {
   if (reglaCalor(s) === 'sin_calor_pila') return 0 // carga 5 fundida
   const L = Math.max(0, Math.log10(CFG1.K_derrumbes_por_grano * s.granos)) * (1 + Math.max(0, cascadaC(s)))
-  return PU.calor.k * L * L * cicloCargas(s, 'calor_x') * bono(s, 'calor_x')
+  return PU.calor.k * L * L * cicloCargas(s, 'calor_x') * bono(s, 'calor_x') * 10 ** canal(s, 'calor')
 }
 /** dt segundos calentando: la actual se acerca a la de equilibrio a Calor/s × Tiro × (T_eq − T) / (T_eq − 300) y la máxima la sigue. */
 export function calentar(s: State, dt: number): Pick<State['fuego'], 'tAct' | 'tMax'> {
@@ -141,13 +141,13 @@ export const vueltaRapida = (s: State) =>
   s.fuego.vuelta > 0 ? Math.min(tieneFuego(s, 'ruptura') ? PU.brasas.V_max + bono(s, 'v_max') : PU.brasas.V_max_sin_fusion, Math.max(1, 3600 / s.fuego.vuelta)) : 1
 /** Brasas = max(3 la primera, ⌊M_B × (log10 C / 308)^q × √(1 + Temple) × V⌋), q = 5,2 (×1,387 con Fusión, Ruptura II de fuego)
  * (pulido/brasas.md). Con los Cristales frenados en el tope da M_B; con Fusión del Infinito pasan de 1e308 y las Brasas escalan.
- * En la Capa 4 las multiplica la Gravedad. */
+ * En la Capa 4 las multiplica la Gravedad, y Memoria cósmica suma a la primera de la vuelta. */
 export function brasasAlFundir(s: State) {
   const mb = multBrasas(s), q = FU.brasas_exp * (tieneFuego(s, 'ruptura2') ? RF.ruptura2.brasas_exp_x : 1)
   const x = Math.min(300, Math.log10(mb) + q * Math.log10(Math.max(1, s.cristalesTotales.log10() / FU.brasas_desde_log10)) +
     0.5 * Math.log10(1 + s.fuego.temple) + Math.log10(vueltaRapida(s)) + Math.log10(bono(s, 'brasas_x')))
   const b = Math.floor(10 ** x + 1e-9) + bono(s, 'brasas')
-  return Math.floor((s.fuego.fundiciones ? b : Math.max(PU.brasas.primera_min, b)) * 10 ** canal(s, 'bras'))
+  return Math.floor((s.fuego.fundiciones ? b : Math.max(PU.brasas.primera_min, b)) * 10 ** canal(s, 'bras')) + (s.fuego.fundiciones ? 0 : brasasMemoria(s))
 }
 
 /** Un nodo con fuego queda en nv4 (Violeta) para siempre: al fundir y al cargar (también partidas de antes de este arreglo). */

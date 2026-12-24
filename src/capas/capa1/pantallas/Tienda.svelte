@@ -37,8 +37,8 @@
   const MUT_COLOR: Record<string, string> = { caudal: 'var(--tinta)', colores: 'var(--jade)', expansion: 'var(--violeta)', cascada: 'var(--coral)' }
   function iconoDe(id: string): { tipo: string; centro?: string; color: string } | null {
     if (id === 'caudal') return { tipo: 'cauce', color: 'var(--tinta)' }
-    if (id === 'cascada') return { tipo: 'cascada', color: 'var(--ambar)' }
-    if (id === 'mutaciones') return { tipo: 'mutaciones', color: 'var(--ambar)' }
+    if (id === 'cascada') return { tipo: 'cascada', color: 'var(--acento, var(--ambar))' }
+    if (id === 'mutaciones') return { tipo: 'mutaciones', color: 'var(--acento, var(--ambar))' }
     if (id.startsWith('mut_')) return { tipo: 'mutaciones', centro: id.slice(4), color: MUT_COLOR[id.slice(4)] }
     return null
   }
@@ -171,7 +171,7 @@
   .pestanas button[aria-selected='true'] { color: var(--tinta); border-bottom-color: var(--tinta); }
   .explica { min-height: 2.25rem; margin: 0; padding: 0.5rem 0; font-size: 0.8125rem; color: var(--tenue); text-wrap: pretty; }
   .pestanas button.cerrada { opacity: 0.5; filter: saturate(0.3); }
-  .requisito { display: block; margin-top: 0.4rem; color: var(--ambar); }
+  .requisito { display: block; margin-top: 0.4rem; color: var(--acento, var(--ambar)); }
   .aparece { animation: fundido 0.6s ease-out; }
 
   ul { list-style: none; margin: 0; padding: 0; }
@@ -198,8 +198,8 @@
   .allende {
     display: inline-grid; place-items: center; width: 1.25rem; height: 1rem; margin-left: 0.4rem; vertical-align: 0.05rem;
     clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
-    background: linear-gradient(160deg, rgb(214 243 255 / 0.55), rgb(159 227 245 / 0.18));
-    color: #e9f9ff; font-size: 0.75rem; font-weight: 600; line-height: 1;
+    background: linear-gradient(160deg, color-mix(in srgb, var(--fr-9, #d6f3ff) 55%, transparent), color-mix(in srgb, var(--fr-9, #9fe3f5) 18%, transparent));
+    color: var(--fr-10, #e9f9ff); font-size: 0.75rem; font-weight: 600; line-height: 1;
   }
   .costo { grid-area: c; font-weight: 600; color: var(--apagado); transition: color 0.2s, text-shadow 0.2s; }
   .cuantos { font-size: 0.75rem; font-weight: 400; }

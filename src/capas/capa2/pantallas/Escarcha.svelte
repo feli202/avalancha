@@ -8,11 +8,14 @@
     escarchaActiva, escarchaEterna, esquirlasAlRomper, esquirlasPorSegundo, extraSector, factoresCrecimiento, faltaRuptura, mejorarEscarcha, puedeMejorarEscarcha, puntoRuptura,
     puedeRomperEscarcha, romperEscarcha, type MejoraEscarcha, type State,
     CFG3, COMPRAS_ESQUIRLAS, comprarEsquirla, costoEsquirla, geodaX, hayComprasEsquirlas, puedeComprarEsquirla, type CompraEsquirla,
-    comprarRefrigerante, costoRefrigerante, tieneFuego, nivelesRefrigerante, puedeComprarRefrigerante, puedeEnfriar, refrigeranteX,
+    comprarRefrigerante, costoRefrigerante, tieneFuego, nivelesRefrigerante, puedeComprarRefrigerante, puedeEnfriar, refrigeranteX, hayNebulosa,
   } from '../../../core'
   import { txt } from '../../../strings'
   import { quieto } from '../../../ui/ajustes.svelte'
   import { ayuda, type Tip } from '../../../ui/ayudas.svelte'
+  import { enCielo, nombrePiel } from '../../../ui/cielo.svelte'
+  import Nebulosa from '../../../ui/Nebulosa.svelte'
+  import NubePiel from '../../../ui/NubePiel.svelte'
   import { formato, formatoMult } from '../../../ui/formato'
   import { juego } from '../../../ui/juego.svelte'
   import * as sonido from '../../../ui/sonido'
@@ -129,22 +132,30 @@
   }
   $effect(() => () => clearTimeout(timer))
 
+  // Capa 4: la escarcha es polvo alrededor de la estrella. Con el Boro la nube es la Nebulosa, que crece sola, y la ficha tiene dos vistas.
+  const nebulosa = $derived(hayNebulosa(s))
+  let verEscarcha = $state(false)
+  const enPolvo = $derived(nebulosa && !(verEscarcha && s.escarcha.abierta))
+  // Solo dibujo: hasta dónde llega la nube y cuánto polvo se ve.
+  const nube = $derived({ alcance: nebulosa ? 0.5 + 0.5 * (1 - Math.exp(-s.estrella.neb / 12)) : 0.35 + 0.35 * (pct / 100), densidad: 0.75 + 0.35 * (pct / 100) })
+
   const falta = $derived(faltaRuptura(s))
   const lista = $derived(puedeRomperEscarcha(s))
   const sola = $derived(autoActivo(s, 'escarcha'))
 </script>
 
-<section class="escarcha" aria-label={txt.cristal.pantallas.escarcha}>
-  {#if !s.escarcha.abierta}
+<section class="escarcha" aria-label={nombrePiel('escarcha', txt.cristal.pantallas.escarcha)}>
+  {#if !s.escarcha.abierta && !nebulosa}
     <p>{t.cerrada}</p>
   {:else}
-    <p class="total num">{!escarchaActiva(s) ? t.vidrio : eterna ? te.total(n2(logX), vale) : t.total(n2(logX), n2(P), vale)}</p>
-    <div class="vista">
-      <div class="escena" role="img" aria-label={t.escena}>
+    <p class="total num">{enPolvo ? '' : !escarchaActiva(s) ? t.vidrio : eterna ? te.total(n2(logX), vale) : t.total(n2(logX), n2(P), vale)}</p>
+    <div class="vista" class:sola={enPolvo}>
+      <div class="escena" role="img" aria-label={enCielo() ? txt.vacio.nebulosa.escena : t.escena}>
+        {#if enCielo()}<NubePiel alcance={nube.alcance} densidad={nube.densidad} rota={rotura?.id ?? 0} />{:else}
         <svg viewBox="-100 -100 200 200" class:quieta={quieto()} class:sacude={!!rotura && !quieto()}>
           <defs>
             <linearGradient id="esc-hielo" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stop-color="#f4fcff" /><stop offset="0.45" stop-color="#bfeaff" /><stop offset="1" stop-color="#5fb8d8" />
+              <stop offset="0" stop-color="#f4fcff" /><stop offset="0.45" stop-color="var(--fr-9, #bfeaff)" /><stop offset="1" stop-color="var(--fr-7, #5fb8d8)" />
             </linearGradient>
           </defs>
           <g class="placa-hex">
@@ -167,12 +178,19 @@
             {/key}
           {/if}
         </svg>
+        {/if}
       </div>
       <aside class="ficha placa grietas" data-guia="c3_escarcha" class:compacta={hayComprasEsquirlas(s)} aria-live={eterna ? 'off' : 'polite'}><!-- la eterna cambia en cada cuadro, para siempre: no se anuncia -->
         <header>
-          <h2>{txt.cristal.pantallas.escarcha}</h2>
-          <span class="esq num">{esq(s.escarcha.esquirlas)}</span>
+          <h2>{nombrePiel('escarcha', txt.cristal.pantallas.escarcha)}</h2>
+          {#if nebulosa && s.escarcha.abierta}
+            <div class="vistas" role="tablist">
+              {#each txt.vacio.nebulosa.vistas as v, i}<button role="tab" aria-selected={verEscarcha === !!i} onclick={() => (verEscarcha = !!i)}>{v}</button>{/each}
+            </div>
+          {/if}
+          {#if !enPolvo}<span class="esq num">{esq(s.escarcha.esquirlas)}</span>{/if}
         </header>
+        {#if enPolvo}<Nebulosa />{:else}
         <dl class="num">
           <div use:ayuda={tipCrece}><dt>{t.espesor}</dt><dd>{n2(logX)}</dd><small>{t.porMinuto(n2(crecimientoEscarcha(s) * 60, 3))}</small></div>
           <div use:ayuda={tipAporte}><dt>{t.aporte}</dt><dd class="hielo">×{vale}</dd><small>+{n2(aporteEscarcha(s))}</small></div>
@@ -226,31 +244,34 @@
             {/each}
           </div>
         {/if}
+        {/if}
       </aside>
     </div>
-    <p class="que">{eterna ? te.que : t.que}</p>
+    <p class="que">{enPolvo ? '' : eterna ? te.que : t.que}</p>
   {/if}
 </section>
 
 <style>
-  .escarcha { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: 100%; min-height: 0; justify-items: center; gap: 0.75rem; padding: 1.25rem 0 0; animation: entrar 0.3s ease-out; }
+  .escarcha { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; grid-template-columns: minmax(0, 1fr); height: 100%; min-height: 0; justify-items: center; gap: 0.75rem; padding: 1.25rem 0 0; animation: entrar 0.3s ease-out; }
   @keyframes entrar { from { opacity: 0; } }
   p { max-width: 40rem; margin: 0; color: var(--tenue); text-align: center; text-wrap: balance; }
+  .total:empty { display: none; }
   .total { color: var(--hielo); font-size: 1.125rem; font-weight: 600; }
+  .vista.sola { grid-row: 1 / 3; }
   .vista { display: grid; grid-template-columns: minmax(0, 1fr) 23rem; gap: 2rem; width: min(100%, 72rem); min-height: 0; }
   .escena { position: relative; min-height: 0; overflow: hidden; }
   /* la placa entra entera en su caja, del tamaño que sea (meet) */
   svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-  .placa-hex path, .salta path { fill: url(#esc-hielo); stroke: rgb(214 243 255 / 0.55); stroke-width: 0.6; transform-box: fill-box; transform-origin: center; }
+  .placa-hex path, .salta path { fill: url(#esc-hielo); stroke: color-mix(in srgb, var(--fr-9, #d6f3ff) 55%, transparent); stroke-width: 0.6; transform-box: fill-box; transform-origin: center; }
   /* cada hexágono nace chico y se agranda a medida que el borde lo alcanza */
   .placa-hex path { transform: scale(var(--g)); transition: transform 1.2s ease-out, fill-opacity 0.8s; }
   /* el borde que está creciendo titila apenas, como hielo que se forma */
-  .placa-hex path.borde { stroke: rgb(236 250 255 / 0.9); animation: formarse 2.4s ease-in-out infinite alternate; }
+  .placa-hex path.borde { stroke: color-mix(in srgb, var(--fr-10, #ecfaff) 90%, transparent); animation: formarse 2.4s ease-in-out infinite alternate; }
   @keyframes formarse { to { opacity: 0.35; } }
   /* Romper: sacudón, grietas blancas desde el centro y cada hexágono sale despedido, gira y se apaga (del centro hacia afuera). */
   .sacude { animation: sacudir 0.32s ease-out; }
   @keyframes sacudir { 20% { transform: translate(-1.6%, 0.8%); } 45% { transform: translate(1.4%, -1%); } 70% { transform: translate(-0.8%, 0.5%); } }
-  .grietas-rotura path { fill: none; stroke: #fff; stroke-width: 1.1; stroke-linecap: round; stroke-dasharray: var(--largo) 1; stroke-dashoffset: var(--largo); filter: drop-shadow(0 0 2px #bfeaff); animation: rajar 0.18s ease-out forwards, apagar 0.5s 0.45s forwards; }
+  .grietas-rotura path { fill: none; stroke: #fff; stroke-width: 1.1; stroke-linecap: round; stroke-dasharray: var(--largo) 1; stroke-dashoffset: var(--largo); filter: drop-shadow(0 0 2px var(--fr-9, #bfeaff)); animation: rajar 0.18s ease-out forwards, apagar 0.5s 0.45s forwards; }
   @keyframes rajar { to { stroke-dashoffset: 0; } }
   .salta path { transform: scale(var(--g)); animation: saltar 1s var(--demora) cubic-bezier(0.2, 0.6, 0.35, 1) forwards; stroke: #fff; stroke-width: 0.9; }
   @keyframes saltar { to { transform: translate(var(--dx), var(--dy)) rotate(var(--giro)) scale(calc(var(--g) * 0.5)); opacity: 0; } }
@@ -267,8 +288,12 @@
      oculto y, en una grilla con alto fijo, se achicaban por debajo de su contenido (los nombres quedaban amontonados). */
   .ficha { --f: 1rem; display: grid; align-content: start; gap: 0.7rem; align-self: center; max-height: 100%; overflow-y: auto; padding: 0.85rem 1.1rem 1.15rem; }
   .ficha > * { min-height: max-content; }
-  header { display: flex; align-items: baseline; justify-content: space-between; gap: 0.5rem; background: linear-gradient(90deg, transparent, rgb(159 227 245 / 0.3), transparent) bottom / 100% 1px no-repeat; padding-bottom: 0.3rem; }
+  header { display: flex; align-items: baseline; justify-content: space-between; gap: 0.5rem; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--fr-9, #9fe3f5) 30%, transparent), transparent) bottom / 100% 1px no-repeat; padding-bottom: 0.3rem; }
   h2 { margin: 0; font-size: 1.5rem; font-weight: 300; }
+  .vistas { display: flex; margin-right: auto; margin-left: 0.4rem; }
+  .vistas button { min-height: 1.75rem; padding: 0 0.5rem; border: 0; border-bottom: 1px solid transparent; background: none; color: var(--tenue); font: inherit; font-size: 0.875rem; cursor: var(--mano, pointer); }
+  .vistas [aria-selected='true'] { border-color: var(--hielo); color: var(--texto, #fff); }
+  .vistas button:focus-visible { outline: 2px solid var(--hielo); outline-offset: -2px; }
   .esq { color: var(--escarcha); font-weight: 600; }
   /* La Suma lleva la cifra más larga (×2,32e135): su columna es la más ancha. */
   dl { display: grid; grid-template-columns: repeat(3, minmax(0, auto)); justify-content: space-between; gap: 0.6rem; margin: 0; } /* cada columna a lo que mide su número (con 1e300000 no entraba): la elipsis queda de último recurso */
@@ -280,20 +305,20 @@
   .desglose ul { display: flex; flex-wrap: wrap; gap: 0.3rem; height: calc(2 * 1.45rem + 0.3rem); overflow: hidden; margin: 0.3rem 0 0; padding: 0; list-style: none; }
   /* Escarcha eterna: una fila más (Hielo y fuego); la caja de Esquirlas/s es más baja que barra + Romper, la ficha no crece. */
   .desglose ul.tres { height: calc(3 * 1.45rem + 2 * 0.3rem); }
-  .desglose li { height: 1.45rem; padding: 0.2rem 0.45rem; white-space: nowrap; background: rgb(159 227 245 / 0.06); clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%); }
+  .desglose li { height: 1.45rem; padding: 0.2rem 0.45rem; white-space: nowrap; background: color-mix(in srgb, var(--fr-9, #9fe3f5) 6%, transparent); clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%); }
   .desglose b { font-weight: 600; color: var(--escarcha); }
 
   /* la barra al Punto de ruptura: se llena con el espesor y brilla al llegar */
-  .barra { position: relative; height: 1.6rem; overflow: hidden; background: rgb(159 227 245 / 0.08); clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%); }
-  .barra i { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, rgb(95 184 216 / 0.45), rgb(191 234 255 / 0.75)); transition: width 0.5s linear; }
-  .barra.llena i { background: linear-gradient(90deg, #bfeaff, #f4fcff); }
+  .barra { position: relative; height: 1.6rem; overflow: hidden; background: color-mix(in srgb, var(--fr-9, #9fe3f5) 8%, transparent); clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%); }
+  .barra i { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, color-mix(in srgb, var(--fr-7, #5fb8d8) 45%, transparent), color-mix(in srgb, var(--fr-9, #bfeaff) 75%, transparent)); transition: width 0.5s linear; }
+  .barra.llena i { background: linear-gradient(90deg, var(--fr-9, #bfeaff), #f4fcff); }
   .barra span { position: relative; display: block; padding: 0 0.6rem; font-size: 0.75rem; line-height: 1.6rem; color: var(--texto, #fff); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .barra.llena span { color: #0b2233; font-weight: 600; }
+  .barra.llena span { color: var(--fr-1, #0b2233); font-weight: 600; }
   /* Escarcha eterna: en el lugar de la barra y Romper, las Esquirlas por segundo (mismo alto, para que la ficha no salte). */
-  .eterna { display: grid; justify-items: center; gap: 0.05rem; padding: 0.35rem 0.75rem; text-align: center; background: rgb(159 227 245 / 0.08); clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%); }
+  .eterna { display: grid; justify-items: center; gap: 0.05rem; padding: 0.35rem 0.75rem; text-align: center; background: color-mix(in srgb, var(--fr-9, #9fe3f5) 8%, transparent); clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%); }
   .eterna span { font-size: 0.75rem; color: var(--tenue); }
   .eterna b { font-size: 1.125rem; font-weight: 600; color: var(--escarcha); }
-  .romper.lista { box-shadow: 0 0 0.9rem rgb(191 234 255 / 0.55); }
+  .romper.lista { box-shadow: 0 0 0.9rem color-mix(in srgb, var(--fr-9, #bfeaff) 55%, transparent); }
   .romper { --b: 1.1rem; display: grid; gap: 0.2rem; min-height: 3.5rem; padding-block: 0.65rem; font-size: 1rem; }
   .romper small { color: var(--hielo); }
   .romper[aria-disabled='true'] small { color: var(--apagado); }
@@ -309,7 +334,7 @@
   .fuego .mejora { padding: 0.4rem 0.9rem; font-size: 0.8125rem; }
   .fuego .mejora b { grid-column: 1 / span 2; }
   .fuego .mejora .nv { margin-left: 0; }
-  .fuego .costo { color: #ff8a3d; }
+  .fuego .costo { color: var(--br-7, #ff8a3d); }
 
   @media (max-height: 800px) and (min-width: 761px) {
     .escarcha { gap: 0.5rem; padding-top: 0.75rem; }
@@ -327,7 +352,9 @@
     .total { font-size: 0.8125rem; }
     .que { display: none; }
     .vista { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(5rem, 1fr) auto; gap: 0.4rem; }
+    .vista:has(:global(.nube)) { grid-template-rows: minmax(14rem, 1fr) auto; }
     .ficha { gap: 0.45rem; padding: 0.5rem 0.8rem 0.75rem; }
+    .vistas button { min-height: 2.75rem; margin-block: -0.6rem; }
     h2 { font-size: 1.125rem; }
     dd { font-size: 0.9375rem; }
     dl small { font-size: 0.6875rem; }

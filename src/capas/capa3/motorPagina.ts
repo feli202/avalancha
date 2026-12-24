@@ -9,6 +9,7 @@ import {
   puedeEnfriar, puedeFundir, refrigeranteX, repartoActivo, sectorAbierto, tEquilibrio, templeCiclo, ecoTempleX, tieneFuego, tiroX, vidrioPorSegundo,
 } from './fuego'
 import { cristalesAlInfinito, cristalesPorSegundo, hitoCristales } from '../capa2/infinito'
+import { horizonteX } from '../../core/gravedad'
 import { autoActivo } from '../capa1/compress'
 import { PIEZAS, algunaPieza, fuerzaFuego, nivelOptica, piezaAbierta } from './optica'
 import { BIFURCACIONES, hieloAbierto, templeAlInfinito } from './bifurcaciones'
@@ -56,7 +57,7 @@ export function flujo(s: State): Moneda[] {
     ...(BIFURCACIONES.some((id) => hieloAbierto(s, id)) ? [{ id: 'bifurcaciones' }] : [])] })
   m.push({
     id: 'cristales',
-    fuentes: [{ id: 'infinito', vez: cristalesAlInfinito(s) }, ...(hitoCristales(s) ? [{ id: 'hito', porSegundo: cristalesPorSegundo(s) }] : [])],
+    fuentes: [{ id: 'infinito', vez: cristalesAlInfinito(s) }, ...(hitoCristales(s) || horizonteX(s) ? [{ id: horizonteX(s) ? 'horizonte' : 'hito', porSegundo: cristalesPorSegundo(s) }] : [])],
     gastos: [{ id: 'red' }, ...(s.estratos.abiertos > 0 ? [{ id: 'estratos' }] : [])],
   })
   return m

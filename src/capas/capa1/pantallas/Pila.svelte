@@ -8,7 +8,8 @@ import { SKIN_DEFECTO } from '../render/lienzo'
   import { txt } from '../../../strings'
   import { formato, formatoMult } from '../../../ui/formato'
   import { ajustes, fpsTope, quieto } from '../../../ui/ajustes.svelte'
-  import { COLORES_DALTONISMO, EFECTOS, FONDOS, MARCOS, PALETAS, css } from '../../../render/paletas'
+  import { enCielo, paletaArena } from '../../../ui/cielo.svelte'
+  import { EFECTOS, FONDOS, MARCOS, css } from '../../../render/paletas'
   import { marco } from '../render/marcos'
   import { contarAvalancha, muestraAvalancha } from '../../../guardado/historial'
   import { camara, enZoomMaximo, hayPanel, historial, invitaTocar, juego, ponerZoom, progresoCompresion, sismo, vigia, zoomActual } from '../../../ui/juego.svelte'
@@ -31,7 +32,8 @@ import { SKIN_DEFECTO } from '../render/lienzo'
   let canvas: HTMLCanvasElement
   let lienzoMarco: HTMLCanvasElement
   let cajaAncho = $state(0), cajaAlto = $state(0)
-  const paleta = $derived(ajustes.daltonismo ? COLORES_DALTONISMO : PALETAS[elegido('paleta', Object.keys(PALETAS), ajustes.paleta, juego.logros)])
+  const paleta = $derived(paletaArena())
+  const fondoId = $derived(elegido('fondo', FONDOS, ajustes.fondo, juego.logros))
   const marcoId = $derived(elegido('marco', MARCOS, ajustes.marco, juego.logros))
   /** El marco es parte de la pila: va pegado a su borde (PilaVisual.bordeCss); con zoom se abre con él sin agrandarse. Se redibuja en el
    *  canvas del tamaño de la región (no del marco: con zoom máximo sería enorme) solo cuando cambia algo. */
@@ -61,8 +63,7 @@ import { SKIN_DEFECTO } from '../render/lienzo'
   const GRANOS_LLUVIA = 80
   const colorLluvia = $derived.by(() => {
     if (!juego.lluvia) return ''
-    const p = ajustes.daltonismo ? COLORES_DALTONISMO : PALETAS[elegido('paleta', Object.keys(PALETAS), ajustes.paleta, juego.logros)]
-    return css(p[Math.floor(Math.random() * p.length)])
+    return css(paleta[Math.floor(Math.random() * paleta.length)])
   })
   /** Radio máximo de la pila en px CSS: el ancho de .tope (App.svelte fija --pila-radio-max). */
   let radioMax = $state(0)
@@ -87,6 +88,7 @@ import { SKIN_DEFECTO } from '../render/lienzo'
   // En las ligeras la pila de pantalla no se vacía: sigue con lo que tenía más lo de la corrida nueva (la completa sí la vacía).
   let granosExtra = 0
   const ESTELA = `conic-gradient(${[...COLOR_CSS, COLOR_CSS[0]].join(', ')})`
+  const ESTELA_CIELO = 'conic-gradient(var(--c4-estrella), var(--c4-tinta), transparent 60%, var(--c4-estrella))'
   let efectos = $state<Efecto[]>([])
   let siguiente = 0
   const efecto = (e: Omit<Efecto, 'id'>) => (efectos = [...efectos.slice(-3), { ...e, id: siguiente++ }])
@@ -183,7 +185,8 @@ import { SKIN_DEFECTO } from '../render/lienzo'
     for (const ev of ['pointerdown', 'keydown', 'wheel'] as const) addEventListener(ev, tocar, { capture: true, passive: true })
     $effect(() => void (pila.paleta = paleta))
     $effect(() => void (pila.efecto = EFECTOS.indexOf(elegido('efecto', EFECTOS, ajustes.efecto, juego.logros))))
-    $effect(() => void (pila.fondo = elegido('fondo', FONDOS, ajustes.fondo, juego.logros)))
+    $effect(() => void (pila.fondo = enCielo() && fondoId === 'noche' ? 'vacio' : fondoId))
+    $effect(() => void (pila.cielo = enCielo()))
     $effect(() => void (pila.defecto = SKIN_DEFECTO[juego.s.defectos.actual as DefectoId] ?? 0))
     // Cargas con giro (pulido/defectos_giro.md): la 4 suma la skin de la pareja; la 5, la pila fundida.
     $effect(() => void (pila.defecto2 = SKIN_DEFECTO[pareja(juego.s) as DefectoId] ?? 0))
@@ -193,8 +196,8 @@ import { SKIN_DEFECTO } from '../render/lienzo'
     // SPEC_CAPA1 §9: la escarcha del borde crece con la barra al Punto de ruptura (logX / P).
     // Capa 3: la pila incandescente según la Temperatura actual (de 300 K a la Ignición), en centésimos para no redibujar en cada tick.
     const TP = CFG3.temperatura
-    $effect(() => { const f = juego.s.fuego; pila.calor = f.fundiciones > 0 ? Math.round(100 * Math.min(1, Math.max(0, (f.tAct - TP.inicial) / (TP.ignicion - TP.inicial)))) / 100 : 0 })
-    $effect(() => { pila.escarcha = escarchaActiva(juego.s) ? Math.round((1000 * juego.s.escarcha.logX) / puntoRuptura(juego.s)) / 1000 : 0 })
+    $effect(() => { const f = juego.s.fuego; pila.calor = f.fundiciones > 0 && !enCielo() ? Math.round(100 * Math.min(1, Math.max(0, (f.tAct - TP.inicial) / (TP.ignicion - TP.inicial)))) / 100 : 0 })
+    $effect(() => { pila.escarcha = escarchaActiva(juego.s) && !enCielo() ? Math.round((1000 * juego.s.escarcha.logX) / puntoRuptura(juego.s)) / 1000 : 0 })
     // Capa 3, Enfriar (el Temple): la pila se escarcha a medida que baja la Temperatura, de la de equilibrio hacia 300 K; al
     // calentar se deshiela en ~1,5 s (de golpe con Reducir movimiento o ahorro). En centésimos, para no redibujar en cada cuadro.
     $effect(() => {
@@ -423,7 +426,7 @@ import { SKIN_DEFECTO } from '../render/lienzo'
     {/if}
     {#each efectos as e (e.id)}
       {#if e.compresion}
-        <div class="estela" class:ligera={e.compresion.ligera} style:--r="{e.compresion.r}px" style:background={ESTELA}></div>
+        <div class="estela" class:ligera={e.compresion.ligera} style:--r="{e.compresion.r}px" style:background={enCielo() ? ESTELA_CIELO : ESTELA}></div>
         <div class="destello" class:ligera={e.compresion.ligera} style:--r="{e.compresion.r}px"></div>
         <p class="flota densidad" class:ligera={e.compresion.ligera} onanimationend={() => quitar(e.id)}>{txt.densidadNueva(e.compresion.densidad)}</p>
       {:else if e.chispa}
@@ -485,6 +488,7 @@ import { SKIN_DEFECTO } from '../render/lienzo'
     border: 1.5px solid var(--c); border-radius: 50%; box-shadow: 0 0 0.5rem var(--c);
     animation: expandir 1.6s ease-out forwards; will-change: transform, opacity;
   }
+  :global(:root.cielo) .anillo { --c: var(--c4-estrella) !important; box-shadow: none; }
   /* Una banda del color nuevo que sale del centro hasta el borde de la pila. */
   .ola {
     position: absolute; width: calc(2 * var(--r)); height: calc(2 * var(--r)); translate: -50% -50%; border-radius: 50%;
@@ -499,7 +503,7 @@ import { SKIN_DEFECTO } from '../render/lienzo'
   .toque.segunda { animation-delay: 1.2s; }
   .chispa {
     position: absolute; width: calc(6 * var(--r)); height: calc(6 * var(--r)); translate: -50% -50%; border-radius: 50%;
-    background: radial-gradient(circle, rgb(255 240 210 / 0.95) 0, rgb(255 181 71 / 0.45) 18%, transparent 55%);
+    background: radial-gradient(circle, color-mix(in srgb, var(--ce-10, #fff0d2) 95%, transparent) 0, color-mix(in srgb, var(--br-8, #ffb547) 45%, transparent) 18%, transparent 55%);
     mix-blend-mode: screen; animation: chispa 0.8s ease-out forwards; will-change: transform, opacity;
   }
   .quieto .toque { animation-name: latir; }
@@ -573,7 +577,7 @@ import { SKIN_DEFECTO } from '../render/lienzo'
     text-shadow: 0 0 0.2rem #07080f, 0 0 0.6rem #07080f, 0 0 1.4rem rgb(7 8 15 / 0.8);
     animation: desvanecer 0.3s reverse;
   }
-  .seguidas::first-letter { font-size: 0.75em; color: #ffb347; }
+  .seguidas::first-letter { font-size: 0.75em; color: var(--br-8, #ffb347); }
   /* Reducir destellos: sin giro ni zoom; la pila se apaga, un destello suave y la Densidad aparece y se va. */
   .implota.quieto > canvas { animation: apagar 0.9s ease-in forwards; }
   .quieto .estela { display: none; }
@@ -591,9 +595,9 @@ import { SKIN_DEFECTO } from '../render/lienzo'
   .helada {
     position: absolute; inset: 0; clip-path: circle(50%); mask: linear-gradient(#000, #000) bottom / 100% 100% no-repeat; backdrop-filter: saturate(0.2) brightness(1.3); /* la pila se ve debajo, sin color: helada */
     background:
-      repeating-conic-gradient(from 30deg, rgb(234 246 255 / 0.9) 0 0.6deg, transparent 0.6deg 60deg),
-      conic-gradient(from 30deg, rgb(207 238 251 / 0.5), rgb(127 207 232 / 0.3) 60deg, rgb(234 246 255 / 0.55) 60deg, rgb(159 227 245 / 0.3) 120deg, rgb(191 233 247 / 0.5) 120deg, rgb(109 191 220 / 0.3) 180deg,
-        rgb(234 246 255 / 0.55) 180deg, rgb(143 214 236 / 0.3) 240deg, rgb(216 242 252 / 0.5) 240deg, rgb(127 207 232 / 0.3) 300deg, rgb(196 236 249 / 0.5) 300deg, rgb(159 227 245 / 0.3));
+      repeating-conic-gradient(from 30deg, color-mix(in srgb, var(--fr-10, #eaf6ff) 90%, transparent) 0 0.6deg, transparent 0.6deg 60deg),
+      conic-gradient(from 30deg, color-mix(in srgb, var(--fr-9, #cfeefb) 50%, transparent), color-mix(in srgb, var(--fr-8, #7fcfe8) 30%, transparent) 60deg, color-mix(in srgb, var(--fr-10, #eaf6ff) 55%, transparent) 60deg, color-mix(in srgb, var(--fr-9, #9fe3f5) 30%, transparent) 120deg, color-mix(in srgb, var(--fr-9, #bfe9f7) 50%, transparent) 120deg, color-mix(in srgb, var(--fr-7, #6dbfdc) 30%, transparent) 180deg,
+        color-mix(in srgb, var(--fr-10, #eaf6ff) 55%, transparent) 180deg, color-mix(in srgb, var(--fr-8, #8fd6ec) 30%, transparent) 240deg, color-mix(in srgb, var(--fr-9, #d8f2fc) 50%, transparent) 240deg, color-mix(in srgb, var(--fr-8, #7fcfe8) 30%, transparent) 300deg, color-mix(in srgb, var(--fr-9, #c4ecf9) 50%, transparent) 300deg, color-mix(in srgb, var(--fr-9, #9fe3f5) 30%, transparent));
     animation: helar 1.8s cubic-bezier(0.3, 0, 0.5, 1) both, quebrar 0.35s 1.8s ease-in forwards;
   }
   .cristaliza .compresion { animation: apagar 0.6s forwards; }
@@ -601,7 +605,7 @@ import { SKIN_DEFECTO } from '../render/lienzo'
   .cine i {
     position: absolute; left: 50%; top: 50%; width: var(--t); height: calc(var(--t) * 1.732); margin: calc(var(--t) * -0.866) 0 0 calc(var(--t) * -0.5);
     clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); /* rombo de 60° */
-    background: linear-gradient(120deg, var(--escarcha), var(--hielo) 55%, #5bb4d6); opacity: 0;
+    background: linear-gradient(120deg, var(--escarcha), var(--hielo) 55%, var(--fr-7, #5bb4d6)); opacity: 0;
     animation: esquirla 1.1s 1.8s cubic-bezier(0.25, 0.6, 0.45, 1) forwards; will-change: transform, opacity;
   }
   @keyframes helar { from { mask-size: 100% 0; } }
@@ -624,18 +628,18 @@ import { SKIN_DEFECTO } from '../render/lienzo'
   .funde .compresion { animation: apagar 0.6s forwards; }
   .fundir .lava {
     position: absolute; inset: -30%; border-radius: 50%; scale: 0; opacity: 0;
-    background: radial-gradient(circle, #0b0608 0 38%, #3a1208 46%, #ff5a1f 54%, #ffc27a 57%, rgb(255 90 31 / 0.35) 61%, transparent 68%);
+    background: radial-gradient(circle, #0b0608 0 38%, var(--ce-1, #3a1208) 46%, var(--br-6, #ff5a1f) 54%, var(--br-8, #ffc27a) 57%, color-mix(in srgb, var(--br-6, #ff5a1f) 35%, transparent) 61%, transparent 68%);
     animation: derretir 2.6s 0.8s cubic-bezier(0.35, 0, 0.6, 1) forwards;
   }
   .fundir i {
     position: absolute; left: calc(50% + var(--x)); top: 45%; width: 18%; height: auto; margin: 0; aspect-ratio: 1; border-radius: 50%; opacity: 0; clip-path: none;
-    background: radial-gradient(circle, rgb(234 246 255 / 0.5), transparent 70%); filter: blur(4px);
+    background: radial-gradient(circle, color-mix(in srgb, var(--fr-10, #eaf6ff) 50%, transparent), transparent 70%); filter: blur(4px);
     animation: vapor 2s var(--d) ease-out forwards;
   }
   .fundir .brasa {
     position: absolute; left: 50%; top: 50%; width: 14%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; opacity: 0;
-    background: radial-gradient(circle, #fff1d6, #ffb347 35%, #ff5a1f 60%, rgb(255 90 31 / 0) 72%);
-    box-shadow: 0 0 2rem 0.5rem rgb(255 90 31 / 0.45);
+    background: radial-gradient(circle, var(--ce-10, #fff1d6), var(--br-8, #ffb347) 35%, var(--br-6, #ff5a1f) 60%, color-mix(in srgb, var(--br-6, #ff5a1f) 0%, transparent) 72%);
+    box-shadow: 0 0 2rem 0.5rem color-mix(in srgb, var(--br-6, #ff5a1f) 45%, transparent);
     animation: aparecerBrasa 1.2s 3.4s ease-out forwards, latirBrasa 1.6s 4.6s ease-in-out infinite alternate;
   }
   @keyframes evaporar { to { opacity: 0; translate: 0 -12%; filter: blur(6px); } }
@@ -656,27 +660,27 @@ import { SKIN_DEFECTO } from '../render/lienzo'
   .ign { position: absolute; left: 0; top: 0; }
   .plasma .compresion { animation: apagar 0.6s forwards; }
   .ign .horno { position: fixed; left: 0; right: 0; bottom: 0; height: 50vh; opacity: 0;
-    background: radial-gradient(60% 90% at 50% 100%, rgb(255 110 40 / 0.55), transparent 70%); animation: aparecer 0.8s both; }
+    background: radial-gradient(60% 90% at 50% 100%, color-mix(in srgb, var(--br-6, #ff6e28) 55%, transparent), transparent 70%); animation: aparecer 0.8s both; }
   .ign .horno i { position: absolute; inset: 0; opacity: 0;
-    background: radial-gradient(55% 85% at 50% 100%, rgb(255 255 255 / 0.85), rgb(255 236 200 / 0.35) 40%, transparent 70%); animation: aparecer 0.9s 0.7s both; }
+    background: radial-gradient(55% 85% at 50% 100%, rgb(255 255 255 / 0.85), color-mix(in srgb, var(--ce-9, #ffecc8) 35%, transparent) 40%, transparent 70%); animation: aparecer 0.9s 0.7s both; }
   .ign .luz {
     position: absolute; width: calc(2.4 * var(--r)); aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; opacity: 0; mix-blend-mode: screen;
-    background: radial-gradient(circle, #fff 0, rgb(255 246 222 / 0.8) 12%, rgb(255 196 120 / 0.35) 32%, rgb(170 140 255 / 0.12) 48%, transparent 62%);
+    background: radial-gradient(circle, #fff 0, color-mix(in srgb, var(--ce-10, #fff6de) 80%, transparent) 12%, color-mix(in srgb, var(--br-8, #ffc478) 35%, transparent) 32%, rgb(170 140 255 / 0.12) 48%, transparent 62%);
     animation: iluminar 2s 1s ease-out forwards; will-change: transform, opacity;
   }
   .ign .grano {
-    position: absolute; width: 7px; height: 7px; margin: -3.5px; background: #ffc56b; box-shadow: 0 0 8px 1px #ff8a3d; opacity: 0;
+    position: absolute; width: 7px; height: 7px; margin: -3.5px; background: var(--br-8, #ffc56b); box-shadow: 0 0 8px 1px var(--br-7, #ff8a3d); opacity: 0;
     animation: derrumbe 0.8s calc(2.4s + var(--k) * 0.2s) linear 3; will-change: transform, opacity;
   }
   .ign .grano.diag { background: #cbb8ff; box-shadow: 0 0 8px 1px #8a5cff; animation: derrumbe 0.8s calc(3.4s + var(--k) * 0.2s) linear 1; }
   .ign .borde {
     position: absolute; width: calc(var(--r) * 1.414); aspect-ratio: 1; translate: -50% -50%; opacity: 0;
-    border: 2px solid rgb(255 250 240 / 0.9); box-shadow: 0 0 1rem rgb(255 230 190 / 0.7), inset 0 0 1rem rgb(255 230 190 / 0.5);
+    border: 2px solid color-mix(in srgb, var(--ce-10, #fffaf0) 90%, transparent); box-shadow: 0 0 1rem color-mix(in srgb, var(--ce-9, #ffe6be) 70%, transparent), inset 0 0 1rem color-mix(in srgb, var(--ce-9, #ffe6be) 50%, transparent);
     rotate: 45deg; animation: curvar 1.2s 4.4s cubic-bezier(0.4, 0, 0.2, 1) forwards;
   }
   .ign .pi {
     position: absolute; translate: -50% -55%; opacity: 0; font-size: calc(var(--r) * 0.7); font-weight: 300; line-height: 1;
-    color: #fff; text-shadow: 0 0 0.25em #ffd38a, 0 0 0.6em #b9a4ff; animation: pi 1.1s 5.5s ease-in-out forwards;
+    color: #fff; text-shadow: 0 0 0.25em var(--br-9, #ffd38a), 0 0 0.6em #b9a4ff; animation: pi 1.1s 5.5s ease-in-out forwards;
   }
   @keyframes iluminar { from { opacity: 0; scale: 0.2; } to { opacity: 1; scale: 1; } }
   @keyframes derrumbe {
@@ -700,8 +704,8 @@ import { SKIN_DEFECTO } from '../render/lienzo'
   .final svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; clip-path: circle(50%); }
   .final path { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
   .final .grieta path { stroke: #f4fbff; stroke-width: 0.9; animation: abrir 1.2s calc(2.4s + var(--i) * 0.04s) ease-out forwards; }
-  .final .ascua path { stroke: #ffc27a; stroke-width: 0.6; opacity: 0; animation: abrir 1.2s calc(2.4s + var(--i) * 0.04s) ease-out forwards, encender 1.4s 3.2s ease-in forwards; }
-  .final .calor path { stroke: #ff5a1f; stroke-width: 5; opacity: 0; animation: abrir 1.2s calc(2.4s + var(--i) * 0.04s) ease-out forwards, encender 1.6s 3.2s ease-in forwards, latir 3s 4.8s ease-in-out infinite alternate; }
+  .final .ascua path { stroke: var(--br-8, #ffc27a); stroke-width: 0.6; opacity: 0; animation: abrir 1.2s calc(2.4s + var(--i) * 0.04s) ease-out forwards, encender 1.4s 3.2s ease-in forwards; }
+  .final .calor path { stroke: var(--br-6, #ff5a1f); stroke-width: 5; opacity: 0; animation: abrir 1.2s calc(2.4s + var(--i) * 0.04s) ease-out forwards, encender 1.6s 3.2s ease-in forwards, latir 3s 4.8s ease-in-out infinite alternate; }
   @keyframes abrir { to { stroke-dashoffset: 0; } }
   @keyframes encender { to { opacity: 0.85; } }
   @keyframes latir { from { opacity: 0.85; } to { opacity: 0.55; } }

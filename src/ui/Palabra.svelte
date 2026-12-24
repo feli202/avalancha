@@ -19,22 +19,22 @@
      halo naranja), titila apenas dos veces (menos de 3 por segundo) y se apaga subiendo como calor. */
   .palabra {
     position: fixed; inset: 0; z-index: 60; margin: 0; display: grid; place-items: center; pointer-events: none;
-    background: radial-gradient(ellipse 60% 35% at 50% 50%, rgb(255 90 31 / 0.22), transparent 70%);
+    background: radial-gradient(ellipse 60% 35% at 50% 50%, color-mix(in srgb, var(--br-6, #ff5a1f) 22%, transparent), transparent 70%);
     animation: fondo 2.8s ease-out forwards;
   }
   span {
     font-size: clamp(1.8rem, 8.5vw, 7.5rem); font-weight: 700; letter-spacing: 0.06em; line-height: 1; padding: 0 0.3em;
     max-width: 100vw; overflow-wrap: anywhere; text-align: center;
-    background: linear-gradient(180deg, #fff1d6 10%, #ffb347 45%, #ff5a1f 75%, #8a1f08); background-clip: text; -webkit-background-clip: text; color: transparent;
-    filter: drop-shadow(0 0 0.35em rgb(255 90 31 / 0.6));
+    background: linear-gradient(180deg, var(--ce-10, #fff1d6) 10%, var(--br-8, #ffb347) 45%, var(--br-6, #ff5a1f) 75%, var(--br-3, #8a1f08)); background-clip: text; -webkit-background-clip: text; color: transparent;
+    filter: drop-shadow(0 0 0.35em color-mix(in srgb, var(--br-6, #ff5a1f) 60%, transparent));
     animation: encender 2.8s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
   }
   @keyframes encender {
     0% { opacity: 0; scale: 0.82; translate: 0 0.4em; filter: blur(10px) drop-shadow(0 0 0 transparent); }
-    22% { opacity: 1; scale: 1; translate: 0 0; filter: blur(0) drop-shadow(0 0 0.5em rgb(255 90 31 / 0.85)); }
-    40% { filter: blur(0) drop-shadow(0 0 0.25em rgb(255 90 31 / 0.5)); }
-    58% { filter: blur(0) drop-shadow(0 0 0.45em rgb(255 90 31 / 0.75)); }
-    75% { opacity: 1; translate: 0 0; filter: blur(0) drop-shadow(0 0 0.35em rgb(255 90 31 / 0.6)); }
+    22% { opacity: 1; scale: 1; translate: 0 0; filter: blur(0) drop-shadow(0 0 0.5em color-mix(in srgb, var(--br-6, #ff5a1f) 85%, transparent)); }
+    40% { filter: blur(0) drop-shadow(0 0 0.25em color-mix(in srgb, var(--br-6, #ff5a1f) 50%, transparent)); }
+    58% { filter: blur(0) drop-shadow(0 0 0.45em color-mix(in srgb, var(--br-6, #ff5a1f) 75%, transparent)); }
+    75% { opacity: 1; translate: 0 0; filter: blur(0) drop-shadow(0 0 0.35em color-mix(in srgb, var(--br-6, #ff5a1f) 60%, transparent)); }
     100% { opacity: 0; translate: 0 -0.5em; filter: blur(6px) drop-shadow(0 0 0 transparent); }
   }
   @keyframes fondo { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }

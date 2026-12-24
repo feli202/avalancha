@@ -133,14 +133,14 @@
 
   .tip {
     width: max-content; max-width: min(19rem, calc(100vw - 1.5rem)); padding: 0.625rem 0.875rem 0.625rem 0.75rem;
-    border-left: 2px solid color-mix(in srgb, var(--ambar) 70%, transparent);
+    border-left: 2px solid color-mix(in srgb, var(--acento, var(--ambar)) 70%, transparent);
     background: rgb(7 8 15 / 0.94); pointer-events: none;
     font-size: 0.8125rem; line-height: 1.45; color: var(--tenue); animation: fundido 0.15s ease-out;
   }
   .tip p { margin: 0; text-wrap: pretty; }
   .tip .titulo { margin-bottom: 0.25rem; font-size: 0.9375rem; font-weight: 600; color: var(--tinta); }
   .tip .ahora { margin-top: 0.375rem; color: var(--tinta); }
-  .tip .prox { color: var(--ambar); }
+  .tip .prox { color: var(--acento, var(--ambar)); }
   .tip .desglose { margin-top: 0.375rem; padding-top: 0.375rem; border-top: 1px solid rgb(255 255 255 / 0.08); color: var(--tinta); }
   /* Capa 2 (estilo de hielo de la sesión 3): raya fría en vez de ámbar. */
   .tip.hielo { border-left-color: var(--hielo); }
@@ -159,8 +159,8 @@
     text-align: left; text-wrap: pretty; cursor: var(--mano, pointer); animation: fundido 0.4s ease-out;
   }
   /* Capa 3: una tarjeta de basalto con brasa; abajo, a dónde lleva. */
-  .rotulo.c2 { display: grid; gap: 0.3rem; max-width: min(19rem, calc(100vw - 1.5rem)); padding: 0.55rem 0.8rem; background: linear-gradient(180deg, rgb(38 22 15 / 0.95), rgb(18 11 8 / 0.95)); box-shadow: inset 0 0 0 1px rgb(255 130 60 / 0.35); }
-  .rotulo .mas { font-size: 0.75rem; color: #ffb27a; }
+  .rotulo.c2 { display: grid; gap: 0.3rem; max-width: min(19rem, calc(100vw - 1.5rem)); padding: 0.55rem 0.8rem; background: linear-gradient(180deg, color-mix(in srgb, var(--ce-1, #26160f) 95%, transparent), rgb(18 11 8 / 0.95)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--br-7, #ff823c) 35%, transparent); }
+  .rotulo .mas { font-size: 0.75rem; color: var(--br-8, #ffb27a); }
   @keyframes respirar { 50% { opacity: 0.35; } }
   @keyframes fundido { from { opacity: 0; } }
 </style>

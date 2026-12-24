@@ -122,7 +122,7 @@ export function deserializar(texto: string): Partida {
   if (crudo.estado.relicario === undefined && !deCapa1) relicario.pendiente = infinitos
   const estado: State = {
       ...e, energia: deDec(e.energia), maxEnergia: deDec(e.maxEnergia),
-      cristales: topada.cristales, cristalesTotales: topada.cristalesTotales, logros, estrella: leerEstrella(e.estrella),
+      cristales: topada.cristales, cristalesTotales: topada.cristalesTotales, logros, estrella: leerEstrella(e.estrella, crudo.estado.estrella, fuego.tMax),
       granos: pos(e.granos), granosTotales: pos(e.granosTotales), caudal: ent(e.caudal), colores: e.colores.map((n) => ent(n)),
       red, estratos: topada.estratos,
       escarcha: { ...e.escarcha, logX: pos(e.escarcha.logX), esquirlas: pos(e.escarcha.esquirlas), reloj: pos(e.escarcha.reloj), // con la Escarcha eterna crecen con decimales: no se truncan al cargar

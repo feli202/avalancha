@@ -1,5 +1,5 @@
 // Bucle del juego: lo único que conoce el tiempo real. La economía vive en src/core.
-import { CFG1, CFG3, ELEMENTOS, comprarElemento, elementoListo, proximoElemento, DEFECTOS, cargaActual, colapsar, entrarCapa4, puedeColapsar, abandonarDefecto, anillos, enDefecto, entrarDefecto, metaLog10, type DefectoId, autoDisponible, comprimir, conFoto, cristalesAlInfinito, campoInvalido, enInfinito, estadoInicial, logrosConPremio, infinitoRoto, fueraDeLineaPasos, finCapa2, hayEstratos, infinito, mutacionesDisponibles, hitoCristales, reliquiasPorInfinito, unaDeCada, tick, topeCristales, ultimaCompresion, umbralDe, umbralLog10, fundir, encenderFuego, relicarioFuego, inventarioLleno, TIPOS, puedeFundir, ignicion, tieneFuego, BIFURCACIONES, type Ausencia, type State } from '../core'
+import { CFG1, CFG3, ELEMENTOS, comprarElemento, elementoListo, proximoElemento, DEFECTOS, cargaActual, colapsar, entrarCapa4, puedeColapsar, abandonarDefecto, anillos, enDefecto, entrarDefecto, metaLog10, type DefectoId, autoDisponible, comprimir, conFoto, cristalesAlInfinito, campoInvalido, enInfinito, estadoInicial, logrosConPremio, infinitoRoto, fueraDeLineaPasos, finCapa2, hayEstratos, infinito, mutacionesDisponibles, hitoCristales, reliquiasPorInfinito, unaDeCada, tick, topeCristales, ultimaCompresion, umbralDe, umbralLog10, fundir, encenderFuego, relicarioFuego, inventarioLleno, TIPOS, puedeFundir, ignicion, tieneFuego, BIFURCACIONES, hayEstelar, hayNebulosa, type Ausencia, type State } from '../core'
 import { almacenLocal, type Almacen } from '../guardado/almacen'
 import { cargar, copiarAntesDeCapa4, esBeta, guardar, type MarcaBeta, type Partida } from '../guardado/guardado'
 import { entrarBeta, volverDeBeta } from '../guardado/beta'
@@ -187,6 +187,9 @@ export const GUIAS_C3: Record<string, { cuando: (s: State) => boolean; donde: ()
   c4_tabla: { cuando: conHidrogeno, donde: enTabla, ayuda: 'tabla' },
   c4_nucleo: { cuando: conHidrogeno, donde: enTabla, ayuda: 'nucleo' },
   c4_familias: { cuando: conHidrogeno, donde: enTabla, ayuda: 'familias' },
+  c4_piel: { cuando: (s) => s.estrella.encendida, donde: en('red'), ayuda: 'pieles' },
+  c4_estelar: { cuando: hayEstelar, donde: en('red'), ayuda: 'constelacion' },
+  c4_nebulosa: { cuando: hayNebulosa, donde: en('escarcha'), ayuda: 'nebulosa' },
 }
 export const esGuiaCapa3 = (k: string) => k in GUIAS_C3
 

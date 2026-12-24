@@ -23,11 +23,11 @@ export const proximoColapso = (s: State) => s.estrella.colapsos + 1
 /** Lo que comprime la Gravedad: la Temperatura del Núcleo es la del Fuego por esto. */
 export const compresionNucleo = (s: State) => 10 ** canal(s, 'T')
 /** La Temperatura del Núcleo más alta de la vuelta: la que cuenta para el requisito y la Masa solar.
- * shortcut: sale de tMax porque la compresión no cambia dentro de una vuelta; guardar el máximo cuando algo la mueva (Pozo, Cometa). */
-export const tNucleo = (s: State) => s.fuego.tMax * compresionNucleo(s)
+ * La Nebulosa y los niveles estelares mueven la compresión dentro de la vuelta: el máximo lo guarda avanzarNucleo. */
+export const tNucleo = (s: State) => Math.max(s.estrella.tVuelta, s.fuego.tAct * compresionNucleo(s))
 export const puedeColapsar = (s: State) => s.estrella.encendida && tNucleo(s) >= tReq(proximoColapso(s))
 /** La Masa solar que daría colapsar ahora (entera). */
-export const masaAlColapsar = (s: State) => (s.estrella.encendida ? Math.floor(masaColapso(proximoColapso(s), tNucleo(s))) : 0)
+export const masaAlColapsar = (s: State) => (s.estrella.encendida ? Math.floor(masaColapso(proximoColapso(s), tNucleo(s)) * 10 ** canal(s, 'masa')) : 0)
 
 /** Entrar a la Capa 4, después de la Ignición: las Capas 1–3 de cero (también lo permanente de Fuego) y la estrella encendida. */
 export const entrarCapa4 = (s: State): State =>
@@ -41,7 +41,8 @@ export function colapsar(s: State): State {
   const fuego = { ...i.fuego, ...(conservaElemento(s, 'vidrio') && { vidrio: s.fuego.vidrio }), ...(conservaElemento(s, 'optica') && { optica: s.fuego.optica }) } // Aluminio
   return arranqueHitos(conElementos({
     ...i, fuego, automat: { ...s.automat, espera: 0 }, relicario: { ...i.relicario, regla: s.relicario.regla },
-    estrella: { ...s.estrella, colapsos: s.estrella.colapsos + 1, masa: s.estrella.masa + m, masaTotal: s.estrella.masaTotal + m },
+    estrella: { ...s.estrella, colapsos: s.estrella.colapsos + 1, masa: s.estrella.masa + m, masaTotal: s.estrella.masaTotal + m,
+      tVuelta: 0, tipo: s.estrella.tipoProximo, brasasAntes: s.fuego.brasasTotales },
   }))
 }
 

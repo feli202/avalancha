@@ -13,7 +13,7 @@ import MITAD from './fixtures/mitad_capa2.json?raw'
 import CAPA1 from './fixtures/guardado_capa1_infinito.json?raw'
 
 const MARCA = { codigo: 'ABCD2345', desde: 1.71e12 }
-const APAGADA = { encendida: false, colapsos: 0, masa: 0, masaTotal: 0, elementos: 0, fusion: 0, tRecord: 0 }
+const APAGADA = estadoInicial().estrella
 const real = importar(REAL)
 /** La partida real de Feli, llevada a la Ignición: con todo el fuego, Brasas, Vidrio, Temple y muchas Fundiciones. */
 const enIgnicion = (beta: boolean): Partida => deserializar(serializar({ // leída una vez: así queda como la deja el juego al cargar
@@ -49,17 +49,18 @@ describe('guardado: partidas de antes de la Capa 4', () => {
     expect(colapsar(s)).toBe(s)
   })
   it('una partida dentro de la Capa 4 va y vuelve entera', () => {
-    const s = { ...entrarCapa4(enIgnicion(true).estado), estrella: { encendida: true, colapsos: 3, masa: 40, masaTotal: 310, elementos: 7, fusion: 0.4, tRecord: 12000 } }
+    const s: State = { ...entrarCapa4(enIgnicion(true).estado), estrella: { encendida: true, colapsos: 3, masa: 40, masaTotal: 310, elementos: 7, fusion: 0.4, tRecord: 12000, tVuelta: 6100, neb: 2.5, nebulosa: { condensacion: 2, brillo: 1, acrecion: 0 },
+      telescopio: { espejo: 1, placa: 0 }, estelar: ['ruptura', 'mutacion_plus'], tipo: 'enana', tipoProximo: 'gigante', brasasAntes: 4e9 } }
     const p = { ...enIgnicion(true), estado: s }
     expect(deserializar(serializar(p)).estado).toEqual(s)
     expect(importar(exportar(p)).estado).toEqual(s)
   })
   it('un guardado editado no deja una estrella imposible', () => {
     const leer = (estrella: unknown) => { const d = JSON.parse(serializar(enIgnicion(true))); d.estado.estrella = estrella; return deserializar(JSON.stringify(d)).estado.estrella }
-    expect(leer({ encendida: true, colapsos: -2, masa: 900, masaTotal: 10.7 })).toEqual({ ...APAGADA, encendida: true, masa: 10, masaTotal: 10 })
+    expect(leer({ encendida: true, colapsos: -2, masa: 900, masaTotal: 10.7 })).toEqual({ ...APAGADA, encendida: true, masa: 10, masaTotal: 10, tVuelta: expect.any(Number) })
     expect(leer({ ...APAGADA, encendida: true, elementos: 99, fusion: 7, tRecord: -3 })).toEqual({ ...APAGADA, encendida: true, elementos: 26, fusion: 1 })
     expect(leer({ encendida: false, colapsos: 5, masa: 9, masaTotal: 9 })).toEqual(APAGADA)
-    expect(leer({ encendida: true })).toEqual({ ...APAGADA, encendida: true })
+    expect(leer({ encendida: true })).toEqual({ ...APAGADA, encendida: true, tVuelta: expect.any(Number) })
     expect(() => leer({ encendida: 'si', colapsos: 0, masa: 0, masaTotal: 0 })).toThrow()
   })
   it('antes de entrar queda una copia que se puede recuperar; sin lugar para la copia, tira', () => {
@@ -105,7 +106,7 @@ describe('el Colapso', () => {
       relicario: { ...p.relicario, regla: { ...p.relicario.regla, modo: 'subir' } } }
     const m = masaAlColapsar(s), t = colapsar(s)
     expect(m).toBeGreaterThanOrEqual(CFG4.colapso.M)
-    expect(t.estrella).toEqual({ ...APAGADA, encendida: true, colapsos: 1, masa: 5 + m, masaTotal: 20 + m })
+    expect(t.estrella).toEqual({ ...APAGADA, encendida: true, brasasAntes: 400000, colapsos: 1, masa: 5 + m, masaTotal: 20 + m })
     expect(t.fuego).toEqual(estadoInicial().fuego)
     expect([t.infinitos, t.compresiones, t.granos, t.relicario.piezas.length]).toEqual([0, 0, 0, 0])
     expect([t.auto.caudal, t.automat.espera, t.automat.infinito.modo, t.relicario.regla.modo]).toEqual([false, 0, 'multiplicar', 'subir'])

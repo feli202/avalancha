@@ -10,15 +10,14 @@
     prismaX, puedeComprarPieza, type PiezaOptica,
   } from '../../../core'
   import { EstratosLienzo } from '../render/estratosLienzo'
-  import { COLORES_DALTONISMO, PALETAS } from '../../../render/paletas'
+  import { paletaArena, tintasCielo } from '../../../ui/cielo.svelte'
   import { txt } from '../../../strings'
-  import { ajustes, quieto } from '../../../ui/ajustes.svelte'
+  import { quieto } from '../../../ui/ajustes.svelte'
   import { ayuda, type Tip } from '../../../ui/ayudas.svelte'
   import { velocidadEstrato } from '../../../ui/desglose'
   import { formato, formatoMult } from '../../../ui/formato'
   import { juego, nombreAuto } from '../../../ui/juego.svelte'
   import { mantener } from '../../../ui/mantener'
-  import { elegido } from '../../../ui/logros'
   import * as sonido from '../../../ui/sonido'
   import PiezaOpticaDibujo from '../../capa3/pantallas/PiezaOptica.svelte'
 
@@ -100,7 +99,7 @@
   let foco = $state(untrack(() => (juego.horno && conHorno ? FONDO : 0))) // al entrar desde una conexión al Horno
   $effect(() => { juego.horno = foco === FONDO })
   const abierto = $derived(foco < s.estratos.abiertos)
-  const colores = $derived(ajustes.daltonismo ? COLORES_DALTONISMO : PALETAS[elegido('paleta', Object.keys(PALETAS), ajustes.paleta, juego.logros)])
+  const colores = $derived(paletaArena())
 
   $effect(() => {
     if (!canvas) return
@@ -115,6 +114,7 @@
     }
   })
   $effect(() => lienzo?.paleta(colores))
+  $effect(() => lienzo?.vestir(...tintasCielo()))
   $effect(() => {
     const n = s.estratos.abiertos, ocho = Array.from({ length: ESTRATOS }, (_, k) => k)
     // Lo lleno que se ve cada bandeja: crece con los granos (s_k en log10) y está llena al tope. Es visual, no balance.
@@ -234,7 +234,7 @@
             <!-- Capa 3 (beta): acceso a los autocompradores de la Automatización (el mismo interruptor) -->
             <div class="autos">
               {#each AUTOS_ESTRATOS as k, i (k)}
-                <button class="auto" style:--c={i ? 'var(--ambar)' : 'var(--hielo)'} role="switch" aria-checked={s.auto[k]} aria-label={txt.autoDe(nombreAuto(k))}
+                <button class="auto" style:--c={i ? 'var(--acento, var(--ambar))' : 'var(--hielo)'} role="switch" aria-checked={s.auto[k]} aria-label={txt.autoDe(nombreAuto(k))}
                   onclick={() => alternarAuto(k)}>{i ? t.pres : t.perm} · {s.auto[k] ? txt.auto : txt.manual}</button>
               {/each}
             </div>
@@ -272,10 +272,10 @@
   .mejora small + small { white-space: normal; min-height: 2lh; } /* la fórmula: hasta dos renglones, siempre reservados */
   header {
     display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
-    background: linear-gradient(90deg, transparent, rgb(159 227 245 / 0.3), transparent) bottom / 100% 1px no-repeat;
+    background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--fr-9, #9fe3f5) 30%, transparent), transparent) bottom / 100% 1px no-repeat;
   }
   /* El nombre y número del estrato elegido, con el color de su marco en la escena; al cambiar, aparece con un fundido corto. */
-  h2 { margin: 0; font-size: 1.5rem; font-weight: 500; color: var(--hielo); text-shadow: 0 0 14px rgb(159 227 245 / 0.45); animation: entrar 0.26s ease-out; }
+  h2 { margin: 0; font-size: 1.5rem; font-weight: 500; color: var(--hielo); text-shadow: 0 0 14px color-mix(in srgb, var(--fr-9, #9fe3f5) 45%, transparent); animation: entrar 0.26s ease-out; }
   :global(.reducir-movimiento) h2 { animation: none; }
   .paso { --b: 0.55rem; width: 2.75rem; height: 2.75rem; padding: 0; font-size: 1.25rem; }
   dl { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 0; }
@@ -287,7 +287,7 @@
   /* dos renglones de factores, siempre reservados (si hay más, están todos en el tooltip) */
   .desglose ul { height: calc(2 * 1.45rem + 0.3rem); overflow: hidden; }
   .desglose ul { display: flex; flex-wrap: wrap; gap: 0.3rem; margin: 0.3rem 0 0; padding: 0; list-style: none; }
-  .desglose li { height: 1.45rem; padding: 0.2rem 0.45rem; white-space: nowrap; background: rgb(159 227 245 / 0.06); clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%); }
+  .desglose li { height: 1.45rem; padding: 0.2rem 0.45rem; white-space: nowrap; background: color-mix(in srgb, var(--fr-9, #9fe3f5) 6%, transparent); clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%); }
   .desglose b { font-weight: 600; color: var(--escarcha); }
 
   /* ícono | nombre y nivel | costo; debajo, el efecto y la fórmula a todo el ancho del texto */
@@ -309,7 +309,7 @@
   /* Permeabilidad: gema de hielo (hielo.css) con gotas. */
   .perm { --c: var(--hielo); --b: 1rem; padding: 0.55rem 1.5rem; }
   .perm .ic { stroke: var(--hielo); stroke-width: 1.2; }
-  .perm .g1 { fill: rgb(159 227 245 / 0.22); } .perm .g2 { fill: rgb(159 227 245 / 0.14); } .perm .g3 { fill: rgb(159 227 245 / 0.1); }
+  .perm .g1 { fill: color-mix(in srgb, var(--fr-9, #9fe3f5) 22%, transparent); } .perm .g2 { fill: color-mix(in srgb, var(--fr-9, #9fe3f5) 14%, transparent); } .perm .g3 { fill: color-mix(in srgb, var(--fr-9, #9fe3f5) 10%, transparent); }
   .perm .brillo { stroke: var(--escarcha); opacity: 0.8; }
   .perm .costo { color: var(--hielo); }
 
@@ -318,19 +318,20 @@
     position: relative; padding: 0.7rem 1rem 0.9rem; border: 0; color: var(--tinta); cursor: var(--mano, pointer);
     clip-path: polygon(0 7px, 7px 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 0 100%);
     background:
-      radial-gradient(circle at 9px 13px, #d8b98a 0 1.6px, #4a3a28 2.2px, transparent 2.8px),
-      radial-gradient(circle at calc(100% - 9px) 13px, #d8b98a 0 1.6px, #4a3a28 2.2px, transparent 2.8px),
+      radial-gradient(circle at 9px 13px, var(--ce-8, #d8b98a) 0 1.6px, var(--ce-3, #4a3a28) 2.2px, transparent 2.8px),
+      radial-gradient(circle at calc(100% - 9px) 13px, var(--ce-8, #d8b98a) 0 1.6px, var(--ce-3, #4a3a28) 2.2px, transparent 2.8px),
       repeating-linear-gradient(90deg, rgb(255 255 255 / 0.018) 0 2px, transparent 2px 5px),
-      linear-gradient(180deg, #33281c, #1b1610 55%, #110d0a);
-    box-shadow: inset 0 3px 0 rgb(255 181 71 / 0.55), inset 0 4px 10px -4px rgb(255 181 71 / 0.35), inset 0 -6px 0 #070504, inset 0 0 0 1px rgb(255 181 71 / 0.14);
+      linear-gradient(180deg, var(--ce-2, #33281c), var(--ce-1, #1b1610) 55%, #110d0a);
+    box-shadow: inset 0 3px 0 color-mix(in srgb, var(--br-8, #ffb547) 55%, transparent), inset 0 4px 10px -4px color-mix(in srgb, var(--br-8, #ffb547) 35%, transparent), inset 0 -6px 0 #070504, inset 0 0 0 1px color-mix(in srgb, var(--br-8, #ffb547) 14%, transparent);
     transition: box-shadow 0.4s;
   }
-  .prensa .ic { stroke: var(--ambar); stroke-width: 1.3; }
-  .prensa .placa-ic { fill: rgb(255 181 71 / 0.35); }
-  .prensa .capas-ic { stroke: #c99a5b; opacity: 0.8; }
+  :global(:root.cielo) .prensa { background: linear-gradient(180deg, rgb(255 255 255 / 0.05), transparent 55%), #08090c; box-shadow: inset 0 1px 0 var(--c4-linea), inset 0 0 0 1px var(--c4-fina); }
+  .prensa .ic { stroke: var(--acento, var(--ambar)); stroke-width: 1.3; }
+  .prensa .placa-ic { fill: color-mix(in srgb, var(--br-8, #ffb547) 35%, transparent); }
+  .prensa .capas-ic { stroke: var(--br-7, #c99a5b); opacity: 0.8; }
   .prensa .columnas { opacity: 0.5; }
-  .prensa .costo { color: var(--ambar); }
-  .prensa:not([aria-disabled='true']):is(:hover, :focus-visible) { box-shadow: inset 0 3px 0 rgb(255 181 71 / 0.85), inset 0 4px 14px -4px rgb(255 181 71 / 0.5), inset 0 -6px 0 #070504, inset 0 0 0 1px rgb(255 181 71 / 0.22); }
+  .prensa .costo { color: var(--acento, var(--ambar)); }
+  .prensa:not([aria-disabled='true']):is(:hover, :focus-visible) { box-shadow: inset 0 3px 0 color-mix(in srgb, var(--br-8, #ffb547) 85%, transparent), inset 0 4px 14px -4px color-mix(in srgb, var(--br-8, #ffb547) 50%, transparent), inset 0 -6px 0 #070504, inset 0 0 0 1px color-mix(in srgb, var(--br-8, #ffb547) 22%, transparent); }
   .prensa:not([aria-disabled='true']):active { translate: 0 2px; }
   .prensa[aria-disabled='true'] { cursor: var(--flecha, default); filter: saturate(0.4) brightness(0.8); }
 
@@ -349,25 +350,25 @@
   .ficha p { text-align: left; }
 
   /* Capa 3: la ficha del Horno, en brasa. Las 5 mejoras en una lista que scrollea sola si no entra. */
-  h2.brasa, dd.brasa { color: #ffb070; }
-  h2.brasa { text-shadow: 0 0 14px rgb(255 140 50 / 0.5); }
+  h2.brasa, dd.brasa { color: var(--br-8, #ffb070); }
+  h2.brasa { text-shadow: 0 0 14px color-mix(in srgb, var(--br-7, #ff8c32) 50%, transparent); }
   ul.horno { display: grid; gap: 0.4rem; margin: 0; padding: 0; list-style: none; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
   .hm { --b: 0.9rem; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 0.6rem; width: 100%; min-height: 2.75rem; padding-block: 0.4rem; font: inherit; font-size: 0.875rem; text-align: left; }
   .hm b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .hm .nv { margin-left: 0.3rem; font-size: 0.75rem; font-weight: 400; color: var(--tenue); }
-  .hm .costo { color: #ffb070; }
+  .hm .costo { color: var(--br-8, #ffb070); }
   .hm[aria-disabled='true'] .costo { color: var(--apagado); }
   .hm small { grid-column: 1 / span 2; font-size: 0.75rem; }
   /* La Óptica: el título como una veta de vidrio y cada pieza con su dibujo a la izquierda. */
-  .optica { display: grid; gap: 0.1rem; margin-top: 0.35rem; padding-top: 0.5rem; border-top: 1px solid rgb(255 213 154 / 0.25); }
-  .optica h3 { margin: 0; font-size: 0.9375rem; font-weight: 600; color: #ffd59a; text-shadow: 0 0 10px rgb(255 196 107 / 0.45); }
+  .optica { display: grid; gap: 0.1rem; margin-top: 0.35rem; padding-top: 0.5rem; border-top: 1px solid color-mix(in srgb, var(--ce-9, #ffd59a) 25%, transparent); }
+  .optica h3 { margin: 0; font-size: 0.9375rem; font-weight: 600; color: var(--ce-9, #ffd59a); text-shadow: 0 0 10px color-mix(in srgb, var(--br-8, #ffc46b) 45%, transparent); }
   .optica small { font-size: 0.75rem; color: var(--tenue); }
   .op { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; }
   .op :global(.pieza) { grid-row: 1 / span 3; }
   .op small { grid-column: 2 / span 2; }
-  .op .costo { color: #ffd59a; }
-  .op .donde { color: #ffd59a; }
-  .cerrada .op { display: grid; column-gap: 0.6rem; min-height: 2.75rem; padding: 0.4rem 0.9rem; border: 1px dashed rgb(255 213 154 / 0.18); border-radius: 0.5rem; font-size: 0.875rem; color: var(--apagado); }
+  .op .costo { color: var(--ce-9, #ffd59a); }
+  .op .donde { color: var(--ce-9, #ffd59a); }
+  .cerrada .op { display: grid; column-gap: 0.6rem; min-height: 2.75rem; padding: 0.4rem 0.9rem; border: 1px dashed color-mix(in srgb, var(--ce-9, #ffd59a) 18%, transparent); border-radius: 0.5rem; font-size: 0.875rem; color: var(--apagado); }
 
   /* Ventanas bajas: la ficha se aprieta. */
   @media (max-height: 800px) and (min-width: 761px) {

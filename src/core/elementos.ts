@@ -13,6 +13,7 @@ const alguno = (s: State, f: (e: Efecto) => boolean) => {
   return false
 }
 
+export const tieneElemento = (s: State, simbolo: string) => s.estrella.elementos > ELEMENTOS.indexOf(simbolo)
 /** Oxígeno (Termostato) y Neón (todos): el hito de Fundición vale desde el inicio. */
 export const hitoElemento = (s: State, h: string) => alguno(s, (e) => e.hitos === 'todos' || !!e.hitos?.includes(h))
 /** Cromo: el Colapso automático. */

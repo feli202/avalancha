@@ -40,23 +40,23 @@
 
 <style>
   .bif { display: grid; gap: 0.45rem; align-content: start; }
-  .nota { margin: 0; font-size: 0.75rem; line-height: 1.35; color: #8f7d71; }
+  .nota { margin: 0; font-size: 0.75rem; line-height: 1.35; color: var(--ce-5, #8f7d71); }
   ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.15rem; }
-  li { display: grid; grid-template-columns: minmax(0, 1fr) auto 1.75rem; align-items: center; gap: 0.5rem; min-height: 2.25rem; font-size: 0.875rem; color: #e9d6c8; }
+  li { display: grid; grid-template-columns: minmax(0, 1fr) auto 1.75rem; align-items: center; gap: 0.5rem; min-height: 2.25rem; font-size: 0.875rem; color: var(--ce-9, #e9d6c8); }
   li.sin { opacity: 0.45; }
-  .nombre { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #ffb27a; }
-  .nombre.helado { color: #9fe3f5; }
-  small { font-size: 0.6875rem; color: #8f7d71; text-align: right; }
-  .par { display: inline-flex; border-radius: 4px; box-shadow: inset 0 0 0 1px #4a3a30; }
+  .nombre { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--br-8, #ffb27a); }
+  .nombre.helado { color: var(--fr-9, #9fe3f5); }
+  small { font-size: 0.6875rem; color: var(--ce-5, #8f7d71); text-align: right; }
+  .par { display: inline-flex; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--ce-3, #4a3a30); }
   .par button { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; padding: 0; border: 0; background: none; cursor: pointer; }
   .par button[aria-disabled='true'] { cursor: default; }
   .par svg { width: 0.85rem; height: 1rem; overflow: visible; }
-  .llama path { fill: none; stroke: rgb(255 150 90 / 0.6); stroke-width: 0.9; stroke-linejoin: round; }
-  .llama[aria-checked='true'] { background: rgb(255 120 50 / 0.14); }
-  .llama[aria-checked='true'] path { fill: #ff8a3d; stroke: #ffe0a8; }
-  .cristal path { fill: none; stroke: rgb(159 227 245 / 0.6); stroke-width: 0.9; stroke-linejoin: round; }
-  .cristal[aria-checked='true'] { background: rgb(120 210 245 / 0.14); }
-  .cristal[aria-checked='true'] path { fill: #9fe3f5; stroke: #e8fbff; }
-  .cristal[aria-disabled='true']:not([aria-checked='true']) path { stroke: rgb(159 227 245 / 0.25); stroke-dasharray: 1.5 1.5; }
-  .par button:focus-visible { outline: 2px solid #ffd9b0; outline-offset: -2px; }
+  .llama path { fill: none; stroke: color-mix(in srgb, var(--br-7, #ff965a) 60%, transparent); stroke-width: 0.9; stroke-linejoin: round; }
+  .llama[aria-checked='true'] { background: color-mix(in srgb, var(--br-7, #ff7832) 14%, transparent); }
+  .llama[aria-checked='true'] path { fill: var(--br-7, #ff8a3d); stroke: var(--ce-9, #ffe0a8); }
+  .cristal path { fill: none; stroke: color-mix(in srgb, var(--fr-9, #9fe3f5) 60%, transparent); stroke-width: 0.9; stroke-linejoin: round; }
+  .cristal[aria-checked='true'] { background: color-mix(in srgb, var(--fr-8, #78d2f5) 14%, transparent); }
+  .cristal[aria-checked='true'] path { fill: var(--fr-9, #9fe3f5); stroke: var(--fr-10, #e8fbff); }
+  .cristal[aria-disabled='true']:not([aria-checked='true']) path { stroke: color-mix(in srgb, var(--fr-9, #9fe3f5) 25%, transparent); stroke-dasharray: 1.5 1.5; }
+  .par button:focus-visible { outline: 2px solid var(--ce-9, #ffd9b0); outline-offset: -2px; }
 </style>

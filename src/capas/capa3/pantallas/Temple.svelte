@@ -74,43 +74,43 @@
 
 <style>
   /* Fuego y hielo: la brasa del Motor para Calentar, el hielo de la Cristalización para Enfriar. */
-  .temple, .chico { --brasa: #ff8a3d; --frio: #a8e4ff; }
+  .temple, .chico { --brasa: var(--br-7, #ff8a3d); --frio: var(--fr-9, #a8e4ff); }
   svg { width: 1.1rem; height: 1.1rem; flex: none; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
 
   .temple { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0.4rem 1.25rem; min-width: 0; }
-  .modos { display: flex; border: 1px solid rgb(255 220 190 / 0.18); }
+  .modos { display: flex; border: 1px solid color-mix(in srgb, var(--ce-9, #ffdcbe) 18%, transparent); }
   .modos button {
     display: inline-flex; align-items: center; gap: 0.45rem; min-height: 2.75rem; padding: 0 1rem; border: 0;
-    background: rgb(0 0 0 / 0.35); color: #b9a597; font: inherit; font-size: 1rem; font-weight: 600; cursor: pointer;
+    background: rgb(0 0 0 / 0.35); color: var(--ce-7, #b9a597); font: inherit; font-size: 1rem; font-weight: 600; cursor: pointer;
     transition: background-color 0.2s, color 0.2s, box-shadow 0.2s;
   }
-  .modos button + button { border-left: 1px solid rgb(255 220 190 / 0.18); }
-  .modos .cal[aria-checked='true'] { color: #fff3e6; background: linear-gradient(#a8380f, #5c1a07); box-shadow: inset 0 0 0 1px var(--brasa), 0 0 14px rgb(255 106 42 / 0.35); }
-  .modos .enf[aria-checked='true'] { color: #062033; background: linear-gradient(#d8f4ff, #7cc8ec); box-shadow: inset 0 0 0 1px #e8f9ff, 0 0 14px rgb(140 210 255 / 0.4); }
+  .modos button + button { border-left: 1px solid color-mix(in srgb, var(--ce-9, #ffdcbe) 18%, transparent); }
+  .modos .cal[aria-checked='true'] { color: var(--ce-10, #fff3e6); background: linear-gradient(var(--br-4, #a8380f), var(--br-2, #5c1a07)); box-shadow: inset 0 0 0 1px var(--brasa), 0 0 14px color-mix(in srgb, var(--br-6, #ff6a2a) 35%, transparent); }
+  .modos .enf[aria-checked='true'] { color: var(--fr-1, #062033); background: linear-gradient(var(--fr-9, #d8f4ff), var(--fr-8, #7cc8ec)); box-shadow: inset 0 0 0 1px var(--fr-10, #e8f9ff), 0 0 14px color-mix(in srgb, var(--fr-8, #8cd2ff) 40%, transparent); }
   .modos button:disabled { opacity: 0.45; cursor: not-allowed; }
-  .modos button:focus-visible { outline: 2px solid #ffd9b0; outline-offset: -3px; }
+  .modos button:focus-visible { outline: 2px solid var(--ce-9, #ffd9b0); outline-offset: -3px; }
 
   .ciclo { display: grid; gap: 0.3rem; min-width: 0; }
-  p { margin: 0; font-size: 0.8125rem; color: #b9a597; line-height: 1.35; }
-  .nota { color: #8f7d71; }
+  p { margin: 0; font-size: 0.8125rem; color: var(--ce-7, #b9a597); line-height: 1.35; }
+  .nota { color: var(--ce-5, #8f7d71); }
   /* El medidor del ciclo: de 300 K a la de equilibrio; marcas del 30 % y del 70 %, el pico (▲ arriba) y el valle (▼ abajo). */
   .barra { position: relative; height: 0.5rem; margin: 0.45rem 0; background: rgb(255 255 255 / 0.07); }
   .lleno {
     position: absolute; inset: 0 auto 0 0; width: calc(var(--p) * 100%); min-width: 2px;
-    background: linear-gradient(to right, #6e1206, #ff5a1f 60%, #ffd08a); box-shadow: 0 0 6px #ff5a1f; transition: width 0.3s linear;
+    background: linear-gradient(to right, var(--br-2, #6e1206), var(--br-6, #ff5a1f) 60%, var(--br-9, #ffd08a)); box-shadow: 0 0 6px var(--br-6, #ff5a1f); transition: width 0.3s linear;
   }
-  .frio .lleno { background: linear-gradient(to right, #1e5a7a, #7cc8ec 60%, #e8f9ff); box-shadow: 0 0 6px #7cc8ec; }
-  .marca, .umbral { position: absolute; top: -0.2rem; bottom: -0.2rem; left: calc(var(--p) * 100%); width: 1px; background: rgb(255 240 225 / 0.55); }
+  .frio .lleno { background: linear-gradient(to right, var(--fr-4, #1e5a7a), var(--fr-8, #7cc8ec) 60%, var(--fr-10, #e8f9ff)); box-shadow: 0 0 6px var(--fr-8, #7cc8ec); }
+  .marca, .umbral { position: absolute; top: -0.2rem; bottom: -0.2rem; left: calc(var(--p) * 100%); width: 1px; background: color-mix(in srgb, var(--ce-10, #fff0e1) 55%, transparent); }
   .umbral { background: none; border-left: 1px dashed var(--frio); }
   .pico, .valle { position: absolute; left: calc(var(--p) * 100%); width: 0; height: 0; border: 0.3rem solid transparent; translate: -50% 0; transition: left 0.3s linear; }
-  .pico { bottom: 100%; border-top-color: #ffd08a; border-bottom: 0; }
+  .pico { bottom: 100%; border-top-color: var(--br-9, #ffd08a); border-bottom: 0; }
   .valle { top: 100%; border-bottom-color: var(--frio); border-top: 0; }
 
   .chico {
-    display: inline-flex; align-items: center; gap: 0.35rem; min-height: 2.25rem; padding: 0 0.7rem; border: 1px solid rgb(255 138 61 / 0.55);
-    background: rgb(40 14 6 / 0.6); color: #ffd9b0; font: inherit; font-size: 0.8125rem; font-weight: 600; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 0.35rem; min-height: 2.25rem; padding: 0 0.7rem; border: 1px solid color-mix(in srgb, var(--br-7, #ff8a3d) 55%, transparent);
+    background: color-mix(in srgb, var(--ce-1, #280e06) 60%, transparent); color: var(--ce-9, #ffd9b0); font: inherit; font-size: 0.8125rem; font-weight: 600; cursor: pointer;
   }
-  .chico.frio { border-color: rgb(168 228 255 / 0.6); background: rgb(8 30 46 / 0.6); color: var(--frio); }
+  .chico.frio { border-color: color-mix(in srgb, var(--fr-9, #a8e4ff) 60%, transparent); background: color-mix(in srgb, var(--fr-1, #081e2e) 60%, transparent); color: var(--frio); }
   .chico:disabled { opacity: 0.45; cursor: not-allowed; }
   .chico:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 

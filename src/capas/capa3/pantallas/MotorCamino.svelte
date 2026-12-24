@@ -35,22 +35,22 @@
 <style>
   .camino { display: grid; gap: 0.35rem; min-width: 0; }
   header { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
-  .falta { font-size: 0.75rem; color: #b9a597; }
+  .falta { font-size: 0.75rem; color: var(--ce-7, #b9a597); }
   /* El tubo: vidrio oscuro con el mercurio de brasa adentro. */
-  .tubo { position: relative; height: 0.55rem; margin: 0.15rem 0 2.1rem; border-radius: 0.3rem; background: #120d0b; box-shadow: inset 0 0 0 1px #3a2e27, inset 0 1px 2px rgb(0 0 0 / 0.8); }
+  .tubo { position: relative; height: 0.55rem; margin: 0.15rem 0 2.1rem; border-radius: 0.3rem; background: #120d0b; box-shadow: inset 0 0 0 1px var(--ce-2, #3a2e27), inset 0 1px 2px rgb(0 0 0 / 0.8); }
   .tubo i { position: absolute; }
-  .lleno { inset: 0 auto 0 0; width: calc(var(--max) * 100%); min-width: 0.3rem; border-radius: 0.3rem; background: linear-gradient(90deg, #6e1206, #ff5a1f 55%, #ffd08a); box-shadow: 0 0 8px rgb(255 90 31 / 0.55); }
-  .act { left: calc(var(--act) * 100%); width: 2px; margin-left: -1px; top: -0.2rem; bottom: -0.2rem; background: #fff3e0; }
-  .eq { left: calc(var(--eq) * 100%); width: 0; top: -0.35rem; bottom: -0.35rem; border-left: 1px dashed #ffb27a; }
+  .lleno { inset: 0 auto 0 0; width: calc(var(--max) * 100%); min-width: 0.3rem; border-radius: 0.3rem; background: linear-gradient(90deg, var(--br-2, #6e1206), var(--br-6, #ff5a1f) 55%, var(--br-9, #ffd08a)); box-shadow: 0 0 8px color-mix(in srgb, var(--br-6, #ff5a1f) 55%, transparent); }
+  .act { left: calc(var(--act) * 100%); width: 2px; margin-left: -1px; top: -0.2rem; bottom: -0.2rem; background: var(--ce-10, #fff3e0); }
+  .eq { left: calc(var(--eq) * 100%); width: 0; top: -0.35rem; bottom: -0.35rem; border-left: 1px dashed var(--br-8, #ffb27a); }
   /* Las marcas grabadas debajo del tubo; las ya pasadas, en brasa. */
   .marca { position: absolute; top: 100%; left: calc(var(--p) * 100%); translate: -50% 0; display: grid; justify-items: center; }
   .marca.fin { translate: -100% 0; justify-items: end; }
-  .marca b { width: 1px; height: 0.35rem; background: #5a4a40; }
-  .marca small { margin-top: 0.1rem; font-size: 0.6875rem; line-height: 1.15; text-align: center; color: #7d6a5e; white-space: nowrap; }
+  .marca b { width: 1px; height: 0.35rem; background: var(--ce-3, #5a4a40); }
+  .marca small { margin-top: 0.1rem; font-size: 0.6875rem; line-height: 1.15; text-align: center; color: var(--ce-5, #7d6a5e); white-space: nowrap; }
   .marca.fin small { text-align: right; }
-  .marca.paso b { background: #ffb27a; }
-  .marca.paso small { color: #ffb27a; }
-  p { margin: 0; font-size: 0.75rem; color: #8f7d71; }
+  .marca.paso b { background: var(--br-8, #ffb27a); }
+  .marca.paso small { color: var(--br-8, #ffb27a); }
+  p { margin: 0; font-size: 0.75rem; color: var(--ce-5, #8f7d71); }
   /* Celular: las marcas no entran en una fila; una sí y una no bajan un renglón. */
   @media (orientation: portrait) and (max-width: 1100px) {
     .tubo { margin-bottom: 3.6rem; }

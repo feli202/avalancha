@@ -2,7 +2,7 @@
 import Decimal from 'break_infinity.js'
 import { describe, expect, it } from 'vitest'
 import {
-  CFG4, autoDisponible, avanzarNucleo, colapsar, comprarElemento, elementoListo, estadoInicial, fundir, fusionando, infinito, memoria, puedeAbrir, puedeComprarElemento, tNucleoRecord, tReq, tick, type State,
+  CFG4, compresionNucleo, autoDisponible, avanzarNucleo, colapsar, comprarElemento, elementoListo, estadoInicial, fundir, fusionando, infinito, memoria, puedeAbrir, puedeComprarElemento, tNucleoRecord, tReq, tick, type State,
 } from '../src/core'
 import { deserializar, serializar, type Partida } from '../src/guardado/guardado'
 
@@ -44,9 +44,9 @@ describe('el Núcleo en la partida', () => {
     expect(tNucleoRecord(s)).toBeGreaterThanOrEqual(6000)
     expect(avanzarNucleo(s, 60).estrella.fusion).toBeGreaterThan(s.estrella.fusion)
   })
-  it('con los 26 el Núcleo para', () => { const s = con({ elementos: 26, tRecord: 1e9 }); expect(avanzarNucleo(s, 1e9)).toBe(s) })
+  it('con los 26 el Núcleo para', () => { const s = con({ elementos: 26, tRecord: 1e9, tVuelta: 1e9 }); expect(avanzarNucleo(s, 1e9)).toBe(s) })
   it('Nitrógeno y Neón también valen después de fundir; Aluminio deja el Vidrio y la Óptica', () => {
-    const base = con({ elementos: 13 }, { cristalesTotales: new Decimal('1e320'), fuego: { ...i0.fuego, tMax: 9000, vidrio: new Decimal('1e20'), optica: { ...i0.fuego.optica, lupa: 3 } } })
+    const base = con({ elementos: 13 }, { cristalesTotales: new Decimal('1e320'), fuego: { ...i0.fuego, tAct: 9000, tMax: 9000, vidrio: new Decimal('1e20'), optica: { ...i0.fuego.optica, lupa: 3 } } })
     const f = fundir(base), c = colapsar(base), sin = colapsar({ ...base, estrella: { ...base.estrella, elementos: 12 } })
     for (const t of [f, c]) { expect(Object.values(t.red).every((n) => n === 4)).toBe(true); expect(t.defectos.completos.length).toBe(8); expect(puedeAbrir(t)).toBe(false) }
     expect([c.fuego.vidrio.toString(), c.fuego.optica.lupa, c.fuego.brasas]).toEqual(['100000000000000000000', 3, 0])
@@ -57,10 +57,10 @@ describe('el Núcleo en la partida', () => {
 describe('guardado', () => {
   it('una partida beta de antes del Núcleo recibe el Hidrógeno y la mínima de su último Colapso', () => {
     const d = JSON.parse(serializar(guardar(con({ colapsos: 3, masa: 40, masaTotal: 310 }))))
-    for (const k of ['elementos', 'fusion', 'tRecord']) delete d.estado.estrella[k]
+    for (const k of ['elementos', 'fusion', 'tRecord', 'tVuelta', 'neb', 'nebulosa', 'telescopio', 'estelar', 'tipo', 'tipoProximo', 'brasasAntes']) delete d.estado.estrella[k]
     delete d.estado.automat.colapso
     const s = deserializar(JSON.stringify(d)).estado
-    expect(s.estrella).toEqual({ encendida: true, colapsos: 3, masa: 40, masaTotal: 310, elementos: 0, fusion: 0, tRecord: tReq(3) })
+    expect(s.estrella).toEqual({ ...i0.estrella, encendida: true, colapsos: 3, masa: 40, masaTotal: 310, tRecord: tReq(3), tVuelta: 300 * compresionNucleo(s) })
     expect(s.automat.colapso).toEqual(i0.automat.colapso)
     expect(tick(s, 1).estrella.elementos).toBe(1)
   })

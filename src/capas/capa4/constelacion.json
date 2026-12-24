@@ -1,0 +1,35 @@
+{
+ "_fuente": "Wikidata, CC0 1.0: ascension recta P6257, declinacion P6258 (grados, J2000) y magnitud aparente en banda V P1215 (P1227 = Q4892529). Consultado el 2026-12-24. Controlado contra el Bright Star Catalogue de Yale (no copiado): las 25 difieren menos de 0,1. Como se eligieron: docs/capa4/arte.md.",
+ "centro": [
+  85.03,
+  8.92
+ ],
+ "grados_por_paso": 14.25,
+ "estrellas": {
+  "memoria": { "es": "Betelgeuse", "en": "Betelgeuse", "bayer": "α Orionis", "q": "Q12124", "ra": 88.7929, "dec": 7.4071, "v": 0.42 },
+  "eco": { "es": "Elnath", "en": "Elnath", "bayer": "β Tauri", "q": "Q13508", "ra": 81.573, "dec": 28.6075, "v": 1.65 },
+  "sedimentacion": { "es": "Tabit", "en": "Tabit", "bayer": "π³ Orionis", "q": "Q14216", "ra": 72.46, "dec": 6.9613, "v": 3.19 },
+  "estratos": { "es": "Rigel", "en": "Rigel", "bayer": "β Orionis", "q": "Q12126", "ra": 78.6345, "dec": -8.2016, "v": 0.13 },
+  "defectos": { "es": "Alzirr", "en": "Alzirr", "bayer": "ξ Geminorum", "q": "Q450766", "ra": 101.3224, "dec": 12.8956, "v": 3.36 },
+  "ruptura": { "es": "Mahasim", "en": "Mahasim", "bayer": "θ Aurigae", "q": "Q13227", "ra": 89.9303, "dec": 37.2126, "v": 2.62 },
+  "compactacion": { "es": "", "en": "", "bayer": "5 Tauri", "q": "Q2604111", "ra": 52.7182, "dec": 12.9367, "v": 4.1 },
+  "presion": { "es": "Arneb", "en": "Arneb", "bayer": "α Leporis", "q": "Q693059", "ra": 83.1826, "dec": -17.8223, "v": 2.57 },
+  "engarces": { "es": "Proción", "en": "Procyon", "bayer": "α Canis Minoris", "q": "Q13034", "ra": 114.8255, "dec": 5.225, "v": 0.37 },
+  "cascada_plus": { "es": "Aldebarán", "en": "Aldebaran", "bayer": "α Tauri", "q": "Q12170", "ra": 68.9802, "dec": 16.5093, "v": 0.86 },
+  "mutacion_plus": { "es": "", "en": "", "bayer": "ν Eridani", "q": "Q5174751", "ra": 69.0798, "dec": -3.3525, "v": 3.93 },
+  "inercia": { "es": "", "en": "", "bayer": "γ Monocerotis", "q": "Q2403466", "ra": 93.7139, "dec": -6.2748, "v": 3.96 },
+  "cristalografia": { "es": "Tejat", "en": "Tejat", "bayer": "μ Geminorum", "q": "Q66497320", "ra": 95.7401, "dec": 22.5136, "v": 2.87 },
+  "eco2": { "es": "Capella", "en": "Capella", "bayer": "α Aurigae", "q": "Q12970", "ra": 79.1723, "dec": 45.998, "v": 0.08 },
+  "germen": { "es": "", "en": "", "bayer": "ε Persei", "q": "Q13808", "ra": 59.4635, "dec": 40.0102, "v": 2.89 },
+  "frio": { "es": "Alcíone", "en": "Alcyone", "bayer": "η Tauri", "q": "Q13425", "ra": 56.8712, "dec": 24.1051, "v": 2.87 },
+  "compactacion2": { "es": "Menkar", "en": "Menkar", "bayer": "α Ceti", "q": "Q13173", "ra": 45.5699, "dec": 4.0897, "v": 2.53 },
+  "sedimento2": { "es": "Rana", "en": "Rana", "bayer": "δ Eridani", "q": "Q1146399", "ra": 55.8121, "dec": -9.7634, "v": 3.54 },
+  "capilaridad": { "es": "", "en": "", "bayer": "54 Eridani", "q": "Q4640474", "ra": 70.1105, "dec": -19.6715, "v": 4.3 },
+  "abismo": { "es": "Phact", "en": "Phact", "bayer": "α Columbae", "q": "Q15709", "ra": 84.9123, "dec": -34.0741, "v": 2.65 },
+  "defectos2": { "es": "Sirio", "en": "Sirius", "bayer": "α Canis Majoris", "q": "Q13415844", "ra": 101.2872, "dec": -16.7161, "v": -1.46 },
+  "engarces2": { "es": "", "en": "", "bayer": "α Monocerotis", "q": "Q1509776", "ra": 115.3114, "dec": -9.5512, "v": 3.93 },
+  "cristalografia2": { "es": "", "en": "", "bayer": "δ Hydrae", "q": "Q3021924", "ra": 129.414, "dec": 5.7038, "v": 4.13 },
+  "deshielo": { "es": "Pólux", "en": "Pollux", "bayer": "β Geminorum", "q": "Q13028", "ra": 116.329, "dec": 28.0262, "v": 1.14 },
+  "ruptura2": { "es": "", "en": "", "bayer": "θ Geminorum", "q": "Q1152861", "ra": 103.1972, "dec": 33.9613, "v": 3.6 }
+ }
+}

@@ -60,7 +60,7 @@
   .barra i { position: relative; display: block; height: 3px; background: rgb(255 255 255 / 0.08); }
   .barra i::after {
     content: ''; position: absolute; inset: 0 auto 0 0; width: calc(var(--p) * 100%); min-width: 3px;
-    background: linear-gradient(to right, #6e1206, #ff5a1f 60%, #ffd08a); box-shadow: 0 0 6px #ff5a1f; transition: width 0.6s ease-out;
+    background: linear-gradient(to right, var(--br-2, #6e1206), var(--br-6, #ff5a1f) 60%, var(--br-9, #ffd08a)); box-shadow: 0 0 6px var(--br-6, #ff5a1f); transition: width 0.6s ease-out;
   }
   .barra span { font-size: 0.75rem; color: var(--ceniza); }
 
@@ -69,23 +69,23 @@
   li { position: relative; display: grid; grid-template-columns: 2.75rem minmax(0, 1fr); align-items: center; gap: 0.75rem; padding: 0.4rem 0; }
   /* El tramo del riel que baja de cada peldaño al siguiente: encendido hasta donde se llegó. */
   li::before, li::after { content: ''; position: absolute; left: calc(1.375rem - 1px); top: calc(50% + 0.9rem); width: 2px; height: calc(100% - 1.8rem); }
-  li::before { background: rgb(255 220 190 / 0.1); }
-  li::after { height: calc((100% - 1.8rem) * var(--p)); background: linear-gradient(#ffb067, #ff5a1f); box-shadow: 0 0 4px #ff5a1f; transition: height 0.6s ease-out; }
+  li::before { background: color-mix(in srgb, var(--ce-9, #ffdcbe) 10%, transparent); }
+  li::after { height: calc((100% - 1.8rem) * var(--p)); background: linear-gradient(var(--br-8, #ffb067), var(--br-6, #ff5a1f)); box-shadow: 0 0 4px var(--br-6, #ff5a1f); transition: height 0.6s ease-out; }
   li:last-child::before, li:last-child::after { display: none; }
   .peldano {
     display: grid; place-items: center; width: 2.75rem; height: 1.8rem; font-size: 0.8125rem; font-weight: 600;
-    color: #6f625a; background: #120e0c; border: 1px solid #3b302a; clip-path: polygon(10% 0, 90% 0, 100% 50%, 90% 100%, 10% 100%, 0 50%);
+    color: var(--ce-4, #6f625a); background: #120e0c; border: 1px solid var(--ce-2, #3b302a); clip-path: polygon(10% 0, 90% 0, 100% 50%, 90% 100%, 10% 100%, 0 50%);
   }
-  .que { font-size: 0.875rem; line-height: 1.35; color: #8c7d73; }
-  .que small { display: block; font-size: 0.75rem; color: #6f625a; }
+  .que { font-size: 0.875rem; line-height: 1.35; color: var(--ce-5, #8c7d73); }
+  .que small { display: block; font-size: 0.75rem; color: var(--ce-4, #6f625a); }
   /* Ganado: la piedra encendida. */
-  .si .peldano { color: #2a110a; background: linear-gradient(#ffd08a, #ff7a2e); border-color: #ff9a55; }
-  .si .que { color: #f3e6dc; }
+  .si .peldano { color: var(--ce-1, #2a110a); background: linear-gradient(var(--br-9, #ffd08a), var(--br-7, #ff7a2e)); border-color: var(--br-7, #ff9a55); }
+  .si .que { color: var(--ce-9, #f3e6dc); }
   /* El próximo: un poco de calor detrás y la marca. */
-  .es { background: linear-gradient(to right, rgb(255 120 40 / 0.1), transparent 85%); }
-  .es .peldano { color: #ffb27a; border-color: rgb(255 138 61 / 0.7); }
-  .es .que { color: #ffd9b0; }
-  .marca { display: inline-block; margin-left: 0.4rem; padding: 0 0.35rem; font-size: 0.6875rem; font-weight: 600; color: #2a110a; background: #ff8a3d; vertical-align: 0.1em; }
+  .es { background: linear-gradient(to right, color-mix(in srgb, var(--br-7, #ff7828) 10%, transparent), transparent 85%); }
+  .es .peldano { color: var(--br-8, #ffb27a); border-color: color-mix(in srgb, var(--br-7, #ff8a3d) 70%, transparent); }
+  .es .que { color: var(--ce-9, #ffd9b0); }
+  .marca { display: inline-block; margin-left: 0.4rem; padding: 0 0.35rem; font-size: 0.6875rem; font-weight: 600; color: var(--ce-1, #2a110a); background: var(--br-7, #ff8a3d); vertical-align: 0.1em; }
 
   /* 1366×768 y más bajo: los peldaños más juntos, para que la escalera entre sin scroll. */
   @media (orientation: landscape) and (max-height: 800px) { li { padding-block: 0.2rem; } .que { line-height: 1.25; } }

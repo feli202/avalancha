@@ -52,8 +52,8 @@
   .fino2 { stroke-width: 1.1; }
   .trazo .color { stroke: none; }
   /* Escarcha: el emblema en blanco frío, con un halo del color del nivel que lo despega de la pila. */
-  .con-halo .trazo { stroke: #eaf6ff; stroke-width: 1.7; }
-  .con-halo .trazo .lleno { fill: #eaf6ff; }
+  .con-halo .trazo { stroke: var(--fr-10, #eaf6ff); stroke-width: 1.7; }
+  .con-halo .trazo .lleno { fill: var(--fr-10, #eaf6ff); }
   .halo { stroke: var(--halo); stroke-width: 4; opacity: 0.6; }
   .halo .lleno { fill: var(--halo); stroke: var(--halo); stroke-width: 1.8; }
   .halo .fino { opacity: 0.35; }

@@ -6,6 +6,7 @@
   import { ajustes, quieto } from './ajustes.svelte'
   import { formato } from './formato'
   import { hayCartel, juego } from './juego.svelte'
+  import { enCielo, nombrePiel } from './cielo.svelte'
   import Nevada from './Nevada.svelte'
   import Escarcha from '../capas/capa2/pantallas/Escarcha.svelte'
   import Defectos from '../capas/capa2/pantallas/Defectos.svelte'
@@ -29,7 +30,7 @@
   import Entrada from '../capas/capa4/pantallas/Entrada.svelte'
   import { css, cuerpoNegro } from '../capas/capa4/render/color'
   import { esBeta } from '../guardado/guardado'
-  import { CFG3, cristalesPorSegundo, etapaMotor, hitoCristales, ignicion, puedeColapsar, puedeComprarElemento, relicarioResumen, tNucleo } from '../core'
+  import { CFG3, cristalesPorSegundo, etapaMotor, hitoCristales, horizonteX, ignicion, puedeColapsar, puedeComprarElemento, relicarioResumen, tNucleo } from '../core'
 
   const PANTALLAS = ['relicario', 'red', 'estratos', 'defectos', 'escarcha']
   const s = $derived(juego.s)
@@ -71,7 +72,7 @@
 <!-- Un cristal de hielo: prisma hexagonal con caras de distinta luz y un destello frío. -->
 {#snippet cristal(clase: string)}
   <svg class="gema-icono {clase}" viewBox="-12 -12 24 24" aria-hidden="true">
-    <path d="M0-11 5.5-6V6L0 11-5.5 6V-6Z" fill="#0f3a4d" />
+    <path d="M0-11 5.5-6V6L0 11-5.5 6V-6Z" fill="var(--fr-2, #0f3a4d)" />
     <path d="M0-11-5.5-6V6L0 11Z" fill="var(--hielo)" opacity="0.35" />
     <path d="M0-11 5.5-6V6L0 11Z" fill="var(--hielo)" opacity="0.7" />
     <path d="M0-11 5.5-6 0-3.5-5.5-6Z" fill="var(--escarcha)" opacity="0.85" />
@@ -84,9 +85,9 @@
   <div class="capa2" class:quieto={quieto()} class:calma={ajustes.calma} inert={hayCartel() || cineCapa4}>
     {#if juego.capa === 'cristalizacion'}
       <main class="cristalizacion" class:llega={!juego.vistos.cristales} class:fija={juego.vistos.cristales}>
-        <Nevada />
+        {#if !enCielo()}<Nevada />{/if}
         <dl class="contadores num">
-          <div class="principal" data-guia="c2_cristales">{@render cristal('emblema')}<div><dt>{txt.cristal.cristales}</dt><dd class="cristales">{formato(s.cristales)}</dd>{#if hitoCristales(s)}<small class="porSeg" title={txt.cristal.porSegundoQue}>{txt.cristal.porSegundo(formato(cristalesPorSegundo(s)))}</small>{/if}</div></div>
+          <div class="principal" data-guia="c2_cristales">{@render cristal('emblema')}<div><dt>{txt.cristal.cristales}</dt><dd class="cristales">{formato(s.cristales)}</dd>{#if hitoCristales(s) || horizonteX(s) > 0}<small class="porSeg" title={txt.cristal.porSegundoQue}>{txt.cristal.porSegundo(formato(cristalesPorSegundo(s)))}</small>{/if}</div></div>
           <div><dt>{txt.cristal.totales}</dt><dd>{formato(s.cristalesTotales)}</dd></div>
           <div><dt>{txt.energia} · {txt.capas.arena}</dt><dd>{formato(s.energia)}</dd></div>
           {#if s.escarcha.abierta}<div class="esquirlas"><dt>{txt.cristal.esquirlas}</dt><dd>{formato(s.escarcha.esquirlas)}</dd></div>{/if}
@@ -95,7 +96,7 @@
           <div class="barra" class:con-tira={motor}>
           <nav class="sistemas pestanas-hielo" aria-label={txt.cristal.sistemas}>
             {#each PANTALLAS as p}
-              <button data-guia="c2_{p}" aria-current={juego.pantalla === p ? 'page' : undefined} onclick={() => (juego.pantalla = p)}><svg viewBox="-8 -8 16 16" aria-hidden="true"><path d={ICONOS[p]} /></svg><span class="nombre">{txt.cristal.pantallas[p]}</span>{#if p === 'relicario' && hayOferta}<i class="punto" title={txt.cristal.relicario.hay}></i>{/if}</button>
+              <button data-guia="c2_{p}" aria-current={juego.pantalla === p ? 'page' : undefined} onclick={() => (juego.pantalla = p)}><svg viewBox="-8 -8 16 16" aria-hidden="true"><path d={ICONOS[p]} /></svg><span class="nombre">{nombrePiel(p, txt.cristal.pantallas[p])}</span>{#if p === 'relicario' && hayOferta}<i class="punto" title={txt.cristal.relicario.hay}></i>{/if}</button>
             {/each}
           </nav>
           <!-- Limpieza de la Capa 3: de dónde viene y a dónde va lo de cada pantalla (beta, con fuego). -->
@@ -163,7 +164,7 @@
         <span class="icono"><svg viewBox="-12 -12 24 24" aria-hidden="true">
           <!-- Una mini pila de arena en píxeles, como el logo: más clara arriba, dos granos cayendo. -->
           {#each [[-1.3, -2.8, 1], [1.7, -2.8, 0.7], [-2.8, 0.2, 0.9], [0.2, 0.2, 1], [3.2, 0.2, 0.75], [-5.8, 3.2, 0.7], [-2.8, 3.2, 0.85], [0.2, 3.2, 0.65], [3.2, 3.2, 0.9], [6.2, 3.2, 0.6], [-8.8, 6.2, 0.55], [-5.8, 6.2, 0.75], [-2.8, 6.2, 0.6], [0.2, 6.2, 0.8], [3.2, 6.2, 0.55], [6.2, 6.2, 0.7], [9.2, 6.2, 0.5]] as [x, y, o]}
-            <rect {x} {y} width="2.6" height="2.6" fill="var(--ambar)" opacity={o} />
+            <rect {x} {y} width="2.6" height="2.6" fill="var(--acento, var(--ambar))" opacity={o} />
           {/each}
         </svg><!-- Los dos granos que caen, afuera del SVG (que tiene filter): animados con transform y opacidad se componen solos;
           adentro, cada cuadro repintaba y refiltraba el ícono. Posición y tamaño en unidades del viewBox (--u). -->
@@ -179,11 +180,11 @@
         <!-- Capa 3, fase 4: el Motor de Brasas. Una brasa: carbón con el núcleo encendido y vetas oscuras. -->
         <button class="motor" aria-current={juego.capa === 'motor' ? 'page' : undefined} onclick={() => (juego.capa = 'motor')}>
           <svg viewBox="-12 -12 24 24" aria-hidden="true">
-            <defs><radialGradient id="capa-brasa" cx="0.45" cy="0.6" r="0.6"><stop offset="0" stop-color="#ffe2a0" /><stop offset="0.45" stop-color="#ff7a2e" /><stop offset="1" stop-color="#7a1c08" /></radialGradient></defs>
-            <path d="M-8.5 3.5-6.5-4-1-8.5 5.5-6.5 9-0.5 7 6.5 0.5 9.5-6 8Z" fill="url(#capa-brasa)" stroke="#2a110a" stroke-width="0.9" stroke-linejoin="round" />
-            <path d="M-4.5-3.5-0.5-0.5 4-2.5M-0.5-0.5-1 4.5 3.5 6.5M-1 4.5-5.5 3.5" fill="none" stroke="#3a1408" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" opacity="0.75" />
+            <defs><radialGradient id="capa-brasa" cx="0.45" cy="0.6" r="0.6"><stop offset="0" stop-color="var(--ce-9, #ffe2a0)" /><stop offset="0.45" stop-color="var(--br-7, #ff7a2e)" /><stop offset="1" stop-color="var(--br-3, #7a1c08)" /></radialGradient></defs>
+            <path d="M-8.5 3.5-6.5-4-1-8.5 5.5-6.5 9-0.5 7 6.5 0.5 9.5-6 8Z" fill="url(#capa-brasa)" stroke="var(--ce-1, #2a110a)" stroke-width="0.9" stroke-linejoin="round" />
+            <path d="M-4.5-3.5-0.5-0.5 4-2.5M-0.5-0.5-1 4.5 3.5 6.5M-1 4.5-5.5 3.5" fill="none" stroke="var(--ce-1, #3a1408)" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" opacity="0.75" />
           </svg>
-          <span>{txt.capas.motor}</span>
+          <span>{nombrePiel('motor', txt.capas.motor)}</span>
         </button>
       {/if}
       {#if s.estrella.encendida}
@@ -232,18 +233,18 @@
     mask: linear-gradient(transparent, #000 1.5rem, #000 calc(100% - 1.5rem), transparent);
   }
   .capas button {
-    --c: var(--ambar);
+    --c: var(--acento, var(--ambar));
     position: relative; display: grid; justify-items: center; align-content: center; gap: 0.3rem; width: 5rem; min-height: 4.5rem; padding: 0.5rem 0.25rem;
     border: 0; background: none; color: var(--apagado); font: inherit; font-size: 0.6875rem; line-height: 1.1; text-align: center; cursor: var(--mano, pointer);
     transition: color 0.3s;
   }
   .capas .cristal { --c: var(--hielo); }
   .capas .auto { --c: var(--tinta); }
-  .capas .motor { --c: #ff8a3d; }
+  .capas .motor { --c: var(--br-7, #ff8a3d); }
   .capas .capa4 { --c: #d8ccff; }
   .capas { transition: opacity 1s; }
   .capas.escondida { opacity: 0; }
-  .capas .brasa { filter: drop-shadow(0 0 1.5px #ff5a1f); animation: brasa 4.5s ease-in-out infinite alternate; }
+  .capas .brasa { filter: drop-shadow(0 0 1.5px var(--br-6, #ff5a1f)); animation: brasa 4.5s ease-in-out infinite alternate; }
   @keyframes brasa { from { opacity: 0.35; } to { opacity: 0.95; } }
   .quieto .capas .brasa { animation: none; opacity: 0.7; }
   .capas .capa4 svg { filter: none; opacity: 1; }
@@ -271,9 +272,9 @@
   .capas [aria-current] .granos, .capas button:hover .granos { opacity: 1; }
   .capas .grano {
     position: absolute; left: calc(var(--x) * 1em); top: calc(var(--y) * 1em); width: calc(var(--l) * 1em); height: calc(var(--l) * 1em);
-    background: var(--ambar); animation: grano 3.2s ease-in infinite;
+    background: var(--acento, var(--ambar)); animation: grano 3.2s ease-in infinite;
   }
-  .capas .grano.tenue { background: color-mix(in srgb, var(--ambar) 60%, transparent); }
+  .capas .grano.tenue { background: color-mix(in srgb, var(--acento, var(--ambar)) 60%, transparent); }
   .capas .grano + .grano { animation-delay: 1.4s; }
   .capas .destello { opacity: 0; }
   .capas [aria-current] .destello { animation: destello 5s ease-in-out infinite; }
@@ -288,18 +289,18 @@
     position: fixed; inset: 0; z-index: 4; display: grid; place-content: center; justify-items: center; gap: 0.75rem;
     padding: 2rem 2rem 2rem 7rem; overflow: hidden; color: var(--escarcha); text-align: center; animation: entrar 1.2s ease-out;
     background:
-      radial-gradient(70% 45% at 50% 105%, rgb(255 96 32 / 0.22), transparent 70%),
-      radial-gradient(40% 30% at 30% 100%, rgb(255 60 30 / 0.12), transparent 70%),
-      radial-gradient(45% 35% at 72% 100%, rgb(255 150 60 / 0.1), transparent 70%),
+      radial-gradient(70% 45% at 50% 105%, color-mix(in srgb, var(--br-6, #ff6020) 22%, transparent), transparent 70%),
+      radial-gradient(40% 30% at 30% 100%, color-mix(in srgb, var(--br-6, #ff3c1e) 12%, transparent), transparent 70%),
+      radial-gradient(45% 35% at 72% 100%, color-mix(in srgb, var(--br-7, #ff963c) 10%, transparent), transparent 70%),
       var(--tex-escarcha),
-      radial-gradient(120% 80% at 50% 0%, #0f1d33, var(--noche) 70%);
+      radial-gradient(120% 80% at 50% 0%, var(--fr-1, #0f1d33), var(--noche) 70%);
   }
   .cierre {
-    --f: 1.25rem; --grieta: var(--tex-grietas); --luz: radial-gradient(90% 60% at 50% 115%, rgb(255 110 40 / 0.2), transparent 70%);
+    --f: 1.25rem; --grieta: var(--tex-grietas); --luz: radial-gradient(90% 60% at 50% 115%, color-mix(in srgb, var(--br-6, #ff6e28) 20%, transparent), transparent 70%);
     display: grid; justify-items: center; gap: 0.5rem; width: min(100%, 30rem); padding: 2.25rem 2rem 2rem;
   }
-  .proxima h1 { margin: 0; font-size: clamp(2.5rem, 7vw, 4.5rem); line-height: 1; color: var(--escarcha); text-shadow: 0 0.2em 1.2em rgb(255 110 40 / 0.25); }
-  .proxima p { margin: 0; font-size: 1.125rem; color: #e8b48f; }
+  .proxima h1 { margin: 0; font-size: clamp(2.5rem, 7vw, 4.5rem); line-height: 1; color: var(--escarcha); text-shadow: 0 0.2em 1.2em color-mix(in srgb, var(--br-6, #ff6e28) 25%, transparent); }
+  .proxima p { margin: 0; font-size: 1.125rem; color: var(--ce-8, #e8b48f); }
   .proxima .lema { font-size: 1rem; color: var(--tenue); text-wrap: balance; }
   .cierre { max-height: 100%; overflow-y: auto; }
   .resumen { display: flex; gap: 1rem; align-items: center; width: 100%; margin-top: 0.5rem; text-align: left; }
@@ -317,12 +318,12 @@
   .plasma .cierre { --luz: radial-gradient(90% 60% at 50% 115%, rgb(185 164 255 / 0.18), transparent 70%); }
   .circulo {
     position: absolute; left: 50%; top: 50%; width: min(80vmin, 44rem); aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; pointer-events: none;
-    background: radial-gradient(circle, transparent 66%, rgb(255 246 222 / 0.22) 69%, rgb(185 164 255 / 0.28) 70.5%, rgb(90 44 160 / 0.12) 73%, transparent 76%);
+    background: radial-gradient(circle, transparent 66%, color-mix(in srgb, var(--ce-10, #fff6de) 22%, transparent) 69%, rgb(185 164 255 / 0.28) 70.5%, rgb(90 44 160 / 0.12) 73%, transparent 76%);
   }
-  .grietas { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: #ff7a2e; stroke-width: 0.25; opacity: 0.12; filter: drop-shadow(0 0 2px #ff5a1f); }
+  .grietas { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: var(--br-7, #ff7a2e); stroke-width: 0.25; opacity: 0.12; filter: drop-shadow(0 0 2px var(--br-6, #ff5a1f)); }
   .chispas { position: absolute; inset: 0; pointer-events: none; }
   .chispas i {
-    position: absolute; bottom: -1rem; width: 3px; height: 3px; border-radius: 50%; background: #ffb067; box-shadow: 0 0 4px #ff6a2a;
+    position: absolute; bottom: -1rem; width: 3px; height: 3px; border-radius: 50%; background: var(--br-8, #ffb067); box-shadow: 0 0 4px var(--br-6, #ff6a2a);
     opacity: 0; animation: chispa var(--v) var(--d) linear infinite; will-change: transform, opacity;
   }
   @keyframes chispa {
@@ -339,19 +340,20 @@
 
   .pantalla svg { fill: none; stroke: currentColor; stroke-width: 1.25; stroke-linejoin: round; }
   /* Hay una reliquia para elegir. */
-  .punto { display: inline-block; width: 0.4rem; height: 0.4rem; margin-left: 0.35rem; vertical-align: super; background: var(--ambar); rotate: 45deg; }
+  .punto { display: inline-block; width: 0.4rem; height: 0.4rem; margin-left: 0.35rem; vertical-align: super; background: var(--acento, var(--ambar)); rotate: 45deg; }
   .capas .punto { position: absolute; right: 0.9rem; top: 0.55rem; margin: 0; }
 
   .cristalizacion {
     position: fixed; inset: 0; z-index: 4; display: grid; grid-template-rows: auto auto 1fr; overflow-y: auto;
     padding: 2rem 2rem 2rem 7rem; color: var(--escarcha);
     background:
-      linear-gradient(60deg, transparent calc(50% - 0.5px), rgb(159 227 245 / 0.05) 50%, transparent calc(50% + 0.5px)) 0 0 / 34rem 58.9rem,
-      linear-gradient(-60deg, transparent calc(50% - 0.5px), rgb(159 227 245 / 0.035) 50%, transparent calc(50% + 0.5px)) 9rem 0 / 46rem 79.7rem,
-      radial-gradient(120% 80% at 50% 0%, #0a1322, var(--noche) 70%);
+      linear-gradient(60deg, transparent calc(50% - 0.5px), color-mix(in srgb, var(--fr-9, #9fe3f5) 5%, transparent) 50%, transparent calc(50% + 0.5px)) 0 0 / 34rem 58.9rem,
+      linear-gradient(-60deg, transparent calc(50% - 0.5px), color-mix(in srgb, var(--fr-9, #9fe3f5) 3.5%, transparent) 50%, transparent calc(50% + 0.5px)) 9rem 0 / 46rem 79.7rem,
+      radial-gradient(120% 80% at 50% 0%, var(--fr-1, #0a1322), var(--noche) 70%);
     animation: entrar 0.3s ease-out;
   }
   /* Pantalla fija (CLAUDE.md): ninguna pantalla de sistema scrollea; cada una se acomoda al alto que queda. */
+  :global(:root.cielo) .cristalizacion { background: var(--c4-fondo); }
   .cristalizacion.fija { overflow: hidden; grid-template-rows: auto auto minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); }
   /* Primera vez: la cámara cae desde la Arena. */
   .cristalizacion.llega { animation: caer 1.1s cubic-bezier(0.2, 0.8, 0.2, 1); }
@@ -363,7 +365,7 @@
   .contadores { display: flex; flex-wrap: wrap; align-items: end; gap: 0.5rem 3rem; margin: 0; }
   .principal { display: flex; align-items: center; gap: 0.75rem; }
   .porSeg { display: block; font-size: 0.8125rem; color: var(--tenue); }
-  .emblema { width: 3.25rem; height: 3.25rem; flex: none; overflow: visible; filter: drop-shadow(0 0 0.3rem rgb(159 227 245 / 0.3)); }
+  .emblema { width: 3.25rem; height: 3.25rem; flex: none; overflow: visible; filter: drop-shadow(0 0 0.3rem color-mix(in srgb, var(--fr-9, #9fe3f5) 30%, transparent)); }
   .emblema .destello { animation: destello 6s ease-in-out infinite; }
   :is(.quieto, .calma) .emblema .destello { animation: none; opacity: 0.6; }
   dt { font-size: 0.875rem; color: var(--tenue); }
@@ -376,7 +378,7 @@
   @media (min-width: 761px) { .con-tira .sistemas { margin-top: 1rem; } }
 
   .pantalla { position: relative; display: grid; place-content: center; justify-items: center; gap: 0.5rem; min-height: 16rem; text-align: center; animation: entrar 0.3s ease-out; }
-  .pantalla svg { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: min(24rem, 70vmin); color: rgb(159 227 245 / 0.1); stroke-width: 0.5; }
+  .pantalla svg { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: min(24rem, 70vmin); color: color-mix(in srgb, var(--fr-9, #9fe3f5) 10%, transparent); stroke-width: 0.5; }
   h1 { margin: 0; font-size: clamp(2rem, 5vw, 3.25rem); font-weight: 300; letter-spacing: -0.02em; }
   p { margin: 0; color: var(--tenue); }
   .intro { grid-row: 2 / -1; gap: 0.75rem; }

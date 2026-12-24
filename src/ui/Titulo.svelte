@@ -42,7 +42,7 @@
   img { width: clamp(3rem, 9vw, 4.5rem); height: auto; margin-bottom: 1.25rem; animation: llegar 1.2s ease-out both; }
   h1 {
     margin: 0 0 2.5rem; font-size: clamp(3rem, 13vw, 7.5rem); font-weight: 600; line-height: 0.95; letter-spacing: -0.05em;
-    text-shadow: 0 0 2.5rem rgb(255 181 71 / 0.25), 0 0 1rem var(--fondo); animation: llegar 1.2s 0.15s ease-out both;
+    text-shadow: 0 0 2.5rem color-mix(in srgb, var(--br-8, #ffb547) 25%, transparent), 0 0 1rem var(--fondo); animation: llegar 1.2s 0.15s ease-out both;
   }
   /* Botón: texto con una línea de 1 px, como el resto de la interfaz. */
   button {

@@ -155,16 +155,16 @@
   .lado { display: grid; gap: 0.75rem; }
   .grupos { display: flex; gap: 0.25rem; }
   .grupos button {
-    flex: 1; padding: 0.35rem 0.5rem; border: 0; background: rgb(159 227 245 / 0.06); color: var(--tenue); font: inherit; font-size: 0.8125rem; cursor: var(--mano, pointer);
+    flex: 1; padding: 0.35rem 0.5rem; border: 0; background: color-mix(in srgb, var(--fr-9, #9fe3f5) 6%, transparent); color: var(--tenue); font: inherit; font-size: 0.8125rem; cursor: var(--mano, pointer);
     clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%);
   }
-  .grupos button[aria-pressed='true'] { color: var(--escarcha); background: rgb(159 227 245 / 0.16); }
+  .grupos button[aria-pressed='true'] { color: var(--escarcha); background: color-mix(in srgb, var(--fr-9, #9fe3f5) 16%, transparent); }
   .grupos button:focus-visible { outline: 2px solid var(--hielo); outline-offset: 2px; }
   .vista { display: grid; grid-template-columns: 15rem minmax(0, 27rem); gap: 2.5rem; align-items: center; justify-content: center; width: min(100%, 72rem); min-height: 0; }
 
   /* La cadena: cuatro cristales unidos por una línea de escarcha; el superado se enciende con su color. */
   .cadena { position: relative; display: grid; gap: 0.6rem; margin: 0; padding: 0; list-style: none; }
-  .cadena::before { content: ''; position: absolute; left: 2.25rem; top: 2rem; bottom: 2rem; width: 1px; background: linear-gradient(var(--hielo-linea), rgb(159 227 245 / 0.35), var(--hielo-linea)); }
+  .cadena::before { content: ''; position: absolute; left: 2.25rem; top: 2rem; bottom: 2rem; width: 1px; background: linear-gradient(var(--hielo-linea), color-mix(in srgb, var(--fr-9, #9fe3f5) 35%, transparent), var(--hielo-linea)); }
   .emblema {
     position: relative; display: grid; grid-template-columns: 4.5rem 1fr; grid-template-rows: auto auto; align-items: center; column-gap: 0.75rem;
     width: 100%; min-height: 4.5rem; padding: 0; border: 0; background: none; color: var(--apagado); font: inherit; text-align: left; cursor: var(--mano, pointer);
@@ -182,7 +182,7 @@
 
   /* La red: átomos de hielo; superada, de su color de nivel; en curso, late despacio (no con Reducir movimiento). */
   .red { overflow: visible; }
-  .atomo { fill: rgb(159 227 245 / 0.18); stroke: rgb(159 227 245 / 0.45); stroke-width: 0.8; }
+  .atomo { fill: color-mix(in srgb, var(--fr-9, #9fe3f5) 18%, transparent); stroke: color-mix(in srgb, var(--fr-9, #9fe3f5) 45%, transparent); stroke-width: 0.8; }
   .otro { fill: color-mix(in srgb, var(--c) 45%, transparent); stroke: var(--c); }
   .hueco { fill: none; stroke: var(--c); stroke-width: 0.8; stroke-dasharray: 1.6 1.6; opacity: 0.8; }
   .plano { stroke: var(--c); stroke-width: 0.7; stroke-dasharray: 3 2; opacity: 0.7; }
@@ -193,16 +193,25 @@
   :global(.quieto) .actual .red { animation: none; filter: drop-shadow(0 0 0.3rem var(--c)); }
   @media (prefers-reduced-motion: reduce) { .actual .red { animation: none; } }
 
+  /* Capa 4: la red es una placa de difracción, manchas de luz sin contorno; el defecto, una línea fina de su color. */
+  :global(:root.cielo) {
+    & .defectos .atomo { r: 1.7px; fill: var(--c4-media); stroke: none; }
+    & .defectos .otro { r: 2.8px; fill: var(--c); }
+    & .defectos :is(.hecho, header) .atomo { fill: color-mix(in srgb, var(--c) 62%, var(--c4-tinta)); }
+    & .defectos :is(.plano, .hueco) { stroke-width: 0.5; stroke-dasharray: none; opacity: 1; }
+    & .defectos .actual .red { filter: none; }
+  }
+
   /* La ficha: placa de hielo de tamaño fijo (no late al cambiar de Defecto). */
   .ficha { --f: 1rem; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 0.85rem; height: min(30rem, 100%); overflow: hidden; padding: 0.9rem 1.2rem 1.2rem; }
   header {
     display: grid; grid-template-columns: 3.5rem minmax(0, 1fr) auto; align-items: center; gap: 0.8rem; padding-bottom: 0.6rem;
-    background: linear-gradient(90deg, transparent, rgb(159 227 245 / 0.3), transparent) bottom / 100% 1px no-repeat;
+    background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--fr-9, #9fe3f5) 30%, transparent), transparent) bottom / 100% 1px no-repeat;
   }
   header .red { width: 3.5rem; height: 3.5rem; }
   h2 { margin: 0; font-size: 1.5rem; font-weight: 300; }
   .sub { margin: 0.1rem 0 0; font-size: 0.8125rem; color: var(--tenue); }
-  .sello { padding: 0.2rem 0.6rem; font-size: 0.75rem; color: var(--hielo); background: rgb(159 227 245 / 0.08); clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%); white-space: nowrap; }
+  .sello { padding: 0.2rem 0.6rem; font-size: 0.75rem; color: var(--hielo); background: color-mix(in srgb, var(--fr-9, #9fe3f5) 8%, transparent); clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%); white-space: nowrap; }
   .sello.hecho { color: var(--c); background: color-mix(in srgb, var(--c) 14%, transparent); }
   dl { display: grid; align-content: start; gap: 0.6rem; margin: 0; min-height: 0; overflow-y: auto; } /* si no entra (celular), scrollea solo la ficha */
   dt { font-size: 0.75rem; color: var(--tenue); }
@@ -216,16 +225,16 @@
   .abandonar { --c: var(--coral); }
   .cambia { font-size: 0.75rem; color: var(--tenue); }
   .cambia ul { display: flex; flex-wrap: wrap; gap: 0.3rem; margin: 0.3rem 0 0; padding: 0; list-style: none; }
-  .cambia li { padding: 0.2rem 0.45rem; white-space: nowrap; background: rgb(159 227 245 / 0.06); clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%); }
+  .cambia li { padding: 0.2rem 0.45rem; white-space: nowrap; background: color-mix(in srgb, var(--fr-9, #9fe3f5) 6%, transparent); clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%); }
   .cambia b { font-weight: 600; color: var(--escarcha); }
   .cambia s { margin-left: 0.3rem; color: var(--apagado); }
   /* Capa 3: las 5 cargas, rombos chicos: hecha llena de su color, disponible con borde, bloqueada apagada. */
   .marcas { grid-column: 2; display: flex; gap: 0.3rem; padding-top: 0.15rem; }
-  .marcas i { width: 7px; height: 7px; rotate: 45deg; border: 1.5px solid rgb(159 227 245 / 0.25); }
+  .marcas i { width: 7px; height: 7px; rotate: 45deg; border: 1.5px solid color-mix(in srgb, var(--fr-9, #9fe3f5) 25%, transparent); }
   .marcas .hecha { background: var(--c, var(--hielo)); border-color: var(--c, var(--hielo)); }
   .marcas .disponible { border-color: var(--hielo); }
   .premio small { color: var(--tenue); font-size: 0.75rem; }
-  .barra { height: 3px; background: rgb(159 227 245 / 0.12); }
+  .barra { height: 3px; background: color-mix(in srgb, var(--fr-9, #9fe3f5) 12%, transparent); }
   .barra i { display: block; height: 100%; background: var(--hielo); transition: width 0.3s; }
 
   @media (max-height: 800px) and (min-width: 761px) {

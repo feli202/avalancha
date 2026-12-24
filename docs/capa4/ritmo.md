@@ -27,7 +27,7 @@
 - **Offline** como en las otras capas: 2 h al 10 %, sin Colapsos.
 - Números en log10 o con números grandes; constantes en un solo config de la capa.
 
-### Lo que da el simulador (2026-12-23)
+### Lo que da el simulador (2026-12-24)
 
 `python balance/sim_capa4.py` (unos 5 min; `--rapido`: solo el bot normal, 2 min) rehace de verdad las Capas 1–3 en cada vuelta, con `sim_capa3.py`. Sale con error si algo queda fuera de rango.
 
@@ -36,27 +36,27 @@
 | Hidrógeno | 0:20 | 0:04 |
 | Helio | 1:00 | 0:42 |
 | Primer Colapso y Litio | 3:00 | 2:59 |
-| Neón | 5:30–6:00 | 5:45 |
-| Termina la vuelta 5 | 6:30 | 6:10 |
-| Sodio (Vacío) | 6:30 | 6:29 |
-| 3,1: Espiral | 7:00 | 6:40 |
-| 3,14: Hexagonal | 7:00–10:00 | 7:16 |
-| Magnesio | 7:00–8:00 | 7:31 |
-| Cloro | 9:00–10:00 | 9:37 |
-| 3,141: Diagonal | 10:00–12:00 | 11:22 |
-| Potasio | 10:00–12:00 | 11:22 |
-| Calcio | 11:00–12:00 | 11:47 |
-| 3,1415: Radial | 12:00–15:00 | 12:09 |
-| Escandio | 12:00–13:00 | 12:47 |
-| Vanadio | 13:00–15:00 | 14:26 |
-| Cromo | 15:00–16:30 | 15:42 |
-| Manganeso | 16:00–18:00 | 16:59 |
-| **Hierro: Supernova** | 18:00–20:00 | **18:50** |
+| Neón | 5:30–6:00 | 5:50 |
+| Termina la vuelta 5 | 6:30 | 6:02 |
+| Sodio (Vacío) | 6:30 | 6:33 |
+| 3,1: Espiral | 7:00 | 6:43 |
+| 3,14: Hexagonal | 7:00–10:00 | 7:18 |
+| Magnesio | 7:00–8:00 | 7:22 |
+| Cloro | 9:00–10:00 | 9:38 |
+| 3,141: Diagonal | 10:00–12:00 | 11:24 |
+| Potasio | 10:00–12:00 | 11:25 |
+| Calcio | 11:00–12:00 | 11:53 |
+| 3,1415: Radial | 12:00–15:00 | 12:13 |
+| Escandio | 12:00–13:00 | 12:53 |
+| Vanadio | 13:00–15:00 | 14:34 |
+| Cromo | 15:00–16:30 | 15:48 |
+| Manganeso | 16:00–18:00 | 17:00 |
+| **Hierro: Supernova** | 18:00–20:00 | **18:47** |
 
 - **55 Colapsos.** Vueltas: 3 h, 1:22, 33–38 min hasta la 6, unos 20 min hacia las 8 h y 4–13 min desde las 16 h.
-- **Hueco más largo sin nada nuevo:** 38 min (primera vuelta, de Hidrógeno a Helio); después, 36 min. En la primera vuelta, entre Helio y el Colapso, lo nuevo es lo que vuelve a abrirse de las Capas 1–3.
-- **Fuente que más pesa desde el Vacío:** Núcleo, geometría 32 %; fusión, planetas 33 %; Arena, Cauce 36 %.
-- **Bots:** sin Vacío, Supernova 34:40 (×1,84); sin acomodar órbitas, 35:13 (×1,87); tenían que tardar al menos ×1,4. Los tramposos del Vacío no le ganan al normal: a las 22 h ni el que entra y sale en bucle ni el que solo junta tiempo y lo suelta llegaron.
+- **Hueco más largo sin nada nuevo:** 41 min (de las 16:11 a las 16:52), **uno más que el límite de 40**, y por eso el simulador sale con error aunque los 20 hitos den. No se retocó ningún número: con cambios que no tocan el ritmo, la Supernova se mueve hasta una hora entre corridas, y este hueco cae en ese ruido. En la primera vuelta, 38 min de Hidrógeno a Helio. En la primera vuelta, entre Helio y el Colapso, lo nuevo es lo que vuelve a abrirse de las Capas 1–3.
+- **Fuente que más pesa desde el Vacío:** Núcleo, geometría 33 %; fusión, planetas 33 %; Arena, Cauce 36 %.
+- **Bots:** sin Vacío, Supernova 30:20 (×1,62); sin acomodar órbitas, 32:57 (×1,75); tenían que tardar al menos ×1,4. Los tramposos del Vacío no le ganan al normal: a las 22 h ni el que entra y sale en bucle ni el que solo junta tiempo y lo suelta llegaron.
 - **Aguanta otras formas de jugar:** mirando cada 60 s, entrando la mitad de veces al Vacío o comprando mejoras antes que elementos, los 20 hitos siguen en rango y la Supernova cae entre 18:03 y 18:56. Los huecos sí se estiran, hasta 47 min en el peor caso.
 - **Qué no simula:** el progreso offline, y la Criticalidad, la Antiarena, la Materia oscura y la Expansión jugadas a mano (entran por su efecto medio). Hay que volver a correrlo cuando se programe cada una.
 

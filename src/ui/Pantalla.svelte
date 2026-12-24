@@ -56,7 +56,7 @@
     position: fixed; inset: 0; z-index: 6; display: flex; flex-direction: column; overflow: hidden;
     background:
       radial-gradient(ellipse 80% 55% at 50% -5%, rgb(42 40 96 / 0.55), transparent 70%),
-      radial-gradient(ellipse 60% 40% at 50% 110%, rgb(255 181 71 / 0.06), transparent 70%),
+      radial-gradient(ellipse 60% 40% at 50% 110%, color-mix(in srgb, var(--br-8, #ffb547) 6%, transparent), transparent 70%),
       var(--fondo);
     animation: entrar 0.55s 0.12s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
   }
