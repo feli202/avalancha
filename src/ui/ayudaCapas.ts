@@ -1,7 +1,7 @@
 // La Ayuda por capas (ComoFunciona.svelte): una entrada por mecánica, con su desbloqueo. Los textos están en
 // strings (txt.ayuda.m) y los números salen de config y del núcleo (`valores`): nada de balance escrito acá.
 import {
-  AUTOS_BETA, CFG1, CFG2, CFG3, CFG4, CARGAS, ELEMENTOS, proximoElemento, tMinima, tNucleoActual, tNucleoRecord, COMPRAS_ESQUIRLAS, HITOS, DEFECTOS, DEFECTOS_11, ESTRATOS, MEJORAS_HORNO, MUTACIONES, NIVEL_MAX_RED,
+  AUTOS_BETA, CFG1, CFG2, CFG3, CFG4, CARGAS, ELEMENTOS, geometria, hayVacio, proximoElemento, tMinima, tNucleoActual, tNucleoRecord, COMPRAS_ESQUIRLAS, HITOS, DEFECTOS, DEFECTOS_11, ESTRATOS, MEJORAS_HORNO, MUTACIONES, NIVEL_MAX_RED,
   NODOS, NODOS_FUEGO, POR_MEMORIA, SECTORES, TIPOS, baseAnillo, hayEstratos, hitoColor, hitoCristales, ignicion,
   bono, infinitoRoto, metaLog10, precioFuego, puedeFundir, topeHoras, umbralDe, tieneFuego, BIFURCACIONES, LISTA_HITOS, proximoHito, hayEstelar, hayNebulosa, hayCometa, hayResonancias, planetas, polvo, resonancias, resonanciaX, type State,
 } from '../core'
@@ -90,6 +90,9 @@ export const MECANICAS: Mecanica[] = [
   { id: 'constelacion', capa: 'vacio', abierta: hayEstelar, cubre: ['estelar'] },
   { id: 'nebulosa', capa: 'vacio', abierta: hayNebulosa, cubre: ['nebulosa', 'telescopio'] },
   { id: 'planetas', capa: 'vacio', abierta: (s) => planetas(s).length > 0, cubre: ['planetas', 'auto:orbitas'] },
+  { id: 'vacio', capa: 'vacio', abierta: hayVacio, cubre: ['vacio', 'auto:vacio'] },
+  { id: 'pi', capa: 'vacio', abierta: hayVacio, cubre: ['pi', 'radianes'] },
+  { id: 'geometrias', capa: 'vacio', abierta: hayVacio, cubre: ['geometrias'] },
   { id: 'resonancias', capa: 'vacio', abierta: hayResonancias, cubre: ['resonancias'] },
   { id: 'cometa', capa: 'vacio', abierta: hayCometa, cubre: ['cometa'] },
 ]
@@ -193,6 +196,9 @@ export function valores(s: State): Record<string, string> {
     radioMin: d(P.radio_min), radioMax: d(P.radio_max), orbitaCosto: d(P.costo_orbita), resHay: d(resonancias(s).length),
     resT: d(10 ** (P.resonancia_canales.T * resonanciaX(s)), 2), resFus: d(10 ** (P.resonancia_canales.fus * resonanciaX(s)), 2),
     cometaCada: d(P.cometa.cada_min), cometaDura: d(P.cometa.dura_min), cometaBras: d(10 ** P.cometa.canales.bras, 2), cometaFus: d(10 ** P.cometa.canales.fus, 2),
+    vacioExp: d(CFG4.vacio.exponente), vacioMax: d(CFG4.vacio.adentro.max), vacioCifra: d(CFG4.vacio.ordenes_por_cifra), cifrasHay: d(s.estrella.vacio.cifras),
+    radHay: d(s.estrella.vacio.radTotal, 0), radT: d(CFG4.vacio.afuera.T), radFus: d(CFG4.vacio.afuera.fus), geoNombre2: txt.vacio.pi.geometrias[geometria(s)],
+    geoLista: lista(txt.vacio.pi.geometrias.map((g, i) => `${g} ×${d(CFG4.geometrias.multiplicador[i])}`)), geoExtra: d(CFG4.geometrias.digito_extra_x),
   }
 }
 

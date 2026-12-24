@@ -52,7 +52,7 @@
   "P": {"sistema": "luz"},
   "S": {"sistema": "vacio"},
   "Cl": {"sistema": "tiempo"},
-  "Ar": {"sistema": "vacio", "auto": ["orbitas"]},
+  "Ar": {"sistema": "vacio", "auto": ["orbitas", "vacio"]},
   "K": {"sistema": "criticalidad"},
   "Ca": {"sistema": "planetas"},
   "Sc": {"sistema": "antiarena"},
@@ -61,7 +61,7 @@
   "Cr": {"auto": ["colapso"]},
   "Mn": {"sistema": "expansion"},
   "Fe": {"sistema": "supernova"},
-  "_nota": "en orden, de H a Fe. sistema: el efecto es de ese sistema (sus numeros estan en su bloque); mientras no exista en el juego se muestra 'proximamente'. red / red_todos: nivel con que arrancan esos nodos en cada vuelta; fuego: nodos de fuego gratis; hitos: hitos de Fundicion desde el inicio; temple_x: Temple por ciclo; conserva: lo de Fuego que el Colapso no reinicia; auto: autocompradores que da (colapso; orbitas: arma la cadena 1:2:4)"
+  "_nota": "en orden, de H a Fe. sistema: el efecto es de ese sistema (sus numeros estan en su bloque); mientras no exista en el juego se muestra 'proximamente'. red / red_todos: nivel con que arrancan esos nodos en cada vuelta; fuego: nodos de fuego gratis; hitos: hitos de Fundicion desde el inicio; temple_x: Temple por ciclo; conserva: lo de Fuego que el Colapso no reinicia; auto: autocompradores que da (colapso; orbitas: arma la cadena 1:2:4; vacio: compra las 3 mejoras de adentro)"
  },
  "logros": {
   "nobles": {
@@ -279,7 +279,7 @@
  },
  "vacio": {
   "exponente": 0.5,
-  "base": 10,
+  "base": 6,
   "tau0_s": 30,
   "geo_exp": 0,
   "ordenes_por_cifra": 10,
@@ -289,6 +289,24 @@
   "azufre_x": 1.1,
   "azufre_rad_x": 1.5,
   "expansion": 0.1,
+  "adentro": {
+   "granos": {
+    "c0": 1,
+    "paso": 2,
+    "x": 2
+   },
+   "seguido": {
+    "c0": 1.5,
+    "paso": 2,
+    "suma": 0.2
+   },
+   "lugar": {
+    "c0": 2,
+    "paso": 2,
+    "suma": 0.06
+   },
+   "max": 5
+  },
   "mejoras": {
    "fuerza": {
     "c0": 3,
@@ -305,7 +323,7 @@
    "fus": 0.15,
    "T": 0.05
   },
-  "_nota": "energia (log10) = base * exponente * mejoras * log(1 + t / tau0) / log(1 + 600 / tau0); cifras = redondez[geometria] + Redondeo + energia / ordenes_por_cifra; Radianes = 10^(energia / rad_ordenes), solo el record; afuera: exponente de los Radianes por canal; expansion: cuanto agranda la pila de adentro cada nivel de Hubble"
+  "_nota": "energia de adentro = (1 + reloj / tau0)^a, con a = base * exponente * (1 + canal prod) * mejoras / log10(1 + 600 / tau0): sin mejoras de adentro, a los 10 min log10(energia) = a * log10(1 + 600 / tau0); adentro: las 3 que se compran con esa energia y se pierden al salir (costo 10^(c0 + paso * nivel), hasta max: granos multiplica lo que entra, seguido acelera el reloj, lugar sube a); cifras = redondez[geometria] + Redondeo + log10(energia) / ordenes_por_cifra; Radianes = 10^(log10(energia) / rad_ordenes), solo el record; afuera: exponente de los Radianes por canal; expansion: cuanto agranda la pila de adentro cada nivel de Hubble"
  },
  "geometrias": {
   "multiplicador": [1, 1.5, 2.2, 3.4, 5],
@@ -317,10 +335,10 @@
   "_multiplicador": "de diseno, creciente; multiplica la Temperatura del Nucleo (canal T) y la fusion (canal fus, exponente)",
   "medido": {
    "_doc": "node balance/geometrias_capa4.mjs, 20.000 granos; solo informativo: no es el multiplicador",
-   "derrumbes_por_grano": [685.4, 372, 300.5, 110.8, 257.1],
-   "granos_por_derrumbe": [4, 5, 6, 8, 5.95],
-   "avalancha_max": [133856, 55215, 77026, 29960, 31134],
-   "area_sobre_radio2": [3.037, 2.965, 3.056, 2.982, 3.002]
+   "derrumbes_por_grano": [685.4, 372, 300.5, 110.8, 239.6],
+   "granos_por_derrumbe": [4, 5, 6, 8, 5.99],
+   "avalancha_max": [133856, 55215, 77026, 29960, 43629],
+   "area_sobre_radio2": [3.037, 2.965, 3.056, 2.982, 2.858]
   }
  },
  "criticalidad": {

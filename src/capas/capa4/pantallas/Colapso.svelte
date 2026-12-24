@@ -13,7 +13,7 @@
   import { formatoMult } from '../../../ui/formato'
   import IconoCapa from '../../../ui/IconoCapa.svelte'
   import { ICONOS } from '../../../ui/iconos'
-  import { CORTA_MS, colapsarYa, juego } from '../../../ui/juego.svelte'
+  import { CORTA_MS, colapsarYa, geoPila, juego } from '../../../ui/juego.svelte'
   import { DRAPER, css, cuerpoNegro } from '../render/color'
   import { crearEstrella, pilaPara, type Foto } from '../render/estrella'
   import { escena } from '../render/gl'
@@ -88,7 +88,7 @@
   }
 
   let foto = $state.raw<Foto>()
-  $effect(() => { if (R) pilaPara(R * devicePixelRatio).then((f) => (foto = f)) })
+  $effect(() => { if (R) pilaPara(R * devicePixelRatio, geoPila()).then((f) => (foto = f)) })
   const pintar = escena((gl) => {
     const pozo = crearPozo(gl), estrella = crearEstrella(gl)
     return (w, h, dpr, t) => {
@@ -180,7 +180,7 @@
       <dl>
         <div><dt>{v.desglose.entrar}</dt><dd>{exponente(c) ? `^${formatoMult(1 + a)}` : parte(c, a)}</dd></div>
         <div><dt>{v.desglose.masa(entero(total))}</dt><dd>{parte(c, canalCon(total, c) - a)}</dd></div>
-        {#each ['nebulosa', 'estelar', 'planetas', 'resonancias', 'cometa'] as const as k (k)}{@const x = fuentesCanal(s, c)[k]}{#if x > 0}<div><dt>{v.desglose[k]}</dt><dd>{parte(c, x)}</dd></div>{/if}{/each}
+        {#each ['nebulosa', 'estelar', 'planetas', 'resonancias', 'cometa', 'geometria', 'radianes'] as const as k (k)}{@const x = fuentesCanal(s, c)[k]}{#if x > 0}<div><dt>{v.desglose[k]}</dt><dd>{parte(c, x)}</dd></div>{/if}{/each}
         <div class="total"><dt>{v.desglose.total}</dt><dd>{da(c, total)}</dd></div>
         <div><dt>{v.desglose.proximo}</dt><dd>{da(c, total + gana)}</dd></div>
       </dl>

@@ -1,11 +1,12 @@
 // Bucle del juego: lo único que conoce el tiempo real. La economía vive en src/core.
-import { CFG1, CFG3, ELEMENTOS, comprarElemento, elementoListo, proximoElemento, DEFECTOS, cargaActual, colapsar, entrarCapa4, puedeColapsar, abandonarDefecto, anillos, enDefecto, entrarDefecto, metaLog10, type DefectoId, autoDisponible, comprimir, conFoto, cristalesAlInfinito, campoInvalido, enInfinito, estadoInicial, logrosConPremio, infinitoRoto, fueraDeLineaPasos, finCapa2, hayEstratos, infinito, mutacionesDisponibles, hitoCristales, reliquiasPorInfinito, unaDeCada, tick, topeCristales, ultimaCompresion, umbralDe, umbralLog10, fundir, encenderFuego, relicarioFuego, inventarioLleno, tiposReliquia, cometaCerca, hayCometa, hayResonancias, planetas, puedeFundir, ignicion, tieneFuego, BIFURCACIONES, hayEstelar, hayNebulosa, type Ausencia, type State } from '../core'
+import { CFG1, CFG3, ELEMENTOS, enVacio, entrarVacio, geometria, hayVacio, salirVacio, comprarElemento, elementoListo, proximoElemento, DEFECTOS, cargaActual, colapsar, entrarCapa4, puedeColapsar, abandonarDefecto, anillos, enDefecto, entrarDefecto, metaLog10, type DefectoId, autoDisponible, comprimir, conFoto, cristalesAlInfinito, campoInvalido, enInfinito, estadoInicial, logrosConPremio, infinitoRoto, fueraDeLineaPasos, finCapa2, hayEstratos, infinito, mutacionesDisponibles, hitoCristales, reliquiasPorInfinito, unaDeCada, tick, topeCristales, ultimaCompresion, umbralDe, umbralLog10, fundir, encenderFuego, relicarioFuego, inventarioLleno, tiposReliquia, cometaCerca, hayCometa, hayResonancias, planetas, puedeFundir, ignicion, tieneFuego, BIFURCACIONES, hayEstelar, hayNebulosa, type Ausencia, type State } from '../core'
 import { almacenLocal, type Almacen } from '../guardado/almacen'
 import { cargar, copiarAntesDeCapa4, esBeta, guardar, type MarcaBeta, type Partida } from '../guardado/guardado'
 import { entrarBeta, volverDeBeta } from '../guardado/beta'
 import { historialVacio, registrar } from '../guardado/historial'
 import { instantanea } from '../render/instantanea'
 import type { Toma } from '../capas/capa1/render/marcos'
+import { GEOMETRIAS } from '../capas/capa1/render/grillas'
 import { PX_MAX, type Medidas } from '../capas/capa1/render/pilaVisual'
 import { txt } from '../strings'
 import { ajustes, avisoActivo, quieto, uiMs, type Aviso } from './ajustes.svelte'
@@ -97,7 +98,7 @@ class Juego {
   /** La pantalla de Cristalización que se ve (Capas.svelte; la flecha "↓ Estratos" de la Arena la cambia). */
   pantalla = $state('red')
   /** El sistema de la Capa 4 que se ve (las pestañas de capas/capa4/pantallas/Cabecera.svelte). */
-  sistema = $state<'colapso' | 'elementos' | 'planetas'>('colapso')
+  sistema = $state<'colapso' | 'elementos' | 'planetas' | 'vacio'>('colapso')
   /** La cinemática que corre (Pila.svelte la dibuja): la del primer Infinito, la del fin de la Capa 2, la Fundición o la Ignición (Capa 3). */
   cinematica = $state<'' | 'infinito' | 'fin' | 'fundicion' | 'ignicion' | 'vacio' | 'colapso'>('')
   /** Lo que duran las de la Capa 4 (las dibuja Colapso.svelte): CORTA_MS sin movimiento. */
@@ -112,6 +113,9 @@ class Juego {
   resumenFundicion = $state.raw<{ filas: [string, string][]; imagen: Blob | null } | null>(null)
 }
 export const juego = new Juego()
+/** La geometría de la pila (Capa 4): la misma en todas las pantallas donde se ve. */
+const geoActual = $derived(GEOMETRIAS[geometria(juego.s)]) // derivado: juego.s cambia en cada tick, y quien lo lee rehace su pila entera
+export const geoPila = () => geoActual
 if (import.meta.env.DEV) Object.assign(globalThis, { juego }) // para probar desde la consola
 
 /** Historial para Estadísticas (corridas, avalanchas, Energía en el tiempo). Se muta en el lugar: ver juego.verHistorial. */
@@ -166,6 +170,7 @@ const en = (p: string) => () => juego.capa === 'cristalizacion' && juego.pantall
 const fundio = (s: State) => s.fuego.fundiciones > 0
 const enTabla = () => juego.capa === 'capa4' && juego.sistema === 'elementos'
 const enPlanetas = () => juego.capa === 'capa4' && juego.sistema === 'planetas'
+const enPi = () => juego.capa === 'capa4' && juego.sistema === 'vacio'
 const conHidrogeno = (s: State) => s.estrella.elementos > 0
 export const GUIAS_C3: Record<string, { cuando: (s: State) => boolean; donde: () => boolean; ayuda: string }> = {
   c3_fundicion: { cuando: (s) => puedeFundir(s) || fundio(s), donde: arena, ayuda: 'fundicion' },
@@ -194,6 +199,9 @@ export const GUIAS_C3: Record<string, { cuando: (s: State) => boolean; donde: ()
   c4_planetas: { cuando: (s) => planetas(s).length > 0, donde: enPlanetas, ayuda: 'planetas' },
   c4_resonancias: { cuando: hayResonancias, donde: enPlanetas, ayuda: 'resonancias' },
   c4_cometa: { cuando: hayCometa, donde: enPlanetas, ayuda: 'cometa' },
+  c4_vacio: { cuando: hayVacio, donde: enPi, ayuda: 'vacio' },
+  c4_pi: { cuando: enVacio, donde: enPi, ayuda: 'pi' },
+  c4_geometrias: { cuando: (s) => s.estrella.vacio.cifras > 0 && !enVacio(s), donde: enPi, ayuda: 'geometrias' },
 }
 export const esGuiaCapa3 = (k: string) => k in GUIAS_C3
 
@@ -369,7 +377,7 @@ function revisarLogros(s: State) {
 }
 
 /** Bloque 8: la instantánea de la pila visual (la cara de la reliquia de cada Infinito); '' si la pila no está. */
-const fotoPila = () => { const t = camara.foto?.(); return (t && instantanea(t.alturas)) || fotoActual }
+const fotoPila = () => { const t = camara.foto?.(); return (t && instantanea(t.alturas, t.geometria)) || fotoActual }
 // La última instantánea buena: si la pila de ahora es casi nada (recién reiniciada), queda la anterior.
 let fotoActual = '', fotoEn = 0
 /** Capa 3, fase 10: la última instantánea buena, para la foto del resumen (la Ignición llega al fundir, con la pila vacía). */
@@ -516,6 +524,19 @@ export function comprarElementoYa() {
   const s = comprarElemento(juego.s)
   if (s === juego.s) return
   previo = juego.s = s
+  guardarYa()
+}
+
+/** El Vacío: entrar y salir. Se guarda en el momento; al volver, avisa si la pila cambió de geometría. */
+export function entrarVacioYa() {
+  previo = juego.s = entrarVacio(juego.s)
+  guardarYa()
+}
+export function salirVacioYa() {
+  const antes = geometria(juego.s), s = salirVacio(juego.s)
+  if (s === juego.s) return
+  previo = juego.s = s
+  if (geometria(s) > antes) avisar('revelado', txt.vacio.pi.nueva(txt.vacio.pi.geometrias[geometria(s)]))
   guardarYa()
 }
 
@@ -708,6 +729,7 @@ export function arrancar() {
       juego.calculo = null
       calculo = null
       juego.saltos++
+      if (enVacio(s) && !enVacio(a.s)) avisar('revelado', txt.vacio.pi.volviste)
       s = a.s
     } else {
       const a = s

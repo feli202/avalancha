@@ -51,7 +51,8 @@ describe('guardado: partidas de antes de la Capa 4', () => {
   it('una partida dentro de la Capa 4 va y vuelve entera', () => {
     const s: State = { ...entrarCapa4(enIgnicion(true).estado), estrella: { encendida: true, colapsos: 3, masa: 40, masaTotal: 310, elementos: 7, fusion: 0.4, tRecord: 12000, tVuelta: 6100, neb: 2.5, nebulosa: { condensacion: 2, brillo: 1, acrecion: 0 },
       telescopio: { espejo: 1, placa: 0 }, estelar: ['ruptura', 'mutacion_plus'], tipo: 'enana', tipoProximo: 'gigante', brasasAntes: 4e9,
-      orbitas: { cauce: { xp: 7200, radio: 1 }, cascada: { xp: 300, radio: 1.59 }, mutaciones: { xp: 0, radio: 4 } }, hereda: { cauce: 0, cascada: 3, mutaciones: 1 }, cometa: 0, gemelo: 'cascada' } }
+      orbitas: { cauce: { xp: 7200, radio: 1 }, cascada: { xp: 300, radio: 1.59 }, mutaciones: { xp: 0, radio: 4 } }, hereda: { cauce: 0, cascada: 3, mutaciones: 1 }, cometa: 0, gemelo: 'cascada',
+      vacio: { adentro: false, reloj: 0, total: 0, gastado: 0, niveles: { granos: 0, seguido: 0, lugar: 0 }, rad: 12.5, radTotal: 80, record: 21, cifras: 2, mejoras: { fuerza: 3, redondeo: 1 } } } }
     const p = { ...enIgnicion(true), estado: s }
     expect(deserializar(serializar(p)).estado).toEqual(s)
     expect(importar(exportar(p)).estado).toEqual(s)

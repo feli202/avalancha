@@ -40,23 +40,23 @@
 | Termina la vuelta 5 | 6:30 | 6:03 |
 | Sodio (Vacío) | 6:30 | 6:27 |
 | 3,1: Espiral | 7:00 | 6:39 |
-| 3,14: Hexagonal | 7:00–10:00 | 7:14 |
-| Magnesio | 7:00–8:00 | 7:24 |
+| 3,14: Hexagonal | 7:00–10:00 | 7:09 |
+| Magnesio | 7:00–8:00 | 7:20 |
 | Cloro | 9:00–10:00 | 9:32 |
-| 3,141: Diagonal | 10:00–12:00 | 11:19 |
-| Potasio | 10:00–12:00 | 11:19 |
-| Calcio | 11:00–12:00 | 11:46 |
-| 3,1415: Radial | 12:00–15:00 | 12:06 |
-| Escandio | 12:00–13:00 | 12:47 |
-| Vanadio | 13:00–15:00 | 14:06 |
-| Cromo | 15:00–16:30 | 15:16 |
-| Manganeso | 16:00–18:00 | 16:15 |
-| **Hierro: Supernova** | 18:00–20:00 | **17:48** |
+| 3,141: Diagonal | 10:00–12:00 | 11:03 |
+| Potasio | 10:00–12:00 | 11:11 |
+| Calcio | 11:00–12:00 | 11:47 |
+| 3,1415: Radial | 12:00–15:00 | 11:44 |
+| Escandio | 12:00–13:00 | 12:31 |
+| Vanadio | 13:00–15:00 | 14:04 |
+| Cromo | 15:00–16:30 | 15:20 |
+| Manganeso | 16:00–18:00 | 16:31 |
+| **Hierro: Supernova** | 18:00–20:00 | **18:17** |
 
-- **57 Colapsos.** La Supernova cae 12 min antes de las 18:00, dentro del margen de ±30; antes de que los planetas heredaran las reliquias daba 18:47. Vueltas (medidas con esa versión): 3 h, 1:22, 33–38 min hasta la 6, unos 20 min hacia las 8 h y 4–13 min desde las 16 h.
-- **Hueco más largo sin nada nuevo:** 38 min, en la primera vuelta, de Hidrógeno a Helio (límite, 40). El siguiente, 36 min. El de 41 min que había a las 16:11 ya no aparece.
-- **Fuente que más pesa desde el Vacío:** Núcleo, geometría 33 %; fusión, planetas 33 %; Arena, Cauce 36 %.
-- **Bots:** sin Vacío, Supernova 30:55 (×1,74); sin acomodar órbitas, 33:02 (×1,85); tenían que tardar al menos ×1,4. Los tramposos del Vacío no le ganan al normal: a las 22 h ni el que entra y sale en bucle ni el que solo junta tiempo y lo suelta llegaron.
+- **57 Colapsos.** La Supernova cae a las 18:17 con las mejoras de adentro del Vacío (17:48 antes de ellas). Vueltas (medidas antes de los planetas, con la Supernova a las 18:47): 3 h, 1:22, 33–38 min hasta la 6, unos 20 min hacia las 8 h y 4–13 min desde las 16 h.
+- **Hueco más largo sin nada nuevo:** 38 min (límite, 40), dos veces: de Hidrógeno a Helio y después del Manganeso (16:31). El siguiente, 37 min, a las 15:37.
+- **Fuente que más pesa desde el Vacío:** Núcleo, geometría 33 %; fusión, planetas 32 %; Arena, Cauce 36 %.
+- **Bots:** sin Vacío, Supernova 30:55 (×1,69); sin acomodar órbitas, 34:07 (×1,87); tenían que tardar al menos ×1,4. Los tramposos del Vacío no le ganan al normal: a las 22 h ni el que entra y sale en bucle ni el que solo junta tiempo y lo suelta llegaron.
 - **Aguanta otras formas de jugar** (medido antes de los planetas, sin repetir): mirando cada 60 s, entrando la mitad de veces al Vacío o comprando mejoras antes que elementos, los 20 hitos siguen en rango y la Supernova cae entre 18:03 y 18:56. Los huecos sí se estiran, hasta 47 min en el peor caso.
 - **Qué no simula:** el progreso offline, y la Criticalidad, la Antiarena, la Materia oscura y la Expansión jugadas a mano (entran por su efecto medio). Hay que volver a correrlo cuando se programe cada una.
 

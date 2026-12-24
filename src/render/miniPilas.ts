@@ -1,9 +1,8 @@
 // Las imágenes de los logros: mini pilas dibujadas con el mismo motor de la pila (Lienzo y las fotos de
 // scripts/snapshots.mjs), cada una en un estado que representa su logro. Se generan una vez y quedan en memoria.
 import { LADO, Pila } from '../capas/capa1/render/pila'
-import url from '../assets/pilas.bin?url'
-import FOTOS from '../assets/pilas.json'
-import { leerFotos } from './fotos'
+import type { Geometria } from '../capas/capa1/render/grillas'
+import { FOTOS, abrirFoto } from './fotos'
 import { desdeFoto } from './instantanea'
 import { Lienzo } from '../capas/capa1/render/lienzo'
 import { marco } from '../capas/capa1/render/marcos'
@@ -20,7 +19,7 @@ const MIN_PX = 2.4
 type Estado = { alturas: Uint8Array; dentro: Uint8Array; radio: number }
 type Trazos = (g: OffscreenCanvasRenderingContext2D, cx: number, cy: number, r: number) => void
 interface Escena {
-  /** Granos: 4 y 100 se calculan; los demás son fotos (FOTOS.granos), -1 = la pila llena. */
+  /** Granos: 4 y 100 se calculan; los demás son fotos (FOTOS), -1 = la pila llena. */
   granos: number
   brillos?: number[]
   /** Paleta propia (si no, la de siempre). */
@@ -163,22 +162,7 @@ export const RADIO_ENTERA = 0.41 * ALTO
 
 // ---------- las pilas ----------
 
-let fotos: Promise<Uint8Array> | null = null
-async function foto(n: number): Promise<Estado> {
-  fotos ??= leerFotos(url)
-    .catch((e) => { fotos = null; throw e }) // sin red: se reintenta la próxima vez
-  const q = await fotos
-  const Q = FOTOS.lado, base = n * Q * Q
-  const alturas = new Uint8Array(LADO * LADO), dentro = new Uint8Array(LADO * LADO)
-  // El cuadrante guardado, espejado (igual que pila.worker.ts); 4 = adentro con 0 granos, 0 = afuera.
-  for (let y = -C; y <= C; y++)
-    for (let x = -C; x <= C; x++) {
-      const v = q[base + Math.abs(y) * Q + Math.abs(x)], i = (C + y) * LADO + C + x
-      dentro[i] = v ? 1 : 0
-      alturas[i] = v & 3
-    }
-  return { alturas, dentro, radio: FOTOS.radio[n] }
-}
+const foto = (n: number): Promise<Estado> => abrirFoto('cruz', n).then((f) => ({ alturas: f.h, dentro: f.dentro, radio: f.radio }))
 
 function calcular(granos: number): Estado {
   const p = new Pila()
@@ -195,14 +179,14 @@ function calcular(granos: number): Estado {
 const pilas = new Map<number, Promise<Estado>>()
 function pila(granos: number) {
   if (!pilas.has(granos)) {
-    const n = granos < 0 ? FOTOS.granos.length - 1 : FOTOS.granos.indexOf(granos)
-    pilas.set(granos, n >= 0 ? foto(n) : Promise.resolve(calcular(granos)))
+    const n = FOTOS.cruz.granos.indexOf(granos)
+    pilas.set(granos, granos < 0 || n >= 0 ? foto(n) : Promise.resolve(calcular(granos)))
   }
   return pilas.get(granos)!
 }
 
 /** La pila llena para el fondo Fractal (Lienzo.fondoPila): altura + 1 por celda, 0 afuera. */
-export const celdasLlena = () => pila(-1).then((e) => e.alturas.map((h, i) => (e.dentro[i] ? h + 1 : 0)))
+export const celdasLlena = (geo: Geometria = 'cruz') => abrirFoto(geo, -1).then((f) => f.niveles.map((h, i) => (f.dentro[i] ? h + 1 : 0)))
 
 // ---------- el dibujo ----------
 

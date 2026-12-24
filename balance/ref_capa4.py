@@ -6,7 +6,7 @@ tests/fixtures/capa4_sim.json.
 
     python balance/ref_capa4.py
 
-Volver a correrlo si cambian las formulas o las constantes de `colapso`, `gravedad`, `parte_blanda`, `nucleo`, `elementos`, `nebulosa`, `estelar` o `planetas`.
+Volver a correrlo si cambian las formulas o las constantes de `colapso`, `gravedad`, `parte_blanda`, `nucleo`, `elementos`, `nebulosa`, `estelar`, `planetas`, `vacio` o `geometrias`.
 """
 import json, math, os
 import sim_capa4 as S4
@@ -63,7 +63,7 @@ for z in range(1, 27):
     if e.tiene('N'): C3.estratos_llenos(P)
     assert ya == dado(F, P), S4.ELEM[z - 1]
     out['elementos'].append({'z': z, 's': S4.ELEM[z - 1], **ya})
-FUENTES = ('gravedad', 'nebulosa', 'estelar', 'planetas', 'resonancias', 'cometa')  # las que el juego ya hace
+FUENTES = ('gravedad', 'nebulosa', 'estelar', 'planetas', 'resonancias', 'cometa', 'geometria', 'radianes')  # las que el juego ya hace
 def canales(e, **kw):
     f = e.fuentes(pozo=False, **kw); return {c: sum(f[k].get(c, 0.0) for k in FUENTES if k in f) for c in ('prod', 'bras', 'T', 'fus', 'calor', 'masa')}
 def orbitas(e, radios, horas):
@@ -87,6 +87,14 @@ for z, radios, horas, hereda, neb, nebm, tel in ((3, (4.0,), (0.5,), (3,), 0, (0
         cada=[dict(periodo=e.periodo(p), resonancias=e.resonancias(p), vel=e.vel(p), nivel=e.nivel(p), nivelReliquia=e.nivel_rel(p)) for p in e.xp])
     e.masa = 10; S4.acomodar(); out['planetas'].append({**caso, 'acomodada': [e.radio[p] for p in e.xp], 'masa': e.masa})
 out['costosNebulosa'] = [{'k': k, 'nivel': n, 'costo': q['c0'] + q['paso'] * n} for g in ('mejoras', 'telescopio') for k, q in S4.K['nebulosa'][g].items() for n in (0, 1, 5)]
+# el Vacio: la energia de una visita comprando apenas alcanza, lo que paga al salir, las mejoras con Radianes y lo que da afuera (hasta el Argon: la Criticalidad y la Expansion no existen todavia)
+out['vacio'] = []
+for z, nodos, dig, vac, rad, rec, tau in ((11, [], 0, (0, 0), 0, 0.0, 30), (11, [], 0, (0, 0), 0, 0.0, 300), (11, [], 1, (2, 1), 40, 9.0, 600), (16, ['defectos'], 2, (3, 3), 900, 12.0, 300), (18, ['defectos'], 3, (6, 7), 5e4, 30.0, 900),
+        (18, [], 4, (10, 9), 1e7, 5.0, 1800), (18, [], 6, (12, 11), 1e9, 900.0, 60)):
+    e = estrella(5e4); e.z = z; e.estelar = set(nodos); e.dig = dig; e.vac = dict(zip(e.vac, vac)); e.rad_tot = rad; e.rec = rec; orbitas(e, (4.0, 4.0, 4.0), (0, 0, 0)); S4.ACT['prod'] = canales(e)['prod']
+    caso = dict(z=z, estelar=nodos, cifras=dig, mejoras=dict(e.vac), radTotal=rad, record=rec, tau=tau, fuerza=S4.fuerza_vacio(), energia=S4.energia_vacio(tau), precision=S4.precision(S4.energia_vacio(tau)))
+    S4.entrar_vacio(tau); out['vacio'].append({**caso, 'despues': dict(rad=e.rad, radTotal=e.rad_tot, record=e.rec, cifras=e.dig, mejoras=dict(e.vac)), 'canales': canales(e)})
+out['costosVacio'] = [{'k': k, 'nivel': n, 'log10': S4.costo_adentro(k, n)} for k in S4.ADENTRO for n in (0, 1, 4)]
 ruta = os.path.join(os.path.dirname(__file__), '..', 'tests', 'fixtures', 'capa4_sim.json')
 with open(ruta, 'w', encoding='utf8') as f: json.dump(out, f, ensure_ascii=False, indent=1)
 for g in out['gravedad']: print(' '.join(f'{k} {v:.4g}' for k, v in g.items()))

@@ -1,7 +1,8 @@
 // La pila en pantalla (SPEC 6.1–6.3): habla con el worker y dibuja con WebGL2.
 // No conoce la economía: recibe G, el Caudal y el brillo de cada altura.
 import { LADO } from './pila'
-import FOTOS from '../../../assets/pilas.json'
+import { FOTOS } from '../../../render/fotos'
+import type { Geometria } from './grillas'
 import type { Pedido, Respuesta } from './pila.worker'
 import { BRASA_S, ESTELA_S, Lienzo } from './lienzo'
 import type { Toma } from './marcos'
@@ -12,8 +13,6 @@ import { celdasLlena } from '../../../render/miniPilas'
 /** SPEC 6.3: tope de granos por segundo de la simulación visual. */
 export const RITMO_MAX = 3000
 const ENTERO_DESDE = 3 // px reales por celda desde los que se redondea a un entero
-/** Granos de la pila llena y redonda (la última foto: capacidad + 12 %, ver scripts/snapshots.mjs). */
-const LLENA = FOTOS.granos[FOTOS.granos.length - 1]
 const FUNDIDO_S = 0.2 // fundido al saltar a una foto
 /** Tamaño máximo de una celda, en px CSS (para que el primer grano no ocupe la pantalla). Es también el zoom máximo. */
 export const PX_MAX = 28
@@ -153,8 +152,12 @@ export class PilaVisual {
   /** min(G, pila llena): hasta dónde tiene que llegar la pila de pantalla. */
   private objetivo = 0
   private soltados = 0
+  private geo: Geometria = 'cruz'
+  private get fotos() { return FOTOS[this.geo] }
   /** Granos que entran hasta que el primero cae al sumidero. */
-  private capacidad = FOTOS.capacidad
+  private get capacidad() { return this.fotos.capacidad }
+  /** Granos de la pila llena y redonda (la última foto: capacidad + 12 %, ver scripts/snapshots.mjs). */
+  private get llena() { return this.fotos.granos[this.fotos.granos.length - 1] }
 
   /** Velocidad del reloj de la pila: 1 normal, menos de 1 cámara lenta (destellos, granos y worker). Modo grabación. */
   ritmo = 1
@@ -201,6 +204,15 @@ export class PilaVisual {
   private k = 1
   private get dpr() {
     return this.k
+  }
+
+  /** La geometría de la pila (Capa 4, el Vacío): la nueva arranca vacía y salta enseguida a la foto que le toca. */
+  set geometria(g: Geometria) {
+    if (g === this.geo) return
+    this.geo = g
+    this.lz.geometria = g
+    this.vaciar()
+    if (this.conFractal) this.fractal()
   }
 
   /** Colores de cada altura (paletas.ts). */
@@ -279,7 +291,13 @@ export class PilaVisual {
   set fondo(id: string) {
     this.lz.fondo = id
     this.redibujar = true
-    if (id === 'fractal') celdasLlena().then((c) => { this.lz.fondoPila(c); this.redibujar = true }, () => {}) // sin las fotos (sin red): Noche
+    this.conFractal = id === 'fractal'
+    if (this.conFractal) this.fractal()
+  }
+  private conFractal = false
+  private fractal() {
+    const g = this.geo
+    celdasLlena(g).then((c) => { if (g === this.geo) { this.lz.fondoPila(c); this.redibujar = true } }, () => {}) // sin las fotos (sin red): Noche
   }
 
   /** SPEC 6.8 "Reducir destellos": apaga destellos de derrumbe, mica y el alejamiento de cámara. */
@@ -368,7 +386,7 @@ export class PilaVisual {
     this.gAntes = granos
     // La pila de pantalla sigue a la real hasta llenarse (SPEC 6.3: mientras entra, cada grano). Si queda muy atrás,
     // pedir() salta a la foto más grande que no se pase.
-    this.objetivo = Math.min(granos, LLENA)
+    this.objetivo = Math.min(granos, this.llena)
     const falta = Math.floor(this.objetivo - this.soltados)
     if (falta >= 1 || this.soltados < this.capacidad) this.pendientes = Math.max(falta, 0)
     else {
@@ -419,7 +437,7 @@ export class PilaVisual {
     if (porSeg && !this.reiniciar && foto < 0 && ahora - this.pedidoEn < 1000 / porSeg / this.ritmo) return
     this.pedidoEn = ahora
     const p: Pedido = {
-      granos: Math.floor(this.pendientes), reiniciar: this.reiniciar, gen: this.gen, foto,
+      granos: Math.floor(this.pendientes), reiniciar: this.reiniciar, gen: this.gen, foto, geometria: this.geo,
       presupuesto: presupuesto * this.ritmo,
       ...(this.devolver && { devuelto: this.devolver }),
     }
@@ -432,16 +450,17 @@ export class PilaVisual {
   /** La foto más grande que no pasa el objetivo, si la pila quedó más atrás de lo que alcanza en ~1 s; si no, -1. */
   private fotoQueConviene() {
     if (this.sinFotos || this.fundir || this.fundidoDesde >= 0 || this.objetivo - this.soltados <= RITMO_MAX) return -1
-    let i = FOTOS.granos.length - 1
-    while (i >= 0 && FOTOS.granos[i] > this.objetivo) i--
-    return i >= 0 && FOTOS.granos[i] > this.soltados ? i : -1
+    const { granos } = this.fotos
+    let i = granos.length - 1
+    while (i >= 0 && granos[i] > this.objetivo) i--
+    return i >= 0 && granos[i] > this.soltados ? i : -1
   }
 
   private recibir(r: Respuesta) {
     this.ocupado = false
     if (r.sinFotos) this.sinFotos = true
     if (r.gen === this.gen && r.foto >= 0) {
-      this.soltados = FOTOS.granos[r.foto]
+      this.soltados = this.fotos.granos[r.foto]
       this.pendientes = 0
       this.estable = true
       this.radio = r.radio
@@ -560,7 +579,7 @@ export class PilaVisual {
   /** Foto del mandala: lo necesario para dibujar la pila de nuevo a otra resolución (marcos.ts). */
   foto(): Toma {
     return {
-      alturas: this.ultimas, tDerrumbe: this.tDerrumbe, radio: this.radio, brillos: this.ultimosBrillos, ahora: this.ahora,
+      geometria: this.geo, alturas: this.ultimas, tDerrumbe: this.tDerrumbe, radio: this.radio, brillos: this.ultimosBrillos, ahora: this.ahora,
       colores: this.colores, efecto: this.efectoN, destello: this.destello, cssPorCelda: this.px / this.dpr,
     }
   }

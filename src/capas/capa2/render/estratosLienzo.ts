@@ -5,6 +5,7 @@
 import { ALTO, ANCHO, BANDAS, FONDO, HORNO, PARED, PORO, ROCA, VIDRIO, armarMuro, banda, type Banda } from './embudo'
 import type { Entrada, Salida } from './estratos.worker'
 import { celdasLlena } from '../../../render/miniPilas'
+import { celdaEn, type Geometria } from '../../capa1/render/grillas'
 import { Seleccion } from './seleccion'
 
 export interface Datos extends Entrada {
@@ -65,7 +66,7 @@ export class EstratosLienzo {
   private sel = new Seleccion()
   private cel = 1; private ox = 0; private oy = 0; private W = 0; private H = 0; private angosto = false
 
-  constructor(private canvas: HTMLCanvasElement, colores: number[]) {
+  constructor(private canvas: HTMLCanvasElement, colores: number[], private geo: Geometria = 'cruz') {
     this.ctx = canvas.getContext('2d')!
     this.grilla.width = ANCHO; this.grilla.height = ALTO
     this.g = this.grilla.getContext('2d')!
@@ -76,7 +77,7 @@ export class EstratosLienzo {
     this.obs.observe(canvas)
     canvas.addEventListener('pointerdown', this.tocar)
     // La arena trae los colores en la misma proporción que la pila llena.
-    celdasLlena().then((h) => {
+    celdasLlena(geo).then((h) => {
       const n = [0, 0, 0, 0]
       for (const v of h) if (v) n[v - 1]++
       const t = n.reduce((a, b) => a + b, 0)
@@ -213,7 +214,7 @@ export class EstratosLienzo {
       cv.width = cv.height = n
       const g = cv.getContext('2d')!, im = g.createImageData(n, n)
       for (let i = 0; i < this.alturas.length; i++) {
-        const v = this.alturas[i]
+        const v = this.alturas[celdaEn(this.geo, (i % n) - (n >> 1), Math.floor(i / n) - (n >> 1))]
         if (!v) continue
         const c = mezcla(this.colores[v - 1], NOCHE, this.piel.cielo ? 0.6 : 0.25)
         im.data.set([c[0], c[1], c[2], 255], i * 4)

@@ -15,8 +15,8 @@ Diseño en `docs/capa4/` (mapa en `docs/INDICE.md`). Un prompt por conversación
 - [x] **4 · Entrada, Colapso y Gravedad** (Opus, xhigh): hecho en la rama `felipe/capa4-colapso` (2026-12-23), detrás de la beta, **sin push, esperando el OK de Feli**. Detalle en Estado y en `docs/capa4/colapso.md`.
 - [x] **5 · Núcleo y tabla periódica** (Opus, xhigh): hecho en la rama `felipe/capa4-colapso` (2026-12-24), detrás de la beta, **sin push, esperando el OK de Feli**. Detalle en Estado y en `docs/capa4/tabla_periodica.md`.
 - [x] **6 · Reskin de Capas 1–3, Constelación y Nebulosa** (Opus, high): hecho en la rama `felipe/capa4-colapso` (2026-12-24), detrás de la beta, **sin push, esperando el OK de Feli**. Detalle en Estado y en `docs/capa4/nebulosa_constelacion.md`.
-- [x] **7 · Planetas** (Opus, high): hecho en la rama `felipe/capa4-colapso` (2026-12-24), detrás de la beta, **sin commit ni push, esperando el OK de Feli**. Detalle en Estado y en `docs/capa4/planetas.md`.
-- [ ] **8 · El Vacío, π y geometrías** (Opus, xhigh): reglas anti-trampas con test.
+- [x] **7 · Planetas** (Opus, high): hecho en la rama `felipe/capa4-colapso` (2026-12-24), detrás de la beta, **subido a la rama**. Detalle en Estado y en `docs/capa4/planetas.md`.
+- [x] **8 · El Vacío, π y geometrías** (Opus, xhigh): hecho en la rama `felipe/capa4-colapso` (2026-12-24), detrás de la beta, **sin push, esperando el OK de Feli**. Detalle en Estado y en `docs/capa4/vacio_pi.md`.
 - [ ] **9 · Espacio-tiempo** (Opus, xhigh): Pozo, luz, tiempo guardado.
 - [ ] **10 · Criticalidad y Antiarena** (Opus, high).
 - [ ] **11 · Materia oscura y Expansión** (Opus, high): y Colapso automático con el Cromo.
@@ -25,7 +25,13 @@ Diseño en `docs/capa4/` (mapa en `docs/INDICE.md`). Un prompt por conversación
 
 ## Estado (2026-12-24)
 
-**2026-12-24, Capa 4: Planetas (beta, rama `felipe/capa4-colapso`, sin commit ni push, esperando OK):** Litio, Berilio y Magnesio reemplazan a las reliquias de Cauce, Cascada y Mutaciones por planetas que suben de nivel solos; el Calcio trae el Cometa. Pantalla nueva con las órbitas a escala, los períodos, la vista previa y las resonancias 2:1 y 3:2. El Argón acomoda las órbitas. Funciona el quinto planeta (Engarces estelar). Tres guías con su Ayuda. Capturas en `capturas/capa4_planetas/`.
+**2026-12-24, Capa 4: el Vacío, π y las 5 geometrías (beta, rama `felipe/capa4-colapso`, sin push, esperando OK):** con el Sodio se abre la pestaña Vacío: se entra y se sale cuando se quiere, adentro hay una pila diminuta con 3 mejoras propias y la medida de π dígito por dígito. Cada decimal abre una geometría (Espiral, Hexagonal, Diagonal, Radial) que cambia la pila en todas las capas. Radianes con 2 mejoras y bonus afuera; el Argón compra solo lo de adentro; Azufre y Anomalías funcionan. Tres guías con su Ayuda. Capturas en `capturas/capa4_vacio/`.
+- **Anti-trampas, todas con test** (`tests/capa4_vacio.test.ts`): Radianes solo por récord, lo de adentro se pierde al salir, afuera congelado, sin offline adentro, y los dos bots tramposos.
+- **Simulador:** 20/20 hitos, Supernova 18:17 (antes 17:48), 57 Colapsos, bots ok, hueco máximo 38 min.
+- **A confirmar por Feli, constantes nuevas:** `vacio.adentro` (las 3 mejoras) y `vacio.base` 10 → 6 para compensarlas.
+- **Falta** que Feli lo pruebe con su partida y medirlo en un celular real (emulado: `docs/capa4/arte.md`). Las miniaturas de logros y reliquias siguen en Cruz.
+
+**2026-12-24, Capa 4: Planetas (beta, rama `felipe/capa4-colapso`, subida):** Litio, Berilio y Magnesio reemplazan a las reliquias de Cauce, Cascada y Mutaciones por planetas que suben de nivel solos; el Calcio trae el Cometa. Pantalla nueva con las órbitas a escala, los períodos, la vista previa y las resonancias 2:1 y 3:2. El Argón acomoda las órbitas. Funciona el quinto planeta (Engarces estelar). Tres guías con su Ayuda. Capturas en `capturas/capa4_planetas/`.
 - **Reliquias:** el planeta hereda lo mejor engarzado de su tipo hasta el próximo Colapso; las partidas beta se convierten al cargar sin perder poder (`tests/capa4_planetas.test.ts`).
 - **Simulador:** 20/20 hitos, Supernova 17:48 (antes 18:47), 57 Colapsos, bots ok, hueco máximo 38 min: el de 41 ya no está.
 - **A decidir por Feli:** `planetas.radio_max` = 8 UA (constante nueva) y si se permiten dos planetas en la misma órbita (1 / 1 / 1,31 UA rinde ×1,15 a ×1,27 niveles más que la cadena 1:2:4).

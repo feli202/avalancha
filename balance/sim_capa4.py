@@ -301,11 +301,29 @@ def comprar4(F):
 
 # ------------------------------------------------------------------ el Vacio
 def fuerza_vacio():
-    """log10 de la energia que junta la pila diminuta en 10 min: produccion con exponente x0,5"""
+    """log10 de la energia que junta la pila diminuta en 10 min sin las mejoras de adentro: produccion con exponente x0,5"""
     s = ES; V = K['vacio']; g = K['geometrias']['multiplicador'][min(s.dig, 4)]
     return V['base'] * V['exponente'] * (1 + ACT.get('prod', 0.0)) * (1 + V['mejoras']['fuerza']['suma'] * s.vac['fuerza']) * g ** V['geo_exp'] * (V['azufre_x'] if s.tiene('S') else 1) * (1 + V['expansion'] * (1 + s.niv['hubble']) if s.tiene('Mn') else 1)  # la Expansion agranda tambien la pila de adentro
-def energia_vacio(tau):
-    V = K['vacio']; return fuerza_vacio() * math.log10(1 + tau / V['tau0_s']) / math.log10(1 + 600 / V['tau0_s'])
+ADENTRO = ('granos', 'seguido', 'lugar')
+def costo_adentro(k, n): q = K['vacio']['adentro'][k]; return q['c0'] + q['paso'] * n  # log10 de la energia de adentro
+def paso_vacio(F, reloj, total, niv, dt):
+    """dt s adentro: la energia (log10 de toda la que se junto) crece como (1 + reloj / tau0)^a; da lo mismo de a pasos chicos que de uno"""
+    V = K['vacio']; D = V['adentro']; L = lambda r: math.log10(1 + r / V['tau0_s'])
+    a = F / L(600) * (1 + D['lugar']['suma'] * niv['lugar']); r2 = reloj + dt * (1 + D['seguido']['suma'] * niv['seguido'])
+    return r2, addlog(total, l10(D['granos']['x']) * niv['granos'] + S.sublog(a * L(r2), a * L(reloj)))
+def visita(F, taus, paso=5):
+    """log10 de la energia a los `taus` s de entrar, comprando apenas alcanza la mejora de adentro mas barata (lo gastado no baja el record)"""
+    niv = {k: 0 for k in ADENTRO}; reloj = t = 0.0; total = 0.0; gastado = NEG; out = []
+    for tau in taus:
+        while t < tau - 1e-9:
+            dt = min(paso, tau - t); reloj, total = paso_vacio(F, reloj, total, niv, dt); t += dt
+            while True:
+                c, k = min(((costo_adentro(k, niv[k]), k) for k in ADENTRO if niv[k] < K['vacio']['adentro']['max']), default=(math.inf, ''))
+                if c > S.sublog(total, gastado): break
+                gastado = addlog(gastado, c); niv[k] += 1
+        out.append(total)
+    return out
+def energia_vacio(tau): return visita(fuerza_vacio(), (tau,))[0]
 def precision(e):
     """cifras de pi despues de la coma: redondez de la geometria + Redondeo + energia de adentro"""
     s = ES; V = K['vacio']; return V['redondez'][min(s.dig, 4)] + V['mejoras']['redondeo']['suma'] * s.vac['redondeo'] + e / V['ordenes_por_cifra']
@@ -338,9 +356,10 @@ def bot_vacio():
         return
     if s.t - s.t_vacio < B['vacio_cada_min'] * 60: return
     pico = suelta(s.guardado) if s.tiene('Cl') else 0.0
-    for tau in (120, 300, 600, 900):  # lo mas corto que alcance para una cifra nueva
-        if precision(energia_vacio(tau) + pico) >= s.dig + 1: return entrar_vacio(tau)
-    if radianes(energia_vacio(300) + pico) > (1 + B['vacio_gana']) * radianes(s.rec): entrar_vacio(300)
+    taus = (120, 300, 600, 900); es = visita(fuerza_vacio(), taus)
+    for tau, e in zip(taus, es):  # lo mas corto que alcance para una cifra nueva
+        if precision(e + pico) >= s.dig + 1: return entrar_vacio(tau)
+    if radianes(es[1] + pico) > (1 + B['vacio_gana']) * radianes(s.rec): entrar_vacio(300)
 
 # ------------------------------------------------------------------ una vuelta: Capas 1-3 desde cero hasta el Colapso
 def masa_colapso(n, T):

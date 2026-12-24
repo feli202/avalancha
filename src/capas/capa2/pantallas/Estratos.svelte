@@ -16,7 +16,7 @@
   import { ayuda, type Tip } from '../../../ui/ayudas.svelte'
   import { velocidadEstrato } from '../../../ui/desglose'
   import { formato, formatoMult } from '../../../ui/formato'
-  import { juego, nombreAuto } from '../../../ui/juego.svelte'
+  import { geoPila, juego, nombreAuto } from '../../../ui/juego.svelte'
   import { mantener } from '../../../ui/mantener'
   import * as sonido from '../../../ui/sonido'
   import PiezaOpticaDibujo from '../../capa3/pantallas/PiezaOptica.svelte'
@@ -100,10 +100,11 @@
   $effect(() => { juego.horno = foco === FONDO })
   const abierto = $derived(foco < s.estratos.abiertos)
   const colores = $derived(paletaArena())
+  const geo = $derived(geoPila())
 
   $effect(() => {
     if (!canvas) return
-    const l = new EstratosLienzo(canvas, colores)
+    const l = new EstratosLienzo(canvas, colores, geo)
     l.alFoco = (k) => (foco = k)
     if (import.meta.env.DEV) Object.assign(window, { estratosLienzo: l }) // para medir desde la consola
     lienzo = l

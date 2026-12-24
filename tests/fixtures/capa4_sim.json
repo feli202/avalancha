@@ -4413,5 +4413,289 @@
    "nivel": 5,
    "costo": 94
   }
+ ],
+ "vacio": [
+  {
+   "z": 11,
+   "estelar": [],
+   "cifras": 0,
+   "mejoras": {
+    "fuerza": 0,
+    "redondeo": 0
+   },
+   "radTotal": 0,
+   "record": 0.0,
+   "tau": 30,
+   "fuerza": 6.449999999999999,
+   "energia": 1.6696230625775987,
+   "precision": 0.16696230625775987,
+   "despues": {
+    "rad": 2.157369887227121,
+    "radTotal": 2.157369887227121,
+    "record": 1.6696230625775987,
+    "cifras": 0,
+    "mejoras": {
+     "fuerza": 0,
+     "redondeo": 0
+    }
+   },
+   "canales": {
+    "prod": 1.15,
+    "bras": 1.5,
+    "T": 0.2599152076397481,
+    "fus": 0.07489881939842445,
+    "calor": 0.0,
+    "masa": 0.0
+   }
+  },
+  {
+   "z": 11,
+   "estelar": [],
+   "cifras": 0,
+   "mejoras": {
+    "fuerza": 0,
+    "redondeo": 0
+   },
+   "radTotal": 0,
+   "record": 0.0,
+   "tau": 300,
+   "fuerza": 6.449999999999999,
+   "energia": 7.944859600125078,
+   "precision": 0.7944859600125078,
+   "despues": {
+    "rad": 5.812527034546974,
+    "radTotal": 38.812527034546974,
+    "record": 7.944859600125078,
+    "cifras": 0,
+    "mejoras": {
+     "fuerza": 2,
+     "redondeo": 2
+    }
+   },
+   "canales": {
+    "prod": 1.15,
+    "bras": 1.5,
+    "T": 0.3149499217362181,
+    "fus": 0.24000296168783442,
+    "calor": 0.0,
+    "masa": 0.0
+   }
+  },
+  {
+   "z": 11,
+   "estelar": [],
+   "cifras": 1,
+   "mejoras": {
+    "fuerza": 2,
+    "redondeo": 1
+   },
+   "radTotal": 40,
+   "record": 9.0,
+   "tau": 600,
+   "fuerza": 6.965999999999999,
+   "energia": 12.116001079136947,
+   "precision": 1.5616001079136947,
+   "despues": {
+    "rad": 56.87640712064601,
+    "radTotal": 241.876407120646,
+    "record": 12.116001079136947,
+    "cifras": 1,
+    "mejoras": {
+     "fuerza": 3,
+     "redondeo": 4
+    }
+   },
+   "canales": {
+    "prod": 1.15,
+    "bras": 1.5,
+    "T": 0.5303094600490783,
+    "fus": 0.4810716807983483,
+    "calor": 0.0,
+    "masa": 0.0
+   }
+  },
+  {
+   "z": 16,
+   "estelar": [
+    "defectos"
+   ],
+   "cifras": 2,
+   "mejoras": {
+    "fuerza": 3,
+    "redondeo": 3
+   },
+   "radTotal": 900,
+   "record": 12.0,
+   "tau": 300,
+   "fuerza": 7.946400000000001,
+   "energia": 11.000967261861184,
+   "precision": 1.9500967261861186,
+   "despues": {
+    "rad": 0.0,
+    "radTotal": 900,
+    "record": 12.0,
+    "cifras": 2,
+    "mejoras": {
+     "fuerza": 3,
+     "redondeo": 3
+    }
+   },
+   "canales": {
+    "prod": 1.15,
+    "bras": 1.5,
+    "T": 0.7401078548780994,
+    "fus": 0.6829045952224038,
+    "calor": 0.0,
+    "masa": 0.0
+   }
+  },
+  {
+   "z": 18,
+   "estelar": [
+    "defectos"
+   ],
+   "cifras": 3,
+   "mejoras": {
+    "fuerza": 6,
+    "redondeo": 7
+   },
+   "radTotal": 50000.0,
+   "record": 30.0,
+   "tau": 900,
+   "fuerza": 8.7978,
+   "energia": 16.750080117086913,
+   "precision": 3.3250080117086913,
+   "despues": {
+    "rad": 0.0,
+    "radTotal": 50000.0,
+    "record": 30.0,
+    "cifras": 3,
+    "mejoras": {
+     "fuerza": 6,
+     "redondeo": 7
+    }
+   },
+   "canales": {
+    "prod": 1.15,
+    "bras": 1.5,
+    "T": 1.016376786056135,
+    "fus": 1.0768820454503985,
+    "calor": 0.0,
+    "masa": 0.0
+   }
+  },
+  {
+   "z": 18,
+   "estelar": [],
+   "cifras": 4,
+   "mejoras": {
+    "fuerza": 10,
+    "redondeo": 9
+   },
+   "radTotal": 10000000.0,
+   "record": 5.0,
+   "tau": 1800,
+   "fuerza": 9.932999999999998,
+   "energia": 21.756056975431754,
+   "precision": 4.325605697543175,
+   "despues": {
+    "rad": 15739.616161783342,
+    "radTotal": 10033659.616161784,
+    "record": 21.756056975431754,
+    "cifras": 4,
+    "mejoras": {
+     "fuerza": 10,
+     "redondeo": 12
+    }
+   },
+   "canales": {
+    "prod": 1.15,
+    "bras": 1.5,
+    "T": 1.2839919091996657,
+    "fus": 1.539497914105334,
+    "calor": 0.0,
+    "masa": 0.0
+   }
+  },
+  {
+   "z": 18,
+   "estelar": [],
+   "cifras": 6,
+   "mejoras": {
+    "fuerza": 12,
+    "redondeo": 11
+   },
+   "radTotal": 1000000000.0,
+   "record": 900.0,
+   "tau": 60,
+   "fuerza": 10.5006,
+   "energia": 5.303294818438512,
+   "precision": 2.9803294818438513,
+   "despues": {
+    "rad": 0.0,
+    "radTotal": 1000000000.0,
+    "record": 900.0,
+    "cifras": 6,
+    "mejoras": {
+     "fuerza": 12,
+     "redondeo": 11
+    }
+   },
+   "canales": {
+    "prod": 1.15,
+    "bras": 1.5,
+    "T": 1.4667043091811238,
+    "fus": 1.8972287623218724,
+    "calor": 0.0,
+    "masa": 0.0
+   }
+  }
+ ],
+ "costosVacio": [
+  {
+   "k": "granos",
+   "nivel": 0,
+   "log10": 1
+  },
+  {
+   "k": "granos",
+   "nivel": 1,
+   "log10": 3
+  },
+  {
+   "k": "granos",
+   "nivel": 4,
+   "log10": 9
+  },
+  {
+   "k": "seguido",
+   "nivel": 0,
+   "log10": 1.5
+  },
+  {
+   "k": "seguido",
+   "nivel": 1,
+   "log10": 3.5
+  },
+  {
+   "k": "seguido",
+   "nivel": 4,
+   "log10": 9.5
+  },
+  {
+   "k": "lugar",
+   "nivel": 0,
+   "log10": 2
+  },
+  {
+   "k": "lugar",
+   "nivel": 1,
+   "log10": 4
+  },
+  {
+   "k": "lugar",
+   "nivel": 4,
+   "log10": 10
+  }
  ]
 }

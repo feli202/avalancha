@@ -27,7 +27,7 @@ describe('nivel estelar (Carbono)', () => {
   })
   it('los que todavía no tienen efecto no se venden', () => {
     const ya = Object.keys(NODOS).filter((id) => !estelarProximamente(id))
-    expect(ya.sort()).toEqual(['cascada_plus', 'engarces', 'estratos', 'memoria', 'mutacion_plus', 'ruptura'])
+    expect(ya.sort()).toEqual(['cascada_plus', 'defectos', 'engarces', 'estratos', 'memoria', 'mutacion_plus', 'ruptura'])
     for (const id of Object.keys(NODOS)) if (!ya.includes(id)) expect(comprarEstelar(rico, id)).toBe(rico)
   })
   it('cada uno calienta el Núcleo y algunos empujan lo suyo; quedan después de colapsar', () => {

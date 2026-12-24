@@ -29,9 +29,10 @@
   import Elementos from '../capas/capa4/pantallas/Elementos.svelte'
   import Planetas from '../capas/capa4/pantallas/Planetas.svelte'
   import Entrada from '../capas/capa4/pantallas/Entrada.svelte'
+  import Vacio from '../capas/capa4/pantallas/Vacio.svelte'
   import { css, cuerpoNegro } from '../capas/capa4/render/color'
   import { esBeta } from '../guardado/guardado'
-  import { CFG3, cristalesPorSegundo, etapaMotor, hitoCristales, horizonteX, ignicion, planetas, puedeColapsar, puedeComprarElemento, relicarioResumen, tNucleo, tiposReliquia } from '../core'
+  import { CFG3, cristalesPorSegundo, enVacio, etapaMotor, hayVacio, hitoCristales, horizonteX, ignicion, planetas, puedeColapsar, puedeComprarElemento, relicarioResumen, tNucleo, tiposReliquia } from '../core'
 
   const s = $derived(juego.s)
   // Capa 4: con los tres tipos hechos planetas ya no hay reliquias.
@@ -139,7 +140,7 @@
         </div>
       </main>
     {:else if juego.capa === 'capa4' && s.estrella.encendida}
-      {#if juego.sistema === 'elementos' && s.estrella.elementos}<Elementos />{:else if juego.sistema === 'planetas' && planetas(s).length}<Planetas />{:else}<Colapso />{/if}
+      {#if (juego.sistema === 'vacio' || enVacio(s)) && hayVacio(s)}<Vacio />{:else if juego.sistema === 'elementos' && s.estrella.elementos}<Elementos />{:else if juego.sistema === 'planetas' && planetas(s).length}<Planetas />{:else}<Colapso />{/if}
     {:else if juego.capa === 'capa4'}
       <!-- Capa 3, fase 10: después de la Ignición, un círculo de plasma detrás de la placa. En la beta, la entrada a la Capa 4. -->
       <main class="proxima plasma">
@@ -162,7 +163,7 @@
       </main>
     {/if}
 
-    <nav class="capas" class:escondida={juego.cinematica === 'vacio'} aria-label={txt.capas.barra}>
+    <nav class="capas" class:escondida={juego.cinematica === 'vacio' || enVacio(s)} aria-label={txt.capas.barra}>
       <button class="arena" aria-current={juego.capa === 'arena' ? 'page' : undefined} onclick={() => (juego.capa = 'arena')}>
         <span class="icono"><svg viewBox="-12 -12 24 24" aria-hidden="true">
           <!-- Una mini pila de arena en píxeles, como el logo: más clara arriba, dos granos cayendo. -->
@@ -198,7 +199,7 @@
             <circle cy="3.4" r="5" fill="var(--c)" /><path d="M-1.6 0.4h3.2v1.4h1.4v3.2h-1.4v1.4h-3.2v-1.4h-1.4v-3.2h1.4Z" fill="#fff" opacity="0.85" />
           </svg>
           <span>{txt.capas.capa4}</span>
-          {#if puedeColapsar(s) || puedeComprarElemento(s) || (s.estrella.elementos && !juego.vistos.c4_tabla) || (planetas(s).length && !juego.vistos.c4_planetas)}<i class="punto" title={puedeColapsar(s) ? txt.vacio.colapsar : puedeComprarElemento(s) || !juego.vistos.c4_tabla ? txt.vacio.pantallas.elementos : txt.vacio.pantallas.planetas}></i>{/if}
+          {#if puedeColapsar(s) || puedeComprarElemento(s) || (s.estrella.elementos && !juego.vistos.c4_tabla) || (planetas(s).length && !juego.vistos.c4_planetas) || (hayVacio(s) && !juego.vistos.c4_vacio)}<i class="punto" title={puedeColapsar(s) ? txt.vacio.colapsar : puedeComprarElemento(s) || !juego.vistos.c4_tabla ? txt.vacio.pantallas.elementos : planetas(s).length && !juego.vistos.c4_planetas ? txt.vacio.pantallas.planetas : txt.vacio.pantallas.vacio}></i>{/if}
         </button>
       {:else if juego.vistos.capa4}
         <!-- Capa 3, fase 10: la Capa 4 como silueta, un círculo oscuro con el borde apenas encendido de plasma. -->
@@ -246,7 +247,7 @@
   .capas .motor { --c: var(--br-7, #ff8a3d); }
   .capas .capa4 { --c: #d8ccff; }
   .capas { transition: opacity 1s; }
-  .capas.escondida { opacity: 0; }
+  .capas.escondida { opacity: 0; visibility: hidden; }
   .capas .brasa { filter: drop-shadow(0 0 1.5px var(--br-6, #ff5a1f)); animation: brasa 4.5s ease-in-out infinite alternate; }
   @keyframes brasa { from { opacity: 0.35; } to { opacity: 0.95; } }
   .quieto .capas .brasa { animation: none; opacity: 0.7; }

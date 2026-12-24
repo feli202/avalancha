@@ -24,7 +24,7 @@
 
 ### Cómo está hecho (prompt 6, beta)
 
-- **Nivel estelar** (`src/capas/capa4/estelar.ts`): pide el Carbono, el fuego del nodo y Masa solar; queda para siempre. **Funcionan 6 de los 7**: Horizonte de sucesos, Capas estelares, Lluvia de meteoros, Evolución estelar, Sistema planetario y Memoria cósmica. Anomalías espera al Vacío (prompt 8). Ese y los otros 18 dicen "Próximamente" y no se venden.
+- **Nivel estelar** (`src/capas/capa4/estelar.ts`): pide el Carbono, el fuego del nodo y Masa solar; queda para siempre. **Funcionan los 7**: Horizonte de sucesos, Capas estelares, Lluvia de meteoros, Evolución estelar, Sistema planetario, Memoria cósmica y Anomalías (por ahora solo Radianes ×1,5: los Defectos no se juegan adentro del Vacío). Los otros 18 dicen "Próximamente" y no se venden.
 - **Ojo:** el simulador sí compra los 25 y cuenta el ×1,035 de cada uno. Hasta que existan todos, el juego va un poco más lento que la tabla de `ritmo.md`.
 - **Evolución estelar:** enana (el Núcleo fusiona ×1,58), gigante (las avalanchas calientan ×2), supergigante (cada Colapso da ×1,58 Masa solar, la de inicio). Se elige en la ficha de Mutación+ y vale desde el próximo Colapso.
 - **Lluvia de meteoros** suma calor a las avalanchas; que empiecen en varios puntos a la vez no se dibuja todavía.

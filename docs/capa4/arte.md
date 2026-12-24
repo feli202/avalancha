@@ -76,6 +76,7 @@ El papel toma un 0,22 de la luz de la estrella: cambia con la Temperatura sin vo
 
 ### Vacío a propósito
 - Mucho negro sin nada. En el Vacío no hay barra de capas: quedan la pila, la cifra y la salida.
+- La misma pestaña tiene dos caras: afuera, la pila de la partida con el transportador, π y el panel; adentro, solo la Energía, la salida y las tres mejoras. En el celular, afuera, el transportador chico va sin números.
 - π se ve como dos reglas alineadas: lo medido arriba, π abajo saliéndose de la pantalla. Los dígitos que coinciden se encienden y cada geometría cuelga del dígito que la abre.
 
 ## Qué hay hecho
@@ -83,4 +84,5 @@ El papel toma un 0,22 de la luz de la estrella: cambia con la Temperatura sin vo
 - `src/capas/capa4/render/`: `color.ts` (cuerpo negro y longitud de onda; test `tests/capa4_color.test.ts`), `tokens.ts`, `vacio.css`, `gl.ts` (bucle a 30 cuadros como mucho, nada con la pestaña oculta, libera al salir, quieto con "reducir movimiento"), `estrella.ts`, `pozo.ts`, `espectro.ts` (un solo contexto para las 27 placas), `llama.ts`.
 - **Lámina de prueba** (solo con `npm run dev`, no entra en el build): `http://localhost:5173/src/capas/capa4/lamina/index.html`. Tres maquetas con datos de ejemplo y un control de temperatura. Capturas: `node scripts/capturas-capa4.mjs` → `capturas/capa4_arte/`.
 - **Rendimiento** (AMD Radeon integrada, cuadro completo): Colapso 4,8 ms en 1366×768 y 20,6 ms en 3840×2160; Elementos y Vacío, menos de 3 ms. El tope a 30 cuadros es 33 ms. Falta medir en un celular real.
+- **Geometrías en celular emulado** (390 × 844, densidad 3, CPU 4 veces más lenta, `scripts/medir-geometrias.mjs`, 2026-12-24): en la Arena ninguna de las nuevas rinde menos que la Cruz (36 cuadros por segundo la Cruz, 43 a 47 las otras), aunque el worker trabaja el doble (92 ms por segundo contra 167 a 192). Adentro del Vacío, 29 a 30 (el tope es 30) con todas. El Colapso, 18 a 21 con todas, igual que antes de las geometrías (20). La notebook estaba a batería y los valores absolutos bajan en cada corrida: sirven para comparar entre sí. **Falta un celular real.**
 - Cada pantalla nueva de la capa pasa primero por esta lámina.

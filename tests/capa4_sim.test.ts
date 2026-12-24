@@ -2,10 +2,11 @@
 import Decimal from 'break_infinity.js'
 import { describe, expect, it } from 'vitest'
 import {
+  MEJORAS_ADENTRO, MEJORAS_VACIO, comprarAdentro, costoAdentroLog10, costoVacio, entrarVacio, fuerzaVacio, mejorarVacio, precisionPi, salirVacio, type MejoraAdentro,
   PLANETAS, acomodarOrbitas, cometaCerca, nivelPlaneta, nivelReliquia, periodoOrbita, planetas, resonancias, velocidadPlaneta,
   brasasMemoria, costoNebulosaLog10, polvo, ritmoNebulosa, velocidadFusion, type CompraNebulosa, type TipoEstrella,
   CANALES, CFG4, DEFECTOS, ELEMENTOS, LISTA_HITOS, RECOMPENSAS, ablandar, avanzarNucleo, brasasAlFundir, canal, canalCon, colapsar, comprarElemento, costoElemento, cristalesAlInfinito, crecerEstratos, ecoTempleX, estadoInicial, hornoEncendido, masaColapso, partesV, produccion, puedeColapsar, redConFuego, tEquilibrio,
-  tieneHito, tMinima, tNucleo, tReq, vidrioLog10, type State,
+  tick, tieneHito, tMinima, tNucleo, tReq, vidrioLog10, type State,
 } from '../src/core'
 import REF from './fixtures/capa4_sim.json'
 
@@ -100,6 +101,34 @@ describe('contra sim_capa4.py', () => {
       // El Argón arma la misma cadena que el bot; una que el jugador ya encadenó entera la deja como está.
       const a = acomodarOrbitas(s).estrella, encadenada = c.cada.length > 1 && resonancias(s).length >= c.cada.length - 1
       expect([a.masa, planetas(s).map((p) => a.orbitas[p].radio)]).toEqual(encadenada ? [10, c.radios] : [c.masa, c.acomodada])
+    }
+  })
+  it('el Vacío: misma energía de la visita, mismos Radianes, decimales, mejoras y bonus de afuera', () => {
+    for (const c of REF.costosVacio) cerca(costoAdentroLog10(c.k as MejoraAdentro, c.nivel), c.log10)
+    for (const c of REF.vacio) {
+      const estrella: State['estrella'] = { ...i0.estrella, encendida: true, masaTotal: 5e4, elementos: c.z, estelar: c.estelar, cometa: 1e3, vacio: { ...i0.estrella.vacio, cifras: c.cifras, mejoras: c.mejoras, radTotal: c.radTotal, record: c.record } }
+      let s = entrarVacio({ ...i0, estrella })
+      cerca(fuerzaVacio(s), c.fuerza)
+      for (let t = 0; t < c.tau; t += 5) { // como el bot: de a 5 s, y compra lo más barato apenas alcanza
+        s = tick(s, 5)
+        for (;;) {
+          const n = s.estrella.vacio.niveles, k = MEJORAS_ADENTRO.filter((m) => n[m] < CFG4.vacio.adentro.max).sort((a, b) => costoAdentroLog10(a, n[a]) - costoAdentroLog10(b, n[b]))[0]
+          const b = k ? comprarAdentro(s, k) : s
+          if (b === s) break
+          s = b
+        }
+      }
+      cerca(s.estrella.vacio.total, c.energia); cerca(precisionPi(s), c.precision)
+      s = salirVacio(s)
+      for (;;) {
+        const n = s.estrella.vacio.mejoras, k = [...MEJORAS_VACIO].sort((a, b) => costoVacio(a, n[a]) - costoVacio(b, n[b]))[0], b = mejorarVacio(s, k)
+        if (b === s) break
+        s = b
+      }
+      const v = s.estrella.vacio, d = c.despues
+      cerca(v.rad, d.rad, 1e-6); cerca(v.radTotal, d.radTotal); cerca(v.record, d.record)
+      expect([v.cifras, v.mejoras]).toEqual([d.cifras, d.mejoras])
+      for (const k of ['prod', 'T', 'fus'] as const) cerca(canal(s, k), c.canales[k])
     }
   })
   it('el config tiene los 26, con su mínima, sus minutos y su costo', () => {

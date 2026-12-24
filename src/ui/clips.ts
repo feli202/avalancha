@@ -2,7 +2,7 @@
 // Cada clip es un guion: el estado de la pila y la cámara salen del tiempo, así que se repite igual cada vez.
 // Se graba un canvas 2D que compone la pila (WebGL) con los textos y efectos, más el audio del juego (Web Audio);
 // el servidor de Vite lo pasa a MP4 H.264 en marketing/clips/ (vite.config.ts). La economía no se toca.
-import FOTOS from '../assets/pilas.json'
+import { FOTOS } from '../render/fotos'
 import { COLORES_PILA, PALETAS, css } from '../render/paletas'
 import { RITMO_MAX, type PilaVisual } from '../capas/capa1/render/pilaVisual'
 import { txt } from '../strings'
@@ -21,7 +21,7 @@ const EMPALME = 0.5 // s finales: funde hacia el primer cuadro, así el clip se 
 const PREVIA = 1.2 // s sin grabar antes de cada clip: la pila carga su foto
 const FUENTE = "'Space Grotesk', system-ui, sans-serif"
 const TINTA = '#e8e9f3', FONDO = '#07080f'
-const LLENA = FOTOS.granos[FOTOS.granos.length - 1]
+const LLENA = FOTOS.cruz.granos.at(-1)!
 const BRILLO = [0.55, 0.55, 0.55, 0.55] // colores de una partida avanzada
 
 type Textos = typeof es

@@ -4,7 +4,7 @@ import { enDefecto } from './defectos'
 import { INFINITO, produccion } from '../capa1/formulas'
 import { bono } from '../../core/recompensas'
 import type { State } from '../../core/state'
-import { tick } from '../../core/tick'
+import { alIrse, tick } from '../../core/tick'
 
 /** Horas que cuentan como mucho fuera de línea (un logro las alarga). */
 export const topeHoras = (s: State) => CFG1.fuera_de_linea.tope_horas + bono(s, 'fuera_horas')
@@ -40,6 +40,7 @@ export function fueraDeLinea(s: State, segundos: number, reglas = true): Ausenci
 /** Lo mismo, de a tramos (la interfaz lo reparte en cuadros y muestra la barra): cada tantos pasos cede la fracción hecha. */
 export function* fueraDeLineaPasos(s: State, segundos: number, reglas = true, cada = 250): Generator<number, Ausencia> {
   const { paso_s, max_pasos, eficiencia } = CFG1.fuera_de_linea
+  if (reglas) s = alIrse(s)
   const fuera = Math.max(segundos, 0)
   const defecto = reglas && enDefecto(s)
   const t = defecto ? 0 : reglas ? Math.min(fuera, topeHoras(s) * 3600) * eficiencia : fuera

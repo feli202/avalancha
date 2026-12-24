@@ -1,4 +1,5 @@
 // Foto del mandala: la pila del juego dibujada de nuevo en un cuadrado de 2048 px, con el marco elegido (recompensa de logros).
+import type { Geometria } from './grillas'
 import { Lienzo } from './lienzo'
 import { css } from '../../../render/paletas'
 
@@ -169,6 +170,7 @@ export function marco(g: Ctx, id: string, c: number, r: number, color: string, u
 
 /** Lo que hace falta para dibujar la pila de nuevo, fuera de la pantalla (PilaVisual.foto). */
 export interface Toma {
+  geometria: Geometria
   alturas: Uint8Array
   tDerrumbe: Float32Array
   radio: number
@@ -195,6 +197,7 @@ export async function sacarFoto(t: Toma, id: string, pie: string, logoUrl: strin
   lz ??= new Lienzo(new OffscreenCanvas(L, L))
   if (!lz.gl) return null
   const px = Math.min((2 * L * 0.33) / (2 * t.radio + 1), 48)
+  lz.geometria = t.geometria
   lz.colores = t.colores
   lz.efecto = t.efecto
   lz.destello = t.destello

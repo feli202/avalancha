@@ -4,12 +4,13 @@
   import { escena } from '../capas/capa4/render/gl'
   import { quieto } from './ajustes.svelte'
   import { tPiel } from './cielo.svelte'
+  import { geoPila } from './juego.svelte'
 
   /** `r`: radio en partes del lado; `alcance`: hasta dónde llega la corona, en radios. */
   let { r, alcance = 1.45 }: { r: number; alcance?: number } = $props()
   let lado = $state(0), foto = $state.raw<Foto>()
   // La pila se elige por el tamaño del lugar, no por el radio, que respira con la Temperatura.
-  $effect(() => { if (lado) pilaPara(lado * 0.2 * devicePixelRatio).then((f) => (foto = f)) })
+  $effect(() => { if (lado) pilaPara(lado * 0.2 * devicePixelRatio, geoPila()).then((f) => (foto = f)) })
   const pintar = escena((gl) => {
     const estrella = crearEstrella(gl)
     return (w, h, dpr, seg) => {

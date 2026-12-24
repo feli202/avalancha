@@ -11,6 +11,9 @@ export const TIPOS_ESTRELLA = ['enana', 'gigante', 'supergigante'] as const
 export type TipoEstrella = (typeof TIPOS_ESTRELLA)[number]
 export type MejoraNebulosa = 'condensacion' | 'brillo' | 'acrecion'
 export type PiezaTelescopio = 'espejo' | 'placa'
+/** El Vacío: lo que se compra adentro (se pierde al salir) y lo que se compra con Radianes (queda). */
+export type MejoraAdentro = 'granos' | 'seguido' | 'lugar'
+export type MejoraVacio = 'fuerza' | 'redondeo'
 /** Un planeta por tipo de reliquia (core/planetas.ts); el cuarto es el Cometa, que no se acomoda. */
 export type Planeta = 'cauce' | 'cascada' | 'mutaciones'
 interface NodoEstelar { costo: number; x?: number; tipos?: Record<TipoEstrella, Partial<Record<Empuje, number>>>; sistema?: string }
@@ -42,6 +45,16 @@ export interface Config4 {
     radio_inicial: number; radio_min: number; radio_max: number; costo_orbita: number; tolerancia: number; resonancia_x: number; resonancia_canales: Record<string, number>; titanio_x: number
     nivel_k: number; nivel_exp: number; nivel_reliquia: number; canales: Record<string, number>; cometa: { cada_min: number; dura_min: number; canales: Record<string, number> }
   }
+  /** La fórmula entera está en `_nota` del config. Costos de adentro en log10 de su energía; los de `mejoras`, en Radianes: c0 · x^nivel. */
+  vacio: {
+    exponente: number; base: number; tau0_s: number; geo_exp: number; ordenes_por_cifra: number; redondez: number[]; rad_M: number; rad_ordenes: number; azufre_x: number; azufre_rad_x: number
+    adentro: { granos: { c0: number; paso: number; x: number }; seguido: { c0: number; paso: number; suma: number }; lugar: { c0: number; paso: number; suma: number }; max: number }
+    mejoras: Record<MejoraVacio, { c0: number; x: number; suma: number }>
+    /** Exponente de los Radianes en cada canal. */
+    afuera: Record<string, number>
+  }
+  /** Una por decimal de π: Cruz, Espiral, Hexagonal, Diagonal, Radial; los decimales de más multiplican por `digito_extra_x`. `canales`: exponente del multiplicador. */
+  geometrias: { multiplicador: number[]; digito_extra_x: number; canales: Record<string, number> }
 }
 
 export const CFG4 = crudo as unknown as Config4

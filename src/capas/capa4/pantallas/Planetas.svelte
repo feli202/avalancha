@@ -12,7 +12,7 @@
   import { quieto } from '../../../ui/ajustes.svelte'
   import { formatoMult } from '../../../ui/formato'
   import IconoTipo from '../../../ui/IconoTipo.svelte'
-  import { juego } from '../../../ui/juego.svelte'
+  import { geoPila, juego } from '../../../ui/juego.svelte'
   import * as sonido from '../../../ui/sonido'
   import { crearEstrella, pilaPara, type Foto } from '../render/estrella'
   import { escena } from '../render/gl'
@@ -93,7 +93,7 @@
   const cerca = $derived(cometaCerca(s))
 
   let foto = $state.raw<Foto>()
-  $effect(() => { if (Rs) pilaPara(Math.round(Rs) * devicePixelRatio).then((f) => (foto = f)) })
+  $effect(() => { if (Rs) pilaPara(Math.round(Rs) * devicePixelRatio, geoPila()).then((f) => (foto = f)) })
   let antes = 0
   const pintar = escena((gl) => {
     const estrella = crearEstrella(gl)

@@ -12,7 +12,7 @@ import { SKIN_DEFECTO } from '../render/lienzo'
   import { EFECTOS, FONDOS, MARCOS, css } from '../../../render/paletas'
   import { marco } from '../render/marcos'
   import { contarAvalancha, muestraAvalancha } from '../../../guardado/historial'
-  import { camara, enZoomMaximo, hayPanel, historial, invitaTocar, juego, ponerZoom, progresoCompresion, sismo, vigia, zoomActual } from '../../../ui/juego.svelte'
+  import { camara, enZoomMaximo, geoPila, hayPanel, historial, invitaTocar, juego, ponerZoom, progresoCompresion, sismo, vigia, zoomActual } from '../../../ui/juego.svelte'
   import { elegido } from '../../../ui/logros'
   import * as sonido from '../../../ui/sonido'
   import { grabacion } from '../../../ui/grabacion'
@@ -187,6 +187,7 @@ import { SKIN_DEFECTO } from '../render/lienzo'
     $effect(() => void (pila.efecto = EFECTOS.indexOf(elegido('efecto', EFECTOS, ajustes.efecto, juego.logros))))
     $effect(() => void (pila.fondo = enCielo() && fondoId === 'noche' ? 'vacio' : fondoId))
     $effect(() => void (pila.cielo = enCielo()))
+    $effect(() => void (pila.geometria = geoPila()))
     $effect(() => void (pila.defecto = SKIN_DEFECTO[juego.s.defectos.actual as DefectoId] ?? 0))
     // Cargas con giro (pulido/defectos_giro.md): la 4 suma la skin de la pareja; la 5, la pila fundida.
     $effect(() => void (pila.defecto2 = SKIN_DEFECTO[pareja(juego.s) as DefectoId] ?? 0))

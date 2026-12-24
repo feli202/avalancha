@@ -1,6 +1,8 @@
 // El dibujo de la pila con WebGL2, sin worker ni economía: lo usan la pila del juego (pilaVisual.ts) y las mini pilas
 // de los logros (miniPilas.ts). Dos pasadas: la grilla de 513×513 (color y luz por celda) y la pantalla.
 import { LADO } from './pila'
+import { UBICAR, U_GEO } from './geometriaGl'
+import type { Geometria } from './grillas'
 import { COLORES_PILA } from '../../../render/paletas'
 import type { DefectoId } from '../../capa2/defectos'
 
@@ -33,7 +35,7 @@ float hash(vec2 p) { vec3 q = fract(p.xyx * 0.1031); q += dot(q, q.yzx + 33.33);
 // o: color de la arena (lo que ilumina la luz) y en alfa la altura (0 = afuera, (h + 1) / 4 adentro).
 // luz: lo que la celda emite (luz propia que crece con el nivel, el violeta y los destellos). Se suma tal cual a la
 // celda y sus mipmaps son el bloom; va aparte porque el promedio de los 4 colores vecinos es casi gris y lavaba la pila.
-const FRAG_CELDAS = COMUN + `
+const FRAG_CELDAS = COMUN + UBICAR + `
 layout(location = 0) out vec4 o;
 layout(location = 1) out vec4 luz;
 uniform sampler2D u_alturas;  // R8: granos de la celda
@@ -49,6 +51,7 @@ uniform float u_calor;        // Capa 3: Temperatura actual, 0 (sin fuego o 300 
 uniform vec2 u_estela;        // segundos entre los que se derrumbaron las celdas de la última avalancha grande (vacío: sin estela)
 const vec4 PROPIA = vec4(0.3, 0.55, 0.05, 0.0); // luz propia base por altura: los raros brillan, el común no
 void nueva(ivec2 c) {
+  vec2 p = seVe(c); // dónde se ve: las ondas y los efectos van por la pantalla, no por la grilla guardada
   int h = min(int(texelFetch(u_alturas, c, 0).r * 255.0 + 0.5), 3);
   float t = texelFetch(u_derrumbe, c, 0).r;
   // Adentro de la pila = tiene granos o alguna vez se derrumbó. Afuera queda el fondo.
@@ -56,7 +59,7 @@ void nueva(ivec2 c) {
   float b = u_brillo[h];
   float r = hash(vec2(c));
   // Vida sin arena: respiración lenta desfasada por celda y una onda tenue que sale del centro.
-  float vida = 1.0 + 0.05 * sin(u_ahora * (0.5 + 0.4 * r) + r * 6.283) + 0.04 * sin(u_ahora * 0.9 - length(vec2(c) - ${LADO >> 1}.0) * 0.07);
+  float vida = 1.0 + 0.05 * sin(u_ahora * (0.5 + 0.4 * r) + r * 6.283) + 0.04 * sin(u_ahora * 0.9 - length(p - ${LADO >> 1}.0) * 0.07);
   vec3 col = u_color[h];
   // Luz propia: crece con el nivel del color hasta que la arena parece iluminada desde adentro.
   vec3 em = u_color[h] * (0.4 * b * b + PROPIA[h]) * vida;
@@ -72,22 +75,22 @@ void nueva(ivec2 c) {
   else if (u_efecto == 4) f = max(f, 0.8 * clamp(1.0 - abs(u_ahora - t - 0.3) / 0.12, 0.0, 1.0));
   else if (u_efecto == 5) fc = vec3(0.6, 1.0, 1.9);
   else if (u_efecto == 6) fc = u_color[(h + 1) & 3] * 1.7 + 0.04;
-  else if (u_efecto == 7) fc = 1.4 * clamp(abs(fract(t * 0.7 + length(vec2(c) - ${LADO >> 1}.0) * 0.012 + vec3(0.0, 0.667, 0.333)) * 6.0 - 3.0) - 1.0, 0.0, 1.0);
+  else if (u_efecto == 7) fc = 1.4 * clamp(abs(fract(t * 0.7 + length(p - ${LADO >> 1}.0) * 0.012 + vec3(0.0, 0.667, 0.333)) * 6.0 - 3.0) - 1.0, 0.0, 1.0);
   else if (u_efecto == 8) fc = vec3(1.7, 1.15, 0.35);
   // Logros secretos. Rayo: azul eléctrico que parpadea en anillos; Lupa: la celda encendida con un brillo de vidrio;
   // Arcoíris vivo: el tono gira con el tiempo y el ángulo; Espejo: el color de la altura opuesta; Horizonte: atardecer de abajo arriba.
-  else if (u_efecto == 9) { fc = vec3(0.7, 0.95, 2.2); f *= 1.3 * step(0.45, hash(vec2(floor(u_ahora * 30.0), floor(length(vec2(c) - ${LADO >> 1}.0) * 0.25)))); }
+  else if (u_efecto == 9) { fc = vec3(0.7, 0.95, 2.2); f *= 1.3 * step(0.45, hash(vec2(floor(u_ahora * 30.0), floor(length(p - ${LADO >> 1}.0) * 0.25)))); }
   else if (u_efecto == 10) fc = u_color[h] * 2.2 + 0.25;
-  else if (u_efecto == 11) fc = 1.4 * clamp(abs(fract(u_ahora * 0.25 + atan(float(c.y - ${LADO >> 1}), float(c.x - ${LADO >> 1})) / 6.2832 + vec3(0.0, 0.667, 0.333)) * 6.0 - 3.0) - 1.0, 0.0, 1.0);
+  else if (u_efecto == 11) fc = 1.4 * clamp(abs(fract(u_ahora * 0.25 + atan(p.y - ${LADO >> 1}.0, p.x - ${LADO >> 1}.0) / 6.2832 + vec3(0.0, 0.667, 0.333)) * 6.0 - 3.0) - 1.0, 0.0, 1.0);
   else if (u_efecto == 12) fc = u_color[3 - h] * 1.6 + 0.04;
-  else if (u_efecto == 13) fc = mix(vec3(1.9, 0.75, 0.2), vec3(0.55, 0.3, 1.5), float(c.y) / ${LADO}.0);
+  else if (u_efecto == 13) fc = mix(vec3(1.9, 0.75, 0.2), vec3(0.55, 0.3, 1.5), p.y / ${LADO}.0);
   // Capa 2. Hielo en pedazos: azul frío en esquirlas de 6 celdas de distinta luz; Latido: late a ~2,5 por segundo mientras
   // se apaga; Burbujas: solo el borde de burbujas de 8 celdas se enciende.
-  else if (u_efecto == 14) { fc = vec3(0.75, 1.3, 1.9); f *= 0.3 + 0.9 * hash(floor(vec2(c) / 6.0)); }
+  else if (u_efecto == 14) { fc = vec3(0.75, 1.3, 1.9); f *= 0.3 + 0.9 * hash(floor(p / 6.0)); }
   else if (u_efecto == 15) f *= 0.55 + 0.45 * cos((u_ahora - t) * 16.0);
-  else if (u_efecto == 16) { float b = length(fract(vec2(c) / 8.0) - 0.5); fc = vec3(1.2, 1.5, 1.7); f *= 0.15 + 1.1 * smoothstep(0.3, 0.38, b) * (1.0 - smoothstep(0.42, 0.48, b)); }
+  else if (u_efecto == 16) { float b = length(fract(p / 8.0) - 0.5); fc = vec3(1.2, 1.5, 1.7); f *= 0.15 + 1.1 * smoothstep(0.3, 0.38, b) * (1.0 - smoothstep(0.42, 0.48, b)); }
   // Llamarada («Jugar con fuego»): entra casi blanca y se apaga por naranja hasta el rojo, en lenguas que suben.
-  else if (u_efecto == 17) { fc = mix(vec3(1.5, 0.22, 0.03), vec3(1.9, 1.25, 0.5), f * f); f *= 0.55 + 0.45 * hash(vec2(floor(float(c.x) / 3.0), floor(float(c.y) / 7.0 - u_ahora * 6.0))); }
+  else if (u_efecto == 17) { fc = mix(vec3(1.5, 0.22, 0.03), vec3(1.9, 1.25, 0.5), f * f); f *= 0.55 + 0.45 * hash(vec2(floor(p.x / 3.0), floor(p.y / 7.0 - u_ahora * 6.0))); }
   // WCAG 2.3.1: el destello entra fundido (80 ms) y no de golpe.
   em += u_destello * u_fuerza * f * f * fc * smoothstep(0.0, 0.08, u_ahora - t);
   // Capa 3: las celdas que se derrumban seguido quedan incandescentes, del rojo al blanco según la Temperatura actual; las de
@@ -117,7 +120,7 @@ void main() {
 }`
 
 // Pasada 2, a pantalla: arena con relieve por celda (bordes nítidos), luz rasante, grano fino y bloom.
-export const FRAG_PANTALLA = COMUN + `
+export const FRAG_PANTALLA = COMUN + UBICAR + `
 out vec4 o;
 uniform sampler2D u_celdas;
 uniform sampler2D u_luz;
@@ -152,14 +155,14 @@ vec4 celda(ivec2 c) { return all(greaterThanEqual(c, ivec2(0))) && all(lessThan(
 float redondo(vec2 q, float lod) { return 1.0 - smoothstep(0.0, 1.5 * exp2(lod), length(q - L * 0.5) - L * 0.5); }
 vec3 halo(vec2 q) {
   if (redondo(q, 5.0) <= 0.0) return vec3(0.0);
-  vec2 uv = q / L;
+  vec2 uv = enGrilla(q) / L;
   return 0.22 * (redondo(q, 1.0) * dec(textureLod(u_luz, uv, 1.0)) + redondo(q, 2.0) * dec(textureLod(u_luz, uv, 2.0)))
        + 0.07 * (redondo(q, 3.5) * dec(textureLod(u_luz, uv, 3.5)) + redondo(q, 5.0) * dec(textureLod(u_luz, uv, 5.0)));
 }
 // Zoom, fuera del foco: la pila desenfocada (un mip de las celdas, de unos 8 px CSS de grano) y su cobertura
 // (el alfa de la luz es 1 adentro de la pila). Sin relieve: una luz pareja.
 vec4 lejos(vec2 q) {
-  vec2 uv = q / L;
+  vec2 uv = enGrilla(q) / L;
   float lod = clamp(log2(8.0 * u_dpr / u_escala), 1.0, 6.0);
   vec4 l = textureLod(u_luz, uv, lod);
   return vec4(dec(textureLod(u_celdas, uv, lod)) * 0.75 + 0.5 * dec(l), l.a) * redondo(q, lod); // la luz a la mitad: un destello no tapa la interfaz
@@ -173,8 +176,9 @@ vec3 hombro(vec3 x) {
 
 // La arena en el punto q (en celdas): color ya multiplicado por su cobertura, y la cobertura (0 = fondo).
 vec4 arenaEn(vec2 q) {
-  ivec2 c = ivec2(floor(q));
-  vec2 f = fract(q) - 0.5; // posición dentro de la celda
+  Lugar l = lugarDe(q);
+  ivec2 c = l.c;
+  vec2 f = l.f; // posición dentro de la celda
   vec4 v = celda(c);
   if (v.a <= 0.0) return vec4(0.0);
   float h = v.a * 4.0 - 1.0;
@@ -182,7 +186,7 @@ vec4 arenaEn(vec2 q) {
   float forma = smoothstep(4.0, 14.0, u_escala / u_dpr); // celdas grandes (en px CSS): relieve dentro de la celda
   // Las cuatro vecinas, leídas una vez (relieve y contorno). Afuera de la pila la altura cuenta como la propia,
   // así el contorno no hace un barranco con su franja de luz.
-  float al = celda(c - ivec2(1, 0)).a, ar = celda(c + ivec2(1, 0)).a, ad = celda(c - ivec2(0, 1)).a, au = celda(c + ivec2(0, 1)).a;
+  float al = celda(vecina(l, -1, 0)).a, ar = celda(vecina(l, 1, 0)).a, ad = celda(vecina(l, 0, -1)).a, au = celda(vecina(l, 0, 1)).a;
   float hl = al > 0.0 ? al * 4.0 - 1.0 : h, hr = ar > 0.0 ? ar * 4.0 - 1.0 : h;
   float hd = ad > 0.0 ? ad * 4.0 - 1.0 : h, hu = au > 0.0 ? au * 4.0 - 1.0 : h;
   // Celdas chicas: una pendiente por celda (nítida, sin mezclar vecinas).
@@ -190,7 +194,7 @@ vec4 arenaEn(vec2 q) {
   // Celdas grandes: bisel solo en los bordes que bajan hacia una vecina, más un domo leve: volumen con borde definido.
   vec2 borde = smoothstep(0.3, 0.5, abs(f));
   vec2 bisel = vec2(f.x > 0.0 ? h - hr : hl - h, f.y > 0.0 ? h - hu : hd - h) * borde * 0.55 + f * 0.35;
-  vec3 N = normalize(vec3(mix(pend, bisel, forma), 1.0));
+  vec3 N = normalize(vec3(l.m * mix(pend, bisel, forma), 1.0));
   float dif = max(dot(N, normalize(LUZ)), 0.0);
   if (u_cielo > 0.0) {
     // Sin sol ni mica: el grano es un domo que brilla en el medio, con el lado que mira al centro más claro y negro entre granos.
@@ -364,7 +368,7 @@ vec3 marcaDefecto(int k, vec3 col, vec3 fondo, vec4 a, vec2 q) {
     col += vec3(0.55, 0.85, 1.0) * 0.45 * exp(-abs(b) / w) * a.a;
   } else if (k == 8) { // Vidrio: sin color y medio transparente, borde frío y un reflejo que barre en diagonal
     col = mix(col, mix(lum * vec3(0.8, 0.95, 1.1), fondo * 1.5, 0.3), 0.9 * a.a);
-    float f = textureLod(u_luz, q / L, 2.0).a * redondo(q, 2.0);
+    float f = textureLod(u_luz, enGrilla(q) / L, 2.0).a * redondo(q, 2.0);
     col += vec3(0.6, 0.8, 1.0) * 0.25 * smoothstep(0.0, 0.6, 1.0 - f) * a.a;
     float x = (d.x + d.y) / (L * 0.7071), c = u_destello > 0.0 ? mix(-1.6, 1.6, fract(t / 9.0)) : 0.35;
     col += vec3(0.7, 0.85, 1.0) * 0.35 * (exp(-pow((x - c) / 0.06, 2.0)) + 0.5 * exp(-pow((x - c - 0.12) / 0.025, 2.0))) * a.a;
@@ -376,7 +380,7 @@ vec3 marcaDefecto(int k, vec3 col, vec3 fondo, vec4 a, vec2 q) {
 vec3 fundidaEn(vec3 col, vec4 a, vec2 q) {
   float px = u_dpr / u_escala, t = u_ahora * u_destello;
   float v = grietaEn(q / 24.0, max(0.08, 2.5 * px / 24.0));
-  float f = textureLod(u_luz, q / L, 2.0).a * redondo(q, 2.0);
+  float f = textureLod(u_luz, enGrilla(q) / L, 2.0).a * redondo(q, 2.0);
   float borde = smoothstep(0.0, 0.6, 1.0 - f);
   float late = 0.7 + 0.3 * sin(t * 1.6 + q.x * 0.02);
   float lum = dot(col, vec3(0.3, 0.55, 0.15));
@@ -390,7 +394,7 @@ vec3 fundidaEn(vec3 col, vec4 a, vec2 q) {
 // Con Reducir destellos los cristales no titilan.
 vec3 escarchaEn(vec3 col, vec4 a, vec2 q) {
   float lod = mix(1.0, 3.5, u_escarcha);
-  float f = textureLod(u_luz, q / L, lod).a * redondo(q, lod);
+  float f = textureLod(u_luz, enGrilla(q) / L, lod).a * redondo(q, lod);
   float adentro = (1.0 - f) * a.a, afuera = f * (1.0 - a.a);
   float brillo = hash(floor(q * 0.5)) * (0.75 + 0.25 * sin(u_ahora * 1.3 * u_destello + hash(floor(q)) * 6.3));
   vec3 hielo = vec3(0.62, 0.85, 1.0);
@@ -452,7 +456,7 @@ vec3 fondoEn(vec2 p) {
     col += vec3(0.005, 0.008, 0.018) * l * vin;
   } else if (u_fondo == 4) { // Fractal: la pila llena, muy tenue, cubriendo la pantalla
     vec2 q = p * L / length(u_tam) + L * 0.5;
-    int h = int(texelFetch(u_fondoPila, clamp(ivec2(q), ivec2(0), ivec2(${LADO - 1})), 0).r * 255.0 + 0.5);
+    int h = int(texelFetch(u_fondoPila, clamp(lugarDe(q).c, ivec2(0), ivec2(${LADO - 1})), 0).r * 255.0 + 0.5);
     if (h > 0) col += u_colorP[min(h - 1, 3)] * 0.035 * vin;
   } else if (u_fondo == 6) { // Aurora: bandas verde y violeta que ondulan muy lento (quietas con Reducir destellos)
     float t = u_ahora * u_destello;
@@ -535,7 +539,7 @@ export class Lienzo {
 
   /** I7: el contexto volvió después de perderse; lo dibujado se sube de nuevo (PilaVisual). */
   alRestaurar?: () => void
-  private valores = { colores: COLORES_PILA, destello: 1, fuerza: 1, efecto: 0, fondo: 'noche', fondoPila: null as Uint8Array | null, defecto: 0, defecto2: 0, fundida: 0, desgaste: 0, escarcha: 0, frio: 0, cielo: 0, calor: 0, estela: [1, 0] as [number, number] }
+  private valores = { geometria: 'cruz' as Geometria, colores: COLORES_PILA, destello: 1, fuerza: 1, efecto: 0, fondo: 'noche', fondoPila: null as Uint8Array | null, defecto: 0, defecto2: 0, fundida: 0, desgaste: 0, escarcha: 0, frio: 0, cielo: 0, calor: 0, estela: [1, 0] as [number, number] }
 
   constructor(readonly canvas: HTMLCanvasElement | OffscreenCanvas) {
     this.gl = canvas.getContext('webgl2', { alpha: false, antialias: false }) as WebGL2RenderingContext | null
@@ -568,8 +572,8 @@ export class Lienzo {
       for (const u of nombres) uni[u] = gl.getUniformLocation(prog, u)
       return prog
     }
-    this.progCeldas = programa(FRAG_CELDAS, ['u_alturas', 'u_derrumbe', 'u_ahora', 'u_destello', 'u_brillo', 'u_color', 'u_efecto', 'u_fuerza', 'u_prevC', 'u_prevL', 'u_suave', 'u_calor', 'u_estela'], this.uniC)
-    this.progPantalla = programa(FRAG_PANTALLA, ['u_celdas', 'u_luz', 'u_tam', 'u_escala', 'u_ahora', 'u_destello', 'u_dpr', 'u_brillo', 'u_ss', 'u_viejo', 'u_fundido', 'u_foco', 'u_fondo', 'u_fondoPila', 'u_colorP', 'u_defecto', 'u_defecto2', 'u_fundida', 'u_desgaste', 'u_escarcha', 'u_frio', 'u_cielo', 'u_centroY'], this.uniP)
+    this.progCeldas = programa(FRAG_CELDAS, ['u_alturas', 'u_derrumbe', 'u_ahora', 'u_destello', 'u_brillo', 'u_color', 'u_efecto', 'u_fuerza', 'u_prevC', 'u_prevL', 'u_suave', 'u_calor', 'u_estela', 'u_geo'], this.uniC)
+    this.progPantalla = programa(FRAG_PANTALLA, ['u_celdas', 'u_luz', 'u_tam', 'u_escala', 'u_ahora', 'u_destello', 'u_dpr', 'u_brillo', 'u_ss', 'u_viejo', 'u_fundido', 'u_foco', 'u_fondo', 'u_fondoPila', 'u_colorP', 'u_defecto', 'u_defecto2', 'u_fundida', 'u_desgaste', 'u_escarcha', 'u_frio', 'u_cielo', 'u_centroY', 'u_geo'], this.uniP)
     gl.bindVertexArray(gl.createVertexArray())
     gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1) // 513 no es múltiplo de 4
     const textura = (unidad: number, interno: number, niveles = 1) => {
@@ -612,6 +616,7 @@ export class Lienzo {
     gl.uniform1i(this.uniP.u_luz, 3)
     gl.uniform1i(this.uniP.u_viejo, 4)
     gl.uniform1i(this.uniP.u_fondoPila, 5)
+    this.geometria = this.valores.geometria
     this.colores = this.valores.colores
     this.destello = this.valores.destello
     this.fuerza = this.valores.fuerza
@@ -627,6 +632,17 @@ export class Lienzo {
     this.calor = this.valores.calor
     this.estela = this.valores.estela
     if (this.valores.fondoPila) this.fondoPila(this.valores.fondoPila)
+  }
+
+  /** Dónde se ve cada celda (geometriaGl.ts). */
+  set geometria(g: Geometria) {
+    this.valores.geometria = g
+    const { gl } = this
+    if (!gl) return
+    gl.useProgram(this.progCeldas)
+    gl.uniform1i(this.uniC.u_geo, U_GEO[g])
+    gl.useProgram(this.progPantalla)
+    gl.uniform1i(this.uniP.u_geo, U_GEO[g])
   }
 
   /** Colores sRGB de cada altura; el shader trabaja en lineal y convierte al final. */

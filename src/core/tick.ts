@@ -14,6 +14,7 @@ import { colapsar, colapsoAutoListo } from '../capas/capa4/colapso'
 import { avanzarNucleo } from '../capas/capa4/nucleo'
 import { crecerNebulosa } from '../capas/capa4/nebulosa'
 import { avanzarPlanetas } from '../capas/capa4/planetas'
+import { avanzarVacio, enVacio, salirVacio } from '../capas/capa4/vacio'
 import { GRANOS_MAX, INFINITO, caudal, congelada, enInfinito, energiaPorGrano, infinitoRoto, produccion } from '../capas/capa1/formulas'
 import { MAX_COMPRAS, comprar, comprarMax, comprarN, costo, puedeComprar, type ItemId } from '../capas/capa1/shop'
 import { conGravedad } from './gravedad'
@@ -65,9 +66,13 @@ function comprimirSola(s: State, dt: number): State {
   return espera === s.automat.espera ? s : { ...s, automat: { ...s.automat, espera } }
 }
 
+/** Lo que se cierra cuando el jugador se va: irse adentro del Vacío es salir de él, y el tiempo de la ausencia corre afuera. */
+export const alIrse = salirVacio
+
 /** Avanza la economía dt segundos (Euler explícito, igual que balance/sim_capa1.py). `autoInfinito = false`: fuera de línea, sin
  * Infinito automático (la Energía espera en el umbral). */
 export function tick(s: State, dt: number, autoInfinito = true): State {
+  if (enVacio(s)) return avanzarVacio(s, dt) // Capa 4: adentro del Vacío la vuelta entera queda congelada, también sus relojes
   s = crecerNebulosa(avanzarPlanetas(avanzarNucleo(s, dt), dt), dt) // Capa 4: el Núcleo fusiona y los planetas giran siempre, también con la Arena frenada, en un Defecto y fuera de línea
   s = cargas1(fusionarSolas(s)) // Fallas: la carga 1 de los Defectos abiertos, para siempre // Engarces II: fusionar solas corre en el bucle, no solo al elegir (también lo que ya estaba)
   // Con Memoria nv4 y el interruptor, el Infinito se hace solo cuando lo diga su modo (bloque 10 y C6). Elige su reliquia
@@ -126,7 +131,7 @@ export function tick(s: State, dt: number, autoInfinito = true): State {
 
 /** SPEC 4.10: suelta un puñado de granos; cada uno rinde como un grano del Caudal. */
 export function punado(s: State): State {
-  if (congelada(s) || s.enfriamientoPunado > 0) return s
+  if (enVacio(s) || congelada(s) || s.enfriamientoPunado > 0) return s
   const n = CFG1.punado.granos + bono(s, 'punado_granos')
   const suma = s.energia.add(conGravedad(s, energiaPorGrano(s).mul(n)))
   const energia = infinitoRoto(s) ? suma : Decimal.min(INFINITO, suma)

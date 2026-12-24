@@ -10,7 +10,7 @@
   import { txt } from '../../../strings'
   import { quieto } from '../../../ui/ajustes.svelte'
   import { formatoMult } from '../../../ui/formato'
-  import { comprarElementoYa, juego } from '../../../ui/juego.svelte'
+  import { comprarElementoYa, geoPila, juego } from '../../../ui/juego.svelte'
   import * as sonido from '../../../ui/sonido'
   import { css, cuerpoNegro, type RGB } from '../render/color'
   import { LINEAS, VISIBLE, dibujarEspectro, xDeOnda } from '../render/espectro'
@@ -63,7 +63,7 @@
   const llama = escena((gl) => crearLlama(gl, () => LLAMA[e.sim] ?? [0, 0, 0]), quieto)
   let nw = $state(0), nh = $state(0), foto = $state.raw<Foto>()
   const R = $derived(Math.min(nw, nh) * 0.33)
-  $effect(() => { if (R) pilaPara(R * devicePixelRatio).then((f) => (foto = f)) })
+  $effect(() => { if (R) pilaPara(R * devicePixelRatio, geoPila()).then((f) => (foto = f)) })
   const nucleo = escena((gl) => {
     const estrella = crearEstrella(gl)
     return (w, h, dpr, seg) => {

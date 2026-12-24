@@ -1,9 +1,15 @@
 // Lector de la Capa 4 (Vacío). Las partidas de antes no traen `estrella`: completar() pone la del modelo, apagada y en cero.
-import { CFG4, ELEMENTOS, PLANETAS, TIPOS_ESTRELLA, canal, estadoInicial, tReq, type State } from '../../core'
+import { CFG4, ELEMENTOS, PLANETAS, TIPOS_ESTRELLA, canal, estadoInicial, salirVacio, tReq, type State } from '../../core'
 import { ent, pos } from './comun'
 
 const nivelesDe = <K extends string>(x: Record<K, number>, modelo: Record<K, number>) => Object.fromEntries(Object.keys(modelo).map((k) => [k, ent(x[k as K])])) as Record<K, number>
 const tipoDe = (t: State['estrella']['tipo']) => (TIPOS_ESTRELLA.includes(t) ? t : 'supergigante')
+
+function leerVacio(v: State['estrella']['vacio']): State['estrella']['vacio'] {
+  const cero = estadoInicial().estrella.vacio, radTotal = pos(v.radTotal)
+  return { adentro: v.adentro === true, reloj: pos(v.reloj), total: pos(v.total), gastado: pos(v.gastado), niveles: nivelesDe(v.niveles, cero.niveles),
+    rad: Math.min(radTotal, pos(v.rad)), radTotal, record: pos(v.record), cifras: ent(v.cifras), mejoras: nivelesDe(v.mejoras, cero.mejoras) }
+}
 
 /** Sin entrar a la Capa 4 no hay nada ganado; la Masa solar para gastar nunca pasa de la total. `cruda`: la estrella como vino en el
  * guardado, sin completar; `tMax`, la Temperatura máxima del Fuego. */
@@ -18,11 +24,14 @@ export function leerEstrella(x: State['estrella'], cruda: Partial<State['estrell
     tVuelta: pos(x.tVuelta), neb: pos(x.neb), nebulosa: nivelesDe(x.nebulosa, cero.nebulosa), telescopio: nivelesDe(x.telescopio, cero.telescopio),
     estelar: [...new Set(x.estelar)].filter((id) => id in CFG4.estelar.nodos), tipo: tipoDe(x.tipo), tipoProximo: tipoDe(x.tipoProximo), brasasAntes: pos(x.brasasAntes),
     orbitas: { ...cero.orbitas }, hereda: { ...cero.hereda }, cometa: pos(x.cometa) % (CFG4.planetas.cometa.cada_min * 60), gemelo: PLANETAS.includes(x.gemelo) ? x.gemelo : 'cauce',
+    vacio: leerVacio(x.vacio),
   }
   for (const p of PLANETAS) {
     e.orbitas[p] = { xp: pos(x.orbitas[p].xp), radio: Math.min(radio_max, Math.max(radio_min, pos(x.orbitas[p].radio))) }
     e.hereda[p] = ent(x.hereda[p])
   }
+  // Guardada adentro del Vacío: vuelve afuera, con lo que esa visita ya había ganado.
+  e.vacio = salirVacio({ ...estadoInicial(), estrella: e }).estrella.vacio
   // Las de antes de la Nebulosa sacaban la máxima de la vuelta de la del Fuego por la Gravedad: que no pierdan un Colapso ya listo.
   return cruda?.tVuelta === undefined ? { ...e, tVuelta: tMax * 10 ** canal({ estrella: e }, 'T') } : e
 }

@@ -14,8 +14,8 @@ function radial() {
   const n = ini[M] + cant[M], ady = Array.from({ length: n }, () => []), anillo = new Int32Array(n);
   for (let r = 1; r <= M; r++) for (let i = 0; i < cant[r]; i++) {
     const c = ini[r] + i; anillo[c] = r; ady[c].push(ini[r] + (i + 1) % cant[r]); ady[ini[r] + (i + 1) % cant[r]].push(c);
-    const m = cant[r - 1], a = i * m / cant[r], b = (i + 1) * m / cant[r];
-    for (let j = Math.floor(a); j < Math.ceil(b - 1e-9); j++) { const d = ini[r - 1] + j % m; if (!ady[c].includes(d)) { ady[c].push(d); ady[d].push(c); } }
+    const m = cant[r - 1], g = (r & 1) / 2, G = 0.5 - g, a = (i + g) * m / cant[r] - G, b = (i + 1 + g) * m / cant[r] - G; // anillos intercalados como ladrillos: sin eso quedaba una muesca en el angulo 0
+    for (let j = Math.floor(a + 1e-9); j < Math.ceil(b - 1e-9); j++) { const d = ini[r - 1] + (j + m) % m; if (!ady[c].includes(d)) { ady[c].push(d); ady[d].push(c); } }
   }
   return { n, c: 0, vec: (c) => anillo[c] > M - 2 ? null : ady[c], r2: (c) => anillo[c] ** 2, area: 1 };
 }

@@ -17,17 +17,20 @@ type ConEstrella = Pick<State, 'estrella'>
 const NS = CFG4.estelar.nodos
 /** Lo que da cada fuente en un canal. Los niveles estelares suman un poco de Temperatura cada uno y, algunos, lo suyo: Capas estelares
  * (Estratos), Lluvia de meteoros (Cascada+) y Evolución estelar (Mutación+). La Nebulosa calienta el Núcleo (Brillo estelar). Los
- * planetas, sus resonancias y el Cometa: planetas.ts. */
+ * planetas, sus resonancias y el Cometa: planetas.ts. El Vacío: la geometría de la pila (y los decimales de π de más) y los Radianes ganados. */
 export function fuentesCanal(s: ConEstrella, c: Empuje) {
   const e = s.estrella
   const nodo = (id: string) => (e.estelar.includes(id) ? NS[id].x! : 0)
   const estelar = c === 'T' ? CFG4.estelar.por_nodo * e.estelar.length
     : (c === 'fus' ? nodo('estratos') : c === 'calor' ? nodo('cascada_plus') : 0) + (e.estelar.includes('mutacion_plus') ? NS.mutacion_plus.tipos![e.tipo][c] ?? 0 : 0)
+  const G = CFG4.geometrias, tope = G.multiplicador.length - 1, n = e.vacio.cifras
   return {
     gravedad: e.encendida && c in CFG4.gravedad ? canalCon(e.masaTotal, c as Canal) : 0,
     nebulosa: c === 'T' ? Math.log10(1 + CFG4.nebulosa.mejoras.brillo.canales.T * Math.sqrt(e.neb) * (1 + e.nebulosa.brillo)) : 0,
     estelar,
     ...canalPlanetas(s, c),
+    geometria: (G.canales[c] ?? 0) * (Math.log10(G.multiplicador[Math.min(n, tope)]) + Math.max(0, n - tope) * Math.log10(G.digito_extra_x)),
+    radianes: (CFG4.vacio.afuera[c] ?? 0) * Math.log10(1 + e.vacio.radTotal),
   }
 }
 export const canal = (s: ConEstrella, c: Empuje) => Object.values(fuentesCanal(s, c)).reduce((a, b) => a + b, 0)

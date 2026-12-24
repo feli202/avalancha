@@ -1,15 +1,15 @@
 // La estrella: la pila de arena abeliana de verdad (la de la Capa 1), encendida como un cuerpo negro. Es la única cosa de la capa
 // que emite luz. Cada altura es una temperatura distinta (el surco, más frío y rojo; la filigrana, más caliente y azul).
+import { UBICAR, U_GEO } from '../../capa1/render/geometriaGl'
+import { duena, type Geometria } from '../../capa1/render/grillas'
 import { LADO, Pila } from '../../capa1/render/pila'
-import { leerFotos } from '../../../render/fotos'
-import url from '../../../assets/pilas.bin?url'
-import FOTOS from '../../../assets/pilas.json'
+import { FOTOS, abrirFoto } from '../../../render/fotos'
 import { cuerpoNegro, type RGB } from './color'
 import { COMUN, PANTALLA, programa } from './gl'
 
 const C = LADO >> 1
-/** `celdas`: granos + 1, 0 = afuera; LADO × LADO. */
-export interface Foto { celdas: Uint8Array; radio: number; area: number }
+/** `celdas`: color (0 a 3) + 1, 0 = afuera; LADO × LADO. `area`: cuántas. `vivas`: cambian seguido y entran todas en el cuadrado de ese medio lado. */
+export interface Foto { celdas: Uint8Array; radio: number; area: number; geo: Geometria; vivas?: number }
 
 /** La pila estable de n granos, calculada: para pilas chicas (la del Vacío). */
 export function pilaDe(n: number): Foto {
@@ -18,21 +18,15 @@ export function pilaDe(n: number): Foto {
   let r2 = 0, area = 0
   p.h.forEach((v, i) => { if (v) { area++; r2 = Math.max(r2, ((i % LADO) - C) ** 2 + (Math.floor(i / LADO) - C) ** 2) } })
   const radio = Math.sqrt(r2)
-  return { celdas: p.h.map((v, i) => (v || Math.hypot((i % LADO) - C, Math.floor(i / LADO) - C) < radio * 0.9 ? v + 1 : 0)), radio, area }
+  return { celdas: p.h.map((v, i) => (v || Math.hypot((i % LADO) - C, Math.floor(i / LADO) - C) < radio * 0.9 ? v + 1 : 0)), radio, area, geo: 'cruz' }
 }
 
-let bytes: Promise<Uint8Array> | undefined
-/** Una pila grande ya resuelta (assets/pilas.bin): la que da al menos `min` píxeles por celda en una estrella de R píxeles. */
-export async function pilaPara(R: number, min = 1.1): Promise<Foto> {
-  const n = Math.max(1, FOTOS.radio.filter((r) => R / r >= min).length - 1)
-  const q = await (bytes ??= leerFotos(url).catch((e) => { bytes = undefined; throw e }))
-  const Q = FOTOS.lado, celdas = new Uint8Array(LADO * LADO)
+/** Una pila grande ya resuelta (render/fotos.ts): la que da al menos `min` píxeles por celda en una estrella de R píxeles. */
+export async function pilaPara(R: number, geo: Geometria = 'cruz', min = 1.1): Promise<Foto> {
+  const f = await abrirFoto(geo, Math.max(1, FOTOS[geo].radio.filter((r) => R / r >= min).length - 1))
   let area = 0
-  for (let y = -C; y <= C; y++) for (let x = -C; x <= C; x++) {
-    const v = q[n * Q * Q + Math.abs(y) * Q + Math.abs(x)] // un cuadrante; 4 = adentro con 0 granos, 0 = afuera
-    if (v) { area++; celdas[(C + y) * LADO + C + x] = (v & 3) + 1 }
-  }
-  return { celdas, radio: FOTOS.radio[n], area }
+  const celdas = f.niveles.map((v, i) => (f.dentro[i] ? (area++, v + 1) : 0))
+  return { celdas, radio: f.radio, area, geo }
 }
 
 /** Cuánto de la Temperatura tiene cada altura (0 a 3 granos), y cuánto brilla. */
@@ -47,7 +41,7 @@ export const luz = (T: number) => new Float32Array(lineal(cuerpoNegro(T)))
 /** Segundos entre dos ondas que salen del centro; la misma onda sigue por el pozo (pozo.ts). */
 export const ONDA_S = 9
 
-const FRAG = COMUN + `
+const FRAG = COMUN + UBICAR + `
 uniform sampler2D u_pila;   // RGBA8: a qué altura pertenece la celda (0, 1, 2 y 3 granos). Sus mipmaps son el resplandor
 uniform vec2 u_centro;      // px, hacia arriba
 uniform float u_alcance, u_R, u_celdas, u_dpr, u_t, u_corona, u_esfera;
@@ -57,9 +51,11 @@ const float L = ${LADO}.0;
 
 vec4 en(vec2 q, float lod) { return textureLod(u_pila, q / L, lod); }
 // Celdas de borde neto a cualquier tamaño: el filtro lineal solo actúa en el último píxel del borde.
-vec4 celda(vec2 q, float fw) {
+vec4 celda(vec2 q, float fw, ivec2 c, vec2 g) {
   vec2 i = floor(q - 0.5) + 0.5, f = q - i;
   f = clamp((f - 0.5) / max(fw, 1e-4) + 0.5, 0.0, 1.0);
+  // Las otras geometrías: la celda entera mientras es más grande que un píxel, y si no, el promedio de la grilla.
+  if (u_geo != 0) return mix(en(vec2(c) + 0.5, 0.0), en(g, max(0.0, log2(fw))), smoothstep(0.6, 1.0, fw));
   return en(i + f, max(0.0, log2(fw)));
 }
 vec3 emite(vec4 w, float mu) {
@@ -84,7 +80,9 @@ void main() {
   vec3 c = vec3(0);
   float a = 0.0;
   if (d < 1.06) {
-    vec4 w = celda(q, fw);
+    Lugar l = lugarDe(q);
+    vec2 g = enGrilla(q);
+    vec4 w = celda(q, fw, l.c, g);
     a = min(1.0, w.r + w.g + w.b + w.a);
     // Convección: el calor sube y baja despacio en manchas grandes, y una onda que nace en el centro reaviva la filigrana.
     float conv = mix(1.0, 0.25 + 1.75 * pow(fbm(q * 4.2 / u_celdas + vec2(u_t * 0.035, -u_t * 0.05)) * 1.15, 1.4), mix(0.35, 1.0, u_esfera));
@@ -92,16 +90,19 @@ void main() {
     vec3 em = emite(w, mu) * (conv + w.g * 0.5 * frente + 0.35 * frente);
     // Relieve: cada grano es un domo iluminado desde el centro de la estrella; los escalones entre alturas hacen filo.
     float grande = smoothstep(2.5, 7.0, 1.0 / (fw * max(1.0, u_dpr * 0.7)));
-    vec2 f = fract(q) - 0.5;
-    float hx = alto(en(floor(q) + vec2(1.5, 0.5), 0.0)) - alto(en(floor(q) + vec2(-0.5, 0.5), 0.0));
-    float hy = alto(en(floor(q) + vec2(0.5, 1.5), 0.0)) - alto(en(floor(q) + vec2(0.5, -0.5), 0.0));
-    vec2 pend = vec2(hx, hy) * 0.16 + f * 0.9 * grande;
+    vec2 f = l.f;
+    float hx = 0.0, hy = 0.0;
+    if (u_geo == 0 || grande > 0.0) { // en las otras, buscar las vecinas cuesta: solo con celdas que se ven
+      hx = alto(en(vec2(vecina(l, 1, 0)) + 0.5, 0.0)) - alto(en(vec2(vecina(l, -1, 0)) + 0.5, 0.0));
+      hy = alto(en(vec2(vecina(l, 0, 1)) + 0.5, 0.0)) - alto(en(vec2(vecina(l, 0, -1)) + 0.5, 0.0));
+    }
+    vec2 pend = l.m * (vec2(hx, hy) * 0.16 + f * 0.9 * grande);
     float cara = dot(normalize(vec3(-pend, 1.0)), normalize(vec3(-dir * min(d * 1.4, 1.0) * 0.8, 1.0)));
     vec2 borde = smoothstep(0.5, 0.5 - 1.3 * fw * u_dpr, abs(f));
     em *= mix(1.0, pow(max(cara, 0.0), 2.5) * 1.1, 0.75) * mix(1.0, 0.45 + 0.55 * borde.x * borde.y, grande) * (0.93 + 0.14 * hash(gl_FragCoord.xy + 3.0));
     // Oscurecimiento de limbo (Eddington) y el resplandor de las celdas vecinas.
     float limbo = mix(1.0, 0.4 + 0.8 * mu, u_esfera);
-    vec3 halo = (0.1 * emite(en(q, 1.5), mu) + 0.1 * emite(en(q, 3.0), mu) + 0.1 * emite(en(q, 5.0), mu)) * conv;
+    vec3 halo = (0.1 * emite(en(g, 1.5), mu) + 0.1 * emite(en(g, 3.0), mu) + 0.1 * emite(en(g, 5.0), mu)) * conv;
     halo += u_luz * 0.28 * u_esfera * pow(mu, 5.0); // el centro, sobreexpuesto
     c = (em * mix(0.95, 2.9, u_esfera) + halo) * limbo * a;
   }
@@ -143,10 +144,16 @@ export function crearEstrella(gl: WebGL2RenderingContext) {
     gl.activeTexture(gl.TEXTURE0)
     gl.bindTexture(gl.TEXTURE_2D, tex)
     if (foto !== e.foto) {
+      // Una pila viva sube solo su cuadrado; las demás, la grilla entera (la primera vez, siempre).
+      const sola = foto?.vivas === e.foto.vivas && e.foto.vivas, m = sola || C, lado = 2 * m + 1, px = new Uint8Array(lado * lado * 4)
       foto = e.foto
-      const px = new Uint8Array(LADO * LADO * 4)
-      foto.celdas.forEach((v, i) => { if (v) px[i * 4 + v - 1] = 255 })
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, LADO, LADO, 0, gl.RGBA, gl.UNSIGNED_BYTE, px)
+      for (let y = -m, o = 0; y <= m; y++) for (let x = -m, i = (C + y) * LADO + C - m; x <= m; x++, i++, o += 4) {
+        const v = foto.celdas[foto.geo === 'radial' ? duena(i) : i]
+        if (v) px[o + v - 1] = 255
+      }
+      if (sola) gl.texSubImage2D(gl.TEXTURE_2D, 0, C - m, C - m, lado, lado, gl.RGBA, gl.UNSIGNED_BYTE, px)
+      else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, LADO, LADO, 0, gl.RGBA, gl.UNSIGNED_BYTE, px)
+      gl.uniform1i(u.u_geo, U_GEO[foto.geo])
       gl.generateMipmap(gl.TEXTURE_2D)
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR)
       for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE)
