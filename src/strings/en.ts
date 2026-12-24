@@ -79,7 +79,7 @@ export const en: typeof es = {
   compresionesSeguidas: (n: string) => `×${n}`,
   haciaInfinito: 'Infinity',
   caminoInfinito: (p: string) => `Road to Infinity: ${p}`,
-  carambano: { nombre: 'Toward Layer 2', valor: (n: string) => `Total Crystals ${n} / 1e308` },
+  carambano: { nombre: 'Toward Layer 3', valor: (n: string) => `Total Crystals ${n} / 1e308` },
 
   auto: 'auto',
   manual: 'manual',
@@ -109,8 +109,8 @@ export const en: typeof es = {
 
   infinito: '∞',
 
-  // Layer 1: Crystallization
-  capas: { barra: 'Layers', arena: 'Sand', cristalizacion: 'Crystal­lization', automatizacion: 'Auto­mation', capa3: 'Smelting', motor: 'Engine', capa4: 'Layer 3', proximamente: 'Coming soon', finCapa2: 'You gathered 1e308 Crystals. Beneath the ice, something burns.',
+  // Layer 2: Crystallization
+  capas: { barra: 'Layers', arena: 'Sand', cristalizacion: 'Crystal­lization', automatizacion: 'Auto­mation', capa3: 'Smelting', motor: 'Engine', capa4: 'Layer 4', proximamente: 'Coming soon', finCapa2: 'You gathered 1e308 Crystals. Beneath the ice, something burns.',
     finCapa3: (k: string) => `You reached ${k}. The sand became plasma, and its edge, a circle.` },
   automat: {
     titulo: 'Automation',
@@ -228,7 +228,7 @@ export const en: typeof es = {
     vacia: 'Nothing here yet.',
     ganados: (x: string) => (x === '1' ? '+1 Crystal' : `+${x} Crystals`),
     ganadosVarios: (x: string, n: number) => `+${x} Crystals in ${n} Infinities`,
-    topada: 'Avalancha was updated. Your save reached the Layer 1 limit (1e308 Crystals): it stays at the cap, ready for Layer 2.',
+    topada: 'Avalancha was updated. Your save reached the Layer 2 limit (1e308 Crystals): it stays at the cap, ready for Layer 3.',
     alInfinito: (x: string, y: string) => `Crystals from Infinity: ${x} (${y}/min)`,
     intro: [
       'The pile reached Infinity and crystallized.',
@@ -279,7 +279,7 @@ export const en: typeof es = {
       total: 'Socketed total',
       nada: 'Nothing socketed: relics have no effect.',
       engarzar: (t: string) => `Socket ${t}`,
-      // Layer 2 (beta, pulido/limpieza.md): from the first Smelting the Reliquary is a summary, with no inventory.
+      // Layer 3 (beta, pulido/limpieza.md): from the first Smelting the Reliquary is a summary, with no inventory.
       resumen: {
         titulo: 'Socketed',
         solas: (n: number) => `${n === 1 ? 'One relic kept' : `${n} relics kept`}: they fuse and the best ones socket themselves.`,
@@ -460,10 +460,10 @@ export const en: typeof es = {
   },
 
   resumen: {
-    subtitulo: 'Layer 1 complete',
+    subtitulo: 'Layer 2 complete',
     tiempo: 'Time played', infinitos: 'Infinities', defectos: 'Defects', avalancha: 'Biggest avalanche', reliquia: 'Best relic',
-    descargar: 'Download image', archivo: 'avalancha-layer1.png', alt: 'Summary of your run with a snapshot of your pile',
-    capa3: { subtitulo: 'Layer 2 complete', fundiciones: 'Smeltings', temperatura: 'Peak temperature', vidrio: 'Glass', archivo: 'avalancha-layer2.png', alt: 'Summary of Layer 2 with a snapshot of your pile as plasma' },
+    descargar: 'Download image', archivo: 'avalancha-layer2.png', alt: 'Summary of your run with a snapshot of your pile',
+    capa3: { subtitulo: 'Layer 3 complete', fundiciones: 'Smeltings', temperatura: 'Peak temperature', vidrio: 'Glass', archivo: 'avalancha-layer3.png', alt: 'Summary of Layer 3 with a snapshot of your pile as plasma' },
   },
   comunidad: {
     discord: 'Discord', itch: 'itch.io',
@@ -743,7 +743,7 @@ export const en: typeof es = {
     red: { hielo: 'Ice lattice', lava: 'Lava lattice' },
     especial: { lluvia: 'Grain rain when you type “sand”', chispas: 'The Engine ember sparks when tapped' },
   },
-  version: { hay: 'Version 2.0: Layer 2, Fire is here. Update to play it', actualizar: 'Update', rotulo: 'Version' },
+  version: { hay: 'Version 2.0: Layer 3, Fire is here. Update to play it', actualizar: 'Update', rotulo: 'Version' },
   opciones: {
     creditos: [['Made by', 'feli202'], ['Inspired by', 'Antimatter Dimensions and Revolution Idle'], ['AI', 'Code and text: AI-assisted · Graphics, assets and music: made by us'], ['Spectra', 'NIST Atomic Spectra Database, doi:10.18434/T4W30F'], ['Stars', 'Wikidata, CC0 1.0']] as [string, string][],
     pestanas: { aspecto: 'Appearance', juego: 'Game', partida: 'Save', teclado: 'Controls', creditos: 'Credits' },
@@ -757,7 +757,7 @@ export const en: typeof es = {
     fondoDesc: 'What shows behind the pile.',
     cursor: 'Cursor',
     cursorDesc: 'The mouse pointer. It lights up over anything you can click.',
-    cursorPide: { arena: 'Every Layer 0 achievement', cristal: 'Every Layer 1 achievement', brasa: 'Ignition' } as Record<string, string>,
+    cursorPide: { arena: 'Every Layer 1 achievement', cristal: 'Every Layer 2 achievement', brasa: 'Ignition' } as Record<string, string>,
     red: 'Lattice',
     redDesc: 'How the Crystallization lattice looks.',
     estudio: 'Studio',
@@ -890,7 +890,7 @@ What happened: (tell us here)`,
     volver: 'Mechanics',
     descubiertas: (a: number, b: number) => `${a} of ${b}`,
     m: {
-      // ---- Layer 0 · Sand ----
+      // ---- Layer 1 · Sand ----
       pila: {
         titulo: 'The pile',
         req: () => '',
@@ -972,7 +972,7 @@ What happened: (tell us here)`,
         consejo: () => "It's a nudge: leave the autobuyers on before you close.",
       },
 
-      // ---- Layer 1 · Crystallization ----
+      // ---- Layer 2 · Crystallization ----
       cristales: {
         titulo: 'Crystals',
         req: () => 'Reach Infinity',
@@ -1046,7 +1046,7 @@ What happened: (tell us here)`,
         consejo: () => 'Polish the socketed ones; fuse the rest.',
       },
 
-      // ---- Layer 2 · Fire ----
+      // ---- Layer 3 · Fire ----
       fundicion: {
         titulo: 'Smelting',
         req: (n) => `Collect ${n.fundReq} Crystals this cycle`,
@@ -1202,7 +1202,7 @@ What happened: (tell us here)`,
       ignicion: {
         titulo: 'Ignition',
         req: (n) => `Reach ${n.ign} K`,
-        que: () => 'The end of Layer 2.',
+        que: () => 'The end of Layer 3.',
         como: (n) => `At ${n.ign} K, the pile burns into plasma. It happens once per save.`,
         numeros: (n) => [`Ignition: ${n.ign} K`, `${n.falta} K to go`],
         consejo: () => 'Anything that raises Temperature brings it closer: Embers, Thermal Compression, Latent heat, heating cycles.',
@@ -1280,7 +1280,7 @@ What happened: (tell us here)`,
       c2_anillo3: 'Ring 3 has thawed: twelve new nodes. Several make Frost grow, Thaw breaks it for you and Defects II opens four more Defects.',
       c2_pulido: 'With Shards you can polish: tap a relic and raise it one color without fusing. If it is socketed, it stays in place.',
       c2_defectos2: 'Defects II: four new, harder Defects. They open one by one with the Defects II node in ring 3.',
-      // Layer 2: one card per new mechanic, the first time you are in its place (juego.svelte.ts, GUIAS_C3).
+      // Layer 3: one card per new mechanic, the first time you are in its place (juego.svelte.ts, GUIAS_C3).
       c3_fundicion: 'Smelt: with 1e308 Crystals in the run you melt down the Sand and Crystallization for Embers, which stay forever.',
       c3_calor_pila: 'The pile’s avalanches heat the Engine: the bigger, the hotter. This number says how fast it rises now.',
       c3_liberaciones: 'With your fire nodes, Cascade, Mutations or Compressions go past their cap: each extra level gives less, but there is no ceiling.',
@@ -1425,7 +1425,7 @@ What happened: (tell us here)`,
     darCristales: 'Crystals ×10 (+10)',
     listaDefectos: 'Ready for the Defects (mid 1.1)',
     listaDefectos2: 'Ready for Defects II (1.2)',
-    finCapa: 'End of Layer 1',
+    finCapa: 'End of Layer 2',
     infinitoYa: 'Infinity now',
     saltar: 'Jump to Compression',
     ir: 'Go',
@@ -1523,7 +1523,7 @@ What happened: (tell us here)`,
   beta: {
     jugar: 'Play beta',
     cerrada: 'The beta isn’t open yet',
-    titulo: 'Layer 2 beta',
+    titulo: 'Layer 3 beta',
     codigo: 'Beta code',
     entrar: 'Enter',
     codigoMal: 'That code isn’t valid. Check it in the email.',
@@ -1531,11 +1531,11 @@ What happened: (tell us here)`,
     comoPedir: 'Ask by email or in the beta channel on Discord. We’ll send you one as soon as we can.',
     porMail: 'Ask by email',
     asunto: 'Avalancha beta code',
-    cuerpo: 'Hi, I’d like to try the Avalancha Layer 2 beta.\n\nName or Discord username (optional): ',
+    cuerpo: 'Hi, I’d like to try the Avalancha Layer 3 beta.\n\nName or Discord username (optional): ',
     mailA: (m: string) => `Your email is used only to send you the code (${m}).`,
     privacidad: 'Privacy',
     avisoTitulo: 'Before you go in',
-    aviso: 'The beta may change and reset your Layer 2 progress. Your current save is kept as “Before the beta”: go back to it anytime in Settings → Save.',
+    aviso: 'The beta may change and reset your Layer 3 progress. Your current save is kept as “Before the beta”: go back to it anytime in Settings → Save.',
     confirmar: 'Enter the beta',
     cancelar: 'Cancel',
     cerrar: 'Close',
@@ -1711,7 +1711,7 @@ What happened: (tell us here)`,
     brasas: 'Embers',
     kelvin: (k: number) => `${Math.floor(k).toLocaleString('en-US')} K`,
     actualMax: (a: string, m: string) => `${a} (max ${m})`,
-    // Cleanup (pulido/limpieza.md): on every Layer 2 screen, where what it uses comes from and where what it gives goes.
+    // Cleanup (pulido/limpieza.md): on every Layer 3 screen, where what it uses comes from and where what it gives goes.
     conexiones: {
       titulo: 'How it connects',
       entra: 'Fed by:',
