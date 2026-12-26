@@ -17,7 +17,7 @@ export const puedeImplosionar = (s: State) => hayAntiarena(s) && s.estrella.anti
 export function implosionar(s: State): State {
   if (!puedeImplosionar(s)) return s
   const e = s.estrella
-  return { ...s, estrella: { ...e, antiarena: { ...e.antiarena, antigranos: e.antiarena.antigranos - A.implosion + A.devuelve, centro: A.centro_s },
+  return { ...s, estrella: { ...e, antiarena: { ...e.antiarena, antigranos: e.antiarena.antigranos - A.implosion + A.devuelve, centro: A.centro_s, implosiones: e.antiarena.implosiones + 1 },
     criticalidad: { ...e.criticalidad, falta: Math.min(e.criticalidad.falta, A.llega_s * ritmoGigantes(s)) },
     espacio: e.vacio.adentro ? e.espacio : { ...e.espacio, reloj: 0 } } }
 }

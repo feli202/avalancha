@@ -25,7 +25,8 @@ export const compresionNucleo = (s: State) => 10 ** canal(s, 'T')
 /** La Temperatura del Núcleo más alta de la vuelta: la que cuenta para el requisito y la Masa solar.
  * La Nebulosa y los niveles estelares mueven la compresión dentro de la vuelta: el máximo lo guarda avanzarNucleo. */
 export const tNucleo = (s: State) => Math.max(s.estrella.tVuelta, s.fuego.tAct * compresionNucleo(s))
-export const puedeColapsar = (s: State) => s.estrella.encendida && tNucleo(s) >= tReq(proximoColapso(s))
+/** Adentro del Vacío no: la vuelta está en pausa. */
+export const puedeColapsar = (s: State) => s.estrella.encendida && !s.estrella.vacio.adentro && tNucleo(s) >= tReq(proximoColapso(s))
 /** La Masa solar que daría colapsar ahora (entera). */
 export const masaAlColapsar = (s: State) => (s.estrella.encendida ? Math.floor(masaColapso(proximoColapso(s), tNucleo(s)) * 10 ** canal(s, 'masa')) : 0)
 
@@ -42,8 +43,8 @@ export function colapsar(s: State): State {
   return arranqueHitos(conElementos({
     ...i, fuego, automat: { ...s.automat, espera: 0 }, relicario: { ...i.relicario, regla: s.relicario.regla },
     estrella: { ...s.estrella, colapsos: s.estrella.colapsos + 1, masa: s.estrella.masa + m, masaTotal: s.estrella.masaTotal + m,
-      tVuelta: 0, tipo: s.estrella.tipoProximo, brasasAntes: s.fuego.brasasTotales, hereda: estadoInicial().estrella.hereda,
-      criticalidad: { ...s.estrella.criticalidad, papel: 0, vuelta: 0 }, antiarena: { ...s.estrella.antiarena, rebobinada: false }, expansion: 0 },
+      tVuelta: 0, tAntes: tNucleo(s), tipo: s.estrella.tipoProximo, brasasAntes: s.fuego.brasasTotales, hereda: estadoInicial().estrella.hereda,
+      criticalidad: { ...s.estrella.criticalidad, papel: 0, vuelta: 0, anterior: s.estrella.criticalidad.vuelta }, antiarena: { ...s.estrella.antiarena, rebobinada: false, implosiones: 0 }, expansion: 0 },
   }))
 }
 

@@ -55,7 +55,7 @@
 </dl>
 <p class="nota num"><b>{t.vidrio(formato(s.fuego.vidrio))}</b></p>
 {#each MEJORAS_NEBULOSA as k (k)}{@render compra(k)}{/each}
-<h3>{t.telescopio}</h3>
+<h3 data-guia="c4_telescopio">{t.telescopio}</h3>
 {#if hayTelescopio(s)}{#each PIEZAS_TELESCOPIO as k (k)}{@render compra(k)}{/each}{:else}<p class="nota">{t.abreTelescopio}</p>{/if}
 
 <style>

@@ -6,6 +6,14 @@
 - **Cinemática:** el núcleo se apaga, la estrella se hunde, silencio de un segundo y una explosión blanca que barre la pantalla. Quedan elementos brillantes que salen despedidos y, en el centro, un punto negro que se traga la luz: un **agujero negro**. Corte a negro: “Capa 5 próximamente”. Con “Reducir destellos”, la explosión es un fundido.
 - **Pantalla de resumen** como las de las otras capas: tiempo, Colapsos, elementos, dígitos de π, mayor avalancha, foto de la estrella; descargable, con links a Discord e itch.io.
 
+#### Cómo quedó (2026-12-24, beta)
+
+- **El final** es `supernova(s)` en `src/capas/capa4/nucleo.ts` (los 26 elementos). El Hierro nunca se compra solo, ni con el automático de elementos: lo decide el jugador.
+- **Cinemática** (`pantallas/Supernova.svelte`, `render/supernova.ts`, tiempos en `SUPERNOVA` de `juego.svelte.ts`): el Núcleo se enfría, la estrella cae de golpe, un segundo de silencio, **una sola** explosión blanca y salen los 26 elementos con su espectro real de NIST. El agujero negro no se dibuja: se ve por los granos que giran alrededor (Kepler) y por cómo dobla la luz. Corte a negro: “Capa 5 · próximamente”. Con “Reducir destellos”, un fundido sin blanco y con todo quieto.
+- **Resumen** (`src/ui/resumen.ts`): tiempo, Colapsos, elementos, decimales de π, mayor avalancha y foto de la estrella. Se descarga como imagen y tiene los links a Discord e itch.io.
+- **Capa 5 en la barra:** una silueta con “próximamente”, sin nada detrás.
+- **Probarlo:** Debug → “Capa 4: hasta el Manganeso” y comprar el Hierro en Elementos. Capturas: `scripts/capturas-supernova.mjs` → `capturas/capa4_supernova/`. Test: `tests/capa4_logros.test.ts`.
+
 ### Estética del vacío
 
 Las reglas vigentes están en [arte.md](arte.md), que manda sobre esta lista.

@@ -29,7 +29,7 @@ describe('de reliquias a planetas', () => {
     const s = con(14), listo = avanzarPlanetas({ ...s, relicario: i0.relicario, fuego: { ...s.fuego, tAct: 1e9, tMax: 1e9 }, estrella: { ...s.estrella, hereda: { cauce: 9, cascada: 9, mutaciones: 9 } } }, 3600)
     const c = colapsar(moverOrbita(listo, 'cauce', 1))
     expect(c.estrella.hereda).toEqual(i0.estrella.hereda)
-    expect(c.estrella.orbitas).toEqual({ ...listo.estrella.orbitas, cauce: { ...listo.estrella.orbitas.cauce, radio: 1 } })
+    expect(c.estrella.orbitas).toEqual({ ...listo.estrella.orbitas, cauce: { ...listo.estrella.orbitas.cauce, radio: 1, quieta: 0 } })
   })
   it('con el Argón las órbitas se encadenan solas en 2:1; apagado, no las toca', () => {
     const s = con(18)

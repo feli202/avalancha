@@ -36,6 +36,7 @@
   import { conPunto } from '../capas/capa4/pantallas/Cabecera.svelte'
   import Entrada from '../capas/capa4/pantallas/Entrada.svelte'
   import Vacio from '../capas/capa4/pantallas/Vacio.svelte'
+  import Supernova from '../capas/capa4/pantallas/Supernova.svelte'
   import { css, cuerpoNegro } from '../capas/capa4/render/color'
   import { esBeta } from '../guardado/guardado'
   import { CFG3, cristalesPorSegundo, enVacio, etapaMotor, hayAntiarena, hayCriticalidad, hayExpansion, hayOscura, hayPozo, hayVacio, hitoCristales, horizonteX, ignicion, planetas, relicarioResumen, tNucleo, tiposReliquia } from '../core'
@@ -56,24 +57,25 @@
   }
   const hayOferta = $derived(s.relicario.pendiente > 0)
   // v1.0, bloque 6: la imagen del resumen, armada al entrar a la pantalla de la Capa 3 (fin de la Capa 2) o a la de la Capa 4
-  // (fin de la Capa 3, fase 10).
+  // (fin de la Capa 3, fase 10), y a la de la Capa 5 (fin de la Capa 4).
   let resumenes = $state<Record<string, { blob: Blob; url: string }>>({})
-  const capaFin = $derived(juego.capa === 'capa4' ? 2 : 1)
+  const capaFin = $derived(juego.capa === 'capa5' ? 3 : juego.capa === 'capa4' ? 2 : 1)
+  const textos = $derived([txt.resumen, txt.resumen.capa3, txt.resumen.capa4][capaFin - 1])
   const encendida = $derived(s.estrella.encendida) // en la Capa 4 ya no hay placa
   $effect(() => {
     const c = juego.capa
-    if ((c !== 'capa3' && c !== 'capa4') || encendida || resumenes[c]) return
+    if (!(c === 'capa5' || (!encendida && (c === 'capa3' || c === 'capa4'))) || resumenes[c]) return
     // Sin seguir lo que lee (la partida entera): si no, arranca otra imagen de 2048 px con cada tick hasta que termina la primera.
-    untrack(() => imagenResumen(c === 'capa4' ? 2 : 1)).then((b) => b && (resumenes = { ...resumenes, [c]: { blob: b, url: URL.createObjectURL(b) } })).catch((e) => console.warn(e))
+    untrack(() => imagenResumen(capaFin)).then((b) => b && (resumenes = { ...resumenes, [c]: { blob: b, url: URL.createObjectURL(b) } })).catch((e) => console.warn(e))
   })
   const resumen = $derived(resumenes[juego.capa] ?? null)
-  const descargar = () => resumen && entregar(new File([resumen.blob], capaFin === 2 ? txt.resumen.capa3.archivo : txt.resumen.archivo, { type: 'image/png' }))
+  const descargar = () => resumen && entregar(new File([resumen.blob], textos.archivo, { type: 'image/png' }))
 </script>
 
 <!-- v1.0, bloque 6: el resumen de la partida, descargable como imagen para compartir; abajo, Discord e itch.io. -->
 {#snippet cierre()}
   <div class="resumen">
-    {#if resumen}<img src={resumen.url} alt={capaFin === 2 ? txt.resumen.capa3.alt : txt.resumen.alt} />{/if}
+    {#if resumen}<img src={resumen.url} alt={textos.alt} />{/if}
     <dl class="num">{#each filasResumen(s, juego.record, capaFin) as [rot, val]}<div><dt>{rot}</dt><dd>{val}</dd></div>{/each}</dl>
   </div>
   <button class="gema" disabled={!resumen} onclick={descargar}>{txt.resumen.descargar}</button>
@@ -162,6 +164,17 @@
           {@render cierre()}
         </div>
       </main>
+    {:else if juego.capa === 'capa5'}
+      <!-- Capa 4: después de la Supernova, el agujero negro y el resumen. -->
+      <main class="proxima agujero">
+        <Supernova />
+        <div class="cierre">
+          <h1>{txt.capas.capa5}</h1>
+          <p class="lema">{txt.capas.finCapa4}</p>
+          <p>{txt.capas.proximamente}</p>
+          {@render cierre()}
+        </div>
+      </main>
     {:else if juego.capa === 'motor' && motor}
       <Motor />
     {:else if juego.capa === 'automatizacion'}
@@ -218,6 +231,17 @@
           <span>{txt.capas.capa4}</span>
         </button>
       {/if}
+      {#if juego.vistos.capa5}
+        <!-- La Capa 5 como silueta: la sombra del agujero negro con su anillo de luz. -->
+        <button class="capa5" aria-current={juego.capa === 'capa5' ? 'page' : undefined} onclick={() => (juego.capa = 'capa5')}>
+          <svg viewBox="-12 -12 24 24" aria-hidden="true">
+            <ellipse rx="11" ry="2.6" fill="none" stroke="var(--c)" stroke-width="1.1" opacity="0.6" />
+            <circle r="6.4" fill="#000" stroke="var(--c)" stroke-width="1.1" />
+            <path d="M-11 0A11 2.6 0 0 0 11 0" fill="none" stroke="var(--c)" stroke-width="1.6" />
+          </svg>
+          <span>{txt.capas.capa5}</span>
+        </button>
+      {/if}
       <!-- Bloque 10: no es una capa sino de todas; va abajo, separada por una línea. Ícono: dos engranajes de cristal. -->
       <button class="auto" data-guia="c2_automat" aria-current={juego.capa === 'automatizacion' ? 'page' : undefined} onclick={() => (juego.capa = 'automatizacion')}>
         <svg viewBox="-12 -12 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round">
@@ -253,6 +277,7 @@
   .capas .auto { --c: var(--tinta); }
   .capas .motor { --c: var(--br-7, #ff8a3d); }
   .capas .capa4 { --c: #d8ccff; }
+  .capas .capa5 { --c: #ffc48a; }
   .capas { transition: opacity 1s; }
   .capas.escondida { opacity: 0; visibility: hidden; }
   .capas .brasa { filter: drop-shadow(0 0 1.5px var(--br-6, #ff5a1f)); animation: brasa 4.5s ease-in-out infinite alternate; }
@@ -327,6 +352,13 @@
   .plasma p { color: #d8ccff; }
   .plasma .resumen dd { color: #f4f1ff; white-space: nowrap; }
   .plasma .cierre { --luz: radial-gradient(90% 60% at 50% 115%, rgb(185 164 255 / 0.18), transparent 70%); }
+  /* Capa 5 próximamente: el agujero negro a la izquierda (en vertical, arriba) y el resumen al lado, sin placa. */
+  .agujero { background: #000; justify-content: end; padding-right: clamp(2rem, 7vw, 8rem); }
+  .agujero .cierre { position: relative; padding: 0; }
+  .agujero h1 { color: #f4f4f1; text-shadow: none; }
+  .agujero p, .agujero .resumen dd { color: #f4f4f1; }
+  .agujero .resumen dd { white-space: nowrap; }
+  .agujero .lema, .agujero .resumen dt { color: #a9a9a4; }
   .circulo {
     position: absolute; left: 50%; top: 50%; width: min(80vmin, 44rem); aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; pointer-events: none;
     background: radial-gradient(circle, transparent 66%, color-mix(in srgb, var(--ce-10, #fff6de) 22%, transparent) 69%, rgb(185 164 255 / 0.28) 70.5%, rgb(90 44 160 / 0.12) 73%, transparent 76%);
@@ -427,6 +459,7 @@
     .sistemas { margin-top: 0.75rem; }
     /* Arriba, la fila de íconos de App.svelte; abajo, la barra. */
     .cristalizacion, .automat, .proxima { padding: 3.5rem 1rem calc(var(--nav) + 0.75rem); }
+    .agujero { place-content: end center; }
   }
   /* Celulares bajos (360×640): la cabecera más chica, para que cada pantalla tenga lugar. */
   @media (orientation: portrait) and (max-width: 1100px) and (max-height: 720px) {

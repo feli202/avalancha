@@ -100,24 +100,24 @@ export interface State {
   /** Capa 4 (beta, capas/capa4/colapso.ts). `encendida`: entró a la Capa 4 (la Gravedad y el tope blando de la Arena corren solo así).
    * `colapsos`: los hechos. `masa`: la Masa solar para gastar; `masaTotal`: la ganada en toda la partida (la que cuenta para la Gravedad).
    * El Núcleo (capas/capa4/nucleo.ts): `elementos`, cuántos hay en la tabla (de H en adelante); `fusion`, 0 a 1, lo que va del siguiente;
-   * `tRecord`, la Temperatura del Núcleo más alta de la partida; `tVuelta`, la más alta desde el último Colapso.
+   * `tRecord`, la Temperatura del Núcleo más alta de la partida; `tVuelta`, la más alta desde el último Colapso, y `tAntes`, la de la vuelta anterior.
    * La Nebulosa (nebulosa.ts): `neb`, las horas que creció; `nebulosa` y `telescopio`, niveles. La Constelación (estelar.ts): `estelar`, los
    * nodos con nivel estelar; `tipo` y `tipoProximo`, el tipo de estrella de esta vuelta y el de la que viene; `brasasAntes`, las Brasas
    * totales de la vuelta anterior (Memoria cósmica).
-   * Los planetas (core/planetas.ts), estén o no: `orbitas`, los segundos de nivel que juntó cada uno y su radio en UA; `hereda`, la mejor
+   * Los planetas (core/planetas.ts), estén o no: `orbitas`, los segundos de nivel que juntó cada uno, su radio en UA y los segundos que lleva `quieta`; `hereda`, la mejor
    * reliquia engarzada de cada tipo en esta vuelta (el planeta nunca vale menos); `cometa`, los segundos desde su último paso; `gemelo`, el
-   * planeta que repite el quinto (Sistema planetario). */
-  estrella: { encendida: boolean; colapsos: number; masa: number; masaTotal: number; elementos: number; fusion: number; tRecord: number; tVuelta: number
+   * planeta que repite el quinto (Sistema planetario); `regente`, el que alimenta más a la estrella (Planeta regente). */
+  estrella: { encendida: boolean; colapsos: number; masa: number; masaTotal: number; elementos: number; fusion: number; tRecord: number; tVuelta: number; tAntes: number
     neb: number; nebulosa: Record<MejoraNebulosa, number>; telescopio: Record<PiezaTelescopio, number>
     estelar: string[]; tipo: TipoEstrella; tipoProximo: TipoEstrella; brasasAntes: number
-    orbitas: Record<Planeta, { xp: number; radio: number }>; hereda: Record<Planeta, number>; cometa: number; gemelo: Planeta
+    orbitas: Record<Planeta, { xp: number; radio: number; quieta: number }>; hereda: Record<Planeta, number>; cometa: number; gemelo: Planeta; regente: Planeta
     /** El espacio-tiempo (core/espacio.ts): `reloj`, los segundos del ciclo del Pozo; `guardado`, los segundos juntados; `niveles`, sus mejoras. */
     espacio: { reloj: number; guardado: number; niveles: Record<MejoraEspacio, number> }
     /** Las avalanchas gigantes (core/criticalidad.ts): `falta`, en esperas promedio; `n`, cuántas cayeron; `papel`, las anotadas en el Sismógrafo desde
-     * que se cambió; `vuelta` y `visita`, lo que suman los tamaños de las que contaron en esta vuelta y en esta visita al Vacío. */
-    criticalidad: { falta: number; n: number; papel: number; vuelta: number; visita: number }
-    /** La Antiarena (capas/capa4/antiarena.ts): `centro`, los segundos que le quedan vacío; `rebobinada`, si ya se rebobinó en esta vuelta. */
-    antiarena: { antigranos: number; centro: number; rebobinada: boolean }
+     * que se cambió; `vuelta` y `visita`, lo que suman los tamaños de las que contaron en esta vuelta y en esta visita al Vacío; `anterior`, las de la vuelta anterior. */
+    criticalidad: { falta: number; n: number; papel: number; vuelta: number; visita: number; anterior: number }
+    /** La Antiarena (capas/capa4/antiarena.ts): `centro`, los segundos que le quedan vacío; `rebobinada`, si ya se rebobinó en esta vuelta, e `implosiones`, las de esta vuelta. */
+    antiarena: { antigranos: number; centro: number; rebobinada: boolean; implosiones: number }
     /** La Materia oscura (capas/capa4/oscura.ts): `junta`, la del halo; `n`, qué nube toca y `queda`, la parte que le falta; `mira`, a qué radio (UA)
      * apunta el Telescopio; `leida`, si lo moviste desde que apareció esta nube. Nada de esto se muestra como número, salvo `mira`. */
     oscura: { junta: number; n: number; queda: number; mira: number; leida: boolean }
@@ -125,8 +125,8 @@ export interface State {
     expansion: number
     /** El Vacío (capas/capa4/vacio.ts). De la visita en curso, y en cero afuera: `adentro`, `reloj` (s), `total` (log10 de toda la energía juntada),
      * `pico` (log10 de lo que multiplicó el tiempo soltado: cuenta para la medida, no se gasta), `gastado` y `niveles` de las tres mejoras. Para siempre: `rad` y `radTotal`, los Radianes para gastar y los ganados; `record`, el mejor
-     * `total` ya cobrado; `cifras`, los decimales de π logrados (de ahí sale la geometría de la pila); `mejoras`, lo comprado con Radianes. */
-    vacio: { adentro: boolean; reloj: number; total: number; pico: number; gastado: number; niveles: Record<MejoraAdentro, number>; rad: number; radTotal: number; record: number; cifras: number; mejoras: Record<MejoraVacio, number> } }
+     * `total` ya cobrado; `segundos`, los reales de la visita, y `halo`, los que le quedan a la Radiación de Hawking, que corre afuera; `cifras`, los decimales de π logrados (de ahí sale la geometría de la pila); `mejoras`, lo comprado con Radianes. */
+    vacio: { adentro: boolean; segundos: number; halo: number; reloj: number; total: number; pico: number; gastado: number; niveles: Record<MejoraAdentro, number>; rad: number; radTotal: number; record: number; cifras: number; mejoras: Record<MejoraVacio, number> } }
   /** Logros conseguidos que dan algo (recompensas.ts). Ningún reinicio los toca; al cargar salen de `Partida.logros`. */
   logros: string[]
   tiempoTotal: number
@@ -153,8 +153,8 @@ export const AUTOS_BETA = ['red', 'estratos_perm', 'estratos_pres', 'termostato'
  * `fundicion`: la Fundición automática (Memoria eterna); `colapso`: el Colapso automático (Capa 4: lo da el Cromo);
  * `orbitas` y `vacio`: los planetas se acomodan solos y el Vacío compra solo sus mejoras de adentro (Capa 4: los da el Argón).
  * `suelta`, `papel` y `antiarena`: soltar el tiempo, cambiar el papel del Sismógrafo y rebobinar e implosionar solos; `seguimiento`: el
- * Telescopio apunta solo a la Materia oscura (Capa 4: sus mejoras). */
-export const AUTOS = [...COMPRAS_AUTO, 'compresion_auto', 'infinito', 'escarcha', 'escarcha_mejoras', 'fundicion', 'colapso', 'orbitas', 'vacio', 'suelta', 'papel', 'antiarena', 'seguimiento', ...AUTOS_BETA]
+ * Telescopio apunta solo a la Materia oscura (Capa 4: sus mejoras). `nebulosa` y `elementos`: comprar solos la Nebulosa y los elementos (logros). */
+export const AUTOS = [...COMPRAS_AUTO, 'compresion_auto', 'infinito', 'escarcha', 'escarcha_mejoras', 'fundicion', 'colapso', 'orbitas', 'vacio', 'suelta', 'papel', 'antiarena', 'seguimiento', 'nebulosa', 'elementos', ...AUTOS_BETA]
 export type MejoraEscarcha = 'crecimiento' | 'brillo' | 'umbral'
 export type MejoraHorno = keyof typeof CFG3.horno.mejoras
 export type CompraEsquirla = 'geoda'
@@ -200,13 +200,13 @@ export const estadoInicial =(): State => ({
     tAct: CFG3.temperatura.inicial, tMax: CFG3.temperatura.inicial, temple: 0,
     enfriando: false, pico: CFG3.temperatura.inicial, valle: CFG3.temperatura.inicial, alto: false, ciclos: 0, refrigerante: 0,
     optica: { lupa: 0, prisma: 0, espejo: 0, lente: 0 }, lupa: 'pila', espejo: '', hielo: [], fracEnf: 0 },
-  estrella: { encendida: false, colapsos: 0, masa: 0, masaTotal: 0, elementos: 0, fusion: 0, tRecord: 0, tVuelta: 0,
+  estrella: { encendida: false, colapsos: 0, masa: 0, masaTotal: 0, elementos: 0, fusion: 0, tRecord: 0, tVuelta: 0, tAntes: 0,
     neb: 0, nebulosa: { condensacion: 0, brillo: 0, acrecion: 0 }, telescopio: { espejo: 0, placa: 0 }, estelar: [], tipo: 'supergigante', tipoProximo: 'supergigante', brasasAntes: 0,
-    orbitas: porPlaneta({ xp: 0, radio: CFG4.planetas.radio_inicial }), hereda: porPlaneta(0), cometa: 0, gemelo: 'cauce',
+    orbitas: porPlaneta({ xp: 0, radio: CFG4.planetas.radio_inicial, quieta: 0 }), hereda: porPlaneta(0), cometa: 0, gemelo: 'cauce', regente: 'cauce',
     espacio: { reloj: 0, guardado: 0, niveles: { pozo_dura: 0, pozo_recarga: 0, pozo_fuerza: 0, luz: 0, tiempo: 0, suelta: 0, criticalidad: 0, papel: 0, rebobinar: 0, antiarena: 0, oscura: 0, seguimiento: 0, hubble: 0 } },
-    criticalidad: { falta: espera(0), n: 0, papel: 0, vuelta: 0, visita: 0 }, antiarena: { antigranos: 0, centro: 0, rebobinada: false },
+    criticalidad: { falta: espera(0), n: 0, papel: 0, vuelta: 0, visita: 0, anterior: 0 }, antiarena: { antigranos: 0, centro: 0, rebobinada: false, implosiones: 0 },
     oscura: { junta: 0, n: 0, queda: 1, mira: CFG4.oscura.mira, leida: false }, expansion: 0,
-    vacio: { adentro: false, reloj: 0, total: 0, pico: 0, gastado: 0, niveles: { granos: 0, seguido: 0, lugar: 0 }, rad: 0, radTotal: 0, record: 0, cifras: 0, mejoras: { fuerza: 0, redondeo: 0 } } },
+    vacio: { adentro: false, segundos: 0, halo: 0, reloj: 0, total: 0, pico: 0, gastado: 0, niveles: { granos: 0, seguido: 0, lugar: 0 }, rad: 0, radTotal: 0, record: 0, cifras: 0, mejoras: { fuerza: 0, redondeo: 0 } } },
   logros: [],
   tiempoTotal: 0,
   tiempoInfinito: 0,

@@ -309,6 +309,47 @@ export function infinito(crece: number, silencio: number) {
   musica.gain.setTargetAtTime(ajustes.volMusica, t2 + 6, 3)
 }
 
+/** Supernova (Capa 4): un zumbido grave que se cae durante `cae` s, silencio de verdad y una explosión lejana, casi todo aire. */
+export function supernova(cae: number, silencio: number) {
+  if (!listo()) return
+  const c = ctx!, t0 = c.currentTime, t1 = t0 + cae, t2 = t1 + silencio
+  silencioHasta = performance.now() + (cae + silencio + 8) * 1000
+  musica.gain.setTargetAtTime(0, t0, cae / 3)
+  efectos.gain.cancelScheduledValues(t0)
+  efectos.gain.setValueAtTime(ajustes.volEfectos, t0)
+  efectos.gain.setValueAtTime(0, t1)
+  efectos.gain.setValueAtTime(ajustes.volEfectos, t2)
+  const g = c.createGain()
+  g.gain.setValueAtTime(0.0001, t0)
+  g.gain.exponentialRampToValueAtTime(0.35, t0 + cae * 0.4)
+  g.gain.linearRampToValueAtTime(0, t1)
+  g.connect(efectos)
+  for (const gr of [-10, -5, -3]) {
+    const o = c.createOscillator()
+    o.type = 'triangle'
+    o.frequency.setValueAtTime(nota(gr), t0)
+    o.frequency.exponentialRampToValueAtTime(nota(gr - 10), t1)
+    o.connect(g)
+    o.start(t0)
+    o.stop(t1)
+  }
+  const r = c.createBufferSource(), f = c.createBiquadFilter(), e = c.createGain()
+  r.buffer = arena
+  r.loop = true
+  r.playbackRate.value = 0.5
+  f.type = 'lowpass'
+  f.frequency.setValueAtTime(1800, t2)
+  f.frequency.exponentialRampToValueAtTime(60, t2 + 5)
+  e.gain.setValueAtTime(0.0001, t2)
+  e.gain.exponentialRampToValueAtTime(0.9, t2 + 0.12)
+  e.gain.exponentialRampToValueAtTime(0.0001, t2 + 6)
+  r.connect(f).connect(e).connect(general)
+  r.start(t2)
+  r.stop(t2 + 6)
+  for (const [i, gr] of [-15, -10, -8, -5].entries()) tono(nota(gr), t2 + 0.8 + i * 0.5, 0.12, 6, general)
+  musica.gain.setTargetAtTime(ajustes.volMusica, t2 + 7, 3)
+}
+
 // Música de fondo generativa: cada color desbloqueado suma una capa; cada capa elige al azar su próxima nota.
 type Capa = { grados: number[]; largo: [number, number]; vol: number; forma: OscillatorType; corte: number; siguiente: number }
 const CAPAS: Capa[] = [

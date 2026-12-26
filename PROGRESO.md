@@ -20,10 +20,44 @@ Diseño en `docs/capa4/` (mapa en `docs/INDICE.md`). Un prompt por conversación
 - [x] **9 · Espacio-tiempo** (Opus, xhigh): hecho en la rama `felipe/capa4-colapso` (2026-12-24), detrás de la beta, **subido a la rama**. Detalle en Estado y en `docs/capa4/espacio_tiempo.md`.
 - [x] **10 · Criticalidad y Antiarena** (Opus, high): hecho en la rama `felipe/capa4-colapso` (2026-12-24), detrás de la beta, **sin push, esperando el OK de Feli**. Detalle en Estado y en `docs/capa4/endgame.md`.
 - [x] **11 · Materia oscura y Expansión** (Opus, high): y Colapso automático con el Cromo. Hecho en la rama `felipe/capa4-colapso` (2026-12-24), detrás de la beta, **sin push, esperando el OK de Feli**. Detalle en Estado y en `docs/capa4/endgame.md`.
-- [ ] **12 · Supernova, logros, guías y balance** (Opus, xhigh): test de punta a punta contra `ritmo.md`.
-- [ ] **13 · Auditoría y publicación**: 13A auditoría (Opus, xhigh), 13B revisión visual y capturas (Opus, high), 13C abrir la capa a todos, changelog 3.0 y push a `main` (Sonnet, medium).
+- [x] **12 · Supernova, logros, guías y balance** (Opus, xhigh): hecho en la rama `felipe/capa4-colapso` (2026-12-24), detrás de la beta, **sin push, esperando el OK de Feli**. **Los 25 niveles estelares funcionan y el ritmo está recalibrado** (Estado).
+- [ ] **13 · Auditoría y publicación**: 13A auditoría (Opus, xhigh) **hecha el 2026-12-26, sin push, esperando el OK de Feli** (Estado); faltan 13B revisión visual y capturas (Opus, high), 13C abrir la capa a todos, changelog 3.0 y push a `main` (Sonnet, medium).
 
 ## Estado (2026-12-24)
+
+**2026-12-26, Capa 4: auditoría 13A (rama `felipe/capa4-colapso`, sin push, esperando OK):**
+- **Arreglado, grave:** un guardado editado con un contador de gigantes o de nubes enorme colgaba la pestaña para siempre. Se recorta al cargar.
+- **Arreglado, menor:** la lógica dejaba colapsar adentro del Vacío (en pantalla no se llega).
+- **Test nuevo** (`tests/capa4_guardado.test.ts`): saca o arruina cada campo de la estrella, de a uno; la partida se rechaza entera o carga y juega sin un solo NaN.
+- **Sin problemas:** números de balance fuera del config, azar o reloj en la lógica; 60 visitas cortas al Vacío dan casi nada contra una larga, y repetir una visita no paga; un solo destello en el Colapso y en la Supernova; textos en inglés completos; los 25 niveles estelares suman 0,1 ms por paso.
+- **Queda sin mirar:** batería y cuadros por segundo en un celular real.
+
+**2026-12-24, Capa 4: Supernova, logros, guías y balance de punta a punta (beta, rama `felipe/capa4-colapso`, sin push, esperando OK):** con el Hierro, la cinemática de la Supernova (con "Reducir destellos", un fundido), el resumen descargable con links y la silueta de la Capa 5. 18 logros con recompensa en Logros → Vacío. Guía y página de ayuda con fórmula en cada mecánica. Detalle en `docs/capa4/supernova.md`, `logros.md` y `ritmo.md`; capturas en `capturas/capa4_supernova/`, `capa4_logros/` y `capa4_guias/`.
+
+| Hito | Objetivo (±30 min) | Simulador | Juego |
+| --- | --- | --- | --- |
+| Primer Colapso y Litio | 3:00 | 2:43 | 2:52 |
+| Neón | 5:30–6:00 | 5:42 | 5:49 |
+| Termina la vuelta 5 | 6:30 | 6:00 | 6:06 |
+| Sodio (Vacío) | 6:30 | 6:30 | 6:34 |
+| 3,1: Espiral | 7:00 | 6:40 | 6:44 |
+| Cloro | 9:00–10:00 | 9:37 | 9:37 |
+| Potasio | 10:00–12:00 | 11:12 | 11:23 |
+| 3,1415: Radial | 12:00–15:00 | 11:56 | 11:58 |
+| Escandio | 12:00–13:00 | 12:53 | 12:23 |
+| Vanadio | 13:00–15:00 | 14:01 | 14:03 |
+| Cromo | 15:00–16:30 | 15:29 | 15:18 |
+| Manganeso | 16:00–18:00 | 16:42 | 16:26 |
+| **Hierro: Supernova** | 18:00–20:00 | 18:29 | 18:09 |
+| Hueco más largo | 40 min | 38 min | **44 min** |
+| Sin Vacío / sin acomodar órbitas | ×1,4 o más | ×1,51 / ×1,63 | ×1,42 / ×1,53 |
+| Tramposos: bucle / acumular / implosionar | ×0,91 o más | más de ×1,19 / más de ×1,19 / ×0,99 | más de ×1,05 los tres |
+
+- **Los 25 niveles estelares funcionan (2026-12-25):** los 18 que decían "Próximamente" tienen efecto, ficha, ayuda y guía en los dos idiomas (`docs/capa4/nebulosa_constelacion.md`). Con ellos se recalibraron 11 números (`docs/capa4/ritmo.md`): entran los 20 hitos en el simulador y en el juego. Las partidas beta cargan igual.
+- **Queda fuera en el juego:** dos huecos de 44 min en la primera hora y media (ya estaban). **A decidir por Feli** si se ajustan.
+- **Ojo:** sacar el calor de la Pila y darlo a la Red y los Estratos le gana al bot por 48 min (Supernova a las 16:56). Un jugador lo puede encontrar.
+- **A confirmar por Feli:** las recompensas de los 18 logros. Con todos, fuera de línea suma 8 h de tope y ×1,875, que el simulador no mide.
+- **Falta** que Feli lo pruebe con su partida y medirlo en un celular real.
 
 **2026-12-24, Capa 4: Materia oscura, Expansión y Colapso automático (beta, rama `felipe/capa4-colapso`, sin push, esperando OK):** con el Vanadio se abre la Materia oscura: una curva de rotación con mediciones, y hay que apuntar el Telescopio adonde saltan. Nunca se muestra cuánta hay; hace más fuertes al Pozo y a las resonancias. Con el Manganeso, la Expansión: la grilla de la Arena arranca más chica y crece durante la vuelta, con el borde rojo que rinde menos; las órbitas se agrandan, Hubble la acelera y la Radial la aprovecha ×1,5. Con el Cromo, “Colapsar solo” también está a mano bajo el botón (los dos modos, en Automatización). Cuatro guías con su Ayuda. Capturas en `capturas/capa4_universo/`.
 - **Con test:** números contra el simulador (`tests/capa4_sim.test.ts`), partidas viejas y reglas (`tests/capa4_universo.test.ts`), grilla que crece (`tests/grillas_borde.test.ts`).

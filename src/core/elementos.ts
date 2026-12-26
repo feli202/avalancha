@@ -14,6 +14,8 @@ const alguno = (s: State, f: (e: Efecto) => boolean) => {
 }
 
 export const tieneElemento = (s: Pick<State, 'estrella'>, simbolo: string) => s.estrella.elementos > ELEMENTOS.indexOf(simbolo)
+/** Lo propio (`x`) del nivel estelar de un nodo; `sin`, si no está. */
+export const estelarX = (s: Pick<State, 'estrella'>, id: string, sin = 0) => (s.estrella.estelar.includes(id) ? CFG4.estelar.nodos[id].x! : sin)
 /** Oxígeno (Termostato) y Neón (todos): el hito de Fundición vale desde el inicio. */
 export const hitoElemento = (s: State, h: string) => alguno(s, (e) => e.hitos === 'todos' || !!e.hitos?.includes(h))
 /** Cromo: el Colapso automático. */

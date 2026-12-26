@@ -76,7 +76,7 @@
     const s = juego.s, e = s.estrella
     juego.beta ??= { codigo: 'DEBUGDEV', desde: Date.now() }
     juego.vistos = { ...juego.vistos, capa3: true, capa4: true }
-    juego.s = { ...s, infinitos: Math.max(2, s.infinitos), estrella: { ...e, encendida: true, colapsos: Math.max(17, e.colapsos), elementos: Math.max(25, e.elementos), masa: e.masa + 1e8, masaTotal: e.masaTotal + 1e8, brasasAntes: Math.max(1e24, e.brasasAntes), antiarena: { ...e.antiarena, antigranos: e.antiarena.antigranos + 20 }, criticalidad: { ...e.criticalidad, falta: 0.01 } } }
+    juego.s = { ...s, infinitos: Math.max(2, s.infinitos), estrella: { ...e, encendida: true, colapsos: Math.max(17, e.colapsos), elementos: Math.max(25, e.elementos), fusion: 1, tRecord: Math.max(e.tRecord, tMinima(26)), masa: e.masa + 1e8, masaTotal: e.masaTotal + 1e8, brasasAntes: Math.max(1e24, e.brasasAntes), antiarena: { ...e.antiarena, antigranos: e.antiarena.antigranos + 20 }, criticalidad: { ...e.criticalidad, falta: 0.01 } } }
     juego.capa = 'capa4'; juego.sistema = 'oscura'
   }
 

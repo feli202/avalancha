@@ -5,7 +5,7 @@
   export interface PestanaCapa { id: string; bloqueada?: boolean }
   /** Una pestaña por capa; las no alcanzadas, bloqueadas. La de fuego solo en la beta. */
   export const pestanasDeCapas = (s: State, beta: boolean): PestanaCapa[] =>
-    capasVisibles(beta).map((c) => ({ id: c.id, bloqueada: !c.abierta(s) }))
+    capasVisibles(beta, s).map((c) => ({ id: c.id, bloqueada: !c.abierta(s) }))
   /** La recordada, si se puede abrir; si no, la primera. */
   export const pestanaVisible = (ps: PestanaCapa[], recordada: string) =>
     ps.some((p) => p.id === recordada && !p.bloqueada) ? recordada : ps[0].id
@@ -67,6 +67,6 @@
   .sr { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
   button { position: relative; }
   @media (max-width: 767px) {
-    button { flex: 1; font-size: 0.6875rem; }
+    button { flex: 1 1 auto; font-size: 0.6875rem; } /* con las cinco, el lugar se reparte según el nombre */
   }
 </style>

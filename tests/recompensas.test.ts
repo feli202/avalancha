@@ -2,7 +2,7 @@
 import Decimal from 'break_infinity.js'
 import { describe, expect, it, vi } from 'vitest'
 import {
-  CFG1, CFG2, CFG3, INFINITO, NODOS_FUEGO, RECOMPENSAS, anillo, autoDisponible, bono, brasasAlFundir, calorPila, cascadaC, caudal, comprimir,
+  CFG1, CFG2, CFG3, CFG4, INFINITO, canal, eficienciaFuera, masaAlColapsar, papelTope, NODOS_FUEGO, RECOMPENSAS, anillo, autoDisponible, bono, brasasAlFundir, calorPila, cascadaC, caudal, comprimir,
   costo, costoAbrirLog10, costoHornoLog10, costoMejoraLog10, costoRedLog10, cristalesAlInfinito, densidad, energiaPorGrano, esquirlasAlRomper, estadoInicial, flujoEstratos,
   fuegoRelX, fundir, infinito, logrosConPremio, maxMutacion, multAnillos, nivelesRefrigerante, precioFuego, produccion, punado, ritmoAuto, tEquilibrio, tick, topeHoras,
   umbralDe, vidrioLog10, type State,
@@ -24,6 +24,7 @@ const base: State = {
   escarcha: { ...i0.escarcha, abierta: true, logX: 60 },
   fuego: { ...i0.fuego, fundiciones: 30, nodos: ['estratos'], brasasTotales: 5000, vuelta: 60, tAct: 1000, tMax: 1000 },
 }
+const conEstrella: State = { ...base, estrella: { ...i0.estrella, encendida: true } }
 const x = (f: (s: State) => number) => (v: number, c: State, s: State) => expect(f(c) / f(s)).toBeCloseTo(v, 6)
 const xd = (f: (s: State) => Decimal) => (v: number, c: State, s: State) => expect(f(c).div(f(s)).div(v).toNumber()).toBeCloseTo(1, 6)
 const mas = (f: (s: State) => number) => (v: number, c: State, s: State) => expect(f(c) - f(s)).toBeCloseTo(v, 6)
@@ -60,6 +61,15 @@ const MIDE: Record<string, (v: number, c: State, s: State) => void> = {
   },
   teq_K: mas(tEquilibrio),
   cristales_arranque: mas((s) => fundir(s).cristales.log10()),
+  // Capa 4: los canales, con la estrella encendida
+  'canal.masa': (v, c, s) => { const m = (t: State) => masaAlColapsar({ ...t, estrella: { ...t.estrella, tVuelta: 1e9 } }); expect(m(c) / m(s)).toBeCloseTo(10 ** v, 3) },
+  'canal.bras': (v, c, s) => expect(Math.abs(brasasAlFundir(c) - 10 ** v * brasasAlFundir(s))).toBeLessThanOrEqual(10 ** v),
+  'canal.vid': mas(vidrioLog10),
+  'canal.cris': (v, c, s) => { mas((t) => canal(t, 'cris'))(v, c, s); const lc = (t: State) => cristalesAlInfinito({ ...t, energia: Decimal.pow10(5000), red: { ...t.red, ruptura: 4 }, cristalesTotales: new Decimal(1e10), fuego: { ...t.fuego, nodos: ['ruptura'] } }); expect(lc(c).gt(lc(s))).toBe(true) },
+  fuera_x: x(eficienciaFuera),
+  papel: mas(papelTope),
+  auto_nebulosa: (_, c, s) => expect([c, s].map((t) => autoDisponible(t, 'nebulosa'))).toEqual([true, false]),
+  auto_elementos: (_, c, s) => expect([c, s].map((t) => autoDisponible(t, 'elementos'))).toEqual([true, false]),
 }
 const COLOR = /^div\.color(\d)$/
 function mide(e: string, v: number, c: State, s: State) {
@@ -76,11 +86,11 @@ function mide(e: string, v: number, c: State, s: State) {
   menos((t) => costo(t, COLOR.test(e) ? (que as 'color0') : (que as 'caudal')).log10())(v, c, s)
 }
 
-describe('cada logro de las Capas 1 a 3 da algo', () => {
+describe('cada logro de las Capas 1 a 4 da algo', () => {
   const todos = CAPAS.flatMap((c) => c.logros)
   it('todos los logros, y solo ellos, tienen recompensa', () => expect(Object.keys(RECOMPENSAS).sort()).toEqual([...todos].sort()))
   for (const [k, r] of Object.entries(RECOMPENSAS))
-    it(k, () => { for (const [e, v] of Object.entries(r)) mide(e, v, { ...base, logros: [k] }, { ...base, logros: [] }) })
+    it(k, () => { for (const [e, v] of Object.entries(r)) { const s = k in CFG4.logros ? conEstrella : base; mide(e, v, { ...s, logros: [k] }, { ...s, logros: [] }) } })
   it('los secretos no dan nada que cambie el ritmo', () => { for (const k of [...SECRETOS, ...SECRETOS_C3]) expect([RECOMPENSAS[k], daLogro(k)]).toEqual([undefined, undefined]) })
   it('se juntan: los multiplicadores se multiplican y lo demás se suma', () => {
     const s = { logros: ['granos', 'mandala', 'densidad', 'densidadAlta'] }
@@ -105,6 +115,7 @@ describe('"Da: …"', () => {
       expect(new Set(Object.values(r)).size, `${k}: abarata todo por lo mismo`).toBe(1)
     }
     expect(daLogro('colores')).toEqual(['divisor', 'Violeta ÷100'])
+    expect(daLogro('transicion')).toEqual(['multiplicador', 'Masa solar de cada Colapso ×10'])
     expect(daLogro('derrumbe')).toEqual(['bono', 'Puñado de 10 granos'])
   })
 })
@@ -125,6 +136,6 @@ describe('se conservan y llegan a las partidas de antes', () => {
   })
   it('logrosConPremio: solo los conseguidos', () => expect(logrosConPremio({ granos: true, avalancha: false })).toEqual(['granos']))
   it('sin números de más: cada config trae solo efectos conocidos', () => {
-    for (const r of [CFG1, CFG2, CFG3].flatMap((c) => Object.values(c.recompensas))) for (const e of Object.keys(r)) expect(/^(div|entre)\./.test(e) || e in MIDE, e).toBe(true)
+    for (const r of [CFG1, CFG2, CFG3, CFG4].flatMap((c) => Object.values(c.recompensas))) for (const e of Object.keys(r)) expect(/^(div|entre)\./.test(e) || e in MIDE, e).toBe(true)
   })
 })

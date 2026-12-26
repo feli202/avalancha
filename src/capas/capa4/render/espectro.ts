@@ -59,6 +59,8 @@ let placa: ReturnType<typeof crear>
  * Dibuja `lineas` en un canvas de w×h. `gris`: placa sin revelar (elemento que todavía no se tiene), en ese color y sin tono propio.
  * El brillo va comprimido (rel^0,35): entre la línea más fuerte y la más débil de NIST hay factores de mil.
  */
+/** Las placas de un logro sin conseguir. */
+export const GRIS_LOGRO: RGB = [90, 90, 88]
 export function dibujarEspectro(ctx: CanvasRenderingContext2D, lineas: Linea[], w: number, h: number, dpr = 1, gris?: RGB) {
   if (!placa || placa.gl.isContextLost()) placa = crear()
   if (!placa) return

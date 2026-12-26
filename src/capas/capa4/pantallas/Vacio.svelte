@@ -74,8 +74,8 @@
   const vertical = $derived(W < H && W <= 1100)
   const piY = $derived.by(() => { void altoPanel; return dentro ? H * (vertical ? 0.47 : 0.55) : vertical ? (panel?.offsetTop ?? H) - altoPi - 10 : H - altoPi - 28 })
   const zona = $derived.by(() => { // el rectángulo libre arriba de π
-    const x0 = dentro ? 0 : vertical ? 0 : 112, x1 = dentro || vertical ? W : W - 440, y0 = dentro ? (vertical ? 184 : 24) : vertical ? 170 : 176
-    return { x: (x0 + x1) / 2, y: (y0 + piY) / 2, R: Math.max(24, Math.min((piY - y0) / 2 - (vertical ? (dentro ? 38 : 16) : dentro ? 38 : 44), (x1 - x0) * 0.32)) }
+    const x0 = dentro ? 0 : vertical ? 0 : 112, x1 = dentro || vertical ? W : W - 440, y0 = dentro ? (vertical ? 184 : 24) : vertical ? 184 : 176 // en vertical, con el renglón "ahora … K" de la cabecera
+    return { x: (x0 + x1) / 2, y: (y0 + piY) / 2, R: Math.max(24, Math.min((piY - y0) / 2 - (vertical ? (dentro ? 38 : 22) : dentro ? 38 : 44), (x1 - x0) * 0.32)) }
   })
   let quieta = $state.raw<Foto>()
   $effect(() => { if (zona.R && !dentro) pilaPara(zona.R * devicePixelRatio, geoPila()).then((f) => (quieta = f)) })
@@ -188,6 +188,7 @@
       <div class="puerta">
         <p class="explica">{t.que}</p>
         <button class="gema vacio" data-guia="c4_vacio" onclick={cruzar}><span class="nombre">{t.entrar}</span></button>
+        {#if va.halo > 0}<p class="luz">{t.halo(formatoMult(CFG4.estelar.nodos.abismo.x!), txt.reloj(va.halo))}</p>{/if}
         {#if viene}<p class="luz">{txt.vacio.criticalidad.gigante(txt.reloj(faltaGigante(s)))}</p>{/if}
         <p>{t.proximo(e10(energiaProxima(s)))}{#if va.record > 0}{' '}{t.record(e10(va.record))}{/if}</p>
       </div>

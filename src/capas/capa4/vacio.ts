@@ -3,7 +3,7 @@
 // tick.ts: afuera no corre nada mientras estás adentro, los Radianes pagan solo la diferencia con tu récord, lo comprado adentro se pierde al
 // salir, y cerrar el juego adentro es salir.
 import { radianesGigantes } from '../../core/criticalidad'
-import { tieneElemento } from '../../core/elementos'
+import { estelarX, tieneElemento } from '../../core/elementos'
 import { hayTiempo, picoDe, techoTiempo } from '../../core/espacio'
 import { canal } from '../../core/gravedad'
 import type { State } from '../../core/state'
@@ -43,7 +43,7 @@ export function comprarAdentro(s: State, k: MejoraAdentro): State {
   return conVacio(s, { gastado: v.gastado + 10 ** costoAdentroLog10(k, v.niveles[k]), niveles: { ...v.niveles, [k]: v.niveles[k] + 1 } })
 }
 
-const AFUERA = { adentro: false, reloj: 0, total: 0, pico: 0, gastado: 0, niveles: { granos: 0, seguido: 0, lugar: 0 } }
+const AFUERA = { adentro: false, segundos: 0, reloj: 0, total: 0, pico: 0, gastado: 0, niveles: { granos: 0, seguido: 0, lugar: 0 } }
 /** Cada visita se mide con papel nuevo en el Sismógrafo, y al salir también. */
 const papelNuevo = (s: State): State => ({ ...s, estrella: { ...s.estrella, criticalidad: { ...s.estrella.criticalidad, papel: 0, visita: 0 } } })
 export const entrarVacio = (s: State): State => (hayVacio(s) && !enVacio(s) ? papelNuevo(conVacio(s, { ...AFUERA, adentro: true })) : s)
@@ -52,7 +52,7 @@ export const entrarVacio = (s: State): State => (hayVacio(s) && !enVacio(s) ? pa
 export function avanzarVacio(s: State, dt: number): State {
   const v = s.estrella.vacio, D = V.adentro
   const a = (fuerzaVacio(s) / L(600)) * (1 + D.lugar.suma * v.niveles.lugar), reloj = v.reloj + dt * (1 + D.seguido.suma * v.niveles.seguido)
-  s = conVacio(s, { reloj, total: suma(v.total, v.niveles.granos * Math.log10(D.granos.x) + resta(a * L(reloj), a * L(v.reloj))) })
+  s = conVacio(s, { segundos: v.segundos + dt, reloj, total: suma(v.total, v.niveles.granos * Math.log10(D.granos.x) + resta(a * L(reloj), a * L(v.reloj))) })
   if (autoActivo(s, 'suelta') && convieneSoltar(s)) s = soltarTiempo(s)
   if (!autoActivo(s, 'vacio')) return s
   // Argón: compra solo, lo más barato primero.
@@ -108,12 +108,14 @@ const radianesDe = (e: number) => (e > 0 ? V.rad_M * 10 ** (e / V.rad_ordenes) :
 /** Lo que pagaría salir ahora: solo lo que supera a la mejor visita de la partida. */
 export const radianesAlSalir = (s: State) => {
   const { record } = s.estrella.vacio, total = energiaVisita(s)
-  return total > record ? (radianesDe(total) - radianesDe(record)) * radianesGigantes(s) * (tieneElemento(s, 'S') ? V.azufre_rad_x : 1) * (1 + (s.estrella.estelar.includes('defectos') ? CFG4.estelar.nodos.defectos.x! : 0)) : 0
+  return total > record ? (radianesDe(total) - radianesDe(record)) * radianesGigantes(s) * (tieneElemento(s, 'S') ? V.azufre_rad_x : 1) * (1 + estelarX(s, 'defectos')) : 0
 }
 export function salirVacio(s: State): State {
   if (!enVacio(s)) return s
   const v = s.estrella.vacio, gana = radianesAlSalir(s)
-  return papelNuevo(conVacio(s, { ...AFUERA, rad: v.rad + gana, radTotal: v.radTotal + gana, record: Math.max(v.record, energiaVisita(s)), cifras: cifrasAlSalir(s) }))
+  // Radiación de Hawking (Abismo estelar): afuera, por los segundos que estuviste adentro
+  const halo = estelarX(s, 'abismo') ? Math.min(CFG4.estelar.nodos.abismo.max_s!, v.segundos) : 0
+  return papelNuevo(conVacio(s, { ...AFUERA, halo, rad: v.rad + gana, radTotal: v.radTotal + gana, record: Math.max(v.record, energiaVisita(s)), cifras: cifrasAlSalir(s) }))
 }
 
 // ---------- afuera ----------

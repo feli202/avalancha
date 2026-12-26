@@ -13,6 +13,7 @@
   import Opciones from './Opciones.svelte'
   import Estadisticas from './Estadisticas.svelte'
   import Logros from './Logros.svelte'
+  import Supernova from '../capas/capa4/pantallas/Supernova.svelte'
   import Paneles from './Paneles.svelte'
   import Pila from '../capas/capa1/pantallas/Pila.svelte'
   import Temple from '../capas/capa3/pantallas/Temple.svelte'
@@ -273,6 +274,8 @@
 
 <Capas />
 <Palabra />
+{#if juego.cinematica === 'supernova'}<Supernova cine />{/if}
+
 <!-- Capa 3, fase 10: el corte a negro de la Ignición, después del plasma (Pila.svelte); IGNICION_MS lleva a la pantalla del resumen. -->
 {#if juego.cinematica === 'ignicion'}
   <div class="negro" class:quieto={quieto()} role="status"><p>{txt.capas.capa4}</p>{#if !esBeta(juego)}<p class="chico">{txt.capas.proximamente}</p>{/if}</div>

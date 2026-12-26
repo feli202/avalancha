@@ -36,7 +36,7 @@ await Promise.all([['pc', { viewport: { width: 1366, height: 768 } }, 'es-AR'], 
   const guardado = await p.evaluate(async (real) => {
     const g = await import('/src/guardado/guardado.ts'), c = await import('/src/core/index.ts'), r = g.importar(real), i = c.estadoInicial()
     return g.serializar({ ...r, guardadoEn: Date.now(), vistos: { ...r.vistos, capa3: true, capa4: true }, beta: { codigo: 'ABCD2345', desde: 1.71e12 },
-      logros: { ...r.logros, ...Object.fromEntries(Object.keys(c.RECOMPENSAS).map((k) => [k, true])) }, estado: { ...i, tiempoTotal: 9e5, infinitos: 2, estrella: { ...i.estrella, encendida: true, colapsos: 3, masa: 200, masaTotal: 400 } } })
+      logros: { ...r.logros, ...Object.fromEntries(Object.keys(c.RECOMPENSAS).map((k) => [k, true])) }, estado: { ...i, auto: { ...i.auto, elementos: false }, tiempoTotal: 9e5, infinitos: 2, estrella: { ...i.estrella, encendida: true, colapsos: 3, masa: 200, masaTotal: 400 } } })
   }, REAL)
   await p.evaluate((t) => { localStorage.clear(); localStorage.setItem('avalancha.guardado', t); localStorage.setItem('avalancha.ajustes', JSON.stringify({ estadisticas: false, estadisticasElegidas: true })) }, guardado)
   await p.goto(url); await p.addStyleTag({ content: 'details { display: none !important }' })
@@ -50,7 +50,7 @@ await Promise.all([['pc', { viewport: { width: 1366, height: 768 } }, 'es-AR'], 
   for (const [i, marca, texto] of [[1, '.el', /tabla periódica|periodic table/], [2, 'aside', /Núcleo fusiona|Core fuses/], [3, '', /marca es una familia|mark is a family/]]) {
     await p.locator('.rotulo', { hasText: texto }).waitFor(); await espera(300); await p.screenshot({ path: `${out}/1-guia${i}-${n}.png` }); if (marca) await p.locator(marca).first().click() }
   await p.locator('.rotulo').click(); await espera(700); await p.screenshot({ path: `${out}/1-ayuda-${n}.png` })
-  await p.evaluate(() => { J.panel = null; J.vistos = { ...J.vistos, c4_tabla: true, c4_nucleo: true, c4_familias: true }; J.guias = [] }); await espera(500)
+  await p.evaluate(() => { J.panel = null; J.vistos = { ...J.vistos, c4_tabla: true, c4_nucleo: true, c4_familias: true, capa5: true }; J.guias = [] }); await espera(500)
 
   await poner({ elementos: 1 }); await tocar(2); await foto('2-hidrogeno')
   await poner({ elementos: 2, fusion: 0.62 }); await tocar(3); await foto('3-litio-fusionando')
@@ -77,7 +77,7 @@ await Promise.all([['pc', { viewport: { width: 1366, height: 768 } }, 'es-AR'], 
   }
   // El Colapso automático del Cromo, mirando la tabla y en Automatización.
   await poner({ elementos: 24, colapsos: 3 }); await p.evaluate(() => { J.capa = 'automatizacion'; J.s = { ...J.s, auto: { ...J.s.auto, colapso: true }, automat: { ...J.s.automat, colapso: { modo: 'multiplicar', x: 2 } } } }); await espera(900)
-  await p.getByRole('tab', { name: /^(Fuego|Fire)$/ }).click().catch(() => fallas.push(`${n}: sin pestaña de Fuego`)); await espera(500); await p.screenshot({ path: `${out}/13-automatico-${n}.png` })
+  await p.getByRole('tab', { name: /^(Vacío|Void)$/ }).click().catch(() => fallas.push(`${n}: sin pestaña del Vacío`)); await espera(500); await p.screenshot({ path: `${out}/13-automatico-${n}.png` })
   await ctx.close()
 }))
 await b.close()

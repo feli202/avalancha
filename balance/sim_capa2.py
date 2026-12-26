@@ -258,6 +258,7 @@ CURVA = None      # probe.py: lista donde anotar (t, logE) de la corrida
 ABANDONA = True   # probe.py lo apaga para medir la curva entera
 FIN_INF = None    # sim_capa3.py: regla extra para hacer el Infinito, fin(t, lc) -> bool
 LC_F = None       # sim_capa3.py: softcap de los Cristales pasado el tope (Fusion del Infinito)
+PASO = None       # sim_capa4.py: paso (s) del primer segundo tras comprimir, el del juego: hay una Compresion por paso
 TICK = None       # sim_capa3.py: tick(A, dt, human, t) en cada paso de la corrida (Temperatura actual y Temple)
 
 def play_arena(P, defect, check, t_now, stats):
@@ -272,7 +273,7 @@ def play_arena(P, defect, check, t_now, stats):
     gam0 = est['gamma_log10_por_s'] * P.v('estratos', 'flujo_x', 0) * P.b['flujo_x']
     imp = P.v('inercia', 'impulso_x', 1); sep = P.sep(); emp = est['empuje_por_estrato_inferior']
     while True:
-        dt = A.__dict__.pop('dt_comp', None) or (0.5 if A.rt < 30 else 1.0 if A.rt < 300 else 2.0)  # dt_comp: sim_capa3, paso corto tras comprimir
+        dt = A.__dict__.pop('dt_comp', None); dt = PASO if PASO and A.rt < 1 else dt or (0.5 if A.rt < 30 else 1.0 if A.rt < 300 else 2.0)  # dt_comp: sim_capa3, paso corto tras comprimir
         r = A.lograte()
         if r > NEG: A.E = addlog(A.E, r + l10(dt))
         A.lG = min(GRANOS_MAX_LOG10, addlog(max(A.lG, l10(P.b['granos_arranque'])), A.lF() + l10(dt))); A.rt += dt; t += dt

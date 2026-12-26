@@ -11,8 +11,8 @@ import { avanzarVuelta, fundicionAutoLista, fundir, fundirVidrio, hornoEncendido
 import { autoActivo, comprimir, puedeComprimir } from '../capas/capa1/compress'
 import { ladosSolos } from '../capas/capa3/bifurcaciones'
 import { colapsar, colapsoAutoListo } from '../capas/capa4/colapso'
-import { avanzarNucleo } from '../capas/capa4/nucleo'
-import { crecerNebulosa } from '../capas/capa4/nebulosa'
+import { avanzarNucleo, elementosSolos } from '../capas/capa4/nucleo'
+import { crecerNebulosa, nebulosaSola } from '../capas/capa4/nebulosa'
 import { avanzarPlanetas } from '../capas/capa4/planetas'
 import { avanzarEspacio } from '../capas/capa4/espacio'
 import { avanzarGigantes } from '../capas/capa4/criticalidad'
@@ -78,8 +78,9 @@ export const alIrse = salirVacio
  * Infinito automático (la Energía espera en el umbral). */
 export function tick(s: State, dt: number, autoInfinito = true): State {
   if (enVacio(s)) return avanzarVacio(avanzarGigantes(s, dt), dt) // Capa 4: adentro del Vacío la vuelta entera queda congelada, también sus relojes; las gigantes siguen cayendo
-  s = antiarenaSola(avanzarGigantes(avanzarEspacio(crecerNebulosa(avanzarPlanetas(avanzarNucleo(s, dt), dt), dt), dt), dt)) // Capa 4: el Núcleo fusiona, los planetas giran, el Pozo late y las gigantes caen siempre, también con la Arena frenada, en un Defecto y fuera de línea
+  s = antiarenaSola(avanzarGigantes(avanzarEspacio(nebulosaSola(crecerNebulosa(avanzarPlanetas(elementosSolos(avanzarNucleo(s, dt)), dt), dt)), dt), dt)) // Capa 4: el Núcleo fusiona, los planetas giran, el Pozo late y las gigantes caen siempre, también con la Arena frenada, en un Defecto y fuera de línea
   s = avanzarOscura(s, dt)
+  if (s.estrella.vacio.halo > 0) s = { ...s, estrella: { ...s.estrella, vacio: { ...s.estrella.vacio, halo: Math.max(0, s.estrella.vacio.halo - dt) } } }
   if (hayExpansion(s)) s = { ...s, estrella: { ...s.estrella, expansion: s.estrella.expansion + dt } }
   s = cargas1(fusionarSolas(s)) // Fallas: la carga 1 de los Defectos abiertos, para siempre // Engarces II: fusionar solas corre en el bucle, no solo al elegir (también lo que ya estaba)
   // Con Memoria nv4 y el interruptor, el Infinito se hace solo cuando lo diga su modo (bloque 10 y C6). Elige su reliquia

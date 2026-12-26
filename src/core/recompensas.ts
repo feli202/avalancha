@@ -3,9 +3,10 @@
 import { CFG1 } from '../capas/capa1/config'
 import { CFG2 } from '../capas/capa2/config'
 import { CFG3 } from '../capas/capa3/config'
+import { CFG4 } from '../capas/capa4/config'
 import type { State } from './state'
 
-export const RECOMPENSAS: Record<string, Record<string, number>> = { ...CFG1.recompensas, ...CFG2.recompensas, ...CFG3.recompensas }
+export const RECOMPENSAS: Record<string, Record<string, number>> = { ...CFG1.recompensas, ...CFG2.recompensas, ...CFG3.recompensas, ...CFG4.recompensas }
 
 /** Los que terminan en `_x` y los `entre.*` (divisor de Brasas) se multiplican; el resto (también `div.*`, los órdenes de
  * magnitud que se restan a un precio) se suma. */

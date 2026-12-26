@@ -2,9 +2,11 @@
 import Decimal from 'break_infinity.js'
 import { describe, expect, it } from 'vitest'
 import {
-  CFG4, MEJORAS_NEBULOSA, NODOS, NODOS_FUEGO, canal, colapsar, comprarEstelar, comprarNebulosa, costoEstelar, costoNebulosaLog10, elegirTipo, estadoInicial, estelarProximamente,
+  avanzarPlanetas, comprimir, entrarVacio, estableX, moverOrbita, salirVacio, CFG4, MEJORAS_NEBULOSA, NODOS, NODOS_FUEGO, canal, colapsar, comprarEstelar, comprarNebulosa, costoEstelar, costoNebulosaLog10, elegirTipo, estadoInicial,
   fuentesCanal, fundir, horizonteX, infinito, polvo, puedeComprarEstelar, puedeComprarNebulosa, tNucleoRecord, tReq, tick, type State,
 } from '../src/core'
+import { es } from '../src/strings/es'
+import { en } from '../src/strings/en'
 import { CONSTELACION } from '../src/ui/constelacion'
 import { LINEA_DE_COLOR, aClaridad, arenaDeLuz, pasoT, piel } from '../src/capas/capa4/render/piel'
 import { deserializar, serializar } from '../src/guardado/guardado'
@@ -25,10 +27,44 @@ describe('nivel estelar (Carbono)', () => {
     const s = comprarEstelar(rico, 'ruptura')
     expect([s.estrella.masa, s.estrella.estelar, comprarEstelar(s, 'ruptura') === s]).toEqual([1e9 - costoEstelar('ruptura'), ['ruptura'], true])
   })
-  it('los que todavía no tienen efecto no se venden', () => {
-    const ya = Object.keys(NODOS).filter((id) => !estelarProximamente(id))
-    expect(ya.sort()).toEqual(['cascada_plus', 'defectos', 'engarces', 'estratos', 'memoria', 'mutacion_plus', 'ruptura'])
-    for (const id of Object.keys(NODOS)) if (!ya.includes(id)) expect(comprarEstelar(rico, id)).toBe(rico)
+  it('se venden los 25, y cada uno tiene su efecto y su texto en los dos idiomas', () => {
+    const todos = Object.keys(NODOS).reduce(comprarEstelar, rico)
+    expect([...todos.estrella.estelar].sort()).toEqual(Object.keys(NODOS).sort())
+    for (const id of Object.keys(NODOS)) {
+      const q = CFG4.estelar.nodos[id]
+      expect([id, !!(q.x || q.tipos || q.sistema), !!es.vacio.constelacion.niveles[id], !!en.vacio.constelacion.niveles[id]]).toEqual([id, true, true, true])
+    }
+  })
+  it('Disco de acreción: cada Compresión hace crecer la Nebulosa', () => {
+    const s = con({ elementos: 6, estelar: ['sedimentacion'] }, { energia: new Decimal('1e9'), maxEnergia: new Decimal('1e9') })
+    expect(comprimir(s).estrella.neb).toBeCloseTo(CFG4.estelar.nodos.sedimentacion.x! / 3600, 12)
+    expect(comprimir({ ...s, estrella: { ...s.estrella, estelar: [] } }).estrella.neb).toBe(0)
+  })
+  it('Órbita estable: mover el planeta la vuelve a ×1, y quieto llega al tope', () => {
+    const tope = 1 + CFG4.estelar.nodos.inercia.x!, s = avanzarPlanetas(con({ elementos: 6, masa: 9, estelar: ['inercia'] }), 7200), m = moverOrbita(s, 'cauce', 2)
+    expect([estableX(s, 'cauce'), estableX(m, 'cauce'), estableX(m, 'cascada')]).toEqual([tope, 1, tope])
+  })
+  it('Radiación de Hawking: dura lo que duró la visita, con tope, y corre solo afuera', () => {
+    const { x, max_s } = CFG4.estelar.nodos.abismo, visita = (seg: number) => salirVacio(tick(entrarVacio(con({ elementos: 11, estelar: ['abismo'] })), seg))
+    expect([visita(40).estrella.vacio.halo, visita(5000).estrella.vacio.halo]).toEqual([40, max_s])
+    const s = visita(40)
+    expect(fuentesCanal(s, 'T').estelar - fuentesCanal(tick(s, 41), 'T').estelar).toBeCloseTo(Math.log10(x!), 9)
+    expect(tick(entrarVacio(s), 20).estrella.vacio.halo).toBe(40)
+  })
+  it('adentro del Vacío no se puede colapsar: la vuelta está en pausa', () => {
+    const s = con({ elementos: 21, tVuelta: 1e9 }), d = entrarVacio(s)
+    expect([colapsar(d) === d, colapsar(salirVacio(d)).estrella.colapsos]).toEqual([true, 1])
+  })
+  it('Eco de luz, Réplicas y Rebote: el Colapso guarda la vuelta anterior y cuenta de nuevo', () => {
+    const c = colapsar(con({ elementos: 21, tVuelta: 1e9, criticalidad: { ...i0.estrella.criticalidad, vuelta: 6 }, antiarena: { ...i0.estrella.antiarena, implosiones: 3 } })).estrella
+    expect([c.tAntes, c.criticalidad.anterior, c.criticalidad.vuelta, c.antiarena.implosiones]).toEqual([1e9, 6, 0, 0])
+  })
+  it('una partida beta de antes carga con lo que falta: Eco de luz ya sabe lo que pidió su último Colapso', () => {
+    const p = JSON.parse(serializar({ estado: con({ elementos: 21, colapsos: 5, masaTotal: 500, tVuelta: 10 }), guardadoEn: 1, vistos: {}, record: 0, logros: {} })), e = p.estado.estrella
+    delete e.tAntes; delete e.regente; delete e.criticalidad.anterior; delete e.antiarena.implosiones; delete e.vacio.halo; delete e.vacio.segundos
+    for (const k in e.orbitas) delete e.orbitas[k].quieta
+    const s = deserializar(JSON.stringify(p))!.estado.estrella
+    expect([s.tAntes, s.regente, s.criticalidad.anterior, s.antiarena.implosiones, s.vacio.halo, s.orbitas.cauce.quieta]).toEqual([tReq(5), 'cauce', 0, 0, 0, 0])
   })
   it('cada uno calienta el Núcleo y algunos empujan lo suyo; quedan después de colapsar', () => {
     const s = con({ estelar: ['estratos', 'cascada_plus'] })

@@ -3,6 +3,7 @@
 import { ELEMENTOS, conElementos, efectoElemento } from '../../core/elementos'
 import { canal } from '../../core/gravedad'
 import type { State } from '../../core/state'
+import { autoActivo } from '../capa1/compress'
 import { tEfectiva } from '../capa3/optica'
 import { compresionNucleo, tNucleo } from './colapso'
 import { CFG4 } from './config'
@@ -20,6 +21,8 @@ export const proximoElemento = (s: State) => (s.estrella.elementos < ELEMENTOS.l
 export const tNucleoActual = (s: State) => tEfectiva(s) * compresionNucleo(s)
 /** La más alta de toda la partida. */
 export const tNucleoRecord = (s: State) => Math.max(s.estrella.tRecord, tNucleo(s))
+/** El Hierro está en la tabla: la estrella estalló (el final de la capa). */
+export const supernova = (s: State) => s.estrella.elementos >= ELEMENTOS.length
 
 /** Ya se fusionó entero y espera que lo compren. */
 export const elementoListo = (s: State) => proximoElemento(s) > 0 && s.estrella.fusion >= 1
@@ -34,6 +37,8 @@ export const faltaFusion = (s: State) => ((1 - s.estrella.fusion) * N.min[proxim
 export const puedeComprarElemento = (s: State) => elementoListo(s) && s.estrella.masa >= costoElemento(proximoElemento(s))
 /** Suma el elemento a la tabla para siempre; lo que da vale desde ya. */
 export const comprarElemento = (s: State): State => (puedeComprarElemento(s) ? ganar(s) : s)
+/** Con todos los no metales: los elementos se suman solos apenas alcanza la Masa solar. El Hierro no: es el final y lo elige el jugador. */
+export const elementosSolos = (s: State) => (autoActivo(s, 'elementos') && proximoElemento(s) < ELEMENTOS.length ? comprarElemento(s) : s)
 const ganar = (s: State) =>
   reemplazarReliquias(conElementos({ ...s, estrella: { ...s.estrella, masa: s.estrella.masa - costoElemento(s.estrella.elementos + 1), elementos: s.estrella.elementos + 1, fusion: 0 } }))
 

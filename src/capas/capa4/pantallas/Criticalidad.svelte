@@ -5,7 +5,7 @@
   import type { Attachment } from 'svelte/attachments'
   import '../../../ui/hielo.css'
   import '../render/vacio.css'
-  import { CFG4, MEJORAS_CRITICALIDAD, autoActivo, cambiarPapel, faltaGigante, masaGigantes, papelLleno, ritmoGigantes, tNucleo, tamano, tieneElemento } from '../../../core'
+  import { CFG4, MEJORAS_CRITICALIDAD, autoActivo, cambiarPapel, faltaGigante, masaGigantes, papelLleno, papelTope, ritmoGigantes, tNucleo, tamano, tieneElemento } from '../../../core'
   import { POR_DECADA } from '../../../guardado/historial'
   import { txt } from '../../../strings'
   import { quieto } from '../../../ui/ajustes.svelte'
@@ -123,7 +123,7 @@
     <dl>
       <div data-guia="c4_sismo"><dt>{t.gigantes} <b class:luz={viene}>{viene ? t.viene(txt.reloj(falta)) : t.cada(txt.reloj(1 / ritmoGigantes(s)))}</b></dt><dd>{t.ley(formatoMult(10 ** -K.exp))}</dd></div>
       <div data-guia="c4_papel">
-        <dt>{t.papel} <b>{solo ? t.continuo : t.van(c.papel, K.papel)}</b></dt>
+        <dt>{t.papel} <b>{solo ? t.continuo : t.van(c.papel, papelTope(s))}</b></dt>
         {#if !solo}
           <dd class:luz={lleno}>{lleno ? t.lleno : t.papelQue}</dd>
           <button class="gema vacio" aria-disabled={!c.papel} onclick={cambiar}>{t.nuevo}</button>

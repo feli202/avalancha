@@ -2,7 +2,7 @@
 // los textos no nombran lo que ya no existe.
 import { describe, expect, it } from 'vitest'
 import {
-  AUTOS_BETA, CFG1, COMPRAS_ESQUIRLAS, MEJORAS_HORNO, MUTACIONES, NODOS_FUEGO, POR_MEMORIA, SECTORES, estadoInicial, type State,
+  AUTOS_BETA, CFG1, CFG4, COMPRAS_ESQUIRLAS, MEJORAS_HORNO, MUTACIONES, NODOS_FUEGO, POR_MEMORIA, SECTORES, estadoInicial, type State,
 } from '../src/core'
 import { en } from '../src/strings/en'
 import { es } from '../src/strings/es'
@@ -12,11 +12,11 @@ import { MECANICAS, capasAyuda, entrada, valores } from '../src/ui/ayudaCapas'
 const DEL_JUEGO = [
   'pila', 'caudal', 'anillos', 'compresion', 'infinito', 'fuera_de_linea',
   ...CFG1.colores.map((_, i) => `color${i}`), ...MUTACIONES.map((m) => `mut_${m}`),
-  ...[...Object.keys(CFG1.autocompradores), ...Object.keys(POR_MEMORIA), ...AUTOS_BETA, 'escarcha', 'escarcha_mejoras', 'fundicion', 'colapso', 'orbitas', 'vacio', 'suelta', 'papel', 'antiarena', 'seguimiento'].map((k) => `auto:${k}`),
+  ...[...Object.keys(CFG1.autocompradores), ...Object.keys(POR_MEMORIA), ...AUTOS_BETA, 'escarcha', 'escarcha_mejoras', 'fundicion', 'colapso', 'orbitas', 'vacio', 'suelta', 'papel', 'antiarena', 'seguimiento', 'nebulosa', 'elementos'].map((k) => `auto:${k}`),
   'cristales', 'automatizacion', 'memoria', 'romper', 'pulido', ...Object.keys(es.cristal.pantallas).map((k) => `pantalla:${k}`),
   'fundicion', 'temperatura', 'temple', 'refrigerante', 'cristales_s', 'ignicion',
   ...NODOS_FUEGO.map((k) => `fuego:${k}`), ...SECTORES.map((k) => `sector:${k}`),
-  'planetas', 'resonancias', 'cometa', 'vacio', 'pi', 'geometrias', 'pozo', 'luz', 'tiempo', 'criticalidad', 'antiarena', 'oscura', 'expansion',
+  'colapso', 'gravedad', 'evolucion', 'planetas', 'resonancias', 'cometa', 'vacio', 'pi', 'geometrias', 'pozo', 'luz', 'tiempo', 'criticalidad', 'antiarena', 'oscura', 'expansion',
   ...MEJORAS_HORNO.map((k) => `horno:${k}`), ...COMPRAS_ESQUIRLAS.map((k) => `esq:${k}`),
 ]
 
@@ -28,7 +28,7 @@ function todo(): State {
     red: { ...s.red, estratos: 1, ruptura: 1, defectos: 1, memoria: 4 },
     escarcha: { ...s.escarcha, abierta: true },
     fuego: { ...s.fuego, fundiciones: 3, nodos: [...NODOS_FUEGO], brasasTotales: 1e9 },
-    estrella: { ...s.estrella, encendida: true, elementos: 26 },
+    estrella: { ...s.estrella, encendida: true, elementos: 26, colapsos: 3, estelar: Object.keys(CFG4.estelar.nodos) },
   }
 }
 const vistosTodos = Object.fromEntries(['tienda', 'color0', 'anillos', 'compresion', 'cascada', 'mutaciones', 'auto', 'capa4', 'cristales_s'].map((k) => [k, true]))

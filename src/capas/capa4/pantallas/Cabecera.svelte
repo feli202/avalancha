@@ -9,6 +9,18 @@
     ['antiarena', hayAntiarena(s) && (!vistos.c4_antiarena || (!autoActivo(s, 'antiarena') && (puedeImplosionar(s) || puedeRebobinar(s))))], ['vacio', hayVacio(s) && !vistos.c4_vacio],
     ['oscura', hayOscura(s) && (!vistos.c4_oscura || (!s.estrella.oscura.leida && !autoActivo(s, 'seguimiento')))], ['expansion', hayExpansion(s) && !vistos.c4_expansion],
   ] as [Sistema, boolean][]).filter(([, si]) => si).map(([id]) => id)
+  // Un ícono por sistema, dibujado con lo que mide (viewBox -8 -8 16 16, solo trazo), como los de ui/iconos.ts.
+  export const SISTEMAS = [
+    ['colapso', 'M-7.5-4C-3.5-3.5-3.5 6 0 6S3.5-3.5 7.5-4M0 2.5m-2.6-2.5a2.6 2.6 0 1 0 5.2 0 2.6 2.6 0 1 0-5.2 0'],
+    ['elementos', 'M-7-7h3.5V7H-7ZM3.5-7H7V7H3.5ZM-3.5 0h7M-3.5 7h7M0 0V7M-7-3.5h3.5M-7 0h3.5M-7 3.5H7M3.5-3.5H7M3.5 0H7'],
+    ['planetas', 'M0 0m-1.6 0a1.6 1.6 0 1 0 3.2 0 1.6 1.6 0 1 0-3.2 0M0 0m-7 0a7 7 0 1 0 14 0 7 7 0 1 0-14 0M0 0m-4.3 0a4.3 4.3 0 1 0 8.6 0 4.3 4.3 0 1 0-8.6 0'],
+    ['vacio', 'M0 0m-6 0a6 6 0 1 0 12 0 6 6 0 1 0-12 0M0 0H6M0-8V-6M0 6V8M-8 0H-6M6 0H8'],
+    ['espacio', 'M-5.5-5.4 5.5 5.4M5.5-5.4-5.5 5.4M-5.5-5.4a5.5 1.7 0 1 0 11 0 5.5 1.7 0 1 0-11 0M-5.5 5.4a5.5 1.7 0 1 0 11 0 5.5 1.7 0 1 0-11 0'], // el cono de luz
+    ['criticalidad', 'M-8 2H-5L-3.5-1-2 4.5 0.5-7 3 5.5 4.5 0.5 5.5 2H8'], // la aguja
+    ['antiarena', 'M0 0m-7 0a7 7 0 1 0 14 0 7 7 0 1 0-14 0M0-5V-1.5M-1.6-3 0-1.5 1.6-3M0 5V1.5M-1.6 3 0 1.5 1.6 3M-5 0H-1.5M-3-1.6-1.5 0-3 1.6M5 0H1.5M3-1.6 1.5 0 3 1.6'], // todo cae al centro
+    ['oscura', 'M-7-7.5V7H7.5M-5-3C-3-6.5-1.5-1.5 0.5-1.5S4-4 7.5-4M-5-1.5-4.4-0.7M-2.8 1.2-2 1.9M-0.2 3 0.8 3.4M3 4.1 4.1 4.3M6.3 4.7 7.4 4.8'], // la curva de rotación, y la de Kepler punteada
+    ['expansion', 'M0 0m-2.6 0a2.6 2.6 0 1 0 5.2 0 2.6 2.6 0 1 0-5.2 0M0-4.4V-7.8M-1.6-6.2 0-7.8 1.6-6.2M0 4.4V7.8M-1.6 6.2 0 7.8 1.6 6.2M-4.4 0H-7.8M-6.2-1.6-7.8 0-6.2 1.6M4.4 0H7.8M6.2-1.6 7.8 0 6.2 1.6'], // todo se aleja
+  ] as const
 </script>
 
 <script lang="ts">
@@ -23,18 +35,6 @@
   const s = $derived(juego.ver)
   const T = $derived(tNucleo(s))
   const actual = $derived(s.fuego.tAct * compresionNucleo(s))
-  // Un ícono por sistema, dibujado con lo que mide (viewBox -8 -8 16 16, solo trazo), como los de ui/iconos.ts.
-  const SISTEMAS = [
-    ['colapso', 'M-7.5-4C-3.5-3.5-3.5 6 0 6S3.5-3.5 7.5-4M0 2.5m-2.6-2.5a2.6 2.6 0 1 0 5.2 0 2.6 2.6 0 1 0-5.2 0'],
-    ['elementos', 'M-7-7h3.5V7H-7ZM3.5-7H7V7H3.5ZM-3.5 0h7M-3.5 7h7M0 0V7M-7-3.5h3.5M-7 0h3.5M-7 3.5H7M3.5-3.5H7M3.5 0H7'],
-    ['planetas', 'M0 0m-1.6 0a1.6 1.6 0 1 0 3.2 0 1.6 1.6 0 1 0-3.2 0M0 0m-7 0a7 7 0 1 0 14 0 7 7 0 1 0-14 0M0 0m-4.3 0a4.3 4.3 0 1 0 8.6 0 4.3 4.3 0 1 0-8.6 0'],
-    ['vacio', 'M0 0m-6 0a6 6 0 1 0 12 0 6 6 0 1 0-12 0M0 0H6M0-8V-6M0 6V8M-8 0H-6M6 0H8'],
-    ['espacio', 'M-5.5-5.4 5.5 5.4M5.5-5.4-5.5 5.4M-5.5-5.4a5.5 1.7 0 1 0 11 0 5.5 1.7 0 1 0-11 0M-5.5 5.4a5.5 1.7 0 1 0 11 0 5.5 1.7 0 1 0-11 0'], // el cono de luz
-    ['criticalidad', 'M-8 2H-5L-3.5-1-2 4.5 0.5-7 3 5.5 4.5 0.5 5.5 2H8'], // la aguja
-    ['antiarena', 'M0 0m-7 0a7 7 0 1 0 14 0 7 7 0 1 0-14 0M0-5V-1.5M-1.6-3 0-1.5 1.6-3M0 5V1.5M-1.6 3 0 1.5 1.6 3M-5 0H-1.5M-3-1.6-1.5 0-3 1.6M5 0H1.5M3-1.6 1.5 0 3 1.6'], // todo cae al centro
-    ['oscura', 'M-7-7.5V7H7.5M-5-3C-3-6.5-1.5-1.5 0.5-1.5S4-4 7.5-4M-5-1.5-4.4-0.7M-2.8 1.2-2 1.9M-0.2 3 0.8 3.4M3 4.1 4.1 4.3M6.3 4.7 7.4 4.8'], // la curva de rotación, y la de Kepler punteada
-    ['expansion', 'M0 0m-2.6 0a2.6 2.6 0 1 0 5.2 0 2.6 2.6 0 1 0-5.2 0M0-4.4V-7.8M-1.6-6.2 0-7.8 1.6-6.2M0 4.4V7.8M-1.6 6.2 0 7.8 1.6 6.2M-4.4 0H-7.8M-6.2-1.6-7.8 0-6.2 1.6M4.4 0H7.8M6.2-1.6 7.8 0 6.2 1.6'], // todo se aleja
-  ] as const
   const punto = $derived(conPunto(s, juego.vistos))
   const ABRE: Partial<Record<Sistema, (s: State) => boolean>> = { planetas: (s) => planetas(s).length > 0, vacio: hayVacio, espacio: hayPozo, criticalidad: hayCriticalidad, antiarena: hayAntiarena, oscura: hayOscura, expansion: hayExpansion }
   const pestanas = $derived(SISTEMAS.filter(([id]) => ABRE[id]?.(s) ?? true))

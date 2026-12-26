@@ -1,5 +1,5 @@
 // Bucle del juego: lo único que conoce el tiempo real. La economía vive en src/core.
-import { CFG1, CFG3, ELEMENTOS, enVacio, entrarVacio, geometria, hayLuz, hayPozo, hayTiempo, hayVacio, puedeSoltar, autoActivo, hayAntiarena, hayCriticalidad, hayExpansion, hayOscura, papelLleno, puedeImplosionar, puedeRebobinar, salirVacio, comprarElemento, elementoListo, proximoElemento, DEFECTOS, cargaActual, colapsar, entrarCapa4, puedeColapsar, abandonarDefecto, anillos, enDefecto, entrarDefecto, metaLog10, type DefectoId, autoDisponible, comprimir, conFoto, cristalesAlInfinito, campoInvalido, enInfinito, estadoInicial, logrosConPremio, infinitoRoto, fueraDeLineaPasos, finCapa2, hayEstratos, infinito, mutacionesDisponibles, hitoCristales, reliquiasPorInfinito, unaDeCada, tick, topeCristales, ultimaCompresion, umbralDe, umbralLog10, fundir, encenderFuego, relicarioFuego, inventarioLleno, tiposReliquia, cometaCerca, hayCometa, hayResonancias, planetas, puedeFundir, ignicion, tieneFuego, BIFURCACIONES, hayEstelar, hayNebulosa, type Ausencia, type State } from '../core'
+import { CFG1, CFG3, ELEMENTOS, enVacio, entrarVacio, geometria, hayLuz, hayPozo, hayTiempo, hayVacio, puedeSoltar, supernova, autoActivo, hayAntiarena, hayCriticalidad, hayExpansion, hayOscura, papelLleno, puedeImplosionar, puedeRebobinar, salirVacio, comprarElemento, elementoListo, proximoElemento, DEFECTOS, cargaActual, colapsar, entrarCapa4, puedeColapsar, abandonarDefecto, anillos, enDefecto, entrarDefecto, metaLog10, type DefectoId, autoDisponible, comprimir, conFoto, cristalesAlInfinito, campoInvalido, enInfinito, estadoInicial, logrosConPremio, infinitoRoto, fueraDeLineaPasos, finCapa2, hayEstratos, infinito, mutacionesDisponibles, hitoCristales, reliquiasPorInfinito, unaDeCada, tick, topeCristales, ultimaCompresion, umbralDe, umbralLog10, fundir, encenderFuego, relicarioFuego, inventarioLleno, tiposReliquia, cometaCerca, hayCometa, hayResonancias, planetas, puedeFundir, ignicion, tieneFuego, BIFURCACIONES, hayEstelar, hayNebulosa, hayTelescopio, tieneEstelar, type Ausencia, type State } from '../core'
 import { almacenLocal, type Almacen } from '../guardado/almacen'
 import { cargar, copiarAntesDeCapa4, esBeta, guardar, type MarcaBeta, type Partida } from '../guardado/guardado'
 import { entrarBeta, volverDeBeta } from '../guardado/beta'
@@ -94,13 +94,13 @@ class Juego {
   /** El último anillo ganado: su aviso va junto al contador de anillos (App.svelte), no sobre la pila. */
   anilloNuevo = $state.raw<{ id: number; texto: string } | null>(null)
   /** SPEC_CAPA1 §11: la capa que se ve. Cristalización aparece con el primer Infinito (Capas.svelte). */
-  capa = $state<'arena' | 'cristalizacion' | 'automatizacion' | 'capa3' | 'motor' | 'capa4'>('arena')
+  capa = $state<'arena' | 'cristalizacion' | 'automatizacion' | 'capa3' | 'motor' | 'capa4' | 'capa5'>('arena')
   /** La pantalla de Cristalización que se ve (Capas.svelte; la flecha "↓ Estratos" de la Arena la cambia). */
   pantalla = $state('red')
   /** El sistema de la Capa 4 que se ve (las pestañas de capas/capa4/pantallas/Cabecera.svelte). */
   sistema = $state<'colapso' | 'elementos' | 'planetas' | 'vacio' | 'espacio' | 'criticalidad' | 'antiarena' | 'oscura' | 'expansion'>('colapso')
   /** La cinemática que corre (Pila.svelte la dibuja): la del primer Infinito, la del fin de la Capa 2, la Fundición o la Ignición (Capa 3). */
-  cinematica = $state<'' | 'infinito' | 'fin' | 'fundicion' | 'ignicion' | 'vacio' | 'colapso'>('')
+  cinematica = $state<'' | 'infinito' | 'fin' | 'fundicion' | 'ignicion' | 'vacio' | 'colapso' | 'supernova'>('')
   /** Lo que duran las de la Capa 4 (las dibuja Colapso.svelte): CORTA_MS sin movimiento. */
   cineMs = 0
   /** El Infinito automático eligió una reliquia por primera vez con la regla por defecto: la nota con "Configurar" (App.svelte). */
@@ -196,14 +196,20 @@ export const GUIAS_C3: Record<string, { cuando: (s: State) => boolean; donde: ()
   c3_optica: { cuando: (s) => tieneFuego(s, 'estratos'), donde: () => en('estratos')() && juego.horno, ayuda: 'optica' },
   c3_escarcha: { cuando: (s) => tieneFuego(s, 'frio'), donde: en('escarcha'), ayuda: 'escarcha_eterna' },
   c3_giro: { cuando: (s) => tieneFuego(s, 'defectos') || tieneFuego(s, 'defectos2'), donde: en('defectos'), ayuda: 'cargas' },
+  c4_colapso: { cuando: (s) => s.estrella.encendida, donde: enColapso, ayuda: 'colapso' },
+  c4_gravedad: { cuando: (s) => s.estrella.colapsos > 0, donde: enColapso, ayuda: 'gravedad' },
   c4_tabla: { cuando: conHidrogeno, donde: enTabla, ayuda: 'tabla' },
   c4_nucleo: { cuando: conHidrogeno, donde: enTabla, ayuda: 'nucleo' },
   c4_familias: { cuando: conHidrogeno, donde: enTabla, ayuda: 'familias' },
   c4_piel: { cuando: (s) => s.estrella.encendida, donde: en('red'), ayuda: 'pieles' },
   c4_estelar: { cuando: hayEstelar, donde: en('red'), ayuda: 'constelacion' },
+  c4_evolucion: { cuando: (s) => tieneEstelar(s, 'mutacion_plus'), donde: en('red'), ayuda: 'evolucion' },
   c4_nebulosa: { cuando: hayNebulosa, donde: en('escarcha'), ayuda: 'nebulosa' },
+  c4_telescopio: { cuando: hayTelescopio, donde: en('escarcha'), ayuda: 'nebulosa' },
   c4_planetas: { cuando: (s) => planetas(s).length > 0, donde: enPlanetas, ayuda: 'planetas' },
   c4_resonancias: { cuando: hayResonancias, donde: enPlanetas, ayuda: 'resonancias' },
+  c4_gemelo: { cuando: (s) => tieneEstelar(s, 'engarces'), donde: enPlanetas, ayuda: 'planetas' },
+  c4_regente: { cuando: (s) => tieneEstelar(s, 'engarces2'), donde: enPlanetas, ayuda: 'planetas' },
   c4_cometa: { cuando: hayCometa, donde: enPlanetas, ayuda: 'cometa' },
   c4_vacio: { cuando: hayVacio, donde: enPi, ayuda: 'vacio' },
   c4_pi: { cuando: enVacio, donde: enPi, ayuda: 'pi' },
@@ -219,7 +225,7 @@ export const GUIAS_C3: Record<string, { cuando: (s: State) => boolean; donde: ()
   c4_rebobinar: { cuando: puedeRebobinar, donde: enAnti, ayuda: 'antiarena' },
   c4_oscura: { cuando: hayOscura, donde: enOscura, ayuda: 'oscura' },
   c4_apuntar: { cuando: (s) => hayOscura(s) && !autoActivo(s, 'seguimiento'), donde: enOscura, ayuda: 'oscura' },
-  c4_colapso_solo: { cuando: (s) => autoDisponible(s, 'colapso'), donde: enColapso, ayuda: 'tabla' },
+  c4_colapso_solo: { cuando: (s) => autoDisponible(s, 'colapso'), donde: enColapso, ayuda: 'colapso' },
   c4_expansion: { cuando: hayExpansion, donde: enExpansion, ayuda: 'expansion' },
 }
 export const esGuiaCapa3 = (k: string) => k in GUIAS_C3
@@ -538,6 +544,19 @@ export function colapsarYa() {
   setTimeout(() => (juego.cinematica = ''), juego.cineMs)
 }
 
+/** El Hierro: la Supernova (capas/capa4/pantallas/Supernova.svelte), en segundos: el Núcleo se apaga, la estrella cae, silencio, la
+ * explosión y el corte a negro; `calma`: con "Reducir destellos". Se anota en `vistos.capa5`: una vez por partida; si se cierra antes, se repite. */
+export const SUPERNOVA = { apaga: 3.4, cae: 4.5, estalla: 5.6, negro: 11, fin: 14, calmaNegro: 5, calmaFin: 8 }
+function supernovaYa() {
+  juego.cinematica = 'supernova'
+  setTimeout(() => {
+    juego.vistos = { ...juego.vistos, capa5: true }
+    juego.capa = 'capa5'
+    juego.cinematica = ''
+    guardarYa()
+  }, 1000 * (ajustes.reducirDestellos ? SUPERNOVA.calmaFin : SUPERNOVA.fin))
+}
+
 /** Compra el elemento que el Núcleo terminó de fusionar. */
 export function comprarElementoYa() {
   const s = comprarElemento(juego.s)
@@ -797,6 +816,7 @@ export function arrancar() {
     if (s.infinitos === 0 && enInfinito(s) && !juego.cinematica && !hayPanel()) primerInfinito()
     if (finCapa2(s) && !juego.vistos.capa3 && !juego.cinematica && !hayCartel()) finDeCapa()
     if (ignicion(s) && !juego.vistos.capa4 && !juego.cinematica && !hayCartel()) ignicionYa()
+    if (supernova(s) && !juego.vistos.capa5 && !juego.cinematica && !hayCartel()) supernovaYa()
     seguir()
   }
   seguir()

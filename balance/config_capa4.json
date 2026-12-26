@@ -2,12 +2,12 @@
  "_doc": "Constantes de la Capa 4 (Vacio). Formulas en docs/capa4/ y balance/sim_capa4.py. Exponentes y log10 de multiplicadores.",
  "colapso": {
   "T1": 5778,
-  "x": 1.4,
+  "x": 1.46,
   "n_tope": 24,
   "x_tras_tope": 1.05,
-  "M": 30,
+  "M": 28,
   "masa_exp": 2,
-  "masa_T_exp": 1.2,
+  "masa_T_exp": 1.1,
   "auto_x": 2,
   "_req": "T_req(n) = T1 * x^(min(n, n_tope) - 1) * x_tras_tope^max(0, n - n_tope)",
   "_auto": "auto_x: con que arranca el modo 'multiplicar mi Masa solar xN' del Colapso automatico (Cromo); el jugador lo cambia",
@@ -28,10 +28,10 @@
  },
  "nucleo": {
   "T_min": [300, 300, 2000, 2800, 2800, 4000, 4000, 5500, 5500, 5500, 7800, 11000, 15000, 30000, 42000, 82000, 110000, 220000, 440000, 860000, 1700000, 4600000, 5400000, 6900000, 9200000, 17000000],
-  "min": [0, 44, 5, 11, 27, 36, 17, 27, 41, 62, 110, 170, 1000, 940, 1500, 1300, 2200, 3600, 6000, 9600, 44000, 34000, 140000, 370000, 500000, 1050000],
+  "min": [0, 44, 5, 11, 27, 36, 17, 27, 41, 62, 150, 170, 1000, 940, 1500, 1300, 2200, 3600, 6000, 9600, 44000, 34000, 140000, 2000000, 3200000, 12000000],
   "T_exp": 0.5,
   "T_x_max": 3,
-  "costo": [0, 0, 4, 8, 12, 18, 24, 32, 38, 50, 110, 250, 380, 850, 1300, 2900, 4300, 12000, 34000, 120000, 400000, 1800000, 2700000, 3600000, 5100000, 10000000],
+  "costo": [0, 0, 4, 8, 10, 18, 24, 32, 38, 50, 110, 250, 380, 850, 1300, 2900, 4300, 12000, 34000, 120000, 400000, 1800000, 2700000, 3600000, 5100000, 10000000],
   "_nota": "T_min: Temperatura del Nucleo (K), se alcanza una vez; min: minutos de fusion antes de los multiplicadores; velocidad = min(T_x_max, (T / T_min)^T_exp) * 10^canal fus; costo en Masa solar. Listas de H a Fe"
  },
  "elementos": {
@@ -64,31 +64,47 @@
   "_nota": "en orden, de H a Fe. sistema: el efecto es de ese sistema (sus numeros estan en su bloque); mientras no exista en el juego se muestra 'proximamente'. red / red_todos: nivel con que arrancan esos nodos en cada vuelta; fuego: nodos de fuego gratis; hitos: hitos de Fundicion desde el inicio; temple_x: Temple por ciclo; conserva: lo de Fuego que el Colapso no reinicia; auto: autocompradores que da (colapso; orbitas: arma la cadena 1:2:4; vacio: compra las 3 mejoras de adentro)"
  },
  "logros": {
-  "nobles": {
-   "con": "Ar",
-   "da": {
-    "masa": 0.1
-   }
-  },
-  "alcalinos": {
-   "con": "K",
-   "da": {
-    "masa": 0.1
-   }
-  },
-  "alcalinoterreos": {
-   "con": "Ca",
-   "da": {
-    "masa": 0.1
-   }
-  },
-  "halogenos": {
-   "con": "Cl",
-   "da": {
-    "bras": 0.3
-   }
-  }
+  "primeraLuz": {"encendida": 1},
+  "primerColapso": {"colapsos": 1},
+  "muchosColapsos": {"colapsos": 25},
+  "alcalinos": {"elemento": "K"},
+  "alcalinoterreos": {"elemento": "Ca"},
+  "halogenos": {"elemento": "Cl"},
+  "nobles": {"elemento": "Ar"},
+  "metaloides": {"elemento": "Si"},
+  "otrosMetales": {"elemento": "Al"},
+  "noMetales": {"elemento": "S"},
+  "transicion": {"elemento": "Fe"},
+  "primerDecimal": {"cifras": 1},
+  "casiRedonda": {"cifras": 4},
+  "cadena": {"resonancias": 2},
+  "cieloCompleto": {"estelar": 25},
+  "zonaSismica": {"gigantes": 100},
+  "aOscuras": {"nubes": 5},
+  "corrimiento": {"z": 10}
  },
+ "_logros": "lo que pide cada uno (se gana una vez): encendida; Colapsos; elemento (el que completa la familia); cifras: decimales de pi; resonancias: pares a la vez; estelar: niveles estelares; gigantes que cayeron; nubes de Materia oscura vaciadas; z: corrimiento al rojo del borde",
+ "recompensas": {
+  "primeraLuz": {"fuera_horas": 2},
+  "primerColapso": {"punado_granos": 15},
+  "muchosColapsos": {"canal.vid": 1},
+  "alcalinos": {"canal.masa": 0.1},
+  "alcalinoterreos": {"canal.masa": 0.1},
+  "halogenos": {"canal.bras": 0.3},
+  "nobles": {"canal.masa": 0.1},
+  "metaloides": {"auto_nebulosa": 1},
+  "otrosMetales": {"fuera_horas": 4},
+  "noMetales": {"auto_elementos": 1},
+  "transicion": {"canal.masa": 1},
+  "primerDecimal": {"fuera_x": 1.25},
+  "casiRedonda": {"fuera_x": 1.5},
+  "cadena": {"fuera_horas": 2},
+  "cieloCompleto": {"canal.bras": 0.3},
+  "zonaSismica": {"papel": 3},
+  "aOscuras": {"canal.cris": 0.05},
+  "corrimiento": {"canal.bras": 0.1}
+ },
+ "_recompensas": "canal.X: lo que suma al canal X (prod y cris, exponente; el resto, log10 de un multiplicador). auto_nebulosa: la Nebulosa y el Telescopio compran solos; auto_elementos: los elementos se suman solos, menos el Hierro (el bot ya hace las dos cosas); papel: gigantes de mas por papel; fuera_x: eficiencia fuera de linea; fuera_horas y punado_granos: como en las otras capas. Un multiplicador entre el Sodio y el Argon corre los huecos del ritmo: por eso ahi dan comodidad",
  "planetas": {
   "radio_inicial": 4,
   "radio_min": 1,
@@ -168,14 +184,16 @@
     "x": 0.2
    },
    "sedimentacion": {
-    "costo": 50
+    "costo": 90,
+    "x": 0.1
    },
    "cascada_plus": {
-    "costo": 57,
+    "costo": 100,
     "x": 0.3
    },
    "eco": {
-    "costo": 280
+    "costo": 280,
+    "x": 0.1
    },
    "mutacion_plus": {
     "costo": 320,
@@ -192,14 +210,16 @@
     }
    },
    "compactacion": {
-    "costo": 430
+    "costo": 430,
+    "x": 0.02
    },
    "engarces": {
     "costo": 1300,
     "sistema": "planetas"
    },
    "frio": {
-    "costo": 2400
+    "costo": 2400,
+    "x": 1
    },
    "defectos": {
     "costo": 3000,
@@ -207,53 +227,71 @@
     "sistema": "vacio"
    },
    "inercia": {
-    "costo": 3700
+    "costo": 3700,
+    "x": 0.5,
+    "llega_s": 3600
    },
    "memoria": {
     "costo": 7000,
     "x": 0.05
    },
    "presion": {
-    "costo": 9300
+    "costo": 9300,
+    "x": 0.04,
+    "fus": 0.1
    },
    "cristalografia": {
-    "costo": 21000
+    "costo": 21000,
+    "x": 1
    },
    "germen": {
-    "costo": 77000
+    "costo": 77000,
+    "x": 2
    },
    "capilaridad": {
-    "costo": 140000
+    "costo": 140000,
+    "x": 20
    },
    "sedimento2": {
-    "costo": 230000
+    "costo": 230000,
+    "x": 600
    },
    "defectos2": {
-    "costo": 350000
+    "costo": 350000,
+    "x": 3
    },
    "compactacion2": {
-    "costo": 620000
+    "costo": 620000,
+    "x": 1.02,
+    "max": 10
    },
    "eco2": {
-    "costo": 1100000
+    "costo": 1100000,
+    "x": 0.5
    },
    "deshielo": {
-    "costo": 1500000
+    "costo": 1500000,
+    "x": 2
    },
    "cristalografia2": {
-    "costo": 5100000
+    "costo": 5100000,
+    "x": 1.5
    },
    "engarces2": {
-    "costo": 9200000
+    "costo": 9200000,
+    "x": 1.5
    },
    "abismo": {
-    "costo": 15000000
+    "costo": 15000000,
+    "x": 1.2,
+    "max_s": 300
    },
    "ruptura2": {
-    "costo": 30000000
+    "costo": 20000000,
+    "x": 1.015
    }
   },
-  "_nota": "por_nodo: log10 de T que suma cada nivel estelar; x: lo propio de cada uno; los que no tienen x, tipos ni sistema todavia no tienen efecto: Proximamente"
+  "_nota": "por_nodo: log10 de T que suma cada nivel estelar; x: lo propio de cada uno. sedimentacion: s de Nebulosa por Compresion; eco, presion (x calentando, fus enfriando): log10; compactacion: exponente de la Densidad; frio: horas de Nebulosa de mas por hora enfriando; inercia: hasta cuanto mas rapido, a los llega_s de no moverse; cristalografia: log10 de Vidrio por decimal; capilaridad y sedimento2: segundos en que se cuentan las gigantes esperadas; defectos2: reemplaza a criticalidad.rad_x; compactacion2: por implosion, hasta max; eco2: parte de las gigantes de la vuelta anterior; abismo: hasta max_s al salir del Vacio; el resto, multiplicadores"
  },
  "pozo": {
   "dura_s": 10,
@@ -484,7 +522,9 @@
   "colapso_extra_s": 60,
   "colapso_espera_s": 120,
   "oscura_demora_s": 60,
-  "oscura_error": 0.2
+  "oscura_error": 0.2,
+  "paso_s": 0.05,
+  "_paso_s": "simulador: el paso del juego (PASO, juego.svelte.ts), para el primer segundo tras comprimir"
  },
  "objetivos": [
   ["Hidrogeno", 0.33, 0.33, "elemento H"],

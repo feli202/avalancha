@@ -8,7 +8,7 @@ import { lechoInfinito, tieneFuego } from '../capa3/fuego'
 import { conserva, efectoRed, memoria } from '../capa2/red'
 import { AUTOS, AUTOS_BETA, type State } from '../../core/state'
 import { bono } from '../../core/recompensas'
-import { autoElemento } from '../../core/elementos'
+import { autoElemento, estelarX, tieneElemento } from '../../core/elementos'
 import { reiniciar } from '../../core/reinicios'
 
 const U = CFG1.compresion.umbrales_log10
@@ -42,6 +42,7 @@ export function comprimir(s: State): State {
     compresionesSinAmbar: s.compresionesSinAmbar + (s.colores[0] === 0 ? 1 : 0),
     automat: { ...s.automat, espera: 0 },
     ...(tieneFuego(s, 'compactacion2') && { fuego: { ...s.fuego, compresiones: s.fuego.compresiones + 1 } }), // Compresión térmica
+    ...(estelarX(s, 'sedimentacion') && tieneElemento(s, 'B') && { estrella: { ...s.estrella, neb: s.estrella.neb + estelarX(s, 'sedimentacion') / 3600 } }), // Disco de acreción
   }
 }
 
@@ -58,6 +59,7 @@ export const autoDisponible = (s: State, clave: string) =>
   clave === 'bifurcaciones' ? tieneHito(s, 'bifurcaciones_auto') && tieneFuego(s, 'frio') : // los lados solos según el modo: su hito, con Enfriar
   clave === 'colapso' || clave === 'orbitas' || clave === 'vacio' ? autoElemento(s, clave) : // Capa 4: el Colapso automático (Cromo), las órbitas y el Vacío (Argón)
   clave === 'suelta' || clave === 'papel' || clave === 'antiarena' || clave === 'seguimiento' ? s.estrella.espacio.niveles[clave] > 0 : // Capa 4: soltar solo el tiempo guardado, el rollo continuo del Sismógrafo la Antiarena sola y el Telescopio que apunta solo, sus mejoras
+  clave === 'nebulosa' || clave === 'elementos' ? bono(s, `auto_${clave}`) > 0 : // Capa 4: los dan los logros de los metaloides y los no metales
   clave === 'fundicion' ? tieneHito(s, 'fundicion_auto') || tieneFuego(s, 'memoria') : // Fundición automática: hito 4 (o Memoria eterna, de antes)
   clave === 'red' ? tieneHito(s, 'red_auto') : // la Red hasta nv4: hito 1
   AUTOS_BETA.includes(clave) ? tieneHito(s, 'estratos_auto') : // Permeabilidad / Presión: hito 2

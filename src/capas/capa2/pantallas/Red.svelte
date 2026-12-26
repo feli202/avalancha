@@ -6,7 +6,7 @@
     ABRE_RED, ANILLO3, NIVEL_MAX_RED, NODOS, abierto, anillo, comprarRed, compraGrande, costoRed, escarchaAbierta, nivelRed, puedeComprarRed, requisitoRed, vecinos,
     CFG1, CFG3, precioFuego, puedeComprarFuego, tieneFuego, apuntarEspejo, fuerzaFuego, puedeApuntar,
     autoActivo, cambiarLado, costoCambio, esBifurcacion, hieloAbierto, ladoHielo, puedeCambiarLado, umbralHielo,
-    CFG4, TIPOS_ESTRELLA, canal, comprarEstelar, costoEstelar, elegirTipo, estelarProximamente, hayEstelar, puedeComprarEstelar, tieneEstelar,
+    CFG4, TIPOS_ESTRELLA, canal, comprarEstelar, costoEstelar, elegirTipo, estelarAhora, hayEstelar, puedeComprarEstelar, tieneEstelar,
   } from '../../../core'
   import { enCielo, nombrePiel, tPiel } from '../../../ui/cielo.svelte'
   import { CONSTELACION, ESTRELLA } from '../../../ui/constelacion'
@@ -59,8 +59,14 @@
   }
   const x10 = (l: number) => formatoMult(10 ** l)
   const NS = CFG4.estelar.nodos
-  /** El número que lleva el texto de cada nivel estelar. */
-  const ARG_ESTELAR: Record<string, string> = { ruptura: formatoMult(NS.ruptura.x!), estratos: x10(NS.estratos.x!), cascada_plus: x10(NS.cascada_plus.x!), memoria: formatoMult(NS.memoria.x!) }
+  /** Los números que lleva el texto de cada nivel estelar; los que no están acá, su `x` tal cual. */
+  const nn = (x: number) => x.toLocaleString(txt.locale)
+  const ARG_ESTELAR: Record<string, string[]> = {
+    estratos: [x10(NS.estratos.x!)], cascada_plus: [x10(NS.cascada_plus.x!)], eco: [x10(NS.eco.x!)], presion: [x10(NS.presion.x!), x10(NS.presion.fus!)], cristalografia: [nn(10 ** NS.cristalografia.x!)],
+    inercia: [nn(1 + NS.inercia.x!), nn(NS.inercia.llega_s! / 60)], frio: [nn(1 + CFG4.nebulosa.enfriar_x), nn(1 + CFG4.nebulosa.enfriar_x + NS.frio.x!)], sedimento2: [nn(NS.sedimento2.x! / 60)], compactacion2: [nn(NS.compactacion2.x!), nn(NS.compactacion2.max!)],
+    deshielo: [nn(CFG4.planetas.cometa.dura_min * NS.deshielo.x!)], abismo: [nn(NS.abismo.x!), nn(NS.abismo.max_s! / 60)], defectos2: [nn(NS.defectos2.x!), nn(CFG4.criticalidad.rad_x)],
+  }
+  const argEstelar = (id: string) => ARG_ESTELAR[id] ?? [nn(NS[id].x ?? 0)]
   // Capa 3 (beta): el quinto cuadro, la llama. Su ficha sale al tocarla o, con el nodo completo, sola.
   const f = txt.fuego
   const RF = CFG3.red_fuego, PN = CFG3.pulido.nodos, PB = CFG3.pulido.bifurcaciones
@@ -374,7 +380,7 @@
             >
               <circle class="toque" r={v.r + 12} />
               {#if cielo}
-                {#if v.id === 'memoria'}<circle class="toque" r={v.r + 12} data-guia="c4_piel" />{/if}
+                {#if v.id === 'memoria'}<circle class="toque" r={v.r + 12} data-guia="c4_piel" />{:else if v.id === 'mutacion_plus'}<circle class="toque" r={v.r + 12} data-guia="c4_evolucion" />{/if}
                 <!-- El punto, del tamaño de su magnitud. Cerrado, un aro; abierto, un aro claro; con niveles, lleno; con fuego, la luz de la estrella. -->
                 {#if v.id === elegido}<path class="mira" d="M0 {-v.r - 15}v7M0 {v.r + 15}v-7M{-v.r - 15} 0h7M{v.r + 15} 0h-7" />{/if}
                 {#if tieneEstelar(s, v.id)}<circle class="anillo-estelar" r={v.r + 4} />{/if}
@@ -529,9 +535,7 @@
       {#if estado && !(cielo && n >= NIVEL_MAX_RED)}<p class="estado">{estado}</p>{/if}
       {#if verEstelar}
         {@const nv = kc.niveles[elegido]}
-        <p class="hace"><b>{kc.rotulo}</b> {#if nv}{nv[0]}. {nv[1](ARG_ESTELAR[elegido] ?? '')}{:else}{kc.sinDefinir}{/if}</p>
-        {#if estelarProximamente(elegido)}<p class="estado apagado">{kc.proximamente}</p>
-        {:else}
+        <p class="hace"><b>{kc.rotulo}</b> {nv[0]}. {nv[1](...argEstelar(elegido))}</p>
           <p class="sig num">{kc.suma(x10(CFG4.estelar.por_nodo))}</p>
           {#if estelar}
             {#if elegido === 'mutacion_plus'}
@@ -544,14 +548,13 @@
                   </button>
                 {/each}
               </div>
-            {:else}<p class="estado">{kc.encendido}</p>{/if}
+            {:else}{@const ahora = estelarAhora(s, elegido)}<p class="estado num">{ahora === undefined ? kc.encendido : kc.ahora(formatoMult(ahora))}</p>{/if}
           {:else}
             {#if !tieneFuego(s, elegido)}<p class="estado apagado">{kc.pideFuego}</p>{/if}
             <button class="compra gema" aria-disabled={!puedeComprarEstelar(s, elegido)} onclick={encenderEstelar}>
               <span>{kc.comprar}</span><span class="num costo">{kc.costo(formato(costoEstelar(elegido)))}</span>
             </button>
           {/if}
-        {/if}
       {/if}
       {#if verFuego}
         <p class="hace fuego" class:apagado={enHielo}><b>{f.conFuego}</b> {f.nombres[elegido]}: {f.efectos[elegido]?.(ARG_FUEGO[elegido] ?? 0, elegido === 'engarces' ? RF.engarces.cada_s : undefined) ?? f.descripciones[elegido]}</p>

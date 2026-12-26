@@ -10,6 +10,7 @@
     "test": "vitest run",
     "test:capa2": "vitest run tests/balance_capa2.test.ts --mode lento",
     "test:capa3": "vitest run tests/balance_capa3.test.ts --mode lento",
+    "test:capa4": "vitest run tests/balance_capa4.test.ts --mode lento",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

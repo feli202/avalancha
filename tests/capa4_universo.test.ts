@@ -41,7 +41,7 @@ describe('la Materia oscura', () => {
     expect(osc(muchas).junta).toBeCloseTo(osc(una).junta, 6); expect(osc(muchas).queda).toBeCloseTo(osc(una).queda, 6)
   })
   it('refuerza al Pozo y a las resonancias, y sobrevive a los Colapsos', () => {
-    const espacio = { ...i0.estrella.espacio, reloj: 0 }, orbitas = { ...i0.estrella.orbitas, cauce: { xp: 1e5, radio: 1 }, cascada: { xp: 1e5, radio: 2 ** (2 / 3) } }
+    const espacio = { ...i0.estrella.espacio, reloj: 0 }, orbitas = { ...i0.estrella.orbitas, cauce: { xp: 1e5, radio: 1, quieta: 0 }, cascada: { xp: 1e5, radio: 2 ** (2 / 3), quieta: 0 } }
     const s = partida(23, { espacio, orbitas, tVuelta: tReq(6) * 1.01 }), t = { ...s, estrella: { ...s.estrella, oscura: { ...osc(s), junta: 25 } } }
     expect(canal(t, 'T')).toBeGreaterThan(canal(s, 'T'))
     const c = colapsar(t)

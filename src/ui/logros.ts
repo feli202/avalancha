@@ -1,5 +1,5 @@
 // SPEC 7: los logros de la Capa 1 (23: Infinito veloz pasó a secreto), en el orden de la pantalla. Se miran en cada cuadro; una vez conseguido, queda en el guardado.
-import { ANILLO3, CARGAS, CFG1, CFG2, CFG3, INFINITO, MUTACIONES, NIVEL_MAX_RED, anillos, autoActivo, completo, densidad, finCapa2, ignicion,
+import { ANILLO3, CARGAS, CFG1, CFG2, CFG3, CFG4, INFINITO, corrimiento, resonancias, tieneElemento, type Pide, MUTACIONES, NIVEL_MAX_RED, anillos, autoActivo, completo, densidad, finCapa2, ignicion,
   infinitoRoto, nivelRed, tieneFuego, type State } from '../core'
 import FOTOS from '../assets/pilas.json'
 import { txt } from '../strings'
@@ -98,10 +98,28 @@ const FUEGO: Record<string, (s: State) => boolean> = {
 export const LOGROS_C3 = Object.keys(CFG3.logros.normales)
 export const SECRETOS_C3 = Object.keys(CFG3.logros.secretos)
 
+// --- Capa 4 (docs/capa4/logros.md): lo que pide cada uno está en config_capa4.json (`logros`), igual que `cumple` de balance/sim_capa4.py ---
+const VAN: Record<Exclude<Pide, 'elemento'>, (s: State) => number> = {
+  encendida: (s) => +s.estrella.encendida,
+  colapsos: (s) => s.estrella.colapsos,
+  cifras: (s) => s.estrella.vacio.cifras,
+  resonancias: (s) => resonancias(s).length,
+  estelar: (s) => s.estrella.estelar.length,
+  gigantes: (s) => s.estrella.criticalidad.n,
+  nubes: (s) => s.estrella.oscura.n,
+  z: corrimiento,
+}
+export const LOGROS_C4 = Object.keys(CFG4.logros)
+const cumple4 = (s: State, k: string) => {
+  const [que, x] = Object.entries(CFG4.logros[k])[0]
+  return que === 'elemento' ? tieneElemento(s, x as string) : VAN[que as keyof typeof VAN](s) >= +x
+}
+
 /** Los que se cumplen ahora y todavía no están en `tiene`. `beta` (esBeta): los de la Capa 3 solo se dan ahí. */
 export const nuevosLogros = (s: State, record: number, tiene: Record<string, boolean>, beta = false) => [
   ...Object.keys(TODOS).filter((k) => !tiene[k] && TODOS[k](s, record)),
   ...(beta ? Object.keys(FUEGO).filter((k) => !tiene[k] && FUEGO[k](s)) : []),
+  ...(beta && s.estrella.encendida ? LOGROS_C4.filter((k) => !tiene[k] && cumple4(s, k)) : []),
 ]
 
 /** El número de cada logro que va en su nombre o descripción (los textos están en txt.logros). */
@@ -111,6 +129,7 @@ export const UMBRAL: Record<string, number> = {
   alud: L.alud, anilloMedio: L.anillo_medio, mandala: CFG1.hito_colores.cada, diez: L.compresiones,
   relampago: L.corrida_rapida_min, densidadAlta: L.densidad_alta, diezInfinitos: CFG2.logros.infinitos,
   ...Object.fromEntries(Object.entries(CFG3.logros.normales).filter((e): e is [string, number] => e[1] !== null)),
+  ...Object.fromEntries(LOGROS_C4.map((k) => [k, Object.values(CFG4.logros[k])[0]]).filter((e): e is [string, number] => typeof e[1] === 'number')),
 }
 
 const conNumero = (t: string | ((n: string) => string), k: string) =>
@@ -186,14 +205,16 @@ export const elegido = (tipo: Cosmetico, todos: string[], id: string, tiene: Rec
   desbloqueados(tipo, todos, tiene).includes(id) ? id : todos[0]
 
 /** Las pestañas por capa de Logros y Aspectos (PestanasCapa.svelte). La de fuego solo existe en la beta. */
-export type CapaId = 'pila' | 'cristalizacion' | 'fuego'
-export const CAPAS: { id: CapaId; logros: string[]; abierta: (s: State) => boolean; beta?: boolean }[] = [
+export type CapaId = 'pila' | 'cristalizacion' | 'fuego' | 'vacio'
+/** `oculta`: hasta abrirse no se ve ni la silueta (la Capa 4 todavía está en la beta). */
+export const CAPAS: { id: CapaId; logros: string[]; abierta: (s: State) => boolean; beta?: boolean; oculta?: boolean }[] = [
   { id: 'pila', logros: Object.keys(LOGROS), abierta: () => true },
   // La Fundición pone los Infinitos en 0, y la entrada a la Capa 4 también las Fundiciones: quien llegó ahí ya pasó por estas.
   { id: 'cristalizacion', logros: Object.keys(LOGROS_C2), abierta: (s) => s.infinitos > 0 || s.fuego.fundiciones > 0 || s.estrella.encendida },
   { id: 'fuego', logros: LOGROS_C3, abierta: (s) => s.fuego.fundiciones > 0 || s.estrella.encendida, beta: true },
+  { id: 'vacio', logros: LOGROS_C4, abierta: (s) => s.estrella.encendida, beta: true, oculta: true },
 ]
-export const capasVisibles = (beta: boolean) => CAPAS.filter((c) => beta || !c.beta)
+export const capasVisibles = (beta: boolean, s: State) => CAPAS.filter((c) => (beta || !c.beta) && (!c.oculta || c.abierta(s)))
 
 /** Secretos que salen de la Capa 2 (los demás de CFG1.secretos son de la Arena). */
 const SECRETOS_DE_C2 = ['tempano', 'terco']

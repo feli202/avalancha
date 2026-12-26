@@ -5,7 +5,7 @@
   import '../../../ui/hielo.css'
   import '../render/vacio.css'
   import {
-    CFG4, autoActivo, autoDisponible, cometaCerca, conRadio, efectoTipo, elegirGemelo, estira, faltaCometa, faltaNivel, fuentesCanal, hayCometa, hayNebulosa, hayResonancias, moverOrbita, nivelPlaneta, nivelReliquia,
+    CFG4, autoActivo, autoDisponible, cometaCerca, compresionNucleo, conRadio, efectoTipo, duraCometa, elegirGemelo, elegirRegente, estableX, estira, faltaCometa, faltaNivel, fuentesCanal, hayCometa, hayNebulosa, hayResonancias, moverOrbita, nivelPlaneta, nivelReliquia,
     periodoOrbita, planetas, polvo, puedeMoverOrbita, razonResonante, resonancias, tNucleo, tieneEstelar, type Planeta, type State,
   } from '../../../core'
   import { txt } from '../../../strings'
@@ -63,9 +63,10 @@
   // ---------- la lámina ----------
   let W = $state(0), H = $state(0), alto = $state(0), panel = $state<HTMLElement>()
   const vertical = $derived(W < H && W <= 1100)
+  const conAhora = $derived(s.fuego.tAct * compresionNucleo(s) < tNucleo(s) * 0.99) // la cabecera suma un renglón
   const zona = $derived.by(() => { // el rectángulo libre entre la cabecera, la barra y el panel
     void alto
-    const x0 = vertical ? 118 : 232, x1 = vertical ? W - 12 : (panel?.offsetLeft ?? W) - 16, y0 = vertical ? 178 : 184, y1 = (vertical ? (panel?.offsetTop ?? H) - 6 : H - 24) - 18
+    const x0 = vertical ? 118 : 232, x1 = vertical ? W - 12 : (panel?.offsetLeft ?? W) - 16, y0 = vertical ? (conAhora ? 194 : 178) : 184, y1 = (vertical ? (panel?.offsetTop ?? H) - 6 : H - 24) - 18
     return { x: (x0 + x1) / 2, y: (y0 + y1) / 2, R: Math.max(40, Math.min(x1 - x0, y1 - y0) / 2) }
   })
   /** Hasta dónde se ve, en UA: la órbita más lejana, con aire; mirando el Cometa, todo su paso cercano. */
@@ -86,7 +87,7 @@
   }
   /** El Cometa: la ecuación de Kepler con su reloj. El paso cercano está centrado en el perihelio. */
   const cometa = $derived.by(() => {
-    const M = (2 * Math.PI * (s.estrella.cometa - R.cometa.dura_min * 30)) / CADA
+    const M = (2 * Math.PI * (s.estrella.cometa - duraCometa(s) / 2)) / CADA
     let e = M > Math.PI ? 2 * Math.PI - 0.5 : M
     for (let i = 0; i < 30; i++) e -= (e - E * Math.sin(e) - M) / (1 - E * Math.cos(e))
     const x = A * (Math.cos(e) - E), y = A * Math.sqrt(1 - E * E) * Math.sin(e)
@@ -112,7 +113,7 @@
   /** Los rótulos, en una columna a la izquierda: la órbita más lejana arriba, cada uno con su línea hasta la órbita. No se pisan nunca. */
   const rotulos = $derived([...ps].sort((a, b) => s.estrella.orbitas[b].radio - s.estrella.orbitas[a].radio).map((p, i, { length: n }) => {
     const d = i - (n - 1) / 2, [x, y] = punto(crece * s.estrella.orbitas[p].radio, Math.PI - (n > 1 ? -d : 0.4) * 0.75)
-    return { p, x, y, ty: zona.y + (n > 1 ? d : -0.5) * (vertical ? 50 : 84) }
+    return { p, x, y, ty: zona.y + (n > 1 ? d : -0.5) * (vertical ? Math.min(50, (2 * zona.R) / n) : 84) }
   }))
   const colX = $derived(vertical ? 16 : 112)
   const tam = (p: Planeta) => 5 + Math.min(6, Math.sqrt(nivelPlaneta(s, p)) * 0.7) // crece con su nivel
@@ -188,7 +189,7 @@
         {@const [x, y] = punto(cometa.r, cometa.a)}{@const cola = Math.min(130, 150 / cometa.r)}
         <g class="cuerpo" transform="translate({x} {y}) rotate({grados(cometa.a)})"><path d="M0-1.5L{cola}-5V5L0 1.5Z" fill="url(#cola)" /><circle class="nucleo" r="3" /></g>
       {/if}
-      <text class="nota" x={colX} y={vertical ? (panel?.offsetTop ?? H) - 10 : H - 24}>{t.nota(entero(Math.round(ANIO)))}</text>
+      {#if !vertical || zona.R > 80}<text class="nota" x={colX} y={vertical ? (panel?.offsetTop ?? H) - 10 : H - 24}>{t.nota(entero(Math.round(ANIO)))}</text>{/if}
     </svg>
     {#each rotulos as { p, ty } (p)}
       <button class="rotulo-orbita" class:elegida={sel === p} style:left="{colX}px" style:top="{ty}px" onclick={() => elegir(p)}><b>{nombre(p)}</b><span class="esc">{t.anios(n2(periodoOrbita(s.estrella.orbitas[p].radio)))}</span></button>
@@ -213,7 +214,7 @@
     {#if sel === 'cometa'}
       <div class="datos">
         <p class="da">{cerca ? t.cometaCerca(txt.duracion(faltaCometa(s))) : t.cometaLejos(txt.duracion(faltaCometa(s)))}</p>
-        <p>{t.cometaQue(R.cometa.cada_min, R.cometa.dura_min)}</p>
+        <p>{t.cometaQue(R.cometa.cada_min, duraCometa(s) / 60)}</p>
       </div>
       <dl>
         <div><dt>{t.cometaBrasas}</dt><dd class:luz={cerca}>{txt.mult(formatoMult(10 ** R.cometa.canales.bras))}</dd></div>
@@ -224,13 +225,13 @@
       {@const p = sel}
       <div class="datos">
         <p class="da">{tipos[p][1](efectoTipo(s, p))}</p>
-        <p>{t.proximo} {@render antesDespues(txt.duracion(faltaNivel(s, p)), txt.duracion(faltaNivel(sp, p)))}</p>
+        <p>{t.proximo} {@render antesDespues(txt.duracion(faltaNivel(s, p)), txt.duracion(faltaNivel(sp, p)))}{#if tieneEstelar(s, 'inercia')}{' · '}{t.estable} {@render antesDespues(txt.mult(formatoMult(estableX(s, p))), txt.mult(formatoMult(estableX(sp, p))))}{/if}</p>
         {#if s.estrella.hereda[p] > Math.floor(nivelPlaneta(s, p) * R.nivel_reliquia)}<p>{t.hereda(nivelReliquia(s, p))}</p>{/if}
       </div>
 
       <div class="orbitas">
         <p class="cifras"><label for="radio">{t.radio}</label> <b>{n2(radio)}</b> {t.ua}<span class="periodo">{t.periodo}</span><b class="luz">{t.anios(n2(periodoOrbita(radio)))}</b></p>
-        {#if crece > 1.005}<p>{t.crecio(n2(crece * radio))}</p>{/if}
+        {#if crece > 1.005}<p class="crecio">{t.crecio(n2(crece * radio))}</p>{/if}
         {#if !solas}<div class="control">
           <button aria-label={t.acercar} title={t.acercar} disabled={radio <= R.radio_min} onclick={() => probar(radio - 0.01)}><svg viewBox="-8 -8 16 16" aria-hidden="true"><path d="M-5 0H5" /></svg></button>
           <input id="radio" type="range" min={R.radio_min} max={R.radio_max} step="0.01" value={radio} aria-valuetext="{n2(radio)} {t.ua}, {t.anios(n2(periodoOrbita(radio)))}" oninput={(ev) => probar(ev.currentTarget.valueAsNumber)} />
@@ -258,9 +259,14 @@
         <div><dt>{t.fusiona}</dt><dd>{@render antesDespues(txt.mult(formatoMult(empuje(s, 'fus'))), txt.mult(formatoMult(empuje(sp, 'fus'))))}</dd></div>
       </dl>
 
+      {#if tieneEstelar(s, 'engarces') || tieneEstelar(s, 'engarces2')}<div class="papeles">
       {#if tieneEstelar(s, 'engarces')}
-        <button class="opcion" aria-pressed={s.estrella.gemelo === p} onclick={() => (juego.s = elegirGemelo(juego.s, p))}><i></i>{t.gemelo(nombre(p))}</button>
+        <button class="opcion" title={t.gemeloQue(nombre(p))} data-guia="c4_gemelo" aria-pressed={s.estrella.gemelo === p} onclick={() => (juego.s = elegirGemelo(juego.s, p))}><i></i>{t.gemelo}</button>
       {/if}
+      {#if tieneEstelar(s, 'engarces2')}
+        <button class="opcion" title={t.regenteQue(nombre(p))} data-guia="c4_regente" aria-pressed={s.estrella.regente === p} onclick={() => (juego.s = elegirRegente(juego.s, p))}><i></i>{t.regente}</button>
+      {/if}
+      </div>{/if}
       {#if autoDisponible(s, 'orbitas')}
         <label class="opcion"><input type="checkbox" checked={s.auto.orbitas} onchange={(ev) => { previa = null; juego.s = { ...juego.s, auto: { ...juego.s.auto, orbitas: ev.currentTarget.checked } } }} />{t.solas}</label>
       {/if}
@@ -355,6 +361,7 @@
   dl div { display: flex; justify-content: space-between; gap: 1rem; }
   dd { font-weight: 600; color: var(--c4-tinta); }
   dd.luz { color: var(--c4-estrella); }
+  .papeles { display: flex; flex-wrap: wrap; column-gap: 1.25rem; }
   .opcion { display: flex; align-items: center; gap: 0.6rem; min-height: 1.75rem; padding: 0; border: 0; background: none; color: var(--c4-tinta); font: inherit; text-align: left; }
   .opcion input { width: 1.1rem; height: 1.1rem; margin: 0; accent-color: var(--c4-estrella); }
   .opcion i { width: 0.65rem; height: 0.65rem; margin: 0.2rem; rotate: 45deg; border: 1.5px solid var(--c4-estrella); box-sizing: border-box; }
@@ -372,6 +379,7 @@
     .cuales:has(button:nth-child(4)) small { grid-column: 1; justify-self: center; }
     .da { font-size: 0.9375rem; }
     .control { margin-block: -0.35rem; }
+    .panel:has(.papeles) .crecio { display: none; } /* con todo abierto, el dibujo necesita el renglón */
     .gema { padding-block: 0.6rem; }
   }
 </style>

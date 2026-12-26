@@ -1,6 +1,7 @@
 // Capa 4 (beta): lo que mueve a los planetas (docs/capa4/planetas.md), igual que vel, acomodar y ganar de balance/sim_capa4.py. Lo que dan,
 // sus niveles y las resonancias están en core/planetas.ts.
 import { PLANETAS, esPlaneta, hayCometa, nivelPlaneta, periodoOrbita, planetas, resonancias, resonanciaX } from '../../core/planetas'
+import { estelarX } from '../../core/elementos'
 import type { State } from '../../core/state'
 import { autoActivo } from '../capa1/compress'
 import { equiparMejores, nivelEngarzado, relicarioResumen, tiposReliquia } from '../capa2/relicario'
@@ -10,16 +11,21 @@ import { polvo } from './nebulosa'
 
 const R = CFG4.planetas
 
-/** Segundos de nivel que junta por segundo: cerca gira más rápido, y el Polvo y las resonancias lo aceleran. */
+/** Segundos de nivel que junta por segundo: cerca gira más rápido, y el Polvo y las resonancias lo aceleran. Órbita estable (Inercia estelar) lo
+ * acelera de a poco mientras no se mueve, y Protoplaneta (Germen), al más atrasado. */
 export const velocidadPlaneta = (s: State, p: Planeta) =>
-  ((1 + polvo(s)) * (1 + resonanciaX(s) * resonancias(s).filter(([a, b]) => a === p || b === p).length)) / periodoOrbita(s.estrella.orbitas[p].radio)
+  ((1 + polvo(s)) * (1 + resonanciaX(s) * resonancias(s).filter(([a, b]) => a === p || b === p).length)) / periodoOrbita(s.estrella.orbitas[p].radio) *
+  estableX(s, p) * (p === atrasado(s) ? estelarX(s, 'germen', 1) : 1)
+/** Lo que lo acelera Órbita estable ahora. */
+export const estableX = (s: State, p: Planeta) => 1 + estelarX(s, 'inercia') * Math.min(1, s.estrella.orbitas[p].quieta / CFG4.estelar.nodos.inercia.llega_s!)
+const atrasado = (s: State) => planetas(s).reduce((a, b) => (s.estrella.orbitas[b].xp < s.estrella.orbitas[a].xp ? b : a))
 /** Segundos que faltan para el próximo nivel a la velocidad de ahora. */
 export const faltaNivel = (s: State, p: Planeta) =>
   Math.max(0, 3600 * ((nivelPlaneta(s, p) + 1) / R.nivel_k) ** (1 / R.nivel_exp) - s.estrella.orbitas[p].xp) / velocidadPlaneta(s, p)
 
 /** El mismo estado con el planeta en otra órbita, sin pagar: para mover y para mostrar cómo quedaría. */
 export const conRadio = (s: State, p: Planeta, radio: number): State =>
-  ({ ...s, estrella: { ...s.estrella, orbitas: { ...s.estrella.orbitas, [p]: { ...s.estrella.orbitas[p], radio } } } })
+  ({ ...s, estrella: { ...s.estrella, orbitas: { ...s.estrella.orbitas, [p]: { ...s.estrella.orbitas[p], radio, quieta: 0 } } } })
 export const puedeMoverOrbita = (s: State, p: Planeta, radio: number) =>
   esPlaneta(s, p) && radio >= R.radio_min && radio <= R.radio_max && radio !== s.estrella.orbitas[p].radio && s.estrella.masa >= R.costo_orbita
 /** Cambia el radio por Masa solar; el nivel no se pierde. */
@@ -38,6 +44,9 @@ export function acomodarOrbitas(s: State): State {
 /** Sistema planetario (Engarces estelar): el quinto planeta repite el efecto del que elija el jugador. */
 export const elegirGemelo = (s: State, p: Planeta): State =>
   tieneEstelar(s, 'engarces') && esPlaneta(s, p) ? { ...s, estrella: { ...s.estrella, gemelo: p } } : s
+/** Planeta regente (Engarces II estelar): el que alimenta más a la estrella. */
+export const elegirRegente = (s: State, p: Planeta): State =>
+  tieneEstelar(s, 'engarces2') && esPlaneta(s, p) ? { ...s, estrella: { ...s.estrella, regente: p } } : s
 
 /** Lo mejor engarzado de cada tipo en esta vuelta: el planeta que lo reemplace hereda ese nivel hasta el próximo Colapso. */
 export function anotarReliquias(s: State): State {
@@ -66,6 +75,6 @@ export function avanzarPlanetas(s: State, dt: number): State {
   if (!ps.length) return s
   if (autoActivo(s, 'orbitas')) s = acomodarOrbitas(s)
   const orbitas = { ...s.estrella.orbitas }
-  for (const p of ps) orbitas[p] = { ...orbitas[p], xp: orbitas[p].xp + velocidadPlaneta(s, p) * dt }
+  for (const p of ps) orbitas[p] = { ...orbitas[p], xp: orbitas[p].xp + velocidadPlaneta(s, p) * dt, quieta: orbitas[p].quieta + dt }
   return { ...s, estrella: { ...s.estrella, orbitas, cometa: hayCometa(s) ? (s.estrella.cometa + dt) % (R.cometa.cada_min * 60) : 0 } }
 }

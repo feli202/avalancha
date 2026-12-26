@@ -67,7 +67,7 @@ await Promise.all([['pc', { viewport: { width: 1366, height: 768 } }, 'es-AR'], 
   // ---- cada geometría, adentro y en todas las capas ----
   const G = ['cruz', 'espiral', 'hexagonal', 'diagonal', 'radial']
   for (let i = 0; i < 5; i++) {
-    await poner({ cifras: i, rad: 40 * i ** 4, radTotal: 90 * i ** 4, record: 11 * i, mejoras: { fuerza: 2 * i, redondeo: 2 * i } }, { orbitas: { cauce: { xp: 4e4, radio: 1 }, cascada: { xp: 2e4, radio: 1.59 }, mutaciones: { xp: 0, radio: 4 } } })
+    await poner({ cifras: i, rad: 40 * i ** 4, radTotal: 90 * i ** 4, record: 11 * i, mejoras: { fuerza: 2 * i, redondeo: 2 * i } }, { orbitas: { cauce: { xp: 4e4, radio: 1, quieta: 0 }, cascada: { xp: 2e4, radio: 1.59, quieta: 0 }, mutaciones: { xp: 0, radio: 4, quieta: 0 } } })
     if (i > 1) await foto(`6-afuera-${G[i]}`)
     await p.locator('.puerta .gema').click(); await poner({ total: 8 * i + 4, gastado: 0, reloj: 1200, niveles: { granos: 3, seguido: 3, lugar: 4 } }); await foto(`7-adentro-${G[i]}`); await p.evaluate((c) => (J.s = { ...J.s, estrella: { ...J.s.estrella, vacio: { ...J.s.estrella.vacio, adentro: false, cifras: c } } }), i)
     if (n === 'en') continue
@@ -78,7 +78,7 @@ await Promise.all([['pc', { viewport: { width: 1366, height: 768 } }, 'es-AR'], 
     await p.evaluate(() => { J.capa = 'capa4'; J.sistema = 'vacio' }); await espera(500)
   }
   await poner({ cifras: 7, rad: 1e12, radTotal: 3e13, record: 71, mejoras: { fuerza: 14, redondeo: 13 } }, { elementos: 20 }); await foto('9-muchos-decimales')
-  await p.evaluate(() => { J.capa = 'automatizacion' }); await espera(700); await p.getByRole('tab', { name: /^(Fuego|Fire)$/ }).click().catch(() => fallas.push(`${n}: sin pestaña de Fuego`)); await espera(400); await p.screenshot({ path: `${out}/10-automatico-${n}.png` })
+  await p.evaluate(() => { J.capa = 'automatizacion' }); await espera(700); await p.getByRole('tab', { name: /^(Vacío|Void)$/ }).click().catch(() => fallas.push(`${n}: sin pestaña del Vacío`)); await espera(400); await p.screenshot({ path: `${out}/10-automatico-${n}.png` })
   }
   await ctx.close()
 }))

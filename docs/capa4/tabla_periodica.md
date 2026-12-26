@@ -44,7 +44,7 @@
 | 23 | Vanadio | Transición | Abre la **Materia oscura** |
 | 24 | Cromo | Transición | **Colapso automático** (“apenas llegás” o “multiplicar mi Masa solar ×N”) |
 | 25 | Manganeso | Transición | Abre la **Expansión del universo** |
-| 26 | Hierro | Transición | No se puede fusionar: **Supernova** y fin de la capa |
+| 26 | Hierro | Transición | No se puede fusionar: **Supernova** y fin de la capa ([supernova.md](supernova.md)) |
 
 Cada elemento muestra al tocarlo un dato real corto (“el oxígeno que respirás se hizo en una estrella”): la capa enseña química sin decirlo.
 

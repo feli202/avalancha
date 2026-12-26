@@ -84,7 +84,7 @@ await Promise.all([['pc', { viewport: { width: 1366, height: 768 } }, 'es-AR'], 
   await p.locator('.puerta .gema').click(); await poner(24, { vacio: { total: 14, reloj: 300, niveles: { granos: 3, seguido: 2, lugar: 2 } }, criticalidad: { papel: 3, visita: 3.1, falta: 0.9 } }, {}, 1500); await foto('14-vacio-adentro')
   const v0 = await est(); await p.locator('main.capa4 > ul .gema').last().click(); await espera(500); await p.screenshot({ path: `${out}/15-vacio-implosion-${n}.png` }); const v = await est(); ok('implosionar adentro movió el Pozo o no gastó', v.antiarena.antigranos === v0.antiarena.antigranos - 10 && v.antiarena.centro > 0 && v.espacio.reloj === v0.espacio.reloj)
   await p.locator('.salida .gema').click(); await espera(1200)
-  await poner(25, {}, { papel: 1, antiarena: 1 }, 100); await ir('automatizacion'); await espera(700); await p.getByRole('tab', { name: /^(Fuego|Fire)$/ }).click().catch(() => fallas.push(`${n}: sin pestaña de Fuego`)); await espera(400); await p.screenshot({ path: `${out}/16-automatico-${n}.png` })
+  await poner(25, {}, { papel: 1, antiarena: 1 }, 100); await ir('automatizacion'); await espera(700); await p.getByRole('tab', { name: /^(Vacío|Void)$/ }).click().catch(() => fallas.push(`${n}: sin pestaña del Vacío`)); await espera(400); await p.screenshot({ path: `${out}/16-automatico-${n}.png` })
   await ctx.close()
 }))
 await b.close()

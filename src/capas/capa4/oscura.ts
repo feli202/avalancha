@@ -1,6 +1,7 @@
 // Capa 4 (beta): la Materia oscura (docs/capa4/endgame.md), igual que juntar_oscura de balance/sim_capa4.py, y la curva de rotación con la que se
 // la busca. Está en nubes, de a una: el Telescopio junta la que tiene adelante, y vaciada, la siguiente está en otro lado.
 import { hayOscura, lugarOscuro, aciertoOscuro, materiaOscura } from '../../core/universo'
+import { estelarX } from '../../core/elementos'
 import { nivelEspacio } from '../../core/espacio'
 import type { State } from '../../core/state'
 import { autoActivo } from '../capa1/compress'
@@ -19,9 +20,10 @@ export const apuntar = (s: State, mira: number): State =>
 export function avanzarOscura(s: State, dt: number): State {
   if (!hayOscura(s)) return s
   const o = { ...s.estrella.oscura }, sola = autoActivo(s, 'seguimiento'), x = 1 + O.detector_x * nivelEspacio(s, 'oscura')
+  const lente = estelarX(s, 'cristalografia2', 1) // Lente gravitacional
   while (dt > 0) {
     if (sola) { o.mira = lugarOscuro(o.n); o.leida = true }
-    const ritmo = aciertoOscuro(o.n, o.mira) / (60 * O.nube_min), usa = ritmo * dt > 1e-12 ? Math.min(dt, o.queda / ritmo) : dt
+    const ritmo = (lente * aciertoOscuro(o.n, o.mira)) / (60 * O.nube_min), usa = ritmo * dt > 1e-12 ? Math.min(dt, o.queda / ritmo) : dt
     o.junta += x * ritmo * usa
     o.queda -= ritmo * usa
     dt -= usa

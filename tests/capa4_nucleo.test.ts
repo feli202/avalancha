@@ -57,10 +57,10 @@ describe('el Núcleo en la partida', () => {
 describe('guardado', () => {
   it('una partida beta de antes del Núcleo recibe el Hidrógeno y la mínima de su último Colapso', () => {
     const d = JSON.parse(serializar(guardar(con({ colapsos: 3, masa: 40, masaTotal: 310 }))))
-    for (const k of ['elementos', 'fusion', 'tRecord', 'tVuelta', 'neb', 'nebulosa', 'telescopio', 'estelar', 'tipo', 'tipoProximo', 'brasasAntes']) delete d.estado.estrella[k]
+    for (const k of ['elementos', 'fusion', 'tRecord', 'tVuelta', 'tAntes', 'neb', 'nebulosa', 'telescopio', 'estelar', 'tipo', 'tipoProximo', 'brasasAntes']) delete d.estado.estrella[k]
     delete d.estado.automat.colapso
     const s = deserializar(JSON.stringify(d)).estado
-    expect(s.estrella).toEqual({ ...i0.estrella, encendida: true, colapsos: 3, masa: 40, masaTotal: 310, tRecord: tReq(3), tVuelta: 300 * compresionNucleo(s) })
+    expect(s.estrella).toEqual({ ...i0.estrella, encendida: true, colapsos: 3, masa: 40, masaTotal: 310, tRecord: tReq(3), tAntes: tReq(3), tVuelta: 300 * compresionNucleo(s) })
     expect(s.automat.colapso).toEqual(i0.automat.colapso)
     expect(tick(s, 1).estrella.elementos).toBe(1)
   })

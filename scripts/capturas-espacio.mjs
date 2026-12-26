@@ -75,7 +75,7 @@ await Promise.all([['pc', { viewport: { width: 1366, height: 768 } }, 'es-AR'], 
   await p.locator('main.capa4 > ul .gema').last().click(); await espera(1200)
   const v = await p.evaluate(() => J.s.estrella.vacio); ok(`soltar dejó pico ${v.pico}`, Math.abs(v.pico - 5) < 0.1 && (await esp()).guardado === 0); await foto('10-vacio-soltado')
   await p.locator('.salida .gema').click(); await espera(1500); await foto('11-vacio-afuera')
-  await poner(18, {}, { suelta: 1 }, {}, 100); await ir('automatizacion'); await espera(700); await p.getByRole('tab', { name: /^(Fuego|Fire)$/ }).click().catch(() => fallas.push(`${n}: sin pestaña de Fuego`)); await espera(400); await p.screenshot({ path: `${out}/12-automatico-${n}.png` })
+  await poner(18, {}, { suelta: 1 }, {}, 100); await ir('automatizacion'); await espera(700); await p.getByRole('tab', { name: /^(Vacío|Void)$/ }).click().catch(() => fallas.push(`${n}: sin pestaña del Vacío`)); await espera(400); await p.screenshot({ path: `${out}/12-automatico-${n}.png` })
   await ctx.close()
 }))
 await b.close()

@@ -60,7 +60,7 @@ describe('la Criticalidad', () => {
     expect(canal(g, 'masa') - canal(s, 'masa')).toBeCloseTo(Math.log10(masaGigantes(g)), 9)
     const c = colapsar(g)
     expect(c).not.toBe(g)
-    expect(cri(c)).toEqual({ ...cri(g), papel: 0, vuelta: 0 })
+    expect(cri(c)).toEqual({ ...cri(g), papel: 0, vuelta: 0, anterior: cri(g).vuelta })
   })
   it('adentro del Vacío cuentan el doble para los Radianes de la visita, solo sobre el récord, y no tocan la Masa solar', () => {
     const s = entrarVacio(partida(19, { criticalidad: { vuelta: 3 } })), v = (x: State, total: number) => con(x, { vacio: { total } })
@@ -216,7 +216,7 @@ describe('la Antiarena automática (Manganeso)', () => {
 describe('el guardado', () => {
   it('va y vuelve; adentro del Vacío, cobra las gigantes de la visita al salir', () => {
     const s = caen(partida(21, { antiarena: { centro: 12, rebobinada: true } }), 2)
-    expect(ida(s).estrella).toEqual({ ...s.estrella, tRecord: expect.any(Number) })
+    expect(ida(s).estrella).toEqual({ ...s.estrella, tRecord: expect.any(Number), tAntes: expect.any(Number) })
     const d = con(caen(entrarVacio(s), 1), { vacio: { total: 20 } })
     expect(ida(d).estrella.vacio.rad).toBeCloseTo(radianesAlSalir(d), 9)
     expect(cri(ida(d))).toMatchObject({ papel: 0, visita: 0, vuelta: cri(s).vuelta })
@@ -234,7 +234,7 @@ describe('el guardado', () => {
     d.estado.estrella.antiarena = { antigranos: -4, centro: 1e9, rebobinada: true }
     d.estado.estrella.espacio.niveles = { ...esp(i0).niveles, criticalidad: 999, papel: 7 }
     const s = deserializar(JSON.stringify(d))!.estado
-    expect([cri(s), ant(s)]).toEqual([{ falta: espera(3), n: 3, papel: K.papel, vuelta: 0, visita: 5 }, { antigranos: 0, centro: A.centro_s, rebobinada: true }])
+    expect([cri(s), ant(s)]).toEqual([{ falta: espera(3), n: 3, papel: K.papel + CFG4.recompensas.zonaSismica.papel, vuelta: 0, visita: 5, anterior: 0 }, { antigranos: 0, centro: A.centro_s, rebobinada: true, implosiones: 0 }])
     expect([esp(s).niveles.criticalidad, esp(s).niveles.papel]).toEqual([CFG4.mejoras.criticalidad.max, 1])
   })
   it('sin entrar a la Capa 4 no corre nada', () => {

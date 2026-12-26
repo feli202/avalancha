@@ -27,38 +27,106 @@
 - **Offline** como en las otras capas: 2 h al 10 %, sin Colapsos.
 - Números en log10 o con números grandes; constantes en un solo config de la capa.
 
-### Lo que da el simulador (2026-12-24)
+### Lo que dan el simulador y el juego (2026-12-25)
 
 `python balance/sim_capa4.py` (unos 5 min; `--rapido`: solo el bot normal, 2 min) rehace de verdad las Capas 1–3 en cada vuelta, con `sim_capa3.py`. Sale con error si algo queda fuera de rango.
 
-| Hito | Objetivo | Simulador |
-| --- | --- | --- |
-| Hidrógeno | 0:20 | 0:04 |
-| Helio | 1:00 | 0:42 |
-| Primer Colapso y Litio | 3:00 | 2:59 |
-| Neón | 5:30–6:00 | 5:47 |
-| Termina la vuelta 5 | 6:30 | 6:03 |
-| Sodio (Vacío) | 6:30 | 6:27 |
-| 3,1: Espiral | 7:00 | 6:39 |
-| 3,14: Hexagonal | 7:00–10:00 | 7:09 |
-| Magnesio | 7:00–8:00 | 7:20 |
-| Cloro | 9:00–10:00 | 9:32 |
-| 3,141: Diagonal | 10:00–12:00 | 10:53 |
-| Potasio | 10:00–12:00 | 11:09 |
-| Calcio | 11:00–12:00 | 11:48 |
-| 3,1415: Radial | 12:00–15:00 | 11:46 |
-| Escandio | 12:00–13:00 | 12:43 |
-| Vanadio | 13:00–15:00 | 14:02 |
-| Cromo | 15:00–16:30 | 15:04 |
-| Manganeso | 16:00–18:00 | 16:05 |
-| **Hierro: Supernova** | 18:00–20:00 | **17:42** (dentro de los ±30 min) |
+| Hito | Objetivo (±30 min) | Simulador | Juego |
+| --- | --- | --- | --- |
+| Hidrógeno / Helio | 0:20 / 1:00 | 0:04 / 0:42 | 0:03 / 0:47 |
+| Primer Colapso y Litio | 3:00 | 2:43 | 2:52 |
+| Neón | 5:30–6:00 | 5:42 | 5:49 |
+| Termina la vuelta 5 | 6:30 | 6:00 | 6:06 |
+| Sodio | 6:30 | 6:30 | 6:34 |
+| 3,1: Espiral | 7:00 | 6:40 | 6:44 |
+| Magnesio | 7:00–8:00 | 6:56 | 7:03 |
+| 3,14: Hexagonal | 7:00–10:00 | 7:10 | 7:15 |
+| Cloro | 9:00–10:00 | 9:37 | 9:37 |
+| 3,141: Diagonal | 10:00–12:00 | 11:06 | 11:10 |
+| Potasio | 10:00–12:00 | 11:12 | 11:23 |
+| 3,1415: Radial | 12:00–15:00 | 11:56 | 11:58 |
+| Calcio | 11:00–12:00 | 12:04 | 11:59 |
+| Escandio | 12:00–13:00 | 12:53 | 12:23 |
+| Vanadio | 13:00–15:00 | 14:01 | 14:03 |
+| Cromo | 15:00–16:30 | 15:29 | 15:18 |
+| Manganeso | 16:00–18:00 | 16:42 | 16:26 |
+| **Hierro: Supernova** | 18:00–20:00 | 18:29 | 18:09 |
+| Hueco más largo | hasta 40 min | 38 min | **44 min** |
 
-- **56 Colapsos.** La Supernova cae a las 17:42 con la Materia oscura y la Expansión jugadas: el bot apunta el Telescopio al minuto de aparecer cada nube, con 0,2 UA de error, y vacía 11. Antes caía a las 17:55, con la Criticalidad y la Antiarena jugadas a mano (hoy: 166 gigantes, 13 adentro del Vacío, 37 implosiones y 34 rebobinadas); y antes a las 18:27, con las mejoras del Pozo partidas en Duración y Recarga y la suelta automática comprada (18:17 antes de eso). Vueltas (medidas antes de los planetas, con la Supernova a las 18:47): 3 h, 1:22, 33–38 min hasta la 6, unos 20 min hacia las 8 h y 4–13 min desde las 16 h.
-- **Hueco más largo sin nada nuevo:** 40 min, justo en el límite, desde las 9:40. El siguiente, 38 min, de Hidrógeno a Helio; después, 37 min desde las 15:28. **Se mueve 1 o 2 min con cualquier cambio de precio:** probando la suelta automática a 10.000, 25.000, 50.000 y 250.000 daba 41 o 42; a 100.000 entra. Con las gigantes pasa lo mismo: una cada 840 s entra y una cada 900 s da 41.
-- **Fuente que más pesa desde el Vacío:** Núcleo, geometría 33 %; fusión, planetas 32 %; Arena, Cauce 36 %.
-- **Bots:** sin Vacío, la Supernova tarda ×1,70; sin acomodar órbitas, ×1,83; tenían que tardar al menos ×1,4. Los tramposos no le ganan al normal: entrar y salir del Vacío en bucle o solo juntar tiempo y soltarlo tardan ×1,24, e implosionar apenas se puede, sin guardar para Rebobinar, ×1,06.
-- **Aguanta otras formas de jugar** (medido antes de los planetas, sin repetir): mirando cada 60 s, entrando la mitad de veces al Vacío o comprando mejoras antes que elementos, los 20 hitos siguen en rango y la Supernova cae entre 18:03 y 18:56. Los huecos sí se estiran, hasta 47 min en el peor caso.
-- **Qué no simula:** el progreso offline.
+En negrita, lo que queda fuera o al límite. **Los 20 hitos entran en los dos** (`npm run test:capa4`: 28 de 29).
+
+- **Lo que falla en el juego:** dos huecos de 44 min en la primera hora y media (0:03 a 0:47 y 0:47 a 1:31), antes de cualquier cosa de esta recalibración; ya estaban. De ahí en adelante, 38 min como mucho.
+- **El simulador y el juego difieren hasta 30 min al final** (Escandio y Supernova): un cambio chico en el orden de las compras los mueve eso o más.
+- **Bots en el juego:** sin Vacío ×1,42 y sin acomodar órbitas ×1,53 (mínimo ×1,4); bucle, acumular e implosionar más de ×1,05 (cortan a las 19 h sin llegar).
+- **La partida:** 61 Colapsos y 6 cifras de π en el simulador; 57 y 7 en el juego.
+
+### Cómo se recalibró (2026-12-25)
+
+Los 11 números que cambian, además de los 18 efectos:
+
+| Qué | Antes | Ahora | Para qué |
+| --- | --- | --- | --- |
+| Temperatura que pide cada Colapso | ×1,4 | ×1,46 | Vueltas más largas: la 5 terminaba temprano |
+| Masa solar base | 30 | 28 | Lo mismo |
+| Masa solar según la vuelta (exponente) | 1,2 | 1,1 | Frena de las 9 h en adelante |
+| Costo del Boro | 12 | 10 | Que alcance en medio de la vuelta 2 (hueco) |
+| Estelar de Sedimentación | 50 | 90 | No se lleva la Masa solar del Flúor (hueco) |
+| Estelar de Cascada+ | 57 | 100 | Sigue en orden de costo |
+| Estelar de Ruptura II | 30 millones | 20 millones | Se compraba 2 min antes de la Supernova; ahora, 11 |
+| Fusión del Sodio (min) | 110 | 150 | 3,1 después de las 6:30 |
+| Fusión del Cromo (min) | 370.000 | 2.000.000 | Frenar el final |
+| Fusión del Manganeso (min) | 500.000 | 3.200.000 | Frenar el final |
+| Fusión del Hierro (min) | 1.050.000 | 12.000.000 | Frenar el final y dar tiempo al nivel estelar 25 (con 6.000.000, la Supernova del juego entraba por 2 min y con 24) |
+
+- **Cielo completo se consigue antes de la Supernova** en los dos: el último nivel, Ruptura II, a las 17:53 (en el juego también).
+- **Control y tramposos:** sin Vacío ×1,51, sin órbitas ×1,63; bucle y acumular más de ×1,19; implosionar siempre ×0,99 (mínimo ×0,91): le gana por 13 min a la forma normal, dentro de lo permitido.
+- **Con otro estilo de juego** (medido con Ruptura II a 30 millones y el Hierro a 6.000.000): entrar al Vacío cada 30 min da 18:12 y hueco de 38; gastar más en mejoras antes del próximo elemento, 18:03 y hueco de 42. Los 20 hitos entran en los dos.
+- **Sin medir:** un jugador que aproveche a fondo los niveles que se juegan, y el progreso offline.
+
+### Qué tenía mal el simulador (corregido el 2026-12-24)
+
+Hasta ese día el simulador daba 17:43 y el juego 16:56, con el simulador "en rango" por errores que se tapaban entre sí. No se cambió ningún número de balance.
+
+1. **Lecho infinito:** el Neón lo da gratis, pero el simulador solo lo activaba al comprarlo. Desde el Neón se quedaba en 17 Compresiones por Infinito y el juego hace más de 60. Además la lista de umbrales se cortaba en la 64.
+2. **Cuándo cobrar el Infinito:** decidía con los Cristales sin el exponente de la Gravedad, que después sí pagaba, y se iba a los 8 s. Antes de la primera Fundición cobra apenas alcanza para fundir, como el bot del juego.
+3. **Presión y Temperatura quietas:** los multiplicadores solo se recalculaban al comprimir; el juego lo hace en cada paso.
+4. **Paso de 0,5 s:** el primer segundo después de comprimir va de a 0,05 s, como el juego (`bot.paso_s`).
+5. **18 de los 25 niveles estelares** todavía no se venden en el juego ("Próximamente") y el simulador los compraba. Ahora vende los mismos que el juego.
+
+**El bot del test también tenía un error** (`tests/bot3.ts`): miraba cuánto pesa cada fuente sin el tope blando de la Capa 4, creía que los Colores pesaban de más y le sacaba el calor a la Pila para dárselo a la Red y a los Estratos. De ahí salía el Vidrio de 10^91 contra 10^70. Ojo: **ese reparto es legal y le gana al bot por 48 min** (Supernova a las 16:56), así que un jugador lo puede encontrar.
+
+### Antes: con 7 niveles estelares (2026-12-24)
+
+| Hito | Objetivo (±30 min) | Simulador | Juego |
+| --- | --- | --- | --- |
+| Hidrógeno | 0:20 | 0:04 | 0:03 |
+| Helio | 1:00 | 0:42 | 0:47 |
+| Primer Colapso y Litio | 3:00 | 2:43 | 2:52 |
+| Neón | 5:30–6:00 | 5:40 | 5:37 |
+| Termina la vuelta 5 | 6:30 | **5:40** | **5:48** |
+| Sodio (Vacío) | 6:30 | 6:18 | 6:15 |
+| 3,1: Espiral | 7:00 | **6:29** | **6:25** |
+| 3,14: Hexagonal | 7:00–10:00 | 6:59 | 6:56 |
+| Magnesio | 7:00–8:00 | 6:49 | 6:56 |
+| Cloro | 9:00–10:00 | 9:07 | 9:05 |
+| 3,141: Diagonal | 10:00–12:00 | 10:36 | 10:28 |
+| Potasio | 10:00–12:00 | 10:43 | 10:39 |
+| Calcio | 11:00–12:00 | 11:21 | 11:15 |
+| 3,1415: Radial | 12:00–15:00 | **11:18** | **11:11** |
+| Escandio | 12:00–13:00 | 12:18 | 12:12 |
+| Vanadio | 13:00–15:00 | 13:34 | 13:30 |
+| Cromo | 15:00–16:30 | 14:41 | 14:37 |
+| Manganeso | 16:00–18:00 | 15:54 | 15:48 |
+| **Hierro: Supernova** | 18:00–20:00 | 17:44 | 17:44 |
+| Hueco más largo sin nada nuevo | hasta 40 min | **72 min** | **88 min** |
+
+En negrita, lo que queda fuera. **Los dos coinciden** (9 min de diferencia como mucho), así que lo que falta es calibrar, no buscar errores.
+
+- **Fuera, en los dos:** la vuelta 5, 3,1 y 3,1415 llegan temprano (entre 1 y 20 min antes del margen) y sobran huecos: en el simulador, 72 min desde las 14:42, 45 desde las 16:31 y 42 desde las 4:58; en el juego, 88 desde las 16:15, 66 desde las 14:42, 49 desde las 13:41 y dos de 44 en la primera hora y media.
+- **La partida:** 46 Colapsos y 6 cifras de π en el simulador; 48 y 5 en el juego.
+- **Fuente que más pesa desde el Vacío:** Núcleo, geometría 30 %; fusión, planetas 32 %; Arena, Cauce 37 %.
+- **Bots en el simulador:** sin Vacío ×1,54 y sin acomodar órbitas ×1,78 (tenían que tardar al menos ×1,4); bucle y acumular más de ×1,24, implosionar ×1,05. En el juego (`npm run test:capa4`, 25 de 29: falla lo que está en negrita): sin Vacío ×1,43, sin órbitas más de ×1,64, bucle y acumular más de ×1,07 (cortan a las 19 h sin llegar), implosionar ×1,02. **El bot sin Vacío es el único que no coincide** (25:16 en el juego, 27:17 en el simulador; sin investigar) y quedó cerca del mínimo.
+- **Qué no simula:** el progreso offline. Cómo aguanta otras formas de jugar (mirar cada 60 s, menos Vacío) se midió antes de estas correcciones: hay que repetirlo al recalibrar.
 
 ### Plan de implementación
 

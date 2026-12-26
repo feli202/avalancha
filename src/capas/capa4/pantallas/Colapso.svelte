@@ -161,7 +161,7 @@
   {#each MARCAS as { r, p }}<span class="marca esc" style:left="{p[0]}px" style:top="{p[1]}px">{v.radios(r)}</span>{/each}
   {#each RAYOS as r (r.c)}
     <button class="rayo" class:arriba={r.c === 'prod'} class:der={r.p[0] > vista.x + 9} class:abajo={vertical && r.g < Math.PI} style:left="{r.p[0]}px" style:top="{r.p[1]}px"
-      aria-expanded={abierta === r.c} onclick={() => (abierta = abierta === r.c ? null : r.c)}>
+      data-guia={r.c === 'prod' ? 'c4_gravedad' : undefined} aria-expanded={abierta === r.c} onclick={() => (abierta = abierta === r.c ? null : r.c)}>
       <b>{da(r.c, total)}</b>
       <span>{#if ICONOS[LUGAR[r.c].icono] && r.c !== 'prod'}<svg viewBox="-8 -8 16 16" aria-hidden="true"><path d={ICONOS[LUGAR[r.c].icono]} /></svg>{:else}<IconoCapa id={LUGAR[r.c].icono} />{/if}{v.canales[r.c][0]}</span>
     </button>
@@ -180,7 +180,7 @@
       <dl>
         <div><dt>{v.desglose.entrar}</dt><dd>{exponente(c) ? `^${formatoMult(1 + a)}` : parte(c, a)}</dd></div>
         <div><dt>{v.desglose.masa(entero(total))}</dt><dd>{parte(c, canalCon(total, c) - a)}</dd></div>
-        {#each ['nebulosa', 'estelar', 'planetas', 'resonancias', 'cometa', 'geometria', 'radianes', 'pozo', 'luz', 'expansion'] as const as k (k)}{@const x = fuentesCanal(s, c)[k]}{#if x > 0}<div><dt>{v.desglose[k]}</dt><dd>{parte(c, x)}</dd></div>{/if}{/each}
+        {#each ['nebulosa', 'estelar', 'planetas', 'resonancias', 'cometa', 'geometria', 'radianes', 'pozo', 'luz', 'expansion', 'logros'] as const as k (k)}{@const x = fuentesCanal(s, c)[k]}{#if x > 0}<div><dt>{v.desglose[k]}</dt><dd>{parte(c, x)}</dd></div>{/if}{/each}
         <div class="total"><dt>{v.desglose.total}</dt><dd>{da(c, total)}</dd></div>
         <div><dt>{v.desglose.proximo}</dt><dd>{da(c, total + gana)}</dd></div>
       </dl>
@@ -189,7 +189,7 @@
   {/if}
 
   <footer>
-    <div class="regla" bind:clientWidth={A}>
+    <div class="regla" data-guia="c4_colapso" bind:clientWidth={A}>
       {#if A}
         <svg width={A} height="84" role="img" aria-label={v.regla}>
           {#each { length: PASOS } as _, i}

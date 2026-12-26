@@ -29,7 +29,7 @@ await Promise.all([['pc', { viewport: { width: 1366, height: 768 } }, 'es-AR'], 
   })
   const foto = async (nombre) => { for (const x of await revisar()) fallas.push(`${n} ${nombre}: ${x}`); await p.screenshot({ path: `${out}/${nombre}-${n}.png` }) }
   const poner = async (estrella, auto = {}) => { await p.evaluate(([e, a]) => (J.s = { ...J.s, estrella: { ...J.s.estrella, encendida: true, colapsos: 9, masa: 240, masaTotal: 900, tRecord: 2e4, fusion: 0, ...e }, auto: { ...J.s.auto, ...a }, fuego: { ...J.s.fuego, tAct: 9e3, tMax: 1.2e4 } }), [estrella, auto]); await espera(900) }
-  const orb = (a, b, c, xp = [4e4, 2e4, 6e3]) => ({ cauce: { xp: xp[0], radio: a }, cascada: { xp: xp[1], radio: b }, mutaciones: { xp: xp[2], radio: c } })
+  const orb = (a, b, c, xp = [4e4, 2e4, 6e3]) => ({ cauce: { xp: xp[0], radio: a, quieta: 0 }, cascada: { xp: xp[1], radio: b, quieta: 0 }, mutaciones: { xp: xp[2], radio: c, quieta: 0 } })
   const elegir = async (i) => { await p.locator('.cuales button').nth(i).click(); await espera(300) }
   const ajustar = async (r) => { await p.locator('#radio').evaluate((e, x) => { e.value = x; e.dispatchEvent(new Event('input', { bubbles: true })) }, r); await espera(700) }
 
@@ -73,7 +73,7 @@ await Promise.all([['pc', { viewport: { width: 1366, height: 768 } }, 'es-AR'], 
   }
   await p.evaluate(() => (J.capa = 'cristalizacion')); await espera(900); await p.screenshot({ path: `${out}/13-cristalizacion-${n}.png` })
   ok('sin reliquias igual abre el Relicario', await p.evaluate(() => J.pantalla !== 'relicario'))
-  await p.evaluate(() => { J.capa = 'automatizacion' }); await espera(700); await p.getByRole('tab', { name: /^(Fuego|Fire)$/ }).click().catch(() => fallas.push(`${n}: sin pestaña de Fuego`)); await espera(400); await p.screenshot({ path: `${out}/14-automatico-${n}.png` })
+  await p.evaluate(() => { J.capa = 'automatizacion' }); await espera(700); await p.getByRole('tab', { name: /^(Vacío|Void)$/ }).click().catch(() => fallas.push(`${n}: sin pestaña del Vacío`)); await espera(400); await p.screenshot({ path: `${out}/14-automatico-${n}.png` })
   await ctx.close()
 }))
 await b.close()

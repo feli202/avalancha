@@ -1,6 +1,7 @@
 // Capa 4: cuándo cae cada avalancha gigante y de qué tamaño (docs/capa4/endgame.md), igual que espera, tamano y ritmo_gigantes de
 // balance/sim_capa4.py. Vive en el núcleo porque el estado inicial y los canales preguntan acá. Lo que pasa al caer, en capas/capa4/criticalidad.ts.
 import { CFG4 } from '../capas/capa4/config'
+import { estelarX } from './elementos'
 import type { State } from './state'
 
 const K = CFG4.criticalidad
@@ -15,7 +16,7 @@ type ConEstrella = Pick<State, 'estrella'>
 export const ritmoGigantes = (s: ConEstrella) => (1 + s.estrella.espacio.niveles.criticalidad) / K.cada_s
 /** Segundos que faltan para la próxima. */
 export const faltaGigante = (s: ConEstrella) => s.estrella.criticalidad.falta / ritmoGigantes(s)
-/** Lo que multiplican a la Masa solar las que cayeron en esta vuelta. */
-export const masaGigantes = (s: ConEstrella) => 1 + K.masa * s.estrella.criticalidad.vuelta
-/** Lo que multiplican a los Radianes de la visita las que cayeron adentro del Vacío. */
-export const radianesGigantes = (s: ConEstrella) => 1 + K.rad_x * K.masa * s.estrella.criticalidad.visita
+/** Lo que multiplican a la Masa solar las que cayeron en esta vuelta y, con Réplicas (Eco II estelar), parte de las de la anterior. */
+export const masaGigantes = (s: ConEstrella) => 1 + K.masa * (s.estrella.criticalidad.vuelta + estelarX(s, 'eco2') * s.estrella.criticalidad.anterior)
+/** Lo que multiplican a los Radianes de la visita las que cayeron adentro del Vacío (más, con Marea: Defectos II estelar). */
+export const radianesGigantes = (s: ConEstrella) => 1 + estelarX(s, 'defectos2', K.rad_x) * K.masa * s.estrella.criticalidad.visita

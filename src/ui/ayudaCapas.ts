@@ -1,16 +1,15 @@
 // La Ayuda por capas (ComoFunciona.svelte): una entrada por mecánica, con su desbloqueo. Los textos están en
 // strings (txt.ayuda.m) y los números salen de config y del núcleo (`valores`): nada de balance escrito acá.
 import {
-  AUTOS_BETA, CFG1, CFG2, CFG3, CFG4, CARGAS, ELEMENTOS, estira, corrimiento, espacioNuevo, geometria, ecoRebobinar, hayAntiarena, hayCriticalidad, hayExpansion, hayOscura, masaGigantes, ritmoGigantes, canalEspacio, fuerzaPozo, hayLuz, hayPozo, hayTiempo, hayVacio, pozoSiempre, pulsoPozo, techoTiempo, proximoElemento, tMinima, tNucleoActual, tNucleoRecord, COMPRAS_ESQUIRLAS, HITOS, DEFECTOS, DEFECTOS_11, ESTRATOS, MEJORAS_HORNO, MUTACIONES, NIVEL_MAX_RED,
+  AUTOS_BETA, TIPOS_ESTRELLA, fuentesCanal, masaAlColapsar, masaLog10, proximoColapso, tReq, tieneEstelar, CFG1, CFG2, CFG3, CFG4, CARGAS, ELEMENTOS, estira, corrimiento, espacioNuevo, geometria, ecoRebobinar, hayAntiarena, hayCriticalidad, hayExpansion, hayOscura, masaGigantes, ritmoGigantes, canalEspacio, fuerzaPozo, hayLuz, hayPozo, hayTiempo, hayVacio, pozoSiempre, pulsoPozo, techoTiempo, proximoElemento, tMinima, tNucleoActual, tNucleoRecord, COMPRAS_ESQUIRLAS, HITOS, DEFECTOS, DEFECTOS_11, ESTRATOS, MEJORAS_HORNO, MUTACIONES, NIVEL_MAX_RED,
   NODOS, NODOS_FUEGO, POR_MEMORIA, SECTORES, TIPOS, baseAnillo, hayEstratos, hitoColor, hitoCristales, ignicion,
-  bono, infinitoRoto, metaLog10, precioFuego, puedeFundir, topeHoras, umbralDe, tieneFuego, BIFURCACIONES, LISTA_HITOS, proximoHito, hayEstelar, hayNebulosa, hayCometa, hayResonancias, planetas, polvo, resonancias, resonanciaX, type State,
+  bono, infinitoRoto, metaLog10, precioFuego, puedeFundir, topeHoras, eficienciaFuera, papelTope, umbralDe, tieneFuego, BIFURCACIONES, LISTA_HITOS, proximoHito, hayEstelar, hayNebulosa, hayCometa, hayResonancias, planetas, polvo, resonancias, resonanciaX, type State,
 } from '../core'
 import { FAMILIAS } from '../capas/capa4/tabla'
 import { txt } from '../strings'
 import { capasVisibles, type CapaId } from './logros'
 
-/** Las de Logros y la Capa 4 (que todavía no tiene los suyos). */
-export type CapaAyuda = CapaId | 'vacio'
+export type CapaAyuda = CapaId
 type Vistos = Record<string, boolean>
 export interface Mecanica {
   id: string
@@ -83,12 +82,15 @@ export const MECANICAS: Mecanica[] = [
   { id: 'ignicion', capa: 'fuego', abierta: (s, v) => !!v.capa4 || ignicion(s), cubre: ['ignicion'] },
 
   // ---- Capa 4 · Vacío (beta) ----
+  { id: 'colapso', capa: 'vacio', abierta: (s) => s.estrella.encendida, cubre: ['colapso', 'auto:colapso'] },
+  { id: 'gravedad', capa: 'vacio', abierta: (s) => s.estrella.colapsos > 0, cubre: ['gravedad'] },
   { id: 'nucleo', capa: 'vacio', abierta: (s) => s.estrella.elementos > 0, cubre: ['nucleo'] },
-  { id: 'tabla', capa: 'vacio', abierta: (s) => s.estrella.elementos > 0, cubre: ['elementos', 'auto:colapso'] },
+  { id: 'tabla', capa: 'vacio', abierta: (s) => s.estrella.elementos > 0, cubre: ['elementos', 'auto:elementos'] },
   { id: 'familias', capa: 'vacio', abierta: (s) => s.estrella.elementos > 0, cubre: ['familias'] },
   { id: 'pieles', capa: 'vacio', abierta: () => true, cubre: ['pieles'] },
   { id: 'constelacion', capa: 'vacio', abierta: hayEstelar, cubre: ['estelar'] },
-  { id: 'nebulosa', capa: 'vacio', abierta: hayNebulosa, cubre: ['nebulosa', 'telescopio'] },
+  { id: 'evolucion', capa: 'vacio', abierta: (s) => tieneEstelar(s, 'mutacion_plus'), cubre: ['evolucion'] },
+  { id: 'nebulosa', capa: 'vacio', abierta: hayNebulosa, cubre: ['nebulosa', 'telescopio', 'auto:nebulosa'] },
   { id: 'planetas', capa: 'vacio', abierta: (s) => planetas(s).length > 0, cubre: ['planetas', 'auto:orbitas'] },
   { id: 'vacio', capa: 'vacio', abierta: hayVacio, cubre: ['vacio', 'auto:vacio'] },
   { id: 'pi', capa: 'vacio', abierta: hayVacio, cubre: ['pi', 'radianes'] },
@@ -106,10 +108,9 @@ export const MECANICAS: Mecanica[] = [
 
 /** Las pestañas: solo las capas alcanzadas; la de fuego, en la beta, desde que se puede fundir. */
 export const capasAyuda = (s: State, beta: boolean): CapaAyuda[] => [
-  ...capasVisibles(beta)
+  ...capasVisibles(beta, s)
     .filter((c) => c.abierta(s) || (c.id === 'fuego' && puedeFundir(s)))
     .map((c) => c.id),
-  ...(s.estrella.encendida ? ['vacio' as const] : []),
 ]
 
 const d = (x: number, dec = 4) => x.toLocaleString(txt.locale, { maximumFractionDigits: dec })
@@ -123,7 +124,7 @@ export function valores(s: State): Record<string, string> {
   const precios = NODOS_FUEGO.map((id) => precioFuego(id, s))
   const metas = DEFECTOS.map((id) => metaLog10(id))
   const autos = Object.values(C.autocompradores)
-  const sig = proximoElemento(s), P = CFG4.planetas
+  const sig = proximoElemento(s), P = CFG4.planetas, K4 = CFG4.colapso, G4 = CFG4.gravedad, E4 = txt.vacio.constelacion
   const brasasCarga = F.defectos.brasas_por_carga.slice(2)
   return {
     // Capa 1
@@ -141,7 +142,7 @@ export function valores(s: State): Record<string, string> {
     mutExp: d(M.expansion.por_nivel), mutCasc: d(M.cascada.por_nivel),
     autoPrimero: d(Math.min(...autos)), autoComp: d(C.autocompradores.compresion_auto), autoS: d(C.automatizacion.intervalo_s),
     inf: e(C.infinito_log10),
-    offH: d(topeHoras(s)), offX: d(C.fuera_de_linea.eficiencia), offMin: d(topeHoras(s) * 60 * C.fuera_de_linea.eficiencia),
+    offH: d(topeHoras(s)), offX: d(eficienciaFuera(s)), offMin: d(topeHoras(s) * 60 * eficienciaFuera(s)),
     // Capa 2
     crisPrimero: d(R1.cristales.primer_infinito), crisBase: d(R1.cristales.base_log10), tope: e(C.infinito_log10),
     nodosRed: d(Object.keys(NODOS).length), nvRed: d(NIVEL_MAX_RED), pasoRed: d(10 ** Math.min(...R1.red.paso_nivel_log10)),
@@ -195,6 +196,11 @@ export function valores(s: State): Record<string, string> {
     espejoBase: d(F.pulido.optica.espejo.base), espejoPaso: d(F.pulido.optica.espejo.fuerza_paso), lenteQ: d(F.pulido.optica.lente.q),
     ign: d(F.temperatura.ignicion), falta: d(Math.max(0, Math.ceil(F.temperatura.ignicion - s.fuego.tMax))),
     // Capa 4
+    colPide: d(tReq(proximoColapso(s)), 0), colT1: d(K4.T1), colX: d(K4.x), colTope: d(K4.n_tope), colXTope: d(K4.x_tras_tope), colM: d(K4.M), colExp: d(K4.masa_exp), colTExp: d(K4.masa_T_exp), colDa: d(masaAlColapsar(s)),
+    gravL: d(masaLog10(s.estrella.masaTotal), 2), gravTope: d(G4.prod[2]), gravProd: d(1 + G4.prod[0]), gravProdL: d(G4.prod[1]), gravCris: d(1 + G4.cris[0]), gravCrisL: d(G4.cris[1]),
+    gravBras: d(G4.bras[0]), gravBrasL: d(G4.bras[1]), gravT: d(G4.T[1]), gravVid: d(G4.vid[1]),
+    evoTipos: lista(TIPOS_ESTRELLA.map((t) => `${E4.tipos[t][0]}: ${E4.tipos[t][1](d(10 ** Object.values(CFG4.estelar.nodos.mutacion_plus.tipos![t])[0], 2))}`)), evoAhora: E4.tipos[s.estrella.tipo][0],
+    nebBrillo: d(CFG4.nebulosa.mejoras.brillo.canales.T), nebT: d(10 ** fuentesCanal(s, 'T').nebulosa, 2), nivelK: d(P.nivel_k), nivelExp: d(P.nivel_exp), nivelRel: d(P.nivel_reliquia), expT0: d(CFG4.expansion.t0_s),
     fusExp: d(CFG4.nucleo.T_exp), fusMax: d(CFG4.nucleo.T_x_max), nucT: d(Math.floor(tNucleoActual(s)), 0), nucRec: d(Math.floor(tNucleoRecord(s)), 0),
     nucSig: sig ? `${txt.vacio.tabla.elementos[ELEMENTOS[sig - 1]][0]}: ${d(tMinima(sig))} K` : txt.vacio.tabla.completa,
     elementosN: d(ELEMENTOS.length), elementosHay: d(s.estrella.elementos), elementoPrimero: d(CFG4.nucleo.costo.find((c) => c > 0)!), familiasN: d(FAMILIAS.length),
@@ -210,7 +216,7 @@ export function valores(s: State): Record<string, string> {
     pozoT: d(10 ** (CFG4.pozo.canales.T * fuerzaPozo(s)), 2), pozoFus: d(10 ** (CFG4.pozo.canales.fus * fuerzaPozo(s)), 2),
     luzT: d(10 ** canalEspacio(s, 'T').luz, 2), luzPaso: d(10 ** CFG4.luz.canales.T, 2),
     tiempoHay: txt.reloj(s.estrella.espacio.guardado), tiempoTecho: txt.reloj(techoTiempo(s)), tiempoCifra: txt.reloj(CFG4.tiempo.s_por_cifra),
-    gigDesde: d(CFG4.criticalidad.desde), gigCada: txt.reloj(1 / ritmoGigantes(s)), gigMasa: d(masaGigantes(s), 2), gigLey: d(10 ** -CFG4.criticalidad.exp, 1), gigPapel: d(CFG4.criticalidad.papel), gigAviso: d(CFG4.criticalidad.aviso_s),
+    gigDesde: d(CFG4.criticalidad.desde), gigCada: txt.reloj(1 / ritmoGigantes(s)), gigMasa: d(masaGigantes(s), 2), gigLey: d(10 ** -CFG4.criticalidad.exp, 1), gigPapel: d(papelTope(s)), gigAviso: d(CFG4.criticalidad.aviso_s),
     antiHay: d(s.estrella.antiarena.antigranos), antiDeja: d(CFG4.antiarena.gigante), antiImplosion: d(CFG4.antiarena.implosion), antiVuelve: d(CFG4.antiarena.devuelve), antiCentro: d(CFG4.antiarena.centro_s), antiRebobinar: d(CFG4.antiarena.rebobinar), antiEco: d(ecoRebobinar(s)),
     oscNube: d(CFG4.oscura.nube_min), expZ: d(corrimiento(s), 2), expRinde: d(1 / (1 + corrimiento(s)), 2), expGrilla: d(estira(s), 2), expT: d(10 ** (CFG4.expansion.canales.T * espacioNuevo(s)), 2), expRadial: d(CFG4.expansion.radial_x),
   }

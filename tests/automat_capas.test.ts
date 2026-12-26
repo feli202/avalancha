@@ -7,7 +7,7 @@ import { GRUPOS_AUTO, gruposVisibles, tieneAuto } from '../src/ui/automatCapas'
 import { capasVisibles, type CapaId } from '../src/ui/logros'
 import MITAD_CAPA2 from './fixtures/mitad_capa2.json?raw'
 
-const CAPAS: CapaId[] = ['pila', 'cristalizacion', 'fuego']
+const CAPAS: CapaId[] = ['pila', 'cristalizacion', 'fuego', 'vacio']
 const deCapa = (c: CapaId) => GRUPOS_AUTO[c].flat().flatMap((g) => g.autos)
 const visibles = (s: State, beta: boolean, c: CapaId) => gruposVisibles(s, beta, c).flat().flatMap((g) => g.autos)
 const MARCA = { codigo: 'ABCD2345', desde: 1.71e12 }
@@ -26,11 +26,16 @@ describe('Automatización: cada automático en la pestaña de su capa', () => {
     expect(deCapa('cristalizacion').sort()).toEqual(['escarcha', 'escarcha_mejoras', 'infinito', 'regla'])
   })
   it('Capa 3: Fundición, la Red, los Estratos (Permeabilidad y Presión) el Termostato y la Lupa', () => {
-    expect(GRUPOS_AUTO.fuego.flat().map((g) => [g.id, g.autos])).toEqual([['fundicion', ['fundicion', 'colapso', 'orbitas', 'vacio', 'suelta', 'papel', 'antiarena', 'seguimiento']], ['red', ['red']], ['estratos', ['estratos_perm', 'estratos_pres']], ['temple', ['termostato', 'bifurcaciones']], ['optica', ['lupa']]])
+    expect(GRUPOS_AUTO.fuego.flat().map((g) => [g.id, g.autos])).toEqual([['fundicion', ['fundicion']], ['red', ['red']], ['estratos', ['estratos_perm', 'estratos_pres']], ['temple', ['termostato', 'bifurcaciones']], ['optica', ['lupa']]])
+  })
+  it('Capa 4: la estrella y el Vacío', () => {
+    expect(GRUPOS_AUTO.vacio.flat().map((g) => [g.id, g.autos])).toEqual([['colapso', ['colapso', 'elementos', 'nebulosa', 'orbitas']], ['vacio', ['vacio', 'suelta', 'papel', 'antiarena', 'seguimiento']]])
   })
   it('la pestaña de la Capa 3 existe solo con la marca de beta', () => {
-    expect(capasVisibles(false).map((c) => c.id)).toEqual(['pila', 'cristalizacion'])
-    expect(capasVisibles(true).map((c) => c.id)).toEqual(CAPAS)
+    const s = estadoInicial(), ids = (beta: boolean, t: State) => capasVisibles(beta, t).map((c) => c.id)
+    expect(ids(false, s)).toEqual(['pila', 'cristalizacion'])
+    expect(ids(true, s)).toEqual(['pila', 'cristalizacion', 'fuego']) // la de la Capa 4, ni su silueta hasta encender la estrella
+    expect(ids(true, { ...s, estrella: { ...s.estrella, encendida: true } })).toEqual(CAPAS)
   })
 })
 

@@ -49,7 +49,7 @@ await Promise.all([['pc', { viewport: { width: 1366, height: 768 } }, 'es-AR'], 
     J.vistos = { ...J.vistos, ...Object.fromEntries(['tabla', 'nucleo', 'familias', 'planetas', 'resonancias', 'cometa', 'piel', 'estelar', 'nebulosa', 'vacio', 'pi', 'geometrias', 'pozo', 'luz', 'tiempo', 'suelta', 'sismo', 'papel', 'antiarena', 'implosion', 'rebobinar'].map((k) => [`c4_${k}`, true])) }
   })
   const pestana = (re) => p.locator('main.capa4 nav button').and(p.getByRole('button', { name: re })), OSCURA = /^(Materia oscura|Dark matter)$/, EXPANSION = /^(Expansión|Expansion)$/
-  const orbitas = { cauce: { xp: 9e5, radio: 1.5 }, cascada: { xp: 7e5, radio: 2.38 }, mutaciones: { xp: 5e5, radio: 6.1 } }, sinGuias = (...ks) => p.evaluate((ks) => { J.vistos = { ...J.vistos, ...Object.fromEntries(ks.map((k) => [k, true])) }; J.guias = [] }, ks)
+  const orbitas = { cauce: { xp: 9e5, radio: 1.5, quieta: 0 }, cascada: { xp: 7e5, radio: 2.38, quieta: 0 }, mutaciones: { xp: 5e5, radio: 6.1, quieta: 0 } }, sinGuias = (...ks) => p.evaluate((ks) => { J.vistos = { ...J.vistos, ...Object.fromEntries(ks.map((k) => [k, true])) }; J.guias = [] }, ks)
   await ir('capa4', 'colapso'); await poner(22, { orbitas, cometa: 1e3 }, {}, 1000)
   ok('la Materia oscura sale antes del Vanadio', !(await pestana(OSCURA).count()))
 
@@ -80,14 +80,14 @@ await Promise.all([['pc', { viewport: { width: 1366, height: 768 } }, 'es-AR'], 
   await poner(25, { expansion: 4000 }, {}, 3500); await p.screenshot({ path: `${out}/14-arena-maximo-${n}.png` })
 
   // ---- el Colapso automático ----
-  await ir('capa4', 'colapso'); await poner(24, { tVuelta: 0, orbitas: { cauce: { xp: 0, radio: 4 } } }, {}, 1800); await p.screenshot({ path: `${out}/15-guia-colapso-solo-${n}.png` }); await sinGuias('c4_colapso_solo'); await espera(300); await foto('16-colapso-solo')
+  await ir('capa4', 'colapso'); await poner(24, { tVuelta: 0, orbitas: { cauce: { xp: 0, radio: 4, quieta: 0 } } }, {}, 1800); await p.screenshot({ path: `${out}/15-guia-colapso-solo-${n}.png` }); await sinGuias('c4_colapso_solo'); await espera(300); await foto('16-colapso-solo')
   await p.locator('footer .solo input').check(); const c0 = (await est()).colapsos
   await p.evaluate(async () => { const c = await import('/src/core/index.ts'); const T = c.tReq(c.proximoColapso(J.s)) * 1.02; J.s = { ...J.s, estrella: { ...J.s.estrella, tVuelta: T } } }); await espera(1500)
   const e1 = await est(); ok(`no colapsó solo (${c0} → ${e1.colapsos})`, e1.colapsos === c0 + 1); ok('el Colapso no reinició la Expansión', e1.expansion < 60)
   await p.evaluate(() => (J.s = { ...J.s, automat: { ...J.s.automat, colapso: { modo: 'multiplicar', x: 1e6 } } })); await espera(300)
   await p.evaluate(async () => { const c = await import('/src/core/index.ts'); J.s = { ...J.s, estrella: { ...J.s.estrella, tVuelta: c.tReq(c.proximoColapso(J.s)) * 1.02 } } }); await espera(1200)
   ok('con ×N colapsó antes de tiempo', (await est()).colapsos === c0 + 1); await foto('17-colapso-por-n')
-  await poner(25, {}, { seguimiento: 1 }, 100); await ir('automatizacion'); await espera(700); await p.getByRole('tab', { name: /^(Fuego|Fire)$/ }).click().catch(() => fallas.push(`${n}: sin pestaña de Fuego`)); await espera(400); await p.screenshot({ path: `${out}/18-automatico-${n}.png` })
+  await poner(25, {}, { seguimiento: 1 }, 100); await ir('automatizacion'); await espera(700); await p.getByRole('tab', { name: /^(Vacío|Void)$/ }).click().catch(() => fallas.push(`${n}: sin pestaña del Vacío`)); await espera(400); await p.screenshot({ path: `${out}/18-automatico-${n}.png` })
   await ctx.close()
 }))
 await b.close()

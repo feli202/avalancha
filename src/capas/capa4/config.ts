@@ -18,7 +18,8 @@ export type MejoraVacio = 'fuerza' | 'redondeo'
 export type MejoraEspacio = 'pozo_dura' | 'pozo_recarga' | 'pozo_fuerza' | 'luz' | 'tiempo' | 'suelta' | 'criticalidad' | 'papel' | 'rebobinar' | 'antiarena' | 'oscura' | 'seguimiento' | 'hubble'
 /** Un planeta por tipo de reliquia (core/planetas.ts); el cuarto es el Cometa, que no se acomoda. */
 export type Planeta = 'cauce' | 'cascada' | 'mutaciones'
-interface NodoEstelar { costo: number; x?: number; tipos?: Record<TipoEstrella, Partial<Record<Empuje, number>>>; sistema?: string }
+/** `x`: lo propio de cada uno; `_nota` del bloque dice en qué se mide. */
+interface NodoEstelar { costo: number; x?: number; fus?: number; max?: number; max_s?: number; llega_s?: number; tipos?: Record<TipoEstrella, Partial<Record<Empuje, number>>>; sistema?: string }
 
 /** Lo que da un elemento (config: `elementos`). `sistema`: el efecto es de un sistema que el juego todavía no hace ("próximamente"). */
 export interface Efecto {
@@ -69,6 +70,11 @@ export interface Config4 {
   mejoras: Record<MejoraEspacio, { con: string; c0: number; x: number; max: number }>
   /** Una por decimal de π: Cruz, Espiral, Hexagonal, Diagonal, Radial; los decimales de más multiplican por `digito_extra_x`. `canales`: exponente del multiplicador. */
   geometrias: { multiplicador: number[]; digito_extra_x: number; canales: Record<string, number> }
+  logros: Record<string, Partial<Record<Pide, number | string>>>
+  recompensas: Record<string, Record<string, number>>
 }
+
+/** Lo que pide un logro de la Capa 4: una sola de estas. */
+export type Pide = 'encendida' | 'colapsos' | 'cifras' | 'resonancias' | 'estelar' | 'gigantes' | 'nubes' | 'z' | 'elemento'
 
 export const CFG4 = crudo as unknown as Config4

@@ -11,6 +11,7 @@
   import IconoCapa from './IconoCapa.svelte'
   import Pantalla from './Pantalla.svelte'
   import ParedBrasas from '../capas/capa3/pantallas/ParedBrasas.svelte'
+  import ParedEstrella from '../capas/capa4/pantallas/ParedEstrella.svelte'
   import PestanasCapa, { pestanaVisible, pestanasDeCapas } from './PestanasCapa.svelte'
 
   $effect.pre(() => paletaBase(ajustes.daltonismo))
@@ -31,6 +32,7 @@
   /** El aspecto que da un logro, si da alguno. */
   const premio = (k: string): [Cosmetico | 'especial', string] | undefined =>
     SECRETOS.includes(k) ? premioSecreto(k) : (RECOMPENSA[k] ?? RECOMPENSA_C3[k])
+  const deEstrella = (k: string) => CAPAS[3].logros.includes(k)
   const deFuego = (k: string) => CAPAS[2].logros.includes(k) || SECRETOS_C3.includes(k)
 
   // Notificación: las tarjetas en miniatura de lo último conseguido (hasta 3), se van solas.
@@ -76,6 +78,8 @@
       <p class="nada">{txt.logros.sinPendientes}</p>
     {:else if activa === 'fuego'}
       <ParedBrasas {lista} {ver} />
+    {:else if activa === 'vacio'}
+      <ParedEstrella {ver} />
     {:else}
     <ol class="grilla">
       {#each ver as k, i (k)}
@@ -106,6 +110,7 @@
       {#each avisar.claves.slice(-3) as k, i (k)}
         <div class="aviso" style:--i={i}>
           {#if deFuego(k)}<span class="mini brasa" aria-hidden="true"><IconoCapa id="brasa" /></span>
+          {:else if deEstrella(k)}<span class="mini brasa" aria-hidden="true"><IconoCapa id="vacio" /></span>
           {:else}<canvas class="mini" use:miniPila={{ clave: k, quieta: true }} aria-hidden="true"></canvas>{/if}
           <div>
             <p class="rotulo">{txt.logros.nuevo}</p>

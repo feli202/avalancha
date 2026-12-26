@@ -27,6 +27,11 @@ describe('guías de la Capa 3', () => {
     }
   })
 
+  it('Capa 4: cada página de la Ayuda tiene su guía la primera vez', () => {
+    const conGuia = new Set(Object.values(GUIAS_C3).map((g) => g.ayuda))
+    expect(MECANICAS.filter((m) => m.capa === 'vacio' && !conGuia.has(m.id)).map((m) => m.id)).toEqual([])
+  })
+
   it('una partida que ya las pasó: no se dan por vistas al cargar y salen al entrar a cada lugar, todas en cola', () => {
     ir('arena')
     expect(Object.keys(yaVisto(avanzada, {})).some((k) => k.startsWith('c3_'))).toBe(false)

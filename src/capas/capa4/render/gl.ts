@@ -59,7 +59,7 @@ export function programa(gl: WebGL2RenderingContext, vert: string, frag: string)
 
 /** `t` en segundos; con "Reducir movimiento" queda fijo en un momento lindo. */
 export type Pintar = (w: number, h: number, dpr: number, t: number) => void
-const reducido = matchMedia('(prefers-reduced-motion: reduce)')
+const reducido = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
 /**
  * Una escena viva sobre un canvas, a los píxeles reales de la pantalla (4K incluido). A lo sumo 30 cuadros por segundo, nada si la
@@ -67,7 +67,7 @@ const reducido = matchMedia('(prefers-reduced-motion: reduce)')
  * cambió el tamaño o `clave` (sin `clave`, siempre). Lo que `pintar` lee puede cambiar cuando quiera: se lee en cada cuadro. `paso`: los ms entre cuadros.
  * `dprMax`: tope de píxeles reales por píxel CSS, para lo que es blando.
  */
-export const escena = (armar: (gl: WebGL2RenderingContext) => Pintar, quieta = () => reducido.matches, clave?: () => string, paso = 31, dprMax = Infinity): Attachment<HTMLCanvasElement> => (el) => {
+export const escena = (armar: (gl: WebGL2RenderingContext) => Pintar, quieta = reducido, clave?: () => string, paso = 31, dprMax = Infinity): Attachment<HTMLCanvasElement> => (el) => {
   const gl = el.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false })
   if (!gl) { console.warn('WebGL2 no disponible: la escena de la Capa 4 no se dibuja'); return }
   let pintar = armar(gl), id = 0, antes = -1e9, hecho = ''

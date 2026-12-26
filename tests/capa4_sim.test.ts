@@ -2,15 +2,16 @@
 import Decimal from 'break_infinity.js'
 import { describe, expect, it } from 'vitest'
 import {
-  avanzarOscura, espacioNuevo, estira, materiaOscura,
+  densidad, elegirRegente, avanzarOscura, espacioNuevo, estira, materiaOscura,
   avanzarGigantes, espera, implosionar, puedeImplosionar, rebobinar, tamano,
   costoEspacio, estadoPozo, picoDe, pulsoPozo, soltarTiempo, techoTiempo, type MejoraEspacio,
   MEJORAS_ADENTRO, MEJORAS_VACIO, comprarAdentro, costoAdentroLog10, costoVacio, entrarVacio, fuerzaVacio, mejorarVacio, precisionPi, salirVacio, type MejoraAdentro,
   PLANETAS, acomodarOrbitas, cometaCerca, nivelPlaneta, nivelReliquia, periodoOrbita, planetas, resonancias, velocidadPlaneta,
   brasasMemoria, costoNebulosaLog10, polvo, ritmoNebulosa, velocidadFusion, type CompraNebulosa, type TipoEstrella,
-  CANALES, CFG4, DEFECTOS, ELEMENTOS, LISTA_HITOS, RECOMPENSAS, ablandar, avanzarNucleo, brasasAlFundir, canal, canalCon, colapsar, comprarElemento, costoElemento, cristalesAlInfinito, crecerEstratos, ecoTempleX, estadoInicial, hornoEncendido, masaColapso, partesV, produccion, puedeColapsar, redConFuego, tEquilibrio,
+  CANALES, CFG4, fuentesCanal, DEFECTOS, ELEMENTOS, LISTA_HITOS, RECOMPENSAS, ablandar, avanzarNucleo, brasasAlFundir, canal, canalCon, colapsar, comprarElemento, costoElemento, cristalesAlInfinito, crecerEstratos, ecoTempleX, estadoInicial, hornoEncendido, masaColapso, partesV, produccion, puedeColapsar, redConFuego, tEquilibrio,
   tick, tieneHito, tMinima, tNucleo, tReq, vidrioLog10, type State,
 } from '../src/core'
+import { nuevosLogros } from '../src/ui/logros'
 import REF from './fixtures/capa4_sim.json'
 
 const base = estadoInicial()
@@ -23,7 +24,7 @@ type Caso = (typeof REF.estados)[number]
 /** El estado del juego que describe un caso de ref_capa4.py. */
 function estado(c: Caso): State {
   const s: State = {
-    ...i0, logros: Object.keys(RECOMPENSAS).filter((k) => k !== 'sinAmbar'), // los que conserva el simulador
+    ...i0, logros: Object.keys(RECOMPENSAS).filter((k) => k !== 'sinAmbar' && !(k in CFG4.logros)), // los que conserva el simulador; los de la Capa 4, aparte
     energia: Decimal.pow10(c.E), maxEnergia: Decimal.pow10(c.E), granos: 10 ** c.G, caudal: c.caudal, colores: c.colores, cascada: c.cascada, compresiones: c.compresiones, infinitos: 1,
     mutaciones: { caudal: c.mut[0], colores: c.mut[1], expansion: c.mut[2], cascada: c.mut[3] },
     red: redConFuego({ ...i0.red, ...(c.red as Record<string, number>) }, c.fuegos), // un nodo de fuego está en nv4
@@ -55,7 +56,7 @@ describe('contra sim_capa4.py', () => {
     for (const { n, masa } of c.colapso) {
       const t = { ...s, estrella: { ...s.estrella, colapsos: n - 1 } }
       expect(puedeColapsar(t)).toBe(masa > 0)
-      expect(colapsar(t).estrella).toEqual(masa ? { ...s.estrella, colapsos: n, masa: c.masa + masa, masaTotal: c.masa + masa, brasasAntes: c.Btot } : t.estrella)
+      expect(colapsar(t).estrella).toEqual(masa ? { ...s.estrella, colapsos: n, masa: c.masa + masa, masaTotal: c.masa + masa, brasasAntes: c.Btot, tAntes: tNucleo(t) } : t.estrella)
     }
   })
   it('el Núcleo: mismo paso de fusión, con la mínima, la velocidad y el costo de cada elemento', () => {
@@ -93,7 +94,7 @@ describe('contra sim_capa4.py', () => {
     const porPlaneta = <T>(f: (i: number) => T) => Object.fromEntries(PLANETAS.map((p, i) => [p, f(i)])) as Record<(typeof PLANETAS)[number], T>
     for (const c of REF.planetas) {
       const estrella: State['estrella'] = { ...i0.estrella, encendida: true, masa: 10, masaTotal: 1e5, elementos: c.z, neb: c.neb, nebulosa: c.nebm, telescopio: c.tel, cometa: 1e3,
-        orbitas: porPlaneta((i) => ({ xp: (c.horas[i] ?? 0) * 3600, radio: c.radios[i] ?? 4 })), hereda: porPlaneta((i) => c.hereda[i] ?? 0) }
+        orbitas: porPlaneta((i) => ({ xp: (c.horas[i] ?? 0) * 3600, radio: c.radios[i] ?? 4, quieta: 0 })), hereda: porPlaneta((i) => c.hereda[i] ?? 0) }
       const s = { ...i0, estrella }
       expect(planetas(s).length).toBe(c.cada.length)
       planetas(s).forEach((p, i) => {
@@ -168,6 +169,18 @@ describe('contra sim_capa4.py', () => {
       }
     }
   })
+  it('los niveles estelares que dependen de cómo va la vuelta: mismos canales, misma Nebulosa y misma velocidad de los planetas', () => {
+    for (const c of REF.vivos) {
+      const s: State = { ...i0, compresiones: c.compresiones, fuego: { ...i0.fuego, nodos: ['frio'], enfriando: c.enfria }, estrella: { ...i0.estrella, encendida: true, masaTotal: 1e5, elementos: c.z, cometa: 1e3, neb: 30,
+        estelar: Object.keys(CFG4.estelar.nodos).filter((k) => k !== 'mutacion_plus'), tVuelta: c.tVuelta, tAntes: c.tAntes,
+        orbitas: Object.fromEntries(PLANETAS.map((p, i) => [p, { xp: (c.horas[i] ?? 0) * 3600, radio: 2 ** ((2 * i) / 3), quieta: c.quieta }])) as State['estrella']['orbitas'], vacio: { ...i0.estrella.vacio, cifras: c.cifras, halo: c.halo },
+        criticalidad: { ...i0.estrella.criticalidad, vuelta: c.gigantes, visita: c.gigantes, anterior: c.antes }, antiarena: { ...i0.estrella.antiarena, implosiones: c.implosiones }, espacio: { ...i0.estrella.espacio, niveles: { ...i0.estrella.espacio.niveles, criticalidad: c.criticalidad } } } }
+      const regente = planetas(s).reduce((a, b) => (nivelPlaneta(s, b) > nivelPlaneta(s, a) ? b : a)), t = elegirRegente(s, regente) // el simulador elige el de más nivel
+      cerca(densidad(t), c.D); cerca(ritmoNebulosa(t), c.crece)
+      for (const k of ['T', 'fus', 'masa', 'vid'] as const) cerca(canal(t, k), c.canales[k])
+      planetas(t).forEach((p, i) => cerca(velocidadPlaneta(t, p), c.vel[i]))
+    }
+  })
   it('Rebobinar: las mismas Brasas, solas y con Memoria cósmica', () => {
     for (const c of REF.rebobinar) {
       const s: State = { ...i0, estrella: { ...i0.estrella, encendida: true, elementos: 21, estelar: c.estelar, brasasAntes: c.brasasAntes, antiarena: { ...i0.estrella.antiarena, antigranos: c.antigranos }, espacio: { ...i0.estrella.espacio, niveles: { ...i0.estrella.espacio.niveles, rebobinar: c.nivel } } } }
@@ -178,7 +191,7 @@ describe('contra sim_capa4.py', () => {
   })
   it('la Materia oscura: mismas nubes, misma cantidad y lo mismo sobre el Pozo y las resonancias', () => {
     for (const c of REF.oscura) {
-      let s: State = { ...i0, estrella: { ...i0.estrella, encendida: true, masaTotal: 1e5, elementos: c.z, cometa: 1e3, orbitas: { cauce: { xp: 20 * 3600, radio: 1 }, cascada: { xp: 14 * 3600, radio: 2 ** (2 / 3) }, mutaciones: { xp: 6 * 3600, radio: 2 ** (4 / 3) } },
+      let s: State = { ...i0, estrella: { ...i0.estrella, encendida: true, masaTotal: 1e5, elementos: c.z, cometa: 1e3, orbitas: { cauce: { xp: 20 * 3600, radio: 1, quieta: 0 }, cascada: { xp: 14 * 3600, radio: 2 ** (2 / 3), quieta: 0 }, mutaciones: { xp: 6 * 3600, radio: 2 ** (4 / 3), quieta: 0 } },
         espacio: { reloj: 0, guardado: 0, niveles: { ...i0.estrella.espacio.niveles, oscura: c.detectores, seguimiento: c.seguimiento } } } }
       for (const p of c.pasos) {
         s = avanzarOscura({ ...s, estrella: { ...s.estrella, oscura: { ...s.estrella.oscura, mira: p.mira } } }, p.dt)
@@ -190,10 +203,20 @@ describe('contra sim_capa4.py', () => {
   })
   it('la Expansión: rinde lo mismo, agranda lo mismo y pesa lo mismo en el Polvo y en el Vacío', () => {
     for (const c of REF.expansion) {
-      const s: State = { ...i0, estrella: { ...i0.estrella, encendida: true, masaTotal: 1e5, elementos: c.z, cometa: 1e3, neb: 30, expansion: c.segundos, orbitas: { cauce: { xp: 20 * 3600, radio: 1 }, cascada: { xp: 14 * 3600, radio: 2 }, mutaciones: { xp: 6 * 3600, radio: 5 } },
+      const s: State = { ...i0, estrella: { ...i0.estrella, encendida: true, masaTotal: 1e5, elementos: c.z, cometa: 1e3, neb: 30, expansion: c.segundos, orbitas: { cauce: { xp: 20 * 3600, radio: 1, quieta: 0 }, cascada: { xp: 14 * 3600, radio: 2, quieta: 0 }, mutaciones: { xp: 6 * 3600, radio: 5, quieta: 0 } },
         vacio: { ...i0.estrella.vacio, cifras: c.cifras }, espacio: { ...i0.estrella.espacio, reloj: 100, niveles: { ...i0.estrella.espacio.niveles, hubble: c.hubble } } } }
       cerca(espacioNuevo(s), c.nuevo); cerca(estira(s), c.estira); cerca(polvo(s), c.polvo); cerca(fuerzaVacio(s), c.fuerza)
       for (const k of ['prod', 'T', 'fus'] as const) cerca(canal(s, k), c.canales[k])
+    }
+  })
+  it('los logros: se cumplen los mismos y suman lo mismo a cada canal', () => {
+    for (const c of REF.logros) {
+      const e = i0.estrella, radios = (c.radios as number[]).concat([4, 4, 4]), nodos = Object.keys(CFG4.estelar.nodos).slice(0, c.estelar)
+      const s: State = { ...i0, estrella: { ...e, encendida: true, colapsos: c.colapsos, elementos: c.z, estelar: nodos, expansion: c.expansion, vacio: { ...e.vacio, cifras: c.cifras }, oscura: { ...e.oscura, n: c.nubes },
+        criticalidad: { ...e.criticalidad, n: c.gigantes }, orbitas: { cauce: { xp: 0, radio: radios[0], quieta: 0 }, cascada: { xp: 0, radio: radios[1], quieta: 0 }, mutaciones: { xp: 0, radio: radios[2], quieta: 0 } } } }
+      const tiene = nuevosLogros(s, 0, {}, true).filter((k) => k in CFG4.logros)
+      expect(tiene.sort()).toEqual(c.tiene)
+      for (const k of ['prod', 'cris', 'bras', 'T', 'calor', 'vid', 'fus', 'masa'] as const) cerca(fuentesCanal({ ...s, logros: tiene }, k).logros, (c.canales as Record<string, number>)[k] ?? 0)
     }
   })
   it('el config tiene los 26, con su mínima, sus minutos y su costo', () => {

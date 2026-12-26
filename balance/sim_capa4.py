@@ -4,7 +4,7 @@ rehace de verdad las Capas 1-3 desde cero, con el empuje de la Capa 4, hasta la 
     python sim_capa4.py            -> tabla contra docs/capa4/ritmo.md, huecos, desglose por fuente y todos los bots en paralelo
     python sim_capa4.py --rapido   -> solo el bot normal
     python sim_capa4.py --vueltas  -> ademas, una linea por vuelta (--detalle: cada evento)
-    python sim_capa4.py --over '{"gravedad.prod.1": 0.3}' [--cfg otro.json]  -> probar numeros sin tocar config_capa4.json
+    python sim_capa4.py --over '{"gravedad.prod.1": 0.3}' [--cfg otro.json]  -> probar numeros sin tocar config_capa4.json (--over tambien acepta un archivo)
 
 El tiempo cuenta desde la entrada a la Capa 4 (despues de la Ignicion): se conservan los logros de las Capas 1-3 con sus
 recompensas y nada mas. Constantes: config_capa4.json. Todo numero grande en log10. Sale con error si algo queda FUERA.
@@ -46,13 +46,15 @@ class Estrella:
     """Lo que un Colapso no reinicia."""
     def __init__(s, bot='normal'):
         s.bot = bot; s.t = 0.0; s.n = 1  # n: el proximo Colapso
-        s.masa = s.mtot = 0.0; s.z = 0; s.fus = s.Trec = 0.0
+        s.masa = s.mtot = 0.0; s.z = 0; s.fus = s.Trec = s.Tn = 0.0
         s.rad = s.rad_tot = 0.0; s.rec = 0.0; s.dig = 0; s.vac = {k: 0 for k in K['vacio']['mejoras']}; s.t_vacio = NEG; s.en_vacio = 0.0
         s.xp = {}; s.radio = {}; s.hereda = {}; s.guardado = 0.0; s.niv = {k: 0 for k in K['mejoras'] if k[0] != '_'}
         s.neb = 0.0; s.nebm = {k: 0 for k in K['nebulosa']['mejoras']}; s.tel = {k: 0 for k in K['nebulosa']['telescopio']}; s.tipo = 'supergigante'; s.vidrio = NEG; s.optica = None; s.estelar = set(); s.eco = 0.0; s.tv = 0.0
         s.ng = 0; s.falta = espera(0); s.gv = s.gx = 0.0; s.anti = 0; s.centro = 0.0; s.fase = 0.0; s.rebobinada = False; s.exp = 0.0; s.osc = dict(junta=0.0, n=0, queda=1.0, mira=K['oscura']['mira'], ve=0.0); s.cuenta = dict(gigantes=0, adentro=0, implosiones=0, rebobinadas=0)
-        s.eventos = []; s.vueltas = []; s.partes = []; s.pesos = []
+        s.halo = NEG; s.quieto = {}; s.D = 1.0; s.imp0 = 0; s.gprev = s.Tprev = 0.0  # lo que miran los niveles estelares
+        s.logros = set(); s.eventos = []; s.vueltas = []; s.partes = []; s.pesos = []
     def tiene(s, e): return s.z >= Z[e]
+    def est(s, k, d=0): return K['estelar']['nodos'][k].get('x', d) if k in s.estelar else d  # lo propio de un nivel estelar; d: sin el
     def efectos(s): return [K['elementos'][e] for e in ELEM[:s.z]]  # lo que dan los elementos que ya estan en la tabla
     def ev(s, nombre, nuevo=True): s.eventos.append((s.t, nombre, nuevo))
     # ---- planetas
@@ -73,12 +75,22 @@ class Estrella:
         if not s.tiene('B') or not s.radio: return 0.0
         N = K['nebulosa']; esp = estira(s) * sum(s.radio.values()) / len(s.radio)  # la Expansion agranda las orbitas; el anio no cambia
         return N['polvo'] * math.sqrt(s.neb) * (1 + N['mejoras']['condensacion']['x'] * s.nebm['condensacion']) * (1 + N['telescopio']['espejo']['x'] * s.tel['espejo']) * esp ** N['espacio_exp']
-    def vel(s, p): return (1 + s.polvo()) * (1 + s.res_x() * s.resonancias(p)) / s.periodo(p)
+    def vel(s, p):
+        v = (1 + s.polvo()) * (1 + s.res_x() * s.resonancias(p)) / s.periodo(p)
+        if s.est('inercia'):  # Orbita estable: cuanto hace que no se mueve (adentro del Vacio no corre)
+            v *= 1 + s.est('inercia') * min(1, (s.t - s.en_vacio - s.quieto.get(p, 0.0)) / K['estelar']['nodos']['inercia']['llega_s'])
+        return v * (s.est('germen', 1) if p == min(s.xp, key=s.xp.get) else 1)  # Protoplaneta: el mas atrasado
     def nivel(s, p):
         R = K['planetas']; return int(R['nivel_k'] * (s.xp[p] / 3600) ** R['nivel_exp'])
     def nivel_rel(s, p):
         """la reliquia que vale el planeta; hasta el proximo Colapso, nunca menos que lo mejor que hubo engarzado de su tipo en la vuelta"""
         return max(int(s.nivel(p) * K['planetas']['nivel_reliquia']), s.hereda.get(p, 0))
+    def cumple(s, con):
+        """lo que pide un logro de la Capa 4 (config: logros)"""
+        (que, x), = con.items()
+        if que == 'elemento': return s.tiene(x)
+        if que == 'resonancias': return sum(s.resonancias(p) for p in s.xp) / 2 >= x
+        return {'encendida': 1, 'colapsos': s.n - 1, 'cifras': s.dig, 'estelar': len(s.estelar), 'gigantes': s.ng, 'nubes': s.osc['n'], 'z': s.exp / K['expansion']['t0_s'] if s.tiene('Mn') else 0}[que] >= x
     # ---- fuentes: {fuente: {canal: valor}}
     def fuentes(s, pozo=True, cometa=0.0):
         lg = math.log10(1 + s.mtot); f = {}
@@ -87,12 +99,14 @@ class Estrella:
         f['geometria'] = {c: m * x for c, x in K['geometrias']['canales'].items()}
         r = math.log10(1 + s.rad_tot); f['radianes'] = {c: r * x for c, x in K['vacio']['afuera'].items()}
         lo = {}
-        for fam, q in K['logros'].items():
-            if fam[0] != '_' and s.z >= Z[q['con']]:
-                for c, x in q['da'].items(): lo[c] = lo.get(c, 0) + x
+        for k, con in K['logros'].items():
+            if k[0] != '_' and k not in s.logros and s.cumple(con): s.logros.add(k); s.ev(f'logro {k}', False)
+        for k in s.logros:
+            for c, x in K['recompensas'][k].items():
+                if c.startswith('canal.'): lo[c[6:]] = lo.get(c[6:], 0) + x
         f['logros'] = lo
         if s.xp:  # los planetas alimentan a la estrella: niveles x Acrecion; Brillo estelar: el calor de la Nebulosa
-            niv = sum(s.nivel(p) for p in s.xp); M = K['nebulosa']['mejoras']
+            niv = sum(s.nivel(p) for p in s.xp) + (s.est('engarces2', 1) - 1) * max(s.nivel(p) for p in s.xp); M = K['nebulosa']['mejoras']
             f['planetas'] = {c: l10(1 + v * niv * (1 + M['acrecion']['x'] * s.nebm['acrecion'])) for c, v in K['planetas']['canales'].items()}
             pares = sum(s.resonancias(p) for p in s.xp) / 2  # cada par en resonancia tambien empuja a la estrella
             if pares: f['resonancias'] = {c: v * pares * s.res_x() / K['planetas']['resonancia_x'] for c, v in K['planetas']['resonancia_canales'].items()}
@@ -101,7 +115,7 @@ class Estrella:
             q = K['pozo']; x = (1 + q['fuerza_paso'] * s.niv['pozo_fuerza']) * (1 + K['oscura']['pozo'] * materia(s))
             f['pozo'] = {c: v * x for c, v in q['canales'].items()}
         if s.tiene('P'): f['luz'] = {c: v * (1 + s.niv['luz']) for c, v in K['luz']['canales'].items()}
-        if s.tiene('K'): f['criticalidad'] = {'masa': math.log10(1 + K['criticalidad']['masa'] * s.gv)}  # las gigantes de esta vuelta
+        if s.tiene('K'): f['criticalidad'] = {'masa': math.log10(1 + K['criticalidad']['masa'] * (s.gv + s.est('eco2') * s.gprev))}  # las gigantes de esta vuelta; Replicas: parte de las de la anterior
         if s.tiene('Mn'): f['expansion'] = {c: v * espacio_nuevo(s) for c, v in K['expansion']['canales'].items()}
         if cometa: f['cometa'] = {c: v * cometa for c, v in K['planetas']['cometa']['canales'].items()}
         if s.estelar:  # cada nivel estelar suma un poco; Estratos, Cascada+ y Mutacion+, ademas lo suyo
@@ -110,7 +124,15 @@ class Estrella:
                 if nodo in s.estelar: f['estelar'][c] = K['estelar']['nodos'][nodo]['x']
             if 'mutacion_plus' in s.estelar:  # Evolucion estelar: el tipo de estrella que eligio
                 for c, v in K['estelar']['nodos']['mutacion_plus']['tipos'][s.tipo].items(): f['estelar'][c] = f['estelar'].get(c, 0.0) + v
+            for c, v in s.estelares().items(): f['estelar'][c] = f['estelar'].get(c, 0.0) + v
         return f
+    def estelares(s):
+        """lo que suman a los canales los niveles estelares que dependen de como va la vuelta (docs/capa4/nebulosa_constelacion.md)"""
+        N = K['estelar']['nodos']; x = s.est; r = ritmo_gigantes(s) if s.tiene('K') else 0.0; enf = s.F.modo == 'enf' if hasattr(s, 'F') else False
+        out = {'T': x('compactacion') * l10(max(1.0, s.D)) + l10(x('compactacion2', 1)) * min(N['compactacion2'].get('max', 0), s.cuenta['implosiones'] - s.imp0) + (l10(x('abismo', 1)) if s.t < s.halo else 0),
+               'fus': (x('eco') if s.Tn < s.Tprev else 0) + l10(1 + x('capilaridad') * r) + l10(x('ruptura2', 1)) * s.z, 'vid': x('cristalografia') * s.dig + l10(1 + x('sedimento2') * r)}
+        if 'presion' in s.estelar: out['fus' if enf else 'T'] += N['presion'].get('fus' if enf else 'x', 0)
+        return {c: v for c, v in out.items() if v}
     def canal(s, c, **kw): return sum(d.get(c, 0.0) for d in s.fuentes(**kw).values())
 
 # ------------------------------------------------------------------ Capas 1-3 con el empuje de la estrella
@@ -163,6 +185,7 @@ class Jugador(C3.Jugador):
         if k not in _abiertos: _abiertos[k] = super().open_nodes()
         return _abiertos[k]
 
+C3.LECHO_HASTA = 1e12  # con la Gravedad la Energia pasa de 1e7 ordenes
 TODOS = list(C3.TIPOS)
 def tipos_reliquia():
     """solo hay reliquias de los tipos que todavia no son planeta (C3.TIPOS es la lista de la Capa 2: las dos capas la miran)"""
@@ -178,7 +201,9 @@ class Fuego(C3.Fuego):
         for q in ES.efectos():
             F.dar(q)
             if 'conserva' in q and ES.optica: F.vidrio = F.vid_tot = ES.vidrio; F.optica = dict(ES.optica)
-    def dar(F, q): F.fuego |= set(q.get('fuego', [])); F.bon['temple_x'] *= q.get('temple_x', 1)
+    def dar(F, q):
+        F.fuego |= set(q.get('fuego', [])); F.bon['temple_x'] *= q.get('temple_x', 1)
+        if F.tiene('sedimentacion'): C3.lecho_infinito()  # Neon lo da sin comprarlo
     def hito(F, nombre):
         return any(q.get('hitos') == 'todos' or nombre in q.get('hitos', []) for q in ES.efectos()) or super().hito(nombre)  # desde que se fabrica, sin esperar a la proxima vuelta
 def compresion(): return 10 ** ACT.get('T', 0.0)  # Temperatura del Nucleo = la del Fuego x lo que comprime la estrella
@@ -229,19 +254,20 @@ def tick(A, dt, human, t):
         if activo and s.tiene('Cl') and not s.centro: s.guardado = min(techo(s), s.guardado + dt * K['tiempo']['por_s'])  # con el centro vacio (implosion) no se guarda
     co = 0.0
     if s.tiene('Ca'):
-        q = K['planetas']['cometa']; co = 1.0 if s.t % (q['cada_min'] * 60) < q['dura_min'] * 60 else 0.0
-    ACT.clear(); f = s.fuentes(activo, co)
+        q = K['planetas']['cometa']; co = 1.0 if s.t % (q['cada_min'] * 60) < q['dura_min'] * s.est('deshielo', 1) * 60 else 0.0
+    s.D = A.D(); ACT.clear(); f = s.fuentes(activo, co)
     for d in f.values():
         for c, v in d.items(): ACT[c] = ACT.get(c, 0.0) + v
     F.bon['calor_x'] = s.calor0 * 10 ** ACT.get('calor', 0.0)
-    C3.tick(A, dt, human, t)
+    if s.tiene('B') and A.rt <= dt + 1e-9 and t > dt: s.neb += s.est('sedimentacion') / 3600  # Disco de acrecion: recien comprimio
+    C3.tick(A, dt, human, t); A.m = A.P.mods(A.defect)  # como el juego, en cada paso: aca los Estratos y la Temperatura suben mucho dentro de un mismo Infinito
     s.Tn = max(s.Tn, F.Ta * compresion()); s.Trec = max(s.Trec, s.Tn); fundir_nucleo(F.Tef() * compresion(), dt)
     for p in s.xp: s.xp[p] += s.vel(p) * dt
     crecer_nebulosa(dt, F.modo == 'enf'); avanzar_gigantes(dt); avanzar_oscura(dt)
     if s.tiene('Mn'): s.exp += dt
 def crecer_nebulosa(dt, enfria):
     s = ES; N = K['nebulosa']
-    if s.tiene('B'): s.neb += N['crece'] * (1 + N['telescopio']['placa']['x'] * s.tel['placa']) * dt / 3600 * (1 + N['enfriar_x'] * enfria)
+    if s.tiene('B'): s.neb += N['crece'] * (1 + N['telescopio']['placa']['x'] * s.tel['placa']) * dt / 3600 * (1 + N['enfriar_x'] * enfria) + s.est('frio') * enfria * dt / 3600
 
 def pozo_pulso(s):
     q = K['pozo']
@@ -297,7 +323,7 @@ def juntar_oscura(dt):
     s = ES; O = K['oscura']; o = s.osc
     while dt > 0:
         if s.niv['seguimiento']: o['mira'] = lugar_oscuro(o['n'])
-        ritmo = acierto(o['n'], o['mira']) / (60 * O['nube_min']); usa = min(dt, o['queda'] / ritmo) if ritmo * dt > 1e-12 else dt
+        ritmo = s.est('cristalografia2', 1) * acierto(o['n'], o['mira']) / (60 * O['nube_min']); usa = min(dt, o['queda'] / ritmo) if ritmo * dt > 1e-12 else dt
         o['junta'] += (1 + O['detector_x'] * s.niv['oscura']) * ritmo * usa; o['queda'] -= ritmo * usa; o['ve'] += usa; dt -= usa
         if o['queda'] < 1e-9: o['n'] += 1; o['queda'] = 1.0; o['ve'] = 0.0
 def avanzar_oscura(dt):
@@ -329,7 +355,7 @@ def ganar(z):
     s.F.dar(K['elementos'][e]); s.P.dar(K['elementos'][e])  # vale desde ya, no desde la proxima vuelta
     if K['elementos'][e].get('estratos_llenos'): C3.estratos_llenos(s.P)
     pl = {'Li': 'cauce', 'Be': 'cascada', 'Mg': 'mutaciones', 'Ca': 'cometa'}.get(e)
-    if pl and pl != 'cometa': s.xp[pl] = 0.0; s.radio[pl] = K['planetas']['radio_inicial']; tipos_reliquia()
+    if pl and pl != 'cometa': s.xp[pl] = 0.0; s.quieto[pl] = s.t - s.en_vacio; s.radio[pl] = K['planetas']['radio_inicial']; tipos_reliquia()
     acomodar()
 
 def acomodar():
@@ -339,7 +365,7 @@ def acomodar():
     for i, p in enumerate(s.xp):
         r = R['radio_min'] * 2 ** (i * 2 / 3)
         if abs(s.radio[p] - r) > 1e-9 and s.masa >= R['costo_orbita']:
-            s.masa -= R['costo_orbita']; s.radio[p] = r; s.ev(f'orbita {p}')
+            s.masa -= R['costo_orbita']; s.radio[p] = r; s.quieto[p] = s.t - s.en_vacio; s.ev(f'orbita {p}')
             if i and s.resonancias(p): s.ev(f'resonancia {p}')
 
 def comprar4(F):
@@ -403,7 +429,7 @@ def entrar_vacio(tau, soltar=True, implota=False):
     if implota: implosionar(True)
     avanzar_gigantes(tau, True); s.t += tau; s.en_vacio += tau; e = energia_vacio(tau)
     if soltar and s.tiene('Cl') and s.guardado > 0: e += suelta(s.guardado); s.guardado = 0.0
-    crit = 1 + K['criticalidad']['rad_x'] * K['criticalidad']['masa'] * s.gx
+    crit = 1 + s.est('defectos2', K['criticalidad']['rad_x']) * K['criticalidad']['masa'] * s.gx
     if e > s.rec:
         d = (radianes(e) - radianes(s.rec)) * crit * (K['vacio']['azufre_rad_x'] if s.tiene('S') else 1) * (1 + K['estelar']['nodos']['defectos']['x'] * ('defectos' in s.estelar))
         s.rad += d; s.rad_tot += d; s.rec = e
@@ -414,6 +440,7 @@ def entrar_vacio(tau, soltar=True, implota=False):
         if c > s.rad: break
         s.rad -= c; s.vac[k] += 1; s.ev(f'vacio {k} nv{s.vac[k]}', s.vac[k] == 1)
     s.t_vacio = s.t
+    if 'abismo' in s.estelar: s.halo = s.t + min(K['estelar']['nodos']['abismo'].get('max_s', 0), tau)
 def bot_vacio():
     s = ES; B = K['bot']
     if not s.tiene('Na') or s.bot == 'sin_vacio': return
@@ -441,6 +468,10 @@ def eco(s):
     """parte del progreso (ordenes de magnitud de Brasas) de la vuelta anterior con la que arranca esta: el 40 % de las Brasas en si
     seria casi toda la Temperatura (que sube con Brasas ^0,12) y las vueltas durarian segundos"""
     A = K['antiarena']; return (min(A['eco_max'], A['eco'] * (1 + s.niv['rebobinar'])) if s.rebobinada else 0) + (K['estelar']['nodos']['memoria']['x'] if 'memoria' in s.estelar else 0)
+def cristales(F, lc):
+    """log10 de los Cristales de un Infinito con el exponente de la estrella: lo que paga y lo que mira el bot para decidir cuando hacerlo"""
+    if lc > 0: lc *= 1 + ACT.get('cris', 0.0)
+    return C3.soft_cristales(lc) if F.tiene('ruptura') else lc
 def brasas_eco(s): return math.floor(10 ** (eco(s) * l10(max(1, s.eco)))) if s.eco else 0  # sin Rebobinar ni Memoria da 1 Brasa, que no pesa: el juego no la da
 
 def vuelta(tmax, check):
@@ -449,7 +480,7 @@ def vuelta(tmax, check):
     base = (L2['estratos']['permeabilidad']['suma_gamma'], None, {k: M[k]['paso'] for k in M}); S.COMP[:] = C3.COMP0
     t0 = s.t; s.tv = 0.0; s.Tn = 0.0; s.hereda = {}; F = Fuego(); s.calor0 = F.bon['calor_x']; stats = dict(rupturas_escarcha=0); primera_vuelta = s.n == 1
     marca = lambda nombre, sentida=True, t=None: s.ev('fuego ' + nombre, False) if primera_vuelta else None
-    s.gv = s.exp = 0.0; s.rebobinada = False
+    s.gprev = s.gv; s.imp0 = s.cuenta['implosiones']; s.Tprev = s.vueltas[-1][3] if s.vueltas else 0.0; s.gv = s.exp = 0.0; s.rebobinada = False
     if s.bot != 'implota': rebobinar()
     ACT.clear(); ACT.update({c: s.canal(c, pozo=False) for c in CANALES})
     tv = None; mejor = (0.0, 0.0); ult = None; nf = 0; tf1 = None; vistos = None
@@ -468,8 +499,8 @@ def vuelta(tmax, check):
                 d, n = C3.elegir_defecto(P, F, quiere, intentos); intentos += n > 1
                 viejo = C3.poner_carga(F, d, n) if d else None; F.carga_actual = n; F.tv = tv; F.t0 = s.t
                 x10 = P.Ctot + l10(L2['infinito_auto']['multiplicar_x']); tope = math.inf if F.tiene('ruptura') else REQ
-                S.FIN_INF = (lambda t, lc, x10=x10, tope=tope: lc >= tope or (t >= L3['bot_infinito_s'] and lc >= x10)) if F.nF else None
-                S.LC_F = C3.soft_cristales if F.tiene('ruptura') else None; r5 = F.regla5
+                S.FIN_INF = (lambda t, lc, x10=x10, tope=tope: lc >= tope or (t >= L3['bot_infinito_s'] and lc >= x10)) if F.nF else (lambda t, lc: lc >= REQ)
+                S.LC_F = lambda lc: cristales(F, lc); r5 = F.regla5
                 try: dur, A, ok = S.play_arena(P, d, check, tv, stats)
                 finally:
                     if viejo: C3.sacar_carga(F, d, viejo)
@@ -487,9 +518,7 @@ def vuelta(tmax, check):
                     if primera_vuelta: s.ev(f'defecto {d}', False)
                 elif d and n > 1: F.reintento[(d, n)] = F.Tmax * C3.DF2['reintento_T_x']
                 elif d: P.retry_at[d] = P.Ctot + DFX['reintento_cristales_totales_log10']
-                lc = NEG if ab else S.infinity_reward(P, A, d, ok)
-                if lc > 0: lc *= 1 + ACT.get('cris', 0.0)
-                if F.tiene('ruptura'): lc = C3.soft_cristales(lc)
+                lc = NEG if ab else cristales(F, S.infinity_reward(P, A, d, ok))
                 if lc > NEG:
                     u, F.ult_lc = F.ult_lc, lc; H = 'ruptura' in s.estelar  # Horizonte de sucesos: Cristales por segundo
                     if (H or F.Tmax >= L3['cristales_por_segundo']['temperatura']) and u > NEG and not d: lc = addlog(lc, u + l10(dur * (K['estelar']['nodos']['ruptura']['x'] if H else 1)))
@@ -546,7 +575,7 @@ def vuelta(tmax, check):
 def simular(bot='normal', tmax=22 * 3600, check=15.0, desde=None, hasta_n=None, verbose=False):
     """una partida entera; desde: una Estrella ya empezada (para calibrar por tramos)"""
     global ES
-    C3.cargar_pulido(); S.TICK = tick; S.red_cost = red_cost; ES = desde or Estrella(bot); ES.bot = bot; tipos_reliquia()
+    C3.cargar_pulido(); S.TICK = tick; S.PASO = K['bot']['paso_s']; S.red_cost = red_cost; ES = desde or Estrella(bot); ES.bot = bot; tipos_reliquia()
     while ES.t < tmax and ES.z < 26 and (hasta_n is None or ES.n <= hasta_n):
         if not vuelta(tmax, check): break
         if verbose: linea(ES.vueltas[-1])
@@ -607,7 +636,7 @@ def _correr(a):
     bot, cfg, over, tmax = a; cargar(cfg, over); return simular(bot, tmax)
 def arg(n, d=None): return sys.argv[sys.argv.index(n) + 1] if n in sys.argv else d
 if __name__ == '__main__':
-    cfg = arg('--cfg'); over = json.loads(arg('--over', '{}')); tmax = 3600 * float(arg('--horas', 22)); cargar(cfg, over)
+    cfg = arg('--cfg'); over = arg('--over', '{}'); over = json.loads(over) if over[0] == '{' else json.load(open(over, encoding='utf-8')); tmax = 3600 * float(arg('--horas', 22)); cargar(cfg, over)
     if '--rapido' in sys.argv: bien = reporte(simular(arg('--bot', 'normal'), tmax, verbose='--vivo' in sys.argv), '--vueltas' in sys.argv, '--detalle' in sys.argv)
     else:
         from multiprocessing import Pool

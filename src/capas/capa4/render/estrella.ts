@@ -133,6 +133,17 @@ export interface Pose {
   esfera: number
 }
 
+/** Un cuadro suelto de la estrella con su corona, de `lado` px (para el resumen); null sin WebGL. */
+export async function fotoEstrella(T: number, geo: Geometria, lado: number) {
+  const lona = new OffscreenCanvas(lado, lado), gl = lona.getContext('webgl2', { premultipliedAlpha: true, antialias: false }), R = lado * 0.27
+  if (!gl) return null
+  crearEstrella(gl)({ foto: await pilaPara(R, geo), T, x: lado / 2, y: lado / 2, R, corona: 1, alcance: 1.85, esfera: 1 }, lado, lado, 1, 0)
+  const copia = new OffscreenCanvas(lado, lado)
+  copia.getContext('2d')!.drawImage(lona, 0, 0)
+  gl.getExtension('WEBGL_lose_context')?.loseContext()
+  return copia
+}
+
 export const SHADERS_ESTRELLA: [string, string] = [PANTALLA, FRAG]
 export function crearEstrella(gl: WebGL2RenderingContext) {
   const { prog, u } = programa(gl, ...SHADERS_ESTRELLA)

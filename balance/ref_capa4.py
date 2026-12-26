@@ -63,6 +63,12 @@ for z in range(1, 27):
     if e.tiene('N'): C3.estratos_llenos(P)
     assert ya == dado(F, P), S4.ELEM[z - 1]
     out['elementos'].append({'z': z, 's': S4.ELEM[z - 1], **ya})
+# los logros: cuales se cumplen y lo que suman a los canales
+out['logros'] = []
+for z, dig, n, nodos, ng, nubes, exp, radios in ((0, 0, 1, 0, 0, 0, 0, ()), (5, 1, 2, 3, 0, 0, 0, (4.0, 4.0)), (14, 2, 12, 9, 0, 0, 0, (1.0, 2 ** (2 / 3), 2 ** (4 / 3))), (20, 4, 26, 18, 100, 0, 0, (1.0, 2 ** (2 / 3), 4.0)), (25, 5, 45, 24, 99, 5, 600, (4.0, 4.0, 4.0)), (26, 6, 60, 25, 300, 9, 599, (4.0, 4.0, 4.0))):
+    e = estrella(1e5); e.z = z; e.dig = dig; e.n = n; e.estelar = set(list(S4.K['estelar']['nodos'])[:nodos]); e.ng = ng; e.osc['n'] = nubes; e.exp = exp
+    for p, r in zip(S4.TODOS, radios): e.radio[p] = r; e.xp[p] = 0.0
+    out['logros'].append(dict(z=z, cifras=dig, colapsos=n - 1, estelar=nodos, gigantes=ng, nubes=nubes, expansion=exp, radios=radios, canales=e.fuentes()['logros'], tiene=sorted(e.logros)))
 FUENTES = ('gravedad', 'nebulosa', 'estelar', 'planetas', 'resonancias', 'cometa', 'geometria', 'radianes', 'pozo', 'luz', 'criticalidad', 'expansion')
 def canales(e, **kw):
     f = e.fuentes(**{'pozo': False, **kw}); return {c: sum(f[k].get(c, 0.0) for k in FUENTES if k in f) for c in ('prod', 'bras', 'T', 'fus', 'calor', 'masa')}
@@ -114,6 +120,14 @@ for z, crit in ((18, 0), (19, 0), (19, 3), (21, 0), (24, 7)):
         S4.avanzar_gigantes(dt); si = S4.implosionar()
         pasos.append(dict(dt=dt, n=e.ng, falta=e.falta, vuelta=e.gv, antigranos=e.anti, centro=e.centro, implosiono=si, masa=canales(e)['masa']))
     out['criticalidad'].append(dict(z=z, nivel=crit, pasos=pasos))
+# los niveles estelares que dependen de como va la vuelta: con las Compresiones que dan esa Densidad, calentando y enfriando
+out['vivos'] = []; L1 = S.L1['compresion']
+for z, comp, enf, dig, crit, imp, gig, antes, halo, Tn, Tprev, horas, quieta in ((8, 0, False, 0, 0, 0, 0, 0, 0, 0, 0, (0, 0), 0), (14, 17, False, 2, 0, 0, 0, 0, 0, 6e4, 7e4, (20, 14, 6), 600), (19, 17, True, 3, 2, 0, 5.5, 8, 0, 9e4, 7e4, (20, 14, 6), 1800), (25, 9, False, 6, 7, 4, 30, 12, 60, 1e6, 2e6, (90, 60, 95), 3600), (25, 17, True, 4, 9, 25, 3, 40, 0, 1e6, 2e6, (9, 60, 9), 9e4)):
+    e = estrella(1e5); e.z = z; e.estelar = set(TODOS) - {'mutacion_plus'}; e.D = 1 + L1['densidad_por_nivel'] * comp; e.F = S4.Fuego(); e.F.modo = 'enf' if enf else 'cal'; e.dig = dig; e.niv['criticalidad'] = crit
+    e.cuenta['implosiones'] = imp; e.gv = gig; e.gprev = antes; e.gx = gig; e.t = 1e5; e.halo = 1e5 + halo; e.Tn = Tn; e.Tprev = Tprev; e.neb = 30; orbitas(e, (1.0, 2 ** (2 / 3), 2 ** (4 / 3))[:len(horas)], horas); e.quieto = {p: 1e5 - quieta for p in e.xp}
+    caso = dict(z=z, compresiones=comp, enfria=enf, cifras=dig, criticalidad=crit, implosiones=imp, gigantes=gig, antes=antes, halo=halo, tVuelta=Tn, tAntes=Tprev, horas=horas, quieta=quieta, D=e.D,
+        canales={**canales(e), 'vid': sum(e.fuentes(pozo=False)[k].get('vid', 0.0) for k in ('gravedad', 'estelar'))}, vel=[e.vel(p) for p in e.xp])
+    neb = e.neb; S4.crecer_nebulosa(3600, enf); out['vivos'].append({**caso, 'crece': e.neb - neb})
 out['rebobinar'] = []
 for nivel, nodos, eco, anti in ((0, [], 1e6, 6), (3, [], 1e40, 20), (7, ['memoria'], 1e40, 6), (0, ['memoria'], 0, 6), (2, ['memoria'], 1e12, 5)):
     e = estrella(1e5); e.z = 21; e.niv['rebobinar'] = nivel; e.estelar = set(nodos); e.eco = eco; e.anti = anti; si = S4.rebobinar()

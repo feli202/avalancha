@@ -417,13 +417,16 @@ def siguiente_fuego(F):
     pend = [k for k in RF if k not in F.fuego]
     return min(pend, key=lambda k: (F.precio(k), list(RF).index(k))) if pend else None
 def guarda(F): n = siguiente_fuego(F); return F.precio(n) if n else 0
+LECHO_HASTA = 1e7  # log10 de Energia hasta donde se arman umbrales; sim_capa4.py lo sube
+def lecho_infinito():
+    """compresiones sin tope, con escalado propio"""
+    while S.COMP[-1] < LECHO_HASTA: S.COMP.append(COMP0[-1] * LIB['lecho_umbral_x'] ** (len(S.COMP) - len(COMP0) + 1))
 def comprar(F, P, marca):
     while True:  # nodos de fuego con Brasas: el nodo tiene que estar en nv4 en esta vuelta
         k = siguiente_fuego(F)
         if k is None or F.precio(k) > F.brasas or P.red[k] < 4: break
         F.brasas -= F.precio(k); F.fuego.add(k); F.logros(P); marca(f'fuego {k}')
-        if k == 'sedimentacion':  # Lecho infinito: compresiones sin tope, con escalado propio
-            while S.COMP[-1] < 1e7: S.COMP.append(COMP0[-1] * LIB['lecho_umbral_x'] ** (len(S.COMP) - len(COMP0) + 1))
+        if k == 'sedimentacion': lecho_infinito()
         if k == 'frio': F.logX = P.logX; F.esq = P.esq; F.escup = P.escup  # la Escarcha de esta vuelta queda eterna
     while F.tiene('estratos'):  # Horno y Optica con Vidrio, lo mas barato primero (Espejo y Lente, si alcanza lo otro)
         ops = [(costo_horno(F, k, F.horno[k]), 'h', k, 0, NEG) for k in HOR['mejoras']]
