@@ -146,14 +146,13 @@
     background: var(--hielo-hondo);
     /* El engaste: un aro de metal caliente alrededor del cristal. */
     box-shadow: 0 0 0 0.3rem var(--ce-2, #5a2a14);
-    filter: drop-shadow(0 0 0.6rem color-mix(in srgb, var(--c, transparent) 45%, transparent));
   }
   .gema-rel::after {
     content: ''; position: absolute; inset: 0; pointer-events: none;
     background: linear-gradient(155deg, rgb(255 255 255 / 0.28), transparent 32%), linear-gradient(transparent 65%, color-mix(in srgb, var(--c, #000) 30%, transparent)),
       radial-gradient(closest-side, transparent 86%, color-mix(in srgb, var(--br-7, #ff8c3c) 55%, transparent) 93%, color-mix(in srgb, var(--ce-2, #5a1e0a) 90%, transparent));
   }
-  .vacio .gema-rel { background: repeating-linear-gradient(135deg, var(--ce-1, #1b110d) 0 6px, var(--ce-1, #22160f) 6px 12px); filter: none; }
+  .vacio .gema-rel { background: repeating-linear-gradient(135deg, var(--ce-1, #1b110d) 0 6px, var(--ce-1, #22160f) 6px 12px); }
   .cara { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
   .emblema { position: absolute; inset: 0; display: grid; place-items: center; }
   .emblema :global(svg) { width: 42%; }

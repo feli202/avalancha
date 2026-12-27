@@ -227,6 +227,13 @@
 .gema.base:not([aria-disabled='true'], :disabled):is(:hover, :focus-visible) { border-color: var(--tinta); background: rgb(232 233 243 / 0.04); color: var(--tinta); }
 .gema.base:is([aria-disabled='true'], :disabled) { color: var(--apagado); background: none; }
 
+/* ---------- Deslizador (todo el juego): una línea de 1 px y un grano ---------- */
+/* Con :where para que cualquier pantalla lo cambie (la Capa 4 tiene el suyo en vacio.css). */
+:where(input[type='range']) { appearance: none; background: linear-gradient(currentColor, currentColor) center / 100% 1px no-repeat; color: var(--apagado); }
+:where(input[type='range'])::-webkit-slider-thumb { appearance: none; width: 0.75rem; height: 0.75rem; border: 0; border-radius: 0; background: var(--tinta); }
+:where(input[type='range'])::-moz-range-thumb { width: 0.75rem; height: 0.75rem; border: 0; border-radius: 0; background: var(--tinta); }
+:where(input[type='range']):focus-visible { outline: 2px solid var(--tinta); outline-offset: -0.5rem; }
+
 /* ---------- Pestañas ---------- */
 .pestanas-hielo {
   display: flex; flex-wrap: wrap; gap: 0 1.75rem; position: relative;

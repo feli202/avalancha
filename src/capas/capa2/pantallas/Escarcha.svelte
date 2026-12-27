@@ -318,7 +318,6 @@
   .eterna { display: grid; justify-items: center; gap: 0.05rem; padding: 0.35rem 0.75rem; text-align: center; background: color-mix(in srgb, var(--fr-9, #9fe3f5) 8%, transparent); clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%); }
   .eterna span { font-size: 0.75rem; color: var(--tenue); }
   .eterna b { font-size: 1.125rem; font-weight: 600; color: var(--escarcha); }
-  .romper.lista { box-shadow: 0 0 0.9rem color-mix(in srgb, var(--fr-9, #bfeaff) 55%, transparent); }
   .romper { --b: 1.1rem; display: grid; gap: 0.2rem; min-height: 3.5rem; padding-block: 0.65rem; font-size: 1rem; }
   .romper small { color: var(--hielo); }
   .romper[aria-disabled='true'] small { color: var(--apagado); }

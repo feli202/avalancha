@@ -276,7 +276,7 @@
     background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--fr-9, #9fe3f5) 30%, transparent), transparent) bottom / 100% 1px no-repeat;
   }
   /* El nombre y número del estrato elegido, con el color de su marco en la escena; al cambiar, aparece con un fundido corto. */
-  h2 { margin: 0; font-size: 1.5rem; font-weight: 500; color: var(--hielo); text-shadow: 0 0 14px color-mix(in srgb, var(--fr-9, #9fe3f5) 45%, transparent); animation: entrar 0.26s ease-out; }
+  h2 { margin: 0; font-size: 1.5rem; font-weight: 500; color: var(--hielo); animation: entrar 0.26s ease-out; }
   :global(.reducir-movimiento) h2 { animation: none; }
   .paso { --b: 0.55rem; width: 2.75rem; height: 2.75rem; padding: 0; font-size: 1.25rem; }
   dl { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 0; }
@@ -352,7 +352,6 @@
 
   /* Capa 3: la ficha del Horno, en brasa. Las 5 mejoras en una lista que scrollea sola si no entra. */
   h2.brasa, dd.brasa { color: var(--br-8, #ffb070); }
-  h2.brasa { text-shadow: 0 0 14px color-mix(in srgb, var(--br-7, #ff8c32) 50%, transparent); }
   ul.horno { display: grid; gap: 0.4rem; margin: 0; padding: 0; list-style: none; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
   .hm { --b: 0.9rem; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 0.6rem; width: 100%; min-height: 2.75rem; padding-block: 0.4rem; font: inherit; font-size: 0.875rem; text-align: left; }
   .hm b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -362,14 +361,14 @@
   .hm small { grid-column: 1 / span 2; font-size: 0.75rem; }
   /* La Óptica: el título como una veta de vidrio y cada pieza con su dibujo a la izquierda. */
   .optica { display: grid; gap: 0.1rem; margin-top: 0.35rem; padding-top: 0.5rem; border-top: 1px solid color-mix(in srgb, var(--ce-9, #ffd59a) 25%, transparent); }
-  .optica h3 { margin: 0; font-size: 0.9375rem; font-weight: 600; color: var(--ce-9, #ffd59a); text-shadow: 0 0 10px color-mix(in srgb, var(--br-8, #ffc46b) 45%, transparent); }
+  .optica h3 { margin: 0; font-size: 0.9375rem; font-weight: 600; color: var(--ce-9, #ffd59a); }
   .optica small { font-size: 0.75rem; color: var(--tenue); }
   .op { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; }
   .op :global(.pieza) { grid-row: 1 / span 3; }
   .op small { grid-column: 2 / span 2; }
   .op .costo { color: var(--ce-9, #ffd59a); }
   .op .donde { color: var(--ce-9, #ffd59a); }
-  .cerrada .op { display: grid; column-gap: 0.6rem; min-height: 2.75rem; padding: 0.4rem 0.9rem; border: 1px dashed color-mix(in srgb, var(--ce-9, #ffd59a) 18%, transparent); border-radius: 0.5rem; font-size: 0.875rem; color: var(--apagado); }
+  .cerrada .op { display: grid; column-gap: 0.6rem; min-height: 2.75rem; padding: 0.4rem 0.9rem; border: 1px dashed color-mix(in srgb, var(--ce-9, #ffd59a) 18%, transparent); font-size: 0.875rem; color: var(--apagado); }
 
   /* Ventanas bajas: la ficha se aprieta. */
   @media (max-height: 800px) and (min-width: 761px) {

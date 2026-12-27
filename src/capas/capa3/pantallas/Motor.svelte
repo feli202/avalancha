@@ -598,10 +598,9 @@
   .temp { grid-area: tmp; display: grid; align-content: end; }
   .rot { font-size: 0.8125rem; color: var(--ceniza); letter-spacing: 0.02em; }
   .k {
-    font-size: clamp(2.25rem, 4vw, 3.25rem); font-weight: 600; line-height: 1; letter-spacing: -0.03em;
-    background: linear-gradient(var(--ce-10, #fff3d6), var(--br-8, #ffb067) 55%, var(--br-6, #ff6a2a)); background-clip: text; color: transparent;
+    font-size: clamp(2.25rem, 4vw, 3.25rem); font-weight: 600; line-height: 1; letter-spacing: -0.03em; color: var(--br-8, #ffb067);
   }
-  .max { margin-top: 0.3rem; font-size: 0.75rem; color: var(--br-8, #ffb27a); }
+  .max { margin-top: 0.3rem; font-size: 0.8125rem; color: var(--br-8, #ffb27a); }
   .monedas { grid-area: mon; display: flex; gap: 1.5rem; justify-content: end; align-items: end; padding-top: 1.5rem; }
   .brasas { display: grid; justify-items: end; }
   .vidrio .num { color: var(--ce-9, #ffd59a); }
@@ -709,7 +708,7 @@
   .regla.diez { stroke: var(--c4-media); stroke-width: 2.8; stroke-dasharray: 0.16 9.84; stroke-dashoffset: 0.08; }
   :global(:root.cielo) {
     & .motor { background: radial-gradient(38% 52% at 50% 52%, color-mix(in srgb, var(--br-5) 13%, transparent), transparent 72%), var(--fondo); }
-    & .motor .k { background: none; color: var(--c4-estrella); }
+    & .motor .k { color: var(--c4-estrella); }
     & .motor .placa-hierro::before { width: 0.75rem; height: 1px; border-radius: 0; background: var(--c4-linea); box-shadow: none; }
     & .motor .halo { display: none; }
     & .motor .surco { stroke: rgb(0 0 0 / 0.6); stroke-width: 5; }
@@ -735,7 +734,7 @@
   .lupa .aumento { fill: none; stroke: var(--c); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
   .lupa .vidrio { stroke: var(--br-7, #c79a5c); stroke-width: 1.3; }
   .lupa .brillo { fill: none; stroke: var(--ce-10, #fffdf4); stroke-width: 1; stroke-linecap: round; opacity: 0.8; }
-  .lupa:hover .vidrio, .lupa:focus-visible .vidrio, .lupa.llevando .vidrio { stroke: var(--ce-9, #ffd59a); filter: drop-shadow(0 0 3px color-mix(in srgb, var(--br-8, #ffc46b) 70%, transparent)); }
+  .lupa:hover .vidrio, .lupa:focus-visible .vidrio, .lupa.llevando .vidrio { stroke: var(--ce-9, #ffd59a); }
   .lupa:focus-visible .toque { stroke: var(--ce-9, #ffd9b0); stroke-width: 0.8; stroke-dasharray: 2 2; }
   .con-lupa { display: inline-flex; vertical-align: -0.3rem; margin-left: 0.3rem; }
   .con-lupa :global(.pieza) { width: 1.1rem; height: 1.1rem; }
@@ -759,15 +758,14 @@
 
   .vistas { grid-area: der; align-self: start; position: relative; z-index: 1; /* encima de la tarjeta, que comparte el área y la tapaba */ display: flex; border-bottom: 1px solid color-mix(in srgb, var(--ce-9, #ffdcbe) 12%, transparent); }
   .vistas button {
-    flex: 1; min-height: 2.75rem; padding: 0 0.5rem; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px;
+    flex: 1 1 auto; min-height: 2.75rem; padding: 0 0.25rem; border: 0; white-space: nowrap; border-bottom: 2px solid transparent; margin-bottom: -1px;
     background: none; color: var(--ceniza); font: inherit; font-size: 0.875rem; cursor: var(--mano, pointer);
   }
   .vistas [aria-selected='true'] { color: var(--ce-9, #ffd9b0); border-bottom-color: var(--brasa); }
   .vistas button:focus-visible { outline: 2px solid var(--ce-9, #ffd9b0); outline-offset: -2px; }
 
   /* El reparto: sin tarjeta. Una columna de piedra a la derecha, filas separadas por una línea fina. */
-  /* safe: con los 5 sectores (etapa 4) no se sale hacia arriba sobre las monedas; si no entra, scrollea su caja */
-  .reparto { display: grid; align-content: safe center; gap: 0.75rem; min-height: 0; overflow-y: auto; }
+  .reparto { display: grid; align-content: start; gap: 0.75rem; min-height: 0; overflow-y: auto; }
   .reparto p { margin: 0; }
   .reparto header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
   /* PC: la pestaña ya lo nombra; el título queda para los lectores de pantalla (en el celular se ve, no hay pestañas). */

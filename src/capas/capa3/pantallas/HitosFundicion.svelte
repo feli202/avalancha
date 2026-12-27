@@ -60,7 +60,7 @@
   .barra i { position: relative; display: block; height: 3px; background: rgb(255 255 255 / 0.08); }
   .barra i::after {
     content: ''; position: absolute; inset: 0 auto 0 0; width: calc(var(--p) * 100%); min-width: 3px;
-    background: linear-gradient(to right, var(--br-2, #6e1206), var(--br-6, #ff5a1f) 60%, var(--br-9, #ffd08a)); box-shadow: 0 0 6px var(--br-6, #ff5a1f); transition: width 0.6s ease-out;
+    background: linear-gradient(to right, var(--br-2, #6e1206), var(--br-6, #ff5a1f) 60%, var(--br-9, #ffd08a)); transition: width 0.6s ease-out;
   }
   .barra span { font-size: 0.75rem; color: var(--ceniza); }
 
@@ -70,7 +70,7 @@
   /* El tramo del riel que baja de cada peldaño al siguiente: encendido hasta donde se llegó. */
   li::before, li::after { content: ''; position: absolute; left: calc(1.375rem - 1px); top: calc(50% + 0.9rem); width: 2px; height: calc(100% - 1.8rem); }
   li::before { background: color-mix(in srgb, var(--ce-9, #ffdcbe) 10%, transparent); }
-  li::after { height: calc((100% - 1.8rem) * var(--p)); background: linear-gradient(var(--br-8, #ffb067), var(--br-6, #ff5a1f)); box-shadow: 0 0 4px var(--br-6, #ff5a1f); transition: height 0.6s ease-out; }
+  li::after { height: calc((100% - 1.8rem) * var(--p)); background: linear-gradient(var(--br-8, #ffb067), var(--br-6, #ff5a1f)); transition: height 0.6s ease-out; }
   li:last-child::before, li:last-child::after { display: none; }
   .peldano {
     display: grid; place-items: center; width: 2.75rem; height: 1.8rem; font-size: 0.8125rem; font-weight: 600;
