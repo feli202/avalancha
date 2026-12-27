@@ -38,3 +38,6 @@ capturas/pedido/
 
 # graphify: el caché no se sube; el resto de graphify-out/ sí
 graphify-out/cache/
+
+# Pulido final: capturas de trabajo (se rehacen con scripts/capturas-pulido.mjs)
+capturas/pulido/
