@@ -25,6 +25,8 @@ Diseño en `docs/capa4/` (mapa en `docs/INDICE.md`). Un prompt por conversación
 
 ## Estado (2026-12-24)
 
+**2026-12-27, pulido final (rama `pulido-final`, sin push), EN PAUSA por límite de uso:** línea de base lista (sims 1–4 en `refactor/baseline/`, 1–3 iguales). Los 7 frentes quedaron recién empezados en `pulido/1-…` a `pulido/7-…` (worktrees `.claude/worktrees/p1` a `p7`), con WIP sin probar y nada integrado. Para seguir: `refactor/pulido/COMUN.md` (reglas, zonas y hallazgos).
+
 **2026-12-27, Capa 4: revisión visual y capturas, 13B (misma rama, sin push, esperando OK):**
 - **Arreglado:** en 360×640 se pisaban textos en casi todas las pantallas de la capa; ahora tienen su propio acomodo (`docs/capa4/arte.md`, "Celular bajo"). En la Constelación, el botón Encender quedaba debajo de la barra. Menores en 390, 432×768 y 1280×720 (rótulos, precios cortados, la nota de las familias debajo del Boro) y deslizadores y casillas del navegador cambiados por los de la capa.
 - **Capturas:** `marketing/itch/capa4/`: 4 de PC en español y 4 en inglés, 3 de celular y el GIF de un Colapso (6,8 s). Scripts nuevos: `scripts/revisar-capa4.mjs` y `scripts/capturas-itch-capa4.mjs`.

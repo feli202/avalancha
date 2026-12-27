@@ -1,0 +1,58 @@
+Capa 4, bot normal: Supernova a las 18:29, 61 Colapsos, Masa total 3.053e+08, 6 cifras, Radianes 4.165e+06, 1:30 h en el Vacio
+  118 gigantes, 11 de ellas adentro del Vacio, 18 implosiones, 34 rebobinadas, 18 nubes oscuras (nivel 2.55)
+  Hito                                              Objetivo    Sim     Dif
+  Hidrogeno                                             0:20   0:04   -0:16  ok
+  Helio                                                 1:00   0:42   -0:18  ok
+  Primer Colapso (5.778 K)                              3:00   2:43   -0:17  ok
+  Litio (Planetas)                                 3:00-4:00   2:43   -0:17  ok
+  Neon                                             5:30-6:00   5:42   +0:00  ok
+  Vuelta 5                                              6:30   6:00   -0:30  ok
+  Sodio (Vacio)                                         6:30   6:30   -0:00  ok
+  3,1: Espiral                                          7:00   6:40   -0:20  ok
+  Magnesio (resonancias)                           7:00-8:00   6:56   -0:04  ok
+  3,14: Hexagonal                                 7:00-10:00   7:10   +0:00  ok
+  Cloro (tiempo guardado)                         9:00-10:00   9:37   +0:00  ok
+  3,141: Diagonal                                10:00-12:00  11:06   +0:00  ok
+  Potasio (Criticalidad)                         10:00-12:00  11:12   +0:00  ok
+  Calcio (Cometa)                                11:00-12:00  12:04   +0:04  ok
+  Escandio (Antiarena)                           12:00-13:00  12:53   +0:00  ok
+  Vanadio (Materia oscura)                       13:00-15:00  14:01   +0:00  ok
+  3,1415: Radial                                 12:00-15:00  11:56   -0:04  ok
+  Cromo (Colapso automatico)                     15:00-16:30  15:29   +0:00  ok
+  Manganeso (Expansion)                          16:00-18:00  16:42   +0:00  ok
+  Hierro: Supernova                              18:00-20:00  18:29   +0:00  ok
+  en rango: 20/20
+  huecos mas largos sin nada nuevo: 38 min (desde 0:04), 37 min (desde 4:39), 37 min (desde 17:53), 35 min (desde 3:36), 34 min (desde 0:42)
+  desglose Nucleo: la que mas pesa desde el Vacio, geometria 30% (7:16)  ok
+      2:43 C1   x1.18     gravedad 100%
+      8:11 C9   x17.2     geometria 28% pozo 15% planetas 14% gravedad 14% radianes 10% nebulosa 9% resonancias 6% estelar 5%
+     11:23 C17  x179      geometria 24% planetas 16% gravedad 12% pozo 11% nebulosa 10% estelar 9% radianes 8% luz 7% resonancias 4%
+     14:22 C25  x1.97e+03 geometria 22% planetas 18% gravedad 11% estelar 10% pozo 9% nebulosa 9% radianes 8% luz 8% resonancias 5%
+     15:47 C33  x3.67e+03 geometria 21% planetas 19% gravedad 11% estelar 10% pozo 10% nebulosa 9% luz 8% radianes 7% resonancias 5%
+     16:53 C41  x7.4e+03  planetas 21% geometria 19% gravedad 10% pozo 10% estelar 10% nebulosa 9% luz 8% radianes 7% resonancias 5% expansion 1%
+     17:42 C49  x1.71e+04 planetas 20% geometria 18% estelar 12% gravedad 10% pozo 9% nebulosa 8% radianes 8% luz 7% resonancias 5% expansion 3%
+     18:08 C57  x1.69e+04 planetas 20% geometria 18% gravedad 10% estelar 10% pozo 9% nebulosa 8% luz 8% radianes 8% resonancias 5% expansion 3%
+  desglose Fusion: la que mas pesa desde el Vacio, planetas 33% (10:32)  ok
+      3:48 C2   x1.36     planetas 100%
+      8:27 C10  x75.9     planetas 26% resonancias 21% radianes 19% geometria 13% estelar 11% pozo 10%
+     11:39 C18  x520      planetas 30% radianes 21% resonancias 15% geometria 14% estelar 11% pozo 10%
+     14:34 C26  x8.02e+03 planetas 29% resonancias 22% radianes 20% geometria 13% estelar 8% pozo 8%
+     15:57 C34  x1.31e+04 planetas 30% resonancias 22% radianes 19% geometria 13% pozo 8% estelar 8%
+     16:58 C42  x2.44e+04 planetas 31% resonancias 22% radianes 19% geometria 12% pozo 9% estelar 8%
+     17:45 C50  x3.49e+04 planetas 31% radianes 22% resonancias 21% geometria 12% pozo 9% estelar 5%
+     18:13 C58  x7.08e+04 planetas 29% radianes 20% resonancias 20% geometria 11% estelar 11% pozo 8%
+  desglose Arena: peor 38% (16:36)  ok
+      2:43 C1   Arena: cauce 24% colores 21% escarcha 16% eco 14% cascada 9% presion 9% mutaciones 6% anillos 1%
+      7:45 C8   Arena: cauce 28% colores 26% escarcha 16% cascada 11% eco 10% mutaciones 5% presion 3% anillos 1%
+     10:32 C15  Arena: cauce 34% colores 22% escarcha 12% mutaciones 9% cascada 9% eco 7% presion 5% anillos 1%
+     13:16 C22  Arena: cauce 36% colores 21% escarcha 13% mutaciones 11% cascada 9% eco 8% presion 2% anillos 1%
+     15:08 C29  Arena: cauce 36% colores 21% mutaciones 11% escarcha 10% cascada 9% eco 7% presion 4% anillos 1%
+     16:12 C36  Arena: cauce 36% colores 19% escarcha 12% mutaciones 11% cascada 9% eco 7% presion 5% anillos 1%
+     17:03 C43  Arena: cauce 34% colores 20% eco 12% mutaciones 11% escarcha 10% cascada 10% presion 2% anillos 1%
+     17:45 C50  Arena: cauce 33% colores 21% eco 13% mutaciones 12% cascada 9% escarcha 7% presion 6% anillos 1%
+     18:08 C57  Arena: cauce 33% colores 19% eco 12% mutaciones 11% escarcha 9% cascada 9% presion 6% anillos 1%
+  bot sin_vacio    Supernova    27:58  x1.51  (>= x1,4)  ok
+  bot sin_orbitas  Supernova    30:10  x1.63  (>= x1,4)  ok
+  bot bucle        Supernova  > 22:00  x1.19  (no menos de x0,91)  ok
+  bot acumula      Supernova  > 22:00  x1.19  (no menos de x0,91)  ok
+  bot implota      Supernova    18:16  x0.99  (no menos de x0,91)  ok
