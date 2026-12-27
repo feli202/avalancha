@@ -456,9 +456,9 @@
     "semantic_hash": ""
   },
   "src/ui/Capas.svelte": {
-    "mtime": 1798149170.4611132,
-    "seen": 1798155006.2923977,
-    "ast_hash": "0179e924484f023d01f1f55b92168eff",
+    "mtime": 1798403771.6155891,
+    "seen": 1798403785.9074793,
+    "ast_hash": "dbf4fe2193dddcb6e75f6c8b70a0c0f4",
     "semantic_hash": ""
   },
   "src/ui/ComoFunciona.svelte": {
@@ -1260,9 +1260,9 @@
     "semantic_hash": ""
   },
   "PROGRESO.md": {
-    "mtime": 1798400532.935528,
-    "seen": 1798400900.0868678,
-    "ast_hash": "2a914a4f44a669291a824e549bec6acc",
+    "mtime": 1798403751.8518066,
+    "seen": 1798403785.9074793,
+    "ast_hash": "8f4d0127a57706005732b8d541c39ec6",
     "semantic_hash": ""
   },
   "README.md": {
