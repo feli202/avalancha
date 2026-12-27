@@ -40,6 +40,20 @@ const tintas = (T: number, k: number) => new Float32Array(CALOR.flatMap((c, h) =
 export const luz = (T: number) => new Float32Array(lineal(cuerpoNegro(T)))
 /** Segundos entre dos ondas que salen del centro; la misma onda sigue por el pozo (pozo.ts). */
 export const ONDA_S = 9
+/** WCAG 2.3.1, nunca más de 3 destellos por segundo (scripts/medir-destellos-capa4.mjs): en una pila viva cada celda va hacia su altura nueva con esta
+ *  constante de tiempo, como en la Arena (pilaVisual.ts, FUNDIDO_CELDA_CALMA_S). Va siempre, también sin "Reducir destellos". */
+const FUNDIDO_S = 0.25
+/** Acerca `va` a `meta` según los segundos que pasaron; en el lugar. Devuelve si todavía le falta (menos de medio nivel de 255 es llegar). */
+export function fundir(va: Float32Array, meta: Uint8Array, seg: number) {
+  const k = 1 - Math.exp(-seg / FUNDIDO_S)
+  let falta = false
+  for (let i = 0; i < va.length; i++) {
+    const d = meta[i] - va[i]
+    if (Math.abs(d) < 0.5) va[i] = meta[i]
+    else { va[i] += d * k; falta = true }
+  }
+  return falta
+}
 
 const FRAG = COMUN + UBICAR + `
 uniform sampler2D u_pila;   // RGBA8: a qué altura pertenece la celda (0, 1, 2 y 3 granos). Sus mipmaps son el resplandor
@@ -145,36 +159,50 @@ export async function fotoEstrella(T: number, geo: Geometria, lado: number) {
 }
 
 export const SHADERS_ESTRELLA: [string, string] = [PANTALLA, FRAG]
+/** Las celdas a medio lado `m` del centro, en `px` (RGBA): 255 en el canal de su altura. */
+function capas(f: Foto, m: number, px: Uint8Array<ArrayBuffer>) {
+  for (let y = -m, o = 0; y <= m; y++) for (let x = -m, i = (C + y) * LADO + C - m; x <= m; x++, i++, o += 4) {
+    const v = f.celdas[f.geo === 'radial' ? duena(i) : i]
+    if (v) px[o + v - 1] = 255
+  }
+  return px
+}
 export function crearEstrella(gl: WebGL2RenderingContext) {
   const { prog, u } = programa(gl, ...SHADERS_ESTRELLA)
   const tex = gl.createTexture()
-  let foto: Foto | undefined, T = 0
+  let foto: Foto | undefined, T = 0, antes = 0, va: Float32Array | null = null, fundiendo = false, meta = new Uint8Array(0)
   return (e: Pose, _w: number, h: number, dpr: number, t: number) => {
     if (!e.foto) return
     gl.useProgram(prog)
     gl.activeTexture(gl.TEXTURE0)
     gl.bindTexture(gl.TEXTURE_2D, tex)
-    if (foto !== e.foto) {
+    const nueva = foto !== e.foto, seg = t - antes
+    antes = t
+    if (nueva) {
       // Una pila viva sube solo su cuadrado; las demás, la grilla entera (la primera vez, siempre).
       const sola = foto?.vivas === e.foto.vivas && e.foto.vivas, m = sola || C, lado = 2 * m + 1, px = new Uint8Array(lado * lado * 4)
+      if (!sola) va = null
+      else va ??= Float32Array.from(capas(foto!, m, px.slice())) // la primera del cuadrado se funde desde lo que se ve: la foto anterior
       foto = e.foto
-      for (let y = -m, o = 0; y <= m; y++) for (let x = -m, i = (C + y) * LADO + C - m; x <= m; x++, i++, o += 4) {
-        const v = foto.celdas[foto.geo === 'radial' ? duena(i) : i]
-        if (v) px[o + v - 1] = 255
-      }
-      if (sola) gl.texSubImage2D(gl.TEXTURE_2D, 0, C - m, C - m, lado, lado, gl.RGBA, gl.UNSIGNED_BYTE, px)
-      else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, LADO, LADO, 0, gl.RGBA, gl.UNSIGNED_BYTE, px)
+      meta = capas(foto, m, px)
+      if (!sola) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, LADO, LADO, 0, gl.RGBA, gl.UNSIGNED_BYTE, meta)
       gl.uniform1i(u.u_geo, U_GEO[foto.geo])
-      gl.generateMipmap(gl.TEXTURE_2D)
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR)
       for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE)
     }
+    if (va && (nueva || fundiendo)) {
+      // Con el reloj quieto (Reducir movimiento y ahorro) entra de golpe: a 4 cuadros por segundo no puede pasar de 2 destellos.
+      const m = e.foto.vivas!, lado = 2 * m + 1
+      fundiendo = fundir(va, meta, seg > 0 ? seg : Infinity)
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, C - m, C - m, lado, lado, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(va))
+      gl.generateMipmap(gl.TEXTURE_2D)
+    } else if (nueva) gl.generateMipmap(gl.TEXTURE_2D)
     if (T !== e.T) {
       T = e.T
       gl.uniform3fv(u.u_tinta, tintas(T, 1)); gl.uniform3fv(u.u_limbo, tintas(T, 0.8)); gl.uniform3fv(u.u_luz, luz(T))
     }
     gl.uniform2f(u.u_centro, e.x * dpr, h - e.y * dpr)
-    gl.uniform1f(u.u_R, e.R * dpr); gl.uniform1f(u.u_celdas, foto.radio); gl.uniform1f(u.u_dpr, dpr); gl.uniform1f(u.u_t, t)
+    gl.uniform1f(u.u_R, e.R * dpr); gl.uniform1f(u.u_celdas, e.foto.radio); gl.uniform1f(u.u_dpr, dpr); gl.uniform1f(u.u_t, t)
     const alcance = e.alcance ?? 4.2
     gl.uniform1f(u.u_alcance, alcance); gl.uniform1f(u.u_corona, e.corona); gl.uniform1f(u.u_esfera, e.esfera);
     // Solo el recuadro al que llega la luz.

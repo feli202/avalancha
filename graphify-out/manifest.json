@@ -1260,9 +1260,9 @@
     "semantic_hash": ""
   },
   "PROGRESO.md": {
-    "mtime": 1798300526.156463,
-    "seen": 1798300548.9871044,
-    "ast_hash": "82a38268db18103cb035cc135b9aee88",
+    "mtime": 1798398061.8708482,
+    "seen": 1798398081.6432133,
+    "ast_hash": "5ab30ab8cbc6be9b2e9f15da4dc335d7",
     "semantic_hash": ""
   },
   "README.md": {
@@ -1572,8 +1572,8 @@
     "semantic_hash": ""
   },
   "src/capas/capa1/render/pilaVisual.ts": {
-    "mtime": 1798139848.9488559,
-    "seen": 1798141036.665925,
+    "mtime": 1798397944.0739446,
+    "seen": 1798398081.6412141,
     "ast_hash": "bed70e472bcd5a8da83007ac36cf9b1e",
     "semantic_hash": ""
   },
@@ -2316,9 +2316,9 @@
     "semantic_hash": ""
   },
   "src/capas/capa4/render/estrella.ts": {
-    "mtime": 1798149170.4551017,
-    "seen": 1798155006.2923977,
-    "ast_hash": "ece92ac86e8d3aefa6c1215d1a475836",
+    "mtime": 1798397503.1428494,
+    "seen": 1798398081.642214,
+    "ast_hash": "156874f637e77f1024c20d607e161333",
     "semantic_hash": ""
   },
   "src/capas/capa4/render/tokens.ts": {
@@ -2334,9 +2334,9 @@
     "semantic_hash": ""
   },
   "docs/capa4/arte.md": {
-    "mtime": 1798140876.4442208,
-    "seen": 1798141036.6675286,
-    "ast_hash": "4bb53c3ecfac2f1fcb4327e01af2c950",
+    "mtime": 1798398061.850706,
+    "seen": 1798398081.6432133,
+    "ast_hash": "5a0f721425c0444abddeaa39d3e622ca",
     "semantic_hash": ""
   },
   "src/capas/capa4/lamina/index.html": {
@@ -2778,9 +2778,9 @@
     "semantic_hash": ""
   },
   "src/capas/capa4/pantallas/Criticalidad.svelte": {
-    "mtime": 1798149483.770061,
-    "seen": 1798155006.2923977,
-    "ast_hash": "48f9a647000a655f83ef6e9372d5021e",
+    "mtime": 1798398100.9425619,
+    "seen": 1798398114.2693312,
+    "ast_hash": "c5025d6c3168cc54fe0ed00f40413838",
     "semantic_hash": ""
   },
   "src/capas/capa4/pantallas/MejorasMasa.svelte": {
@@ -2934,9 +2934,21 @@
     "semantic_hash": ""
   },
   "tests/capa4_guardado.test.ts": {
-    "mtime": 1798298471.0926492,
-    "seen": 1798300548.9861045,
-    "ast_hash": "2a36ac52349b1d97e9dbf5643346c688",
+    "mtime": 1798397551.12007,
+    "seen": 1798398081.642214,
+    "ast_hash": "b2d051d25d47492e4476c573702ffc4d",
+    "semantic_hash": ""
+  },
+  "scripts/medir-destellos-capa4.mjs": {
+    "mtime": 1798397353.0669918,
+    "seen": 1798398081.6412141,
+    "ast_hash": "d51aef6c24b179873095836550d1532f",
+    "semantic_hash": ""
+  },
+  "tests/capa4_destellos.test.ts": {
+    "mtime": 1798397551.182329,
+    "seen": 1798398081.642214,
+    "ast_hash": "76a54c3363713bc4d5ca61ee02c6a146",
     "semantic_hash": ""
   },
   "package-lock.json": {

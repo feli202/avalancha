@@ -25,6 +25,12 @@ Diseño en `docs/capa4/` (mapa en `docs/INDICE.md`). Un prompt por conversación
 
 ## Estado (2026-12-24)
 
+**2026-12-27, Capa 4: segunda pasada de la auditoría 13A (misma rama, sin commit ni push, esperando OK):**
+- **Arreglado, grave:** la pila de la Expansión parpadeaba 10 veces por segundo mientras se llenaba (WCAG: máximo 3). Ahora se funde y da 0,5; Vacío y Antiarena, 0. Medidor nuevo `scripts/medir-destellos-capa4.mjs`; detalle en `docs/capa4/arte.md`.
+- **Arreglado, medio:** en ahorro (celular) el Sismógrafo de Criticalidad tardaba hasta 40 s en aparecer.
+- **Tests nuevos:** destellos de la pila viva, y una partida beta con la forma exacta de las 8 etapas anteriores.
+- **Queda, leve:** la primera entrada a la Arena con la geometría espiral mide entre 1 y 5,5 (celdas de 1,5 px, que WCAG no cuenta); la Supernova hace su fundido con "Reducir movimiento", no con "Reducir destellos" como dice la doc; en 390 px se corta "Por las gigantes" en Criticalidad y un botón pisa "Espiral" en el Vacío. Batería y fps en celular real, sin medir.
+
 **2026-12-26, Capa 4: auditoría 13A (rama `felipe/capa4-colapso`, sin push, esperando OK):**
 - **Arreglado, grave:** un guardado editado con un contador de gigantes o de nubes enorme colgaba la pestaña para siempre. Se recorta al cargar.
 - **Arreglado, menor:** la lógica dejaba colapsar adentro del Vacío (en pantalla no se llega).

@@ -56,7 +56,7 @@
     }
     const cuadro = (ms: number) => {
       id = requestAnimationFrame(cuadro)
-      if (ms - antes < (quieto() ? 240 : 31)) return
+      if (ms - antes < (quieto() && sismo.total >= PREVIAS ? 240 : 31)) return // el conteo inicial, siempre rápido: a 4 cuadros por segundo tarda hasta 40 s
       const dt = Math.min(0.25, (ms - antes) / 1000)
       antes = ms
       const fin = performance.now() + 7
