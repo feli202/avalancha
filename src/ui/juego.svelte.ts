@@ -101,8 +101,10 @@ class Juego {
   sistema = $state<'colapso' | 'elementos' | 'planetas' | 'vacio' | 'espacio' | 'criticalidad' | 'antiarena' | 'oscura' | 'expansion'>('colapso')
   /** La cinemática que corre (Pila.svelte la dibuja): la del primer Infinito, la del fin de la Capa 2, la Fundición o la Ignición (Capa 3). */
   cinematica = $state<'' | 'infinito' | 'fin' | 'fundicion' | 'ignicion' | 'vacio' | 'colapso' | 'supernova'>('')
-  /** Lo que duran las de la Capa 4 (las dibuja Colapso.svelte): CORTA_MS sin movimiento. */
+  /** Lo que dura la que corre (en las de la Capa 4, CORTA_MS sin movimiento). */
   cineMs = 0
+  /** La que corre ya se vio entera o empezada: se puede saltear (Cinematica.svelte). */
+  cineSaltable = $state(false)
   /** El Infinito automático eligió una reliquia por primera vez con la regla por defecto: la nota con "Configurar" (App.svelte). */
   notaReliquia = $state.raw<{ tipo: string } | null>(null)
   /** "Configurar" de esa nota: Automatización abre en la regla de las reliquias. */
@@ -453,16 +455,46 @@ export function abandonarDefectoYa() {
   guardarYa()
 }
 
+/** Las que se pueden volver a ver y las partidas de antes de `vistos.cine_*` ya vieron. */
+const YA_VISTA: Partial<Record<typeof juego.cinematica, (s: State) => boolean>> = {
+  infinito: () => !!juego.vistos.cristales,
+  fundicion: (s) => s.fuego.fundiciones > 0 || s.estrella.encendida,
+  colapso: (s) => s.estrella.colapsos > 0,
+}
+let terminar: (() => void) | null = null
+/** Corre una cinemática: `cobrar` pasa una sola vez, a los `cobraEn` ms o al saltearla. Si se cierra la página antes de
+ * cobrar, no pasó nada. La primera vez se ve entera. */
+function rodar(c: typeof juego.cinematica, ms: number, cobrar: () => void, cobraEn = ms) {
+  let cobrado = false
+  const una = () => { if (!cobrado) { cobrado = true; cobrar() } }
+  const fin = () => {
+    clearTimeout(aCobrar); clearTimeout(aFin)
+    terminar = null
+    una()
+    juego.cinematica = ''
+  }
+  juego.cineMs = ms
+  juego.cineSaltable = !!juego.vistos[`cine_${c}`] || !!YA_VISTA[c]?.(juego.s)
+  juego.vistos = { ...juego.vistos, [`cine_${c}`]: true }
+  juego.cinematica = c
+  terminar = fin
+  const aCobrar = setTimeout(una, cobraEn), aFin = setTimeout(fin, ms)
+}
+/** Termina ya la cinemática que corre, como si se hubiera visto entera. Devuelve si había una que se pudiera saltear. */
+export function saltarCinematica(): boolean {
+  if (!terminar || !juego.cineSaltable) return false
+  terminar()
+  return true
+}
+
 /** SPEC_CAPA1 §11: el primer Infinito llega solo, con su cinemática; al terminar se cobra y se pasa a Cristalización.
  * Si se cierra la página antes, el estado sigue esperando el Infinito y la cinemática se repite al volver. */
 export const CINEMATICA_MS = 3200
 function primerInfinito() {
-  juego.cinematica = 'infinito'
-  setTimeout(() => {
+  rodar('infinito', CINEMATICA_MS, () => {
     infinitoYa()
     juego.capa = 'cristalizacion'
-    juego.cinematica = ''
-  }, CINEMATICA_MS)
+  })
 }
 
 /** SPEC_CAPA1 §1, C13: con 1e308 Cristales totales la pila se cristaliza entera y se agrieta (Pila.svelte); después, la
@@ -470,13 +502,11 @@ function primerInfinito() {
 export const FIN_CAPA_MS = 6400
 function finDeCapa() {
   juego.capa = 'arena'
-  juego.cinematica = 'fin'
-  setTimeout(() => {
+  rodar('fin', FIN_CAPA_MS, () => {
     juego.vistos = { ...juego.vistos, capa3: true }
     juego.capa = 'arena' // no hay pantalla de la Fundición: el botón está en la Arena
-    juego.cinematica = ''
     guardarYa()
-  }, FIN_CAPA_MS)
+  })
 }
 
 /** Capa 3 (beta): la pila se derrite (Pila.svelte) y al final se funde; si se cierra la página antes, no pasó nada. */
@@ -492,13 +522,11 @@ export function fundirYa() {
     if (juego.resumenFundicion) juego.resumenFundicion = { ...juego.resumenFundicion, imagen: b }
   }).catch((e) => console.warn(e))
   juego.capa = 'arena'
-  juego.cinematica = 'fundicion'
-  setTimeout(() => {
+  rodar('fundicion', FUNDICION_MS, () => {
     previo = juego.s = fundir(juego.s)
-    juego.cinematica = ''
     if (primera) juego.resumenFundicion = { filas, imagen }
     guardarYa()
-  }, FUNDICION_MS)
+  })
 }
 
 /** Capa 3 (beta), fase 10: a 5.778 K la pila se vuelve plasma (Pila.svelte), corte a negro con "Capa 4 próximamente" (App.svelte)
@@ -506,13 +534,11 @@ export function fundirYa() {
 export const IGNICION_MS = 10_000
 function ignicionYa() {
   juego.capa = 'arena'
-  juego.cinematica = 'ignicion'
-  setTimeout(() => {
+  rodar('ignicion', IGNICION_MS, () => {
     juego.vistos = { ...juego.vistos, capa4: true }
     juego.capa = 'capa4'
-    juego.cinematica = ''
     guardarYa()
-  }, IGNICION_MS)
+  })
 }
 
 /** Capa 4 (beta): la entrada y el Colapso. Las dibuja la pantalla del Colapso (capas/capa4/pantallas/Colapso.svelte). */
@@ -528,33 +554,27 @@ export function entrarCapa4Ya(): boolean {
   previo = juego.s = s
   juego.saltos++ // la pila de pantalla arranca de cero, sin los granos de la última Compresión
   juego.guias = []; juego.aviso = null // lo que quedaba por mostrar era de la partida de antes
-  juego.cineMs = ajustes.reducirDestellos ? CORTA_MS : VACIO_MS
   juego.sistema = 'colapso' // la pantalla que dibuja la cinemática
-  juego.cinematica = 'vacio'
-  setTimeout(() => (juego.cinematica = ''), juego.cineMs)
+  rodar('vacio', ajustes.reducirDestellos ? CORTA_MS : VACIO_MS, () => {}) // ya se entró: no queda nada por cobrar
   guardarYa()
   return true
 }
 /** El Colapso se cobra a mitad de la animación, con la estrella ya encogida; si se cierra la página antes, no pasó nada. */
 export function colapsarYa() {
   if (!puedeColapsar(juego.s) || juego.cinematica) return
-  juego.cineMs = quieto() ? CORTA_MS : COLAPSO_MS
-  juego.cinematica = 'colapso'
-  setTimeout(() => { previo = juego.s = colapsar(juego.s); juego.saltos++; guardarYa() }, juego.cineMs / 2)
-  setTimeout(() => (juego.cinematica = ''), juego.cineMs)
+  const ms = quieto() ? CORTA_MS : COLAPSO_MS
+  rodar('colapso', ms, () => { previo = juego.s = colapsar(juego.s); juego.saltos++; guardarYa() }, ms / 2)
 }
 
 /** El Hierro: la Supernova (capas/capa4/pantallas/Supernova.svelte), en segundos: el Núcleo se apaga, la estrella cae, silencio, la
  * explosión y el corte a negro; `calma`: con "Reducir destellos". Se anota en `vistos.capa5`: una vez por partida; si se cierra antes, se repite. */
 export const SUPERNOVA = { apaga: 3.4, cae: 4.5, estalla: 5.6, negro: 11, fin: 14, calmaNegro: 5, calmaFin: 8 }
 function supernovaYa() {
-  juego.cinematica = 'supernova'
-  setTimeout(() => {
+  rodar('supernova', 1000 * (ajustes.reducirDestellos ? SUPERNOVA.calmaFin : SUPERNOVA.fin), () => {
     juego.vistos = { ...juego.vistos, capa5: true }
     juego.capa = 'capa5'
-    juego.cinematica = ''
     guardarYa()
-  }, 1000 * (ajustes.reducirDestellos ? SUPERNOVA.calmaFin : SUPERNOVA.fin))
+  })
 }
 
 /** Compra el elemento que el Núcleo terminó de fusionar. */
