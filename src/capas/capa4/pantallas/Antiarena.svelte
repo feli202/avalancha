@@ -14,7 +14,7 @@
   import { escena } from '../render/gl'
   import { PilaViva } from '../render/pilaViva'
   import { tokens } from '../render/tokens'
-  import Cabecera from './Cabecera.svelte'
+  import Cabecera, { ALTO_BAJO, esBajo } from './Cabecera.svelte'
   import MejorasMasa from './MejorasMasa.svelte'
 
   const v = txt.vacio, t = v.antiarena, A = CFG4.antiarena
@@ -33,7 +33,7 @@
   const vertical = $derived(W < H && W <= 1100)
   const zona = $derived.by(() => { // el rectángulo libre entre la cabecera, la barra y el panel
     void alto
-    const x0 = vertical ? 0 : 112, x1 = vertical ? W : (panel?.offsetLeft ?? W), y0 = vertical ? 180 : 176, y1 = vertical ? (panel?.offsetTop ?? H) : H
+    const x0 = vertical ? 0 : 112, x1 = vertical ? W : (panel?.offsetLeft ?? W), y0 = esBajo(W, H) ? ALTO_BAJO : vertical ? 180 : 176, y1 = vertical ? (panel?.offsetTop ?? H) : H
     return { x: (x0 + x1) / 2, y: (y0 + y1) / 2, R: Math.max(24, Math.min(x1 - x0, y1 - y0) / 2 / 1.75) }
   })
   const ANILLOS = 3 // los que se dibujan; de ahí en más, el número
@@ -83,8 +83,8 @@
   <Cabecera datos={[[v.masa, Math.floor(s.estrella.masa).toLocaleString(txt.locale)], [t.antigranos, String(a.antigranos)]]} />
 
   <section class="placa vacio panel" bind:this={panel} bind:clientHeight={alto} aria-label={v.pantallas.antiarena}>
-    <p data-guia="c4_antiarena">{t.que}</p>
-    <p>{t.deja(A.gigante)}</p>
+    <p class="que">{t.que}</p>
+    <p data-guia="c4_antiarena">{t.deja(A.gigante)}</p>
     <div class="actos">
       <button class="gema vacio" data-guia="c4_implosion" aria-disabled={!puedeImplosionar(s)} onclick={() => hacer(implosionar)}>
         <span class="nombre">{t.implosionar}</span><b>{a.centro ? t.vacio(txt.reloj(a.centro)) : t.cuesta(A.implosion)}</b><small>{t.implosionarQue(A.devuelve)}</small>
@@ -123,5 +123,9 @@
     .actos { padding-bottom: 0.5rem; }
     .gema { padding: 0.45rem 0.7rem; }
     small { font-size: 0.8125rem; }
+  }
+  /* Vertical y bajo (360×640, o un celular con la barra del navegador): */
+  @media (orientation: portrait) and (max-width: 1100px) and (max-height: 720px) {
+    .que { display: none; } /* lo dice la guía */
   }
 </style>

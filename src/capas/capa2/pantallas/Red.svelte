@@ -774,7 +774,15 @@
   .fresco { animation: fresco 0.6s ease-out; }
   @keyframes fresco { from { color: var(--escarcha); text-shadow: 0 0 0.6rem var(--hielo); } }
   /* Celulares bajos: el siguiente nivel se ve al comprar; la red no puede quedar diminuta. */
-  @media (max-width: 760px) and (max-height: 740px) { .sig { display: none; } }
+  @media (max-width: 760px) and (max-height: 740px) {
+    .sig { display: none; }
+    /* Con el nivel estelar la ficha crece (efecto y Encender): cede la red, se va la estrella, y el texto va más junto. */
+    .con-estelar .vista { grid-template-rows: minmax(8.5rem, 1fr) auto; gap: 0.25rem; }
+    .con-estelar .ficha { gap: 0.3rem; padding-block: 0.5rem 0.6rem; }
+    .con-estelar .cara, .con-estelar .real { display: none; }
+    .con-estelar .hace { font-size: 0.8125rem; line-height: 1.3; }
+    .con-estelar .nv { white-space: nowrap; }
+  }
 
   /* Aspecto «Red de lava» (logro Red ardiente): ramas, caminos y aros de brasa, en cualquier capa. */
   .aspecto-lava { --hielo: var(--br-7, #ff8a3d); --escarcha: var(--ce-9, #ffd3a8); }

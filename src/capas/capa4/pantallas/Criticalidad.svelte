@@ -15,7 +15,7 @@
   import { css, cuerpoNegro } from '../render/color'
   import { Sismo, ajuste } from '../render/sismo'
   import { papel, tokens } from '../render/tokens'
-  import Cabecera from './Cabecera.svelte'
+  import Cabecera, { ALTO_BAJO, esBajo } from './Cabecera.svelte'
   import MejorasMasa from './MejorasMasa.svelte'
 
   const v = txt.vacio, t = v.criticalidad, K = CFG4.criticalidad
@@ -36,7 +36,8 @@
   const vertical = $derived(W < H && W <= 1100)
   const caja = $derived.by(() => { // el rectángulo libre entre la cabecera, la barra y el panel
     void alto
-    return vertical ? { x: 16, y: 200, w: W - 32, h: (panel?.offsetTop ?? H) - 200 - 16 } : { x: 112, y: 192, w: (panel?.offsetLeft ?? W) - 112 - 48, h: H - 192 - 40 }
+    const y0 = esBajo(W, H) ? ALTO_BAJO + 6 : 200
+    return vertical ? { x: 16, y: y0, w: W - 32, h: (panel?.offsetTop ?? H) - y0 - 12 } : { x: 112, y: 192, w: (panel?.offsetLeft ?? W) - 112 - 48, h: H - 192 - 40 }
   })
   const DECADAS = Math.log10(K.desde * K.max), GIGANTE = Math.log10(K.desde)
   const VENTANA = 20, POR_S = 8, DECAE = 0.12 // segundos de papel, granos por segundo y constante de caída de la aguja
@@ -88,7 +89,7 @@
         ctx.fillStyle = media; ctx.textAlign = 'center'; ctx.fillText(formato(10 ** d), xm + eje / 2, Math.min(base, Math.max(13, Y + 4)))
       }
       ctx.setLineDash([5, 5]); raya(0, y(GIGANTE), xm, y(GIGANTE), luz); raya(xh, y(GIGANTE), w, y(GIGANTE), luz); ctx.setLineDash([])
-      ctx.fillStyle = luz; ctx.textAlign = 'left'; ctx.fillText(t.zona, 0, y(DECADAS) + 15)
+      ctx.fillStyle = luz; ctx.textAlign = 'left'; ctx.fillText(t.zona, 0, Math.min(y(DECADAS) + 15, y(GIGANTE) - 5))
       // El papel: una marca por segundo, que corre con él.
       const X = (r: number) => xm - ((reloj - r) / VENTANA) * xm
       for (let r = Math.ceil(reloj - VENTANA); r <= reloj; r++) if (r >= 0) raya(X(r), base, X(r), base + (r % 5 ? 4 : 8), linea)
@@ -119,7 +120,7 @@
   <Cabecera datos={[[v.masa, Math.floor(s.estrella.masa).toLocaleString(txt.locale)], [t.vuelta, txt.mult(formatoMult(masaGigantes(s)))]]} />
 
   <section class="placa vacio panel" bind:this={panel} bind:clientHeight={alto} aria-label={v.pantallas.criticalidad}>
-    <p>{t.que(formato(K.desde))}</p>
+    <p class="que">{t.que(formato(K.desde))}</p>
     <dl>
       <div data-guia="c4_sismo"><dt>{t.gigantes} <b class:luz={viene}>{viene ? t.viene(txt.reloj(falta)) : t.cada(txt.reloj(1 / ritmoGigantes(s)))}</b></dt><dd>{t.ley(formatoMult(10 ** -K.exp))}</dd></div>
       <div data-guia="c4_papel">
@@ -151,5 +152,9 @@
     .panel { --f: 0.8rem; left: 0.5rem; right: 0.5rem; top: auto; bottom: calc(var(--nav) + 0.5rem); width: auto; gap: 0.5rem; padding: 0.6rem 1rem 0.75rem; font-size: 0.875rem; }
     dl { gap: 0.4rem; }
     dl .gema { margin-top: 0.3rem; }
+  }
+  /* Vertical y bajo (360×640, o un celular con la barra del navegador): */
+  @media (orientation: portrait) and (max-width: 1100px) and (max-height: 720px) {
+    .que { display: none; } /* lo dice la guía */
   }
 </style>

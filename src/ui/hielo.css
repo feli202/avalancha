@@ -257,6 +257,8 @@
   .pestanas-hielo .nombre { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .pestanas-hielo button > i { position: absolute; top: 0.35rem; left: calc(50% + 0.6rem); margin: 0; }
 }
+/* Con cinco (la Nebulosa) en 360 px, cada una ocupa lo que mide su nombre: "Constelación" no entraba en un quinto. */
+@media (max-width: 380px) { .pestanas-hielo button:nth-of-type(1):nth-last-of-type(n + 5), .pestanas-hielo button:nth-last-of-type(n + 5) ~ button { flex: 1 1 auto; letter-spacing: -0.02em; } }
 
 /* Reducir movimiento y Reducir destellos: sin reflejo, sin respiración ni chispas (el fuego queda con su brasa quieta). */
 :root.calma .gema::after, .quieto .gema::after { animation: none; opacity: 0; }

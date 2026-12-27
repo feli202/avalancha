@@ -2,6 +2,10 @@
   import { autoActivo, hayAntiarena, hayCriticalidad, hayExpansion, hayOscura, hayPozo, hayVacio, papelLleno, planetas, puedeColapsar, puedeComprarElemento, puedeImplosionar, puedeRebobinar, type State } from '../../../core'
 
   export type Sistema = 'colapso' | 'elementos' | 'planetas' | 'vacio' | 'espacio' | 'criticalidad' | 'antiarena' | 'oscura' | 'expansion'
+  /** Vertical y con poco alto (360×640, o un celular con la barra del navegador). El mismo corte que en el CSS de cada pantalla. */
+  export const esBajo = (w: number, h: number) => w < h && w <= 1100 && h <= 720
+  /** Dónde termina la cabecera ahí, en píxeles. */
+  export const ALTO_BAJO = 134
   /** Los sistemas que tienen algo nuevo o esperándote: el punto de su pestaña y el de la capa. */
   export const conPunto = (s: State, vistos: Record<string, boolean>): Sistema[] => ([
     ['colapso', puedeColapsar(s)], ['elementos', puedeComprarElemento(s) || (s.estrella.elementos > 0 && !vistos.c4_tabla)], ['planetas', planetas(s).length > 0 && !vistos.c4_planetas],
@@ -87,5 +91,17 @@
     .pestanas-hielo button { flex: 1 1 auto; } /* cada pestaña según su nombre: así entran las cinco */
     .muchas { column-gap: 0; }
     header :global(p) { font-size: 0.875rem; }
+  }
+  /* Vertical y bajo (360×640, o un celular con la barra del navegador): */
+  @media (orientation: portrait) and (max-width: 1100px) and (max-height: 720px) {
+    /* la cifra va al lado de los íconos y los otros datos, en un renglón: la cabecera termina en ALTO_BAJO */
+    header { top: 0.75rem; }
+    dl { flex-wrap: wrap; }
+    dl div { display: flex; align-items: baseline; gap: 0.4rem; }
+    dd { margin: 0; font-size: 1rem; }
+    .principal { flex: 0 0 100%; display: block; min-height: 2.75rem; }
+    .principal dt { position: absolute; clip-path: inset(50%); }
+    .principal dd { font-size: min(1.75rem, calc(15.5rem / var(--n))); }
+    small { margin-top: 0.1rem; font-size: min(0.8125rem, calc(9.9rem / var(--n))); }
   }
 </style>

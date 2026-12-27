@@ -21,9 +21,14 @@ Diseño en `docs/capa4/` (mapa en `docs/INDICE.md`). Un prompt por conversación
 - [x] **10 · Criticalidad y Antiarena** (Opus, high): hecho en la rama `felipe/capa4-colapso` (2026-12-24), detrás de la beta, **sin push, esperando el OK de Feli**. Detalle en Estado y en `docs/capa4/endgame.md`.
 - [x] **11 · Materia oscura y Expansión** (Opus, high): y Colapso automático con el Cromo. Hecho en la rama `felipe/capa4-colapso` (2026-12-24), detrás de la beta, **sin push, esperando el OK de Feli**. Detalle en Estado y en `docs/capa4/endgame.md`.
 - [x] **12 · Supernova, logros, guías y balance** (Opus, xhigh): hecho en la rama `felipe/capa4-colapso` (2026-12-24), detrás de la beta, **sin push, esperando el OK de Feli**. **Los 25 niveles estelares funcionan y el ritmo está recalibrado** (Estado).
-- [ ] **13 · Auditoría y publicación**: 13A auditoría (Opus, xhigh) **hecha el 2026-12-26, sin push, esperando el OK de Feli** (Estado); faltan 13B revisión visual y capturas (Opus, high), 13C abrir la capa a todos, changelog 3.0 y push a `main` (Sonnet, medium).
+- [ ] **13 · Auditoría y publicación**: 13A auditoría (Opus, xhigh) **hecha el 2026-12-26, sin push, esperando el OK de Feli** (Estado); 13B revisión visual y capturas (Opus, high) **hecha el 2026-12-27, sin push, esperando el OK de Feli** (Estado); falta 13C abrir la capa a todos, changelog 3.0 y push a `main` (Sonnet, medium).
 
 ## Estado (2026-12-24)
+
+**2026-12-27, Capa 4: revisión visual y capturas, 13B (misma rama, sin push, esperando OK):**
+- **Arreglado:** en 360×640 se pisaban textos en casi todas las pantallas de la capa; ahora tienen su propio acomodo (`docs/capa4/arte.md`, "Celular bajo"). En la Constelación, el botón Encender quedaba debajo de la barra. Menores en 390, 432×768 y 1280×720 (rótulos, precios cortados, la nota de las familias debajo del Boro) y deslizadores y casillas del navegador cambiados por los de la capa.
+- **Capturas:** `marketing/itch/capa4/`: 4 de PC en español y 4 en inglés, 3 de celular y el GIF de un Colapso (6,8 s). Scripts nuevos: `scripts/revisar-capa4.mjs` y `scripts/capturas-itch-capa4.mjs`.
+- **Queda sin mirar:** un celular real.
 
 **2026-12-27, Capa 4: segunda pasada de la auditoría 13A (misma rama, sin commit ni push, esperando OK):**
 - **Arreglado, grave:** la pila de la Expansión parpadeaba 10 veces por segundo mientras se llenaba (WCAG: máximo 3). Ahora se funde y da 0,5; Vacío y Antiarena, 0. Medidor nuevo `scripts/medir-destellos-capa4.mjs`; detalle en `docs/capa4/arte.md`.

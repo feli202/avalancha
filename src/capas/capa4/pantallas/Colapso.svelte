@@ -10,7 +10,7 @@
   } from '../../../core'
   import { txt } from '../../../strings'
   import { ajustes, quieto } from '../../../ui/ajustes.svelte'
-  import { formatoMult } from '../../../ui/formato'
+  import { formato, formatoMult } from '../../../ui/formato'
   import IconoCapa from '../../../ui/IconoCapa.svelte'
   import { ICONOS } from '../../../ui/iconos'
   import { CORTA_MS, colapsarYa, geoPila, juego } from '../../../ui/juego.svelte'
@@ -19,11 +19,12 @@
   import { escena } from '../render/gl'
   import { crearPozo, enPantalla, type Vista } from '../render/pozo'
   import { papel, tokens } from '../render/tokens'
-  import Cabecera from './Cabecera.svelte'
+  import Cabecera, { ALTO_BAJO, esBajo } from './Cabecera.svelte'
   import Pregunta from './Pregunta.svelte'
 
   const v = txt.vacio
   const entero = (x: number) => Math.floor(x).toLocaleString(txt.locale)
+  const masas = (x: number) => (x < 1e9 ? entero(x) : formato(x)) // en el botón entra
   const kelvin = txt.fuego.kelvin
 
   const s = $derived(juego.ver)
@@ -38,17 +39,21 @@
   // ---------- la escena ----------
   let W = $state(0), H = $state(0), A = $state(0)
   const vertical = $derived(W < H && W <= 1100) // el mismo corte que la barra de abajo
-  const R = $derived(vertical ? Math.min(W * 0.22, H * 0.13) : Math.min(H * 0.185, W * 0.13))
+  const bajo = $derived(esBajo(W, H))
+  let pie = $state<HTMLElement>(), altoPie = $state(0)
+  const piso = $derived.by(() => { void altoPie; return pie?.offsetTop ?? H })
+  const cabeza = $derived((bajo ? ALTO_BAJO : Math.max(197, H * 0.29 - 48)) + (s.estrella.elementos && !s.estrella.colapsos ? (bajo ? 50 : 40) : 0)) // en vertical, dónde termina la cabecera
+  const R = $derived(bajo ? Math.min(W * 0.2, (piso - cabeza) * 0.18) : vertical ? Math.min(W * 0.22, H * 0.13, (H - 550) / 2) : Math.min(H * 0.185, W * 0.13))
   const vista = $derived<Vista>({
-    x: vertical ? W / 2 : (W + 80) / 2, y: H * (vertical ? 0.475 : 0.6), R,
+    x: vertical ? W / 2 : (W + 80) / 2, y: bajo ? (cabeza + piso) / 2 + 6 : vertical ? Math.max(H * 0.475, cabeza + 102 + R) : H * 0.6, R, // en un celular de 720–800 px la estrella baja: si no, el rótulo de la Arena toca las pestañas
     D: 1.5 + 0.45 * Math.min(4, masaLog10(total)), A: 1.3, alto: vertical ? 0.66 : 0.56, dist: 20, // más Masa solar, más hondo
   })
   const g = (x: number) => (x * Math.PI) / 180
   /** Hasta dónde llega un rayo: lo más lejos que se pueda sin que el rótulo se salga de la escena ni pise la cabecera. */
   const largo = (gr: number) => {
-    const m = vertical ? 68 : 170, techo = (vertical ? H * 0.29 + (s.estrella.elementos && !s.estrella.colapsos ? 40 : 0) : 222) + (gr === g(270) ? 24 : 0)
+    const m = vertical ? 68 : 170, techo = (vertical ? cabeza + (bajo ? 58 : 48) : 222) + (gr === g(270) && !bajo ? 24 : 0), suelo = bajo ? piso - 58 : H
     let r = 1.6
-    for (; r < 6; r += 0.05) { const [x, y] = enPantalla(vista, r, gr); if (x < m + (vertical ? 0 : 90) || x > W - m || y < techo) break }
+    for (; r < 6; r += 0.05) { const [x, y] = enPantalla(vista, r, gr); if (x < m + (vertical ? 0 : 90) || x > W - m || y < techo || y > suelo) break }
     return r
   }
   const LUGAR: Record<Canal, { icono: string; g: [number, number] }> = { // ángulo en horizontal y en vertical
@@ -60,7 +65,7 @@
     return { c, g: gr, hasta, p: enPantalla(vista, hasta, gr) }
   }))
   /** Marcas de distancia sobre la tela, hacia el que mira. */
-  const MARCAS = $derived([2, 3, 4].map((r) => ({ r, p: enPantalla(vista, r, Math.PI / 2) })).filter(({ p }) => p[1] > vista.y + R + 14 && p[1] < H - (vertical ? 268 : 140)))
+  const MARCAS = $derived([2, 3, 4].map((r) => ({ r, p: enPantalla(vista, r, Math.PI / 2) })).filter(({ p }) => p[1] > vista.y + R + 14 && !bajo && p[1] < (H - (vertical ? 268 : 140))))
 
   // ---------- las cinemáticas ----------
   const naciendo = juego.cinematica === 'vacio' // se abre con la entrada: la escena ya está, no aparece de a poco
@@ -119,10 +124,18 @@
     const x = vertical ? (W - ANCHO) / 2 : r.c === 'prod' ? r.p[0] + 64 : r.p[0] < vista.x ? r.p[0] + 20 : r.p[0] - 20 - ANCHO
     const y = r.p[1] + (vertical ? (r.c === 'prod' ? 12 : 44) : r.c === 'prod' ? -64 : -24)
     return {
-      x, y: Math.max(24, Math.min(y, H - (vertical ? 200 : 170) - alto)),
+      x, y: bajo ? Math.max(56, Math.min(y, piso + 72 - alto)) : Math.max(24, Math.min(y, H - (vertical ? 200 : 170) - alto)),
       c: r.c, tope: masaTope(r.c),
     }
   })
+
+  /** El rótulo de otra línea que quedaría a medias debajo de la ficha: se apaga mientras está abierta. */
+  function tapado({ c, p: [x, y], g: gr }: (typeof RAYOS)[number]) {
+    if (!ficha) return false
+    const alLado = !vertical && c !== 'prod', abajo = vertical && gr < Math.PI
+    const [x0, y0, y1] = alLado ? [x > vista.x ? x + 12 : x - 120, y - 24, y + 24] : [x - 54, abajo ? y + 8 : y - 56, abajo ? y + 56 : y - 8]
+    return x0 + 108 > ficha.x && x0 < ficha.x + ANCHO && y1 > ficha.y && y0 < ficha.y + alto
+  }
 
   // ---------- la regla: arriba cuenta Colapsos, abajo kelvin ----------
   const PASOS = 30, M = 6
@@ -160,7 +173,7 @@
   </div>
   {#each MARCAS as { r, p }}<span class="marca esc" style:left="{p[0]}px" style:top="{p[1]}px">{v.radios(r)}</span>{/each}
   {#each RAYOS as r (r.c)}
-    <button class="rayo" class:arriba={r.c === 'prod'} class:der={r.p[0] > vista.x + 9} class:abajo={vertical && r.g < Math.PI} style:left="{r.p[0]}px" style:top="{r.p[1]}px"
+    <button class="rayo" class:arriba={r.c === 'prod'} class:der={r.p[0] > vista.x + 9} class:abajo={vertical && r.g < Math.PI} class:tapado={tapado(r)} style:left="{r.p[0]}px" style:top="{r.p[1]}px"
       data-guia={r.c === 'prod' ? 'c4_gravedad' : undefined} aria-expanded={abierta === r.c} onclick={() => (abierta = abierta === r.c ? null : r.c)}>
       <b>{da(r.c, total)}</b>
       <span>{#if ICONOS[LUGAR[r.c].icono] && r.c !== 'prod'}<svg viewBox="-8 -8 16 16" aria-hidden="true"><path d={ICONOS[LUGAR[r.c].icono]} /></svg>{:else}<IconoCapa id={LUGAR[r.c].icono} />{/if}{v.canales[r.c][0]}</span>
@@ -188,7 +201,7 @@
     </section>
   {/if}
 
-  <footer>
+  <footer bind:this={pie} bind:clientHeight={altoPie}>
     <div class="regla" data-guia="c4_colapso" bind:clientWidth={A}>
       {#if A}
         <svg width={A} height="84" role="img" aria-label={v.regla}>
@@ -209,7 +222,7 @@
       {/if}
       <p>{v.pide(entero(N), kelvin(pide))}</p>
     </div>
-    <button class="gema vacio" aria-disabled={!puede} onclick={colapso}><span>{v.colapsar}</span><b>+{entero(gana)}</b><small>{puede ? v.masas : v.masasAl(kelvin(pide))}</small></button>
+    <button class="gema vacio" aria-disabled={!puede} onclick={colapso}><span>{v.colapsar}</span><b>+{masas(gana)}</b><small>{puede ? v.masas : v.masasAl(kelvin(pide))}</small></button>
     {#if autoDisponible(s, 'colapso')}
       <label class="solo" data-guia="c4_colapso_solo"><input type="checkbox" checked={juego.s.auto.colapso} onchange={(ev) => (juego.s = { ...juego.s, auto: { ...juego.s.auto, colapso: ev.currentTarget.checked } })} />{s.automat.colapso.modo === 'llegar' ? v.solo : v.soloX(formatoMult(s.automat.colapso.x))}</label>
     {/if}
@@ -218,7 +231,7 @@
 </main>
 
 {#if preguntar}
-  <Pregunta {T} titulo={v.colapsarTitulo} tabla={v.colapsarTabla(entero(gana))} si={v.colapsar} no={v.cancelar} cerrar={() => (preguntar = false)}
+  <Pregunta {T} titulo={v.colapsarTitulo} tabla={v.colapsarTabla(masas(gana))} si={v.colapsar} no={v.cancelar} cerrar={() => (preguntar = false)}
     aceptar={() => { preguntar = false; colapsarYa() }} />
 {/if}
 
@@ -248,12 +261,14 @@
   .rayo::before { content: ''; position: absolute; left: calc(100% + 0.75rem); top: 50%; width: 7px; height: 7px; translate: -50% -50%; rotate: 45deg; background: #000; border: 1.5px solid var(--c4-estrella); }
   .rayo.der::before { left: -0.75rem; }
   .rayo.arriba::before { left: 50%; top: calc(100% + 0.7rem); }
+  .rayo.tapado { visibility: hidden; }
   .rayo:is(:hover, [aria-expanded='true'])::before { background: var(--c4-estrella); }
   .rayo b { font-size: 1.875rem; font-weight: 600; line-height: 1; letter-spacing: -0.03em; color: var(--c4-estrella); }
   .rayo span { display: flex; align-items: center; gap: 0.4rem; color: var(--c4-tinta); }
-  .rayo span :global(svg) { width: 1.05rem; height: 1.05rem; fill: none; stroke: #ff9d5c; stroke-width: 1.3; stroke-linejoin: round; }
+  .rayo span :global(svg) { width: 1.05rem; height: 1.05rem; fill: none; stroke: var(--c4-estrella); stroke-width: 1.3; stroke-linejoin: round; }
   .rayo span :global(svg[viewBox^='-12'] > *) { stroke-width: 0; }
 
+  .ficha { background-color: #000 !important; } /* sin esto se lee lo de atrás; vacio.css pisa el fondo con más peso */
   .ficha { --f: 1rem; position: absolute; z-index: 1; display: grid; gap: 0.6rem; padding: 1rem 1.1rem; box-sizing: border-box; animation: entrar 0.18s ease-out; }
   .ficha h2 { margin: 0; padding-right: 2rem; font-size: 1.125rem; font-weight: 600; }
   .ficha h2 b { color: var(--c4-estrella); }
@@ -281,7 +296,6 @@
   .gema small { grid-column: 1 / -1; font-size: 0.8125rem; color: var(--c4-media); }
 
   .solo { grid-column: 2; display: flex; align-items: center; gap: 0.6rem; margin-top: -1.75rem; font-size: 0.9375rem; cursor: var(--mano, pointer); }
-  .solo input { width: 1.1rem; height: 1.1rem; margin: 0; accent-color: var(--c4-estrella); }
 
   /* Un solo destello, cuando la estrella ya es un grano. Con "Reducir destellos", tenue. */
   .destello { --pico: 0.95; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: #fff; opacity: 0; animation: destello var(--ms) linear; }
@@ -297,5 +311,15 @@
     .rayo.abajo::before { top: -0.6rem; }
     footer { left: 1rem; right: 1rem; bottom: calc(var(--nav) + 0.75rem); grid-template-columns: 1fr; gap: 0.6rem; }
     .solo { grid-column: 1; margin-top: 0; }
+  }
+  /* Vertical y bajo (360×640, o un celular con la barra del navegador): */
+  @media (orientation: portrait) and (max-width: 1100px) and (max-height: 720px) {
+    .sombra { background: linear-gradient(#000 8rem, transparent 11rem), linear-gradient(0deg, #000 11rem, transparent 15rem); }
+    footer { gap: 0.4rem; bottom: calc(var(--nav) + 0.5rem); }
+    .regla svg { margin-block: -0.75rem -0.7rem; }
+    .gema { padding-block: 0.5rem; }
+    .ficha { gap: 0.4rem; padding: 0.75rem 1rem; }
+    .ficha dl { gap: 0.15rem; }
+    .ficha:has(dl div:nth-child(9)) p:not(.tope) { display: none; } /* un desglose largo llegaba a tapar Colapsar */
   }
 </style>

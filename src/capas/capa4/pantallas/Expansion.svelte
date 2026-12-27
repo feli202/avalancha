@@ -15,7 +15,7 @@
   import { escena } from '../render/gl'
   import { PilaViva } from '../render/pilaViva'
   import { tokens } from '../render/tokens'
-  import Cabecera from './Cabecera.svelte'
+  import Cabecera, { ALTO_BAJO, esBajo } from './Cabecera.svelte'
   import MejorasMasa from './MejorasMasa.svelte'
 
   const v = txt.vacio, t = v.expansion, X = CFG4.expansion
@@ -30,7 +30,7 @@
   const vertical = $derived(W < H && W <= 1100)
   const zona = $derived.by(() => { // el rectángulo libre entre la cabecera, la barra y el panel. R: el radio de la grilla en su máximo
     void alto
-    const x0 = vertical ? 0 : 112, x1 = vertical ? W : (panel?.offsetLeft ?? W), y0 = vertical ? 190 : 184, y1 = (vertical ? (panel?.offsetTop ?? H) : H) - 34
+    const x0 = vertical ? 0 : 112, x1 = vertical ? W : (panel?.offsetLeft ?? W), y0 = esBajo(W, H) ? ALTO_BAJO + 4 : vertical ? 190 : 184, y1 = (vertical ? (panel?.offsetTop ?? H) : H) - 34
     return { x: (x0 + x1) / 2, y: (y0 + y1) / 2, R: Math.max(24, Math.min(x1 - x0 - 32, y1 - y0) / 2) }
   })
   const R0 = $derived(zona.R / X.radio_max), R = $derived(R0 * crece)
@@ -73,14 +73,14 @@
   <Cabecera datos={[[v.masa, Math.floor(s.estrella.masa).toLocaleString(txt.locale)], [t.grilla, txt.mult(formatoMult(crece))]]} />
 
   <section class="placa vacio panel" bind:this={panel} bind:clientHeight={alto} aria-label={v.pantallas.expansion}>
-    <p>{t.que}</p>
+    <p class="que">{t.que}</p>
     <dl data-guia="c4_expansion">
       <div><dt>{t.corrimiento}</dt><dd>{t.z(formatoMult(z))}</dd></div>
       <div><dt>{t.borde}</dt><dd>{rinde(z)}</dd></div>
       <div><dt>{t.nucleo}</dt><dd class="luz">{txt.mult(formatoMult(10 ** fuentesCanal(s, 'T').expansion))}</dd></div>
       <div><dt>{t.radial}</dt><dd>{radialX(s) > 1 ? txt.mult(formatoMult(radialX(s))) : t.sinRadial(txt.mult(formatoMult(X.radial_x)))}</dd></div>
     </dl>
-    <p>{t.orbitas}</p>
+    <p class="que">{t.orbitas}</p>
     <MejorasMasa claves={MEJORAS_EXPANSION} />
     <p>{espacioNuevo(s) && crece >= X.radio_max ? t.tope : t.colapso}</p>
   </section>
@@ -109,5 +109,10 @@
   @media (orientation: portrait) and (max-width: 1100px) {
     .panel { --f: 0.8rem; left: 0.5rem; right: 0.5rem; top: auto; bottom: calc(var(--nav) + 0.5rem); width: auto; gap: 0.45rem; padding: 0.6rem 1rem 0.75rem; font-size: 0.875rem; }
     dl { padding-block: 0.35rem; gap: 0.15rem; }
+  }
+  /* Vertical y bajo (360×640, o un celular con la barra del navegador): */
+  @media (orientation: portrait) and (max-width: 1100px) and (max-height: 720px) {
+    .que { display: none; } /* lo dice la guía */
+    dl { padding-top: 0; border-top: 0; }
   }
 </style>

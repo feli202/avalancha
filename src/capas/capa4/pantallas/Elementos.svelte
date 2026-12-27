@@ -280,6 +280,7 @@
 
   .familias { grid-column: 13 / 18; grid-row: 1; align-self: start; display: grid; grid-template-columns: 1fr 1fr; gap: 0 0.75rem; padding: 0 0.75rem 0 0.25rem; }
   .familias button { min-height: 1.5rem; white-space: nowrap; }
+  @media (max-height: 740px) { .familias button { min-height: 1.3rem; } } /* la nota de dos renglones quedaba debajo del Boro */
   .familias p { grid-column: 1 / -1; margin-top: 0.15rem; font-size: 0.8125rem; line-height: 1.2; color: var(--c4-media); }
 
   aside { grid-column: 9 / 19; grid-row: 4; display: grid; grid-template: minmax(0, 1fr) / 12rem 1fr; align-items: center; gap: 1rem; color: var(--c4-media); min-height: 0; }
@@ -326,5 +327,22 @@
     .vista { right: auto; left: 0.75rem; top: auto; bottom: calc(var(--nav) + 2.75rem); display: grid; gap: 0; }
     .vista.movida { background: rgb(0 0 0 / 0.8); }
     .vista span { display: none; }
+  }
+  /* Vertical y bajo (360×640, o un celular con la barra del navegador): */
+  @media (orientation: portrait) and (max-width: 1100px) and (max-height: 720px) {
+    .sombra { height: 8.75rem; }
+    .tabla { top: 8.75rem; }
+    .el .s { font-size: 1rem; }
+    .ficha { padding-block: 0.45rem; }
+    .datos p:last-child { display: none; } /* la curiosidad: el lugar es del espectro */
+    .cab .s { font-size: 2.25rem; }
+    .llama { width: 1.75rem; height: 2.3rem; }
+    .tira { margin: 1.35rem 0 1.75rem; }
+    .gema { padding-block: 0.45rem; }
+    .gema small { white-space: nowrap; }
+    aside { line-height: 1.2; }
+    .sol { height: 4.75rem; }
+    .vista { bottom: calc(var(--nav) + 2.1rem); }
+    .vista button { height: 2.25rem; }
   }
 </style>

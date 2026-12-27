@@ -18,7 +18,7 @@
   import { escena } from '../render/gl'
   import { PilaViva } from '../render/pilaViva'
   import { tokens } from '../render/tokens'
-  import Cabecera from './Cabecera.svelte'
+  import Cabecera, { esBajo } from './Cabecera.svelte'
 
   const v = txt.vacio, t = v.pi, V = CFG4.vacio, G = CFG4.geometrias
   const s = $derived(juego.s)
@@ -72,8 +72,11 @@
   // ---------- la escena ----------
   let W = $state(0), H = $state(0), altoPi = $state(0), altoPanel = $state(0), panel = $state<HTMLElement>()
   const vertical = $derived(W < H && W <= 1100)
-  const piY = $derived.by(() => { void altoPanel; return dentro ? H * (vertical ? 0.47 : 0.55) : vertical ? (panel?.offsetTop ?? H) - altoPi - 10 : H - altoPi - 28 })
+  const bajo = $derived(esBajo(W, H))
+  let lista = $state<HTMLElement>(), altoLista = $state(0) // los botones de adentro
+  const piY = $derived.by(() => { void altoPanel; void altoLista; return dentro && bajo ? (lista?.offsetTop ?? H) - altoPi - 12 : dentro ? H * (vertical ? 0.47 : 0.55) : vertical ? (panel?.offsetTop ?? H) - altoPi - 10 : H - altoPi - 28 })
   const zona = $derived.by(() => { // el rectángulo libre arriba de π
+    if (bajo && !dentro) return { x: W - 66, y: piY + altoPi - 44, R: 36 } // no queda: al lado de las geometrías
     const x0 = dentro ? 0 : vertical ? 0 : 112, x1 = dentro || vertical ? W : W - 440, y0 = dentro ? (vertical ? 184 : 24) : vertical ? 184 : 176 // en vertical, con el renglón "ahora … K" de la cabecera
     return { x: (x0 + x1) / 2, y: (y0 + piY) / 2, R: Math.max(24, Math.min((piY - y0) / 2 - (vertical ? (dentro ? 38 : 22) : dentro ? 38 : 44), (x1 - x0) * 0.32)) }
   })
@@ -110,7 +113,7 @@
 
 {#snippet mejora(k: MejoraAdentro | MejoraVacio, nombre: string, que: string, nivel: string, costo: string, si: boolean, hecha = false)}
   <li><button class="gema vacio" aria-disabled={!si} title={que} onclick={() => comprar(k)}>
-    <span class="nombre">{nombre}</span><b>{hecha ? t.tope : costo}</b><small>{nivel}</small>
+    <span class="nombre">{nombre}</span>{#if !hecha}<b>{costo}</b>{/if}<small>{nivel}{hecha ? ` · ${t.tope}` : ''}</small>
   </button></li>
 {/snippet}
 
@@ -153,7 +156,7 @@
       <p class:luz={gana > 0}>{gana > 0 ? t.ganas(formatoMult(gana)) : t.sinRecord(e10(va.record))}</p>
       <p class:luz={nuevo}>{nuevo ? t.ya : t.proximo(e10(energiaProxima(s)))}</p>
     </div>
-    <ul>
+    <ul bind:this={lista} bind:clientHeight={altoLista}>
       {#each MEJORAS_ADENTRO as k (k)}{@const n = va.niveles[k]}
         {@render mejora(k, t.adentro[k][0], t.adentro[k][1], n < D.max ? txt.vacio.nebulosa.efecto(efectoAdentro[k](n), efectoAdentro[k](n + 1)) : efectoAdentro[k](n), e10(costoAdentroLog10(k, n)), puedeAdentro(s, k), n >= D.max)}
       {/each}
@@ -237,7 +240,7 @@
   .salida .luz { color: var(--c4-estrella); }
   .dentro ul { position: absolute; right: 2rem; bottom: 1.5rem; display: flex; gap: 0.75rem; }
   .dentro li { width: 14.5rem; }
-  .dentro:has(li:nth-child(5)) .pi { translate: 0 -1.1rem; } /* con cinco botones, la fila llega hasta debajo de π */
+  .dentro:has(li:nth-child(5)) .pi { translate: 0 -1.6rem; } /* con cinco botones, la fila llega hasta debajo de π */
   .papel { justify-self: start; padding-block: 0.4rem; font-size: 0.9375rem; }
   .onda {
     position: absolute; width: calc(3.6 * var(--r)); height: calc(3.6 * var(--r)); translate: -50% -50%; border-radius: 50%; pointer-events: none; opacity: 0;
@@ -269,15 +272,33 @@
     .dentro:has(li:nth-child(5)) .pi { translate: none; }
     .dentro ul { left: 1rem; right: 1rem; bottom: 1rem; display: grid; gap: 0.4rem; }
     .dentro li { width: auto; }
-    .dentro ul:has(li:nth-child(4)) { grid-template-columns: 1fr 1fr; }
+    .dentro ul:has(li:nth-child(4)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .dentro ul:has(li:nth-child(4)) .gema { padding: 0.5rem 0.7rem; gap: 0.1rem 0.4rem; font-size: 0.9375rem; }
     .panel { --f: 0.8rem; left: 0.5rem; right: 0.5rem; top: auto; bottom: calc(var(--nav) + 0.5rem); width: auto; gap: 0.5rem; padding: 0.6rem 1rem 0.75rem; font-size: 0.875rem; }
     thead .tu { font-size: 0.9375rem; }
     .explica { display: none; } /* lo dice la guía */
     .panel ul { grid-template-columns: 1fr 1fr; }
-    .panel li .gema { padding: 0.5rem 0.7rem; gap: 0.1rem 0.4rem; }
-    .panel li b { font-size: 0.875rem; }
+    .panel li .gema { padding: 0.5rem 0.6rem; gap: 0.1rem 0.25rem; }
+    .panel li b { font-size: 0.875rem; white-space: nowrap; letter-spacing: -0.02em; }
     .puerta { gap: 0.4rem; padding-top: 0.5rem; }
     .puerta .gema { padding-block: 0.55rem; }
+  }
+  /* Vertical y bajo (360×640, o un celular con la barra del navegador): */
+  @media (orientation: portrait) and (max-width: 1100px) and (max-height: 720px) {
+    .pi { --a: 1.5rem; }
+    .dentro .pi { --a: 1.85rem; }
+    .dentro .geos { display: none; } /* se ven afuera: adentro el lugar es de la pila */
+    .geos { height: 4.8rem; }
+    .geo { height: calc(1rem + (3 - var(--j)) * 1.2rem); }
+    .dentro ul { bottom: 0.75rem; }
+    .dentro ul:has(li:nth-child(4)) .gema { padding: 0.35rem 0.55rem; font-size: 0.875rem; }
+    .dentro li b { font-size: 0.9375rem; }
+    .dentro li small { font-size: 0.8125rem; }
+    .panel { padding-block: 0.5rem 0.6rem; }
+    .tu { white-space: nowrap; }
+    thead .tu { font-size: 0.875rem; }
+    th:not(:first-child), td { padding-left: 0.5rem; }
+    .panel li .gema { padding-inline: 0.55rem; column-gap: 0.25rem; font-size: 0.8125rem; }
+    .panel li b { font-size: 0.8125rem; letter-spacing: -0.02em; }
   }
 </style>

@@ -14,7 +14,7 @@
   import { escena } from '../render/gl'
   import { crearPozo, enPantalla, type Vista } from '../render/pozo'
   import { papel, tokens } from '../render/tokens'
-  import Cabecera from './Cabecera.svelte'
+  import Cabecera, { ALTO_BAJO, esBajo } from './Cabecera.svelte'
   import MejorasMasa from './MejorasMasa.svelte'
 
   const v = txt.vacio, t = v.espacio
@@ -30,7 +30,7 @@
   const vertical = $derived(W < H && W <= 1100)
   const zona = $derived.by(() => { // el rectángulo libre entre la cabecera, la barra y el panel
     void alto
-    const x0 = vertical ? 0 : 112, x1 = vertical ? W : (panel?.offsetLeft ?? W), y0 = vertical ? 170 : 176, y1 = vertical ? (panel?.offsetTop ?? H) : H
+    const x0 = vertical ? 0 : 112, x1 = vertical ? W : (panel?.offsetLeft ?? W), y0 = esBajo(W, H) ? ALTO_BAJO : vertical ? 170 : 176, y1 = vertical ? (panel?.offsetTop ?? H) : H
     return { x: (x0 + x1) / 2, y: (y0 + y1) / 2, R: Math.max(24, Math.min((x1 - x0) / 5.4, (y1 - y0) / 4.4)) }
   })
   const RELOJ = 2 // radio del reloj del ciclo sobre la tela, en radios de la pila
@@ -122,5 +122,11 @@
     .panel { --f: 0.8rem; left: 0.5rem; right: 0.5rem; top: auto; bottom: calc(var(--nav) + 0.5rem); width: auto; gap: 0.5rem; padding: 0.6rem 1rem 0.75rem; font-size: 0.875rem; }
     dl { gap: 0.4rem; }
     dd { font-size: 0.875rem; }
+  }
+  /* Vertical y bajo (360×640, o un celular con la barra del navegador): */
+  @media (orientation: portrait) and (max-width: 1100px) and (max-height: 720px) {
+    .panel { gap: 0.4rem; padding-block: 0.5rem; }
+    dl { gap: 0.2rem; }
+    [data-guia='c4_luz'] { display: flex; justify-content: space-between; }
   }
 </style>

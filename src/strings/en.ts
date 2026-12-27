@@ -1958,7 +1958,7 @@ What happened: (tell us here)`,
         seguimiento: ['Tracking', 'The Telescope finds each cloud and points at it on its own.'],
         hubble: ['Hubble', 'The Hubble constant: space grows faster, and so does the Void pile.'],
       },
-      masa: (n) => `${n} solar mass`, hecho: 'maxed', comprada: 'bought', mide: (n) => `${n} points`,
+      masa: (n) => `${n} solar masses`, hecho: 'maxed', comprada: 'bought', mide: (n) => `${n} points`,
       solas: { suelta: 'Release time automatically', papel: 'Change the paper automatically', antiarena: 'Rewind and implode automatically', seguimiento: 'Point the Telescope automatically' },
     },
     criticalidad: {

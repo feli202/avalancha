@@ -493,6 +493,7 @@
   @keyframes irse { to { opacity: 0; visibility: hidden; } }
   .hielo { color: var(--hielo); }
   .brasa { color: var(--br-7, #ff8a3d); }
+  @media (orientation: portrait) and (max-width: 1100px) { :global(:root.cielo) .izq .brasa { color: var(--texto, #fff); } } /* el renglón pasa sobre la pila, que ya es de ese color */
   /* C6: el indicador de Cristales con el Infinito roto; en el óptimo (§4) brilla. */
   .cristales-inf { display: block; transition: text-shadow 0.4s; }
   .cristales-inf.optimo { animation: brillo-optimo 1.6s ease-in-out infinite; }

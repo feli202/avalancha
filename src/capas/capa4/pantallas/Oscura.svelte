@@ -9,7 +9,7 @@
   import { txt } from '../../../strings'
   import { juego } from '../../../ui/juego.svelte'
   import { tokens } from '../render/tokens'
-  import Cabecera from './Cabecera.svelte'
+  import Cabecera, { ALTO_BAJO, esBajo } from './Cabecera.svelte'
   import MejorasMasa from './MejorasMasa.svelte'
 
   const v = txt.vacio, t = v.oscura, O = CFG4.oscura, { radio_min: R0, radio_max: R1 } = CFG4.planetas, tipos = txt.cristal.relicario.tipos
@@ -26,7 +26,8 @@
   const vertical = $derived(W < H && W <= 1100)
   const caja = $derived.by(() => { // el rectángulo libre entre la cabecera, la barra y el panel
     void alto
-    return vertical ? { x: 16, y: 196, w: W - 32, h: (panel?.offsetTop ?? H) - 196 - 12 } : { x: 112, y: 192, w: (panel?.offsetLeft ?? W) - 112 - 48, h: H - 192 - 32 }
+    const y0 = esBajo(W, H) ? ALTO_BAJO : 196
+    return vertical ? { x: 16, y: y0, w: W - 32, h: (panel?.offsetTop ?? H) - y0 - 12 } : { x: 112, y: 192, w: (panel?.offsetLeft ?? W) - 112 - 48, h: H - 192 - 32 }
   })
   const IZQ = 34, PIE = 44, AIRE = 0.35 // UA de aire a cada lado
   const cambia = $derived([o.n, Math.round(o.queda * 100), Math.round(materiaOscura(s) * 20), nivelEspacio(s, 'oscura')].join()) // no se redibuja en cada tick
@@ -61,7 +62,7 @@
         <g class="medida"><line x1={X(p.r)} x2={X(p.r)} y1={Y(p.v - p.error)} y2={Y(p.v + p.error)} /><circle cx={X(p.r)} cy={Y(p.v)} r="3" /></g>
       {/each}
       {#each cuerpos as { p, r, v: k }, i (p)}
-        <path class="planeta" d="M{X(r)} {Y(k) - 7}l7 7l-7 7l-7 -7Z" /><text class="nombre" x={X(r)} y={Y(k) + (i % 2 ? 23 : -13)} text-anchor="middle">{tipos[p][0]}</text>
+        <path class="planeta" d="M{X(r)} {Y(k) - 7}l7 7l-7 7l-7 -7Z" /><text class="nombre" x={X(r)} y={Y(k) + [-13, 23, -29, 39][i]} text-anchor="middle">{tipos[p][0]}</text>
       {/each}
       <path class="punta" d="M{X(o.mira) - 7} {Y(tope) - 9}h14l-7 9Z" />
     </svg>
@@ -70,7 +71,7 @@
   <Cabecera datos={[[v.masa, Math.floor(s.estrella.masa).toLocaleString(txt.locale)], [t.apuntado, t.ua(n2(o.mira))]]} />
 
   <section class="placa vacio panel" bind:this={panel} bind:clientHeight={alto} aria-label={v.pantallas.oscura}>
-    <p>{t.que}</p>
+    <p class="que">{t.que}</p>
     <dl data-guia="c4_oscura">
       {#each cuerpos as { p, r, v: k } (p)}<div><dt>{tipos[p][0]}</dt><dd><b>{t.vel(n1(k))}</b> {t.deKepler(n1(velocidadKepler(r)))}</dd></div>{/each}
     </dl>
@@ -113,9 +114,14 @@
   .cifras { display: flex; align-items: baseline; justify-content: space-between; color: var(--c4-tinta); }
   .cifras b { font-size: 1.25rem; font-weight: 600; }
   .luz { color: var(--c4-estrella); }
-  input[type='range'] { width: 100%; height: 2.25rem; margin: 0; accent-color: var(--c4-estrella); cursor: var(--mano, pointer); }
+  input[type='range'] { height: 2.25rem; }
   @media (orientation: portrait) and (max-width: 1100px) {
     .panel { --f: 0.8rem; left: 0.5rem; right: 0.5rem; top: auto; bottom: calc(var(--nav) + 0.5rem); width: auto; gap: 0.45rem; padding: 0.6rem 1rem 0.75rem; font-size: 0.875rem; }
     dl { padding-block: 0.35rem; gap: 0.1rem; }
+  }
+  /* Vertical y bajo (360×640, o un celular con la barra del navegador): */
+  @media (orientation: portrait) and (max-width: 1100px) and (max-height: 720px) {
+    .que, .da { display: none; } /* lo dice la guía */
+    dl { padding-top: 0; border-top: 0; }
   }
 </style>

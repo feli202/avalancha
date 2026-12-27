@@ -220,6 +220,7 @@
     .tipos button { grid-template-columns: 1.25rem auto 1fr; justify-items: start; align-items: center; gap: 0 0.6rem; padding: 0.45rem 1rem; }
     .tipos .sello { width: 1.25rem; height: 1.25rem; }
   }
+  @media (max-width: 380px) { figcaption b { font-size: 0.75rem; letter-spacing: -0.03em; } .banda { gap: 0.4rem; padding-inline: 0.8rem; } } /* cuatro engarces: "Mutaciones" se tocaba con la de al lado */
   /* Celulares bajos: las reliquias más chicas y sin el efecto por pieza (está abajo, en lo que llega). */
   @media (max-width: 760px) and (max-height: 720px) {
     .gema-rel { width: min(3.4rem, 100%); }

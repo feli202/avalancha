@@ -2061,7 +2061,7 @@ Qué pasó: (contalo acá)`,
         seguimiento: ['Seguimiento', 'El Telescopio encuentra cada nube y le apunta solo.'],
         hubble: ['Hubble', 'La constante de Hubble: el espacio crece más rápido, y la pila del Vacío también.'],
       } as Record<string, [string, string]>,
-      masa: (n: string) => `${n} masa solar`, hecho: 'al máximo', comprada: 'comprada', mide: (n: number) => `${n} puntos`,
+      masa: (n: string) => `${n} masas solares`, hecho: 'al máximo', comprada: 'comprada', mide: (n: number) => `${n} puntos`,
       /** Los interruptores de las que automatizan. */
       solas: { suelta: 'Soltar el tiempo solo', papel: 'Cambiar el papel solo', antiarena: 'Rebobinar e implosionar solo', seguimiento: 'Apuntar el Telescopio solo' } as Record<string, string>,
     },

@@ -40,6 +40,12 @@
 /* Las pestañas de siempre, con la luz de esta estrella. */
 :is(.capa4, :root.cielo) .pestanas-hielo { --hielo: var(--luz-de); --escarcha: #fff; background-image: linear-gradient(90deg, color-mix(in srgb, var(--luz-de) 34%, transparent), color-mix(in srgb, var(--luz-de) 10%, transparent) 70%, transparent); }
 :is(.capa4, :root.cielo) .pestanas-hielo :is([aria-current], [aria-selected='true']) svg { fill: color-mix(in srgb, var(--luz-de) 18%, transparent); }
+/* Los controles, con la punta de rombo de las pestañas y las órbitas en vez de los del navegador. */
+.capa4 input[type='range'] { appearance: none; width: 100%; height: 2.75rem; margin: 0; background: linear-gradient(var(--c4-linea), var(--c4-linea)) center / 100% 1px no-repeat; cursor: var(--mano, pointer); }
+.capa4 input[type='range']::-webkit-slider-thumb { appearance: none; width: 1rem; height: 1rem; rotate: 45deg; background: #000; border: 2px solid var(--c4-estrella); }
+.capa4 input[type='range']::-moz-range-thumb { width: 0.8rem; height: 0.8rem; border-radius: 0; rotate: 45deg; background: #000; border: 2px solid var(--c4-estrella); }
+.capa4 input[type='checkbox'] { appearance: none; flex: none; width: 0.65rem; height: 0.65rem; margin: 0.2rem; rotate: 45deg; border: 1.5px solid var(--c4-estrella); box-sizing: border-box; cursor: var(--mano, pointer); }
+.capa4 input[type='checkbox']:checked { background: var(--c4-estrella); }
 /* Escalas y rótulos de medición: la letra de los instrumentos. */
 :is(.capa4, :root.cielo) .esc { font-family: var(--c4-escala); letter-spacing: 0; }
 

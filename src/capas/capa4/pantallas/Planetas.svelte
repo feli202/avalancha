@@ -17,7 +17,7 @@
   import { crearEstrella, pilaPara, type Foto } from '../render/estrella'
   import { escena } from '../render/gl'
   import { tokens } from '../render/tokens'
-  import Cabecera from './Cabecera.svelte'
+  import Cabecera, { ALTO_BAJO, esBajo } from './Cabecera.svelte'
 
   const v = txt.vacio, t = v.planetas, R = CFG4.planetas, tipos = txt.cristal.relicario.tipos
   const n2 = (x: number) => x.toLocaleString(txt.locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
@@ -63,10 +63,11 @@
   // ---------- la lámina ----------
   let W = $state(0), H = $state(0), alto = $state(0), panel = $state<HTMLElement>()
   const vertical = $derived(W < H && W <= 1100)
+  const bajo = $derived(esBajo(W, H))
   const conAhora = $derived(s.fuego.tAct * compresionNucleo(s) < tNucleo(s) * 0.99) // la cabecera suma un renglón
   const zona = $derived.by(() => { // el rectángulo libre entre la cabecera, la barra y el panel
     void alto
-    const x0 = vertical ? 118 : 232, x1 = vertical ? W - 12 : (panel?.offsetLeft ?? W) - 16, y0 = vertical ? (conAhora ? 194 : 178) : 184, y1 = (vertical ? (panel?.offsetTop ?? H) - 6 : H - 24) - 18
+    const x0 = vertical ? (bajo ? 162 : 118) : 232, x1 = vertical ? W - 28 : (panel?.offsetLeft ?? W) - 16, y0 = bajo ? ALTO_BAJO + 2 : vertical ? (conAhora ? 194 : 178) : 184, y1 = (vertical ? (panel?.offsetTop ?? H) - 6 : H - 24) - 18
     return { x: (x0 + x1) / 2, y: (y0 + y1) / 2, R: Math.max(40, Math.min(x1 - x0, y1 - y0) / 2) }
   })
   /** Hasta dónde se ve, en UA: la órbita más lejana, con aire; mirando el Cometa, todo su paso cercano. */
@@ -115,6 +116,7 @@
     const d = i - (n - 1) / 2, [x, y] = punto(crece * s.estrella.orbitas[p].radio, Math.PI - (n > 1 ? -d : 0.4) * 0.75)
     return { p, x, y, ty: zona.y + (n > 1 ? d : -0.5) * (vertical ? Math.min(50, (2 * zona.R) / n) : 84) }
   }))
+  const ultima = $derived(Math.floor(alcance || hasta) - 1) // la marca que lleva la unidad: siempre se escribe
   const colX = $derived(vertical ? 16 : 112)
   const tam = (p: Planeta) => 5 + Math.min(6, Math.sqrt(nivelPlaneta(s, p)) * 0.7) // crece con su nivel
 
@@ -157,21 +159,14 @@
       {#if cambia}<circle class="previa" cx={zona.x} cy={zona.y} r={crece * radio * ppu} />{/if}
       <g class="regla">
         <line x1={zona.x + Rs} y1={zona.y} x2={zona.x + zona.R} y2={zona.y} />
-        {#each { length: Math.floor(alcance || hasta) } as _, i}
+        {#each { length: ultima + 1 } as _, i}
           {@const x = zona.x + (i + 1) * ppu}
           <line x1={x} x2={x} y1={zona.y - 4} y2={zona.y + 4} />
-          {#if ppu > 24 || i % 2}<text class="esc" {x} y={zona.y + 18} text-anchor="middle">{i + 1}{i + 1 === Math.floor(alcance || hasta) ? ` ${t.ua}` : ''}</text>{/if}
+          {#if zona.R > 60 && (i === ultima || ((ppu > 24 || i % 2) && (ultima - i) * ppu > 28))}<text class="esc" {x} y={zona.y + 18} text-anchor="middle">{i + 1}{i === ultima ? ` ${t.ua}` : ''}</text>{/if}
         {/each}
       </g>
       {#each rotulos as { p, x, y, ty } (p)}
-        <g class="guia" class:elegida={sel === p}><line x1={colX + 88} y1={ty} x2={x} y2={y} /><circle cx={x} cy={y} r="2.5" /></g>
-      {/each}
-      {#each marcas as r (clave(r))}
-        {@const m = alineacion(r[0], r[1])}{@const [x1, y1] = punto(m.ri, m.l)}{@const [x2, y2] = punto(m.rj, m.l)}
-        <g class="resonancia" class:probando={!formadas.has(clave(r))}>
-          <line {x1} {y1} {x2} {y2} pathLength="1" />
-          <text class="esc" x={x2 + 20 * Math.cos(m.l)} y={y2 - 16 * Math.sin(m.l)} text-anchor="middle" dominant-baseline="central">{rotulo(r[2])}</text>
-        </g>
+        <g class="guia" class:elegida={sel === p}><line x1={colX + (bajo ? 146 : 88)} y1={ty} x2={x} y2={y} /><circle cx={x} cy={y} r="2.5" /></g>
       {/each}
       {#each ps as p (p)}
         {@const o = s.estrella.orbitas[p]}{@const [x, y] = punto(crece * o.radio, ang[p])}{@const q = tam(p)}
@@ -189,6 +184,14 @@
         {@const [x, y] = punto(cometa.r, cometa.a)}{@const cola = Math.min(130, 150 / cometa.r)}
         <g class="cuerpo" transform="translate({x} {y}) rotate({grados(cometa.a)})"><path d="M0-1.5L{cola}-5V5L0 1.5Z" fill="url(#cola)" /><circle class="nucleo" r="3" /></g>
       {/if}
+      <!-- El rótulo va afuera de su órbita; con el sistema chico, afuera de todas: si no, lo tapan los cuerpos. -->
+      {#each marcas as r (clave(r))}
+        {@const m = alineacion(r[0], r[1])}{@const [x1, y1] = punto(m.ri, m.l)}{@const [x2, y2] = punto(m.rj, m.l)}{@const [tx, ty] = [[Math.cos(m.l), x2 - zona.x], [-Math.sin(m.l), y2 - zona.y]].map(([u, v]) => (zona.R < 100 ? u * (zona.R / 1.1 + 24) : v + 20 * u))}
+        <g class="resonancia" class:probando={!formadas.has(clave(r))}>
+          <line {x1} {y1} {x2} {y2} pathLength="1" />
+          <text class="esc" x={zona.x + tx} y={zona.y + ty} text-anchor="middle" dominant-baseline="central">{rotulo(r[2])}</text>
+        </g>
+      {/each}
       {#if !vertical || zona.R > 80}<text class="nota" x={colX} y={vertical ? (panel?.offsetTop ?? H) - 10 : H - 24}>{t.nota(entero(Math.round(ANIO)))}</text>{/if}
     </svg>
     {#each rotulos as { p, ty } (p)}
@@ -226,7 +229,7 @@
       <div class="datos">
         <p class="da">{tipos[p][1](efectoTipo(s, p))}</p>
         <p>{t.proximo} {@render antesDespues(txt.duracion(faltaNivel(s, p)), txt.duracion(faltaNivel(sp, p)))}{#if tieneEstelar(s, 'inercia')}{' · '}{t.estable} {@render antesDespues(txt.mult(formatoMult(estableX(s, p))), txt.mult(formatoMult(estableX(sp, p))))}{/if}</p>
-        {#if s.estrella.hereda[p] > Math.floor(nivelPlaneta(s, p) * R.nivel_reliquia)}<p>{t.hereda(nivelReliquia(s, p))}</p>{/if}
+        {#if s.estrella.hereda[p] > Math.floor(nivelPlaneta(s, p) * R.nivel_reliquia)}<p class="hereda">{t.hereda(nivelReliquia(s, p))}</p>{/if}
       </div>
 
       <div class="orbitas">
@@ -340,9 +343,6 @@
   .control button { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; background: none; color: var(--c4-tinta); }
   .control button:disabled { color: var(--c4-linea); cursor: default; }
   .control svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.4; }
-  input[type='range'] { appearance: none; width: 100%; height: 2.75rem; margin: 0; background: linear-gradient(var(--c4-linea), var(--c4-linea)) center / 100% 1px no-repeat; cursor: var(--mano, pointer); }
-  input[type='range']::-webkit-slider-thumb { appearance: none; width: 1rem; height: 1rem; rotate: 45deg; background: #000; border: 2px solid var(--c4-estrella); }
-  input[type='range']::-moz-range-thumb { width: 0.8rem; height: 0.8rem; border-radius: 0; rotate: 45deg; background: #000; border: 2px solid var(--c4-estrella); }
 
   .razones { --n: 5.75rem; --x: 2.75rem; display: grid; gap: 0.35rem; }
   .titulo { position: relative; height: 1.25rem; margin: 0 calc(var(--x) + 0.75rem) 0 calc(var(--n) + 0.75rem); white-space: nowrap; }
@@ -363,7 +363,6 @@
   dd.luz { color: var(--c4-estrella); }
   .papeles { display: flex; flex-wrap: wrap; column-gap: 1.25rem; }
   .opcion { display: flex; align-items: center; gap: 0.6rem; min-height: 1.75rem; padding: 0; border: 0; background: none; color: var(--c4-tinta); font: inherit; text-align: left; }
-  .opcion input { width: 1.1rem; height: 1.1rem; margin: 0; accent-color: var(--c4-estrella); }
   .opcion i { width: 0.65rem; height: 0.65rem; margin: 0.2rem; rotate: 45deg; border: 1.5px solid var(--c4-estrella); box-sizing: border-box; }
   .opcion[aria-pressed='true'] i { background: var(--c4-estrella); }
   .gema span { font-weight: 600; font-size: 1.0625rem; }
@@ -379,7 +378,24 @@
     .cuales:has(button:nth-child(4)) small { grid-column: 1; justify-self: center; }
     .da { font-size: 0.9375rem; }
     .control { margin-block: -0.35rem; }
-    .panel:has(.papeles) .crecio { display: none; } /* con todo abierto, el dibujo necesita el renglón */
+    .panel:has(.papeles) :is(.crecio, .hereda) { display: none; } /* con todo abierto, el dibujo necesita el renglón */
     .gema { padding-block: 0.6rem; }
+  }
+  /* Vertical y bajo (360×640, o un celular con la barra del navegador): */
+  @media (orientation: portrait) and (max-width: 1100px) and (max-height: 720px) {
+    .panel { gap: 0.3rem; padding-block: 0.35rem 0.6rem; }
+    .cuales button { padding-bottom: 0.25rem; }
+    .cuales button, .cifras, .datos { line-height: 1.2; }
+    .hereda, .crecio { display: none; }
+    .datos { gap: 0.1rem; }
+    .cifras b { font-size: 1.125rem; }
+    .control { margin-block: -0.6rem; }
+    .razones { gap: 0; }
+    dl { gap: 0; }
+    .gema { padding-block: 0.4rem; }
+    .opcion { gap: 0.3rem; font-size: 0.8125rem; }
+    .rotulo-orbita { display: flex; align-items: baseline; gap: 0.4rem; min-height: 1.5rem; }
+    .rotulo-orbita, .rotulo-orbita .esc { font-size: 0.8125rem; }
+    .papeles:not(:has(button + button)) + .opcion { justify-self: end; margin-top: -2.15rem; } /* en el mismo renglón que el quinto planeta */
   }
 </style>

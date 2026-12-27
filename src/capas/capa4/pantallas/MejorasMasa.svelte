@@ -22,7 +22,8 @@
   /** Lo que da ahora y lo que daría con un nivel más. */
   function cambio(k: MejoraEspacio) {
     const f = efecto[k]
-    if (!f || topeEspacio(s, k)) return f?.(s) ?? ''
+    if (topeEspacio(s, k)) return f ? (f(s) === t.siempre ? t.siempre : `${f(s)} · ${t.hecho}`) : t.hecho
+    if (!f) return ''
     const mas = { ...s, estrella: { ...s.estrella, espacio: { ...e, niveles: { ...e.niveles, [k]: e.niveles[k] + 1 } } } }
     return v.nebulosa.efecto(f(s), f(mas))
   }
@@ -42,7 +43,7 @@
       <li class="sola"><label><input type="checkbox" checked={s.auto[k]} onchange={(ev) => (juego.s = { ...juego.s, auto: { ...juego.s.auto, [k]: ev.currentTarget.checked } })} />{t.solas[k]}</label></li>
     {:else}
       <li><button class="gema vacio" aria-disabled={!puedeEspacio(s, k)} title={t.mejoras[k][1]} onclick={() => comprar(k)}>
-        <span class="nombre">{t.mejoras[k][0]}</span><b>{topeEspacio(s, k) ? t.hecho : t.masa(formato(costoEspacio(k, e.niveles[k]), true))}</b>{#if cambio(k)}<small>{cambio(k)}</small>{/if}
+        <span class="nombre">{t.mejoras[k][0]}</span>{#if !topeEspacio(s, k)}<b>{t.masa(formato(costoEspacio(k, e.niveles[k]), true))}</b>{/if}{#if cambio(k)}<small>{cambio(k)}</small>{/if}
       </button></li>
     {/if}
   {/each}
@@ -56,12 +57,15 @@
   small { grid-column: 1 / -1; font-size: 0.875rem; color: var(--c4-media); }
   .gema:not([aria-disabled='true']) b { color: var(--c4-estrella); }
   .sola label { display: flex; align-items: center; gap: 0.6rem; min-height: 2rem; color: var(--c4-tinta); cursor: var(--mano, pointer); }
-  .sola input { width: 1.1rem; height: 1.1rem; margin: 0; accent-color: var(--c4-estrella); }
   @media (orientation: portrait) and (max-width: 1100px) {
     ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.4rem; }
     .gema { padding: 0.45rem 0.7rem; grid-template-columns: 1fr; gap: 0; }
-    b { font-size: 0.875rem; font-weight: 400; }
+    b { font-size: 0.875rem; font-weight: 400; white-space: nowrap; letter-spacing: -0.01em; }
     small { font-size: 0.8125rem; white-space: nowrap; }
     .sola, li:only-child { grid-column: 1 / -1; }
+  }
+  @media (max-width: 380px) {
+    .gema { padding-inline: 0.6rem 0.4rem; }
+    b { font-size: 0.8125rem; letter-spacing: -0.02em; }
   }
 </style>
