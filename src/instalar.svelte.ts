@@ -42,12 +42,12 @@ export async function pedirInstalacion() {
   if (outcome === 'accepted') instalar.abierta = false
 }
 
-const leer = (k: string, s: Storage = localStorage) => { try { return s.getItem(k) } catch { return null } }
+const leer = (k: string, s = () => localStorage) => { try { return s().getItem(k) } catch { return null } }
 export const yaOfrecida = () => leer(OFRECIDA) !== null
 export function marcarOfrecida() { try { localStorage.setItem(OFRECIDA, '1') } catch {} }
 /** true una vez después de cargar una partida de itch.io (sessionStorage, la pone PaseItch antes de recargar). */
 export function recienTraida() {
-  const t = leer(TRAIDA, sessionStorage) !== null
+  const t = leer(TRAIDA, () => sessionStorage) !== null // con el almacenamiento bloqueado, nombrarla ya tira
   try { sessionStorage.removeItem(TRAIDA) } catch {}
   return t
 }

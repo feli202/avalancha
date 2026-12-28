@@ -225,6 +225,15 @@ describe('el juego y el disco', () => {
     expect(ui.guardarYa()).toBe(false)
     expect(m.get(CLAVE)).toBe(antes)
   })
+  it('con el almacenamiento bloqueado la pantalla se arma (sessionStorage tira al nombrarla)', async () => {
+    const { recienTraida, yaOfrecida } = await import('../src/instalar.svelte')
+    vi.stubGlobal('window', globalThis)
+    const antes = ['localStorage', 'sessionStorage'].map((k) => [k, Object.getOwnPropertyDescriptor(globalThis, k)] as const)
+    for (const [k] of antes) Object.defineProperty(globalThis, k, { configurable: true, get() { throw new Error('bloqueado') } })
+    try { expect([recienTraida(), yaOfrecida()]).toEqual([false, false]) } finally {
+      for (const [k, d] of antes) if (d) Object.defineProperty(globalThis, k, d); else delete (globalThis as any)[k]
+    }
+  })
   it('con los candados bloqueados por el navegador se juega igual; robado, queda quieta', async () => {
     const rechazo = (name: string) => ({ locks: { request: () => Promise.reject(Object.assign(new Error(), { name })) } })
     await abrir()
