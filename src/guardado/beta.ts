@@ -1,6 +1,6 @@
 // Capa 3, fase 1B: entrar a la beta y volver a la partida de antes. La pregunta "¿es beta?" es `esBeta` (guardado.ts).
 import type { Almacen } from './almacen'
-import { CLAVE, CODIGO_BETA, COPIA_BETA, deserializar, guardar, type Partida } from './guardado'
+import { CLAVE, CODIGO_BETA, COPIA_ANTES_BETA, COPIA_BETA, deserializar, guardar, type Partida } from './guardado'
 import { HASHES_BETA } from './codigosBeta'
 
 /** La puerta de la beta (Beta.svelte, en la pantalla de la Capa 5): armada pero apagada. Para abrir la beta de la Capa 5: true. */
@@ -19,8 +19,7 @@ export async function hashCodigo(c: string) {
  * shortcut: un código sirve en cualquier cantidad de dispositivos; si se filtra uno, sacarlo de la lista y regenerar. */
 export const codigoValido = async (c: string, hashes: readonly string[] = HASHES_BETA) => CODIGO_BETA.test(c) && hashes.includes(await hashCodigo(c))
 
-/** La partida tal como estaba al entrar a la beta ("Antes de la beta"). Se escribe al entrar; no rota. */
-export const COPIA_ANTES_BETA = 'avalancha.copia.antesDeLaBeta'
+export { COPIA_ANTES_BETA }
 
 /** Guarda "Antes de la beta" y después la partida con la marca. Si la copia no se puede escribir, no se marca nada (tira). */
 export function entrarBeta(a: Almacen, p: Partida, codigo: string, ahora: number) {
@@ -33,9 +32,7 @@ export function entrarBeta(a: Almacen, p: Partida, codigo: string, ahora: number
 
 /** La partida de antes de la beta, o null (no hay, o no se puede leer). */
 export function leerAntesDeBeta(a: Almacen): Partida | null {
-  const t = a.leer(COPIA_ANTES_BETA)
-  if (t === null) return null
-  try { return deserializar(t) } catch { return null }
+  try { return deserializar(a.leer(COPIA_ANTES_BETA)!) } catch { return null }
 }
 
 /** Vuelve a la partida de antes de la beta, con la fecha de ahora (si no, todo el tiempo en la beta contaría como ausencia).

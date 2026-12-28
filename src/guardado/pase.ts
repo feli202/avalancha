@@ -51,9 +51,9 @@ export async function decodificarPase(codigo: string): Promise<Partida> {
 
 /** Un código pegado: el del pase (A3-...) o el de Ajustes → Exportar. Tira FalloPase si no es una partida. No toca el almacenamiento. */
 export async function leerCodigo(texto: string): Promise<Partida> {
-  const limpio = texto.replace(/\s/g, '')
+  const limpio = texto.split('#import=').pop()!.replace(/[^\w+/=-]/g, '') // también la dirección entera, o entre comillas
   if (/^A\d+-/.test(limpio)) return decodificarPase(limpio)
-  try { return importar(limpio) } catch { throw new FalloPase('formato') }
+  try { return importar(texto) } catch { throw new FalloPase('formato') }
 }
 
 /** La dirección de la app con la partida en el hash, o null si queda demasiado larga para una URL. */
@@ -65,25 +65,28 @@ export function urlConPase(base: string, codigo: string): string | null {
 /** El código del hash (#import=...), o null. */
 export const paseDeHash = (hash: string): string | null => /^#import=(.+)$/.exec(hash)?.[1] ?? null
 
+/** La partida actual pasa a RESPALDO_PASE y `poner` escribe la otra. Si no se puede, el respaldo que había vuelve a su lugar. */
+function cambiar(a: Almacen, poner: () => void) {
+  const actual = a.leer(CLAVE), habia = a.leer(RESPALDO_PASE)
+  if (actual !== null) a.escribir(RESPALDO_PASE, actual)
+  try { poner() } catch (e) { if (habia !== null) a.escribir(RESPALDO_PASE, habia); throw e }
+}
+
 /** Escribe la partida de itch.io, después de guardar una copia de la que había (si había). Solo con la confirmación del jugador.
  * Si la copia no se puede escribir, no se reemplaza nada (tira el error). */
 export function reemplazarConRespaldo(a: Almacen, nueva: Partida) {
-  const vieja = a.leer(CLAVE)
-  if (vieja !== null) a.escribir(RESPALDO_PASE, vieja)
-  guardar(a, nueva)
+  cambiar(a, () => guardar(a, nueva))
 }
 
 /** Vuelve a la partida del respaldo; la actual pasa a ser el respaldo (se puede deshacer igual). */
 export function restaurarRespaldo(a: Almacen) {
-  const r = a.leer(RESPALDO_PASE), actual = a.leer(CLAVE)
+  const r = a.leer(RESPALDO_PASE)
   if (r === null) throw new Error('sin respaldo')
-  if (actual !== null) a.escribir(RESPALDO_PASE, actual)
-  a.escribir(CLAVE, r)
+  deserializar(r) // tira si está dañado: no pisa la buena
+  cambiar(a, () => a.escribir(CLAVE, r))
 }
 
 /** La partida guardada antes del último pase, o null (no hay, o no se puede leer). */
 export function leerRespaldoPase(a: Almacen): Partida | null {
-  const t = a.leer(RESPALDO_PASE)
-  if (t === null) return null
-  try { return deserializar(t) } catch { return null }
+  try { return deserializar(a.leer(RESPALDO_PASE)!) } catch { return null }
 }

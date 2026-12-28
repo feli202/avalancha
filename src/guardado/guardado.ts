@@ -41,6 +41,8 @@ export interface Partida {
   secretos?: Contadores
   /** Solo al leer: la partida pasaba el tope de Cristales y se acaba de llevar a él (Capa 3, migración); lo que se devolvió. */
   tope?: string[]
+  /** Solo al leer: el guardado estaba dañado y esta es la última copia buena (el dañado queda en RESPALDO). */
+  recuperada?: true
   /** Capa 3, fase 1B: la marca de beta, con el código con que se entró. Sin ella el juego es el público (`esBeta`). */
   beta?: MarcaBeta
   /** El pop-up de comunidad: juego activo y cuándo salió (avisoComunidad.ts). Opcional: los de antes no lo tienen. */
@@ -117,13 +119,12 @@ export function deserializar(texto: string): Partida {
   const red = redConFuego(topada.red, fuego.nodos) // después del tope: subir a nv4 no devuelve Cristales
   const conRed = { ...estadoInicial(), red, fuego, logros } // los topes de Cascada y Mutaciones dependen de la Red (y de un logro); los Engarces, también del Engaste de lava
   const infinitos = ent(e.infinitos)
-  const relicario = leerRelicario(e.relicario, infinitos, espacios(conRed))
   // Un guardado de antes del Relicario (C1–C2) con Infinitos hechos: le queda una reliquia para elegir.
-  if (crudo.estado.relicario === undefined && !deCapa1) relicario.pendiente = infinitos
+  const relicario = leerRelicario(crudo.estado.relicario === undefined && !deCapa1 ? { ...e.relicario, pendiente: infinitos } : e.relicario, infinitos, espacios(conRed))
   const estado: State = {
       ...e, energia: deDec(e.energia), maxEnergia: deDec(e.maxEnergia),
       cristales: topada.cristales, cristalesTotales: topada.cristalesTotales, logros, estrella: leerEstrella(e.estrella, crudo.estado.estrella, fuego.tMax),
-      granos: pos(e.granos), granosTotales: pos(e.granosTotales), caudal: ent(e.caudal), colores: e.colores.map((n) => ent(n)),
+      granos: pos(e.granos), granosTotales: pos(e.granosTotales), caudal: ent(e.caudal, Number.MAX_SAFE_INTEGER), colores: e.colores.map((n) => ent(n, Number.MAX_SAFE_INTEGER)), // más allá, n + 1 = n: comprar no termina nunca
       red, estratos: topada.estratos,
       escarcha: { ...e.escarcha, logX: pos(e.escarcha.logX), esquirlas: pos(e.escarcha.esquirlas), reloj: pos(e.escarcha.reloj), // con la Escarcha eterna crecen con decimales: no se truncan al cargar
         total: Math.max(pos(e.escarcha.esquirlas), pos(e.escarcha.total)), pulido: ent(e.escarcha.pulido), // Eco frío: de antes, al menos las que tiene
@@ -177,7 +178,8 @@ export function exportar(p: Partida) {
 
 /** Tira un error si el texto no es un guardado exportado válido. */
 export function importar(texto: string): Partida {
-  const bin = atob(texto.replace(/\s/g, ''))
+  if (/^\s*\{/.test(texto)) return deserializar(texto) // el JSON tal cual: lo que da "Copiar la partida dañada"
+  const bin = atob(texto.replace(/[^A-Za-z0-9+/=]/g, '')) // comillas, espacios raros y saltos que suman el chat o el celular
   return deserializar(new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(bin, (c) => c.charCodeAt(0))))
 }
 
@@ -185,6 +187,13 @@ export function importar(texto: string): Partida {
 export const COPIAS = ['avalancha.copia.0', 'avalancha.copia.1', 'avalancha.copia.2']
 /** Un respaldo nuevo como mucho cada minuto: con el guardado cada 10 s, tres seguidos serían casi la misma partida. */
 export const COPIA_CADA_MS = 60_000
+/** El guardado con que se abrió el juego, uno por día (y siempre el de antes de migrar): los otros tres se pisan en 3 minutos. */
+export const COPIA_DIA = 'avalancha.copia.dia'
+export const DIA_MS = 86_400_000
+/** ¿Pasaron `ms` desde el respaldo? También si no hay, si está dañado o si su fecha es del futuro (el reloj se corrigió). */
+function vencida(a: Almacen, clave: string, ahora: number, ms: number) {
+  try { return !(Math.abs(ahora - JSON.parse(a.leer(clave)!).guardadoEn) < ms) } catch { return true }
+}
 
 /** Valida antes de escribir: si la partida tiene un NaN/Infinity o no se puede volver a leer, tira error y no pisa la buena.
  * Después rota los respaldos. */
@@ -193,11 +202,12 @@ export function guardar(a: Almacen, p: Partida) {
   if (malo) throw new Error(`guardado inválido: ${malo} no es finito`)
   const texto = serializar(p)
   deserializar(texto) // tira si no se puede leer de vuelta
-  a.escribir(CLAVE, texto)
+  try { a.escribir(CLAVE, texto) } catch { // sin lugar: los dos respaldos más viejos ceden el suyo (en itch.io el espacio se comparte con otros juegos)
+    for (const k of COPIAS.slice(1)) if (a.leer(k)) a.escribir(k, '')
+    a.escribir(CLAVE, texto)
+  }
   try {
-    let fecha = -Infinity // sin respaldo o con uno dañado: rota
-    try { fecha = JSON.parse(a.leer(COPIAS[0]) ?? 'null')?.guardadoEn ?? -Infinity } catch { /* dañado */ }
-    if (p.guardadoEn - fecha < COPIA_CADA_MS) return
+    if (!vencida(a, COPIAS[0], p.guardadoEn, COPIA_CADA_MS)) return
     for (let i = COPIAS.length - 1; i > 0; i--) { const t = a.leer(COPIAS[i - 1]); if (t !== null) a.escribir(COPIAS[i], t) }
     a.escribir(COPIAS[0], texto)
   } catch (e) { console.warn(e) } // sin lugar para los respaldos: el guardado principal ya está
@@ -209,6 +219,8 @@ export const COPIA_TOPE = 'avalancha.copia.antesDelTope'
 
 /** Capa 3, fase 1B: la partida beta que se dejó al volver a la de antes de la beta (`guardado/beta.ts`). */
 export const COPIA_BETA = 'avalancha.copia.beta'
+/** La partida tal como estaba al entrar a la beta ("Antes de la beta"). Se escribe al entrar; no rota. */
+export const COPIA_ANTES_BETA = 'avalancha.copia.antesDeLaBeta'
 
 /** La partida justo antes de entrar a la Capa 4 (el reinicio más grande del juego). No rota: sale con los respaldos. */
 export const COPIA_CAPA4 = 'avalancha.copia.antesDeLaCapa4'
@@ -218,14 +230,25 @@ export function copiarAntesDeCapa4(a: Almacen, p: Partida) {
   a.escribir(COPIA_CAPA4, a.leer(CLAVE)!)
 }
 
-/** Los respaldos que se pueden leer, el más nuevo primero (con su clave, para recuperarlo); al final, el de antes del tope. */
-export function leerCopias(a: Almacen): { clave: string; partida: Partida }[] {
-  return [...COPIAS, COPIA_BETA, COPIA_CAPA4, COPIA_TOPE].flatMap((clave) => {
+/** Los respaldos que se pueden leer, el más nuevo primero (con su clave, para recuperarlo); después, los que no rotan. RESPALDO sale
+ * si ahora se puede leer: era de una versión más nueva que el juego de ese momento. */
+export function leerCopias(a: Almacen, claves = [...COPIAS, COPIA_DIA, COPIA_BETA, COPIA_ANTES_BETA, COPIA_CAPA4, COPIA_TOPE, RESPALDO]): { clave: string; partida: Partida }[] {
+  return claves.flatMap((clave) => {
     try { const t = a.leer(clave); return t === null ? [] : [{ clave, partida: deserializar(t) }] } catch { return [] }
   })
 }
 
-/** null: no hay guardado. 'corrupto': no se pudo leer; el texto queda copiado en RESPALDO y el guardado, sin tocar.
+/** Copia a RESPALDO el guardado que no se pudo leer. Tira si no hay lugar: sin esa copia no se lo puede pisar. */
+export function respaldarDanado(a: Almacen, ahora: number) {
+  const texto = a.leer(CLAVE), viejo = a.leer(RESPALDO)
+  if (texto === null || texto === viejo) return
+  if (viejo !== null) a.escribir(`${RESPALDO}.${ahora}`, viejo)
+  a.escribir(RESPALDO, texto)
+}
+const deVersionNueva = (texto: string) => { try { return JSON.parse(texto)?.version > VERSION } catch { return false } }
+
+/** null: no hay guardado. Dañado: la última copia buena, con `recuperada`. 'corrupto': no hay ninguna, o el guardado es de una versión
+ * más nueva (sus copias viejas no lo reemplazan); el texto queda copiado en RESPALDO y el guardado, sin tocar.
  * `ahora` (ms) nombra la copia del respaldo anterior si había otro distinto. */
 export function cargar(a: Almacen, ahora: number): Partida | null | 'corrupto' {
   const texto = a.leer(CLAVE)
@@ -234,13 +257,11 @@ export function cargar(a: Almacen, ahora: number): Partida | null | 'corrupto' {
   try {
     p = deserializar(texto)
   } catch {
-    try {
-      const viejo = a.leer(RESPALDO)
-      if (viejo !== null && viejo !== texto) a.escribir(`${RESPALDO}.${ahora}`, viejo)
-      a.escribir(RESPALDO, texto)
-    } catch { /* sin lugar: el original sigue en CLAVE hasta que se empiece de nuevo */ }
-    return 'corrupto'
+    try { respaldarDanado(a, ahora) } catch { /* sin lugar: el original sigue en CLAVE */ }
+    const copia = deVersionNueva(texto) ? undefined : leerCopias(a, [...COPIAS, COPIA_DIA])[0]
+    return copia ? { ...copia.partida, recuperada: true } : 'corrupto'
   }
+  try { if (JSON.parse(texto).version !== VERSION || vencida(a, COPIA_DIA, p.guardadoEn, DIA_MS)) a.escribir(COPIA_DIA, texto) } catch (e) { console.warn(e) }
   // Recién llevada al tope: el original va a su respaldo (una vez; si no hay lugar, se juega igual con la partida topada).
   if (p.tope) try { if (a.leer(COPIA_TOPE) === null) a.escribir(COPIA_TOPE, texto) } catch (e) { console.warn(e) }
   return p

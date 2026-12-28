@@ -515,6 +515,7 @@ export const en: typeof es = {
     texto: "The save is corrupted. A backup copy stays in this browser and we won't delete it.",
     empezar: 'Start over',
     copiar: 'Copy the damaged save',
+    recuperada: (fecha: string) => `Your save was corrupted. You're playing from the backup of ${fecha}.`,
     copiado: 'Copied. Keep it somewhere before starting over.',
     copiaAMano: "Couldn't copy it automatically: select the text and copy it.",
   },
