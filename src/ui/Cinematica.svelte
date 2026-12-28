@@ -24,9 +24,9 @@
 {/if}
 
 <style>
-  /* Encima de todo (la Supernova va en 65), abajo a la derecha y arriba de la barra de capas del celular. */
+  /* Encima de todo (la Supernova va en 65), abajo al centro (a la derecha van los avisos de logro) y arriba de la barra de capas del celular. */
   button {
-    position: fixed; right: 1.25rem; bottom: calc(var(--nav, 0px) + 1rem); z-index: 70; min-width: 2.75rem; min-height: 2.75rem; padding: 0 0.75rem;
+    position: fixed; left: 50%; translate: -50%; bottom: calc(var(--nav, 0px) + 1rem); z-index: 70; min-width: 2.75rem; min-height: 2.75rem; padding: 0 0.75rem;
     border: 0; background: none; color: var(--tinta); font: inherit; font-size: 0.9375rem; text-shadow: 0 0 0.4rem #000, 0 0 0.15rem #000; cursor: var(--mano, pointer);
     opacity: 0.75; animation: entrar 0.4s 0.3s ease-out backwards;
   }
