@@ -243,6 +243,8 @@
   .quieto .eleccion .tipos { animation-name: fundido; }
 
   @media (max-width: 767px) {
+    .ganado.varias { gap: 0 1rem; grid-template-columns: repeat(auto-fit, minmax(8.25rem, 1fr)); font-size: 0.875rem; }
+    .ganado.varias div { gap: 0.5rem; }
     .velo { background: rgb(7 8 15 / 0.88); } /* la tienda en hoja queda detrás del texto: más oscuro */
   }
 </style>

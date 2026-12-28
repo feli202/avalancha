@@ -29,7 +29,7 @@
   let resaltado = $state<string | null>(null)
   let abiertos = $state<Record<string, boolean>>({})
   const cifra = (k: string) => ({ titulo: txt.estadisticas[k as 'record'], que: txt.guia.cifra[k] })
-  const mult = (log: number) => `×${formatoMult(Decimal.pow10(log))}`
+  const mult = (log: number) => `${log < 0 ? '÷' : '×'}${formatoMult(Decimal.pow10(Math.abs(log)))}`
   const n = (x: number) => x.toLocaleString(txt.locale, { maximumFractionDigits: 2 })
 
   // ---------- Valor (C8) ----------
@@ -123,7 +123,7 @@
         <section class="valor-v">
           <div class="total">
             <p class="rotulo">{v.titulo}</p>
-            <p class="cifra hielo num">×10^{n(logV)}</p>
+            <p class="cifra hielo num">{mult(logV)}</p>
             <p class="ayuda">{v.ayuda}</p>
           </div>
           <div class="barra-v placa" aria-hidden="true">
@@ -141,12 +141,12 @@
                 <div class="fila quieta">
                   <span class="punto" style:background={COLOR_V[id]}></span>
                   <span class="nombre">{v.fuentes[id]}</span>
-                  <span class="valor num">{f.log < 0 ? '−' : '+'}{n(Math.abs(f.log))}</span>
+                  <span class="valor num">{mult(f.log)}</span>
                 </div>
                 {#if f.partes && f.log > 0}
                   <ul class="partes">
                     {#each f.partes.filter((p) => p.log > 0) as p (p.id)}
-                      <li><span>{v.reliquias[p.id]}</span><span class="valor num">+{n(p.log)}</span></li>
+                      <li><span>{v.reliquias[p.id]}</span><span class="valor num">{mult(p.log)}</span></li>
                     {/each}
                   </ul>
                 {/if}

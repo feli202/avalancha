@@ -85,7 +85,7 @@
     border: 0; border-bottom: 1px solid transparent; background: none; color: var(--apagado);
     font: inherit; font-size: 1rem; font-weight: 600; cursor: var(--mano, pointer); transition: color 0.15s;
   }
-  .pestanas button:focus-visible { outline-offset: -2px; } /* adentro: la fila recorta lo que sobresale */
+  .pestanas button:focus-visible { outline: none; color: var(--tinta); border-bottom-color: var(--ambar); box-shadow: inset 0 -2px var(--ambar); } /* el foco, en la misma línea de la elegida: un recuadro pisaba el texto */
   .pestanas button:hover { color: var(--tenue); }
   .pestanas button[aria-selected='true'] { color: var(--tinta); border-bottom-color: var(--tinta); }
   .pestanas button[aria-disabled='true'] { color: var(--apagado); opacity: 0.6; cursor: not-allowed; }

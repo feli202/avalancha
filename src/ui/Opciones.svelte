@@ -533,7 +533,7 @@
   /* Juego y Partida: filas con el nombre, una línea de explicación y el control a la derecha. */
   /* Cada sección: su nombre a la izquierda (arriba en el celular) y las filas a la derecha. */
   .seccion { display: grid; grid-template-columns: 13rem minmax(0, 1fr); gap: 0 2rem; padding-bottom: 2.5rem; }
-  .seccion h3 { padding: 1.25rem 0; border-top: 1px solid var(--borde); }
+  .seccion h3 { padding: 0.875rem 0; border-top: 1px solid var(--borde); }
   .fila {
     display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; min-height: 4.5rem; padding: 0.75rem 0;
     border-top: 1px solid var(--borde); font-size: 1.0625rem; cursor: var(--mano, pointer);

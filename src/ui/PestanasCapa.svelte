@@ -58,7 +58,7 @@
   .fuego { --c: var(--br-7, #ff8a3d); }
   .secretos { --c: var(--tinta); }
   .vacio { --c: var(--ce-10, #fff1e6); } /* la luz de una estrella de 5.778 K */
-  button:focus-visible { outline-offset: -2px; }
+  button:focus-visible { outline-offset: -2px; } /* adentro: la fila recorta lo que sobresale */
   button:hover { color: var(--tenue); }
   button[aria-selected='true'] { color: var(--c); border-bottom-color: var(--c); }
   button :global(svg) { opacity: 0.6; }
