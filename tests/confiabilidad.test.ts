@@ -31,7 +31,7 @@ describe('partidas reales guardadas por el código de cada etapa', () => {
     const crudo = JSON.parse(texto), p = deserializar(texto), e = p.estado
     expect(campoInvalido(e)).toBe('')
     if (crudo.version >= 3) {
-      expect(e.cristalesTotales.log10()).toBeCloseTo(Math.min(INFINITO.log10(), Math.log10(crudo.estado.cristalesTotales[0]) + crudo.estado.cristalesTotales[1]), 3)
+      expect(e.cristalesTotales.log10()).toBeCloseTo(Math.min(crudo.estado.fuego?.nodos.includes('ruptura') ? Infinity : INFINITO.log10(), Math.log10(crudo.estado.cristalesTotales[0]) + crudo.estado.cristalesTotales[1]), 3)
       expect(e.infinitos).toBe(crudo.estado.infinitos)
     }
     if (crudo.estado.fuego) expect([e.fuego.brasasTotales, e.fuego.fundiciones]).toEqual([crudo.estado.fuego.brasasTotales, crudo.estado.fuego.fundiciones])
