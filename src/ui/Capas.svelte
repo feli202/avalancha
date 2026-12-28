@@ -4,6 +4,7 @@
   import { untrack } from 'svelte'
   import { txt } from '../strings'
   import { ajustes, quieto } from './ajustes.svelte'
+  import { ayuda, ayudaEnergia, ayudaNumero } from './ayudas.svelte'
   import { formato } from './formato'
   import { hayCartel, juego } from './juego.svelte'
   import { enCielo, nombrePiel } from './cielo.svelte'
@@ -99,10 +100,10 @@
       <main class="cristalizacion" class:llega={!juego.vistos.cristales} class:fija={juego.vistos.cristales}>
         {#if !enCielo()}<Nevada />{/if}
         <dl class="contadores num">
-          <div class="principal" data-guia="c2_cristales">{@render cristal('emblema')}<div><dt>{txt.cristal.cristales}</dt><dd class="cristales">{formato(s.cristales)}</dd>{#if hitoCristales(s) || horizonteX(s) > 0}<small class="porSeg" title={txt.cristal.porSegundoQue}>{txt.cristal.porSegundo(formato(cristalesPorSegundo(s)))}</small>{/if}</div></div>
-          <div><dt>{txt.cristal.totales}</dt><dd>{formato(s.cristalesTotales)}</dd></div>
-          <div><dt>{txt.energia} · {txt.capas.arena}</dt><dd>{formato(s.energia)}</dd></div>
-          {#if s.escarcha.abierta}<div class="esquirlas"><dt>{txt.cristal.esquirlas}</dt><dd>{formato(s.escarcha.esquirlas)}</dd></div>{/if}
+          <div class="principal" data-guia="c2_cristales">{@render cristal('emblema')}<div><dt>{txt.cristal.cristales}</dt><dd class="cristales" use:ayuda={() => ayudaNumero(juego.s, 'cristales')}>{formato(s.cristales)}</dd>{#if hitoCristales(s) || horizonteX(s) > 0}<small class="porSeg" title={txt.cristal.porSegundoQue}>{txt.cristal.porSegundo(formato(cristalesPorSegundo(s)))}</small>{/if}</div></div>
+          <div use:ayuda={() => ayudaNumero(juego.s, 'cristales_totales')}><dt>{txt.cristal.totales}</dt><dd>{formato(s.cristalesTotales)}</dd></div>
+          <div use:ayuda={ayudaEnergia}><dt>{txt.energia} · {txt.capas.arena}</dt><dd>{formato(s.energia)}</dd></div>
+          {#if s.escarcha.abierta}<div class="esquirlas" use:ayuda={() => ayudaNumero(juego.s, 'esquirlas')}><dt>{txt.cristal.esquirlas}</dt><dd>{formato(s.escarcha.esquirlas)}</dd></div>{/if}
         </dl>
         {#if juego.vistos.cristales}
           <div class="barra" class:con-tira={motor}>

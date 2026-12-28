@@ -168,8 +168,10 @@ const AHORA: Partial<Record<keyof typeof txt.guia.numero, (s: State) => string |
   masa: (s) => `+${formato(masaAlColapsar(s))} ${txt.vacio.masas}`,
 }
 
+export type Numero = keyof typeof txt.guia.numero
+
 /** El tooltip de un número que no es una mejora: qué es, de dónde sale y, si hay, cuánto entra ahora. */
-export function ayudaNumero(s: State, k: keyof typeof txt.guia.numero): Tip {
+export function ayudaNumero(s: State, k: Numero): Tip {
   const [titulo, que] = txt.guia.numero[k]
   return { titulo, que, ahora: AHORA[k]?.(s) || undefined }
 }

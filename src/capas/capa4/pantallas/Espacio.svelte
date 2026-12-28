@@ -74,7 +74,7 @@
     </svg>
   {/if}
 
-  <Cabecera datos={[[v.masa, Math.floor(s.estrella.masa).toLocaleString(txt.locale)], [pozo.activo ? t.activo : t.recarga, siempre ? '∞' : txt.reloj(pozo.falta)]]} />
+  <Cabecera datos={[[v.masa, Math.floor(s.estrella.masa).toLocaleString(txt.locale), 'masa'], [pozo.activo ? t.activo : t.recarga, siempre ? '∞' : txt.reloj(pozo.falta)]]} />
 
   <section class="placa vacio panel" bind:this={panel} bind:clientHeight={alto} aria-label={v.pantallas.espacio}>
     <dl>

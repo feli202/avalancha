@@ -13,7 +13,7 @@
   import { paletaArena, tintasCielo } from '../../../ui/cielo.svelte'
   import { txt } from '../../../strings'
   import { quieto } from '../../../ui/ajustes.svelte'
-  import { ayuda, type Tip } from '../../../ui/ayudas.svelte'
+  import { ayuda, ayudaNumero, type Tip } from '../../../ui/ayudas.svelte'
   import { velocidadEstrato } from '../../../ui/desglose'
   import { formato, formatoMult } from '../../../ui/formato'
   import { geoPila, juego, nombreAuto } from '../../../ui/juego.svelte'
@@ -148,7 +148,7 @@
   {#if !hayEstratos(s)}
     <p>{t.cerrado}</p>
   {:else}
-    <p class="total num">{t.total(formatoMult(presion(s)), d, vale(presion(s)))}</p>
+    <p class="total num" use:ayuda={() => ayudaNumero(juego.s, 'presion')}>{t.total(formatoMult(presion(s)), d, vale(presion(s)))}</p>
     <div class="vista">
       <div class="escena">
         <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
@@ -162,7 +162,7 @@
         </header>
         {#if foco === FONDO && conHorno}
           <dl class="num">
-            <div><dt>{h.vidrio}</dt><dd class="brasa">{formato(s.fuego.vidrio)}</dd></div>
+            <div use:ayuda={() => ayudaNumero(juego.s, 'vidrio')}><dt>{h.vidrio}</dt><dd class="brasa">{formato(s.fuego.vidrio)}</dd></div>
             <div><dt>{h.porSegundo}</dt>
               {#if hornoEncendido(s)}<dd>{formatoMult(vidrioPorSegundo(s))}</dd>{:else}<small>{h.apagado}</small>{/if}</div>
           </dl>

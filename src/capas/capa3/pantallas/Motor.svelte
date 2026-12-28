@@ -13,6 +13,7 @@
   } from '../../../core'
   import { txt } from '../../../strings'
   import { ajustes, fpsTope, quieto } from '../../../ui/ajustes.svelte'
+  import { ayuda, ayudaNumero } from '../../../ui/ayudas.svelte'
   import { AMIN, VIDA_CHISPAS, ciclo, crearFuegoGL, periodo, vibracion } from '../render/motorFuego'
   import { formato, formatoMult } from '../../../ui/formato'
   import { ubicar } from '../../../ui/Ayuda.svelte'
@@ -360,14 +361,14 @@
 <main class="motor" class:beta class:quieto={quieto()} class:calma={ajustes.calma} style:--t={t}>
   <!-- Pulido (pulido/motor.md): la página de la capa. En la PC, el iris en el centro y las secciones alrededor (grid-template-areas);
        en el celular, el iris arriba y las secciones como tarjetas que se deslizan de costado (.rail), sin scroll de página. -->
-  <div class="temp" data-guia="c3_motor">
+  <div class="temp" data-guia="c3_motor" use:ayuda={() => ayudaNumero(juego.s, 'temperatura')}>
     <span class="rot">{m.temperatura}</span>
     <span class="k num">{txt.fuego.kelvin(T)}</span>
     <span class="max num">{m.maxima(txt.fuego.kelvin(Tmax))} · {m.densidad(formatoMult(densidadFuego(s)))}</span>
   </div>
   <div class="monedas">
-    {#if etapa >= 2}<div class="brasas vidrio"><span class="rot">{m.vidrio}</span><span class="num">{formato(s.fuego.vidrio)}</span></div>{/if}
-    <div class="brasas"><span class="rot">{txt.fuego.brasas}</span><span class="num">{formato(s.fuego.brasas)}</span></div>
+    {#if etapa >= 2}<div class="brasas vidrio" use:ayuda={() => ayudaNumero(juego.s, 'vidrio')}><span class="rot">{m.vidrio}</span><span class="num">{formato(s.fuego.vidrio)}</span></div>{/if}
+    <div class="brasas" use:ayuda={() => ayudaNumero(juego.s, 'brasas')}><span class="rot">{txt.fuego.brasas}</span><span class="num">{formato(s.fuego.brasas)}</span></div>
   </div>
 
   <div class="escena">

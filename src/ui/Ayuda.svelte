@@ -134,7 +134,7 @@
   .tip {
     width: max-content; max-width: min(19rem, calc(100vw - 1.5rem)); padding: 0.625rem 0.875rem 0.625rem 0.75rem;
     border-left: 2px solid color-mix(in srgb, var(--acento, var(--ambar)) 70%, transparent);
-    background: rgb(7 8 15 / 0.94); pointer-events: none;
+    background: var(--fondo); pointer-events: none;
     font-size: 0.8125rem; line-height: 1.45; color: var(--tenue); animation: fundido 0.15s ease-out;
   }
   .tip p { margin: 0; text-wrap: pretty; }

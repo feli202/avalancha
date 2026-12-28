@@ -10,6 +10,7 @@
   } from '../../../core'
   import { txt } from '../../../strings'
   import { ajustes, quieto } from '../../../ui/ajustes.svelte'
+  import { ayuda, ayudaNumero } from '../../../ui/ayudas.svelte'
   import { formato, formatoMult } from '../../../ui/formato'
   import IconoCapa from '../../../ui/IconoCapa.svelte'
   import { ICONOS } from '../../../ui/iconos'
@@ -180,7 +181,7 @@
     </button>
   {/each}
 
-  <Cabecera datos={[[v.masa, entero(s.estrella.masa)], [v.colapsos, entero(s.estrella.colapsos)]]}>
+  <Cabecera datos={[[v.masa, entero(s.estrella.masa), 'masa'], [v.colapsos, entero(s.estrella.colapsos)]]}>
     {#if !s.estrella.colapsos}<p>{v.primera(kelvin(tReq(1)))}</p>{/if}
   </Cabecera>
 
@@ -222,7 +223,7 @@
       {/if}
       <p>{v.pide(entero(N), kelvin(pide))}</p>
     </div>
-    <button class="gema vacio" aria-disabled={!puede} onclick={colapso}><span>{v.colapsar}</span><b>+{masas(gana)}</b><small>{puede ? v.masas : v.masasAl(kelvin(pide))}</small></button>
+    <button class="gema vacio" use:ayuda={() => ayudaNumero(juego.s, 'colapsar')} aria-disabled={!puede} onclick={colapso}><span>{v.colapsar}</span><b>+{masas(gana)}</b><small>{puede ? v.masas : v.masasAl(kelvin(pide))}</small></button>
     {#if autoDisponible(s, 'colapso')}
       <label class="solo" data-guia="c4_colapso_solo"><input type="checkbox" checked={juego.s.auto.colapso} onchange={(ev) => (juego.s = { ...juego.s, auto: { ...juego.s.auto, colapso: ev.currentTarget.checked } })} />{s.automat.colapso.modo === 'llegar' ? v.solo : v.soloX(formatoMult(s.automat.colapso.x))}</label>
     {/if}

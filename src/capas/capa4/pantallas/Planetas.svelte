@@ -10,6 +10,7 @@
   } from '../../../core'
   import { txt } from '../../../strings'
   import { quieto } from '../../../ui/ajustes.svelte'
+  import { ayuda, ayudaNumero } from '../../../ui/ayudas.svelte'
   import { formatoMult } from '../../../ui/formato'
   import IconoTipo from '../../../ui/IconoTipo.svelte'
   import { geoPila, juego } from '../../../ui/juego.svelte'
@@ -199,7 +200,7 @@
     {/each}
   {/if}
 
-  <Cabecera datos={[[v.masa, entero(s.estrella.masa)], ...(hayNebulosa(s) ? [[v.nebulosa.polvo, n2(polvo(s))] as [string, string]] : [])]} />
+  <Cabecera datos={[[v.masa, entero(s.estrella.masa), 'masa'], ...(hayNebulosa(s) ? [[v.nebulosa.polvo, n2(polvo(s)), 'polvo'] as [string, string, 'polvo']] : [])]} />
 
   <section class="placa vacio panel" bind:this={panel} bind:clientHeight={alto} aria-label={t.panel}>
     <div class="cuales" role="group" aria-label={t.panel} data-guia="c4_planetas">
@@ -233,7 +234,7 @@
       </div>
 
       <div class="orbitas">
-        <p class="cifras"><label for="radio">{t.radio}</label> <b>{n2(radio)}</b> {t.ua}<span class="periodo">{t.periodo}</span><b class="luz">{t.anios(n2(periodoOrbita(radio)))}</b></p>
+        <p class="cifras"><label for="radio">{t.radio}</label> <b>{n2(radio)}</b> {t.ua}<span class="periodo">{t.periodo}</span><b class="luz" use:ayuda={() => ayudaNumero(juego.s, 'periodo')}>{t.anios(n2(periodoOrbita(radio)))}</b></p>
         {#if crece > 1.005}<p class="crecio">{t.crecio(n2(crece * radio))}</p>{/if}
         {#if !solas}<div class="control">
           <button aria-label={t.acercar} title={t.acercar} disabled={radio <= R.radio_min} onclick={() => probar(radio - 0.01)}><svg viewBox="-8 -8 16 16" aria-hidden="true"><path d="M-5 0H5" /></svg></button>

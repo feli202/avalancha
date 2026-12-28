@@ -9,6 +9,7 @@
   } from '../../../core'
   import { txt } from '../../../strings'
   import { quieto } from '../../../ui/ajustes.svelte'
+  import { ayuda, ayudaNumero } from '../../../ui/ayudas.svelte'
   import { formatoMult } from '../../../ui/formato'
   import { comprarElementoYa, geoPila, juego } from '../../../ui/juego.svelte'
   import * as sonido from '../../../ui/sonido'
@@ -197,7 +198,7 @@
           {#if sig}
             <p class="da">{hay ? t.paso(TODOS[hay - 1].nombre, TODOS[sig - 1].nombre) : TODOS[0].nombre}</p>
             <p class="barra" role="progressbar" aria-label={t.progreso} aria-valuemin="0" aria-valuemax="100" aria-valuenow={Math.floor(s.estrella.fusion * 100)}>{#each { length: 40 } as _, i}<i class:si={i < Math.floor(s.estrella.fusion * 40)}></i>{/each}</p>
-            <p>{listo ? t.listo : fusionando(s) ? t.falta(txt.duracion(faltaFusion(s)), txt.mult(formatoMult(velocidadFusion(s)))) : t.calor(kelvin(tMinima(sig)), kelvin(tNucleoRecord(s)))}</p>
+            <p use:ayuda={() => ayudaNumero(juego.s, 'fusion')}>{listo ? t.listo : fusionando(s) ? t.falta(txt.duracion(faltaFusion(s)), txt.mult(formatoMult(velocidadFusion(s)))) : t.calor(kelvin(tMinima(sig)), kelvin(tNucleoRecord(s)))}</p>
           {:else}<p class="da">{t.completa}</p>{/if}
         </div>
       </aside>
@@ -205,7 +206,7 @@
   </div>
   <div class="sombra" class:movida></div>
 
-  <Cabecera datos={[[v.masa, entero(s.estrella.masa)], [v.pantallas.elementos, t.cuantos(hay, ELEMENTOS.length)]]} />
+  <Cabecera datos={[[v.masa, entero(s.estrella.masa), 'masa'], [v.pantallas.elementos, t.cuantos(hay, ELEMENTOS.length)]]} />
 
   <!-- svelte-ignore a11y_interactive_supports_focus -->
   <div class="vista" class:movida role="toolbar" aria-label={t.vista} onkeydown={tecla}>

@@ -1872,7 +1872,7 @@ Qué pasó: (contalo acá)`,
       ['Se reinicia', 'Todo lo de las Capas 1 a 3, también lo permanente del Fuego: Brasas, Temple, nodos de fuego, Vidrio, Óptica, hitos y Automatización.'],
       ['Queda', 'Los logros con sus recompensas, los aspectos y las estadísticas.'],
       ['Ganás la Gravedad', `Desde el primer minuto: Energía por segundo ${energia}, Cristales ${cristales} y Brasas ${brasas}.`],
-      ['Tu partida de ahora', 'Se guarda una copia en Ajustes → Partida → Respaldos automáticos.'],
+      ['Tu partida de ahora', 'Se guarda una copia en Ajustes → Partida → Respaldos.'],
     ],
     encender: 'Encender',
     todaviaNo: 'Todavía no',
@@ -2180,7 +2180,6 @@ Qué pasó: (contalo acá)`,
   fuego: {
     brasas: 'Brasas',
     kelvin: (k: number) => `${Math.floor(k).toLocaleString('es-AR')} K`,
-    actualMax: (a: string, m: string) => `${a} (máx ${m})`,
     // Limpieza (pulido/limpieza.md): en cada pantalla de la Capa 3, de dónde viene lo que usa y a dónde va lo que da.
     conexiones: {
       titulo: 'Cómo se conecta',

@@ -5,6 +5,7 @@
   import { brasasAlFundir, puedeFundir } from '../../../core'
   import { txt } from '../../../strings'
   import { ajustes, quieto } from '../../../ui/ajustes.svelte'
+  import { ayuda, ayudaNumero } from '../../../ui/ayudas.svelte'
   import { entregar } from '../../../ui/foto.svelte'
   import { formato } from '../../../ui/formato'
   import { caminoCapa3, fundirYa, juego } from '../../../ui/juego.svelte'
@@ -31,7 +32,7 @@
 <svelte:window onkeydown={(e) => { if (e.key !== 'Escape') return; preguntar = false; if (resumen) cerrarResumen() }} />
 
 {#if arena}
-  <button class="fundir" data-guia="c3_fundicion" class:lista={puede} class:quieto={quieto()} class:calma={ajustes.calma} style:--p={caminoCapa3(s)}
+  <button class="fundir" data-guia="c3_fundicion" use:ayuda={() => ayudaNumero(juego.s, 'fundir')} class:lista={puede} class:quieto={quieto()} class:calma={ajustes.calma} style:--p={caminoCapa3(s)}
     disabled={!puede || !!juego.cinematica} onclick={fundir}>
     <span class="nombre">
       <svg viewBox="-12 -12 24 24" aria-hidden="true">
@@ -48,7 +49,7 @@
 {:else}
   <div class="fundicion">
     <p>{f.que}</p>
-    <button class="gema fuego" disabled={!puede || !!juego.cinematica} onclick={fundir}>
+    <button class="gema fuego" use:ayuda={() => ayudaNumero(juego.s, 'fundir')} disabled={!puede || !!juego.cinematica} onclick={fundir}>
       {f.fundir}<span class="num">{f.daria(formato(brasasAlFundir(s)))}</span>
     </button>
     <p class="chico num">{puede ? f.hechas(s.fuego.fundiciones) : f.requisito}</p>

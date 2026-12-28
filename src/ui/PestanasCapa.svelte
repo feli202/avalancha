@@ -11,7 +11,7 @@
   export const pestanaVisible = (ps: PestanaCapa[], recordada: string) =>
     ps.some((p) => p.id === recordada && !p.bloqueada) ? recordada : ps[0].id
   /** "Cristalización, 12 h 5 min de juego": hasta dónde llegó una partida (inicio, Ajustes). */
-  export const descPartida = (s: State) => txt.opciones.enCapa(txt.logros.capas[CAPAS.findLast((c) => c.abierta(s))!.id], txt.duracion(s.tiempoTotal))
+  export const descPartida = (s: State) => txt.opciones.enCapa(txt.logros.capas[[...CAPAS].reverse().find((c) => c.abierta(s))!.id], txt.duracion(s.tiempoTotal))
 </script>
 
 <script lang="ts">

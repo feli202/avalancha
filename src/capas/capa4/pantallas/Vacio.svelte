@@ -173,7 +173,7 @@
     </ul>
     {#key s.estrella.antiarena.centro > 0}{#if s.estrella.antiarena.centro > CFG4.antiarena.centro_s - 1}<div class="onda" style="left:{zona.x}px;top:{zona.y}px;--r:{zona.R}px"></div>{/if}{/key}
   {:else}
-    <Cabecera datos={[[t.radianes, formato(va.rad)], [t.decimales, String(va.cifras)]]} />
+    <Cabecera datos={[[t.radianes, formato(va.rad), 'radianes'], [t.decimales, String(va.cifras), 'decimales']]} />
     <section class="placa vacio panel" bind:this={panel} bind:clientHeight={altoPanel} aria-label={t.panel}>
       <table>
         <thead><tr><th class="tu">{t.tuya} <b>{t.geometrias[geo]}</b></th><th>{t.nucleo}</th><th>{t.fusion}</th></tr></thead>

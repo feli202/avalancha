@@ -12,7 +12,7 @@
   } from '../../../core'
   import { txt } from '../../../strings'
   import { quieto } from '../../../ui/ajustes.svelte'
-  import { ayuda, type Tip } from '../../../ui/ayudas.svelte'
+  import { ayuda, ayudaNumero, type Tip } from '../../../ui/ayudas.svelte'
   import { enCielo, nombrePiel } from '../../../ui/cielo.svelte'
   import Nebulosa from '../../../ui/Nebulosa.svelte'
   import NubePiel from '../../../ui/NubePiel.svelte'
@@ -202,7 +202,7 @@
               {#each txt.vacio.nebulosa.vistas as v, i}<button role="tab" aria-selected={verEscarcha === !!i} onclick={() => (verEscarcha = !!i)}>{v}</button>{/each}
             </div>
           {/if}
-          {#if !enPolvo}<span class="esq num">{esq(s.escarcha.esquirlas)}</span>{/if}
+          {#if !enPolvo}<span class="esq num" use:ayuda={() => ayudaNumero(juego.s, 'esquirlas')}>{esq(s.escarcha.esquirlas)}</span>{/if}
         </header>
         {#if enPolvo}<Nebulosa />{:else}
         <dl class="num">

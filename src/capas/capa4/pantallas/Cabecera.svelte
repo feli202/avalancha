@@ -32,9 +32,10 @@
   import type { Snippet } from 'svelte'
   import { compresionNucleo, tNucleo } from '../../../core'
   import { txt } from '../../../strings'
+  import { ayuda, ayudaNumero, type Numero } from '../../../ui/ayudas.svelte'
   import { juego } from '../../../ui/juego.svelte'
 
-  const { datos, children }: { datos: [string, string][]; children?: Snippet } = $props()
+  const { datos, children }: { datos: [rotulo: string, valor: string, ayuda?: Numero][]; children?: Snippet } = $props()
   const v = txt.vacio, kelvin = txt.fuego.kelvin
   const s = $derived(juego.ver)
   const T = $derived(tNucleo(s))
@@ -46,8 +47,8 @@
 
 <header>
   <dl>
-    <div class="principal" style:--n={kelvin(T).length}><dt>{v.temperatura}</dt><dd>{kelvin(T)}{#if actual < T * 0.99}<small>{v.ahora(kelvin(actual))}</small>{/if}</dd></div>
-    {#each datos as [dt, dd]}<div><dt>{dt}</dt><dd>{dd}</dd></div>{/each}
+    <div class="principal" use:ayuda={() => ayudaNumero(juego.s, 'nucleo')} style:--n={kelvin(T).length}><dt>{v.temperatura}</dt><dd>{kelvin(T)}{#if actual < T * 0.99}<small>{v.ahora(kelvin(actual))}</small>{/if}</dd></div>
+    {#each datos as [dt, dd, k]}{#if k}<div use:ayuda={() => ayudaNumero(juego.s, k)}><dt>{dt}</dt><dd>{dd}</dd></div>{:else}<div><dt>{dt}</dt><dd>{dd}</dd></div>{/if}{/each}
   </dl>
   <div class="fila">
   {#if s.estrella.elementos}
@@ -65,7 +66,7 @@
 
 <style>
   header { position: absolute; left: 7rem; right: 2rem; top: 2rem; z-index: 1; pointer-events: none; transition: opacity 0.9s; }
-  header button { pointer-events: auto; }
+  header button, dl > div { pointer-events: auto; }
   dl { margin: 0; display: flex; align-items: end; gap: 0.5rem 3rem; }
   dt { font-size: 0.875rem; color: var(--c4-media); }
   dd { margin: 0.125rem 0 0; font-size: 1.5rem; font-weight: 600; line-height: 1; letter-spacing: -0.02em; white-space: nowrap; }

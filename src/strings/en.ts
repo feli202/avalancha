@@ -1776,7 +1776,7 @@ What happened: (tell us here)`,
       ['Resets', 'Everything from the first three layers, including what was permanent in Fire: Embers, Quench, fire nodes, Glass, Optics, milestones and Automation.'],
       ['Stays', 'Achievements and their rewards, looks and statistics.'],
       ['You gain Gravity', `From the first minute: Energy per second ${energia}, Crystals ${cristales} and Embers ${brasas}.`],
-      ['Your current save', 'A copy is kept in Settings → Save → Automatic backups.'],
+      ['Your current save', 'A copy is kept in Settings → Save → Backups.'],
     ],
     encender: 'Light it',
     todaviaNo: 'Not yet',
@@ -2071,7 +2071,6 @@ What happened: (tell us here)`,
   fuego: {
     brasas: 'Embers',
     kelvin: (k: number) => `${Math.floor(k).toLocaleString('en-US')} K`,
-    actualMax: (a: string, m: string) => `${a} (max ${m})`,
     // Cleanup (pulido/limpieza.md): on every Layer 3 screen, where what it uses comes from and where what it gives goes.
     conexiones: {
       titulo: 'How it connects',

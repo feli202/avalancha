@@ -7,6 +7,7 @@
   import { flujo, tEquilibrio, type Moneda, type Via } from '../../../core'
   import { txt } from '../../../strings'
   import { ajustes, quieto } from '../../../ui/ajustes.svelte'
+  import { ayuda, ayudaNumero } from '../../../ui/ayudas.svelte'
   import { formato, formatoMult } from '../../../ui/formato'
   import { juego } from '../../../ui/juego.svelte'
 
@@ -43,7 +44,7 @@
       <li class="moneda {m.id}" class:corre={corre(m)}>
         <span class="cano" aria-hidden="true"><i></i></span>
         <span class="nombre">{t.monedas[m.id]}</span>
-        <span class="cuanto num">{cuanto(m)}</span>
+        <span class="cuanto num" use:ayuda={() => ayudaNumero(juego.s, m.id === 'calor' ? 'temperatura' : m.id)}>{cuanto(m)}</span>
         <ul class="vias" aria-label={t.monedas[m.id]}>
           {#each m.fuentes as v (v.id)}
             <li class="entra" class:vivo={vivo(v.porSegundo) || v.vez !== undefined}><span class="sr">{t.entra}: </span>{t.vias[`${m.id}.${v.id}`]}<span class="num">{ritmo(m, v)}</span></li>

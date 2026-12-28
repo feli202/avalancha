@@ -6,7 +6,7 @@
   import { ajustes, quieto } from './ajustes.svelte'
   import Ayuda from './Ayuda.svelte'
   import { MENU } from './iconos'
-  import { ayuda, ayudaAnillos, ayudaComprimir, ayudaDensidad, ayudaEnergia, ayudaProduccion, ayudaSimple } from './ayudas.svelte'
+  import { ayuda, ayudaAnillos, ayudaComprimir, ayudaDensidad, ayudaEnergia, ayudaNumero, ayudaProduccion, ayudaSimple } from './ayudas.svelte'
   import Capas from './Capas.svelte'
   import ComoFunciona from './ComoFunciona.svelte'
   import Debug from './Debug.svelte'
@@ -150,10 +150,10 @@
     {#if s.compresiones > 0 || s.fuego.brasasTotales > 0}
       <span class="linea num aparece" use:ayuda={() => ayudaDensidad(juego.s)}>{txt.densidad} <b>^{formatoMult(densidad(s))}</b></span>
     {/if}
-    {#if s.infinitos > 0}<span class="linea num aparece">{txt.cristal.cristales} <b class="hielo"><Numero x={s.cristales} /></b></span>{/if}
+    {#if s.infinitos > 0}<span class="linea num aparece" use:ayuda={() => ayudaNumero(juego.s, 'cristales')}>{txt.cristal.cristales} <b class="hielo"><Numero x={s.cristales} /></b></span>{/if}
     {#if (s.fuego.fundiciones > 0 || puedeFundir(s))}
-      <!-- Capa 3 (beta): las Brasas y la Temperatura actual (con la máxima solo si es más alta). -->
-      <span class="linea num aparece">{txt.fuego.brasas} <b class="brasa">{formato(s.fuego.brasas)}</b> · <b class="brasa">{s.fuego.tMax - s.fuego.tAct < 1 ? txt.fuego.kelvin(s.fuego.tAct) : txt.fuego.actualMax(txt.fuego.kelvin(s.fuego.tAct), txt.fuego.kelvin(s.fuego.tMax))}</b></span>
+      <!-- Capa 3 (beta): las Brasas y la Temperatura actual (la máxima, en su tooltip y en el Motor). -->
+      <span class="linea num aparece"><span use:ayuda={() => ayudaNumero(juego.s, 'brasas')}>{txt.fuego.brasas} <b class="brasa">{formato(s.fuego.brasas)}</b></span> · <b class="brasa" use:ayuda={() => ayudaNumero(juego.s, 'temperatura')}>{txt.fuego.kelvin(s.fuego.tAct)}</b></span>
       <!-- Pulido fase 5: Calentar / Enfriar sin ir al Motor (con la Escarcha eterna). -->
       <!-- Limpieza: el calor que suben las avalanchas de esta pila, que mueve el Motor (lleva ahí). -->
       {#if s.fuego.fundiciones > 0}<button class="linea calor num aparece" data-guia="c3_calor_pila" title={txt.fuego.conexiones.que.calorPila} onclick={() => (juego.capa = 'motor')}>{calorArena(s)} <span aria-hidden="true">→</span></button>{/if}
@@ -250,7 +250,7 @@
             {@render casillaAuto()}
           {/if}
           <!-- Después de la última Compresión la meta es el Infinito: el primero llega solo; los siguientes, con este botón. -->
-          <button class="comprimir aparece" data-guia="compresion" use:ayuda={() => ayudaComprimir(juego.s)} disabled={!lista} onclick={accion} aria-keyshortcuts="C">
+          <button class="comprimir aparece" data-guia="compresion" use:ayuda={() => comp.final || alInf || separada ? ayudaNumero(juego.s, 'infinito') : ayudaComprimir(juego.s)} disabled={!lista} onclick={accion} aria-keyshortcuts="C">
             <span class="nombre">{comp.final || alInf || separada ? (def ? nombreDef(def) : txt.haciaInfinito) : txt.comprimir}</span>
             <span class="meta num">
               {#if separada}{txt.meta(metaInf)} · <b>{txt.progreso(Math.min(1, Math.max(0, juego.s.energia.log10()) / metaInf))}</b>
@@ -418,7 +418,7 @@
   .aviso {
     position: fixed; top: var(--margen); left: 50%; translate: -50% 0; width: max-content;
     max-width: min(28rem, calc(100% - 2 * var(--col) - 4 * var(--margen)));
-    margin: 0; font-size: 0.9375rem; text-align: center; text-wrap: balance; pointer-events: none; animation: aviso 6s ease-out forwards;
+    margin: 0; box-sizing: border-box; padding: 0.4rem 0.875rem; background: var(--fondo); border-bottom: 1px solid color-mix(in srgb, var(--ambar) 45%, transparent); font-size: 0.9375rem; text-align: center; text-wrap: balance; pointer-events: none; animation: aviso 6s ease-out forwards;
   }
   .nota-reliquia {
     position: fixed; left: 50%; bottom: var(--margen); translate: -50% 0; z-index: 3; box-sizing: border-box;
@@ -571,7 +571,6 @@
   /* El corte es seco (6,6 s); con Reducir destellos, un fundido de 1 s. Las letras aparecen después, sobre el negro. */
   .negro { position: fixed; inset: 0; z-index: 65; display: grid; place-content: center; gap: 0.75rem; text-align: center; background: #000; opacity: 0; pointer-events: none; animation: cortar 0.01s 6.6s forwards; }
   .negro p { margin: 0; font-size: clamp(2.5rem, 7vw, 4.5rem); font-weight: 300; letter-spacing: -0.02em; color: #f4f1ff; opacity: 0; animation: cortar 1.2s 7.3s ease-out forwards; }
-  .negro .chico { font-size: 1.125rem; letter-spacing: 0.08em; color: var(--tenue); animation-delay: 7.9s; }
   .negro.quieto { animation: cortar 1s 6s ease-in forwards; }
   @keyframes cortar { to { opacity: 1; } }
 </style>

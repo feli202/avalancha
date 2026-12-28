@@ -70,7 +70,7 @@
     </g></svg>
   {/if}
 
-  <Cabecera datos={[[v.masa, Math.floor(s.estrella.masa).toLocaleString(txt.locale)], [t.grilla, txt.mult(formatoMult(crece))]]} />
+  <Cabecera datos={[[v.masa, Math.floor(s.estrella.masa).toLocaleString(txt.locale), 'masa'], [t.grilla, txt.mult(formatoMult(crece))]]} />
 
   <section class="placa vacio panel" bind:this={panel} bind:clientHeight={alto} aria-label={v.pantallas.expansion}>
     <p class="que">{t.que}</p>

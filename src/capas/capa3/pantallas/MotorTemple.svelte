@@ -5,6 +5,7 @@
   // Corazón (Temple.svelte), debajo del iris.
   import { UMBRALES_TEMPLE, autoDisponible, proximoUmbralTemple, templadoX } from '../../../core'
   import { txt } from '../../../strings'
+  import { ayuda, ayudaNumero } from '../../../ui/ayudas.svelte'
   import { formatoMult } from '../../../ui/formato'
   import { juego } from '../../../ui/juego.svelte'
 
@@ -29,7 +30,7 @@
 
 <section class="temple" aria-labelledby="mot-temple">
   <h2 id="mot-temple" class="placa-hierro">{txt.fuego.pagina.secciones.temple}</h2>
-  <div class="cifra">
+  <div class="cifra" use:ayuda={() => ayudaNumero(juego.s, 'temple')}>
     <span class="num valor" style:color={revenido(pos(T))}>{formatoMult(T)}</span>
     <span class="num ciclos">{tt.ciclos(s.fuego.ciclos)}</span>
   </div>
