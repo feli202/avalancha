@@ -2952,9 +2952,9 @@
     "semantic_hash": ""
   },
   "scripts/capturas-itch-capa4.mjs": {
-    "mtime": 1798480575.9762392,
-    "seen": 1798500574.2792304,
-    "ast_hash": "8a22a3cf2dafded1cd8ec9256f9a173a",
+    "mtime": 1798501194.1411011,
+    "seen": 1798501992.979782,
+    "ast_hash": "c2a908d47fcdeec8808ef5451e74c8dc",
     "semantic_hash": ""
   },
   "scripts/revisar-capa4.mjs": {
@@ -2970,9 +2970,9 @@
     "semantic_hash": ""
   },
   "scripts/capturas-pulido.mjs": {
-    "mtime": 1798482503.811821,
-    "seen": 1798500574.2792304,
-    "ast_hash": "73226c5719e56c1654d67e551774485a",
+    "mtime": 1798501027.6358705,
+    "seen": 1798501992.979782,
+    "ast_hash": "f0506f7344f1d5298e991768e5bae720",
     "semantic_hash": ""
   },
   "scripts/medir-tapado.mjs": {
@@ -3045,6 +3045,18 @@
     "mtime": 1798473465.3853276,
     "seen": 1798500574.2824285,
     "ast_hash": "49c958e175be9d38975f642c4362267c",
+    "semantic_hash": ""
+  },
+  "scripts/gif-inicio.mjs": {
+    "mtime": 1798501757.3035908,
+    "seen": 1798501992.979782,
+    "ast_hash": "4c133913a3be76a916d8fa3c943aaff1",
+    "semantic_hash": ""
+  },
+  "scripts/graficos-itch.mjs": {
+    "mtime": 1798501865.907789,
+    "seen": 1798501992.979782,
+    "ast_hash": "0ad43dcb283a440f2d1d0adee59c3276",
     "semantic_hash": ""
   },
   "package-lock.json": {

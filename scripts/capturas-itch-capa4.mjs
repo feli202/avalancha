@@ -39,7 +39,7 @@ async function abrir(op, locale) {
   return p
 }
 const ir = async (p, i) => { await p.locator('main.capa4 .pestanas-hielo button').nth(i).click(); await espera(2500); await p.mouse.move(2, 2); await espera(400) }
-const PANTALLAS = [['colapso', 0], ['elementos', 1], ['planetas', 2], ['vacio', 3]]
+const PANTALLAS = [['colapso', 0], ['elementos', 1], ['planetas', 2], ['cuadratura', 3], ['espacio', 4]]
 async function tanda(op, locale, nombre, cuales) {
   const p = await abrir(op, locale)
   for (const [k, [s, i]] of cuales.entries()) {
@@ -50,12 +50,12 @@ async function tanda(op, locale, nombre, cuales) {
   await p.context().close()
 }
 // ---- el GIF: un Colapso entero, con el Núcleo y las Masas solares cambiando; va primero y solo: fluido, y antes del minuto en que el juego cuenta la ausencia ----
-const p = await abrir({ viewport: { width: 1280, height: 720 } }, 'es-AR'); await ir(p, 0)
+const p = await abrir({ viewport: { width: 1280, height: 720 } }, 'en-US'); await ir(p, 0)
 const dir = mkdtempSync(`${tmpdir()}/colapso-`), cdp = await p.context().newCDPSession(p), cuadros = []
 cdp.on('Page.screencastFrame', (f) => { writeFileSync(`${dir}/${cuadros.length}.jpg`, Buffer.from(f.data, 'base64')); cuadros.push(f.metadata.timestamp); cdp.send('Page.screencastFrameAck', { sessionId: f.sessionId }) })
 await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 95, everyNthFrame: 2 }); await espera(1000)
 await p.locator('main.capa4 footer .gema').click({ timeout: 5000 }); await espera(150)
-const si = p.locator('[role=dialog] button', { hasText: /^\s*Colapsar/ }); if (await si.count()) await si.first().click()
+const si = p.locator('[role=dialog] button', { hasText: /^\s*(Colapsar|Collapse)/ }); if (await si.count()) await si.first().click()
 await espera(5600); await cdp.send('Page.stopScreencast'); cdp.removeAllListeners('Page.screencastFrame') // un cuadro tardío escribía en la carpeta ya borrada
 writeFileSync(`${dir}/lista.txt`, cuadros.map((t, i) => `file '${i}.jpg'\nduration ${Math.max(0.001, (cuadros[i + 1] ?? t + 0.05) - t).toFixed(4)}`).join('\n'))
 execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'concat', '-i', `${dir}/lista.txt`, '-vf', 'fps=15,scale=720:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=128:stats_mode=full[p];[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle', '-loop', '0', `${out}/capa4-colapso-720.gif`])
@@ -63,9 +63,8 @@ rmSync(dir, { recursive: true }); await p.context().close()
 
 // ---- las fotos ----
 const PC = { viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1.5 } // 1920×1080
-await Promise.all([
-  ...[['es', 'es-AR'], ['en', 'en-US']].map(([i, l]) => tanda(PC, l, (k, s) => `capa4-${i}-${k}-${s}-1920x1080`, PANTALLAS)),
-  tanda({ viewport: { width: 432, height: 768 }, deviceScaleFactor: 2.5, isMobile: true, hasTouch: true }, 'es-AR', (k, s) => `celular-capa4-${k}-${s}-1080x1920`, PANTALLAS.slice(0, 3)),
-])
+// De a una: tres pestañas con WebGL a la vez agotaban la memoria.
+for (const [i, l] of [['en', 'en-US'], ['es', 'es-AR']]) await tanda(PC, l, (k, s) => `capa4-${i}-${k}-${s}-1920x1080`, PANTALLAS)
+await tanda({ viewport: { width: 432, height: 768 }, deviceScaleFactor: 2.5, isMobile: true, hasTouch: true }, 'en-US', (k, s) => `celular-capa4-${k}-${s}-1080x1920`, PANTALLAS.slice(0, 3))
 await b.close()
 console.log(`${cuadros.length} cuadros en ${(cuadros.at(-1) - cuadros[0]).toFixed(1)} s`, errores.length ? errores : 'sin errores')

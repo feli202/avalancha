@@ -14,7 +14,7 @@ await fetch(`${url}/src/main.ts`) // en frío el primer pedido puede tardar un m
 const lee = (f) => readFileSync(f, 'utf8'), espera = (ms) => new Promise((r) => setTimeout(r, ms)), fallas = new Set()
 const TEXTO = { real: lee('docs/capa3/partidas/mi_partida_fin_capa2.txt'), media: lee('tests/fixtures/mitad_capa2.json'), infinito: lee('tests/fixtures/guardado_capa1_infinito.json') }
 const celu = (width, height) => ({ viewport: { width, height }, deviceScaleFactor: 2, isMobile: true, hasTouch: true })
-const TAMANOS = { pc: { viewport: { width: 1366, height: 768 } }, celu: celu(390, 844), chico: celu(360, 640) }
+const TAMANOS = { pc: { viewport: { width: 1366, height: 768 } }, itch: { viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1.5 } /* 1920×1080, para la tienda */, celu: celu(390, 844), chico: celu(360, 640) }
 const b = await chromium.launch({ channel: 'msedge', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] })
 
 /** Abre el juego con una partida ('' = nueva). cambio: función que corre en la página y ajusta la partida leída. */
