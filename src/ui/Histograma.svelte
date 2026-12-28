@@ -7,7 +7,7 @@
 
   let { avalanchas }: { avalanchas: number[] } = $props()
 
-  const AV = { w: 640, h: 280, izq: 44, abajo: 34, arriba: 12, der: 12 }
+  const AV = { w: 640, h: 280, izq: 76, abajo: 34, arriba: 12, der: 12 }
   const n = (x: number) => x.toLocaleString(txt.locale, { maximumFractionDigits: 2 })
   const casillas = $derived(avalanchas.map((c, k) => ({ k, c })).filter((x) => x.c > 0))
   const xMax = $derived(Math.max(4, Math.ceil(avalanchas.length / POR_DECADA))) // décadas
@@ -41,7 +41,7 @@
     {/each}
     {#if recta}
       <line class="recta" x1={ax(recta.x0)} y1={ay(recta.y0)} x2={ax(recta.x1)} y2={ay(recta.y1)} />
-      <text class="eje recta-t" x={ax(recta.x1)} y={ay(recta.y1) - 8} text-anchor="end">
+      <text class="eje recta-t" x={AV.w - AV.der} y={AV.arriba + 20} text-anchor="end">
         {txt.estadisticas.pendiente(n(recta.m))}
       </text>
     {/if}

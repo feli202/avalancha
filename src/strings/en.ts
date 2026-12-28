@@ -52,7 +52,7 @@ export const en: typeof es = {
   alturaColor: ['cells with 3 grains', 'cells with 2 grains', 'empty cells', 'cells with 1 grain'],
   mult: (m: string) => `×${m}`,
   factor: {
-    base: 'base', niveles: 'levels', hitos: 'milestones', mutacion: 'Mutation', reliquia: 'Relic', cauce: 'Channel', densidad: 'Density', gravedad: 'Gravity',
+    base: 'base', niveles: 'from levels', hitos: 'from milestones', mutacion: 'Mutation', reliquia: 'Relic', cauce: 'Channel', densidad: 'Density', gravedad: 'Gravity',
     estratos: 'Strata', inercia: 'Inertia', perm: 'Permeability', caudal: 'Flow', empuje: 'push from below',
   } as Record<string, string>,
 
@@ -81,10 +81,11 @@ export const en: typeof es = {
   /** m:ss, para lo que se mira correr: el pulso del Pozo y el tiempo guardado (Capa 4). */
   reloj: (seg: number) => (seg < 60 ? `${Math.ceil(seg)}s` : `${Math.floor(Math.ceil(seg) / 60)}:${String(Math.ceil(seg) % 60).padStart(2, '0')} min`),
   densidadNueva: (d: string) => `Density ^${d}`,
+  densidadQue: (d: string) => `All the Energy you earn, raised to ${d}`,
   compresionesSeguidas: (n: string) => `×${n}`,
   haciaInfinito: 'Infinity',
   caminoInfinito: (p: string) => `Road to Infinity: ${p}`,
-  carambano: { nombre: 'Toward Layer 3', valor: (n: string) => `Total Crystals ${n} / 1e308` },
+  carambano: { nombre: 'Toward Smelting', valor: (n: string) => `Total Crystals ${n} / 1e308` },
 
   auto: 'auto',
   manual: 'manual',
@@ -115,7 +116,7 @@ export const en: typeof es = {
   infinito: '∞',
 
   // Layer 2: Crystallization
-  capas: { barra: 'Layers', arena: 'Sand', cristalizacion: 'Crystal­lization', automatizacion: 'Auto­mation', capa3: 'Smelting', motor: 'Engine', capa4: 'Layer 4', capa5: 'Layer 5', finCapa4: 'Iron gives no energy: the star had nothing to hold it up. What is left lets nothing out, not even light.', proximamente: 'Coming soon', finCapa2: 'You gathered 1e308 Crystals. Beneath the ice, something burns.',
+  capas: { barra: 'Layers', arena: 'Sand', cristalizacion: 'Crystal­lization', automatizacion: 'Auto­mation', capa3: 'Smelting', motor: 'Engine', capa4: 'Void', capa5: 'To be continued', finCapa4: 'Iron gives no energy: the star had nothing to hold it up. What is left lets nothing out, not even light.', proximamente: 'The next layer is on its way.', finCapa2: 'You gathered 1e308 Crystals. Beneath the ice, something burns.',
     finCapa3: (k: string) => `You reached ${k}. The sand became plasma, and its edge, a circle.` },
   automat: {
     titulo: 'Automation',
@@ -242,7 +243,7 @@ export const en: typeof es = {
     ganados: (x: string) => (x === '1' ? '+1 Crystal' : `+${x} Crystals`),
     ganadosVarios: (x: string, n: number) => `+${x} Crystals in ${n} Infinities`,
     topada: 'Avalancha was updated. Your save reached the Layer 2 limit (1e308 Crystals): it stays at the cap, ready for Layer 3.',
-    alInfinito: (x: string, y: string) => `Crystals from Infinity: ${x} (${y}/min)`,
+    alInfinito: (x: string, y: string) => `+${x} Crystals · ${y}/min`,
     intro: [
       'The pile reached Infinity and crystallized.',
       'Every Infinity gives you Crystals, and this is where you spend them.',
@@ -473,11 +474,11 @@ export const en: typeof es = {
   },
 
   resumen: {
-    subtitulo: 'Layer 2 complete',
+    subtitulo: 'Crystallization complete',
     tiempo: 'Time played', infinitos: 'Infinities', defectos: 'Defects', avalancha: 'Biggest avalanche', reliquia: 'Best relic',
     descargar: 'Download image', archivo: 'avalancha-layer2.png', alt: 'Summary of your run with a snapshot of your pile',
-    capa3: { subtitulo: 'Layer 3 complete', fundiciones: 'Smeltings', temperatura: 'Peak temperature', vidrio: 'Glass', archivo: 'avalancha-layer3.png', alt: 'Summary of Layer 3 with a snapshot of your pile as plasma' },
-    capa4: { subtitulo: 'Layer 4 complete', colapsos: 'Collapses', elementos: 'Elements', temperatura: 'Hottest Core', pi: 'π measured', archivo: 'avalancha-layer4.png', alt: 'Summary of Layer 4 with a picture of your star' },
+    capa3: { subtitulo: 'Smelting complete', fundiciones: 'Smeltings', temperatura: 'Peak temperature', vidrio: 'Glass', archivo: 'avalancha-layer3.png', alt: 'Summary of Layer 3 with a snapshot of your pile as plasma' },
+    capa4: { subtitulo: 'Void complete', colapsos: 'Collapses', elementos: 'Elements', temperatura: 'Hottest Core', pi: 'π measured', archivo: 'avalancha-layer4.png', alt: 'Summary of Layer 4 with a picture of your star' },
   },
   comunidad: {
     discord: 'Discord', itch: 'itch.io',
@@ -796,7 +797,7 @@ export const en: typeof es = {
     fondoDesc: 'What shows behind the pile.',
     cursor: 'Cursor',
     cursorDesc: 'The mouse pointer. It lights up over anything you can click.',
-    cursorPide: { arena: 'Every Layer 1 achievement', cristal: 'Every Layer 2 achievement', brasa: 'Ignition' } as Record<string, string>,
+    cursorPide: { arena: 'Every Sand achievement', cristal: 'Every Crystallization achievement', brasa: 'Ignition' } as Record<string, string>,
     red: 'Lattice',
     redDesc: 'How the Crystallization lattice looks.',
     estudio: 'Studio',

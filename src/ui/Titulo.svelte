@@ -22,7 +22,6 @@
 
 <div class="titulo" class:quieto={quieto()} out:fade={{ duration: 700 }}>
   <div class="centro">
-    <img src="{import.meta.env.BASE_URL}logo.svg" alt="" width="64" height="64" />
     <h1>{txt.titulo}</h1>
     <button bind:this={boton} onclick={entrar}>{juego.hayPartida ? txt.continuar : txt.jugar}</button>
     {#if juego.hayPartida}<p class="partida num">{descPartida(juego.s)}</p>{/if}
@@ -38,9 +37,8 @@
 <style>
   /* Viñeteado: el nombre se lee sobre la pila, que se intuye detrás. */
   .titulo { position: fixed; inset: 0; z-index: 10;
-    background: radial-gradient(ellipse at center, rgb(7 8 15 / 0.55) 0, rgb(7 8 15 / 0.35) 45%, rgb(7 8 15 / 0.9) 100%); }
+    background: radial-gradient(ellipse at center, rgb(7 8 15 / 0.6) 0, rgb(7 8 15 / 0.35) 45%, rgb(7 8 15 / 0.9) 100%); }
   .centro { display: grid; place-content: center; justify-items: center; height: 100%; padding: 1rem; }
-  img { width: clamp(3rem, 9vw, 4.5rem); height: auto; margin-bottom: 1.25rem; animation: llegar 1.2s ease-out both; }
   h1 {
     margin: 0 0 2.5rem; font-size: clamp(3rem, 13vw, 7.5rem); font-weight: 600; line-height: 0.95; letter-spacing: -0.05em;
     text-shadow: 0 0 2.5rem color-mix(in srgb, var(--br-8, #ffb547) 25%, transparent), 0 0 1rem var(--fondo); animation: llegar 1.2s 0.15s ease-out both;
@@ -54,7 +52,7 @@
   button:hover { border-color: var(--tinta); background: rgb(232 233 243 / 0.08); }
   button:focus-visible { outline: none; border-color: var(--ambar); }
   button:active { background: rgb(232 233 243 / 0.14); }
-  .partida { margin: 1rem 0 0; font-size: 0.9375rem; color: var(--tenue); animation: llegar 1.2s 0.5s ease-out both; }
+  .partida { margin: 1rem 0 0; font-size: 0.9375rem; color: var(--tinta); text-shadow: 0 0 0.5rem var(--fondo), 0 0 0.25rem var(--fondo); animation: llegar 1.2s 0.5s ease-out both; }
   /* Las estadísticas anónimas: a la vista antes de entrar, pero sin taparle el lugar al juego. */
   .stats { width: min(26rem, 100%); margin-top: 1.75rem; display: grid; justify-items: center; gap: 0.25rem; text-align: center; animation: llegar 1.2s 0.6s ease-out both; }
   /* Al pie de la pantalla: el nombre y el botón quedan siempre en el centro. En las muy bajas (itch.io), debajo del botón. */
@@ -64,8 +62,8 @@
   .stats label { display: flex; align-items: center; gap: 0.6rem; min-height: 2.75rem; font-size: 0.9375rem; cursor: var(--mano, pointer); }
   .stats input { width: 1.2rem; height: 1.2rem; accent-color: var(--ambar); }
   @keyframes llegar { from { opacity: 0; transform: translateY(0.5rem); } }
-  .quieto img, .quieto h1, .quieto button, .quieto .partida, .quieto .stats { animation-name: aparecer; }
+  .quieto h1, .quieto button, .quieto .partida, .quieto .stats { animation-name: aparecer; }
   /* Apaisada y chica (itch.io, 640×360): entra todo. */
-  @media (max-height: 480px) { img { margin-bottom: 0.5rem; } h1 { margin-bottom: 1rem; font-size: 3.5rem; } .stats { margin-top: 0.5rem; } }
+  @media (max-height: 480px) { h1 { margin-bottom: 1rem; font-size: 3.5rem; } .stats { margin-top: 0.5rem; } }
   @keyframes aparecer { from { opacity: 0; } }
 </style>

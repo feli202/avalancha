@@ -89,6 +89,29 @@ const GRUPOS = [
     await foto(p, n, '34-automatizacion', ir(p, 'automatizacion')); await foto(p, n, '35-logros', panel(p, 'logros')); await foto(p, n, '36-estadisticas', panel(p, 'estadisticas'))
     await ctx.close()
   }],
+  [/^6/, async (n) => { // la partida real tal cual: vuelve después de 7 horas, la Arena, las Estadísticas y la Red llena
+    const { ctx, p } = await abrir(n, 'real', `return { ...r, ${todo}, guardadoEn: Date.now() - 7 * 3600e3 }`, false)
+    await foto(p, n, '60-regreso', async () => { await p.locator('.titulo button').first().click(); await p.waitForFunction(() => J.ausencia, null, { timeout: 30000 }) }, 1200)
+    await quieta(p); await foto(p, n, '61-arena', null, 2500)
+    for (const i of [2, 3, 4]) await foto(p, n, `62-estadisticas-${i}`, panel(p, 'estadisticas', i))
+    await foto(p, n, '63-red', ir(p, 'cristalizacion', 'red'), 1800)
+    await ctx.close()
+  }],
+  [/^7/, async (n) => { // los carteles de lo nuevo, uno por vez, sobre lo que señalan
+    const { ctx, p } = await abrir(n, 'vacia', `const e = r.estado, D = e.energia.constructor; return { ...r, estado: { ...e, energia: D.pow10(9.1), maxEnergia: D.pow10(9.1), granos: 2e4, niveles: { ...e.niveles, caudal: 7, ambar: 13, coral: 8 }, tiempoTotal: 200, coloresDesbloqueados: 3 }, vistos: { guias: true, punado: true } }`)
+    await espera(12000) // que termine de aparecer la tienda
+    await p.evaluate(() => { window.guia = (k) => { J.vistos = { ...J.vistos, guias: false }; J.guias = [k] } })
+    for (const k of ['compresion', 'ayuda', 'estadisticas', 'zoom', 'tienda', 'color2']) await foto(p, n, `70-guia-${k}`, () => p.evaluate((k) => window.guia(k), k), 700)
+    await ctx.close()
+  }],
+  [/^8/, async (n) => { // lo mismo con las Capas 2 y 3
+    const { ctx, p } = await abrir(n, 'real', `const e = r.estado, i = c.estadoInicial(), D = e.energia.constructor
+      return { ...r, ${todo}, estado: { ...e, fuego: { ...e.fuego, brasas: 5e3, brasasTotales: 4e4, fundiciones: 14, nodos: c.NODOS_FUEGO.slice(0, 14), vidrio: D.pow10(20), temple: 40, tAct: 2100, tMax: 2600 } } }`)
+    await p.evaluate(() => { J.panel = J.ausencia = J.aviso = J.logro = null; Object.defineProperty(J, 'guias', { get: () => window.G ?? [], set() {} }) })
+    for (const [k, capa, pantalla] of [['c3_fundicion', 'arena'], ['c2_cristales', 'cristalizacion', 'red'], ['c2_red', 'cristalizacion', 'red'], ['c3_motor', 'motor']])
+      await foto(p, n, `80-guia-${k}`, async () => { await ir(p, 'automatizacion')(); await p.evaluate((k) => { window.G = [k] }, k); await ir(p, capa, pantalla)() }, 1500)
+    await ctx.close()
+  }],
   [/^4/, async (n) => { // volver después de 3 horas
     const { ctx, p } = await abrir(n, 'media', `return { ...r, ${todo.replace('capa3: true', 'capa3: false')}, guardadoEn: Date.now() - 3 * 3600e3 }`, false)
     await foto(p, n, '40-titulo-continuar', null, 600)

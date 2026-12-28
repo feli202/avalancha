@@ -84,7 +84,7 @@ import { SKIN_DEFECTO } from '../render/lienzo'
   type Efecto = {
     id: number; texto?: string; anillo?: { r: number; color: string }; ola?: { r: number; color: string; oscura?: boolean }
     /** SPEC 6.5: la pila implota con una estela de los cuatro colores, destello blanco y la Densidad nueva. */
-    compresion?: { r: number; densidad: string; ligera?: boolean }
+    compresion?: { r: number; densidad: string; ligera?: boolean; primera?: boolean }
     /** La primera avalancha después del primer toque: un destello que sale de la pila. */
     chispa?: { r: number }
     /** Los derrumbes del primer toque, arriba de la pila. */
@@ -326,7 +326,7 @@ import { SKIN_DEFECTO } from '../render/lienzo'
         }
         if (vista && aMano) sonido.compresion(IMPLOSION_MS)
         // Ligera: sin implotar ni congelar la pila; la estela y la Densidad pasan por encima de la pila que sigue.
-        if (vista) efecto({ compresion: { r: Math.max(pila.radioCss, 48), densidad: formatoMult(densidad(s)), ligera: vista === 'ligera' } })
+        if (vista) efecto({ compresion: { r: Math.max(pila.radioCss, 48), densidad: formatoMult(densidad(s)), ligera: vista === 'ligera', primera: s.compresiones === 1 && s.infinitos === 0 } })
       }
       compAntes = s.compresiones
       if (rafaga.vencer(ahora)) seguidas = 0
@@ -492,7 +492,9 @@ import { SKIN_DEFECTO } from '../render/lienzo'
       {#if e.compresion}
         <div class="estela" class:ligera={e.compresion.ligera} style:--r="{e.compresion.r}px" style:background={enCielo() ? ESTELA_CIELO : ESTELA}></div>
         <div class="destello" class:ligera={e.compresion.ligera} style:--r="{e.compresion.r}px"></div>
-        <p class="flota densidad" class:ligera={e.compresion.ligera} onanimationend={() => quitar(e.id)}>{txt.densidadNueva(e.compresion.densidad)}</p>
+        <p class="flota densidad" class:ligera={e.compresion.ligera} class:vieja={efectos.some((x) => x.compresion && x.id > e.id)} class:primera={e.compresion.primera} onanimationend={() => quitar(e.id)}>
+          {txt.densidadNueva(e.compresion.densidad)}{#if e.compresion.primera}<small>{txt.densidadQue(e.compresion.densidad)}</small>{/if}
+        </p>
       {:else if e.chispa}
         <div class="chispa" style:--r="{e.chispa.r}px" onanimationend={() => quitar(e.id)}></div>
       {:else if e.primer}
@@ -641,6 +643,10 @@ import { SKIN_DEFECTO } from '../render/lienzo'
     font-size: 2.25rem; letter-spacing: -0.02em; opacity: 0; text-shadow: 0 0 1.25rem rgb(255 255 255 / 0.8), 0 0 0.25rem #07080f;
     animation: densidad 2.6s 0.85s ease-out forwards;
   }
+  /* Con otra Compresión encima se lee solo la última; la primera de la partida explica qué es y dura para leerla. */
+  .flota.densidad.vieja { visibility: hidden; }
+  .flota.densidad.primera { width: max-content; max-width: 92vw; text-align: center; animation-duration: 5s; }
+  .densidad small { display: block; margin-top: 0.4rem; font-size: 1rem; font-weight: 500; letter-spacing: 0; }
   @keyframes implotar {
     to { transform: scale(0.02) rotate(120deg); filter: brightness(3) saturate(1.6); opacity: 0.6; }
   }

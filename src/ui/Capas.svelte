@@ -181,7 +181,7 @@
       </main>
     {/if}
 
-    <nav class="capas" class:escondida={juego.cinematica === 'vacio' || enVacio(s)} aria-label={txt.capas.barra}>
+    <nav class="capas" class:escondida={juego.cinematica === 'vacio' || juego.cinematica === 'fundicion' || enVacio(s)} aria-label={txt.capas.barra}>
       <button class="arena" aria-current={juego.capa === 'arena' ? 'page' : undefined} onclick={() => (juego.capa = 'arena')}>
         <span class="icono"><svg viewBox="-12 -12 24 24" aria-hidden="true">
           <!-- Una mini pila de arena en píxeles, como el logo: más clara arriba, dos granos cayendo. -->
@@ -216,7 +216,7 @@
             {#each [[11, 4.4, -5.5, 0.35], [8.2, 3.2, -3.4, 0.55], [5.8, 2.2, -0.6, 0.8]] as [rx, ry, cy, o]}<ellipse {rx} {ry} {cy} fill="none" stroke="var(--c)" stroke-width="0.9" opacity={o} />{/each}
             <circle cy="3.4" r="5" fill="var(--c)" /><path d="M-1.6 0.4h3.2v1.4h1.4v3.2h-1.4v1.4h-3.2v-1.4h-1.4v-3.2h1.4Z" fill="#fff" opacity="0.85" />
           </svg>
-          <span>{txt.logros.capas.vacio}</span>
+          <span>{txt.capas.capa4}</span>
           {#each s.estrella.encendida ? conPunto(s, juego.vistos).slice(0, 1) : [] as id (id)}<i class="punto" title={id === 'colapso' ? txt.vacio.colapsar : txt.vacio.pantallas[id]}></i>{/each}
         </button>
       {/if}

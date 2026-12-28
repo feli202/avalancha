@@ -110,16 +110,19 @@
 {:else if juego.ausencia}
   <!-- SPEC_CAPA1 §12: lo que ganaste afuera (de todo el juego: la caja de la Arena, no hielo). La Energía es el premio; debajo, lo demás. -->
   {@const a = juego.ausencia}
-  {@const filas = crecio(a)}
+  {@const todas = crecio(a)}
+  <!-- Si la Energía no creció (la corrida volvió a empezar), el premio es lo primero que sí: nunca un "+0". -->
+  {@const premio = a.energia.gte(1) ? [txt.ausencia.energia, `+${formato(a.energia)}`] : todas[0]}
+  {@const filas = a.defecto || a.energia.gte(1) ? todas : todas.slice(1)}
   <div class="velo" class:quieto={quieto()} role="presentation" onclick={afuera}>
     <div class="centro recompensa ancha placa base" role="dialog" aria-modal="true" aria-labelledby="ausencia-t" aria-describedby="ausencia-d">
       <h2 id="ausencia-t" class="titulo">{txt.ausencia.titulo}</h2>
       <p class="detalle num">{txt.ausencia.tiempo(txt.ausencia.fuera(a.fuera), txt.duracion(a.segundos))}</p>
       {#if a.defecto}<p id="ausencia-d" class="texto">{txt.ausencia.defecto}</p>
-      {:else}
+      {:else if premio}
         <p id="ausencia-d" class="grande">
-          <span class="cifra num">+{formato(a.energia)}</span>
-          <span class="unidad">{txt.ausencia.energia}</span>
+          <span class="cifra num">{premio[1]}</span>
+          <span class="unidad">{premio[0]}</span>
         </p>
       {/if}
       {#if filas.length}

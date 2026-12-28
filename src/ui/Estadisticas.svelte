@@ -5,7 +5,7 @@
   import { CFG1, produccion } from '../core'
   import { txt } from '../strings'
   import { FUENTES_V, desglose, desgloseV } from './desglose'
-  import { formato, formatoMult } from './formato'
+  import { exponente, formato, formatoMult } from './formato'
   import { historial, juego } from './juego.svelte'
   import { ayuda } from './ayudas.svelte'
   import Histograma from './Histograma.svelte'
@@ -55,13 +55,14 @@
   const contadas = $derived(h.avalanchas.reduce((a, b) => a + b, 0))
 
   // General: la Energía de la partida (log10) en el tiempo.
-  const EN = { w: 640, h: 240, izq: 52, abajo: 30, arriba: 12, der: 12 }
+  const EN = { w: 640, h: 240, izq: 84, abajo: 30, arriba: 12, der: 12 }
   // Desde la primera muestra (las partidas de antes del historial no tienen el principio).
   const t0 = $derived(h.serie[0]?.[0] ?? 0)
   const tMax = $derived(Math.max(t0 + 1, h.serie.at(-1)?.[0] ?? 1))
   const eMax = $derived.by(() => {
     const m = Math.max(1, ...h.serie.map((p) => p[1]))
-    const paso = m > 100 ? 50 : m > 20 ? 10 : 5
+    // Unas cinco marcas siempre, en pasos redondos (1, 2 o 5 por una potencia de 10): una partida larga pasa de 1e700.000.
+    const crudo = m / 5, p10 = 10 ** Math.floor(Math.log10(crudo)), paso = Math.max(1, [1, 2, 5, 10].find((x) => x * p10 >= crudo)! * p10)
     return { tope: Math.ceil(m / paso) * paso, paso }
   })
   const ex = (t: number) => EN.izq + ((t - t0) / (tMax - t0)) * (EN.w - EN.izq - EN.der)
@@ -162,7 +163,7 @@
             <table class="tabla num">
               <thead>
                 <tr><th>{txt.estadisticas.numero}</th><th class="ancha">{txt.estadisticas.duracion}</th><th>{txt.estadisticas.energia}</th>
-                  <th>{txt.estadisticas.densidad}</th><th>{txt.estadisticas.porMinuto}</th></tr>
+                  <th>{txt.estadisticas.densidad}</th><th class="solo-ancha">{txt.estadisticas.porMinuto}</th></tr>
               </thead>
               <tbody>
                 {#each corridas as c, i (c.numero)}
@@ -177,7 +178,7 @@
                     </td>
                     <td>{formato(Decimal.pow10(c.energia))}</td>
                     <td>^{formatoMult(c.densidad)}</td>
-                    <td>{formato(Decimal.pow10(c.energia - Math.log10(Math.max(c.duracion, 1) / 60)))}</td>
+                    <td class="solo-ancha">{formato(Decimal.pow10(c.energia - Math.log10(Math.max(c.duracion, 1) / 60)))}</td>
                   </tr>
                 {/each}
               </tbody>
@@ -223,7 +224,7 @@
               {#each { length: eMax.tope / eMax.paso + 1 } as _, i}
                 {@const e = i * eMax.paso}
                 <line class="guia" x1={EN.izq} x2={EN.w - EN.der} y1={ey(e)} y2={ey(e)} />
-                <text class="eje" x={EN.izq - 8} y={ey(e) + 4} text-anchor="end">{e ? `1e${e}` : '1'}</text>
+                <text class="eje" x={EN.izq - 8} y={ey(e) + 4} text-anchor="end">{e ? `${e < 1e4 ? '1e' : 'e'}${exponente(e)}` : '1'}</text>
               {/each}
               {#each [0, 0.5, 1] as f}
                 {@const t = t0 + f * (tMax - t0)}
@@ -325,6 +326,7 @@
     .tabla { font-size: 0.8125rem; }
     .tabla td, .tabla th { padding-left: 0.375rem; padding-right: 0.375rem; }
     .tabla .ancha { width: auto; }
+    .solo-ancha { display: none; }
     .cifras { grid-template-columns: 1fr 1fr; gap: 1.25rem 1.5rem; }
     .cifras dd { font-size: 1.375rem; }
     .eje { font-size: 22px; } /* el SVG se achica a la mitad: que el texto siga legible */

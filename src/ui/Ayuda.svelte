@@ -2,19 +2,37 @@
   const MARGEN = 12 // px entre el texto y lo que señala, y contra el borde de la ventana
 
   /** Ubica `nodo` al lado de `r`: a la izquierda si `r` está en la mitad derecha; en pantallas angostas, arriba o abajo.
-   * También la usa la ficha de los sectores cerrados del Motor. `abajo`: en angostas, abajo si entra (lo nuevo es lo último de la lista). */
-  export function ubicar(nodo: HTMLElement, r: DOMRect, abajo = false) {
+   * También la usa la ficha de los sectores cerrados del Motor. */
+  export function ubicar(nodo: HTMLElement, r: DOMRect) {
     const W = innerWidth, H = innerHeight, w = nodo.offsetWidth, h = nodo.offsetHeight
     let x: number, y: number
     if (W < 768) {
       x = r.left + r.width / 2 - w / 2
       y = r.top - h - MARGEN
-      if (y < MARGEN || (abajo && r.bottom + h + 2 * MARGEN < H)) y = r.bottom + MARGEN
+      if (y < MARGEN) y = r.bottom + MARGEN
     } else {
       x = r.left + r.width / 2 > W / 2 ? r.left - w - MARGEN * 2 : r.right + MARGEN * 2
       y = r.top + r.height / 2 - h / 2
     }
     nodo.style.translate = `${Math.round(Math.min(Math.max(x, MARGEN), W - w - MARGEN))}px ${Math.round(Math.min(Math.max(y, MARGEN), H - h - MARGEN))}px`
+  }
+
+  const CONTROLES = 'button, a[href], input, select'
+  /** El cartel de lo nuevo: lo más cerca de `el` que se pueda sin tapar ni eso ni otros controles. Prueba los cuatro lados, cada vez más lejos. */
+  function ubicarLibre(nodo: HTMLElement, el: Element, r: DOMRect) {
+    const W = innerWidth, H = innerHeight, w = nodo.offsetWidth, h = nodo.offsetHeight
+    const lim = (v: number, max: number) => Math.min(Math.max(v, MARGEN), max - MARGEN)
+    const tapa = [r, ...[...document.querySelectorAll(CONTROLES)].filter((b) => b !== nodo && !b.contains(el) && b.checkVisibility()).map((b) => b.getBoundingClientRect())]
+    const cx = lim(r.left + r.width / 2 - w / 2, W - w), cy = lim(r.top + r.height / 2 - h / 2, H - h)
+    let mejor = [cx, cy], costo = Infinity
+    for (let d = MARGEN; d < Math.max(W, H); d += 8) {
+      for (const [x, y] of [[r.left - w - d, cy], [r.right + d, cy], [cx, r.top - h - d], [cx, r.bottom + d]]) {
+        if (x < MARGEN || y < MARGEN || x + w > W - MARGEN || y + h > H - MARGEN) continue
+        const area = tapa.reduce((a, b) => a + Math.max(0, Math.min(x + w, b.right) - Math.max(x, b.left)) * Math.max(0, Math.min(y + h, b.bottom) - Math.max(y, b.top)), 0)
+        if (area + 8 * d < costo) { costo = area + 8 * d; mejor = [x, y] }
+      }
+    }
+    nodo.style.translate = `${Math.round(mejor[0])}px ${Math.round(mejor[1])}px`
   }
 </script>
 
@@ -29,6 +47,7 @@
   const DURA = 9000 // ms que dura el indicador si nadie lo toca
   const DURA_C3 = 14000 // las tarjetas de la Capa 3 dicen un poco más
   const BUSCAR = 60 // vueltas que espera a que aparezca lo que tiene que señalar
+  const LEER_MS = 1500 // lo que se queda aunque toques otra cosa
   const SEGUIR_MS = 100 // sigue a lo que señala 10 veces por segundo, no en cada cuadro (cada lectura fuerza un layout)
 
   // ---------- tooltip ----------
@@ -61,6 +80,13 @@
   let anillo = $state<{ x: number; y: number; w: number; h: number; c: string; suelto?: boolean } | null>(null)
   let rotulo = $state<HTMLElement>()
   let objetivo: Element | null = null
+  let lugar = '' // dónde estaba lo señalado cuando se ubicó el cartel
+  const poner = (el: Element) => {
+    const r = el.getBoundingClientRect(), ahora = [r.x, r.y, r.width, r.height, innerWidth, innerHeight].map(Math.round).join()
+    if (rotulo && ahora !== lugar) { lugar = ahora; ubicarLibre(rotulo, el, r) }
+  }
+  // Apenas existe, antes de que se pinte: si no, nacía arriba a la izquierda y saltaba a su lugar.
+  $effect(() => { if (rotulo) { lugar = ''; if (objetivo) poner(objetivo); else rotulo.style.translate = `${Math.round((innerWidth - rotulo.offsetWidth) / 2)}px 72px` } })
   const cerrar = () => { anillo = null; if (clave) vista(clave) }
   // Capa 3: la tarjeta lleva a su página de la Ayuda.
   const tocar = () => { anillo = null; if (clave && esGuiaCapa3(clave)) verAyuda(clave); else cerrar() }
@@ -82,18 +108,19 @@
         // Capa 3: si no está lo que señala, la tarjeta sale igual arriba al medio (sin contorno); las demás no vuelven.
         if (!esGuiaCapa3(k)) return cerrar() // no está en pantalla (otra pestaña de la tienda)
         anillo = { x: innerWidth / 2, y: 72, w: 0, h: 0, c: '#ff8a3d', suelto: true }
-        if (rotulo) rotulo.style.translate = `${Math.round((innerWidth - rotulo.offsetWidth) / 2)}px 72px`
         return
       }
       if (el !== objetivo) { objetivo = el; el.scrollIntoView({ block: 'nearest' }) }
       const c = getComputedStyle(el).getPropertyValue('--c').trim() || (esGuiaCapa3(k) ? '#ff8a3d' : esGuiaCapa2(k) ? 'var(--hielo)' : 'var(--tinta)')
       anillo = { x: r.left, y: r.top, w: r.width, h: r.height, c }
-      if (rotulo) ubicar(rotulo, r, true)
+      poner(el)
     })
     const plazo = setTimeout(cerrar, esGuiaCapa3(k) ? DURA_C3 : DURA)
-    // Un clic en el texto o en lo señalado lo cierra; un clic en la pila (puñados) no.
+    // Un clic en el texto, en lo señalado o en cualquier otro control lo cierra; un clic en la pila (puñados) no.
+    const desde = performance.now()
     const clic = (e: PointerEvent) => {
-      const n = e.target as Node
+      const n = e.target as Element
+      if (performance.now() - desde > LEER_MS && !rotulo?.contains(n) && n.closest(CONTROLES)) return cerrar()
       if (objetivo?.contains(n) || (rotulo?.contains(n) && !esGuiaCapa3(k))) cerrar() // la de la Capa 3 se toca para ir a la Ayuda
     }
     addEventListener('pointerdown', clic, true)

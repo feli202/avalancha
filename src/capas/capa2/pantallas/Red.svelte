@@ -30,7 +30,7 @@
   const cielo = $derived(enCielo())
   const kc = txt.vacio.constelacion
   const nombres = (id: string) => r.nodos[id] ?? [id, id, () => '']
-  const nombre = (id: string, corto: boolean) => nombres(id)[corto ? 1 : 0].replaceAll('­', '')
+  const nombre = (id: string) => nombres(id)[0].replaceAll('­', '')
   // Los valores de cada efecto en el nivel n (todos los arreglos del nodo en config, salvo la posición).
   const valores = (id: string, n: number) =>
     Object.fromEntries(Object.entries(NODOS[id]).flatMap(([c, v]) => (c !== 'pos' && Array.isArray(v) ? [[c, v[n - 1]]] : [])))
@@ -45,7 +45,7 @@
   const n = $derived(nivelRed(s, elegido))
   // Sorpresa: lo que da un nodo se ve recién cuando se abre. Los del hielo, además, no dicen ni su nombre.
   const oculto = (id: string) => bajoHielo(id) || (!abierto(s, id) && nivelRed(s, id) === 0)
-  const titulo = (id: string) => (bajoHielo(id) ? r.bajoHielo : nombre(id, false))
+  const titulo = (id: string) => (bajoHielo(id) ? r.bajoHielo : nombre(id))
   const conEstelar = $derived(cielo && hayEstelar(s))
   const estelar = $derived(tieneEstelar(s, elegido))
   /** El sexto cuadro: al tocarlo o, con el fuego prendido, solo (como la llama con el nodo completo). */
@@ -115,11 +115,12 @@
     return () => cancelAnimationFrame(f)
   })
 
-  // Celular o ventana angosta: nombres cortos, letra y cuadros más grandes en unidades del dibujo, rombo más apretado.
+  // Celular o ventana angosta: sin nombres (no se leían: el del elegido está en la ficha), cuadros más grandes y rombo más apretado,
+  // que así llena la caja y cada nodo se toca mejor.
   let ancho = $state(800)
   const compacto = $derived(ancho < 560)
   const M = $derived(compacto
-    ? cielo ? { dx: 112, dy: 112, letra: 20, cerrada: 17, cuadro: 10, paso: 13, nom: 21, fila: 33, medio: 38 } : { dx: 92, dy: 124, letra: 21, cerrada: 18, cuadro: 12, paso: 16, nom: 25, fila: 43, medio: 38 }
+    ? cielo ? { dx: 112, dy: 112, letra: 20, cerrada: 17, cuadro: 10, paso: 13, nom: 21, fila: 16, medio: 38 } : { dx: 92, dy: 102, letra: 21, cerrada: 18, cuadro: 12, paso: 16, nom: 25, fila: 16, medio: 38 }
     : cielo ? { dx: 124, dy: 124, letra: 13.5, cerrada: 12, cuadro: 7, paso: 9.5, nom: 17, fila: 27, medio: 54 } : { dx: 134, dy: 116, letra: 13, cerrada: 11.5, cuadro: 8, paso: 11, nom: 19, fila: 33, medio: 54 })
 
   type Modo = 'hielo' | 'escarcha' | 'vacio' | 'cristal'
@@ -127,7 +128,7 @@
   const vistas = $derived(ids.map((id): Vista => {
     const k = nivelRed(s, id), [px, py] = NODOS[id].pos
     const modo: Modo = bajoHielo(id) ? 'hielo' : k > 0 ? 'cristal' : abierto(s, id) ? 'vacio' : 'escarcha'
-    if (cielo) { const e = CONSTELACION[id]; return { id, x: e.x * M.dx, y: e.y * M.dy, r: e.r * (compacto ? 1.5 : 1), modo, n: k } }
+    if (cielo) { const e = CONSTELACION[id]; return { id, x: e.x * M.dx, y: e.y * M.dy, r: e.r * (compacto ? 2 : 1), modo, n: k } }
     return { id, x: px * M.dx, y: -py * M.dy, r: modo === 'hielo' ? 26 : anillo(id) <= 1 ? 38 : 32, modo, n: k }
   }))
   const por = $derived(new Map(vistas.map((v) => [v.id, v])))
@@ -386,7 +387,7 @@
                 {#if tieneEstelar(s, v.id)}<circle class="anillo-estelar" r={v.r + 4} />{/if}
                 <circle class="astro" class:lleno={v.n > 0} class:fuego={enLlamas.has(v.id)} r={v.r} />
                 {#if v.modo !== 'hielo'}
-                  <text class={v.modo === 'escarcha' ? 'cerrado' : 'nom'} y={v.r + M.nom} font-size={v.modo === 'escarcha' ? M.cerrada : M.letra}>{nombre(v.id, compacto)}</text>
+                  {#if !compacto}<text class={v.modo === 'escarcha' ? 'cerrado' : 'nom'} y={v.r + M.nom} font-size={v.modo === 'escarcha' ? M.cerrada : M.letra}>{nombre(v.id)}</text>{/if}
                   {#if v.modo !== 'escarcha' || enLlamas.has(v.id)}
                     <g transform="translate(0 {v.r + M.fila})">
                       {#each COLORES as c, i}<rect x={(i - 2 - (conEstelar ? 1 : 0.5)) * M.paso + (M.paso - M.cuadro) / 2} y={-M.cuadro / 2} width={M.cuadro} height={M.cuadro} fill={i < v.n ? `var(${c})` : 'var(--c4-fina)'} />{/each}
@@ -414,7 +415,7 @@
                 {#if EMBLEMA[v.id]}
                   <path class="emblema brasa" d={EMBLEMA[v.id]} transform="scale({v.r / 30})" stroke-width={(1.4 * 30) / v.r} />
                 {/if}
-                <text class="nom fuego" class:helado={ladoHielo(s, v.id)} y={v.r + M.nom} font-size={M.letra}>{ladoHielo(s, v.id) ? b.nombres[v.id] : compacto ? f.cortos[v.id] : f.nombres[v.id]}</text>
+                {#if !compacto}<text class="nom fuego" class:helado={ladoHielo(s, v.id)} y={v.r + M.nom} font-size={M.letra}>{ladoHielo(s, v.id) ? b.nombres[v.id] : f.nombres[v.id]}</text>{/if}
                 <g transform="translate(0 {v.r + M.fila})">
                   {#each COLORES as c, i}
                     <rect x={-2.5 * M.paso + (M.paso - M.cuadro) / 2 + i * M.paso} y={-M.cuadro / 2} width={M.cuadro} height={M.cuadro}
@@ -427,7 +428,7 @@
                 <image href={cara(v.id, null)} x={-v.r * 0.7} y={-v.r * 0.7} width={v.r * 1.4} height={v.r * 1.4} opacity="0.28" />
                 <circle class="aro" r={v.r * 0.7 + 3} opacity="0.12" stroke-width="0.75" />
                 <path class="emblema tenue" d={EMBLEMA[v.id]} transform="scale({v.r / 30})" stroke-width={(1.3 * 30) / v.r} />
-                <text class="cerrado" y={v.r * 0.7 + 3 + M.cerrada + 2} font-size={M.cerrada}>{nombre(v.id, compacto)}</text>
+                {#if !compacto}<text class="cerrado" y={v.r * 0.7 + 3 + M.cerrada + 2} font-size={M.cerrada}>{nombre(v.id)}</text>{/if}
               {:else}
                 {#if v.id === elegido}<circle class="sel" r={v.r + 9} />{/if}
                 {#if v.n >= NIVEL_MAX_RED}<circle r={v.r + 2} fill={hex[3]} opacity="0.35" filter="url(#red-halo-cara)" />{/if}
@@ -441,7 +442,7 @@
                 {#if EMBLEMA[v.id]}
                   <path class="emblema" d={EMBLEMA[v.id]} transform="scale({v.r / 30})" stroke-width={(1.4 * 30) / v.r} />
                 {/if}
-                <text class="nom" y={v.r + M.nom} font-size={M.letra}>{nombre(v.id, compacto)}</text>
+                {#if !compacto}<text class="nom" y={v.r + M.nom} font-size={M.letra}>{nombre(v.id)}</text>{/if}
                 <g transform="translate(0 {v.r + M.fila})">
                   {#each COLORES as c, i}
                     <rect x={-2 * M.paso + (M.paso - M.cuadro) / 2 + i * M.paso} y={-M.cuadro / 2} width={M.cuadro} height={M.cuadro}

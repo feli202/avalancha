@@ -78,7 +78,13 @@
   /* Con las siete: más juntas y, si el panel de la derecha las taparía, solo la que mirás dice su nombre. */
   .muchas { column-gap: 1.15rem; }
   @media (max-width: 1359px) { .muchas button:not([aria-current]) .nombre { display: none; } }
-  .todas button:not([aria-current]) .nombre { display: none; }
+  /* Con ocho o nueve: el nombre chico debajo de su ícono, así se leen todas. */
+  @media (min-width: 1100px) and (orientation: landscape) {
+    .todas { column-gap: 1rem; }
+    .todas button { flex-direction: column; justify-content: center; gap: 0.2rem; padding-bottom: 0.3rem; font-size: 0.75rem; }
+    .todas button .nombre { display: inline !important; }
+    .todas i { position: absolute; top: 0; left: calc(50% + 0.7rem); }
+  }
   .pestanas-hielo i { width: 0.4rem; height: 0.4rem; rotate: 45deg; background: var(--c4-estrella); }
   header :global(p) { margin: 0; max-width: 44rem; font-size: 0.9375rem; color: var(--c4-media); }
   @media (orientation: portrait) and (max-width: 1100px) {

@@ -207,6 +207,7 @@
     /* Tres juntos no llegan a la tienda: lo que da cada uno se lee en Logros. */
     .aviso { padding-block: 0.2rem; }
     .aviso .premio { display: none; }
+    .aviso:not(:last-child) { display: none; } /* de a uno: apilados tapaban la pila; todos quedan en Logros */
     .mini { width: 3rem; height: 2rem; }
   }
 </style>

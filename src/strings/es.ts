@@ -60,7 +60,7 @@ export const es = {
   mult: (m: string) => `×${m}`,
   /** Bloque 7: nombre de cada factor de un desglose ("8 base × 3 Red × 1,2 Reliquia = 28,8"). */
   factor: {
-    base: 'base', niveles: 'niveles', hitos: 'hitos', mutacion: 'Mutación', reliquia: 'Reliquia', cauce: 'Cauce', densidad: 'Densidad', gravedad: 'Gravedad',
+    base: 'base', niveles: 'por niveles', hitos: 'por hitos', mutacion: 'Mutación', reliquia: 'Reliquia', cauce: 'Cauce', densidad: 'Densidad', gravedad: 'Gravedad',
     estratos: 'Estratos', inercia: 'Inercia', perm: 'Permeabilidad', caudal: 'Caudal', empuje: 'empuje del de abajo',
   } as Record<string, string>,
 
@@ -92,13 +92,14 @@ export const es = {
   /** m:ss, para lo que se mira correr: el pulso del Pozo y el tiempo guardado (Capa 4). */
   reloj: (seg: number) => (seg < 60 ? `${Math.ceil(seg)} s` : `${Math.floor(Math.ceil(seg) / 60)}:${String(Math.ceil(seg) % 60).padStart(2, '0')} min`),
   densidadNueva: (d: string) => `Densidad ^${d}`,
+  densidadQue: (d: string) => `Toda la Energía que ganás, elevada a ${d}`,
   /** Compresiones seguidas (Lecho infinito): el contador sobre la pila. */
   compresionesSeguidas: (n: string) => `×${n}`,
   haciaInfinito: 'Infinito',
   /** La barra fina de la izquierda: log10(Energía) sobre el del Infinito. */
   caminoInfinito: (p: string) => `Camino al Infinito: ${p}`,
   /** Con el Infinito roto, el carámbano de la izquierda: log10(Cristales totales) sobre el fin de la Capa 2. */
-  carambano: { nombre: 'Hacia la Capa 3', valor: (n: string) => `Cristales totales ${n} / 1e308` },
+  carambano: { nombre: 'Hacia la Fundición', valor: (n: string) => `Cristales totales ${n} / 1e308` },
 
   // Autocompradores (SPEC 4.8)
   auto: 'auto',
@@ -132,7 +133,7 @@ export const es = {
   infinito: '∞',
 
   // Capa 2: Cristalización (SPEC_CAPA1 §11)
-  capas: { barra: 'Capas', arena: 'Arena', cristalizacion: 'Crista­lización', automatizacion: 'Automati­zación', capa3: 'Fun­dición', motor: 'Motor', capa4: 'Capa 4', capa5: 'Capa 5', finCapa4: 'El Hierro no da energía: la estrella no tuvo con qué sostenerse. Lo que queda no deja salir ni la luz.', proximamente: 'Próximamente', finCapa2: 'Juntaste 1e308 Cristales. Debajo del hielo, algo arde.',
+  capas: { barra: 'Capas', arena: 'Arena', cristalizacion: 'Crista­lización', automatizacion: 'Automati­zación', capa3: 'Fun­dición', motor: 'Motor', capa4: 'Vacío', capa5: 'Continuará', finCapa4: 'El Hierro no da energía: la estrella no tuvo con qué sostenerse. Lo que queda no deja salir ni la luz.', proximamente: 'La próxima capa está en camino.', finCapa2: 'Juntaste 1e308 Cristales. Debajo del hielo, algo arde.',
     finCapa3: (k: string) => `Llegaste a ${k}. La arena se volvió plasma, y su borde, un círculo.` }, // guion blando: en la barra angosta del móvil corta ahí
   // Correcciones Capa 2, bloque 10: el panel de Automatización
   automat: {
@@ -272,7 +273,7 @@ export const es = {
     // Capa 3, migración: la partida pasaba el tope de Cristales (docs/capa3/migracion.md).
     topada: 'Avalancha se actualizó. Tu partida llegó al límite de la Capa 2 (1e308 Cristales): quedó en el tope, lista para la Capa 3.',
     // C6: con el Infinito roto, en la Arena; brilla en el momento óptimo (§4).
-    alInfinito: (x: string, y: string) => `Cristales al hacer Infinito: ${x} (${y}/min)`,
+    alInfinito: (x: string, y: string) => `+${x} Cristales · ${y}/min`,
     intro: [
       'La pila llegó al Infinito y se cristalizó.',
       'Cada Infinito te da Cristales, que se gastan acá.',
@@ -517,12 +518,12 @@ export const es = {
   // Fuera de línea y guardado (SPEC 8)
   // v1.0, bloque 6: el resumen al terminar la Capa 2.
   resumen: {
-    subtitulo: 'Capa 2 completa',
+    subtitulo: 'Cristalización completa',
     tiempo: 'Tiempo jugado', infinitos: 'Infinitos', defectos: 'Defectos', avalancha: 'Mayor avalancha', reliquia: 'Reliquia más alta',
     descargar: 'Descargar imagen', archivo: 'avalancha-capa2.png', alt: 'Resumen de tu partida con la foto de tu pila',
     // Capa 3, fase 10: el resumen de la Ignición.
-    capa3: { subtitulo: 'Capa 3 completa', fundiciones: 'Fundiciones', temperatura: 'Temperatura máxima', vidrio: 'Vidrio', archivo: 'avalancha-capa3.png', alt: 'Resumen de la Capa 3 con la foto de tu pila en plasma' },
-    capa4: { subtitulo: 'Capa 4 completa', colapsos: 'Colapsos', elementos: 'Elementos', temperatura: 'Núcleo más caliente', pi: 'π medido', archivo: 'avalancha-capa4.png', alt: 'Resumen de la Capa 4 con la foto de tu estrella' },
+    capa3: { subtitulo: 'Fundición completa', fundiciones: 'Fundiciones', temperatura: 'Temperatura máxima', vidrio: 'Vidrio', archivo: 'avalancha-capa3.png', alt: 'Resumen de la Capa 3 con la foto de tu pila en plasma' },
+    capa4: { subtitulo: 'Vacío completo', colapsos: 'Colapsos', elementos: 'Elementos', temperatura: 'Núcleo más caliente', pi: 'π medido', archivo: 'avalancha-capa4.png', alt: 'Resumen de la Capa 4 con la foto de tu estrella' },
   },
   // v1.0, bloque 7.
   comunidad: {
@@ -868,7 +869,7 @@ export const es = {
     cursor: 'Cursor',
     cursorDesc: 'El puntero del mouse. Se enciende al pasar sobre lo que se puede tocar.',
     /** Qué pide cada cursor (el de cada capa, con todos sus logros; la Capa 3, con la Ignición). */
-    cursorPide: { arena: 'Todos los logros de la Capa 1', cristal: 'Todos los logros de la Capa 2', brasa: 'La Ignición' } as Record<string, string>,
+    cursorPide: { arena: 'Todos los logros de la Arena', cristal: 'Todos los logros de la Cristalización', brasa: 'La Ignición' } as Record<string, string>,
     red: 'Red',
     redDesc: 'Cómo se ve la Red de Cristalización.',
     /** Créditos: el logo del estudio (logro secreto «e»). */

@@ -213,7 +213,6 @@
     <section
       class="der aparece"
       class:alta
-      class:con-fundir={conFundir}
       class:arrastrando={arrastre !== null}
       style:--arrastre="{arrastre ?? 0}px"
       aria-label={txt.tienda}
@@ -247,8 +246,13 @@
                 {#if !comp.final}{' · '}{txt.compresion(s.compresiones + 1)} · {txt.meta(comp.meta)} · <b>{txt.progreso(comp.p)}</b>{:else}{' · '}{txt.compresionesTodas}{/if}
               </span>
             </button>
-            {@render casillaAuto()}
           {/if}
+          {@render casillaAuto()}
+        {/if}
+      </div>
+      <!-- Al pie y fuera de lo que scrollea: Comprimir (o el Infinito) y Fundir se ven siempre. -->
+      <div class="pie" class:doble={v.compresion && conFundir}>
+        {#if v.compresion}
           <!-- Después de la última Compresión la meta es el Infinito: el primero llega solo; los siguientes, con este botón. -->
           <button class="comprimir aparece" data-guia="compresion" use:ayuda={() => comp.final || alInf || separada ? ayudaNumero(juego.s, 'infinito') : ayudaComprimir(juego.s)} disabled={!lista} onclick={accion} aria-keyshortcuts="C">
             <span class="nombre">{comp.final || alInf || separada ? (def ? nombreDef(def) : txt.haciaInfinito) : txt.comprimir}</span>
@@ -262,11 +266,9 @@
               {:else if s.infinitos > 0 && (comp.final || alInf)} · <b class="hielo">{txt.cristal.ganados(formato(cristalesAlInfinito(s)))}</b>{/if}
             </span>
           </button>
-          {#if !separada}{@render casillaAuto()}{/if}
         {/if}
+        {#if conFundir}<Fundicion arena />{/if}
       </div>
-      <!-- Beta: Fundir, debajo del Infinito y fuera de lo que scrollea (sin pantalla propia); bloqueado con su requisito hasta poder usarse. -->
-      {#if conFundir}<Fundicion arena />{/if}
     </section>
   {/if}
 </div>
@@ -452,19 +454,21 @@
     position: fixed; top: calc(var(--margen) + 2.75rem); right: var(--margen); bottom: var(--margen); width: var(--col);
     display: flex; flex-direction: column;
   }
-  .contenido { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+  /* El borde de abajo se desvanece: se nota que la lista sigue. */
+  .contenido { min-height: 0; padding-bottom: 1rem; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; mask-image: linear-gradient(#000 calc(100% - 1rem), transparent); }
+  .pie { flex: none; }
   .manija { display: none; }
 
   .comprimir {
-    display: grid; gap: 0.125rem; width: 100%; margin-top: 1.5rem; padding: 0.75rem 0; border: 0; border-top: 1px solid var(--borde);
+    display: grid; gap: 0.125rem; width: 100%; margin-top: 0.25rem; padding: 0.75rem 0; border: 0; border-top: 1px solid var(--borde);
     background: none; color: var(--tinta); font: inherit; text-align: left; cursor: var(--mano, pointer);
   }
   .comprimir .nombre { font-size: 1.25rem; font-weight: 600; }
   .comprimir .meta { font-size: 0.875rem; color: var(--tenue); }
+  .comprimir .meta b:not(.hielo) { white-space: nowrap; }
   .comprimir:disabled { cursor: var(--flecha, default); }
   .comprimir.aparte { margin-top: 1rem; padding: 0.5rem 0; }
   .comprimir.aparte .nombre { font-size: 1rem; }
-  .comprimir.aparte + .comprimir, .comprimir.aparte + .autocomp + .comprimir { margin-top: 0; }
   .comprimir.aparte.encendida .nombre { color: var(--tinta); }
   .comprimir .nombre { color: var(--apagado); transition: color 0.6s; }
   /* Se puede comprimir: el texto se enciende y late, a la vez que el anillo (Pila.svelte). */
@@ -556,16 +560,17 @@
     }
     /* Con la barra de capas abajo, la hoja se apoya sobre ella: el borde de arriba queda donde estaba (la pila no se mueve). */
     .con-capas .der { bottom: var(--nav); height: calc(var(--hoja) - var(--nav)); }
-    .con-capas .der:not(.alta) .contenido { max-height: calc(45dvh - 3.75rem - var(--nav)); }
     .der.alta { transform: translateY(max(0px, var(--arrastre))); }
     .der.arrastrando { transition: none; }
     .manija { display: block; flex: none; width: 100%; height: 2.75rem; border: 0; background: none; cursor: grab; touch-action: none; }
     .manija::before { content: ''; display: block; width: 2.5rem; height: 3px; margin: 0 auto; border-radius: 2px; background: var(--apagado); }
-    .contenido { flex: 1; }
-    .der:not(.alta) .contenido { flex: none; max-height: calc(45dvh - 3.75rem); }
-    /* Beta: Fundir va debajo de lo que scrollea; con la hoja baja también se ve, así que la lista le deja su lugar. */
-    .der.con-fundir:not(.alta) .contenido { max-height: calc(45dvh - 3.75rem - 3.5rem); }
-    .con-capas .der.con-fundir:not(.alta) .contenido { max-height: calc(45dvh - 3.75rem - 3.5rem - var(--nav)); }
+    /* Con la hoja baja, lo que queda fuera de la pantalla es relleno: la lista y el pie se reparten lo que se ve. */
+    .der:not(.alta) { padding-bottom: calc(var(--hoja) - 45dvh + 0.25rem); }
+    .manija { height: 2rem; }
+    .comprimir { margin-top: 0; padding: 0.45rem 0 0.35rem; }
+    .pie .comprimir .nombre { font-size: 1rem; }
+    .pie .comprimir .meta { font-size: 0.75rem; }
+    .doble { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1rem; align-items: start; }
   }
   @media (prefers-reduced-motion: reduce) { .der { transition: none; } }
   /* El corte es seco (6,6 s); con Reducir destellos, un fundido de 1 s. Las letras aparecen después, sobre el negro. */

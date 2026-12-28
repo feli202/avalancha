@@ -80,8 +80,8 @@
         <dl class="num">{#each resumen.filas as [rot, val]}<div><dt>{rot}</dt><dd>{val}</dd></div>{/each}</dl>
       </div>
       <div class="acciones">
-        <button class="gema fuego" disabled={!url} onclick={descargar}>{txt.resumen.descargar}</button>
-        <button class="secundario" use:enfocar onclick={cerrarResumen}>{txt.cristal.seguir}</button>
+        <button class="gema fuego" use:enfocar onclick={cerrarResumen}>{txt.cristal.seguir}</button>
+        <button class="secundario" disabled={!url} onclick={descargar}>{txt.resumen.descargar}</button>
       </div>
     </div>
   </div>

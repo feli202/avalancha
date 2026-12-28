@@ -263,7 +263,7 @@
      El color de cada fila (--c) es el de lo que automatiza: la raya de la izquierda, el interruptor y lo elegido. */
   .automat { display: grid; grid-template-rows: auto auto minmax(0, 1fr); gap: 1rem; min-height: 0; height: 100%; }
   /* padding-right: el lugar de la fila de íconos de App.svelte (está en todas las capas). */
-  .cabeza { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.5rem; padding-right: 13rem; }
+  .cabeza { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.5rem; padding-right: 15.5rem; }
   h1 { margin: 0; font-size: clamp(1.75rem, 3.5vw, 2.5rem); font-weight: 300; letter-spacing: -0.02em; }
   .todos { display: flex; gap: 0.6rem; }
   .todos button {
