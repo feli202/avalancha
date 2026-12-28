@@ -43,6 +43,7 @@ const SUBIDAS_ACTIVA_S = 1 / 15
 // la pila brilla pareja y no se ve viajar nada. Ninguna celda destella más de una vez por onda.
 const ONDA_CADA_S = 1.6
 const FUERZA_ONDA = 3
+const FUERZA_ONDA_CALMA = 2
 
 /** Altura de celda de cada color, en el orden de CFG1.colores (Ámbar, Coral, Jade, Violeta). */
 export const ALTURA_DE_COLOR = [3, 2, 0, 1]
@@ -388,7 +389,7 @@ export class PilaVisual {
     this.ponerFuerza()
     this.redibujar = true
   }
-  private ponerFuerza() { this.lz.fuerza = this.luzX ? FUERZA_ONDA : this.conEstela ? 1 : FUERZA_CALMA }
+  private ponerFuerza() { this.lz.fuerza = this.conEstela ? (this.luzX ? FUERZA_ONDA : 1) : this.luzX ? FUERZA_ONDA_CALMA : FUERZA_CALMA }
 
   /** No hay WebGL2: la pila no se puede dibujar (Pila.svelte muestra un aviso). */
   get sinWebGL() {
