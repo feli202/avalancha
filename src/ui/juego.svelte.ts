@@ -682,7 +682,7 @@ export function tomarCandado(robar = false) {
   }
   navigator.locks
     .request(CANDADO, robar ? { steal: true } : { ifAvailable: true }, (l) => {
-      if (!l) { juego.otraPestana = true; return }
+      if (!l) { juego.titulo = false; juego.otraPestana = true; return } // el título tapaba el aviso y su botón
       if (robar) location.reload() // carga lo último que guardó la otra
       return new Promise<void>(() => {}) // se tiene mientras viva la pestaña
     })
