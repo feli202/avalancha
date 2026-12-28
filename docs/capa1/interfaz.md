@@ -30,7 +30,8 @@ El título sale siempre ("Continuar" con partida), sobre la pila quieta y lejos;
 ## Distribución
 
 - **Escritorio**: Energía y producción arriba a la izquierda (Densidad), pila en el centro exacto de la ventana (en ventanas angostas se achica, no se corre), tienda en columna a la derecha, sismógrafo y contadores (derrumbes/grano, anillos, escala) abajo, barra de Compresión abajo. Barra de capas a la izquierda (ver [../capa2/interfaz.md](../capa2/interfaz.md)).
-- **Celular/tablet en vertical** (hasta 1100 px, `orientation: portrait`): pila arriba, tienda como hoja inferior deslizable apoyada en la barra de capas de abajo (`--nav`), Energía fija arriba. El canvas de la pila llega hasta arriba y hasta la tienda con el fondo difuminado. Un celular acostado usa el diseño de escritorio.
+- **Celular/tablet en vertical** (hasta 1100 px, `orientation: portrait`): pila arriba, tienda como hoja inferior deslizable apoyada en la barra de capas de abajo (`--nav`), Energía fija arriba. Comprimir o Infinito y Fundir van en `.pie`, fuera de lo que scrollea: se ven siempre, también en la PC; en el celular, uno al lado del otro. El canvas de la pila llega hasta arriba y hasta la tienda con el fondo difuminado. Un celular acostado usa el diseño de escritorio.
+- **Carteles de lo nuevo** (`Ayuda.svelte`, `ubicarLibre`): al lado de lo que señalan, en el lugar más cercano que no tape otros controles; se cierran tocando cualquier control (después de 1,5 s) o a los 9 s.
 - **Apaisada chica** (reproductor de itch.io, 640×360): columnas de 12,5 rem, letra al 87,5 %, `--pila-radio-max` ≥ 4 rem.
 - La pila no se mueve nunca por la interfaz. Sin scroll de página (regla general).
 

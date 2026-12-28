@@ -21,11 +21,14 @@ Diseño en `docs/capa4/` (mapa en `docs/INDICE.md`). Un prompt por conversación
 - [x] **10 · Criticalidad y Antiarena** (Opus, high): hecho en la rama `felipe/capa4-colapso` (2026-12-24), detrás de la beta, **sin push, esperando el OK de Feli**. Detalle en Estado y en `docs/capa4/endgame.md`.
 - [x] **11 · Materia oscura y Expansión** (Opus, high): y Colapso automático con el Cromo. Hecho en la rama `felipe/capa4-colapso` (2026-12-24), detrás de la beta, **sin push, esperando el OK de Feli**. Detalle en Estado y en `docs/capa4/endgame.md`.
 - [x] **12 · Supernova, logros, guías y balance** (Opus, xhigh): hecho en la rama `felipe/capa4-colapso` (2026-12-24), detrás de la beta, **sin push, esperando el OK de Feli**. **Los 25 niveles estelares funcionan y el ritmo está recalibrado** (Estado).
-- [ ] **13 · Auditoría y publicación**: 13A auditoría (Opus, xhigh) **hecha el 2026-12-26, sin push, esperando el OK de Feli** (Estado); 13B revisión visual y capturas (Opus, high) **hecha el 2026-12-27, sin push, esperando el OK de Feli** (Estado); falta 13C abrir la capa a todos, changelog 3.0 y push a `main` (Sonnet, medium).
+- [ ] **13 · Auditoría y publicación**: 13A auditoría (Opus, xhigh) **hecha el 2026-12-26, sin push, esperando el OK de Feli** (Estado); 13B revisión visual y capturas (Opus, high) **hecha el 2026-12-27, sin push, esperando el OK de Feli** (Estado); 13C: capa abierta a todos y changelog 3.0 **hechos el 2026-12-28 en `pulido-final`**; falta el push, con el OK de Feli.
 
 ## Estado (2026-12-24)
 
-**2026-12-27, pulido final (rama `pulido-final`, sin push), EN PAUSA por límite de uso:** línea de base lista (sims 1–4 en `refactor/baseline/`, 1–3 iguales). Los 7 frentes quedaron recién empezados en `pulido/1-…` a `pulido/7-…` (worktrees `.claude/worktrees/p1` a `p7`), con WIP sin probar y nada integrado. Para seguir: `refactor/pulido/COMUN.md` (reglas, zonas y hallazgos).
+**2026-12-28, pulido final (rama `pulido-final`, sin push, esperando el OK de Feli):** los 7 frentes integrados (arranque, menús, sensación, arte, rendimiento, textos, guardado) y la Capa 4 abierta para todos. Revisión de un jugador sin contexto, ronda 1: arreglado lo grave y lo medio salvo lo que cambia el ritmo.
+- **Nombres:** la capa es "Vacío"; la mecánica que mide π, "Cuadratura" (en el código, `vacio`). La próxima capa se muestra como "Continuará".
+- **Para decidir Feli:** entre la Compresión 1 y la 2 hay unos 13 min con dos ratos de casi 2 min sin compras (medido jugando); cuánto rinde estar fuera (×0,1 y tope de horas); casilla de estadísticas marcada de entrada en el título.
+- `BETA_ABIERTA` queda en `false`: la puerta de la beta se guarda para la Capa 5.
 
 **2026-12-27, Capa 4: revisión visual y capturas, 13B (misma rama, sin push, esperando OK):**
 - **Arreglado:** en 360×640 se pisaban textos en casi todas las pantallas de la capa; ahora tienen su propio acomodo (`docs/capa4/arte.md`, "Celular bajo"). En la Constelación, el botón Encender quedaba debajo de la barra. Menores en 390, 432×768 y 1280×720 (rótulos, precios cortados, la nota de las familias debajo del Boro) y deslizadores y casillas del navegador cambiados por los de la capa.
