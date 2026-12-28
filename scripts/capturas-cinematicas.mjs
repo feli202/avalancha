@@ -66,7 +66,7 @@ try {
   await espera(700); await p.evaluate(() => M.infinitoYa()); await espera(550); await foto('infinito-a-mano')
 
   // La primera Ignición no se saltea; la Escape no hace nada.
-  await p.evaluate(() => { J.capa = 'arena'; J.vistos = { ...J.vistos, capa4: false }; pon((s) => ({ granos: 6e4, fuego: { ...s.fuego, tAct: 5900, tMax: 5900, fundiciones: 5, brasasTotales: 1e5 } })) })
+  await p.evaluate(() => { J.capa = 'arena'; J.vistos = { ...J.vistos, capa4: false }; const i = nuevo(); J.s = { ...i, infinitos: 9 }; pon((s) => ({ granos: 6e4, fuego: { ...s.fuego, tAct: 5900, tMax: 5900, fundiciones: 5, brasasTotales: 1e5 } })) })
   await p.waitForFunction(() => J.cinematica === 'ignicion', null, { timeout: 5000 }).catch(() => fallas.push('la Ignición no arrancó'))
   await p.keyboard.press('Escape'); await espera(5000); ok('la primera Ignición no se saltea', (await cuentas()).cine === 'ignicion' && (await saltar.count()) === 0)
   await foto('ignicion'); await p.waitForFunction(() => J.cinematica === '', null, { timeout: 9000 })
