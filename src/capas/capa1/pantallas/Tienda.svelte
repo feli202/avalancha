@@ -222,6 +222,11 @@
   li:has(.auto) .efecto { padding-right: 3.5rem; }
   li:has(.auto) .fila { min-height: 4.75rem; }
   .auto[aria-checked='true']::before { background: currentColor; }
+  /* Ventana baja con mouse: con las cinco filas en auto, Comprimir quedaba cortado contra Fundir. */
+  @media (max-height: 800px) and (pointer: fine) {
+    li:has(.auto) .fila { min-height: 3.75rem; }
+    .auto { min-height: 2rem; }
+  }
 
   .todo {
     display: flex; align-items: baseline; justify-content: space-between; width: 100%; min-height: 2.75rem; padding: 0;

@@ -118,7 +118,7 @@
     margin-inline: auto; padding-block: 0.5rem; overflow-y: auto; scrollbar-width: thin; animation: entrar 0.3s ease-out;
   }
   @keyframes entrar { from { opacity: 0; } }
-  h2 { margin: 0 0 0.5rem; font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--apagado); }
+  h2 { margin: 0 0 0.5rem; font-size: 0.9375rem; font-weight: 600; color: var(--tenue); }
   small { color: var(--apagado); font-size: 0.8125rem; text-align: center; text-wrap: balance; }
   ul { margin: 0; padding: 0; list-style: none; }
 

@@ -206,7 +206,7 @@
       </div>
     {:else if deFuego}
       <small class="ayuda fuego">{r.fuego}</small>
-    {:else if sinLugar}
+    {:else if sinLugar && !rel.espera.length}
       <small class="ayuda aviso" role="status">{r.lleno}</small>
     {:else}
       <small class="ayuda">{r.comoEngarzar}</small>

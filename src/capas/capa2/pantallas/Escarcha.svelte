@@ -4,9 +4,9 @@
   // Punto de ruptura, la barra hasta él, Romper y las tres mejoras.
   import Decimal from 'break_infinity.js'
   import {
-    CFG2, MEJORAS_ESCARCHA, aporteEscarcha, autoActivo, brilloEscarcha, costoMejoraEscarcha, crecimientoEscarcha, densidad,
+    CFG2, DEFECTOS_11, ESTRATOS, MEJORAS_ESCARCHA, completo, metaLog10, aporteEscarcha, autoActivo, brilloEscarcha, costoMejoraEscarcha, crecimientoEscarcha, densidad,
     escarchaActiva, escarchaEterna, esquirlasAlRomper, esquirlasPorSegundo, extraSector, factoresCrecimiento, faltaRuptura, mejorarEscarcha, puedeMejorarEscarcha, puntoRuptura,
-    puedeRomperEscarcha, romperEscarcha, type MejoraEscarcha, type State,
+    puedeRomperEscarcha, romperEscarcha, type DefectoId, type MejoraEscarcha, type State,
     CFG3, COMPRAS_ESQUIRLAS, comprarEsquirla, costoEsquirla, geodaX, hayComprasEsquirlas, puedeComprarEsquirla, type CompraEsquirla,
     comprarRefrigerante, costoRefrigerante, tieneFuego, nivelesRefrigerante, puedeComprarRefrigerante, puedeEnfriar, refrigeranteX, hayNebulosa,
   } from '../../../core'
@@ -139,6 +139,8 @@
   // Solo dibujo: hasta dónde llega la nube y cuánto polvo se ve.
   const nube = $derived({ alcance: nebulosa ? 0.5 + 0.5 * (1 - Math.exp(-s.estrella.neb / 12)) : 0.35 + 0.35 * (pct / 100), densidad: 0.75 + 0.35 * (pct / 100) })
 
+  const META8 = CFG2.estratos.meta_1_1_estrato8_log10
+  const estrato8 = $derived(s.estratos.abiertos >= ESTRATOS ? s.estratos.s[ESTRATOS - 1] : 0)
   const falta = $derived(faltaRuptura(s))
   const lista = $derived(puedeRomperEscarcha(s))
   const sola = $derived(autoActivo(s, 'escarcha'))
@@ -146,7 +148,19 @@
 
 <section class="escarcha" aria-label={nombrePiel('escarcha', txt.cristal.pantallas.escarcha)}>
   {#if !s.escarcha.abierta && !nebulosa}
-    <p>{t.cerrada}</p>
+    <!-- Cerrada: la placa sin formar (la semilla y los huecos de los hexágonos) y lo que falta para que nazca. -->
+    <div class="cerrada">
+      <svg viewBox="-68 -68 136 136" aria-hidden="true">
+        {#each CELDAS as c}{#if c.anillo < 5}<path d={c.d} class:semilla={!c.anillo} style:opacity={c.anillo ? 0.75 - 0.15 * c.anillo : null} />{/if}{/each}
+      </svg>
+      <p>{t.cerrada}</p>
+      <ul>
+        <li class:hecho={estrato8 >= META8}><span>{txt.cristal.estratos.estrato(ESTRATOS)}</span><span class="num">{formato(Decimal.pow10(estrato8), true)} / {formato(Decimal.pow10(META8), true)}</span></li>
+        {#each DEFECTOS_11 as d (d)}
+          <li class:hecho={completo(s, d)}><span>{txt.cristal.defectos.nombres[d as DefectoId]}</span><span class="num">{completo(s, d) ? txt.cristal.defectos.superado : txt.cristal.defectos.meta(metaLog10(d, 1))}</span></li>
+        {/each}
+      </ul>
+    </div>
   {:else}
     <p class="total num">{enPolvo ? '' : !escarchaActiva(s) ? t.vidrio : eterna ? te.total(n2(logX), vale) : t.total(n2(logX), n2(P), vale)}</p>
     <div class="vista" class:sola={enPolvo}>
@@ -255,6 +269,14 @@
   .escarcha { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; grid-template-columns: minmax(0, 1fr); height: 100%; min-height: 0; justify-items: center; gap: 0.75rem; padding: 1.25rem 0 0; animation: entrar 0.3s ease-out; }
   @keyframes entrar { from { opacity: 0; } }
   p { max-width: 40rem; margin: 0; color: var(--tenue); text-align: center; text-wrap: balance; }
+  /* Cerrada: ocupa el alto entero y muestra el hueco de la placa, no una pantalla vacía. */
+  .cerrada { grid-row: 1 / -1; display: grid; align-content: center; justify-items: center; gap: 1.25rem; width: min(100%, 24rem); min-height: 0; }
+  .cerrada svg { position: static; width: min(15rem, 34vh); height: auto; }
+  .cerrada path { fill: none; stroke: color-mix(in srgb, var(--fr-9, #9fe3f5) 45%, transparent); stroke-width: 0.5; }
+  .cerrada .semilla { fill: color-mix(in srgb, var(--fr-9, #9fe3f5) 40%, transparent); stroke: var(--fr-10, #ecfaff); }
+  .cerrada ul { width: 100%; margin: 0; padding: 0; list-style: none; font-size: 0.875rem; }
+  .cerrada li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.45rem 0; border-top: 1px solid var(--borde); color: var(--tenue); }
+  .cerrada .hecho { color: var(--hielo); }
   .total:empty { display: none; }
   .total { color: var(--hielo); font-size: 1.125rem; font-weight: 600; }
   .vista.sola { grid-row: 1 / 3; }
