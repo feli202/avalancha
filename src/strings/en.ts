@@ -26,6 +26,7 @@ export const en: typeof es = {
   pista: 'Tap the pile',
   /** Lo que salta con el primer toque: los derrumbes de esa avalancha. */
   primerToque: (n: string) => `+${n} ${n === '1' ? 'topple' : 'topples'}`,
+  saltarCinematica: 'Skip',
   escala: (k: number) => `1 grain = 10${[...String(k)].map((d) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[+d]).join('')} grains`,
   avalancha: (n: number) => `Avalanche ×${n0(n)}`,
   anillo: (n: number, mult: number) => `Ring ${n} · ×${num(mult)}`,

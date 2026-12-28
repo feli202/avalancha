@@ -27,6 +27,8 @@
   import PaseItch from './PaseItch.svelte'
   import TraerPartida from './TraerPartida.svelte'
   import Palabra from './Palabra.svelte'
+  import Cinematica from './Cinematica.svelte'
+  import Numero from './Numero.svelte'
   import Fundicion from '../capas/capa3/pantallas/Fundicion.svelte'
   import { abandonarDefectoYa, caminoCapa3, caminoInfinito, comprimirYa, hayCartel, hayPanel, infinitoYa, juego, ponerZoomT, progresoCompresion, zoomT } from './juego.svelte'
   import { PX_MAX } from '../capas/capa1/render/pilaVisual'
@@ -142,12 +144,12 @@
 
   <header class="izq" bind:clientHeight={izqAlto}>
     <span class="etiqueta">{txt.energia}</span>
-    {#if congelada(s)}<span class="energia infinito">{txt.infinito}</span>{:else}{#key juego.primera}<span use:ayuda={ayudaEnergia} class="energia num" class:salta={juego.primera} aria-hidden="true">{formato(s.energia)}</span>{/key}<span class="sr">{hablado(formato(s.energia))}</span>{/if}
+    {#if congelada(s)}<span class="energia infinito">{txt.infinito}</span>{:else}{#key juego.primera}<span use:ayuda={ayudaEnergia} class="energia num" class:salta={juego.primera} aria-hidden="true"><Numero x={s.energia} /></span>{/key}<span class="sr">{hablado(formato(s.energia))}</span>{/if}
     {#if v.tienda}<span class="linea num aparece" use:ayuda={() => ayudaProduccion(juego.s)}><b class="ambar" aria-hidden="true">+{formato(produccion(s))}</b><span class="sr">{hablado(formato(produccion(s)))}</span> {txt.energiaPorSegundo}</span>{/if}
     {#if s.compresiones > 0 || s.fuego.brasasTotales > 0}
       <span class="linea num aparece" use:ayuda={() => ayudaDensidad(juego.s)}>{txt.densidad} <b>^{formatoMult(densidad(s))}</b></span>
     {/if}
-    {#if s.infinitos > 0}<span class="linea num aparece">{txt.cristal.cristales} <b class="hielo">{formato(s.cristales)}</b></span>{/if}
+    {#if s.infinitos > 0}<span class="linea num aparece">{txt.cristal.cristales} <b class="hielo"><Numero x={s.cristales} /></b></span>{/if}
     {#if (s.fuego.fundiciones > 0 || puedeFundir(s))}
       <!-- Capa 3 (beta): las Brasas y la Temperatura actual (con la máxima solo si es más alta). -->
       <span class="linea num aparece">{txt.fuego.brasas} <b class="brasa">{formato(s.fuego.brasas)}</b> · <b class="brasa">{s.fuego.tMax - s.fuego.tAct < 1 ? txt.fuego.kelvin(s.fuego.tAct) : txt.fuego.actualMax(txt.fuego.kelvin(s.fuego.tAct), txt.fuego.kelvin(s.fuego.tMax))}</b></span>
@@ -270,6 +272,7 @@
 
 <Capas />
 <Palabra />
+<Cinematica />
 {#if juego.cinematica === 'supernova'}<Supernova cine />{/if}
 
 <!-- Capa 3, fase 10: el corte a negro de la Ignición, después del plasma (Pila.svelte); IGNICION_MS lleva a la pantalla del resumen. -->

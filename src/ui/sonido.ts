@@ -195,7 +195,7 @@ function campana(frec: number, cuando: number, vol: number, largo = 1.6, salida:
     const g = c.createGain()
     envolvente(g, cuando, vol * peso, 0.003, largo / razon ** 0.6)
     o.connect(g).connect(salida)
-    g.connect(eco)
+    g.connect(ecoDe(salida))
     o.start(cuando)
     o.stop(cuando + largo + 0.5)
   }
@@ -207,7 +207,7 @@ function tono(frec: number, cuando: number, vol: number, largo: number, salida: 
   const g = c.createGain()
   envolvente(g, cuando, vol, 0.03, largo)
   g.connect(salida)
-  g.connect(eco)
+  g.connect(ecoDe(salida))
   for (const d of [-4, 4]) {
     const o = c.createOscillator()
     o.type = 'triangle'
@@ -270,6 +270,27 @@ export function compresion(ms: number) {
 }
 
 let silencioHasta = 0
+/** La cinemática que suena, en su propia salida: al saltarla se corta entera, con las notas que todavía no llegaron. */
+let cine: { seco: GainNode; eco: GainNode } | null = null
+function abrirCine() {
+  cine = { seco: ctx!.createGain(), eco: ctx!.createGain() }
+  cine.seco.connect(general)
+  cine.eco.connect(eco)
+  return cine.seco
+}
+const ecoDe = (salida: AudioNode) => (cine?.seco === salida ? cine.eco : eco)
+/** Se saltó la cinemática: se apaga en un instante y vuelven los efectos y la música. */
+export function callar() {
+  if (!ctx || !cine) return
+  const t = ctx.currentTime, viejo = cine
+  for (const g of [viejo.seco, viejo.eco]) g.gain.setTargetAtTime(0, t, 0.05)
+  setTimeout(() => { viejo.seco.disconnect(); viejo.eco.disconnect() }, 500)
+  cine = null
+  silencioHasta = 0
+  for (const g of [efectos, musica]) g.gain.cancelScheduledValues(t)
+  efectos.gain.setValueAtTime(ajustes.volEfectos, t)
+  musica.gain.setTargetAtTime(ajustes.volMusica, t, 1)
+}
 /** Infinito (SPEC 6.6): crescendo durante el blanco y el colapso, un segundo de silencio y el acorde final. */
 export function infinito(crece: number, silencio: number) {
   if (!listo()) return
@@ -277,6 +298,7 @@ export function infinito(crece: number, silencio: number) {
   const t0 = c.currentTime
   const t1 = t0 + crece
   const t2 = t1 + silencio
+  const salida = abrirCine()
   silencioHasta = performance.now() + (crece + silencio + 6) * 1000
   musica.gain.setTargetAtTime(0, t0, crece / 3)
   efectos.gain.cancelScheduledValues(t0)
@@ -287,7 +309,7 @@ export function infinito(crece: number, silencio: number) {
   g.gain.setValueAtTime(0.0001, t0)
   g.gain.exponentialRampToValueAtTime(0.5, t1)
   g.gain.setValueAtTime(0, t1)
-  g.connect(general)
+  g.connect(salida)
   for (const [i, gr] of [-5, 0, 2, 4, 7, 9, 12].entries()) {
     const o = c.createOscillator()
     o.type = 'sawtooth'
@@ -303,8 +325,8 @@ export function infinito(crece: number, silencio: number) {
   }
   // El acorde final, largo; sin eco antes para que el silencio sea silencio.
   for (const [i, gr] of [-10, -5, 0, 4, 7, 9, 14].entries()) {
-    tono(nota(gr), t2 + i * 0.04, 0.1, 7, general)
-    if (gr >= 0) campana(nota(gr + 10), t2 + 0.2 + i * 0.12, 0.05, 4, general)
+    tono(nota(gr), t2 + i * 0.04, 0.1, 7, salida)
+    if (gr >= 0) campana(nota(gr + 10), t2 + 0.2 + i * 0.12, 0.05, 4, salida)
   }
   musica.gain.setTargetAtTime(ajustes.volMusica, t2 + 6, 3)
 }
@@ -313,6 +335,7 @@ export function infinito(crece: number, silencio: number) {
 export function supernova(cae: number, silencio: number) {
   if (!listo()) return
   const c = ctx!, t0 = c.currentTime, t1 = t0 + cae, t2 = t1 + silencio
+  const salida = abrirCine()
   silencioHasta = performance.now() + (cae + silencio + 8) * 1000
   musica.gain.setTargetAtTime(0, t0, cae / 3)
   efectos.gain.cancelScheduledValues(t0)
@@ -321,9 +344,9 @@ export function supernova(cae: number, silencio: number) {
   efectos.gain.setValueAtTime(ajustes.volEfectos, t2)
   const g = c.createGain()
   g.gain.setValueAtTime(0.0001, t0)
-  g.gain.exponentialRampToValueAtTime(0.35, t0 + cae * 0.4)
+  g.gain.exponentialRampToValueAtTime(Math.max(0.0001, 0.35 * ajustes.volEfectos), t0 + cae * 0.4)
   g.gain.linearRampToValueAtTime(0, t1)
-  g.connect(efectos)
+  g.connect(salida)
   for (const gr of [-10, -5, -3]) {
     const o = c.createOscillator()
     o.type = 'triangle'
@@ -343,10 +366,10 @@ export function supernova(cae: number, silencio: number) {
   e.gain.setValueAtTime(0.0001, t2)
   e.gain.exponentialRampToValueAtTime(0.9, t2 + 0.12)
   e.gain.exponentialRampToValueAtTime(0.0001, t2 + 6)
-  r.connect(f).connect(e).connect(general)
+  r.connect(f).connect(e).connect(salida)
   r.start(t2)
   r.stop(t2 + 6)
-  for (const [i, gr] of [-15, -10, -8, -5].entries()) tono(nota(gr), t2 + 0.8 + i * 0.5, 0.12, 6, general)
+  for (const [i, gr] of [-15, -10, -8, -5].entries()) tono(nota(gr), t2 + 0.8 + i * 0.5, 0.12, 6, salida)
   musica.gain.setTargetAtTime(ajustes.volMusica, t2 + 7, 3)
 }
 

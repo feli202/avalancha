@@ -30,6 +30,7 @@ export const es = {
   pista: 'Tocá la pila',
   /** Lo que salta con el primer toque: los derrumbes de esa avalancha. */
   primerToque: (n: string) => `+${n} ${n === '1' ? 'derrumbe' : 'derrumbes'}`,
+  saltarCinematica: 'Saltar',
   escala: (k: number) => `1 grano = 10${[...String(k)].map((d) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[+d]).join('')} granos`,
   avalancha: (n: number) => `Avalancha ×${n.toLocaleString('es-AR')}`,
   anillo: (n: number, mult: number) => `Anillo ${n} · ×${num(mult)}`,
