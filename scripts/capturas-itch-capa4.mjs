@@ -35,7 +35,7 @@ async function abrir(op, locale) {
   await p.goto(`${prod}/privacidad.html`)
   await p.evaluate((t) => { localStorage.setItem('avalancha.guardado', t); localStorage.setItem('avalancha.comunidad', '1'); localStorage.setItem('avalancha.instalar', '1'); localStorage.setItem('avalancha.ajustes', JSON.stringify({ estadisticas: false, estadisticasElegidas: true })) }, guardado)
   await p.goto(prod); await p.getByRole('button', { name: /^(Continuar|Continue)$/ }).click(); await espera(2500)
-  await p.locator('[data-capa=capa4], button', { hasText: /^\s*(Capa 4|Layer 4)/ }).first().click(); await espera(1500)
+  await p.locator('[data-capa=capa4], button', { hasText: /^\s*(Vacío|Void)/ }).first().click(); await espera(1500)
   return p
 }
 const ir = async (p, i) => { await p.locator('main.capa4 .pestanas-hielo button').nth(i).click(); await espera(2500); await p.mouse.move(2, 2); await espera(400) }

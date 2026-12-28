@@ -209,24 +209,15 @@
           <span>{nombrePiel('motor', txt.capas.motor)}</span>
         </button>
       {/if}
-      {#if s.estrella.encendida}
-        <!-- Capa 4: el pozo con la estrella adentro, del color de su temperatura. -->
-        <button class="capa4" style:--c={css(cuerpoNegro(tNucleo(s)))} aria-current={juego.capa === 'capa4' ? 'page' : undefined} onclick={() => (juego.capa = 'capa4')}>
+      {#if s.estrella.encendida || juego.vistos.capa4}
+        <!-- Capa 4: el pozo con la estrella adentro, del color de su temperatura (sin encender, el del plasma). -->
+        <button class="capa4" style:--c={s.estrella.encendida ? css(cuerpoNegro(tNucleo(s))) : undefined} aria-current={juego.capa === 'capa4' ? 'page' : undefined} onclick={() => (juego.capa = 'capa4')}>
           <svg viewBox="-12 -12 24 24" aria-hidden="true">
             {#each [[11, 4.4, -5.5, 0.35], [8.2, 3.2, -3.4, 0.55], [5.8, 2.2, -0.6, 0.8]] as [rx, ry, cy, o]}<ellipse {rx} {ry} {cy} fill="none" stroke="var(--c)" stroke-width="0.9" opacity={o} />{/each}
             <circle cy="3.4" r="5" fill="var(--c)" /><path d="M-1.6 0.4h3.2v1.4h1.4v3.2h-1.4v1.4h-3.2v-1.4h-1.4v-3.2h1.4Z" fill="#fff" opacity="0.85" />
           </svg>
-          <span>{txt.capas.capa4}</span>
-          {#each conPunto(s, juego.vistos).slice(0, 1) as id (id)}<i class="punto" title={id === 'colapso' ? txt.vacio.colapsar : txt.vacio.pantallas[id]}></i>{/each}
-        </button>
-      {:else if juego.vistos.capa4}
-        <!-- Capa 3, fase 10: la Capa 4 como silueta, un círculo oscuro con el borde apenas encendido de plasma. -->
-        <button class="capa4" aria-current={juego.capa === 'capa4' ? 'page' : undefined} onclick={() => (juego.capa = 'capa4')}>
-          <svg viewBox="-12 -12 24 24" aria-hidden="true">
-            <circle r="9.5" fill="#0d0c14" stroke="#26232f" stroke-width="0.8" />
-            <circle class="plasma-borde" r="9.5" fill="none" stroke="#e8e0ff" stroke-width="0.9" />
-          </svg>
-          <span>{txt.capas.capa4}</span>
+          <span>{txt.logros.capas.vacio}</span>
+          {#each s.estrella.encendida ? conPunto(s, juego.vistos).slice(0, 1) : [] as id (id)}<i class="punto" title={id === 'colapso' ? txt.vacio.colapsar : txt.vacio.pantallas[id]}></i>{/each}
         </button>
       {/if}
       {#if juego.vistos.capa5}
@@ -282,8 +273,6 @@
   @keyframes brasa { from { opacity: 0.35; } to { opacity: 0.95; } }
   .quieto .capas .brasa { animation: none; opacity: 0.7; }
   .capas .capa4 svg { filter: none; opacity: 1; }
-  .capas .plasma-borde { filter: drop-shadow(0 0 1.5px #b9a4ff); animation: brasa 5.5s ease-in-out infinite alternate; }
-  .quieto .capas .plasma-borde { animation: none; opacity: 0.7; }
   .capas .auto { margin-top: 0.5rem; }
   .capas .auto::before { content: ''; position: absolute; top: -0.375rem; left: 50%; width: 1.5rem; height: 1px; translate: -50%; background: var(--borde); }
   /* Automatización: de todo el juego, neutra como esta barra (fondo de la página, líneas de 1 px); sin escarcha. */
