@@ -421,7 +421,7 @@
             <div class="bloque">
               <div class="fila sin-borde">
                 <span class="texto">{txt.opciones.reportar}<small>{txt.opciones.reportarDesc}</small></span>
-                <button class="accion chica" onclick={alReportar}>{txt.opciones.reportar}</button>
+                <button class="accion chica" onclick={alReportar} aria-label={txt.opciones.reportar}>{txt.opciones.reportarBoton}</button>
               </div>
               {#if reporte}
                 <p class="nota" role="status">{reporte.copiado ? txt.opciones.reportado : txt.opciones.reportadoSinCopiar} <a href={DISCORD} target="_blank" rel="noopener">Discord</a></p>

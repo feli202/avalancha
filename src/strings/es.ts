@@ -931,6 +931,7 @@ export const es = {
     exportar: 'Exportar',
     exportado: 'Copiado al portapapeles. Guardalo donde quieras.',
     reportar: 'Reportar un problema',
+    reportarBoton: 'Copiar',
     reportarDesc: 'Copia tu partida, la versión y los últimos errores. Pegalo en el canal de bugs del Discord.',
     reportado: 'Copiado. Pegalo en el canal #bugs del Discord, contando qué pasó:',
     reportadoSinCopiar: 'Copiá este texto y pegalo en el canal #bugs del Discord, contando qué pasó:',

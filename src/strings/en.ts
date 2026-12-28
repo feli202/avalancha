@@ -855,6 +855,7 @@ export const en: typeof es = {
     exportar: 'Export',
     exportado: 'Copied to clipboard. Keep it somewhere safe.',
     reportar: 'Report a problem',
+    reportarBoton: 'Copy',
     reportarDesc: 'Copies your save, the game version and the latest errors. Paste it in the bugs channel on Discord.',
     reportado: 'Copied. Paste it in the #bugs channel on Discord and tell us what happened:',
     reportadoSinCopiar: 'Copy this text and paste it in the #bugs channel on Discord, telling us what happened:',
