@@ -1,7 +1,7 @@
 // Bucle del juego: lo único que conoce el tiempo real. La economía vive en src/core.
 import { CFG1, CFG3, ELEMENTOS, enVacio, entrarVacio, geometria, hayLuz, hayPozo, hayTiempo, hayVacio, puedeSoltar, supernova, autoActivo, hayAntiarena, hayCriticalidad, hayExpansion, hayOscura, papelLleno, puedeImplosionar, puedeRebobinar, salirVacio, comprarElemento, elementoListo, proximoElemento, DEFECTOS, cargaActual, colapsar, entrarCapa4, puedeColapsar, abandonarDefecto, anillos, enDefecto, entrarDefecto, metaLog10, type DefectoId, autoDisponible, comprimir, conFoto, cristalesAlInfinito, campoInvalido, enInfinito, estadoInicial, logrosConPremio, infinitoRoto, fueraDeLineaPasos, finCapa2, hayEstratos, infinito, mutacionesDisponibles, hitoCristales, reliquiasPorInfinito, unaDeCada, tick, topeCristales, ultimaCompresion, umbralDe, umbralLog10, fundir, encenderFuego, relicarioFuego, inventarioLleno, tiposReliquia, cometaCerca, hayCometa, hayResonancias, planetas, puedeFundir, ignicion, tieneFuego, BIFURCACIONES, hayEstelar, hayNebulosa, hayTelescopio, tieneEstelar, type Ausencia, type State } from '../core'
 import { almacenLocal, type Almacen } from '../guardado/almacen'
-import { cargar, copiarAntesDeCapa4, esBeta, guardar, type MarcaBeta, type Partida } from '../guardado/guardado'
+import { cargar, copiarAntesDeCapa4, guardar, type MarcaBeta, type Partida } from '../guardado/guardado'
 import { entrarBeta, volverDeBeta } from '../guardado/beta'
 import { historialVacio, registrar } from '../guardado/historial'
 import { instantanea } from '../render/instantanea'
@@ -522,7 +522,7 @@ export const COLAPSO_MS = 3600
 export const CORTA_MS = 900
 /** Deja la copia de la partida, reinicia las Capas 1–3 y enciende la estrella. false si no se pudo escribir la copia: no se entra. */
 export function entrarCapa4Ya(): boolean {
-  const s = esBeta(juego) && !juego.cinematica ? entrarCapa4(juego.s) : juego.s
+  const s = !juego.cinematica ? entrarCapa4(juego.s) : juego.s
   if (s === juego.s) return true
   try { copiarAntesDeCapa4(almacenLocal, partidaActual()) } catch (e) { console.warn(e); return false }
   previo = juego.s = s

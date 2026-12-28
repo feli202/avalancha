@@ -9,7 +9,6 @@
   import Capas from './Capas.svelte'
   import ComoFunciona from './ComoFunciona.svelte'
   import Debug from './Debug.svelte'
-  import { esBeta } from '../guardado/guardado'
   import Opciones from './Opciones.svelte'
   import Estadisticas from './Estadisticas.svelte'
   import Logros from './Logros.svelte'
@@ -278,7 +277,7 @@
 
 <!-- Capa 3, fase 10: el corte a negro de la Ignición, después del plasma (Pila.svelte); IGNICION_MS lleva a la pantalla del resumen. -->
 {#if juego.cinematica === 'ignicion'}
-  <div class="negro" class:quieto={quieto()} role="status"><p>{txt.capas.capa4}</p>{#if !esBeta(juego)}<p class="chico">{txt.capas.proximamente}</p>{/if}</div>
+  <div class="negro" class:quieto={quieto()} role="status"><p>{txt.capas.capa4}</p></div>
 {/if}
 <AvisoVersion />
 <Instalar />
