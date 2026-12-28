@@ -774,7 +774,6 @@
   /* Celulares bajos: el siguiente nivel se ve al comprar; la red no puede quedar diminuta. */
   @media (max-width: 760px) and (max-height: 740px) {
     .sig { display: none; }
-    .ficha > .hace:has(~ .hace.fuego) { display: none; } /* los dos efectos empujaban Encender detrás de la barra: el del nodo sale tocando su cuadro */
     /* Con el nivel estelar la ficha crece (efecto y Encender): cede la red, se va la estrella, y el texto va más junto. */
     .con-estelar .vista { grid-template-rows: minmax(8.5rem, 1fr) auto; gap: 0.25rem; }
     .con-estelar .ficha { gap: 0.3rem; padding-block: 0.5rem 0.6rem; }
