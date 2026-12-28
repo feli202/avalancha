@@ -8,7 +8,7 @@ Hasta el primer toque solo está la pila (al que mira sin tocar se le abre todo 
 
 | Cuándo | Aparece |
 | --- | --- |
-| Título (partida nueva) | Los granos caen a la vista de a uno (8 por segundo) y la pila se arma derrumbándose |
+| Título (partida nueva) | Los granos caen a la vista de a uno (8 por segundo) y la pila se arma derrumbándose, arriba del nombre; en escritorio baja al centro al entrar |
 | Inicio | Pila, Energía, pista "Tocá la pila" pegada al borde, hasta el primer toque |
 | Primer toque | Avalancha con destello, sonido, "+N derrumbes" y la Energía que salta; sismógrafo |
 | 5 de Energía | Tienda con Caudal; después, el ícono de Logros y el primer aviso de logro |

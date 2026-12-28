@@ -25,7 +25,7 @@ export const en: typeof es = {
   pila: 'The sandpile. Tap it or press Space to drop a handful of grains.',
   pista: 'Tap the pile',
   /** Lo que salta con el primer toque: los derrumbes de esa avalancha. */
-  primerToque: (n: number) => `+${n} ${n === 1 ? 'topple' : 'topples'}`,
+  primerToque: (n: string) => `+${n} ${n === '1' ? 'topple' : 'topples'}`,
   escala: (k: number) => `1 grain = 10${[...String(k)].map((d) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[+d]).join('')} grains`,
   avalancha: (n: number) => `Avalanche ×${n0(n)}`,
   anillo: (n: number, mult: number) => `Ring ${n} · ×${num(mult)}`,

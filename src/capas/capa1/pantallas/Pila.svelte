@@ -209,7 +209,7 @@ import { SKIN_DEFECTO } from '../render/lienzo'
         sonido.hito('milestone')
         efecto({ chispa: { r: Math.max(pila.radioCss, 48) } })
         setTimeout(() => {
-          efecto({ primer: { r: pila.bordeCss, texto: txt.primerToque(delToque) } })
+          efecto({ primer: { r: pila.bordeCss, texto: txt.primerToque(formato(delToque)) } })
           delToque = -1
         }, SUMAR_MS)
       }
@@ -403,7 +403,7 @@ import { SKIN_DEFECTO } from '../render/lienzo'
 
 <svelte:window onkeydown={tecla} />
 
-<div class="pila" style:--rp="{juego.radioPila}px" class:implota={implotando} class:cristaliza={juego.cinematica === 'infinito'} class:funde={juego.cinematica === 'fundicion'} class:plasma={juego.cinematica === 'ignicion'} class:quieto={quieto()}>
+<div class="pila" style:--rp="{juego.radioPila}px" class:arriba={juego.titulo && !juego.hayPartida && !quieto()} class:implota={implotando} class:cristaliza={juego.cinematica === 'infinito'} class:funde={juego.cinematica === 'fundicion'} class:plasma={juego.cinematica === 'ignicion'} class:quieto={quieto()}>
   <canvas bind:this={canvas} onpointerdown={bajar} onpointermove={mover} onpointerup={levantar} onpointercancel={levantar} aria-label={txt.pila}></canvas>
   <div class="tope" bind:clientWidth={radioMax}></div>
   {#if sinWebGL}<p class="sin-webgl" role="alert">{txt.sinWebGL}</p>{/if}
@@ -520,6 +520,14 @@ import { SKIN_DEFECTO } from '../render/lienzo'
      sigue debajo de la Energía y del sismógrafo y se difumina en el borde (lienzo.ts); la pila queda centrada en su región. */
   .pila { --ext-a: var(--pila-arriba, 0px); --ext-b: calc(var(--pila-abajo, 0px) - var(--fondo-abajo, var(--pila-abajo, 0px))); --cy: calc(50% + (var(--ext-a) - var(--ext-b)) / 2); }
   .pila > canvas { position: absolute; top: calc(-1 * var(--ext-a)); left: 0; width: 100%; height: calc(100% + var(--ext-a) + var(--ext-b)); /* un canvas no se estira con top y bottom */ transform-origin: 50% var(--cy); touch-action: none; image-rendering: pixelated; } /* none: el pellizco es el zoom de la pila, no el de la página */
+  /* Escritorio, título de una partida nueva: la pila se arma arriba del nombre, no detrás, y al entrar baja al centro con la cámara
+     (ACERCAR_MS). El canvas se estira lo que sube, así el fondo nunca muestra su borde. */
+  @media (orientation: landscape), (min-width: 1101px) {
+    .pila > canvas { transition: translate 1.4s cubic-bezier(0.33, 1, 0.68, 1), height 0s 1.4s; }
+    .efectos { transition: translate 1.4s cubic-bezier(0.33, 1, 0.68, 1); }
+    .arriba > canvas, .arriba > .efectos { translate: 0 -30vh; transition: none; }
+    .arriba > canvas { height: calc(100% + 30vh); }
+  }
   p { margin: 0; font-variant-numeric: tabular-nums; pointer-events: none; white-space: nowrap; }
   .caja-marco { position: absolute; inset: 0; overflow: hidden; pointer-events: none; transition: opacity 0.6s; }
   .caja-marco.oculto { opacity: 0; }
