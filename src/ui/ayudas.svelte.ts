@@ -1,6 +1,7 @@
 // Ayuda integrada: el tooltip global (use:ayuda) y lo que dice cada mejora y número. Los textos, en src/strings.
 import {
-  CFG1, aplicar, anillos, canal, caudal, densidad, limite, multAnillos, mutEf, nivel, produccion, umbralLog10, valor,
+  CFG1, aplicar, anillos, brasasAlFundir, canal, caudal, compresionNucleo, cristalesAlInfinito, densidad, escarchaEterna, esquirlasPorSegundo, limite,
+  masaAlColapsar, multAnillos, mutEf, nivel, produccion, puedeFundir, tEquilibrio, umbralLog10, valor, vidrioPorSegundo,
   type ItemId, type MutId, type State,
 } from '../core'
 import Decimal from 'break_infinity.js'
@@ -154,3 +155,21 @@ export function ayudaComprimir(s: State): Tip {
 }
 
 export const ayudaSimple = (titulo: string, que: string, ahora?: string): Tip => ({ titulo, que, ahora })
+
+/** Lo que se agrega al texto de `guia.numero`: el número de ahora, con la cuenta del núcleo. */
+const AHORA: Partial<Record<keyof typeof txt.guia.numero, (s: State) => string | false>> = {
+  cristales: (s) => txt.fuego.conexiones.cristalesInf(formato(cristalesAlInfinito(s))),
+  esquirlas: (s) => escarchaEterna(s) && txt.cristal.escarcha.eterna.porSegundo(formato(esquirlasPorSegundo(s))),
+  brasas: (s) => puedeFundir(s) && txt.fuego.conexiones.brasasFund(formato(brasasAlFundir(s))),
+  temperatura: (s) => txt.fuego.temple.eq(txt.fuego.kelvin(tEquilibrio(s))),
+  vidrio: (s) => txt.fuego.horno.ritmo(formato(vidrioPorSegundo(s))),
+  temple: (s) => txt.fuego.pagina.temple.brasas(formatoMult(Math.sqrt(1 + s.fuego.temple))),
+  nucleo: (s) => `${txt.fuego.kelvin(s.fuego.tAct)} ${txt.mult(formatoMult(compresionNucleo(s)))}`,
+  masa: (s) => `+${formato(masaAlColapsar(s))} ${txt.vacio.masas}`,
+}
+
+/** El tooltip de un número que no es una mejora: qué es, de dónde sale y, si hay, cuánto entra ahora. */
+export function ayudaNumero(s: State, k: keyof typeof txt.guia.numero): Tip {
+  const [titulo, que] = txt.guia.numero[k]
+  return { titulo, que, ahora: AHORA[k]?.(s) || undefined }
+}
