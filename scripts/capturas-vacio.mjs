@@ -42,7 +42,7 @@ await Promise.all([['pc', { viewport: { width: 1366, height: 768 } }, 'es-AR'], 
   await p.goto(url); await p.addStyleTag({ content: 'details { display: none !important }' })
   await p.getByRole('button', { name: /^(Continuar|Continue)$/ }).click(); await espera(3000)
   await p.evaluate(async () => { window.J = (await import(performance.getEntriesByType('resource').find((e) => /ui\/juego\.svelte\.ts/.test(e.name)).name)).juego; J.panel = J.ausencia = null; J.guias = []; J.vistos = { ...J.vistos, c4_tabla: true, c4_nucleo: true, c4_familias: true, c4_planetas: true, c4_resonancias: true, c4_cometa: true, c4_piel: true, c4_estelar: true, c4_nebulosa: true } })
-  const pestana = p.getByRole('button', { name: /^(Vacío|Void)$/ })
+  const pestana = p.getByRole('button', { name: /^(Cuadratura|Quadrature)$/ })
   await p.evaluate(() => (J.capa = 'capa4')); await espera(1000)
   ok('la pestaña Vacío sale antes del Sodio', !(await pestana.count()))
 

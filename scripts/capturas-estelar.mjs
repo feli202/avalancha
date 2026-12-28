@@ -53,7 +53,7 @@ for (const [n, op, locale] of [['pc', { viewport: { width: 1366, height: 768 } }
   await p.locator('.opcion').filter({ hasText: /regente|ruling/i }).first().evaluate((x) => x.getAttribute('aria-pressed')).then((x) => x === 'true' || fallas.push(`${n}: el regente no sale marcado`))
   for (const x of await p.evaluate(() => { const y = document.querySelector('.panel').getBoundingClientRect(), cab = document.querySelector('main.capa4 header').getBoundingClientRect().bottom; return innerWidth > 760 ? [] : [...document.querySelectorAll('.rotulo-orbita')].filter((e) => { const c = e.getBoundingClientRect(); return c.top < cab - 1 || c.bottom > y.top + 1 }).map((e) => e.textContent) })) fallas.push(`${n}: el rótulo ${x} no entra`)
   await p.locator('.cuales button').nth(3).click(); await espera(400); await foto('planetas-cometa', '.panel')
-  await p.evaluate(() => (J.s = C.salirVacio(C.tick(C.entrarVacio(J.s), 220)))); await p.getByRole('button', { name: /^(Vacío|El Vacío|Void|The Void)$/ }).click(); await espera(1500); await foto('vacio-hawking', '.panel')
+  await p.evaluate(() => (J.s = C.salirVacio(C.tick(C.entrarVacio(J.s), 220)))); await p.getByRole('button', { name: /^(Cuadratura|La Cuadratura|Quadrature|The Quadrature)$/ }).click(); await espera(1500); await foto('vacio-hawking', '.panel')
   await ctx.close()
 }
 await b.close()

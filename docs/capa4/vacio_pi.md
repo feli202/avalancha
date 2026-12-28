@@ -1,5 +1,7 @@
 ## El Vacío y π
 
+> **Nombres (Feli, 2026-12-28):** "Vacío" es la capa. Esta mecánica se llama **Cuadratura** (en inglés, Quadrature) en todos los textos del juego; en el código y en estos docs sigue como `vacio`.
+
 **El Vacío es una pantalla aparte donde casi todo se apaga y queda una pila diminuta; ahí se mide π con la pila, y cada dígito correcto da una geometría nueva.** Se abre con el Sodio, cerca de la vuelta 5.
 
 ### Cómo se juega

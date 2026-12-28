@@ -4,7 +4,7 @@
 
 **Español**
 
-- **La Capa 4 está abierta para todos.** El plasma se encoge hasta ser una estrella: Colapsos, una tabla periódica con 26 elementos, planetas, un Vacío donde medís π y un final con el Hierro. Se entra después de la Ignición. Entrar guarda una copia de tu partida.
+- **La Capa 4, el Vacío, está abierta para todos.** El plasma se encoge hasta ser una estrella: Colapsos, una tabla periódica con 26 elementos, planetas, la Cuadratura, donde medís π, y un final con el Hierro. Se entra después de la Ignición. Entrar guarda una copia de tu partida.
 - **Los logros dan recompensas** en las cuatro capas, y algunos costos cambiaron para acompañarlas.
 - **Otro primer minuto:** los granos caen a la vista desde que abrís el juego, el primer toque desata una avalancha con su número y cada herramienta aparece cuando te sirve.
 - **Menús nuevos:** Ajustes por secciones, títulos en cada pantalla, y al volver ves lo que creció mientras no estabas.
@@ -16,7 +16,7 @@
 
 **English**
 
-- **Layer 4 is open to everyone.** The plasma shrinks into a star: Collapses, a periodic table with 26 elements, planets, a Void where you measure π and an ending with Iron. You enter after Ignition. Entering keeps a copy of your save.
+- **Layer 4, the Void, is open to everyone.** The plasma shrinks into a star: Collapses, a periodic table with 26 elements, planets, the Quadrature, where you measure π, and an ending with Iron. You enter after Ignition. Entering keeps a copy of your save.
 - **Achievements give rewards** in all four layers, and some costs changed to match.
 - **A new first minute:** grains fall in plain sight as soon as you open the game, your first tap sets off an avalanche with its number, and each tool shows up when it is useful.
 - **New menus:** Settings in sections, a title on every screen, and when you come back you see what grew while you were away.
