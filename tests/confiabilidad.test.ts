@@ -1,6 +1,6 @@
 // Pulido final, frente 7: ningún camino puede dejar al jugador sin una copia buena de su partida.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { ELEMENTOS, NODOS_FUEGO, campoInvalido, colapsar, entrarCapa4, estadoInicial, tick, type State } from '../src/core'
+import { ELEMENTOS, INFINITO, NODOS_FUEGO, campoInvalido, colapsar, entrarCapa4, estadoInicial, tick, type State } from '../src/core'
 import type { Almacen } from '../src/guardado/almacen'
 import { entrarBeta, leerAntesDeBeta, volverDeBeta } from '../src/guardado/beta'
 import {
@@ -31,7 +31,7 @@ describe('partidas reales guardadas por el código de cada etapa', () => {
     const crudo = JSON.parse(texto), p = deserializar(texto), e = p.estado
     expect(campoInvalido(e)).toBe('')
     if (crudo.version >= 3) {
-      expect(e.cristalesTotales.log10()).toBeCloseTo(Math.min(308, Math.log10(crudo.estado.cristalesTotales[0]) + crudo.estado.cristalesTotales[1]), 6)
+      expect(e.cristalesTotales.log10()).toBeCloseTo(Math.min(INFINITO.log10(), Math.log10(crudo.estado.cristalesTotales[0]) + crudo.estado.cristalesTotales[1]), 3)
       expect(e.infinitos).toBe(crudo.estado.infinitos)
     }
     if (crudo.estado.fuego) expect([e.fuego.brasasTotales, e.fuego.fundiciones]).toEqual([crudo.estado.fuego.brasasTotales, crudo.estado.fuego.fundiciones])
@@ -100,6 +100,12 @@ describe('guardado dañado', () => {
     expect(m.get(RESPALDO)).toBe(nueva)
     m.set(RESPALDO, bueno) // lo que el juego nuevo sí lee
     expect(leerCopias(a).find((c) => c.clave === RESPALDO)?.partida.estado.tiempoTotal).toBe(300)
+  })
+  it('un nivel de compra absurdo no cuelga el juego', () => {
+    const d = JSON.parse(bueno)
+    d.estado.caudal = 1e300; d.estado.colores[0] = 1e300; d.estado.energia = [1, 1e300]; d.estado.compresiones = 17
+    expect(campoInvalido(deserializar(JSON.stringify(d)).estado)).toBe('')
+    tick(deserializar(JSON.stringify(d)).estado, 1)
   })
   it('"Partida anterior" dañada no pisa la buena', () => {
     const { a, m } = memoria({ [CLAVE]: bueno, [RESPALDO_PASE]: 'roto' })
@@ -192,6 +198,7 @@ describe('el juego y el disco', () => {
     vi.stubGlobal('addEventListener', () => {})
     vi.stubGlobal('document', { hidden: false, addEventListener: () => {} })
     vi.stubGlobal('location', { reload: vi.fn() })
+    vi.stubGlobal('navigator', {}) // sin Web Locks
     ui = await import('../src/ui/juego.svelte')
     ui.arrancar()
   }

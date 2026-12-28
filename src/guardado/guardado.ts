@@ -119,13 +119,12 @@ export function deserializar(texto: string): Partida {
   const red = redConFuego(topada.red, fuego.nodos) // después del tope: subir a nv4 no devuelve Cristales
   const conRed = { ...estadoInicial(), red, fuego, logros } // los topes de Cascada y Mutaciones dependen de la Red (y de un logro); los Engarces, también del Engaste de lava
   const infinitos = ent(e.infinitos)
-  const relicario = leerRelicario(e.relicario, infinitos, espacios(conRed))
   // Un guardado de antes del Relicario (C1–C2) con Infinitos hechos: le queda una reliquia para elegir.
-  if (crudo.estado.relicario === undefined && !deCapa1) relicario.pendiente = infinitos
+  const relicario = leerRelicario(crudo.estado.relicario === undefined && !deCapa1 ? { ...e.relicario, pendiente: infinitos } : e.relicario, infinitos, espacios(conRed))
   const estado: State = {
       ...e, energia: deDec(e.energia), maxEnergia: deDec(e.maxEnergia),
       cristales: topada.cristales, cristalesTotales: topada.cristalesTotales, logros, estrella: leerEstrella(e.estrella, crudo.estado.estrella, fuego.tMax),
-      granos: pos(e.granos), granosTotales: pos(e.granosTotales), caudal: ent(e.caudal), colores: e.colores.map((n) => ent(n)),
+      granos: pos(e.granos), granosTotales: pos(e.granosTotales), caudal: ent(e.caudal, Number.MAX_SAFE_INTEGER), colores: e.colores.map((n) => ent(n, Number.MAX_SAFE_INTEGER)), // más allá, n + 1 = n: comprar no termina nunca
       red, estratos: topada.estratos,
       escarcha: { ...e.escarcha, logX: pos(e.escarcha.logX), esquirlas: pos(e.escarcha.esquirlas), reloj: pos(e.escarcha.reloj), // con la Escarcha eterna crecen con decimales: no se truncan al cargar
         total: Math.max(pos(e.escarcha.esquirlas), pos(e.escarcha.total)), pulido: ent(e.escarcha.pulido), // Eco frío: de antes, al menos las que tiene
