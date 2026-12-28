@@ -209,7 +209,7 @@
     /* Qué las multiplica, en placas de dos por fila (entra entera sin scroll); el total, abajo a lo ancho. */
     .multiplica ul { display: grid; grid-template-columns: 1fr 1fr; gap: 0.35rem; }
     .multiplica li { border: 0; }
-    .multiplica li > button, .multiplica .sin { min-height: 2.5rem; padding: 0.25rem 0.6rem; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--br-7, #ff8c46) 25%, transparent); background: color-mix(in srgb, var(--ce-1, #28140c) 50%, transparent); font-size: 0.75rem; }
+    .multiplica li > button, .multiplica .sin { min-height: 2.75rem; padding: 0.25rem 0.6rem; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--br-7, #ff8c46) 25%, transparent); background: color-mix(in srgb, var(--ce-1, #28140c) 50%, transparent); font-size: 0.75rem; }
     .multiplica button span::after { content: none; }
     .multiplica .total { grid-column: 1 / -1; padding: 0.2rem 0.1rem 0; }
     .llega li { min-height: 2rem; font-size: 0.8125rem; }

@@ -115,6 +115,7 @@
     }
   })
   $effect(() => lienzo?.paleta(colores))
+  $effect(() => lienzo?.tapar(juego.panel !== null))
   $effect(() => lienzo?.vestir(...tintasCielo()))
   $effect(() => {
     const n = s.estratos.abiertos, ocho = Array.from({ length: ESTRATOS }, (_, k) => k)

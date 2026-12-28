@@ -277,10 +277,13 @@ export function miniPila(canvas: HTMLCanvasElement, p: { clave: string; quieta: 
     const e = listas.get(p.clave)
     if (p.quieta || !e || raf) return
     const t0 = performance.now() - (escena(p.clave).t ?? 0) * 1000
+    let antes = 0
     const paso = (ahora: number) => {
+      raf = requestAnimationFrame(paso)
+      if (ahora - antes < 31) return // 30 cuadros por segundo
+      antes = ahora
       g.clearRect(0, 0, ANCHO, ALTO)
       g.drawImage(dibujar(p.clave, e, ((ahora - t0) / 1000) % CICLO, 1), 0, 0)
-      raf = requestAnimationFrame(paso)
     }
     raf = requestAnimationFrame(paso)
   }

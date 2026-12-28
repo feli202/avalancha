@@ -19,11 +19,12 @@ let PESOS = [0.08, 0.13, 0.2, 0.59]
 const color = () => { let r = Math.random(); for (let k = 3; k > 0; k--) { if ((r -= PESOS[k]) < 0) return k } return 0 }
 
 const e = new Embudo()
-let chorro = 0, primero = true
+let chorro = 0, primero = true, pausa = false
 /** La lluvia del estrato elegido: granos que faltan caer, de a pocos por paso. */
 let lluvia = 0, kLluvia = 0
 
-self.onmessage = (m: MessageEvent<Entrada | { pesos: number[] } | { caer: number }>) => {
+self.onmessage = (m: MessageEvent<Entrada | { pesos: number[] } | { caer: number } | { pausa: boolean }>) => {
+  if ('pausa' in m.data) { pausa = m.data.pausa; return }
   if ('pesos' in m.data) { PESOS = m.data.pesos; return }
   // un poco de arena, como el chorro de la pila pero menos y solo un momento
   if ('caer' in m.data) { kLluvia = m.data.caer; const b = banda(kLluvia); lluvia = Math.round((b.b - b.a + 1) * 0.3); return }
@@ -42,7 +43,7 @@ self.onmessage = (m: MessageEvent<Entrada | { pesos: number[] } | { caer: number
 }
 
 setInterval(() => {
-  if (!e.abiertos) return
+  if (!e.abiertos || pausa) return
   e.echar(Math.floor(chorro) + (Math.random() < chorro % 1 ? 1 : 0), color)
   if (lluvia > 0) { const n = Math.min(lluvia, 5); e.rociar(kLluvia, n, color); lluvia -= n }
   e.paso()

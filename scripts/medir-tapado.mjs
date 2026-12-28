@@ -16,10 +16,11 @@ const CERO = '{ raf: 0, gl: 0, msj: 0, reloj: 0 }'
 const SONDA = `(() => {
   const m = window.__m = ${CERO}, raf = window.requestAnimationFrame, si = window.setInterval, st = window.setTimeout, W = window.Worker
   // Playwright no puede ocultar una pestaña: se simula lo que hace el navegador (sin cuadros, temporizadores de a uno por segundo).
-  let oculta = false; const cola = []
+  let oculta = false; const cola = new Map(), nuevo = new Map(), caf = window.cancelAnimationFrame
   Object.defineProperty(document, 'hidden', { get: () => oculta }); Object.defineProperty(document, 'visibilityState', { get: () => (oculta ? 'hidden' : 'visible') })
-  window.__ocultar = (si) => { oculta = si; document.dispatchEvent(new Event('visibilitychange')); if (!si) for (const f of cola.splice(0)) window.requestAnimationFrame(f) }
-  window.requestAnimationFrame = (f) => raf((t) => { if (oculta) return void cola.push(f); m.raf++; f(t) })
+  window.__ocultar = (si) => { oculta = si; document.dispatchEvent(new Event('visibilitychange')); if (!si) for (const [id, f] of [...cola]) { cola.delete(id); nuevo.set(id, window.requestAnimationFrame(f)) } }
+  window.cancelAnimationFrame = (id) => { cola.delete(id); caf(nuevo.get(id) ?? id) }
+  window.requestAnimationFrame = (f) => { const id = raf((t) => { if (oculta) return void cola.set(id, f); m.raf++; f(t) }); return id }
   window.setTimeout = (f, ms, ...a) => st((...b) => { m.reloj++; typeof f === 'function' && f(...b) }, oculta ? Math.max(1000, ms) : ms, ...a)
   const ultimo = new Map()
   window.setInterval = (f, ms, ...a) => { const k = {}; return si((...b) => { if (oculta && performance.now() - (ultimo.get(k) ?? 0) < 990) return; ultimo.set(k, performance.now()); m.reloj++; f(...b) }, ms, ...a) }
@@ -40,7 +41,7 @@ for (const modo of modos.split(',')) {
         estrella: { ...i.estrella, encendida: true, colapsos: 9, masa: 240, masaTotal: 900, elementos: 25, tRecord: 2e4, tVuelta: 14000 } } }))
   }, [REAL, MODOS[modo]])
   await p.goto(url); await p.locator('.titulo button').first().click(); await espera(2500)
-  await p.evaluate(async () => { window.J = globalThis.juego ?? window.juego; J.panel = J.ausencia = null; Object.defineProperty(J, 'guias', { get: () => [], set() {} }) })
+  await p.evaluate(async () => { window.J = globalThis.juego ?? window.juego; J.panel = J.ausencia = null; J.guias = []; Object.defineProperty(J, 'guias', { get: () => [], set() {} }) })
   for (const n of solo ? solo.split(',') : Object.keys(PANTALLAS)) {
     const [capa, sub] = PANTALLAS[n]
     await p.evaluate(([c, d]) => { J.panel = null; J.capa = c; if (c === 'capa4') J.sistema = d; else if (d) J.pantalla = d }, [capa, sub])

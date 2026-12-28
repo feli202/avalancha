@@ -56,6 +56,7 @@ export class EstratosLienzo {
   private cuentas: number[] = []
   private poros: boolean[] = []
   private d?: Datos
+  private tapado = false
   private colores: number[][] = []
   private piel = HIELO_PIEL()
   private madre?: HTMLCanvasElement
@@ -76,6 +77,7 @@ export class EstratosLienzo {
     this.obs = new ResizeObserver(() => this.medir())
     this.obs.observe(canvas)
     canvas.addEventListener('pointerdown', this.tocar)
+    document.addEventListener('visibilitychange', this.verPausa)
     // La arena trae los colores en la misma proporción que la pila llena.
     celdasLlena(geo).then((h) => {
       const n = [0, 0, 0, 0]
@@ -120,8 +122,13 @@ export class EstratosLienzo {
     this.worker.terminate()
     this.obs.disconnect()
     this.canvas.removeEventListener('pointerdown', this.tocar)
+    document.removeEventListener('visibilitychange', this.verPausa)
     this.madre = undefined
   }
+
+  /** Con un panel encima o la pestaña oculta, el worker no trabaja (sus temporizadores no se frenan solos). */
+  tapar(si: boolean) { this.tapado = si; this.verPausa() }
+  private verPausa = () => { this.worker.postMessage({ pausa: this.tapado || document.hidden }); this.pedir() }
 
   private medir() {
     const r = this.canvas.getBoundingClientRect(), dpr = Math.min(3, devicePixelRatio || 1)
@@ -166,6 +173,8 @@ export class EstratosLienzo {
 
   private ultimo = 0
   private dibujar = (t: number) => {
+    // Hasta 30 cuadros por segundo: la arena llega a 20 y las vetas se mueven lento.
+    if (t - this.ultimo < 31) return void (this.cuadro = requestAnimationFrame(this.dibujar))
     this.sucio = false
     const d = this.d, { ctx, cel, ox, oy } = this
     ctx.clearRect(0, 0, this.W, this.H)
@@ -203,7 +212,7 @@ export class EstratosLienzo {
       ctx.fillRect(ox + p.x * cel, oy + p.y * cel, cel * 2, cel * 2)
     }
     ctx.globalAlpha = 1
-    if (animando || this.trozos.length) this.pedir()
+    if ((animando && !this.tapado) || this.trozos.length) this.pedir()
   }
 
   /** La pila llena achatada, vista desde abajo: en sombra, con el aro claro, y la arena saliendo por el centro. */

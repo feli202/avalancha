@@ -776,6 +776,11 @@
   /* Celulares bajos: el siguiente nivel se ve al comprar; la red no puede quedar diminuta. */
   @media (max-width: 760px) and (max-height: 740px) {
     .sig { display: none; }
+    /* Con fuego o con hielo la ficha tampoco entra: queda lo que da el lado nuevo (lo del nodo sale tocando su cuadro) y, si aun así no alcanza, scrollea su caja con el botón a la vista. */
+    .ficha:has(> .hace:is(.fuego, .helado)) > .hace:not(.fuego, .helado) { display: none; }
+    .vista { grid-template-rows: minmax(9rem, 1fr) fit-content(62%); }
+    .ficha { min-height: 0; max-height: 100%; align-content: start; overflow-y: auto; scrollbar-width: none; }
+    .ficha > .compra { position: sticky; bottom: 0; }
     /* Con el nivel estelar la ficha crece (efecto y Encender): cede la red, se va la estrella, y el texto va más junto. */
     .con-estelar .vista { grid-template-rows: minmax(8.5rem, 1fr) auto; gap: 0.25rem; }
     .con-estelar .ficha { gap: 0.3rem; padding-block: 0.5rem 0.6rem; }

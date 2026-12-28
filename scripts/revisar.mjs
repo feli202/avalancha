@@ -24,8 +24,10 @@ export const revisar = (p) => p.evaluate(() => {
     if (recorte || c.right > innerWidth + 1 || c.left < -1 || c.bottom > innerHeight + 1 || c.top < -1) { if (!el.closest('.cifra')) r.push(`se corta ${corto(n.data)} (${clase(el)})`) }
     const px = parseFloat(getComputedStyle(el).fontSize); if (px < 10) r.push(`letra de ${px} px ${corto(n.data)}`)
     if (getComputedStyle(el).clipPath !== 'none') continue // solo para lectores de pantalla
-    const m = (c.top + c.bottom) / 2, alto = Math.min((c.bottom - c.top) / 2, c.bottom - c.top > 1.7 * px ? Infinity : 0.36 * px) // la tinta, sin el aire del renglón
-    textos.push({ el, t: n.data, c: { left: c.left, right: c.right, top: m - alto, bottom: m + alto } })
+    // Renglón por renglón (un texto de varios puede empezar en la mitad del anterior), y solo la tinta, sin el aire.
+    for (const l of g.getClientRects()) {
+      const m = (l.top + l.bottom) / 2; if (l.width > 2 && m > c.top && m < c.bottom) textos.push({ el, t: n.data, c: { left: Math.max(c.left, l.left), right: Math.min(c.right, l.right), top: m - 0.36 * px, bottom: m + 0.36 * px } })
+    }
   }
   textos.forEach((a, i) => textos.slice(i + 1).forEach((o) => {
     const x = Math.min(a.c.right, o.c.right) - Math.max(a.c.left, o.c.left), y = Math.min(a.c.bottom, o.c.bottom) - Math.max(a.c.top, o.c.top)
@@ -35,7 +37,11 @@ export const revisar = (p) => p.evaluate(() => {
   for (const el of raiz.querySelectorAll('button, input, a, label')) {
     if (!ve(el) || el.closest('details, .sr, .avisos')) continue
     const c = el.getBoundingClientRect(); if (c.width < 4) continue
-    const x = c.left + c.width / 2, y = c.top + c.height / 2; if (x < 0 || y < 0 || x > innerWidth || y > innerHeight) { if (!el.closest('ul, .lista, [class*=caja]')) r.push(`afuera ${clase(el)} ${corto(el.textContent)}`); continue }
+    const x = c.left + c.width / 2, y = c.top + c.height / 2
+    // Lo que quedó scrolleado afuera de su caja no está tapado: se llega corriéndola.
+    let caja = el.parentElement; while (caja && !/auto|scroll/.test(getComputedStyle(caja).overflowY + getComputedStyle(caja).overflowX)) caja = caja.parentElement
+    const k = caja?.getBoundingClientRect(); if (k && (x < k.left || x > k.right || y < k.top || y > k.bottom)) continue
+    if (x < 0 || y < 0 || x > innerWidth || y > innerHeight) { if (!el.closest('ul, .lista, [class*=caja]')) r.push(`afuera ${clase(el)} ${corto(el.textContent)}`); continue }
     const arriba = document.elementFromPoint(x, y)
     if (arriba && !el.contains(arriba) && !arriba.contains(el) && arriba.tagName !== 'CANVAS' && !(el.matches('.rayo') && arriba.closest('.placa.vacio.ficha')) && !el.contains(arriba.closest('label'))) r.push(`tapado ${clase(el)} ${corto(el.textContent || el.ariaLabel || '')} por ${clase(arriba)}`)
   }
