@@ -1,12 +1,16 @@
 # Guardado
 
-Código: `src/guardado/guardado.ts` (`VERSION` = 3, `CLAVE` = `avalancha.guardado`, `RESPALDO`, `COPIAS`), `almacen.ts` (interfaz `Almacen`, `almacenLocal`; abstraída para empaquetar en Steam), `historial.ts` (últimas `MAX_CORRIDAS` = 10 compresiones), `pase.ts`. Tests: `tests/guardado.test.ts`, `tests/pase.test.ts`.
+Código: `src/guardado/guardado.ts` (`VERSION` = 3, `CLAVE` = `avalancha.guardado`, `RESPALDO`, `COPIAS`), `almacen.ts` (interfaz `Almacen`, `almacenLocal`; abstraída para empaquetar en Steam), `historial.ts` (últimas `MAX_CORRIDAS` = 10 compresiones), `pase.ts`. Tests: `tests/guardado.test.ts`, `tests/pase.test.ts`, `tests/confiabilidad.test.ts` (partidas reales escritas por el código de cada etapa, `tests/fixtures/guardados_viejos.json`; la escritura que falla en cada paso; dos pestañas).
 
 ## Cuándo y cómo
 
 - `localStorage` cada 10 s, al ocultar la pestaña y al cerrar (`pagehide`).
 - Cada guardado se **valida antes de escribir** (sin NaN, se puede volver a leer): no pisa el bueno.
-- **3 respaldos rotativos** `avalancha.copia.0..2`, uno por minuto como mucho; Ajustes → Partida los lista y recupera (la actual queda como "Partida anterior").
+- **3 respaldos rotativos** `avalancha.copia.0..2`, uno por minuto como mucho; Ajustes → Partida los lista y recupera (la actual queda como "Partida anterior"). Si no hay lugar para la partida, los dos más viejos ceden el suyo.
+- **Respaldo del día** `avalancha.copia.dia` (`COPIA_DIA`): el texto con que se abrió el juego, uno cada 24 h y siempre antes de migrar de versión. Cubre lo que se nota tarde (los otros tres se pisan en 3 minutos).
+- **Guardado dañado:** `cargar` lo copia a `avalancha.respaldo` y sigue solo desde el último respaldo bueno (`recuperada`, con aviso). Sin respaldos, o si es de una versión más nueva que el juego, pregunta; empezar de nuevo no lo pisa hasta que quedó copiado, y la copia sale en los respaldos cuando el juego la puede leer.
+- **Dos pestañas:** candado (Web Locks) y, además, `guardarYa` no escribe si en el disco hay otra cosa que lo último que leyó o escribió esta pestaña.
+- **Importar** acepta el base64 con comillas, espacios o saltos de más, y el JSON tal cual ("Copiar la partida dañada").
 - **Respaldo de antes del tope** `avalancha.copia.antesDelTope` (`COPIA_TOPE`): la partida original, tal cual, de quien pasaba 1e308 Cristales al cargar la versión con tope (Capa 3, `docs/capa3/migracion.md`). Se escribe una vez, nunca rota ni se pisa; sale último en la lista de respaldos.
 - **Beta de la Capa 3** (`docs/capa3/beta.md`): marca opcional `beta` en la partida (`esBeta`); `avalancha.copia.antesDeLaBeta` (al entrar; Ajustes → Partida → Volver) y `avalancha.copia.beta` (la beta que se dejó al volver; sale en los respaldos).
 - **Pop-up de comunidad** (2026-11-29): campo opcional `comunidad` = `{ jugado, vistas }` (segundos de juego activo y el `jugado` de cada vez que salió; `src/ui/avisoComunidad.ts`). Sin subir `VERSION`: una partida sin el campo arranca en cero; uno roto se sanea. Tests en `tests/avisoComunidad.test.ts`.

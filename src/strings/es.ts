@@ -564,6 +564,7 @@ export const es = {
     texto: 'El guardado está dañado. Queda una copia de respaldo en este navegador y no la vamos a borrar.',
     empezar: 'Empezar de nuevo',
     copiar: 'Copiar la partida dañada',
+    recuperada: (fecha: string) => `Tu guardado estaba dañado. Seguís desde el respaldo del ${fecha}.`,
     copiado: 'Copiada. Guardala en algún lado antes de empezar de nuevo.',
     copiaAMano: 'No pudimos copiarla sola: seleccioná el texto y copialo.',
   },

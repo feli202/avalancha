@@ -1,7 +1,7 @@
 // Bucle del juego: lo único que conoce el tiempo real. La economía vive en src/core.
 import { CFG1, CFG3, ELEMENTOS, enVacio, entrarVacio, geometria, hayLuz, hayPozo, hayTiempo, hayVacio, puedeSoltar, supernova, autoActivo, hayAntiarena, hayCriticalidad, hayExpansion, hayOscura, papelLleno, puedeImplosionar, puedeRebobinar, salirVacio, comprarElemento, elementoListo, proximoElemento, DEFECTOS, cargaActual, colapsar, entrarCapa4, puedeColapsar, abandonarDefecto, anillos, enDefecto, entrarDefecto, metaLog10, type DefectoId, autoDisponible, comprimir, conFoto, cristalesAlInfinito, campoInvalido, enInfinito, estadoInicial, logrosConPremio, infinitoRoto, fueraDeLineaPasos, finCapa2, hayEstratos, infinito, mutacionesDisponibles, hitoCristales, reliquiasPorInfinito, unaDeCada, tick, topeCristales, ultimaCompresion, umbralDe, umbralLog10, fundir, encenderFuego, relicarioFuego, inventarioLleno, tiposReliquia, cometaCerca, hayCometa, hayResonancias, planetas, puedeFundir, ignicion, tieneFuego, BIFURCACIONES, hayEstelar, hayNebulosa, hayTelescopio, tieneEstelar, type Ausencia, type State } from '../core'
-import { almacenLocal, type Almacen } from '../guardado/almacen'
-import { cargar, copiarAntesDeCapa4, esBeta, guardar, type MarcaBeta, type Partida } from '../guardado/guardado'
+import { almacenLocal as disco, type Almacen } from '../guardado/almacen'
+import { CLAVE, cargar, copiarAntesDeCapa4, esBeta, guardar, respaldarDanado, type MarcaBeta, type Partida } from '../guardado/guardado'
 import { entrarBeta, volverDeBeta } from '../guardado/beta'
 import { historialVacio, registrar } from '../guardado/historial'
 import { instantanea } from '../render/instantanea'
@@ -606,6 +606,13 @@ export const partidaActual = (): Partida =>
   ({ estado: juego.s, guardadoEn: simuladoHasta, vistos: juego.vistos, record: juego.record, logros: juego.logros, historial,
     zoom: juego.zoom, zoomMaxS: juego.zoomMaxS, secretos: vigia.c, beta: juego.beta, comunidad: juego.comunidad })
 
+/** Lo último que esta pestaña leyó o escribió en CLAVE. Si en el disco hay otra cosa la puso otra pestaña, que va más adelante: no se
+ * pisa (sin Web Locks, o una pestaña congelada que despierta después de que le sacaron el candado). */
+let enDisco: string | null = null
+const almacenLocal: Almacen = { leer: disco.leer, escribir: (k, t) => { disco.escribir(k, t); if (k === CLAVE) enDisco = t } }
+/** El guardado no se pudo leer y el jugador empieza de nuevo: antes de pisarlo tiene que haber quedado copiado. */
+let danado = false
+
 let reemplazando = false
 let fallos = 0
 const FALLOS_PARA_AVISAR = 2
@@ -613,6 +620,9 @@ const FALLOS_PARA_AVISAR = 2
 export function guardarYa() {
   if (juego.guardadoRoto || juego.otraPestana || reemplazando) return false
   try {
+    const hay = almacenLocal.leer(CLAVE)
+    if (hay !== null && hay !== enDisco) { juego.otraPestana = true; return false }
+    if (danado) { respaldarDanado(almacenLocal, Date.now()); danado = false }
     guardar(almacenLocal, partidaActual())
     fallos = 0
     juego.sinGuardar = false
@@ -666,14 +676,20 @@ const CANDADO = 'avalancha'
 
 /** I1: una sola pestaña juega. `robar`: "Jugar acá" en la otra; la que lo pierde guarda una vez y queda quieta. */
 export function tomarCandado(robar = false) {
-  if (!navigator.locks) return // sin Web Locks (navegadores viejos): como antes
+  if (!navigator.locks) { // navegadores viejos: la otra pestaña se entera porque el guardado cambió (guardarYa)
+    if (robar) { almacenLocal.escribir(CLAVE, `${almacenLocal.leer(CLAVE) ?? ''} `); location.reload() }
+    return
+  }
   navigator.locks
     .request(CANDADO, robar ? { steal: true } : { ifAvailable: true }, (l) => {
       if (!l) { juego.otraPestana = true; return }
       if (robar) location.reload() // carga lo último que guardó la otra
       return new Promise<void>(() => {}) // se tiene mientras viva la pestaña
     })
-    .catch(() => { guardarYa(); juego.otraPestana = true }) // otra pestaña lo robó
+    .catch((e) => {
+      if (e?.name !== 'AbortError') return // con el almacenamiento bloqueado tampoco hay candados: se juega sin guardar
+      guardarYa(); juego.otraPestana = true // otra pestaña lo robó
+    })
 }
 
 /** Carga la partida y arranca el bucle. Llamar antes de montar la interfaz: Pila.svelte lee el estado al montarse. */
@@ -688,13 +704,13 @@ export function arrancar() {
   // pestaña oculta el navegador lo espacia solo (una vez por segundo o más): la economía sigue, a bajo ritmo, sin dibujar nada.
   let reloj: ReturnType<typeof setTimeout> | undefined
   const seguir = (ms = uiMs()) => { clearTimeout(reloj); reloj = setTimeout(cuadro, Math.max(0, ms)) }
-  let topada = false // Capa 3: el aviso del tope sale al dejar el título (en el título no se ve)
+  let avisoCarga = '' // lo del tope de la Capa 3 o el respaldo recuperado: sale al dejar el título (en el título no se ve)
   let cerrado = false // SPEC_CAPA1 §12: el primer salto tras cargar es tiempo con el juego cerrado (no una pestaña oculta)
-  try { p = cargar(almacenLocal, Date.now()) } catch (e) { console.warn(e) } // sin almacenamiento: se juega sin guardar
-  if (p === 'corrupto') juego.guardadoRoto = true
+  try { enDisco = almacenLocal.leer(CLAVE); p = cargar(almacenLocal, Date.now()) } catch (e) { console.warn(e) } // sin almacenamiento: se juega sin guardar
+  if (p === 'corrupto') juego.guardadoRoto = danado = true
   else if (p) {
     juego.s = p.estado
-    topada = !!p.tope
+    avisoCarga = p.recuperada ? txt.guardadoRoto.recuperada(new Date(p.guardadoEn).toLocaleString(txt.locale)) : p.tope ? txt.cristal.topada : ''
     // CORRECCIONES 4: un guardado de antes da por vistas las guías de lo que ya tiene (una sola vez).
     juego.vistos = p.vistos.guias ? p.vistos : yaVisto(p.estado, p.vistos)
     juego.record = p.record
@@ -733,7 +749,7 @@ export function arrancar() {
       return
     }
     // (el aviso juntado del Infinito automático espera sus 30 s para no taparlo)
-    if (topada) { topada = false; auto.desde = juego.s.tiempoTotal; juego.aviso = { id: avisos++, texto: txt.cristal.topada } }
+    if (avisoCarga) { auto.desde = juego.s.tiempoTotal; juego.aviso = { id: avisos++, texto: avisoCarga }; avisoCarga = '' }
     // La interfaz (todo lo que lee juego.s) se actualiza como mucho cada uiMs(): 10 veces por segundo, 4 con ahorro. La economía
     // avanza con pasos fijos, así que da lo mismo de a dos pasos que de a uno.
     if (!document.hidden && !calculo && ahora >= vuelta && ahora - vuelta < uiMs() - 4) return seguir(uiMs() - (ahora - vuelta))
