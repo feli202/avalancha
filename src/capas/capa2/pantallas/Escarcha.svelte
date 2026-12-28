@@ -384,5 +384,9 @@
     .mejora { padding: 0.4rem 1.1rem; row-gap: 0.1rem; font-size: 0.875rem; } /* "Cristalización continua nv 6" entera en 360 px */
     .desglose { display: none; } /* los factores están en el tooltip del Espesor */
   }
-  @media (max-width: 760px) and (max-height: 740px) { .vista:has(:global(.nube)) { grid-template-rows: minmax(8rem, 1fr) auto; } }
+  @media (max-width: 760px) and (max-height: 740px) {
+    .vista:has(:global(.nube)) { grid-template-rows: minmax(8rem, 1fr) auto; }
+    .cerrada { gap: 0.75rem; }
+    .cerrada svg { width: 7rem; }
+  }
 </style>

@@ -292,7 +292,7 @@
   .nombre { display: flex; align-items: center; gap: 0.7rem; min-width: 0; }
   .nombre b, .arriba b { display: flex; align-items: center; gap: 0.6rem; font-weight: 600; color: var(--tinta); }
   .nombre small, .arriba small { display: block; font-size: 0.75rem; color: var(--tenue); line-height: 1.25; }
-  .muestra { width: 0.6rem; height: 0.6rem; flex: none; background: var(--c); rotate: 45deg; }
+  .muestra { margin-left: 0.15rem; width: 0.6rem; height: 0.6rem; flex: none; background: var(--c); rotate: 45deg; }
   .ic { display: inline-grid; width: 1.25rem; height: 1.25rem; flex: none; color: var(--c); }
   .silueta { opacity: 0.45; filter: saturate(0); }
   .silueta b { color: var(--tenue); }
