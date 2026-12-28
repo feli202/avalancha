@@ -858,7 +858,7 @@ export const es = {
     creditos: [['Hecho por', 'feli202'], ['Inspirado en', 'Antimatter Dimensions y Revolution Idle'], ['IA', 'Código y texto: asistidos por IA · Gráficos, recursos y música: hechos por nosotros'], ['Espectros', 'NIST Atomic Spectra Database, doi:10.18434/T4W30F'], ['Estrellas', 'Wikidata, CC0 1.0']] as [string, string][],
     pestanas: { aspecto: 'Aspecto', juego: 'Juego', partida: 'Partida', teclado: 'Teclado', creditos: 'Créditos' } as Record<string, string>,
     /** Los títulos de las secciones de Juego y Partida. */
-    secciones: { general: 'General', sonido: 'Sonido', comodidad: 'Accesibilidad', rendimiento: 'Rendimiento', teclado: 'Teclado', privacidad: 'Privacidad', partida: 'Partida', respaldos: 'Respaldos', ayuda: 'Ayuda', peligro: 'Empezar de cero' },
+    secciones: { general: 'General', sonido: 'Sonido', comodidad: 'Accesibilidad', rendimiento: 'Rendimiento', teclado: 'Teclado', privacidad: 'Privacidad', partida: 'Partida', respaldos: 'Respaldos', ayuda: 'Ayuda', peligro: 'Borrar' },
     /** "3 / 9" desbloqueados de un tipo de cosmético. */
     cuantos: (n: number, total: number) => `${n} / ${total}`,
     bloqueadoPor: (logro: string) => `Logro: ${logro}`,

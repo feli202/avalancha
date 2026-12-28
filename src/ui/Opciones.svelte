@@ -499,7 +499,7 @@
   .red-muestra.lava { fill: var(--br-5, #e2461a); stroke: var(--br-8, #ffb067); filter: drop-shadow(0 0 0.35rem color-mix(in srgb, var(--br-6, #ff5a1f) 60%, transparent)); }
   .cabeza-grupo { display: flex; align-items: baseline; gap: 0.75rem; }
   h3 { margin: 0 0 0.25rem; font-size: 1.25rem; font-weight: 600; letter-spacing: -0.01em; }
-  .cuenta { font-size: 0.875rem; color: var(--apagado); }
+  .cuenta { font-size: 0.875rem; color: var(--apagado); white-space: nowrap; }
   /* Sin tarjetas: la vista previa sola, el nombre y el estado debajo; el elegido, por el color y el peso del texto. */
   .tarjetas { display: grid; grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr)); gap: 1.5rem 1.25rem; }
   .tarjeta {
@@ -560,7 +560,7 @@
   .notacion { flex: none; max-width: 15rem; min-height: 2.75rem; padding: 0 0.75rem; border: 1px solid var(--borde); border-radius: 0; background: var(--vidrio); color: var(--tinta); font: inherit; font-size: 0.9375rem; }
   .notacion option { background: #0e101e; }
   .segmentos button {
-    display: grid; gap: 0.125rem; justify-items: start; min-height: 3rem; padding: 0.375rem 0; border: 0; border-bottom: 1px solid transparent;
+    display: grid; align-content: end; min-height: 2.75rem; padding: 0.375rem 0; border: 0; border-bottom: 1px solid transparent;
     background: none; color: var(--apagado); font: inherit; font-size: 0.9375rem; cursor: var(--mano, pointer); transition: color 0.15s;
   }
   .segmentos button:hover { color: var(--tenue); }

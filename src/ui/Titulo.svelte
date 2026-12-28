@@ -57,6 +57,8 @@
   .partida { margin: 1rem 0 0; font-size: 0.9375rem; color: var(--tenue); animation: llegar 1.2s 0.5s ease-out both; }
   /* Las estadísticas anónimas: a la vista antes de entrar, pero sin taparle el lugar al juego. */
   .stats { width: min(26rem, 100%); margin-top: 1.75rem; display: grid; justify-items: center; gap: 0.25rem; text-align: center; animation: llegar 1.2s 0.6s ease-out both; }
+  /* Al pie de la pantalla: el nombre y el botón quedan siempre en el centro. En las muy bajas (itch.io), debajo del botón. */
+  @media (min-height: 560px) { .stats { position: absolute; left: 0; right: 0; bottom: 1.5rem; margin: 0 auto; padding: 0 1rem; box-sizing: content-box; max-width: calc(100% - 2rem); } }
   .stats p { margin: 0; font-size: 0.8125rem; line-height: 1.45; color: var(--tenue); text-wrap: pretty; }
   .stats a { color: inherit; }
   .stats label { display: flex; align-items: center; gap: 0.6rem; min-height: 2.75rem; font-size: 0.9375rem; cursor: var(--mano, pointer); }

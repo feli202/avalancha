@@ -194,9 +194,9 @@
   @media (max-width: 1279px) { .grilla { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
   @media (max-width: 899px) { .grilla { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   @media (max-width: 767px) {
-    /* Arriba, el título, el filtro y la cruz; debajo, las pestañas y la cuenta en un renglón. */
-    .filtro { margin-left: auto; }
-    .cuenta { order: 4; flex: 1 0 100%; display: flex; align-items: center; gap: 0.75rem; margin-top: 0.25rem; font-size: 0.8125rem; }
+    /* Arriba, el título y la cruz; debajo, las pestañas; después, la cuenta y el filtro en un renglón. */
+    .filtro { order: 5; }
+    .cuenta { order: 4; flex: 1 1 6rem; min-width: 0; display: flex; align-items: center; gap: 0.75rem; margin-top: 0.25rem; font-size: 0.8125rem; }
     .cuenta b { font-size: 1rem; }
     .barrita { flex: 1; }
     .grilla { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.625rem; padding: 0.25rem 1rem 2rem; }

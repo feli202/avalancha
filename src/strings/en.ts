@@ -787,7 +787,7 @@ export const en: typeof es = {
     creditos: [['Made by', 'feli202'], ['Inspired by', 'Antimatter Dimensions and Revolution Idle'], ['AI', 'Code and text: AI-assisted · Graphics, assets and music: made by us'], ['Spectra', 'NIST Atomic Spectra Database, doi:10.18434/T4W30F'], ['Stars', 'Wikidata, CC0 1.0']] as [string, string][],
     pestanas: { aspecto: 'Appearance', juego: 'Game', partida: 'Save', teclado: 'Controls', creditos: 'Credits' },
     /** Los títulos de las secciones de Juego y Partida. */
-    secciones: { general: 'General', sonido: 'Sound', comodidad: 'Accessibility', rendimiento: 'Performance', teclado: 'Keyboard', privacidad: 'Privacy', partida: 'Save', respaldos: 'Backups', ayuda: 'Help', peligro: 'Start over' },
+    secciones: { general: 'General', sonido: 'Sound', comodidad: 'Accessibility', rendimiento: 'Performance', teclado: 'Keyboard', privacidad: 'Privacy', partida: 'Save', respaldos: 'Backups', ayuda: 'Help', peligro: 'Delete' },
     cuantos: (n: number, total: number) => `${n} / ${total}`,
     bloqueadoPor: (logro: string) => `Achievement: ${logro}`,
     enUso: 'Equipped',
