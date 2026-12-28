@@ -105,7 +105,7 @@
               {#each g.autos as k (k)}
                 {@const si = tiene(k)}
                 {#if k === 'regla'}
-                  <li class="reinicio hielo" id="regla-reliquia" data-auto="regla" style:--c="var(--hielo)">
+                  <li class="reinicio" id="regla-reliquia" data-auto="regla" style:--c="var(--hielo)">
                     <div class="arriba"><b>{@render marca('regla')}{a.reliquia}</b></div>
                     {#if relicarioFuego(s)}
                     <small class="nota">{a.reliquiaFuego}</small>
@@ -149,7 +149,7 @@
                     {/if}
                   </li>
                 {:else}
-                  <li class="reinicio" data-auto={k} class:hielo={k === 'infinito' || k === 'escarcha'} class:silueta={!si} class:apagado={si && !s.auto[k]} style:--c={COLOR[k]}>
+                  <li class="reinicio" data-auto={k} class:silueta={!si} class:apagado={si && !s.auto[k]} style:--c={COLOR[k]}>
                     <div class="arriba">
                       <b>{@render marca(k)}{nombreAuto(k)}</b>
                       {#if si}{@render interruptor(k)}{:else}<small>{desbloqueo(k)}</small>{/if}
@@ -280,13 +280,13 @@
   @keyframes aparecer { from { opacity: 0; } }
   .columna { display: grid; align-content: start; gap: 1.4rem; min-height: 0; padding-right: 0.4rem; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
   .grupo { display: grid; gap: 0.55rem; }
-  /* El nombre del sistema con una línea que sigue hasta el borde: cada grupo se lee como un bloque. */
-  h2 { display: flex; align-items: center; gap: 0.75rem; margin: 0; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--tenue); }
-  h2::after { content: ''; flex: 1; height: 1px; background: var(--borde); }
-  ul { display: grid; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
+  h2 { display: flex; align-items: center; gap: 0.75rem; margin: 0; font-size: 0.9375rem; font-weight: 600; color: var(--tenue); }
+  ul { display: grid; margin: 0; padding: 0; list-style: none; }
 
-  .fila, .reinicio { border: 1px solid var(--borde); border-left: 2px solid var(--c); }
-  .fila { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; align-items: center; gap: 0.5rem 1rem; padding: 0.5rem 0.9rem; }
+  /* Como la tienda: filas con una línea de 1 px, sin cajas; el color lo lleva la muestra. */
+  .fila, .reinicio { border-top: 1px solid var(--borde); }
+  li:last-child:is(.fila, .reinicio) { border-bottom: 1px solid var(--borde); }
+  .fila { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; align-items: center; gap: 0.5rem 1rem; padding: 0.5rem 0; }
   /* El interruptor siempre en la última columna: alineado con el de las tarjetas aunque la fila no tenga ajustes. */
   .fila .interruptor { grid-column: -2; }
   .nombre { display: flex; align-items: center; gap: 0.7rem; min-width: 0; }
@@ -294,9 +294,8 @@
   .nombre small, .arriba small { display: block; font-size: 0.75rem; color: var(--tenue); line-height: 1.25; }
   .muestra { width: 0.6rem; height: 0.6rem; flex: none; background: var(--c); rotate: 45deg; }
   .ic { display: inline-grid; width: 1.25rem; height: 1.25rem; flex: none; color: var(--c); }
-  .silueta { opacity: 0.45; filter: saturate(0); border-left-color: var(--borde); }
+  .silueta { opacity: 0.45; filter: saturate(0); }
   .silueta b { color: var(--tenue); }
-  .apagado { border-left-color: var(--borde); }
 
   .campo { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.8125rem; color: var(--tenue); white-space: nowrap; }
   .leido { color: var(--hielo); }
@@ -318,16 +317,16 @@
   /* El interruptor: un riel con su punto y "auto" / "manual"; encendido, del color de lo que automatiza. */
   .interruptor {
     display: flex; align-items: center; gap: 0.45rem; min-width: 5.5rem; min-height: 2.75rem; padding: 0 0.25rem; border: 0; background: none;
-    color: var(--apagado); font: inherit; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; cursor: var(--mano, pointer);
+    color: var(--apagado); font: inherit; font-size: 0.8125rem; cursor: var(--mano, pointer);
   }
   .interruptor::before {
-    content: ''; width: 1.9rem; height: 1rem; flex: none; border: 1px solid currentColor; border-radius: 1rem;
-    background: radial-gradient(circle at 0.5rem 50%, currentColor 0.3rem, transparent 0.32rem) no-repeat; transition: background-position 0.2s;
+    content: ''; width: 1.9rem; height: 1rem; flex: none; box-sizing: border-box; border: 1px solid currentColor;
+    background: linear-gradient(currentColor, currentColor) 2px 50% / 0.65rem calc(100% - 4px) no-repeat; transition: background-position 0.2s;
   }
   .interruptor[aria-checked='true'] { color: var(--c); }
-  .interruptor[aria-checked='true']::before { background-position: 0.9rem 0; }
+  .interruptor[aria-checked='true']::before { background-position: calc(100% - 2px) 50%; }
 
-  .reinicio { display: grid; gap: 0.6rem; padding: 0.5rem 0.9rem 0.8rem; }
+  .reinicio { display: grid; gap: 0.6rem; padding: 0.5rem 0 0.8rem; }
   .arriba { min-height: 2.75rem; }
   .arriba { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
   .modos { display: flex; flex-wrap: wrap; gap: 0.35rem 1.1rem; }
@@ -337,9 +336,8 @@
   .orden li { display: flex; gap: 0.35rem; align-items: center; }
   .orden button { min-width: 2rem; min-height: 2rem; padding: 0 0.4rem; background: none; border: 1px solid var(--borde); color: var(--tinta); cursor: var(--mano, pointer); }
 
-  /* El Infinito y sus reliquias, el detalle de la Cristalización: cristal de hielo, una luz fría arriba y líneas frías. */
+  /* El Infinito y sus reliquias: un cristal de hielo. */
   .cristal { width: 1.15rem; height: 1.15rem; flex: none; fill: color-mix(in srgb, var(--fr-9, #9fe3f5) 18%, transparent); stroke: var(--hielo); stroke-width: 1.3; stroke-linejoin: round; }
-  .hielo { background: linear-gradient(170deg, color-mix(in srgb, var(--fr-9, #9fe3f5) 7%, transparent), transparent 40%); }
 
   /* Celular: los grupos de la capa uno debajo del otro, en una sola caja que scrollea. Controles de 44 px. */
   @media (max-width: 760px) {
@@ -354,8 +352,8 @@
     .cantidad button { min-width: 2.75rem; }
     .orden button { min-width: 2.75rem; }
     .reinicio label { min-height: 2.75rem; }
-    .reinicio { padding: 0.35rem 0.7rem 0.7rem; }
-    .fila { grid-template-columns: minmax(0, 1fr) auto; padding: 0.4rem 0.7rem; gap: 0.3rem 0.6rem; }
+    .reinicio { padding: 0.35rem 0 0.7rem; }
+    .fila { grid-template-columns: minmax(0, 1fr) auto; padding: 0.4rem 0; gap: 0.3rem 0.6rem; }
     .fila .interruptor { grid-column: 2; grid-row: 1; justify-self: end; }
     .fila .cantidad { justify-self: end; }
     .nombre small { display: none; }

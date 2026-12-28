@@ -5,6 +5,7 @@
   import { txt } from '../strings'
   import { ajustes, quieto } from './ajustes.svelte'
   import Ayuda from './Ayuda.svelte'
+  import { MENU } from './iconos'
   import { ayuda, ayudaAnillos, ayudaComprimir, ayudaDensidad, ayudaEnergia, ayudaProduccion, ayudaSimple } from './ayudas.svelte'
   import Capas from './Capas.svelte'
   import ComoFunciona from './ComoFunciona.svelte'
@@ -292,29 +293,21 @@
   <div class="ajustes">
     {#if v.tienda}
     <button class="icono" aria-label={txt.menu.guardarImagen} title={txt.menu.guardarImagen} aria-keyshortcuts="P" onclick={guardarImagen}>
-      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
-        <path d="M1.5 6a1.5 1.5 0 0 1 1.5-1.5h2.2L6.7 2.5h4.6l1.5 2H15A1.5 1.5 0 0 1 16.5 6v8a1.5 1.5 0 0 1-1.5 1.5H3A1.5 1.5 0 0 1 1.5 14z" /><circle cx="9" cy="9.75" r="3" />
-      </svg>
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d={MENU.foto} /></svg>
     </button>
     <button class="icono" aria-label={txt.menu.logros} aria-haspopup="dialog" aria-keyshortcuts="L" onclick={() => (juego.panel = 'logros')}>
-      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
-        <path d="M5 2.5h8v4a4 4 0 0 1-8 0zM9 10.5v3M6 15.5h6M5 4H2.5a2.5 2.5 0 0 0 2.6 3M13 4h2.5a2.5 2.5 0 0 1-2.6 3" />
-      </svg>
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d={MENU.logros} /></svg>
     </button>
     <button class="icono" aria-label={txt.menu.estadisticas} aria-haspopup="dialog" aria-keyshortcuts="E" onclick={() => (juego.panel = 'estadisticas')}>
-      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 15.5V9M7 15.5V3M11 15.5V7M15 15.5v-4M1.5 15.5h15" /></svg>
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d={MENU.estadisticas} /></svg>
     </button>
     {/if}
     <button class="icono" aria-label={txt.menu.abrir} aria-haspopup="dialog" aria-keyshortcuts="A" onclick={() => (juego.panel = 'ajustes')}>
-      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
-        <path d="M2 5h8M14 5h2M2 13h2M8 13h8" /><circle cx="12" cy="5" r="2" /><circle cx="6" cy="13" r="2" />
-      </svg>
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d={MENU.ajustes} /></svg>
     </button>
     {#if v.tienda}
     <button class="icono" aria-label={txt.menu.ayuda} aria-haspopup="dialog" aria-keyshortcuts="H" onclick={() => (juego.panel = 'ayuda')}>
-      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
-        <circle cx="9" cy="9" r="7.5" /><path d="M6.9 6.9a2.2 2.2 0 1 1 3 2.05c-.55.22-.9.7-.9 1.3v.5" /><circle class="lleno" cx="9" cy="13" r="0.4" />
-      </svg>
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d={MENU.ayuda} /></svg>
     </button>
     {/if}
   </div>
@@ -524,8 +517,7 @@
     color: var(--apagado); cursor: var(--mano, pointer); transition: color 0.15s;
   }
   .icono:hover { color: var(--tinta); }
-  .icono svg { fill: var(--fondo); stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
-  .icono .lleno { fill: currentColor; }
+  .icono svg { fill: var(--fondo); stroke: currentColor; stroke-width: 1.5; }
   /* Lo que tiene tooltip dentro de las zonas que dejan pasar los clics a la pila. */
   .izq .num, .tocable { pointer-events: auto; }
 
