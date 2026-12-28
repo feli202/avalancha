@@ -545,14 +545,7 @@ export const es = {
     regla: (horas: number, x: string) => `Fuera de línea cuenta hasta ${horas} h, a ×${x}, y sin Infinitos`,
     defecto: 'Dentro de un Defecto, el tiempo fuera no avanza nada',
     energia: 'de Energía',
-    compresiones: (n: number) => (n === 1 ? '1 compresión' : `${n.toLocaleString('es-AR')} compresiones`),
     seguir: 'Seguir',
-    // SPEC_CAPA1 §12: la tarjeta de hielo de la Capa 2.
-    sinInfinito: 'Sin Infinitos fuera de línea: la Energía te espera en la meta',
-    estratos: 'Estratos',
-    estrato: (k: number) => `E${k}`,
-    crecio: (x: string) => `×10^${x}`,
-    escarcha: (x: string) => `Escarcha: espesor +${x}`,
   },
   zoom: { nombre: 'Zoom de la pila', pista: 'Zoom de la pila. Doble clic: encuadre automático.' },
   sinWebGL: 'Este navegador no puede dibujar la pila (falta WebGL2). El juego sigue andando: probá con otro navegador o activá la aceleración por hardware.',
@@ -566,7 +559,7 @@ export const es = {
   },
   guardadoRoto: {
     titulo: 'No pudimos leer tu partida',
-    texto: 'El guardado está dañado. Queda una copia de respaldo en este navegador y no la vamos a borrar.',
+    texto: 'El guardado está dañado, o es de una versión más nueva del juego: probá recargar la página. Queda una copia de respaldo en este navegador y no la vamos a borrar.',
     empezar: 'Empezar de nuevo',
     copiar: 'Copiar la partida dañada',
     recuperada: (fecha: string) => `Tu guardado estaba dañado. Seguís desde el respaldo del ${fecha}.`,
@@ -595,13 +588,13 @@ export const es = {
     // C8: log10 V por fuente (SPEC_CAPA1 §10).
     valorV: {
       titulo: 'Cada derrumbe vale',
-      ayuda: 'Cuántos órdenes de magnitud (log₁₀) suma cada fuente al valor V de un derrumbe. Después, la Densidad eleva todo a ^D.',
+      ayuda: 'Cuánto multiplica cada fuente al valor de un derrumbe. Después, la Densidad eleva todo a ^D.',
       fuentes: { colores: 'Colores', anillos: 'Anillos', cascada: 'Cascada', mutaciones: 'Mutaciones', presion: 'Presión (Estratos)', eco: 'Eco', escarcha: 'Escarcha', reliquias: 'Reliquias engarzadas', defectos: 'Defectos', tope: 'Tope de la estrella' } as Record<string, string>,
       reliquias: { cauce: 'Cauce (a los colores)', cascada: 'Cascada (a c)', mutaciones: 'Mutaciones (a la de Colores)' } as Record<string, string>,
     },
     // Producción: el desglose de la Energía/s
     energiaPorSegundo: 'Energía por segundo',
-    ayudaBarra: 'Cada factor ocupa en la barra lo que aporta en órdenes de magnitud (log10).',
+    ayudaBarra: 'Cuanto más multiplica un factor, más lugar ocupa en la barra.',
     factores: {
       caudal: 'Caudal', derrumbes: 'Derrumbes por grano', ambar: 'Ámbar', coral: 'Coral', jade: 'Jade', violeta: 'Violeta',
       anillos: 'Anillos', cascada: 'Cascada', mutaciones: 'Mutaciones', presion: 'Presión', densidad: 'Densidad', escarcha: 'Escarcha', gravedad: 'Gravedad',
@@ -857,10 +850,10 @@ export const es = {
     especial: { lluvia: 'Lluvia de granos al escribir «arena»', chispas: 'La brasa del Motor chispea al tocarla' },
   } as Record<string, Record<string, string>>,
   // Aviso de versión nueva (src/version.svelte.ts) y el número en Créditos.
-  version: { hay: 'Versión 2.0: llega la Capa 3, Fuego. Actualizá para jugarla', actualizar: 'Actualizar', rotulo: 'Versión' },
+  version: { hay: 'Hay una versión nueva. Tu partida sigue igual', actualizar: 'Actualizar', rotulo: 'Versión' },
   opciones: {
     creditos: [['Hecho por', 'feli202'], ['Inspirado en', 'Antimatter Dimensions y Revolution Idle'], ['IA', 'Código y texto: asistidos por IA · Gráficos, recursos y música: hechos por nosotros'], ['Espectros', 'NIST Atomic Spectra Database, doi:10.18434/T4W30F'], ['Estrellas', 'Wikidata, CC0 1.0']] as [string, string][],
-    pestanas: { aspecto: 'Aspecto', juego: 'Juego', partida: 'Partida', teclado: 'Teclado', creditos: 'Créditos' } as Record<string, string>,
+    pestanas: { aspecto: 'Aspecto', juego: 'Juego', partida: 'Partida', creditos: 'Créditos' } as Record<string, string>,
     /** Los títulos de las secciones de Juego y Partida. */
     secciones: { general: 'General', sonido: 'Sonido', comodidad: 'Accesibilidad', rendimiento: 'Rendimiento', teclado: 'Teclado', privacidad: 'Privacidad', partida: 'Partida', respaldos: 'Respaldos', ayuda: 'Ayuda', peligro: 'Borrar' },
     /** "3 / 9" desbloqueados de un tipo de cosmético. */
@@ -944,7 +937,9 @@ Qué pasó: (contalo acá)`,
     reporteErrores: 'Últimos errores:',
     reportePartida: 'Partida (exportada):',
     copias: 'Respaldos automáticos',
-    copiasDesc: 'Las últimas 3 partidas guardadas (una por minuto como mucho). Si algo salió mal, recuperá una.',
+    copiasDesc: 'Las últimas 3 partidas guardadas (una por minuto como mucho) y la de cuando abriste el juego. Si algo salió mal, recuperá una.',
+    /** Los respaldos que no rotan, por su clave (guardado.ts). */
+    copiaClave: { 'avalancha.copia.dia': 'Al abrir el juego', 'avalancha.copia.beta': 'La beta', 'avalancha.copia.antesDeLaBeta': 'Antes de la beta', 'avalancha.copia.antesDeLaCapa4': 'Antes de la Capa 4', 'avalancha.copia.antesDelTope': 'Antes del tope de Cristales', 'avalancha.respaldo': 'La que no se pudo leer' } as Record<string, string>,
     copiaDe: (fecha: string, desc: string) => `${fecha} · ${desc}`,
     recuperar: 'Recuperar',
     recuperarConfirma: 'Tu partida actual se reemplaza por el respaldo y queda como "Partida anterior", por si querés volver.',
@@ -961,14 +956,12 @@ Qué pasó: (contalo acá)`,
     importarConfirma: (desc: string) => `Esto reemplaza tu partida actual por la importada (${desc}).`,
     /** Hasta dónde llegó una partida: "Cristalización, 12 h de juego". */
     enCapa: (capa: string, tiempo: string) => `${capa}, ${tiempo} de juego`,
-    descPartida: (compresiones: number, tiempo: string) =>
-      `${compresiones === 1 ? '1 compresión' : `${compresiones.toLocaleString('es-AR')} compresiones`}, ${tiempo} de juego`,
     reemplazar: 'Reemplazar mi partida',
     cancelar: 'Cancelar',
     borrar: 'Borrar partida',
     borrarConfirma: '¿Borrar tu partida? Se pierde todo el progreso. Los ajustes quedan.',
     borrarSi: 'Sí, borrar',
-    borrarConfirma2: 'Última confirmación: no se puede deshacer.',
+    borrarConfirma2: 'Última confirmación: empezás de cero. Los respaldos automáticos duran poco: si querés conservarla, exportala antes.',
     borrarDefinitivo: 'Borrar para siempre',
     teclado: 'Teclado',
     teclas: [
@@ -1653,7 +1646,6 @@ Qué pasó: (contalo acá)`,
       gigantes: ['Avalanchas gigantes', 'Lo que las gigantes anotadas multiplican la Masa solar del próximo Colapso.'],
       antigranos: ['Antigranos', 'Los deja cada avalancha gigante anotada. Pagan implosionar y rebobinar.'],
     },
-    aporta: (m: string, _p: number) => `Aporta ${m} a la Energía por segundo.`,
     /** Estadísticas: qué cuenta cada cifra (mismas claves que estadisticas.*). */
     cifra: {
       record: 'La avalancha con más derrumbes que pasó en la pila de pantalla, en toda la partida.',

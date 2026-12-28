@@ -1,7 +1,7 @@
 <script lang="ts">
   // Pantalla de Ajustes (Pantalla.svelte): Juego (por secciones), Aspecto (paletas, efectos y marcos con su vista previa), Partida y Créditos.
   import { flushSync } from 'svelte'
-  import { esBeta, exportar, importar, leerCopias, type Partida } from '../guardado/guardado'
+  import { COPIA_ANTES_BETA, esBeta, exportar, importar, leerCopias, type Partida } from '../guardado/guardado'
   import { leerAntesDeBeta } from '../guardado/beta'
   import { marco } from '../capas/capa1/render/marcos'
   import { ALTO, ANCHO, RADIO_ENTERA, imagen, miniPila } from '../render/miniPilas'
@@ -81,13 +81,13 @@
   let borrar = $state(0) // 0, 1 o 2: doble confirmación
   let noSeEscribio = $state(false)
   /** I10: teclas de cosas que todavía no aparecieron (SPEC 5). */
-  const TECLA_VISTO: Record<string, string> = { M: 'tienda', C: 'compresion', L: 'tienda', E: 'tienda', P: 'tienda', H: 'tienda' }
+  const TECLA_VISTO: Record<string, string> = { M: 'tienda', C: 'compresion', L: 'logros', E: 'estadisticas', P: 'foto', H: 'ayuda' }
   // M6: la importada arranca ahora (si no, un texto de ayer simularía 24 h fuera de línea, una y otra vez).
   // La que había queda en el respaldo (se vuelve desde acá mismo).
   const reemplazar = (p: Partida) => (noSeEscribio = !reemplazarPartida((a) => reemplazarConRespaldo(a, p)))
   const respaldo = leerRespaldoPase(almacenLocal)
-  // v1.0: los 3 respaldos automáticos; se leen al abrir Ajustes (después de un guardado nuevo).
-  const copias = (guardarYa(), leerCopias(almacenLocal))
+  // Los respaldos automáticos; se leen al abrir Ajustes (después de un guardado nuevo).
+  const copias = (guardarYa(), leerCopias(almacenLocal)).filter((c) => !esBeta(juego) || c.clave !== COPIA_ANTES_BETA) // en la beta tiene su propio botón, abajo
   let recuperar = $state.raw<Partida | null>(null)
   let volver = $state(false)
   // Capa 3, fase 1B: la partida de antes de entrar a la beta (solo mientras se está en la beta).
@@ -363,7 +363,7 @@
                   <div class="fila sin-borde"><span class="texto">{txt.opciones.copias}<small>{txt.opciones.copiasDesc}</small></span></div>
                   {#each copias as c (c.clave)}
                     <div class="fila sin-borde">
-                      <span class="texto"><small>{txt.opciones.copiaDe(new Date(c.partida.guardadoEn).toLocaleString(txt.locale), descPartida(c.partida.estado))}</small></span>
+                      <span class="texto"><small>{#if txt.opciones.copiaClave[c.clave]}<b>{txt.opciones.copiaClave[c.clave]}</b> · {/if}{txt.opciones.copiaDe(new Date(c.partida.guardadoEn).toLocaleString(txt.locale), descPartida(c.partida.estado))}</small></span>
                       <button class="accion chica" onclick={() => (recuperar = c.partida)}>{txt.opciones.recuperar}</button>
                     </div>
                   {/each}

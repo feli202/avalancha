@@ -36,7 +36,7 @@
   const deFuego = (k: string) => CAPAS[2].logros.includes(k) || SECRETOS_C3.includes(k)
 
   // Notificación: las tarjetas en miniatura de lo último conseguido (hasta 3), se van solas.
-  const avisar = $derived(ajustes.aviso_logros && juego.logro && juego.panel === null && !juego.ausencia && !juego.guardadoRoto ? juego.logro : null)
+  const avisar = $derived(ajustes.aviso_logros && juego.logro && juego.panel === null && !juego.ausencia && !juego.guardadoRoto && !juego.cinematica ? juego.logro : null)
   // Visto una vez (o mirando los logros), no vuelve a salir al cerrar otro panel.
   $effect(() => { if (juego.panel === 'logros') juego.logro = null })
 </script>
@@ -172,7 +172,7 @@
   /* Una línea de texto con la mini pila al lado, como los avisos. */
   .aviso {
     display: flex; align-items: center; justify-content: flex-end; gap: 0.75rem; text-align: right;
-    text-shadow: 0 0 0.75rem var(--fondo), 0 0 0.25rem var(--fondo);
+    padding: 0.4rem 0.6rem 0.4rem 0.9rem; background: var(--fondo);
     animation: notificar 5s calc(var(--i) * 0.15s) cubic-bezier(0.2, 0.8, 0.2, 1) both;
   }
   .mini { flex: none; order: 2; width: 4.5rem; height: 3rem; }
