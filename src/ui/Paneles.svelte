@@ -10,9 +10,24 @@
   import { RESPALDO } from '../guardado/guardado'
   import { txt } from '../strings'
   import { quieto } from './ajustes.svelte'
-  import { formato } from './formato'
+  import { formato, formatoMult } from './formato'
+  import Decimal from 'break_infinity.js'
+  import type { Ausencia } from '../capas/capa2/offline'
   import { hayEleccion, juego, tomarCandado } from './juego.svelte'
 
+
+  /** Lo que creció en la ausencia además de la Energía: solo lo que cambió. */
+  function crecio({ s, antes, compresiones }: Ausencia): [string, string][] {
+    const mas = (n: string, x: Decimal | number, y: Decimal | number): [string, string][] => { const d = new Decimal(x).sub(y); return d.gte(1) ? [[n, `+${formato(d)}`]] : [] }
+    const por = (n: string, d: number): [string, string][] => (d >= 0.01 ? [[n, txt.mult(formatoMult(Decimal.pow10(d)))]] : [])
+    return [
+      ...mas(txt.ausencia.filas.compresiones, compresiones, 0),
+      ...mas(txt.cristal.cristales, s.cristalesTotales, antes.cristalesTotales),
+      ...mas(txt.fuego.brasas, s.fuego.brasasTotales, antes.fuego.brasasTotales),
+      ...antes.estratos.s.slice(0, antes.estratos.abiertos).flatMap((x, k) => por(txt.ausencia.filas.estrato(k + 1), s.estratos.s[k] - x)),
+      ...por(txt.ausencia.filas.escarcha, s.escarcha.logX - antes.escarcha.logX),
+    ]
+  }
 
   // Al cerrar cualquier panel, el foco vuelve a donde estaba (el ícono, casi siempre).
   const abierto = $derived(juego.panel !== null || juego.ausencia !== null || juego.calculo !== null || juego.guardadoRoto || juego.otraPestana || hayEleccion())
@@ -92,35 +107,28 @@
       <p class="detalle num">{Math.round(juego.calculo * 100)} / 100</p>
     </div>
   </div>
-{:else if juego.ausencia && juego.ausencia.s.infinitos > 0}
-  <!-- SPEC_CAPA1 §12: desde la Capa 2, una caja con todo lo que ganaste afuera (de todo el juego: la caja de la Arena, no hielo). -->
+{:else if juego.ausencia}
+  <!-- SPEC_CAPA1 §12: lo que ganaste afuera (de todo el juego: la caja de la Arena, no hielo). La Energía es el premio; debajo, lo demás. -->
   {@const a = juego.ausencia}
-  {@const ab = a.s.estratos.abiertos}
+  {@const filas = crecio(a)}
   <div class="velo" class:quieto={quieto()} role="presentation" onclick={afuera}>
     <div class="centro recompensa ancha placa base" role="dialog" aria-modal="true" aria-labelledby="ausencia-t" aria-describedby="ausencia-d">
-      <p id="ausencia-t" class="rotulo">{txt.ausencia.titulo}</p>
+      <h2 id="ausencia-t" class="titulo">{txt.ausencia.titulo}</h2>
       <p class="detalle num">{txt.ausencia.tiempo(txt.ausencia.fuera(a.fuera), txt.duracion(a.segundos))}</p>
-      <p id="ausencia-d" class="grande">
-        <span class="cifra num">+{formato(a.energia)}</span>
-        <span class="unidad">{txt.ausencia.energia}</span>
-      </p>
-      <ul class="ganado num">
-        <li>{a.defecto ? txt.ausencia.defecto : txt.ausencia.sinInfinito}</li>
-        {#if ab > 0}
-          <li class="estratos">
-            <span>{txt.ausencia.estratos}</span>
-            {#each a.s.estratos.s.slice(0, ab) as sk, k (k)}
-              {@const d = sk - (a.estratosAntes[k] ?? sk)}
-              <span class="chip">{txt.ausencia.estrato(k + 1)} {txt.ausencia.crecio(d.toLocaleString(txt.locale, { maximumFractionDigits: 1 }))}</span>
-            {/each}
-          </li>
-        {/if}
-        {#if a.s.escarcha.logX > a.escarchaAntes}
-          <li>{txt.ausencia.escarcha((a.s.escarcha.logX - a.escarchaAntes).toLocaleString(txt.locale, { maximumFractionDigits: 1 }))}</li>
-        {/if}
-      </ul>
-      <p class="detalle">{txt.ausencia.regla(topeHoras(a.s), eficienciaFuera(a.s).toLocaleString(txt.locale))}</p>
+      {#if a.defecto}<p id="ausencia-d" class="texto">{txt.ausencia.defecto}</p>
+      {:else}
+        <p id="ausencia-d" class="grande">
+          <span class="cifra num">+{formato(a.energia)}</span>
+          <span class="unidad">{txt.ausencia.energia}</span>
+        </p>
+      {/if}
+      {#if filas.length}
+        <dl class="ganado num" class:varias={filas.length > 4}>
+          {#each filas as [que, cuanto] (que)}<div><dt>{que}</dt><dd>{cuanto}</dd></div>{/each}
+        </dl>
+      {/if}
       <button class="accion" use:enfocar onclick={cerrar}>{txt.ausencia.seguir}</button>
+      <p class="detalle regla num">{txt.ausencia.regla(topeHoras(a.s), eficienciaFuera(a.s).toLocaleString(txt.locale))}</p>
     </div>
   </div>
 {:else if hayEleccion() && juego.panel === null}
@@ -147,22 +155,6 @@
           </button>
         {/each}
       </div>
-    </div>
-  </div>
-{:else if juego.ausencia}
-  {@const a = juego.ausencia}
-  <div class="velo" class:quieto={quieto()} role="presentation" onclick={afuera}>
-    <div class="centro recompensa" role="dialog" aria-modal="true" aria-labelledby="ausencia-t" aria-describedby="ausencia-d">
-      <p id="ausencia-t" class="rotulo">{txt.ausencia.titulo}</p>
-      <p class="detalle num">{txt.ausencia.tiempo(txt.ausencia.fuera(a.fuera), txt.duracion(a.segundos))}</p>
-      <p id="ausencia-d" class="grande">
-        <span class="cifra num">+{formato(a.energia)}</span>
-        <span class="unidad">{txt.ausencia.energia}</span>
-      </p>
-      <p class="detalle num">
-        {#if a.compresiones > 0}{txt.ausencia.compresiones(a.compresiones)}<span class="sep">·</span>{/if}{txt.ausencia.regla(topeHoras(a.s), eficienciaFuera(a.s).toLocaleString(txt.locale))}
-      </p>
-      <button class="accion" use:enfocar onclick={cerrar}>{txt.ausencia.seguir}</button>
     </div>
   </div>
 {/if}
@@ -195,11 +187,10 @@
   }
   .unidad { margin-top: 0.375rem; font-size: 1.125rem; color: var(--ambar); }
   .detalle { margin: 0 0 2.5rem; font-size: 1rem; color: var(--tenue); }
-  .sep { margin: 0 0.5rem; color: var(--apagado); }
-  .recompensa .rotulo { animation: subir 0.5s 0.05s ease-out backwards; }
+  .recompensa .titulo { animation: subir 0.5s 0.05s ease-out backwards; }
   .recompensa .grande { animation: premio 0.9s 0.15s cubic-bezier(0.2, 0.9, 0.25, 1.15) backwards; }
   .recompensa .detalle { animation: subir 0.5s 0.45s ease-out backwards; }
-  .recompensa .accion { animation: subir 0.5s 0.6s ease-out backwards; }
+  .recompensa :is(.accion, .regla) { animation: subir 0.5s 0.6s ease-out backwards; }
   @keyframes premio { from { opacity: 0; transform: scale(0.92); filter: blur(6px); } }
   @keyframes subir { from { opacity: 0; transform: translateY(6px); } }
   .quieto .recompensa * { animation-name: fundido !important; }
@@ -209,7 +200,8 @@
     min-height: 2.75rem; min-width: 11rem; padding: 0 1.5rem; border: 1px solid var(--borde); background: none;
     color: var(--tinta); font: inherit; font-size: 1.0625rem; font-weight: 600; cursor: var(--mano, pointer); transition: border-color 0.15s, background 0.15s;
   }
-  .accion:hover, .accion:focus-visible { border-color: var(--tinta); background: rgb(232 233 243 / 0.04); }
+  .accion:focus-visible { outline: 1px solid var(--ambar); outline-offset: 0; border-color: var(--ambar); background: rgb(232 233 243 / 0.04); }
+  .accion:hover { border-color: var(--tinta); background: rgb(232 233 243 / 0.04); }
   .accion:disabled { color: var(--apagado); border-color: var(--borde); background: none; cursor: var(--flecha, default); }
 
   @keyframes fundido { from { opacity: 0; } }
@@ -220,9 +212,13 @@
   .ancha > * { max-width: 100%; min-width: 0; }
   .ancha .cifra { font-size: clamp(2.25rem, 8vw, 4rem); overflow-wrap: anywhere; }
   .ancha .detalle { margin-bottom: 1.5rem; font-size: 0.875rem; text-wrap: balance; }
-  .ganado { display: grid; gap: 0.5rem; margin: 0 0 1rem; padding: 0; list-style: none; font-size: 1rem; color: var(--tinta); }
-  .ganado .estratos { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 0.375rem 0.5rem; color: var(--tenue); }
-  .chip { padding: 0.125rem 0.5rem; border: 1px solid var(--borde); color: var(--tinta); font-size: 0.875rem; }
+  .ancha .titulo { margin-bottom: 0.375rem; }
+  .ancha .regla { margin: 1rem 0 0; font-size: 0.8125rem; color: var(--apagado); }
+  .ganado { display: grid; gap: 0 2rem; width: min(20rem, 100%); margin: 0 0 1.5rem; }
+  .ganado.varias { width: 100%; grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr)); }
+  .ganado div { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding: 0.4rem 0; border-top: 1px solid var(--borde); }
+  .ganado dt { color: var(--tenue); }
+  .ganado dd { margin: 0; font-weight: 600; white-space: nowrap; }
   .recompensa .ganado { animation: subir 0.5s 0.35s ease-out backwards; }
   .calculando { gap: 1rem; }
   .calculando .detalle { margin: 0; }
@@ -247,6 +243,8 @@
   .quieto .eleccion .tipos { animation-name: fundido; }
 
   @media (max-width: 767px) {
+    .ganado.varias { gap: 0 1rem; grid-template-columns: repeat(auto-fit, minmax(8.25rem, 1fr)); font-size: 0.875rem; }
+    .ganado.varias div { gap: 0.5rem; }
     .velo { background: rgb(7 8 15 / 0.88); } /* la tienda en hoja queda detrás del texto: más oscuro */
   }
 </style>

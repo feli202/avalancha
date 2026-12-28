@@ -235,7 +235,8 @@
 
 {#if juego.panel === 'ayuda'}
   <Pantalla titulo={txt.ayuda.titulo}>
-    {#snippet cabecera()}<PestanasCapa pestanas={capas.map((id) => ({ id }))} activa={capa} elegir={elegirCapa} />{/snippet}
+    <!-- Con una sola capa no hay entre qué elegir: sin pestañas. -->
+    {#snippet cabecera()}{#if capas.length > 1}<PestanasCapa pestanas={capas.map((id) => ({ id }))} activa={capa} elegir={elegirCapa} />{/if}{/snippet}
     <div class="ayuda" class:con-ficha={ficha} class:quieto={quieto()} style:--c={ACENTO[capa]}>
       <nav class="indice" aria-label={txt.logros.capas[capa]}>
         <p class="cuenta num" aria-hidden="true"><span class="barrita"><i style:width="{(hechas / lista.length) * 100}%"></i></span>{txt.ayuda.descubiertas(hechas, lista.length)}</p>

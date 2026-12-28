@@ -36,7 +36,9 @@
   const deFuego = (k: string) => CAPAS[2].logros.includes(k) || SECRETOS_C3.includes(k)
 
   // Notificación: las tarjetas en miniatura de lo último conseguido (hasta 3), se van solas.
-  const avisar = $derived(ajustes.aviso_logros && juego.logro && juego.panel !== 'logros' && !juego.guardadoRoto ? juego.logro : null)
+  const avisar = $derived(ajustes.aviso_logros && juego.logro && juego.panel === null && !juego.ausencia && !juego.guardadoRoto ? juego.logro : null)
+  // Visto una vez (o mirando los logros), no vuelve a salir al cerrar otro panel.
+  $effect(() => { if (juego.panel === 'logros') juego.logro = null })
 </script>
 
 {#snippet efecto(k: string)}
@@ -108,7 +110,7 @@
   <div class="avisos" role="status">
     {#key avisar.id}
       {#each avisar.claves.slice(-3) as k, i (k)}
-        <div class="aviso" style:--i={i}>
+        <div class="aviso" style:--i={i} onanimationend={(e) => e.target === e.currentTarget && i === Math.min(avisar.claves.length, 3) - 1 && (juego.logro = null)}>
           {#if deFuego(k)}<span class="mini brasa" aria-hidden="true"><IconoCapa id="brasa" /></span>
           {:else if deEstrella(k)}<span class="mini brasa" aria-hidden="true"><IconoCapa id="vacio" /></span>
           {:else}<canvas class="mini" use:miniPila={{ clave: k, quieta: true }} aria-hidden="true"></canvas>{/if}
@@ -145,10 +147,10 @@
   .premio { display: flex; align-items: center; gap: 0.5rem; font-size: 0.75rem; line-height: 1.35; color: var(--tenue); }
   .premio.da { margin-bottom: 0.25rem; }
   .filtro {
-    flex: none; padding: 0.4375rem 0.75rem; border: 1px solid var(--borde); border-radius: 99rem; background: none;
-    font: inherit; font-size: 0.8125rem; color: var(--tenue); cursor: pointer;
+    flex: 0 1 auto; min-height: 2.75rem; padding: 0 0.875rem; border: 1px solid var(--borde); background: none;
+    font: inherit; font-size: 0.875rem; line-height: 1.15; color: var(--tenue); cursor: var(--mano, pointer); transition: border-color 0.15s, color 0.15s;
   }
-  .filtro:hover { color: var(--tinta); }
+  .filtro:hover { color: var(--tinta); border-color: var(--tenue); }
   .filtro[aria-pressed='true'] { border-color: var(--ambar); color: var(--ambar); }
   .nada { padding: 3rem 1rem; text-align: center; color: var(--tenue); }
   .tipo { color: var(--ambar); }
@@ -192,7 +194,11 @@
   @media (max-width: 1279px) { .grilla { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
   @media (max-width: 899px) { .grilla { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   @media (max-width: 767px) {
-    .cuenta { justify-items: start; flex: 1; }
+    /* Arriba, el título y la cruz; debajo, las pestañas; después, la cuenta y el filtro en un renglón. */
+    .filtro { order: 5; }
+    .cuenta { order: 4; flex: 1 1 6rem; min-width: 0; display: flex; align-items: center; gap: 0.75rem; margin-top: 0.25rem; font-size: 0.8125rem; }
+    .cuenta b { font-size: 1rem; }
+    .barrita { flex: 1; }
     .grilla { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.625rem; padding: 0.25rem 1rem 2rem; }
     .premio { font-size: 0.6875rem; }
     .avisos { right: 1rem; top: 9rem; bottom: auto; }

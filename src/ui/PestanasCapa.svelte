@@ -1,6 +1,7 @@
 <script lang="ts" module>
   import type { State } from '../core'
-  import { capasVisibles } from './logros'
+  import { CAPAS, capasVisibles } from './logros'
+  import { txt } from '../strings'
 
   export interface PestanaCapa { id: string; bloqueada?: boolean }
   /** Una pestaña por capa; las no alcanzadas, bloqueadas. La de fuego solo en la beta. */
@@ -9,11 +10,12 @@
   /** La recordada, si se puede abrir; si no, la primera. */
   export const pestanaVisible = (ps: PestanaCapa[], recordada: string) =>
     ps.some((p) => p.id === recordada && !p.bloqueada) ? recordada : ps[0].id
+  /** "Cristalización, 12 h 5 min de juego": hasta dónde llegó una partida (inicio, Ajustes). */
+  export const descPartida = (s: State) => txt.opciones.enCapa(txt.logros.capas[CAPAS.findLast((c) => c.abierta(s))!.id], txt.duracion(s.tiempoTotal))
 </script>
 
 <script lang="ts">
   // La fila de pestañas por capa, con los íconos de la barra lateral: la usan Logros y Aspectos.
-  import { txt } from '../strings'
   import IconoCapa from './IconoCapa.svelte'
 
   let { pestanas, activa, elegir }: { pestanas: PestanaCapa[]; activa: string; elegir: (id: string) => void } = $props()
@@ -50,12 +52,13 @@
     --c: var(--acento, var(--ambar));
     display: grid; justify-items: center; align-content: center; gap: 0.2rem; flex: 0 1 7rem; min-width: 0; min-height: 3.5rem; padding: 0.25rem 0.125rem;
     border: 0; border-bottom: 2px solid transparent; background: none; color: var(--apagado); font: inherit; font-size: 0.75rem; font-weight: 600;
-    cursor: pointer; transition: color 0.15s;
+    cursor: var(--mano, pointer); transition: color 0.15s;
   }
   .cristalizacion { --c: var(--hielo); }
   .fuego { --c: var(--br-7, #ff8a3d); }
   .secretos { --c: var(--tinta); }
   .vacio { --c: var(--ce-10, #fff1e6); } /* la luz de una estrella de 5.778 K */
+  button:focus-visible { outline-offset: -2px; } /* adentro: la fila recorta lo que sobresale */
   button:hover { color: var(--tenue); }
   button[aria-selected='true'] { color: var(--c); border-bottom-color: var(--c); }
   button :global(svg) { opacity: 0.6; }

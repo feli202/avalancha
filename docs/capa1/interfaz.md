@@ -25,7 +25,7 @@ Cada aparición es una guía de una sola idea al lado de lo nuevo (`txt.guia.ind
 
 ## Inicio
 
-El título sale siempre ("Continuar" con partida), sobre la pila lejos; la economía y el offline esperan. Al tocar Jugar la cámara se acerca y la interfaz aparece en orden. "Mientras no estabas" se muestra después de entrar.
+El título sale siempre ("Continuar" con partida), sobre la pila quieta y lejos; la economía y el offline esperan. Al tocar Jugar la cámara se acerca, cae el primer grano y la interfaz aparece en orden. Debajo de "Continuar", la capa alcanzada y el tiempo jugado; la primera vez, la elección de estadísticas al pie. "Mientras no estabas" se muestra después de entrar: la Energía grande y una fila por cada cosa que creció (`Ausencia.antes` contra `Ausencia.s`).
 
 ## Distribución
 
@@ -40,7 +40,7 @@ Fila: nombre, nivel, efecto, costo, botón. Modo de compra ×1 / ×10 / Máx glo
 
 ## Iconos y paneles
 
-Fila de íconos (foto, logros, estadísticas, ajustes, ayuda) en todas las capas. Paneles a pantalla completa con barra fija y cuerpo que scrollea solo. Ajustes: Juego (notaciones, tasa 15/30/60, Reducir destellos, Reducir movimiento, ahorro de batería, idioma, sonido), Aspecto (paletas, efectos, marcos, fondos, cursor), Partida (exportar/importar, respaldos, instalar), Avisos, Créditos (versión `1.0.0 · fecha · commit`, línea de IA, Discord, itch.io).
+Fila de íconos (foto, logros, estadísticas, ajustes, ayuda) en todas las capas. Paneles a pantalla completa (`Pantalla.svelte`) con barra fija (título, pestañas, cruz) y cuerpo que scrollea solo. Ajustes: Juego (por secciones: General, Sonido, Accesibilidad, Rendimiento, Teclado solo con mouse, Privacidad), Aspecto (paletas, efectos, marcos, fondos, cursor), Partida (guardar, exportar, importar; Respaldos; Ayuda; Borrar), Créditos (versión corta: la completa va en el título del renglón y en el reporte; línea de IA, Discord, itch.io).
 
 Tarjeta de comunidad (`PopComunidad.svelte`, para todos): Discord e itch.io a la hora y a las dos horas de juego activo (pestaña visible, fuera del título), dos veces por partida y nunca más; la cuenta va en el guardado (`avisoComunidad.ts`). No tapa el juego ni toma el foco: abajo al centro en PC, arriba de la hoja en el celular; espera si hay otro cartel, cinemática o cálculo de ausencia; se cierra con un toque (× o un link); con Reducir destellos aparece sin animación.
 

@@ -12,6 +12,8 @@ export const eficienciaFuera = (s: State) => CFG1.fuera_de_linea.eficiencia * bo
 
 export interface Ausencia {
   s: State
+  /** La partida al irse, para mostrar qué creció. */
+  antes: State
   /** Segundos que estuvo fuera (reales, sin tope). */
   fuera: number
   /** Segundos de juego a los que equivalen (con el tope y la eficiencia): lo que se simuló. */
@@ -21,10 +23,6 @@ export interface Ausencia {
   compresiones: number
   /** Estaba dentro de un Defecto: fuera de línea no avanza nada. */
   defecto: boolean
-  /** log10 de granos de cada estrato al irse (para mostrar cuánto crecieron). */
-  estratosAntes: number[]
-  /** Espesor de la Escarcha al irse (logX). */
-  escarchaAntes: number
 }
 
 /** SPEC 8 y SPEC_CAPA1 §12: la ausencia es un empujoncito, nunca la forma de avanzar. Cuenta como mucho `topeHoras`
@@ -60,9 +58,7 @@ export function* fueraDeLineaPasos(s: State, segundos: number, reglas = true, ca
     if ((i + 1) % cada === 0) yield (i + 1) / pasos
   }
   return {
-    s, fuera, segundos: t, energia, defecto,
+    s, antes, fuera, segundos: t, energia, defecto,
     compresiones: s.infinitos === antes.infinitos ? s.compresiones - antes.compresiones : 0,
-    estratosAntes: antes.estratos.s.slice(0, antes.estratos.abiertos),
-    escarchaAntes: antes.escarcha.logX,
   }
 }

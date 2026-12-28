@@ -113,7 +113,7 @@ describe('Escarcha', () => {
     const s = abierta(10)
     const a = fueraDeLinea(s, 3600)
     expect(a.s.escarcha.logX).toBeCloseTo(10 + 3600 * CFG1.fuera_de_linea.eficiencia * crecimientoEscarcha(s), 6)
-    expect(a.escarchaAntes).toBe(10)
+    expect(a.antes.escarcha.logX).toBe(10)
     const p = deserializar(serializar({ estado: a.s, guardadoEn: 0, vistos: {}, record: 0, logros: {} }))
     expect(p.estado.escarcha).toEqual(a.s.escarcha)
   })

@@ -74,7 +74,7 @@ describe('Escarcha eterna', () => {
     const a = fueraDeLinea(s, 3600)
     expect(a.segundos).toBeCloseTo(3600 * 0.1, 6)
     expect((a.s.escarcha.esquirlas - s.escarcha.esquirlas) / (360 * esquirlasPorSegundo(s))).toBeCloseTo(1, 2) // relativo: Esquirlas/s crece un poco en la hora
-    expect(a.escarchaAntes).toBe(s.escarcha.logX)
+    expect(a.antes.escarcha.logX).toBe(s.escarcha.logX)
   })
   it('el automático de las mejoras (hito 3) compra las tres, la más barata primero; Romper la Escarcha ya no existe', () => {
     const s = { ...desde(c, { deshielo: 4 }), escarcha: { ...desde(c).escarcha, esquirlas: 1e12 } }
