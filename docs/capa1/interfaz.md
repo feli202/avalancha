@@ -61,3 +61,5 @@ Tarjeta de comunidad (`PopComunidad.svelte`, para todos): Discord e itch.io a la
 ## Debug (solo `import.meta.env.DEV`)
 
 `Debug.svelte`: velocidad ×1/×10/×50, dar Energía, saltar a la Compresión N, exportar estado. No entra en la build.
+
+Cinemáticas (todas las capas): `rodar` en `juego.svelte.ts` corre el reloj y cobra una sola vez; la primera vez se ven enteras (`vistos.cine_*`) y después se saltan con el botón "Saltar" o Escape (`Cinematica.svelte`, que también pone su sonido). Gesto de los botones y salto del nivel comprado: `gesto.ts`. Los números de la cabecera que cambian de golpe se cuentan hasta el valor nuevo (`Numero.svelte`).

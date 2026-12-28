@@ -235,7 +235,6 @@ import { SKIN_DEFECTO } from '../render/lienzo'
     const brillos = [0, 0, 0, 0]
     let compAntes = juego.s.compresiones
     let infAntes = juego.s.infinitos
-    let cineAntes = false
     let gigantesAntes = juego.s.estrella.criticalidad.n, centroAntes = juego.s.estrella.antiarena.centro
     let cristalesAntes = juego.s.cristales
     let granosAntes = juego.s.granos
@@ -298,11 +297,10 @@ import { SKIN_DEFECTO } from '../render/lienzo'
       compAntes = s.compresiones
       if (rafaga.vencer(ahora)) seguidas = 0
       // SPEC_CAPA1 §11: el primer Infinito es la cinemática (CSS de abajo); los siguientes, los Cristales sobre la pila.
-      if (juego.cinematica && !cineAntes) juego.cinematica === 'infinito' || juego.cinematica === 'fundicion' ? sonido.infinito(1.8, 0.6) : sonido.infinito(2.4, 1)
-      cineAntes = !!juego.cinematica
       // Solo el Infinito a mano: el automático llega cada pocos segundos y su aviso va juntado (avisoAutomatico).
       if (s.infinitos > infAntes && infAntes > 0 && aMano && ajustes.aviso_infinito) {
         sonido.hito('milestone')
+        efecto({ ola: { r: Math.max(pila.radioCss, 48), color: 'var(--hielo)' } })
         efecto({ texto: txt.cristal.ganados(formato(s.cristales.sub(cristalesAntes))) })
       }
       cristalesAntes = s.cristales

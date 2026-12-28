@@ -24,6 +24,7 @@ export const en: typeof es = {
   densidad: 'Density',
   pila: 'The sandpile. Tap it or press Space to drop a handful of grains.',
   pista: 'Tap the pile',
+  saltarCinematica: 'Skip',
   escala: (k: number) => `1 grain = 10${[...String(k)].map((d) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[+d]).join('')} grains`,
   avalancha: (n: number) => `Avalanche ×${n0(n)}`,
   anillo: (n: number, mult: number) => `Ring ${n} · ×${num(mult)}`,

@@ -11,6 +11,7 @@
   import IconoTipo from '../../../ui/IconoTipo.svelte'
   import { ayuda, ayudaItem, ayudaSimple, colorDe as color, efecto, maximo, nombre } from '../../../ui/ayudas.svelte'
   import { formato, hablado } from '../../../ui/formato'
+  import { salta } from '../../../ui/gesto'
   import { hayPanel, juego, nombreAuto, vigia } from '../../../ui/juego.svelte'
   import * as sonido from '../../../ui/sonido'
 
@@ -66,10 +67,12 @@
     return n > 0 ? { n, c: s.energia.sub(t.energia), puede: true } : { n: 1, c: costo(s, id), puede: false }
   }
 
-  function compra(id: ItemId) {
+  function compra(id: ItemId, fila: Element) {
     const s = juego.s
     juego.s = modo === 'x1' || !enTienda ? comprar(s, id) : modo === 'x10' ? comprarN(s, id, DIEZ) : comprarMax(s, id)
     if (juego.s === s) return
+    salta(fila.querySelector('.nv'))
+    salta(fila.querySelector('.muestra'))
     // SPEC 6.7: el acorde del hito ×4 de un color o, si no, la campana de la compra. Solo acá: las compras automáticas no suenan.
     const cada = CFG1.hito_colores.cada
     if (color(id) >= 0 && Math.floor(nivel(juego.s, id) / cada) > Math.floor(nivel(s, id) / cada)) sonido.hito('milestone')
@@ -126,7 +129,7 @@
     {@const ic = iconoDe(id)}
     <li style:--c={i >= 0 ? COLOR_CSS[ALTURA_DE_COLOR[i]] : 'var(--tinta)'} data-guia={id === 'caudal' ? 'tienda' : id} class:agrietado={i >= 0 && colorSinEfecto(juego.ver, i)}
       use:ayuda={() => ayudaItem(juego.s, id)}>
-      <button class="fila" class:puede={o.puede && !tope} class:sola disabled={!o.puede || tope} onclick={() => compra(id)}
+      <button class="fila" class:puede={o.puede && !tope} class:sola disabled={!o.puede || tope} onclick={(e) => compra(id, e.currentTarget)}
         aria-label="{txt.comprar} {nombre(id)} · {tope ? txt.nivelMaximo : hablado(formato(o.c, true))}">
         {#if ic}<span class="muestra icono" style:color={ic.color}><IconoTipo tipo={ic.tipo} centro={ic.centro} /></span>{:else}<span class="muestra" class:caudal={i < 0} aria-hidden="true"></span>{/if}
         <span class="nombre">{nombre(id)} <span class="nv num">{txt.nivel(nivel(juego.ver, id))}</span>{#if !tope && masAlla(juego.ver, id)}<span class="allende" title={txt.masAlla} aria-label={txt.masAlla}>∞</span>{/if}</span>
@@ -189,7 +192,7 @@
   .muestra.icono { width: 1.375rem; height: 1.375rem; margin-block: -0.4rem; background: none; }
   .ico { display: inline-block; width: 0.95rem; height: 0.95rem; margin-right: 0.35rem; vertical-align: -0.15rem; }
   .nombre { grid-area: n; font-size: 1rem; font-weight: 600; }
-  .nv { margin-left: 0.25rem; font-size: 0.8125rem; font-weight: 400; color: var(--tenue); }
+  .nv { display: inline-block; margin-left: 0.25rem; font-size: 0.8125rem; font-weight: 400; color: var(--tenue); }
   .efecto { grid-area: e; font-size: 0.8125rem; color: var(--tenue); }
   /* §8, Vacancia: Violeta se compra pero no suma. La muestra agrietada y su número tachado. */
   .agrietado .muestra { width: 0.75rem; height: 0.75rem; background: linear-gradient(115deg, var(--c) 0 42%, transparent 42% 52%, var(--c) 52%); clip-path: polygon(0 0, 55% 0, 40% 45%, 62% 55%, 45% 100%, 0 100%, 0 0, 100% 0, 100% 100%, 50% 100%, 68% 52%, 46% 44%, 62% 0); opacity: 0.75; }
