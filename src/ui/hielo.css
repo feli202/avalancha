@@ -227,6 +227,20 @@
 .gema.base:not([aria-disabled='true'], :disabled):is(:hover, :focus-visible) { border-color: var(--tinta); background: rgb(232 233 243 / 0.04); color: var(--tinta); }
 .gema.base:is([aria-disabled='true'], :disabled) { color: var(--apagado); background: none; }
 
+/* ---------- Deslizador (todo el juego): una línea de 1 px y un grano ---------- */
+/* Con :where para que cualquier pantalla lo cambie (la Capa 4 tiene el suyo en vacio.css). */
+:where(input[type='range']) { appearance: none; background: linear-gradient(currentColor, currentColor) center / 100% 1px no-repeat; color: var(--apagado); }
+:where(input[type='range'])::-webkit-slider-thumb { appearance: none; width: 0.75rem; height: 0.75rem; border: 0; border-radius: 0; background: var(--tinta); }
+:where(input[type='range'])::-moz-range-thumb { width: 0.75rem; height: 0.75rem; border: 0; border-radius: 0; background: var(--tinta); }
+:where(input[type='range']):focus-visible { outline: 2px solid var(--tinta); outline-offset: -0.5rem; }
+
+/* Casillas y opciones: contorno de 1 px y el centro lleno, sin el tilde del sistema. `--c`: su color. */
+:where(input:is([type='checkbox'], [type='radio'])) { appearance: none; flex: none; box-sizing: border-box; width: 1rem; height: 1rem; padding: 3px; border: 1px solid var(--apagado); background: none; vertical-align: -0.15rem; }
+:where(input[type='radio']) { border-radius: 50%; }
+:where(input:is([type='checkbox'], [type='radio']):checked) { border-color: var(--c, var(--tinta)); background: var(--c, var(--tinta)) content-box; }
+:where(input:is([type='checkbox'], [type='radio']):disabled) { opacity: 0.4; }
+:where(input:is([type='checkbox'], [type='radio'])):focus-visible { outline: 2px solid var(--tinta); outline-offset: 2px; }
+
 /* ---------- Pestañas ---------- */
 .pestanas-hielo {
   display: flex; flex-wrap: wrap; gap: 0 1.75rem; position: relative;

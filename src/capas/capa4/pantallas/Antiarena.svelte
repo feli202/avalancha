@@ -121,7 +121,7 @@
   @media (orientation: portrait) and (max-width: 1100px) {
     .panel { --f: 0.8rem; left: 0.5rem; right: 0.5rem; top: auto; bottom: calc(var(--nav) + 0.5rem); width: auto; gap: 0.5rem; padding: 0.6rem 1rem 0.75rem; font-size: 0.875rem; }
     .actos { padding-bottom: 0.5rem; }
-    .gema { padding: 0.45rem 0.7rem; }
+    .gema { --b: 0.5rem; padding: 0.45rem 0.8rem; }
     small { font-size: 0.8125rem; }
   }
   /* Vertical y bajo (360×640, o un celular con la barra del navegador): */

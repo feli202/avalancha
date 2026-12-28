@@ -46,8 +46,8 @@
   li.sin { opacity: 0.45; }
   .nombre { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--br-8, #ffb27a); }
   .nombre.helado { color: var(--fr-9, #9fe3f5); }
-  small { font-size: 0.6875rem; color: var(--ce-5, #8f7d71); text-align: right; }
-  .par { display: inline-flex; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--ce-3, #4a3a30); }
+  small { font-size: 0.75rem; color: var(--ce-7, #b9a597); text-align: right; }
+  .par { display: inline-flex; box-shadow: inset 0 0 0 1px var(--ce-3, #4a3a30); }
   .par button { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; padding: 0; border: 0; background: none; cursor: pointer; }
   .par button[aria-disabled='true'] { cursor: default; }
   .par svg { width: 0.85rem; height: 1rem; overflow: visible; }

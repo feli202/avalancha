@@ -273,12 +273,12 @@
     .dentro ul { left: 1rem; right: 1rem; bottom: 1rem; display: grid; gap: 0.4rem; }
     .dentro li { width: auto; }
     .dentro ul:has(li:nth-child(4)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .dentro ul:has(li:nth-child(4)) .gema { padding: 0.5rem 0.7rem; gap: 0.1rem 0.4rem; font-size: 0.9375rem; }
+    .dentro ul:has(li:nth-child(4)) .gema { --b: 0.5rem; padding: 0.5rem 0.7rem; gap: 0.1rem 0.4rem; font-size: 0.9375rem; }
     .panel { --f: 0.8rem; left: 0.5rem; right: 0.5rem; top: auto; bottom: calc(var(--nav) + 0.5rem); width: auto; gap: 0.5rem; padding: 0.6rem 1rem 0.75rem; font-size: 0.875rem; }
     thead .tu { font-size: 0.9375rem; }
     .explica { display: none; } /* lo dice la guía */
     .panel ul { grid-template-columns: 1fr 1fr; }
-    .panel li .gema { padding: 0.5rem 0.6rem; gap: 0.1rem 0.25rem; }
+    .panel li .gema { --b: 0.45rem; padding: 0.5rem 0.6rem; gap: 0.1rem 0.25rem; }
     .panel li b { font-size: 0.875rem; white-space: nowrap; letter-spacing: -0.02em; }
     .puerta { gap: 0.4rem; padding-top: 0.5rem; }
     .puerta .gema { padding-block: 0.55rem; }

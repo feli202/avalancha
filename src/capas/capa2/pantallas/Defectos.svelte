@@ -188,9 +188,9 @@
   .plano { stroke: var(--c); stroke-width: 0.7; stroke-dasharray: 3 2; opacity: 0.7; }
   .hecho .atomo, header .atomo { fill: color-mix(in srgb, var(--c) 40%, transparent); stroke: var(--c); }
   .emblema:not(.abierto, .hecho, .actual) .red { opacity: 0.45; }
-  .actual .red { filter: drop-shadow(0 0 0.3rem var(--c)); animation: late 2.4s ease-in-out infinite; }
+  .actual .red { animation: late 2.4s ease-in-out infinite; }
   @keyframes late { 50% { opacity: 0.7; } }
-  :global(.quieto) .actual .red { animation: none; filter: drop-shadow(0 0 0.3rem var(--c)); }
+  :global(.quieto) .actual .red { animation: none; }
   @media (prefers-reduced-motion: reduce) { .actual .red { animation: none; } }
 
   /* Capa 4: la red es una placa de difracción, manchas de luz sin contorno; el defecto, una línea fina de su color. */
@@ -199,7 +199,6 @@
     & .defectos .otro { r: 2.8px; fill: var(--c); }
     & .defectos :is(.hecho, header) .atomo { fill: color-mix(in srgb, var(--c) 62%, var(--c4-tinta)); }
     & .defectos :is(.plano, .hueco) { stroke-width: 0.5; stroke-dasharray: none; opacity: 1; }
-    & .defectos .actual .red { filter: none; }
   }
 
   /* La ficha: placa de hielo de tamaño fijo (no late al cambiar de Defecto). */

@@ -68,7 +68,7 @@
   .moneda + .moneda { border-top: 1px solid color-mix(in srgb, var(--ce-9, #ffdcbe) 7%, transparent); }
   .cano { grid-area: c; position: relative; justify-self: center; width: 4px; margin: 0.4rem 0 0.1rem; overflow: hidden; border-radius: 2px;
     background: var(--ce-1, #241c18); box-shadow: inset 0 0 0 1px var(--ce-2, #3a2e27); }
-  .corre .cano { background: color-mix(in srgb, var(--c) 35%, var(--ce-1, #241c18)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 55%, var(--ce-2, #3a2e27)), 0 0 6px color-mix(in srgb, var(--c) 35%, transparent); }
+  .corre .cano { background: color-mix(in srgb, var(--c) 35%, var(--ce-1, #241c18)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 55%, var(--ce-2, #3a2e27)); }
   .cano i { position: absolute; inset: -40% 0 auto; height: 40%; background: linear-gradient(transparent, color-mix(in srgb, var(--c) 80%, #fff), transparent); opacity: 0; }
   .mueve .corre .cano i { opacity: 0.8; animation: baja 3.2s linear infinite; will-change: transform; }
   @keyframes baja { to { transform: translateY(350%); } }

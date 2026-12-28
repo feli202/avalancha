@@ -101,7 +101,7 @@
   }
   .fundir::before, .fundir::after { content: ''; position: absolute; top: 0; left: 0; height: 1px; pointer-events: none; }
   .fundir::before { right: 0; background: color-mix(in srgb, var(--br-7, #ff8a3d) 18%, transparent); }
-  .fundir::after { width: calc(var(--p) * 100%); background: linear-gradient(90deg, color-mix(in srgb, var(--br-6, #ff5a1f) 50%, transparent), var(--br-8, #ffb067)); box-shadow: 0 0 6px color-mix(in srgb, var(--br-6, #ff6a2a) 70%, transparent); transition: width 0.6s ease-out; }
+  .fundir::after { width: calc(var(--p) * 100%); background: linear-gradient(90deg, color-mix(in srgb, var(--br-6, #ff5a1f) 50%, transparent), var(--br-8, #ffb067)); transition: width 0.6s ease-out; }
   .fundir:disabled { cursor: default; }
   .fundir .nombre { display: flex; align-items: center; gap: 0.45rem; font-size: 1.25rem; font-weight: 600; color: var(--apagado); transition: color 0.6s; }
   .fundir svg { width: 1.125rem; height: 1.125rem; flex: none; overflow: visible; }
@@ -109,8 +109,8 @@
   .vetas { fill: none; stroke: var(--br-7, #ff7a2e); stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; opacity: 0.35; }
   .fundir .meta { font-size: 0.875rem; color: var(--tenue); }
   .fundir .meta b { font-weight: 600; color: var(--tinta); }
-  .fundir.lista .nombre { color: var(--br-7, #ff8a3d); text-shadow: 0 0 0.75rem color-mix(in srgb, var(--br-6, #ff6a2a) 55%, transparent), 0 0 0.25rem var(--fondo); animation: latido 2.4s ease-in-out infinite; }
-  .fundir.lista .carbon { fill: var(--br-7, #ff7a2e); stroke: var(--ce-1, #2a110a); filter: drop-shadow(0 0 4px color-mix(in srgb, var(--br-6, #ff6a2a) 80%, transparent)); }
+  .fundir.lista .nombre { color: var(--br-7, #ff8a3d); animation: latido 2.4s ease-in-out infinite; }
+  .fundir.lista .carbon { fill: var(--br-7, #ff7a2e); stroke: var(--ce-1, #2a110a); }
   .fundir.lista .vetas { stroke: var(--ce-1, #3a1408); opacity: 0.75; }
   .fundir.lista .meta b { color: var(--br-8, #ffb27a); }
   .fundir.lista:is(:hover, :focus-visible) .nombre { color: var(--br-8, #ffb067); }

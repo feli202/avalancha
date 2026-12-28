@@ -284,6 +284,8 @@
   .cruz { position: absolute; top: 0.25rem; right: 0.25rem; width: 2.75rem; height: 2.75rem; display: grid; place-items: center; border: 0; background: none; color: var(--c4-media); cursor: var(--mano, pointer); }
   .cruz svg { width: 0.9rem; height: 0.9rem; fill: none; stroke: currentColor; stroke-width: 1.5; }
 
+  /* Un desglose largo tapaba la mitad de este renglón en el celular. */
+  @media (orientation: portrait) and (max-width: 1100px) { main:has(.ficha dl div:nth-child(9)) footer p { visibility: hidden; } }
   footer { position: absolute; left: 7rem; right: 2rem; bottom: 1.5rem; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2.5rem; }
   .regla svg { display: block; overflow: visible; }
   .regla text { fill: var(--c4-media); font-size: 13px; }

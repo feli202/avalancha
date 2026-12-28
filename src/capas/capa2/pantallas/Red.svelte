@@ -611,7 +611,7 @@
   /* La barra de zoom, como la de la pila: abajo a la derecha, tenue hasta que se usa. */
   .zoom {
     position: absolute; right: 0; bottom: 0; z-index: 1; width: 7rem; height: 2.75rem; margin: 0;
-    accent-color: var(--tinta); cursor: var(--mano, pointer); opacity: 0.45; transition: opacity 0.15s;
+    cursor: var(--mano, pointer); opacity: 0.45; transition: opacity 0.15s;
   }
   .zoom:hover, .zoom:focus-visible { opacity: 1; }
   .camino line { stroke: var(--hielo); stroke-width: 1; stroke-dasharray: 2 6; opacity: 0.22; }
@@ -703,12 +703,11 @@
   .cuadros .lleno[aria-pressed='true'] i { background: var(--c); }
   .cuadros button:not(:disabled):hover i { transform: scale(1.3); }
   .cuadros button:focus-visible { outline: 2px solid var(--hielo); outline-offset: -2px; }
-  /* Capa 3: el quinto cuadro, una llama después de Violeta: apagada es un contorno de brasa; encendida, llena y con brillo. */
+  /* Capa 3: el quinto cuadro, una llama después de Violeta: apagada es un contorno de brasa; encendida, llena. */
   .cuadros .llama svg { width: 0.7rem; height: 0.8rem; margin-left: 0.2rem; overflow: visible; transition: transform 0.15s; }
   .cuadros .llama path { fill: color-mix(in srgb, var(--br-7, #ff8a3d) 12%, transparent); stroke: color-mix(in srgb, var(--br-7, #ff965a) 70%, transparent); stroke-width: 0.9; stroke-linejoin: round; }
   .cuadros .llama[aria-pressed='true'] path { fill: color-mix(in srgb, var(--br-7, #ff8a3d) 45%, transparent); stroke: var(--br-8, #ffb27a); }
   .cuadros .llama.lleno path { fill: var(--br-7, #ff8a3d); stroke: var(--ce-9, #ffe0a8); }
-  .cuadros .llama.lleno svg { filter: drop-shadow(0 0 3px color-mix(in srgb, var(--br-6, #ff6e28) 80%, transparent)); }
   .cuadros .llama:not(:disabled):hover svg { transform: scale(1.25); }
   h2.fuego { color: var(--br-8, #ffb27a); }
   /* Pulido fase 7: el quinto cuadro partido en llama / cristal (bifurcaciones). El lado elegido, lleno; el otro, contorno. */
@@ -719,7 +718,6 @@
   .cuadros .cristal svg { width: 0.7rem; height: 0.8rem; overflow: visible; transition: transform 0.15s; }
   .cuadros .cristal path { fill: none; stroke: color-mix(in srgb, var(--fr-9, #9fe3f5) 70%, transparent); stroke-width: 0.9; stroke-linejoin: round; }
   .cuadros .cristal.lleno path { fill: var(--fr-9, #9fe3f5); stroke: var(--fr-10, #e8fbff); }
-  .cuadros .cristal.lleno svg { filter: drop-shadow(0 0 3px color-mix(in srgb, var(--fr-8, #78d2f5) 80%, transparent)); }
   .cuadros .cristal[aria-disabled='true'] path { stroke: color-mix(in srgb, var(--fr-9, #9fe3f5) 30%, transparent); stroke-dasharray: 1.5 1.5; }
   .cuadros .cristal:not([aria-disabled='true']):hover svg { transform: scale(1.25); }
   h2.helado, .helado b, .estado.helado { color: var(--fr-9, #9fe3f5); }
@@ -772,7 +770,7 @@
   }
   .hace b, .sig b { font-weight: 600; color: var(--escarcha); }
   .fresco { animation: fresco 0.6s ease-out; }
-  @keyframes fresco { from { color: var(--escarcha); text-shadow: 0 0 0.6rem var(--hielo); } }
+  @keyframes fresco { from { color: var(--hielo); } }
   /* Celulares bajos: el siguiente nivel se ve al comprar; la red no puede quedar diminuta. */
   @media (max-width: 760px) and (max-height: 740px) {
     .sig { display: none; }

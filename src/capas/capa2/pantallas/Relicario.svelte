@@ -206,7 +206,7 @@
       </div>
     {:else if deFuego}
       <small class="ayuda fuego">{r.fuego}</small>
-    {:else if sinLugar}
+    {:else if sinLugar && !rel.espera.length}
       <small class="ayuda aviso" role="status">{r.lleno}</small>
     {:else}
       <small class="ayuda">{r.comoEngarzar}</small>
@@ -345,7 +345,7 @@
   .pieza.lista::after { box-shadow: inset 0 0 0 2px var(--c), inset 0 1px 0 rgb(255 255 255 / 0.6); animation: lista 2.6s ease-in-out infinite; }
   @keyframes lista { 50% { opacity: 0.55; } }
   .pieza.mas { filter: saturate(1.3) brightness(1.15); }
-  .vuelta { position: absolute; z-index: 1; left: 8%; bottom: 6%; font-style: normal; font-size: 0.6875rem; font-weight: 700; color: var(--escarcha); text-shadow: 0 0 0.3rem var(--c); }
+  .vuelta { position: absolute; z-index: 1; left: 8%; bottom: 6%; font-style: normal; font-size: 0.6875rem; font-weight: 700; color: var(--escarcha); text-shadow: 0 0 0.15rem #000, 0 0 0.3rem #000; }
 
   .vuelo {
     position: fixed; z-index: 30; aspect-ratio: 1; pointer-events: none; background: var(--c);

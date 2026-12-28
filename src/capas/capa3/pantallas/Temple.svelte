@@ -62,7 +62,7 @@
         <span class="valle" style:--p={pos(f.valle)} aria-hidden="true"></span>
       </div>
       <!-- El Temple, los ciclos y el próximo umbral están en la sección Temple del Motor (MotorTemple.svelte). -->
-      <p class="num"><span class="eq">{tt.eq(k(teq))}</span> · <span class="nota">
+      <p class="num"><span class="eq">{tt.eq(k(teq))}</span><span class="nota"> · 
         {#if !puede}{tt.sinEscarcha(txt.fuego.nombres.frio)}
         {:else if f.alto}{tt.cierra(n2(PT.bajo), n2(templeCiclo(f.pico, PT.bajo * teq, ecoTempleX(s))))}
         {:else}{tt.abre(n2(PT.alto))}{/if}
@@ -85,8 +85,8 @@
     transition: background-color 0.2s, color 0.2s, box-shadow 0.2s;
   }
   .modos button + button { border-left: 1px solid color-mix(in srgb, var(--ce-9, #ffdcbe) 18%, transparent); }
-  .modos .cal[aria-checked='true'] { color: var(--ce-10, #fff3e6); background: linear-gradient(var(--br-4, #a8380f), var(--br-2, #5c1a07)); box-shadow: inset 0 0 0 1px var(--brasa), 0 0 14px color-mix(in srgb, var(--br-6, #ff6a2a) 35%, transparent); }
-  .modos .enf[aria-checked='true'] { color: var(--fr-1, #062033); background: linear-gradient(var(--fr-9, #d8f4ff), var(--fr-8, #7cc8ec)); box-shadow: inset 0 0 0 1px var(--fr-10, #e8f9ff), 0 0 14px color-mix(in srgb, var(--fr-8, #8cd2ff) 40%, transparent); }
+  .modos .cal[aria-checked='true'] { color: var(--ce-10, #fff3e6); background: linear-gradient(var(--br-4, #a8380f), var(--br-2, #5c1a07)); box-shadow: inset 0 0 0 1px var(--brasa); }
+  .modos .enf[aria-checked='true'] { color: var(--fr-1, #062033); background: linear-gradient(var(--fr-9, #d8f4ff), var(--fr-8, #7cc8ec)); box-shadow: inset 0 0 0 1px var(--fr-10, #e8f9ff); }
   .modos button:disabled { opacity: 0.45; cursor: not-allowed; }
   .modos button:focus-visible { outline: 2px solid var(--ce-9, #ffd9b0); outline-offset: -3px; }
 
@@ -97,9 +97,9 @@
   .barra { position: relative; height: 0.5rem; margin: 0.45rem 0; background: rgb(255 255 255 / 0.07); }
   .lleno {
     position: absolute; inset: 0 auto 0 0; width: calc(var(--p) * 100%); min-width: 2px;
-    background: linear-gradient(to right, var(--br-2, #6e1206), var(--br-6, #ff5a1f) 60%, var(--br-9, #ffd08a)); box-shadow: 0 0 6px var(--br-6, #ff5a1f); transition: width 0.3s linear;
+    background: linear-gradient(to right, var(--br-2, #6e1206), var(--br-6, #ff5a1f) 60%, var(--br-9, #ffd08a)); transition: width 0.3s linear;
   }
-  .frio .lleno { background: linear-gradient(to right, var(--fr-4, #1e5a7a), var(--fr-8, #7cc8ec) 60%, var(--fr-10, #e8f9ff)); box-shadow: 0 0 6px var(--fr-8, #7cc8ec); }
+  .frio .lleno { background: linear-gradient(to right, var(--fr-4, #1e5a7a), var(--fr-8, #7cc8ec) 60%, var(--fr-10, #e8f9ff)); }
   .marca, .umbral { position: absolute; top: -0.2rem; bottom: -0.2rem; left: calc(var(--p) * 100%); width: 1px; background: color-mix(in srgb, var(--ce-10, #fff0e1) 55%, transparent); }
   .umbral { background: none; border-left: 1px dashed var(--frio); }
   .pico, .valle { position: absolute; left: calc(var(--p) * 100%); width: 0; height: 0; border: 0.3rem solid transparent; translate: -50% 0; transition: left 0.3s linear; }

@@ -219,21 +219,29 @@
     display: flex; align-items: flex-end;
     color: var(--apagado); font: inherit; font-size: 0.75rem; cursor: var(--mano, pointer); text-shadow: inherit;
   }
-  .auto::before { content: ''; display: inline-block; width: 0.375rem; height: 0.375rem; margin-right: 0.375rem;
-    border: 1px solid currentColor; border-radius: 50%; vertical-align: 0.0625rem; }
+  .auto::before { content: ''; display: inline-block; width: 0.375rem; height: 0.375rem; margin: 0 0.375rem 0.3rem 0;
+    border: 1px solid currentColor; border-radius: 50%; }
   .auto[aria-checked='true'] { color: var(--c); }
   li:has(.auto) .efecto { padding-right: 3.5rem; }
   li:has(.auto) .fila { min-height: 4.75rem; }
   .auto[aria-checked='true']::before { background: currentColor; }
+  /* Ventana baja con mouse: con las cinco filas en auto, Comprimir quedaba cortado contra Fundir. */
+  @media (max-height: 800px) and (pointer: fine) {
+    li:has(.auto) .fila { min-height: 3.75rem; }
+    .auto { min-height: 2rem; }
+  }
 
   .todo {
-    display: flex; align-items: baseline; justify-content: space-between; width: 100%; min-height: 2.75rem; padding: 0;
+    display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 2.75rem; padding: 0;
     border: 0; background: none; color: var(--tenue); font: inherit; font-size: 0.875rem; text-shadow: inherit; cursor: var(--mano, pointer);
     transition: color 0.15s;
   }
   .todo:hover { color: var(--tinta); }
   kbd { font: inherit; font-size: 0.8125rem; color: var(--apagado); }
+  @media (pointer: coarse) { kbd { display: none; } } /* sin teclado, la M no dice nada */
 
+  /* 360×640 con la hoja baja y Fundir abajo: x1 / x10 / Máx dejaban la lista sin una sola fila a la vista; vuelven al subir la hoja. */
+  @media (orientation: portrait) and (max-width: 1100px) and (max-height: 720px) { :global(.der.con-fundir:not(.alta)) .pestanas + .cabeza { display: none; } }
   @media (orientation: portrait) and (max-width: 1100px) { .cabeza { padding-right: 0; } } /* en móvil Ajustes queda arriba de la pantalla */
   @keyframes entrar { from { opacity: 0; transform: translateY(6px); } }
   :global(.quieto) li { animation-name: fundido; }

@@ -50,7 +50,7 @@
   li { position: relative; display: flex; flex-direction: column; align-items: center; gap: 0.2rem; text-align: center; text-shadow: 0 0 0.5rem #000, 0 0 0.2rem #000; }
   .brasa { display: grid; place-items: center; }
   .brasa :global(svg) { width: 3.25rem; height: 3.25rem; overflow: visible; filter: grayscale(1) brightness(0.38); }
-  li.si .brasa :global(svg) { filter: drop-shadow(0 0 0.35rem var(--br-7, #ff7a2e)) drop-shadow(0 0 0.9rem color-mix(in srgb, var(--br-6, #ff5a1f) 55%, transparent)) brightness(1.15); }
+  li.si .brasa :global(svg) { filter: drop-shadow(0 0 0.35rem var(--br-7, #ff7a2e)) brightness(1.15); }
   .quieto li.si .brasa :global(svg) { filter: drop-shadow(0 0 0.2rem color-mix(in srgb, var(--br-7, #ff7a2e) 60%, transparent)); }
   h3 { margin: 0; font-size: 0.9375rem; font-weight: 600; line-height: 1.2; color: var(--ce-6, #a2948c); }
   li.si h3 { color: var(--br-8, #ffb067); }
