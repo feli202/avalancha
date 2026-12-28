@@ -1,5 +1,6 @@
 <script lang="ts">
   // Lo común a todas las cinemáticas (cada pantalla dibuja la suya): su sonido y, si ya se vio, el botón de saltarla (también Escape).
+  import { untrack } from 'svelte'
   import { txt } from '../strings'
   import { CORTA_MS, juego, saltarCinematica } from './juego.svelte'
   import * as sonido from './sonido'
@@ -10,7 +11,8 @@
   }
   $effect(() => {
     const t = TIEMPOS[juego.cinematica]
-    if (t) juego.cineMs === CORTA_MS ? sonido.infinito(0.4, 0.05) : sonido.infinito(...t)
+    // untrack: mover un volumen en el medio no la hace sonar de nuevo.
+    if (t) untrack(() => (juego.cineMs === CORTA_MS ? sonido.infinito(0.4, 0.05) : sonido.infinito(...t)))
   })
   const saltar = () => saltarCinematica() && sonido.callar()
 </script>

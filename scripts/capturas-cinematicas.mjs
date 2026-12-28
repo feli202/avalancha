@@ -56,7 +56,7 @@ try {
   // La Fundición: ya hizo alguna, se puede saltar.
   await p.evaluate(() => { const D = J.s.energia.constructor, i = nuevo(); J.s = { ...i, infinitos: 30, compresiones: 9, granos: 6e4, energia: D.pow10(200), cristales: D.pow10(309), cristalesTotales: D.pow10(309), fuego: { ...i.fuego, fundiciones: 3, brasas: 40, brasasTotales: 90 } } })
   await espera(900); await p.evaluate(() => M.fundirYa())
-  await espera(1700); await foto('fundicion-1'); await espera(900); await foto('fundicion-2'); await espera(1600); await foto('fundicion-3')
+  await espera(1200); await foto('fundicion-1'); await espera(500); await foto('fundicion-2')
   ok('la Fundición corre', (await cuentas()).cine === 'fundicion')
   await saltar.click(); await espera(150); let q = await cuentas(); ok(`saltarla funde una vez (${JSON.stringify(q)})`, q.cine === '' && q.f === 4)
   await espera(500); await foto('fundicion-despues'); await espera(2500); ok('y no vuelve a fundir', (await cuentas()).f === 4); ok('el botón se fue', (await saltar.count()) === 0)

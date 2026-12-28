@@ -2,6 +2,7 @@
   // Capa 4 (beta): el Hierro (docs/capa4/supernova.md). Con `cine`, la cinemática: el Núcleo se apaga, la estrella se cae hacia adentro, un
   // segundo de nada, una sola explosión blanca, los 26 elementos despedidos con su espectro y el agujero negro; al final, corte a negro.
   // Con "Reducir destellos" es un fundido, sin blanco y con todo quieto. Sin `cine`, el agujero solo: el fondo de la pantalla del final.
+  import { untrack } from 'svelte'
   import { CFG3, ELEMENTOS, tNucleo } from '../../../core'
   import { txt } from '../../../strings'
   import { ajustes, quieto } from '../../../ui/ajustes.svelte'
@@ -45,7 +46,7 @@
     return { sim, x: Math.cos(g) * r, y: Math.sin(g) * r }
   })
   const placa = (sim: string) => lienzo((c, w, h, dpr) => dibujarEspectro(c, LINEAS[sim], w, h, dpr))
-  $effect(() => { if (cine && !calma) sonido.supernova(cae, estalla - cae) })
+  $effect(() => { if (cine && !calma) untrack(() => sonido.supernova(cae, estalla - cae)) })
 </script>
 
 {#if cine}
