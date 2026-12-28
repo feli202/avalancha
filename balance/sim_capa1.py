@@ -134,7 +134,8 @@ def play(check_every=15.0, use_auto=True, tmax=30 * 3600, timeline=False, cada_c
             for clave, ok in ((f'anillo {st.rings()}', st.rings() in (1, lg['anillo'], lg['anillo_medio'])),
                               ('logro: los cuatro colores', min(st.Lc) >= 1), ('logro: primer hito x4', max(st.Lc) >= CFG['hito_colores']['cada']),
                               ('logro: hasta el borde (pila llena)', st.G >= PILA_LLENA),
-                              ('aparece la barra de Compresion', st.max_ever >= CFG['revelado']['compresion_log10'])):
+                              ('aparece la barra de Compresion', st.max_ever >= CFG['revelado']['compresion_log10']),
+                              *((f'aparece: {k}', t >= m * 60) for k, m in CFG['revelado']['minutos'].items())):
                 if ok and clave not in seen: seen.add(clave); log(clave)
         antes = set(st.tiene) if timeline else None
         if st.logros(comps_t) and timeline:

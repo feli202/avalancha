@@ -2,14 +2,14 @@
   const MARGEN = 12 // px entre el texto y lo que señala, y contra el borde de la ventana
 
   /** Ubica `nodo` al lado de `r`: a la izquierda si `r` está en la mitad derecha; en pantallas angostas, arriba o abajo.
-   * También la usa la ficha de los sectores cerrados del Motor. */
-  export function ubicar(nodo: HTMLElement, r: DOMRect) {
+   * También la usa la ficha de los sectores cerrados del Motor. `abajo`: en angostas, abajo si entra (lo nuevo es lo último de la lista). */
+  export function ubicar(nodo: HTMLElement, r: DOMRect, abajo = false) {
     const W = innerWidth, H = innerHeight, w = nodo.offsetWidth, h = nodo.offsetHeight
     let x: number, y: number
     if (W < 768) {
       x = r.left + r.width / 2 - w / 2
       y = r.top - h - MARGEN
-      if (y < MARGEN) y = r.bottom + MARGEN
+      if (y < MARGEN || (abajo && r.bottom + h + 2 * MARGEN < H)) y = r.bottom + MARGEN
     } else {
       x = r.left + r.width / 2 > W / 2 ? r.left - w - MARGEN * 2 : r.right + MARGEN * 2
       y = r.top + r.height / 2 - h / 2
@@ -88,7 +88,7 @@
       if (el !== objetivo) { objetivo = el; el.scrollIntoView({ block: 'nearest' }) }
       const c = getComputedStyle(el).getPropertyValue('--c').trim() || (esGuiaCapa3(k) ? '#ff8a3d' : esGuiaCapa2(k) ? 'var(--hielo)' : 'var(--tinta)')
       anillo = { x: r.left, y: r.top, w: r.width, h: r.height, c }
-      if (rotulo) ubicar(rotulo, r)
+      if (rotulo) ubicar(rotulo, r, true)
     })
     const plazo = setTimeout(cerrar, esGuiaCapa3(k) ? DURA_C3 : DURA)
     // Un clic en el texto o en lo señalado lo cierra; un clic en la pila (puñados) no.
@@ -155,7 +155,7 @@
   .anillo.quieto { animation: fundido 0.4s ease-out; }
   .rotulo {
     max-width: min(17rem, calc(100vw - 1.5rem)); padding: 0.375rem 0.75rem; border: 0; border-left: 2px solid var(--c);
-    background: rgb(7 8 15 / 0.82); color: var(--tinta); font: inherit; font-size: 0.875rem; line-height: 1.4;
+    background: rgb(7 8 15 / 0.96); color: var(--tinta); font: inherit; font-size: 0.875rem; line-height: 1.4;
     text-align: left; text-wrap: pretty; cursor: var(--mano, pointer); animation: fundido 0.4s ease-out;
   }
   /* Capa 3: una tarjeta de basalto con brasa; abajo, a dónde lleva. */

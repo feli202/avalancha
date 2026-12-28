@@ -21,7 +21,6 @@
   import Titulo from './Titulo.svelte'
   import { formato, formatoMult, hablado } from './formato'
   import { calorArena } from './conexiones'
-  import { fade } from 'svelte/transition'
   import AvisoVersion from './AvisoVersion.svelte'
   import Instalar from './Instalar.svelte'
   import PopComunidad from './PopComunidad.svelte'
@@ -29,7 +28,7 @@
   import TraerPartida from './TraerPartida.svelte'
   import Palabra from './Palabra.svelte'
   import Fundicion from '../capas/capa3/pantallas/Fundicion.svelte'
-  import { abandonarDefectoYa, caminoCapa3, caminoInfinito, comprimirYa, hayCartel, hayPanel, infinitoYa, invitaTocar, juego, ponerZoomT, progresoCompresion, zoomT } from './juego.svelte'
+  import { abandonarDefectoYa, caminoCapa3, caminoInfinito, comprimirYa, hayCartel, hayPanel, infinitoYa, juego, ponerZoomT, progresoCompresion, zoomT } from './juego.svelte'
   import { PX_MAX } from '../capas/capa1/render/pilaVisual'
   import { crearRefresco } from './limite'
   import { foto, guardarImagen } from './foto.svelte'
@@ -123,14 +122,14 @@
 <!-- inert con un panel encima: el foco y los clics quedan en el panel. -->
 <div class="juego" style:--izq-alto="{izqAlto}px" class:con-capas={conCapas} class:en-titulo={juego.titulo} class:entrando class:quieto={quieto()} class:lista class:fin class:alejado={juego.panel !== null} class:tapada={juego.capa !== 'arena'} inert={hayPanel()}>
   <Pila />
-  {#if v.compresion && !infinitoRoto(s)}
+  {#if v.camino && !infinitoRoto(s)}
     <!-- Camino al Infinito: log10(Energía) / log10(Infinito), con una marca en cada umbral de Compresión. Se va al romperlo. -->
     {@const c = caminoInfinito(s)}
-    <div class="camino aparece" role="meter" aria-valuemin={0} aria-valuemax={1} aria-valuenow={c.p} aria-label={txt.caminoInfinito(`${formato(s.energia)} / 1e308`)} style:--p={c.p}>
+    <div class="camino aparece" data-guia="camino" role="meter" aria-valuemin={0} aria-valuemax={1} aria-valuenow={c.p} aria-label={txt.caminoInfinito(`${formato(s.energia)} / 1e308`)} style:--p={c.p}>
       {#each c.marcas as m}<i class:pasada={c.p >= m} style:--m={m}></i>{/each}
       <span aria-hidden="true">∞</span>
     </div>
-  {:else if v.compresion}
+  {:else if v.compresion && infinitoRoto(s)}
     <!-- Hacia la Capa 3: en el lugar del camino, un carámbano que crece hacia abajo con log10(Cristales totales) / 308.
          En el último décimo la punta toma un resplandor de brasa (lo que hay debajo del hielo). -->
     {@const p = caminoCapa3(s)}
@@ -186,8 +185,6 @@
 
   {#if juego.sinGuardar}<p class="sin-guardar" role="alert">{txt.sinGuardar}</p>{/if}
 
-  {#if invitaTocar()}<p class="pista" out:fade={{ duration: 300 }}>{txt.pista}</p>{/if}
-
   {#if v.derrumbes}
     <footer class="sismo aparece">
       <div class="tocable" use:ayuda={() => ayudaSimple(txt.sismografo, txt.guia.que.sismografo)}><Sismografo /></div>
@@ -200,10 +197,10 @@
   {/if}
 
   <!-- Con la hoja de la tienda subida (celular) el zoom se va: quedaba encima de la hoja y se tocaba sin querer. -->
-  {#if v.tienda && !fin && !alta}
+  {#if v.zoom && !fin && !alta}
     <!-- Zoom de la pila: de la pila entera (izquierda, encuadre automático) al tamaño del primer grano. -->
     <input
-      class="zoom aparece" type="range" min="0" max="1" step="0.01" value={zoomT()} disabled={juego.zoomMin >= PX_MAX}
+      class="zoom aparece" data-guia="zoom" type="range" min="0" max="1" step="0.01" value={zoomT()} disabled={juego.zoomMin >= PX_MAX}
       aria-label={txt.zoom.nombre} title={txt.zoom.pista}
       oninput={(e) => ponerZoomT(+e.currentTarget.value)} ondblclick={() => (juego.zoom = 0)}
     />
@@ -289,28 +286,32 @@
      Arena. Llevan .juego por las variables de margen y las mismas entradas y salidas. -->
 <div class="juego iconos" class:en-titulo={juego.titulo} class:entrando class:fin class:alejado={juego.panel !== null} inert={hayCartel()}>
   <div class="ajustes">
-    {#if v.tienda}
-    <button class="icono" aria-label={txt.menu.guardarImagen} title={txt.menu.guardarImagen} aria-keyshortcuts="P" onclick={guardarImagen}>
+    {#if v.foto}
+    <button class="icono aparece" data-guia="foto" aria-label={txt.menu.guardarImagen} title={txt.menu.guardarImagen} aria-keyshortcuts="P" onclick={guardarImagen}>
       <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
         <path d="M1.5 6a1.5 1.5 0 0 1 1.5-1.5h2.2L6.7 2.5h4.6l1.5 2H15A1.5 1.5 0 0 1 16.5 6v8a1.5 1.5 0 0 1-1.5 1.5H3A1.5 1.5 0 0 1 1.5 14z" /><circle cx="9" cy="9.75" r="3" />
       </svg>
     </button>
-    <button class="icono" aria-label={txt.menu.logros} aria-haspopup="dialog" aria-keyshortcuts="L" onclick={() => (juego.panel = 'logros')}>
+    {/if}
+    {#if v.logros}
+    <button class="icono aparece" aria-label={txt.menu.logros} aria-haspopup="dialog" aria-keyshortcuts="L" onclick={() => (juego.panel = 'logros')}>
       <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
         <path d="M5 2.5h8v4a4 4 0 0 1-8 0zM9 10.5v3M6 15.5h6M5 4H2.5a2.5 2.5 0 0 0 2.6 3M13 4h2.5a2.5 2.5 0 0 1-2.6 3" />
       </svg>
     </button>
-    <button class="icono" aria-label={txt.menu.estadisticas} aria-haspopup="dialog" aria-keyshortcuts="E" onclick={() => (juego.panel = 'estadisticas')}>
+    {/if}
+    {#if v.estadisticas}
+    <button class="icono aparece" data-guia="estadisticas" aria-label={txt.menu.estadisticas} aria-haspopup="dialog" aria-keyshortcuts="E" onclick={() => (juego.panel = 'estadisticas')}>
       <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 15.5V9M7 15.5V3M11 15.5V7M15 15.5v-4M1.5 15.5h15" /></svg>
     </button>
     {/if}
-    <button class="icono" aria-label={txt.menu.abrir} aria-haspopup="dialog" aria-keyshortcuts="A" onclick={() => (juego.panel = 'ajustes')}>
+    <button class="icono" data-guia="aspecto" aria-label={txt.menu.abrir} aria-haspopup="dialog" aria-keyshortcuts="A" onclick={() => (juego.panel = 'ajustes')}>
       <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
         <path d="M2 5h8M14 5h2M2 13h2M8 13h8" /><circle cx="12" cy="5" r="2" /><circle cx="6" cy="13" r="2" />
       </svg>
     </button>
-    {#if v.tienda}
-    <button class="icono" aria-label={txt.menu.ayuda} aria-haspopup="dialog" aria-keyshortcuts="H" onclick={() => (juego.panel = 'ayuda')}>
+    {#if v.ayuda}
+    <button class="icono aparece" data-guia="ayuda" aria-label={txt.menu.ayuda} aria-haspopup="dialog" aria-keyshortcuts="H" onclick={() => (juego.panel = 'ayuda')}>
       <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
         <circle cx="9" cy="9" r="7.5" /><path d="M6.9 6.9a2.2 2.2 0 1 1 3 2.05c-.55.22-.9.7-.9 1.3v.5" /><circle class="lleno" cx="9" cy="13" r="0.4" />
       </svg>
@@ -344,14 +345,13 @@
   @media (orientation: landscape) and (max-width: 900px) { .juego { --col: 12.5rem; --margen: 1rem; font-size: 0.875rem; } }
 
   /* I5: en el título solo está la pila; al entrar, la interfaz aparece en orden mientras la cámara se acerca (Pila.svelte). */
-  .en-titulo :is(.izq, .ajustes, .sismo, .der, .pista, .aviso, .zoom, .camino, .carambano) { visibility: hidden; }
+  .en-titulo :is(.izq, .ajustes, .sismo, .der, .aviso, .zoom, .camino, .carambano) { visibility: hidden; }
   .entrando .izq { animation: aparecer 0.8s 0.9s ease-out backwards; }
   .entrando .sismo { animation: aparecer 0.8s 1.3s ease-out backwards; }
-  .entrando .pista { animation: aparecer 0.8s 1.5s ease-out backwards, latir 2.4s 2.3s ease-in-out infinite; }
   .entrando .der { animation: fundido 0.8s 1.7s ease-out backwards; }
   .entrando :is(.ajustes, .zoom) { animation: fundido 0.8s 2.1s ease-out backwards; }
 
-  .izq, .sismo, .der, .aviso, .pista, .sin-guardar { text-shadow: 0 0 0.75rem var(--fondo), 0 0 0.25rem var(--fondo); }
+  .izq, .sismo, .der, .aviso, .sin-guardar { text-shadow: 0 0 0.75rem var(--fondo), 0 0 0.25rem var(--fondo); }
   b { font-weight: 600; color: var(--tinta); }
   .ambar { color: var(--acento, var(--ambar)); }
   /* La primera avalancha: el número salta y se enciende. */
@@ -436,10 +436,6 @@
   .sin-guardar {
     position: fixed; left: 50%; bottom: var(--margen); translate: -50% 0; z-index: 3; width: max-content;
     max-width: min(28rem, calc(100% - 2 * var(--col) - 4 * var(--margen))); margin: 0; font-size: 0.9375rem; color: var(--coral); text-align: center;
-  }
-  .pista {
-    position: fixed; left: 0; right: 0; top: calc(50% + 4.5rem); margin: 0; text-align: center;
-    font-size: 1.1rem; color: var(--tenue); pointer-events: none; animation: latir 2.4s ease-in-out infinite;
   }
 
   .sismo { position: fixed; left: calc(var(--margen) + var(--barra, 0px)); bottom: var(--margen); width: var(--col); pointer-events: none; }
@@ -531,10 +527,8 @@
   .aparece { animation: aparecer 0.6s ease-out; }
   .der.aparece { animation-name: fundido; } /* sin transform: en móvil la hoja usa el suyo */
   @keyframes fundido { from { opacity: 0; } }
-  :global(.quieto) .pista { animation: none; }
   @keyframes aparecer { from { opacity: 0; transform: translateY(4px); } }
   @keyframes aviso { 0% { opacity: 0; } 8%, 80% { opacity: 1; } 100% { opacity: 0; } }
-  @keyframes latir { 50% { opacity: 0.45; } }
 
   /* Solo en vertical: una ventana apaisada y chica (el reproductor de itch.io, 640×360, o un celular acostado) usa el diseño de escritorio. */
   /* Móvil (vertical): pila arriba centrada, Energía arriba, tienda como hoja inferior deslizable. */
@@ -549,7 +543,6 @@
     .energia { font-size: 2.25rem; margin-bottom: 0.25rem; }
     .linea { font-size: 0.875rem; line-height: 1.4; }
     .aviso { top: auto; bottom: calc(45dvh + 4rem); max-width: calc(100% - 2rem); font-size: 0.8125rem; }
-    .pista { top: calc(50% - 2rem); }
     .nota-reliquia { width: calc(100% - 2rem); bottom: calc(45dvh + 0.5rem); }
     .sin-guardar { bottom: auto; top: calc(var(--margen) + 5.5rem); max-width: calc(100% - 2rem); font-size: 0.8125rem; }
     .sismo {

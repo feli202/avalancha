@@ -27,8 +27,11 @@ export interface Config1 {
   autocompradores: Record<string, number>
   /** Bloque 10: intervalo base (y mínimo) de los autocompradores, en s. */
   automatizacion: { intervalo_s: number }
-  /** SPEC 5: Energía máxima a la que aparece cada parte de la interfaz. */
-  revelado: { tienda: number; ambar: number; compresion_log10: number }
+  /** SPEC 5: cuándo aparece cada parte de la interfaz (Energía máxima; `minutos`, de juego). */
+  revelado: {
+    tienda: number; ambar: number; ambar_solo: number; compresion_log10: number
+    primer_toque_s: number; uno_cada_s: number; minutos: Record<string, number>
+  }
   punado: { granos: number; max_por_segundo: number }
   fuera_de_linea: { paso_s: number; max_pasos: number; tope_horas: number; eficiencia: number }
   /** SPEC 7: umbrales de los logros (sin efecto en el balance). */
