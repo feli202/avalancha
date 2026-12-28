@@ -17,6 +17,7 @@
   import Relicario from '../capas/capa2/pantallas/Relicario.svelte'
   import Automatizacion from './Automatizacion.svelte'
   import { GRIETAS } from './grietas'
+  import { enPantalla } from './pico.svelte'
   import { filasResumen, imagenResumen } from './resumen'
   import { entregar } from './foto.svelte'
   import Comunidad from './Comunidad.svelte'
@@ -102,7 +103,7 @@
         <dl class="contadores num">
           <div class="principal" data-guia="c2_cristales">{@render cristal('emblema')}<div><dt>{txt.cristal.cristales}</dt><dd class="cristales" use:ayuda={() => ayudaNumero(juego.s, 'cristales')}>{formato(s.cristales)}</dd>{#if hitoCristales(s) || horizonteX(s) > 0}<small class="porSeg" title={txt.cristal.porSegundoQue}>{txt.cristal.porSegundo(formato(cristalesPorSegundo(s)))}</small>{/if}</div></div>
           <div use:ayuda={() => ayudaNumero(juego.s, 'cristales_totales')}><dt>{txt.cristal.totales}</dt><dd>{formato(s.cristalesTotales)}</dd></div>
-          <div use:ayuda={ayudaEnergia}><dt>{txt.energia} · {txt.capas.arena}</dt><dd>{formato(s.energia)}</dd></div>
+          <div use:ayuda={ayudaEnergia}><dt>{txt.energia} · {txt.capas.arena}</dt><dd>{formato(enPantalla.energia)}</dd></div>
           {#if s.escarcha.abierta}<div class="esquirlas" use:ayuda={() => ayudaNumero(juego.s, 'esquirlas')}><dt>{txt.cristal.esquirlas}</dt><dd>{formato(s.escarcha.esquirlas)}</dd></div>{/if}
         </dl>
         {#if juego.vistos.cristales}

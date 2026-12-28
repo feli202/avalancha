@@ -2,11 +2,12 @@
   // Pantalla de Estadísticas (Pantalla.svelte): Producción (el desglose de la Energía/s), Corridas, Avalanchas y General.
   // Todos los gráficos son SVG o divs dibujados acá, con la paleta del juego.
   import Decimal from 'break_infinity.js'
-  import { CFG1, produccion } from '../core'
+  import { CFG1 } from '../core'
   import { txt } from '../strings'
   import { FUENTES_V, desglose, desgloseV } from './desglose'
   import { exponente, formato, formatoMult } from './formato'
   import { historial, juego } from './juego.svelte'
+  import { enPantalla } from './pico.svelte'
   import { ayuda } from './ayudas.svelte'
   import Histograma from './Histograma.svelte'
   import Pantalla from './Pantalla.svelte'
@@ -57,18 +58,20 @@
   // General: la Energía de la partida (log10) en el tiempo.
   const EN = { w: 640, h: 240, izq: 84, abajo: 30, arriba: 12, der: 12 }
   // Desde la primera muestra (las partidas de antes del historial no tienen el principio).
-  const t0 = $derived(h.serie[0]?.[0] ?? 0)
-  const tMax = $derived(Math.max(t0 + 1, h.serie.at(-1)?.[0] ?? 1))
+  // Las muestras en 0 (recién reiniciada, o de antes del historial) no dicen nada: el gráfico va sin ellas.
+  const serie = $derived(h.serie.filter((p) => p[1] > 0))
+  const t0 = $derived(serie[0]?.[0] ?? 0)
+  const tMax = $derived(Math.max(t0 + 1, serie.at(-1)?.[0] ?? 1))
   const eMax = $derived.by(() => {
-    const m = Math.max(1, ...h.serie.map((p) => p[1]))
+    const m = Math.max(1, ...serie.map((p) => p[1]))
     // Unas cinco marcas siempre, en pasos redondos (1, 2 o 5 por una potencia de 10): una partida larga pasa de 1e700.000.
     const crudo = m / 5, p10 = 10 ** Math.floor(Math.log10(crudo)), paso = Math.max(1, [1, 2, 5, 10].find((x) => x * p10 >= crudo)! * p10)
     return { tope: Math.ceil(m / paso) * paso, paso }
   })
   const ex = (t: number) => EN.izq + ((t - t0) / (tMax - t0)) * (EN.w - EN.izq - EN.der)
   const ey = (e: number) => EN.h - EN.abajo - (e / eMax.tope) * (EN.h - EN.abajo - EN.arriba)
-  const linea = $derived(h.serie.map(([t, e], i) => `${i ? 'L' : 'M'}${ex(t).toFixed(1)},${ey(e).toFixed(1)}`).join(''))
-  const area = $derived(linea && `${linea}L${ex(h.serie.at(-1)![0]).toFixed(1)},${ey(0)}L${ex(h.serie[0][0]).toFixed(1)},${ey(0)}Z`)
+  const linea = $derived(serie.map(([t, e], i) => `${i ? 'L' : 'M'}${ex(t).toFixed(1)},${ey(e).toFixed(1)}`).join(''))
+  const area = $derived(linea && `${linea}L${ex(serie.at(-1)![0]).toFixed(1)},${ey(0)}L${ex(serie[0][0]).toFixed(1)},${ey(0)}Z`)
   /** Reloj real para "desde que empezó la partida", releído una vez por segundo. */
   const ahoraMs = $derived.by(() => (void juego.verHistorial, Date.now()))
 </script>
@@ -80,7 +83,7 @@
         <section class="produccion">
           <div class="total">
             <p class="rotulo">{txt.estadisticas.energiaPorSegundo}</p>
-            <p class="cifra num">{formato(produccion(s))}</p>
+            <p class="cifra num">{formato(enPantalla.porSegundo)}</p>
             <p class="ayuda">{txt.estadisticas.ayudaBarra}</p>
           </div>
           <div class="desglose">
@@ -210,10 +213,10 @@
               <dd class="num">{s.mejorCorrida > 0 ? txt.duracion(s.mejorCorrida) : txt.estadisticas.ninguna}</dd></div>
             <div use:ayuda={() => cifra('compresiones')}><dt>{txt.estadisticas.compresiones}</dt><dd class="num">{s.compresiones}</dd></div>
             <div use:ayuda={() => cifra('granosTotales')}><dt>{txt.estadisticas.granosTotales}</dt><dd class="num">{formato(s.granosTotales)}</dd></div>
-            <div use:ayuda={() => cifra('derrumbesTotales')}><dt>{txt.estadisticas.derrumbesTotales}</dt><dd class="num">{formato(h.derrumbes)}</dd></div>
+            {#if h.derrumbes > 0}<div use:ayuda={() => cifra('derrumbesTotales')}><dt>{txt.estadisticas.derrumbesTotales}</dt><dd class="num">{formato(h.derrumbes)}</dd></div>{/if}
           </dl>
-          <p class="rotulo">{txt.estadisticas.graficoEnergia}</p>
-          {#if h.serie.length > 1}
+          {#if serie.length > 2}
+            <p class="rotulo">{txt.estadisticas.graficoEnergia}</p>
             <svg class="grafico" viewBox="0 0 {EN.w} {EN.h}" role="img" aria-label={txt.estadisticas.graficoEnergia}>
               <defs>
                 <linearGradient id="relleno" x1="0" x2="0" y1="0" y2="1">
@@ -295,7 +298,7 @@
   .dur > span:last-child { position: relative; padding-left: 0.5rem; }
   .rapida td { color: var(--ambar); }
   .rapida .raya { background: color-mix(in srgb, var(--ambar) 22%, transparent); box-shadow: 0 0 0.75rem color-mix(in srgb, var(--ambar) 25%, transparent); }
-  .rapida small { font-size: 0.75rem; }
+  .rapida small { margin-left: 0.35rem; font-size: 0.75rem; }
 
   /* Gráficos */
   .lema { margin: 0 0 1rem; font-size: 1.0625rem; text-wrap: balance; }

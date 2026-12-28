@@ -25,9 +25,10 @@ Diseño en `docs/capa4/` (mapa en `docs/INDICE.md`). Un prompt por conversación
 
 ## Estado (2026-12-24)
 
-**2026-12-28, pulido final (rama `pulido-final`, sin push, esperando el OK de Feli):** los 7 frentes integrados (arranque, menús, sensación, arte, rendimiento, textos, guardado) y la Capa 4 abierta para todos. Revisión de un jugador sin contexto, ronda 1: arreglado lo grave y lo medio salvo lo que cambia el ritmo.
+**2026-12-28, pulido final (rama `pulido-final`, sin push, esperando el OK de Feli):** los 7 frentes integrados (arranque, menús, sensación, arte, rendimiento, textos, guardado) y la Capa 4 abierta para todos. Dos rondas de revisión de un jugador sin contexto: arreglado lo grave y lo medio salvo lo que cambia el ritmo o decide Feli.
 - **Nombres:** la capa es "Vacío"; la mecánica que mide π, "Cuadratura" (en el código, `vacio`). La próxima capa se muestra como "Continuará".
-- **Para decidir Feli:** entre la Compresión 1 y la 2 hay unos 13 min con dos ratos de casi 2 min sin compras (medido jugando); cuánto rinde estar fuera (×0,1 y tope de horas); casilla de estadísticas marcada de entrada en el título.
+- **Para decidir Feli:** entre la Compresión 1 y la 2 hay unos 13 min con dos ratos de casi 2 min sin compras (medido jugando); cuánto rinde estar fuera (×0,1 y tope de horas); casilla de estadísticas marcada de entrada en el título; el automático de Caudal gasta la Energía justo cuando aparece Violeta (pausarlo cambia el ritmo).
+- **Ronda 2:** con Compresión e Infinito automáticos la pila ya no se vacía ni tapa la pantalla (1,5 destellos/s, escena `rafaga` de `scripts/medir-destellos-capa4.mjs`) y la Energía muestra su pico reciente (`src/ui/pico.svelte.ts`). Sin hacer: íconos del Vacío sin nombre en el celular, regreso más claro, pila grande con menos contraste.
 - `BETA_ABIERTA` queda en `false`: la puerta de la beta se guarda para la Capa 5.
 
 **2026-12-27, Capa 4: revisión visual y capturas, 13B (misma rama, sin push, esperando OK):**

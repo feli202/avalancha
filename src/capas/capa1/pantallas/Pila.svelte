@@ -127,9 +127,15 @@ import { SKIN_DEFECTO } from '../render/lienzo'
     return llegada.puestos
   }
 
-  function soltar() {
+  /** Lo que dio cada Puñado, junto al dedo: "por segundo" cuenta solo el Caudal, y al principio tocar rinde más. */
+  let toques = $state.raw<{ id: number; x: number; y: number; texto: string }[]>([])
+  let toqueId = 0
+  function soltar(e?: PointerEvent) {
+    const antes = juego.s.energia
     vigia.clic(Date.now()) // Esto no es un clicker: cuentan todos, también los que el tope del Puñado no deja pasar
     juego.s = punado(juego.s)
+    const gano = juego.s.energia.sub(antes)
+    if (e && juego.vistos.punado && gano.gte(1)) toques = [...toques.slice(-4), { id: ++toqueId, x: e.clientX, y: e.clientY, texto: `+${formato(gano)}` }]
     if (!juego.vistos.punado) juego.vistos = { ...juego.vistos, punado: true }
   }
 
@@ -148,7 +154,7 @@ import { SKIN_DEFECTO } from '../render/lienzo'
     dedos.set(e.pointerId, e)
     canvas.setPointerCapture(e.pointerId)
     if (dedos.size === 2) pellizco = { d: distancia(), z: zoomActual() }
-    else if (dedos.size === 1) { soltar(); mantener() } // el segundo dedo de un pellizco no es un Puñado
+    else if (dedos.size === 1) { soltar(e); mantener() } // el segundo dedo de un pellizco no es un Puñado
   }
   /** Logro Alud: con la pila apretada caen Puñados seguidos, al ritmo máximo. No cuentan como clics (galleta). */
   let repetir: ReturnType<typeof setInterval> | undefined
@@ -328,8 +334,11 @@ import { SKIN_DEFECTO } from '../render/lienzo'
         // Ligera: sin implotar ni congelar la pila; la estela y la Densidad pasan por encima de la pila que sigue.
         if (vista) efecto({ compresion: { r: Math.max(pila.radioCss, 48), densidad: formatoMult(densidad(s)), ligera: vista === 'ligera', primera: s.compresiones === 1 && s.infinitos === 0 } })
       }
+      // Un Infinito solo en medio de la ráfaga: la pila tampoco se vacía. Si no, la cámara se acercaba a la vacía con la grande todavía dibujada.
+      if (s.infinitos > infAntes && seguidas && !implotando) granosExtra = granosAntes
       compAntes = s.compresiones
       if (rafaga.vencer(ahora)) seguidas = 0
+      if (juego.enRafaga !== seguidas > 1) juego.enRafaga = seguidas > 1
       // SPEC_CAPA1 §11: el primer Infinito es la cinemática (CSS de abajo); los siguientes, los Cristales sobre la pila.
       // Solo el Infinito a mano: el automático llega cada pocos segundos y su aviso va juntado (avisoAutomatico).
       if (s.infinitos > infAntes && infAntes > 0 && aMano && ajustes.aviso_infinito) {
@@ -478,6 +487,7 @@ import { SKIN_DEFECTO } from '../render/lienzo'
         {/each}
       </div>
     {/if}
+    {#each toques as q (q.id)}<p class="dio num" aria-hidden="true" style:left="{q.x}px" style:top="{q.y}px" onanimationend={() => (toques = toques.filter((o) => o !== q))}>{q.texto}</p>{/each}
     {#if invitaTocar() && !juego.titulo}
       <!-- La pista: dos ondas que salen del centro y el texto pegado al borde de la pila, hasta el primer toque. -->
       <div class="toque"></div><div class="toque segunda"></div>
@@ -503,7 +513,7 @@ import { SKIN_DEFECTO } from '../render/lienzo'
         <div class="ola" class:oscura={e.ola.oscura} style:--r="{e.ola.r}px" style:--c={e.ola.color} onanimationend={() => quitar(e.id)}></div>
       {:else}
         {#if e.anillo}<div class="anillo" style:--r="{e.anillo.r}px" style:--c={e.anillo.color} onanimationend={() => quitar(e.id)}></div>
-        {:else}<p class="flota" onanimationend={() => quitar(e.id)}>{e.texto}</p>{/if}
+        {:else}<p class="flota" class:vieja={efectos.some((x) => x.texto && x.id > e.id)} onanimationend={() => quitar(e.id)}>{e.texto}</p>{/if}
       {/if}
     {/each}
   </div>
@@ -560,6 +570,8 @@ import { SKIN_DEFECTO } from '../render/lienzo'
   :global(:root.tapado :is(.juego, .capa2)), :global(:root.tapado :is(.juego, .capa2) *), :global(:root.tapado :is(.juego, .capa2) *::before), :global(:root.tapado :is(.juego, .capa2) *::after) { animation-play-state: paused !important; }
   .aparece { animation: desvanecer 0.8s ease-out reverse; }
   @keyframes brillar { 50% { opacity: 0.55; } }
+  .dio { position: fixed; z-index: 1; margin: 0; translate: -50% -180%; font-size: 1rem; font-weight: 600; text-shadow: 0 0 0.4rem #07080f, 0 0 0.2rem #07080f; color: var(--ambar); pointer-events: none; animation: dio 0.9s ease-out forwards; }
+  @keyframes dio { 60% { opacity: 1; } to { transform: translateY(-2.5rem); opacity: 0; } }
   .flota {
     position: absolute; translate: -50% -50%; font-size: 1.5rem; font-weight: 600; text-shadow: 0 0 0.6rem #07080f;
     animation: subir 1.6s ease-out forwards; will-change: transform, opacity;
@@ -608,7 +620,7 @@ import { SKIN_DEFECTO } from '../render/lienzo'
   @keyframes latir { 50% { opacity: 0.6; } }
   @keyframes chispa { from { transform: scale(0.25); opacity: 1; } to { transform: scale(1); opacity: 0; } }
   /* Reducir destellos: nada se mueve ni crece, solo aparece y se desvanece. */
-  .quieto .flota, .quieto .anillo { animation-name: desvanecer; }
+  .quieto .flota, .quieto .dio, .quieto .anillo { animation-name: desvanecer; }
   @keyframes subir { from { transform: none; opacity: 1; } to { transform: translateY(-4rem); opacity: 0; } }
   @keyframes expandir { from { transform: scale(1); opacity: 0.9; } to { transform: scale(1.5); opacity: 0; } }
   @keyframes desvanecer { from { opacity: 1; } to { opacity: 0; } }
@@ -644,7 +656,7 @@ import { SKIN_DEFECTO } from '../render/lienzo'
     animation: densidad 2.6s 0.85s ease-out forwards;
   }
   /* Con otra Compresión encima se lee solo la última; la primera de la partida explica qué es y dura para leerla. */
-  .flota.densidad.vieja { visibility: hidden; }
+  .flota.vieja { visibility: hidden; }
   .flota.densidad.primera { width: max-content; max-width: 92vw; text-align: center; animation-duration: 5s; }
   .densidad small { display: block; margin-top: 0.4rem; font-size: 1rem; font-weight: 500; letter-spacing: 0; }
   @keyframes implotar {

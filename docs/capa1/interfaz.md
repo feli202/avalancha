@@ -68,3 +68,10 @@ Tarjeta de comunidad (`PopComunidad.svelte`, para todos): Discord e itch.io a la
 `Debug.svelte`: velocidad ×1/×10/×50, dar Energía, saltar a la Compresión N, exportar estado. No entra en la build.
 
 Cinemáticas (todas las capas): `rodar` en `juego.svelte.ts` corre el reloj y cobra una sola vez; la primera vez se ven enteras (`vistos.cine_*`) y después se saltan con el botón "Saltar" o Escape (`Cinematica.svelte`, que también pone su sonido). Gesto de los botones y salto del nivel comprado: `gesto.ts`. Los números de la cabecera que cambian de golpe se cuentan hasta el valor nuevo (`Numero.svelte`).
+
+## Ráfaga y toques (pulido final, 2026-12-28)
+
+- **Ráfaga** (`src/ui/rafaga.ts`): con Compresiones seguidas, tampoco un Infinito suelto vacía la pila de pantalla. La Energía y "por segundo" muestran el mayor valor de los últimos 10 s (`Pico`, `src/ui/pico.svelte.ts`); la economía no cambia.
+- **Toque:** cada Puñado a mano muestra junto al dedo la Energía que dio ("por segundo" cuenta solo el Caudal).
+- **Comprimir listo** lleva marco. En 360×640, con Comprimir y Fundir en el pie y la hoja baja, x1 / x10 / Máx se esconden hasta subirla.
+- **Carteles de ayuda:** además de los controles, evitan tapar textos y números (`TEXTOS`, `src/ui/Ayuda.svelte`).

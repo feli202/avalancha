@@ -241,7 +241,7 @@
   @media (pointer: coarse) { kbd { display: none; } } /* sin teclado, la M no dice nada */
 
   /* 360×640 con la hoja baja y Fundir abajo: x1 / x10 / Máx dejaban la lista sin una sola fila a la vista; vuelven al subir la hoja. */
-  @media (orientation: portrait) and (max-width: 1100px) and (max-height: 720px) { :global(.der.con-fundir:not(.alta)) .pestanas + .cabeza { display: none; } }
+  @media (orientation: portrait) and (max-width: 1100px) and (max-height: 720px) { :global(.der:has(.doble):not(.alta)) .pestanas + .cabeza { display: none; } }
   @media (orientation: portrait) and (max-width: 1100px) { .cabeza { padding-right: 0; } } /* en móvil Ajustes queda arriba de la pantalla */
   @keyframes entrar { from { opacity: 0; transform: translateY(6px); } }
   :global(.quieto) li { animation-name: fundido; }

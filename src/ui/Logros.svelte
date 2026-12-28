@@ -204,9 +204,7 @@
     .grilla { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.625rem; padding: 0.25rem 1rem 2rem; }
     .premio { font-size: 0.6875rem; }
     .avisos { top: 9rem; bottom: auto; gap: 0.25rem; }
-    /* Tres juntos no llegan a la tienda: lo que da cada uno se lee en Logros. */
     .aviso { padding-block: 0.2rem; }
-    .aviso .premio { display: none; }
     .aviso:not(:last-child) { display: none; } /* de a uno: apilados tapaban la pila; todos quedan en Logros */
     .mini { width: 3rem; height: 2rem; }
   }

@@ -1,7 +1,8 @@
 // Animación de la Compresión a velocidad alta (Lecho infinito, entrada a un Defecto; para todos): no se reinicia en cada compresión, cuenta ×N,
 // una animación cada CICLO_MS y la pila solo implota en la primera de una ráfaga.
 import { describe, expect, it } from 'vitest'
-import { CICLO_MS, Rafaga, SEGUIDA_MS, type Vista } from '../src/ui/rafaga'
+import Decimal from 'break_infinity.js'
+import { CICLO_MS, Pico, PICO_MS, Rafaga, SEGUIDA_MS, type Vista } from '../src/ui/rafaga'
 
 /** Comprime `por` veces en cada cuadro de `paso` ms durante `ms`; devuelve [ms, vista] de las que animan. */
 function comprimir(r: Rafaga, ms: number, paso: number, desde = 0, por = 1) {
@@ -61,5 +62,17 @@ describe('Compresión a velocidad alta', () => {
     r.olvidar()
     expect(r.comprimir(1, 520)).toBe('completa')
     expect(r.n).toBe(1)
+  })
+})
+
+describe('Pico: la Energía en una ráfaga', () => {
+  it('sostiene el pico mientras hay ráfaga y vuelve al valor real sin ella', () => {
+    const p = new Pico(), D = (n: number) => new Decimal(n)
+    expect(p.ver(D(100), 0, true).toNumber()).toBe(100)
+    expect(p.ver(D(0), 500, true).toNumber()).toBe(100)
+    expect(p.ver(D(200), 900, true).toNumber()).toBe(200)
+    expect(p.ver(D(50), 2000, true).toNumber()).toBe(200)
+    expect(p.ver(D(5), 900 + PICO_MS + 1, true).toNumber()).toBe(50) // vencido el pico, el siguiente y no el 0 de ahora
+    expect(p.ver(D(1), 11_000, false).toNumber()).toBe(1)
   })
 })

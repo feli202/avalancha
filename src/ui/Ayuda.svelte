@@ -18,11 +18,14 @@
   }
 
   const CONTROLES = 'button, a[href], input, select'
+  /** Lo que se lee: taparlo pesa la mitad que tapar un control. */
+  const TEXTOS = 'h1, h2, h3, p, dt, dd, header .energia, header .linea, .izq .num, .aviso'
   /** El cartel de lo nuevo: lo más cerca de `el` que se pueda sin tapar ni eso ni otros controles. Prueba los cuatro lados, cada vez más lejos. */
   function ubicarLibre(nodo: HTMLElement, el: Element, r: DOMRect) {
     const W = innerWidth, H = innerHeight, w = nodo.offsetWidth, h = nodo.offsetHeight
     const lim = (v: number, max: number) => Math.min(Math.max(v, MARGEN), max - MARGEN)
-    const tapa = [r, ...[...document.querySelectorAll(CONTROLES)].filter((b) => b !== nodo && !b.contains(el) && b.checkVisibility()).map((b) => b.getBoundingClientRect())]
+    const cajas = (sel: string) => [...document.querySelectorAll(sel)].filter((b) => !nodo.contains(b) && !b.contains(el) && b.checkVisibility()).map((b) => b.getBoundingClientRect())
+    const tapa = [r, r, ...cajas(CONTROLES), ...cajas(CONTROLES + ', ' + TEXTOS)]
     const cx = lim(r.left + r.width / 2 - w / 2, W - w), cy = lim(r.top + r.height / 2 - h / 2, H - h)
     let mejor = [cx, cy], costo = Infinity
     for (let d = MARGEN; d < Math.max(W, H); d += 8) {

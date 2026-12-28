@@ -30,6 +30,8 @@ class Juego {
   s = $state.raw(estadoInicial())
   /** CORRECCIONES 1: el estado que muestran los números (tienda y contadores): `s` a 10 Hz como mucho (App.svelte). */
   ver = $state.raw(estadoInicial())
+  /** Hay Compresiones seguidas corriendo (lo escribe Pila.svelte): los números muestran su pico (pico.svelte.ts). */
+  enRafaga = $state(false)
   velocidad = $state(1)
   /** Debug: nivel simulado de todos los colores para ver el brillo de la pila (0 = el real). */
   nivelColores = $state(0)

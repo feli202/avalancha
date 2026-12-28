@@ -42,7 +42,8 @@ const ESCENAS = {
 }
 const b = await chromium.launch({ channel: 'msedge', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] })
 const pasados = []
-async function medir(modo, ajustes, lista) {
+/** Con `partida` (texto de un guardado) no hay Capa 4: solo la entrada y 8 s de su Arena, con las Compresiones y los Infinitos automáticos. */
+async function medir(modo, ajustes, lista, partida) {
   const p = await (await b.newContext({ viewport: { width: 1366, height: 768 }, serviceWorkers: 'block', locale: 'es-AR' })).newPage()
   await p.addInitScript(SONDA)
   const contar = async (n) => {
@@ -51,12 +52,13 @@ async function medir(modo, ajustes, lista) {
     console.log(`${modo.padEnd(9)} ${n.padEnd(16)} ${String(r.destellosPorSeg).padStart(4)} destellos/s   área ${r.peorAreaSimultanea ?? 0}   ${r.dibujosPorSeg} cuadros/s`)
   }
   await p.goto(`${url}/privacidad.html`)
-  await p.evaluate(async (aj) => {
+  await p.evaluate(async ([aj, partida]) => {
     const g = await import('/src/guardado/guardado.ts'), c = await import('/src/core/index.ts'), i = c.estadoInicial()
     localStorage.setItem('avalancha.ajustes', JSON.stringify({ estadisticas: false, estadisticasElegidas: true, ...aj }))
+    if (partida) return localStorage.setItem('avalancha.guardado', g.serializar({ ...g.deserializar(partida), guardadoEn: Date.now() }))
     localStorage.setItem('avalancha.guardado', g.serializar({ guardadoEn: Date.now(), record: 0, logros: {}, beta: { codigo: 'ABCD2345', desde: 1 }, vistos: { guias: true, tienda: true, derrumbes: true, punado: true, cristales: true, capa3: true, capa4: true },
       estado: { ...i, tiempoTotal: 9e5, granos: 3e6, caudal: 14, fuego: { ...i.fuego, tAct: 9e3, tMax: 1e4 }, estrella: { ...i.estrella, encendida: true, colapsos: 20, masa: 1e6, masaTotal: 1e7, elementos: 25, expansion: 3e3, tVuelta: 2e6 } } }))
-  }, ajustes)
+  }, [ajustes, partida])
   await p.goto(url, { waitUntil: 'domcontentloaded' })
   const continuar = p.getByRole('button', { name: 'Continuar' })
   await continuar.waitFor(); await espera(1000)
@@ -64,6 +66,7 @@ async function medir(modo, ajustes, lista) {
   await continuar.click(); await espera(2500)
   await contar('entrada')
   await p.evaluate(async () => { window.J = (await import(performance.getEntriesByType('resource').find((e) => /ui\/juego\.svelte\.ts/.test(e.name)).name)).juego; setInterval(() => (J.guias = []), 100); J.panel = J.ausencia = null })
+  if (partida) { await p.evaluate(() => { J.capa = 'arena'; __r.t = []; __r.lum = []; __r.grabar = true }); await espera(8000); return contar('rafaga') }
   for (const n of lista) {
     const [donde, vacio, golpe] = ESCENAS[n]
     // Se graba desde que se abre: la pila llenándose también cuenta.
@@ -80,7 +83,8 @@ async function medir(modo, ajustes, lista) {
   }
 }
 const lista = solo ? solo.split(',') : Object.keys(ESCENAS)
-await Promise.all([medir('normal', { calma: true, bateria: false }, lista), medir('sin-calma', { calma: false, bateria: false }, lista), medir('ahorro', { calma: true, bateria: true }, lista)])
+if (!solo || solo === 'rafaga') await medir('normal', { calma: true, bateria: false }, [], readFileSync('tests/fixtures/mitad_capa2.json', 'utf8'))
+if (solo !== 'rafaga') await Promise.all([medir('normal', { calma: true, bateria: false }, lista), medir('sin-calma', { calma: false, bateria: false }, lista), medir('ahorro', { calma: true, bateria: true }, lista)])
 await b.close()
 console.log(pasados.length ? `MÁS DE 3 DESTELLOS POR SEGUNDO: ${pasados.join(', ')}` : 'ninguna pasa de 3 destellos por segundo')
 process.exit(pasados.length ? 1 : 0)

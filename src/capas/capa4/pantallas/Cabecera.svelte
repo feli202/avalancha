@@ -52,7 +52,7 @@
   </dl>
   <div class="fila">
   {#if s.estrella.elementos}
-    <nav class="pestanas-hielo" class:muchas={pestanas.length > 5} class:todas={pestanas.length > 7} aria-label={v.sistemas}>
+    <nav class="pestanas-hielo" class:muchas={pestanas.length > 5} class:todas={pestanas.length > 6} aria-label={v.sistemas}>
       {#each pestanas as [id, d] (id)}
         <button aria-current={juego.sistema === id ? 'page' : undefined} aria-label={v.pantallas[id]} title={v.pantallas[id]} onclick={() => (juego.sistema = id)}>
           <svg viewBox="-8 -8 16 16" aria-hidden="true"><path {d} /></svg><span class="nombre">{v.pantallas[id]}</span>{#if punto.includes(id) && juego.sistema !== id}<i></i>{/if}
@@ -78,7 +78,7 @@
   /* Con las siete: más juntas y, si el panel de la derecha las taparía, solo la que mirás dice su nombre. */
   .muchas { column-gap: 1.15rem; }
   @media (max-width: 1359px) { .muchas button:not([aria-current]) .nombre { display: none; } }
-  /* Con ocho o nueve: el nombre chico debajo de su ícono, así se leen todas. */
+  /* Con siete o más: el nombre chico debajo de su ícono, así se leen todas. */
   @media (min-width: 1100px) and (orientation: landscape) {
     .todas { column-gap: 1rem; }
     .todas button { flex-direction: column; justify-content: center; gap: 0.2rem; padding-bottom: 0.3rem; font-size: 0.75rem; }

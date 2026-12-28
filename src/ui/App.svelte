@@ -1,11 +1,12 @@
 <script lang="ts">
   // Interfaz principal (SPEC 6.4). Cada parte aparece recién cuando juego.vistos lo dice (SPEC 5).
-  import { CFG1, cargaActual, anillos, autoDisponible, congelada, cristalesAlInfinito, densidad, enElOptimo, enInfinito, infinitoRoto, metaLog10, multAnillos, produccion, puedeComprimir, puedeFundir, seVeFundir, puedeEnfriar, lechoInfinito, type DefectoId } from '../core'
+  import { CFG1, cargaActual, anillos, autoDisponible, congelada, cristalesAlInfinito, densidad, enElOptimo, enInfinito, infinitoRoto, metaLog10, multAnillos, puedeComprimir, puedeFundir, seVeFundir, puedeEnfriar, lechoInfinito, type DefectoId } from '../core'
   import { cambios, nombre as nombreDef } from './defectos'
   import { txt } from '../strings'
   import { ajustes, quieto } from './ajustes.svelte'
   import Ayuda from './Ayuda.svelte'
   import { MENU } from './iconos'
+  import { enPantalla } from './pico.svelte'
   import { ayuda, ayudaAnillos, ayudaComprimir, ayudaDensidad, ayudaEnergia, ayudaNumero, ayudaProduccion, ayudaSimple } from './ayudas.svelte'
   import Capas from './Capas.svelte'
   import ComoFunciona from './ComoFunciona.svelte'
@@ -145,8 +146,8 @@
 
   <header class="izq" bind:clientHeight={izqAlto}>
     <span class="etiqueta">{txt.energia}</span>
-    {#if congelada(s)}<span class="energia infinito">{txt.infinito}</span>{:else}{#key juego.primera}<span use:ayuda={ayudaEnergia} class="energia num" class:salta={juego.primera} aria-hidden="true"><Numero x={s.energia} /></span>{/key}<span class="sr">{hablado(formato(s.energia))}</span>{/if}
-    {#if v.tienda}<span class="linea num aparece" use:ayuda={() => ayudaProduccion(juego.s)}><b class="ambar" aria-hidden="true">+{formato(produccion(s))}</b><span class="sr">{hablado(formato(produccion(s)))}</span> {txt.energiaPorSegundo}</span>{/if}
+    {#if congelada(s)}<span class="energia infinito">{txt.infinito}</span>{:else}{#key juego.primera}<span use:ayuda={ayudaEnergia} class="energia num" class:salta={juego.primera} aria-hidden="true"><Numero x={enPantalla.energia} /></span>{/key}<span class="sr">{hablado(formato(enPantalla.energia))}</span>{/if}
+    {#if v.tienda}<span class="linea num aparece" use:ayuda={() => ayudaProduccion(juego.s)}><b class="ambar" aria-hidden="true">+{formato(enPantalla.porSegundo)}</b><span class="sr">{hablado(formato(enPantalla.porSegundo))}</span> {txt.energiaPorSegundo}</span>{/if}
     {#if s.compresiones > 0 || s.fuego.brasasTotales > 0}
       <span class="linea num aparece" use:ayuda={() => ayudaDensidad(juego.s)}>{txt.densidad} <b>^{formatoMult(densidad(s))}</b></span>
     {/if}
@@ -473,10 +474,12 @@
   .comprimir .nombre { color: var(--apagado); transition: color 0.6s; }
   /* Se puede comprimir: el texto se enciende y late, a la vez que el anillo (Pila.svelte). */
   .lista .comprimir .nombre { color: var(--tinta); animation: latido 2.4s ease-in-out infinite; }
+  /* Y se enmarca, como Fundir y Colapsar: sin marco, en el valle del latido parecía apagado. */
+  .lista .comprimir:not(:disabled) { padding-inline: 0.75rem; border: 1px solid var(--tinta); background: rgb(232 233 243 / 0.08); }
   .quieto .comprimir .nombre { animation: none; text-shadow: 0 0 0.75rem rgb(232 233 243 / 0.6); }
   /* Solo opacidad (se compone sin repintar): el brillo queda fijo y el texto late. */
   .lista .comprimir .nombre { text-shadow: 0 0 0.75rem rgb(232 233 243 / 0.6), 0 0 0.25rem var(--fondo); }
-  @keyframes latido { 50% { opacity: 0.7; } }
+  @keyframes latido { 50% { opacity: 0.85; } }
 
   .autocomp { display: flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; font-size: 0.8125rem; color: var(--tenue); cursor: var(--mano, pointer); }
   .autocomp input { width: 1.25rem; height: 1.25rem; margin: 0; accent-color: var(--tinta); }
@@ -539,7 +542,7 @@
     /* Debajo del bloque de números (Energía, por segundo, Densidad, Cristales, Defecto), con lugar para el ∞ y margen. */
     .camino { top: max(calc(var(--pila-arriba) + 1.5rem), calc(var(--margen) + var(--izq-alto) + 2.5rem)); bottom: calc(var(--pila-abajo) + 1.5rem); }
     .carambano { top: max(calc(var(--pila-arriba) + 1.5rem), calc(var(--margen) + var(--izq-alto) + 1rem)); bottom: calc(var(--pila-abajo) + 1.5rem); }
-    .energia { font-size: 2.25rem; margin-bottom: 0.25rem; }
+    .energia { font-size: min(2.25rem, 8vw); margin-bottom: 0.25rem; } /* 2,07e669 llegaba hasta el ícono de Foto */
     .linea { font-size: 0.875rem; line-height: 1.4; }
     .aviso { top: auto; bottom: calc(45dvh + 4rem); max-width: calc(100% - 2rem); font-size: 0.8125rem; }
     .nota-reliquia { width: calc(100% - 2rem); bottom: calc(45dvh + 0.5rem); }
