@@ -221,6 +221,7 @@ import { SKIN_DEFECTO } from '../render/lienzo'
     }
     $effect(() => void (pila.destellos = ajustes.reducirDestellos))
     $effect(() => void (pila.calma = ajustes.calma))
+    $effect(() => void document.documentElement.classList.toggle('tapado', juego.panel !== null)) // las escenas de capa4/render/gl.ts la miran
     $effect(() => void (pila.ahorro = ajustes.bateria))
     $effect(() => void (pila.resolucion = ajustes.bateria ? 0.5 : 1))
     let tocadoEn = performance.now()
@@ -340,8 +341,8 @@ import { SKIN_DEFECTO } from '../render/lienzo'
       }
       cristalesAntes = s.cristales
       infAntes = s.infinitos
-      // Cristalización es una pantalla opaca: pasada su entrada (TAPAR_MS), la pila deja de dibujarse hasta volver a la Arena.
-      if (juego.capa === 'arena') tapadaDesde = 0
+      // Las otras capas y los paneles (Logros, Ajustes…) son opacos: pasada su entrada (TAPAR_MS), la pila deja de dibujarse hasta volver a la Arena.
+      if (juego.capa === 'arena' && !juego.panel) tapadaDesde = 0
       else tapadaDesde ||= ahora
       pila.tapada = tapadaDesde > 0 && ahora - tapadaDesde > TAPAR_MS
       if (implotando && ahora >= implotaHasta) implotando = false
@@ -555,6 +556,8 @@ import { SKIN_DEFECTO } from '../render/lienzo'
   :global(.lista) .arco { stroke: var(--tinta); filter: drop-shadow(0 0 5px rgb(232 233 243 / 0.8)); }
   :global(.lista) .compresion { animation: brillar 2.4s ease-in-out infinite; }
   :global(.lista) .quieto .compresion { animation: none; }
+  /* Con un panel encima (opaco), los bucles de lo que queda abajo se pausan: no se ven. */
+  :global(:root.tapado :is(.juego, .capa2)), :global(:root.tapado :is(.juego, .capa2) *), :global(:root.tapado :is(.juego, .capa2) *::before), :global(:root.tapado :is(.juego, .capa2) *::after) { animation-play-state: paused !important; }
   .aparece { animation: desvanecer 0.8s ease-out reverse; }
   @keyframes brillar { 50% { opacity: 0.55; } }
   .flota {

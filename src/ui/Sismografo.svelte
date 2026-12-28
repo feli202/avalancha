@@ -27,9 +27,9 @@
     obs.observe(canvas)
     let espera: ReturnType<typeof setTimeout> | undefined
     let raf = requestAnimationFrame(function dibujar(ahora) {
-      // Con el tope de la pila (60, 20 con ahorro); tapado por Cristalización o Automatización, nada.
+      // Con el tope de la pila (60, 20 con ahorro); tapado por otra capa o por un panel, nada.
       // Tapado: se fija de nuevo en un rato, sin pedir cuadros.
-      if (juego.capa !== 'arena') return void (espera = setTimeout(() => (raf = requestAnimationFrame(dibujar)), 250))
+      if (juego.capa !== 'arena' || juego.panel) return void (espera = setTimeout(() => (raf = requestAnimationFrame(dibujar)), 250))
       if (!w || ahora - antes < 1000 / Math.min(fpsTope(), FPS_MAX) - 1) return void (raf = requestAnimationFrame(dibujar))
       const dt = Math.min(0.1, (ahora - antes) / 1000)
       antes = ahora

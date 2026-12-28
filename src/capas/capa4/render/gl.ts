@@ -59,21 +59,25 @@ export function programa(gl: WebGL2RenderingContext, vert: string, frag: string)
 
 /** `t` en segundos; con "Reducir movimiento" queda fijo en un momento lindo. */
 export type Pintar = (w: number, h: number, dpr: number, t: number) => void
+/** Con una pantalla opaca encima (Logros, Ajustes…; Pila.svelte pone la clase) no se ve nada de lo de abajo. */
+const tapado = () => document.documentElement.classList.contains('tapado')
 const reducido = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
 /**
  * Una escena viva sobre un canvas, a los píxeles reales de la pantalla (4K incluido). A lo sumo 30 cuadros por segundo, nada si la
- * pestaña está oculta, y el contexto se suelta al salir. Con `quieta` (Reducir movimiento), un cuadro fijo: se mira 4 veces por segundo y se rehace solo si
+ * pestaña está oculta o hay un panel encima, y el contexto se suelta al salir. Con `quieta` (Reducir movimiento), un cuadro fijo: se mira 4 veces por segundo y se rehace solo si
  * cambió el tamaño o `clave` (sin `clave`, siempre). Lo que `pintar` lee puede cambiar cuando quiera: se lee en cada cuadro. `paso`: los ms entre cuadros.
  * `dprMax`: tope de píxeles reales por píxel CSS, para lo que es blando.
  */
 export const escena = (armar: (gl: WebGL2RenderingContext) => Pintar, quieta = reducido, clave?: () => string, paso = 31, dprMax = Infinity): Attachment<HTMLCanvasElement> => (el) => {
   const gl = el.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false })
   if (!gl) { console.warn('WebGL2 no disponible: la escena de la Capa 4 no se dibuja'); return }
-  let pintar = armar(gl), id = 0, antes = -1e9, hecho = ''
+  let pintar = armar(gl), id = 0, reloj = 0, antes = -1e9, hecho = ''
+  // Quieta o tapada, con un temporizador: pedir cuadros que no se dibujan gasta batería igual.
+  const pedir = () => { if (quieta() || tapado()) reloj = window.setTimeout(() => (id = requestAnimationFrame(cuadro)), 240); else id = requestAnimationFrame(cuadro) }
   const cuadro = (ms: number) => {
-    id = requestAnimationFrame(cuadro)
-    if (ms - antes < (quieta() ? 240 : paso) || gl.isContextLost()) return
+    pedir()
+    if (tapado() || (!quieta() && ms - antes < paso) || gl.isContextLost()) return
     antes = ms
     const dpr = Math.min(dprMax, devicePixelRatio), w = Math.round(el.clientWidth * dpr), h = Math.round(el.clientHeight * dpr)
     if (!w || !h) return
@@ -89,7 +93,7 @@ export const escena = (armar: (gl: WebGL2RenderingContext) => Pintar, quieta = r
   el.addEventListener('webglcontextrestored', vuelto)
   id = requestAnimationFrame(cuadro)
   return () => {
-    cancelAnimationFrame(id)
+    cancelAnimationFrame(id); clearTimeout(reloj)
     el.removeEventListener('webglcontextlost', perdido)
     el.removeEventListener('webglcontextrestored', vuelto)
     gl.getExtension('WEBGL_lose_context')?.loseContext()

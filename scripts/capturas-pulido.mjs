@@ -1,8 +1,10 @@
 // Pulido final: todas las pantallas compartidas y las de las Capas 1–3 con partidas nuevas, medias y reales, en 390×844, 360×640 y PC.
 // Las de la Capa 4 están en revisar-capa4.mjs. Avisa si la página scrollea o si hay errores en la consola.
 // uso: node scripts/capturas-pulido.mjs [url, o "local": levanta su propio servidor y lo cierra] [carpeta] [pc,celu,chico] [expresión regular con el nombre] [es-AR|en-US]
+// REVISAR=1: además lista textos cortados o pisados, botones tapados y, en celular, controles de menos de 44×44 px.
 import { chromium } from 'playwright-core'
 import { mkdirSync, readFileSync } from 'node:fs'
+import { revisar, zonas } from './revisar.mjs'
 
 const [donde = 'local', out = 'capturas/pulido/despues', solo = 'pc,celu,chico', filtro = '', locale = 'es-AR'] = process.argv.slice(2)
 mkdirSync(out, { recursive: true })
@@ -40,6 +42,7 @@ const foto = async (p, n, nombre, prepara, ms = 900) => {
   try {
     await prepara?.(); await espera(ms)
     if (await p.evaluate(() => { const d = document.documentElement; return d.scrollHeight > innerHeight + 1 || d.scrollWidth > innerWidth + 1 })) fallas.add(`${nombre} · ${n}: la página scrollea`)
+    if (process.env.REVISAR) for (const x of new Set([...await revisar(p), ...(n === 'pc' ? [] : await zonas(p))])) fallas.add(`${nombre} · ${n}: ${x}`)
     await p.screenshot({ path: `${out}/${nombre}-${n}.png` })
   } catch (e) { fallas.add(`${nombre} · ${n}: no se pudo (${e.message.split('\n')[0]})`) }
 }

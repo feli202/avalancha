@@ -117,7 +117,8 @@
   @media (prefers-reduced-motion: reduce) { .lleno, .pico, .valle, .modos button { transition: none; } }
   @media (orientation: portrait) and (max-width: 1100px) {
     .temple { grid-template-columns: minmax(0, 1fr); gap: 0.15rem; }
-    .modos button { flex: 1; justify-content: center; min-height: 2.5rem; }
+    .modos button { flex: 1; justify-content: center; }
+    .chico { min-height: 2.75rem; }
     .barra { margin: 0.4rem 0 0.35rem; }
     p { font-size: 0.75rem; }
   }

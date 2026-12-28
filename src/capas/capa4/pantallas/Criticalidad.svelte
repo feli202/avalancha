@@ -46,7 +46,7 @@
   const instrumento: Attachment<HTMLCanvasElement> = (el) => {
     const ctx = el.getContext('2d')!, sismo = new Sismo(geoPila())
     const traza: [number, number][] = [], golpes: [number, number][] = []
-    let id = 0, antes = performance.now(), reloj = 0, aguja = 0, debe = 0, junta = 0, n = untrack(() => c.n) // si no, cada cambio de la partida rehace el papel
+    let id = 0, espera = 0, antes = performance.now(), reloj = 0, aguja = 0, debe = 0, junta = 0, n = untrack(() => c.n) // si no, cada cambio de la partida rehace el papel
     const paso = (dt: number) => {
       reloj += dt
       aguja *= Math.exp(-dt / DECAE)
@@ -56,6 +56,7 @@
       while (golpes.length && golpes[0][0] < reloj - VENTANA) golpes.shift()
     }
     const cuadro = (ms: number) => {
+      if (juego.panel) return void (espera = window.setTimeout(() => (id = requestAnimationFrame(cuadro)), 250)) // tapada: nada
       id = requestAnimationFrame(cuadro)
       if (ms - antes < (quieto() && sismo.total >= PREVIAS ? 240 : 31)) return // el conteo inicial, siempre rápido: a 4 cuadros por segundo tarda hasta 40 s
       const dt = Math.min(0.25, (ms - antes) / 1000)
@@ -110,7 +111,7 @@
       ctx.fillStyle = media; ctx.textAlign = 'right'; ctx.fillText(t.cuantas(sismo.total.toLocaleString(txt.locale)), w, h - 5)
     }
     id = requestAnimationFrame(cuadro)
-    return () => cancelAnimationFrame(id)
+    return () => { cancelAnimationFrame(id); clearTimeout(espera) }
   }
 </script>
 

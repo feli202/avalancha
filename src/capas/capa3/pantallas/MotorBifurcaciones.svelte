@@ -59,4 +59,5 @@
   .cristal[aria-checked='true'] path { fill: var(--fr-9, #9fe3f5); stroke: var(--fr-10, #e8fbff); }
   .cristal[aria-disabled='true']:not([aria-checked='true']) path { stroke: color-mix(in srgb, var(--fr-9, #9fe3f5) 25%, transparent); stroke-dasharray: 1.5 1.5; }
   .par button:focus-visible { outline: 2px solid var(--ce-9, #ffd9b0); outline-offset: -2px; }
+  @media (orientation: portrait) and (max-width: 1100px) { .par button { width: 2.75rem; height: 2.75rem; } }
 </style>

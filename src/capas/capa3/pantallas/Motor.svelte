@@ -176,7 +176,7 @@
     const ro = new ResizeObserver(medir)
     ro.observe(c)
     medir()
-    if (fijo) return () => ro.disconnect()
+    if (fijo || juego.panel) return () => ro.disconnect() // con un panel encima no se ve
     // Un temporizador a ~10 Hz y no requestAnimationFrame: no despierta 60 veces por segundo para dibujar 10.
     const id = setInterval(() => { if (!document.hidden) { paso(); pintar() } }, cada)
     return () => { clearInterval(id); ro.disconnect() }
@@ -229,7 +229,7 @@
     const ro = new ResizeObserver(medir)
     ro.observe(c)
     untrack(medir)
-    if (!fijo) {
+    if (!fijo && !juego.panel) {
       const bucle = (ahora: number) => {
         id = requestAnimationFrame(bucle)
         if (ahora - antes >= cada - 2) cuadro(ahora)
@@ -822,8 +822,8 @@
     .max { margin-top: 0.15rem; }
     .monedas { padding-top: 0; gap: 0.9rem; }
     .brasas .num { font-size: 1.25rem; }
-    .puntos { grid-area: pun; display: flex; justify-content: center; }
-    .puntos button { display: grid; place-items: center; width: 2.25rem; height: 1.6rem; padding: 0; border: 0; background: none; cursor: pointer; }
+    .puntos { grid-area: pun; position: relative; z-index: 1; display: flex; justify-content: center; margin-block: -0.45rem; }
+    .puntos button { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; background: none; cursor: pointer; }
     .puntos i { width: 0.45rem; height: 0.45rem; border-radius: 50%; background: var(--ce-2, #3a2e27); box-shadow: 0 0 0 1px var(--ce-3, #5a4a40); transition: background-color 0.2s; }
     .puntos [aria-selected='true'] i { background: var(--brasa); box-shadow: 0 0 0 1px var(--ce-9, #ffd9b0); }
     .puntos .aviso i { background: var(--br-5, #c2410c); }
@@ -854,6 +854,8 @@
     h2 { font-size: 0.9375rem; }
     li { padding: 0.15rem 0; gap: 0 0.6rem; grid-template-columns: 1.1rem minmax(0, 1fr) auto; }
     .efecto { font-size: 0.75rem; margin-top: -0.4rem; padding-bottom: 0.25rem; }
+    .paso { width: 2.75rem; height: 2.75rem; }
+    input { padding-block: 0.6rem; margin-block: -0.6rem; }
     .que { display: none; }
     .iris { font-size: 0.75rem; }
   }
@@ -861,7 +863,7 @@
     .motor { padding-top: 3.1rem; gap: 0.2rem 1rem; }
     .k { font-size: 1.625rem; }
     .rot { font-size: 0.6875rem; }
-    .guardados button { min-height: 2.5rem; padding: 0.15rem 0.3rem; }
+    .guardados button { padding: 0.15rem 0.3rem; }
     .iris { display: none; }
   }
   @media (prefers-reduced-motion: reduce) { .puntos i { transition: none; } }

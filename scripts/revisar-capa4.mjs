@@ -3,6 +3,7 @@
 // uso: npm run dev · node scripts/revisar-capa4.mjs [url base] [carpeta] [pc,celu,chico,pc-en,celu-en,chico-en] [expresión regular con el nombre de la pantalla]
 import { chromium } from 'playwright-core'
 import { mkdirSync, readFileSync } from 'node:fs'
+import { revisar, zonas } from './revisar.mjs'
 
 const [url = 'http://localhost:5173', out = 'capturas/capa4_revision', solo, filtro] = process.argv.slice(2)
 mkdirSync(out, { recursive: true })
@@ -11,49 +12,6 @@ const fallas = [], espera = (ms) => new Promise((r) => setTimeout(r, ms))
 const b = await chromium.launch({ channel: 'msedge', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] })
 const celu = (width, height) => ({ viewport: { width, height }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }), PC = { viewport: { width: 1366, height: 768 } }
 const TAMANOS = [['pc', PC, 'es-AR'], ['celu', celu(390, 844), 'es-AR'], ['chico', celu(360, 640), 'es-AR'], ['pc-en', PC, 'en-US'], ['celu-en', celu(390, 844), 'en-US'], ['chico-en', celu(360, 640), 'en-US']]
-
-/** Lo que está mal en lo que se ve ahora. */
-const revisar = (p) => p.evaluate(() => {
-  const r = [], corto = (t) => `"${t.trim().replace(/\s+/g, ' ').slice(0, 34)}"`, clase = (el) => `${el.tagName.toLowerCase()}.${el.className.baseVal ?? el.className}`.replace(/ ?s(velte)?-\w+/g, '')
-  const d = document.documentElement; if (d.scrollHeight > innerHeight + 1 || d.scrollWidth > innerWidth + 1) r.push('la página scrollea')
-  const modal = [...document.querySelectorAll('[role=dialog], dialog[open]')].at(-1), textos = []
-  // La Arena sigue dibujada debajo de las otras pantallas: se mira solo la de arriba y la barra de capas.
-  const raiz = modal ?? document.elementsFromPoint(innerWidth / 2, innerHeight / 2).map((x) => x.closest('.supernova, main')).find(Boolean) ?? document.body, barra = modal ? null : document.querySelector('nav.capas')
-  const ve = (el) => el.checkVisibility({ opacityProperty: true, visibilityProperty: true })
-  for (const cual of new Set([raiz, raiz.contains(barra) ? raiz : barra ?? raiz])) for (const w = document.createTreeWalker(cual, NodeFilter.SHOW_TEXT); w.nextNode();) {
-    const n = w.currentNode, el = n.parentElement
-    if (!n.data.trim() || !ve(el) || el.closest('details, .sr, .avisos, script, style, title')) continue
-    const g = document.createRange(); g.selectNodeContents(n); let c = g.getBoundingClientRect(); if (c.width < 2 || c.height < 2) continue
-    let recorte = null, dentro = true
-    for (let a = el; a && a !== document.body; a = a.parentElement) {
-      const e = getComputedStyle(a); if (e.overflow === 'visible' || a.tagName === 'svg') continue
-      const k = a.getBoundingClientRect(), rueda = /auto|scroll/.test(e.overflowY + e.overflowX)
-      if (c.bottom < k.top + 2 || c.top > k.bottom - 2 || c.right < k.left + 2 || c.left > k.right - 2) { dentro = false; break }
-      if (!rueda && !recorte && (c.right > k.right + 1.5 || c.left < k.left - 1.5 || c.bottom > k.bottom + 3 || c.top < k.top - 3)) recorte = a
-      if (rueda) c = { left: Math.max(c.left, k.left), right: Math.min(c.right, k.right), top: Math.max(c.top, k.top), bottom: Math.min(c.bottom, k.bottom) }
-    }
-    if (!dentro) continue
-    if (recorte || c.right > innerWidth + 1 || c.left < -1 || c.bottom > innerHeight + 1 || c.top < -1) { if (!el.closest('.cifra')) r.push(`se corta ${corto(n.data)} (${clase(el)})`) }
-    const px = parseFloat(getComputedStyle(el).fontSize); if (px < 10) r.push(`letra de ${px} px ${corto(n.data)}`)
-    if (getComputedStyle(el).clipPath !== 'none') continue // solo para lectores de pantalla
-    const m = (c.top + c.bottom) / 2, alto = Math.min((c.bottom - c.top) / 2, c.bottom - c.top > 1.7 * px ? Infinity : 0.36 * px) // la tinta, sin el aire del renglón
-    textos.push({ el, t: n.data, c: { left: c.left, right: c.right, top: m - alto, bottom: m + alto } })
-  }
-  textos.forEach((a, i) => textos.slice(i + 1).forEach((o) => {
-    const x = Math.min(a.c.right, o.c.right) - Math.max(a.c.left, o.c.left), y = Math.min(a.c.bottom, o.c.bottom) - Math.max(a.c.top, o.c.top)
-    const ficha = '.placa.vacio.ficha' // la ficha del desglose es opaca y va encima de la escena
-    if (x > 2 && y > 1 && a.el !== o.el && !a.el.closest(ficha) === !o.el.closest(ficha)) r.push(`se pisan ${corto(a.t)} (${clase(a.el)}) y ${corto(o.t)} (${clase(o.el)})`)
-  }))
-  for (const el of raiz.querySelectorAll('button, input, a, label')) {
-    if (!ve(el) || el.closest('details, .sr, .avisos')) continue
-    const c = el.getBoundingClientRect(); if (c.width < 4) continue
-    const x = c.left + c.width / 2, y = c.top + c.height / 2; if (x < 0 || y < 0 || x > innerWidth || y > innerHeight) { if (!el.closest('ul, .lista, [class*=caja]')) r.push(`afuera ${clase(el)} ${corto(el.textContent)}`); continue }
-    const arriba = document.elementFromPoint(x, y)
-    if (arriba && !el.contains(arriba) && !arriba.contains(el) && arriba.tagName !== 'CANVAS' && !(el.matches('.rayo') && arriba.closest('.placa.vacio.ficha')) && !el.contains(arriba.closest('label'))) r.push(`tapado ${clase(el)} ${corto(el.textContent || el.ariaLabel || '')} por ${clase(arriba)}`)
-  }
-  for (const c of document.querySelectorAll('canvas')) if (c.getContext('webgl2')?.isContextLost?.()) r.push('una escena perdió el contexto')
-  return r
-})
 
 // Cada tamaño va en cinco pestañas a la vez, con un grupo de pantallas cada una: ninguna depende de otro grupo. De a un tamaño por corrida, menos de un minuto.
 const GRUPOS = [/^0/, /^[12]/, /^[34]/, /^[56]/, /^[7-9]/].filter((g) => !filtro || !/^\^?\d/.test(filtro) || g.test(filtro.replace('^', '')))
@@ -85,7 +43,7 @@ await Promise.all(TAMANOS.filter(([n]) => !solo || solo.split(',').includes(n)).
   const toca = (sel, i = 0) => p.locator(sel).nth(i).click()
   const foto = async (nombre, prepara, ms = 1500) => {
     if (!grupo.test(nombre) || (filtro && !new RegExp(filtro).test(nombre))) return
-    try { await prepara(); await espera(ms); for (const x of new Set(await revisar(p))) fallas.push(`${nombre} · ${n}: ${x}`); await p.screenshot({ path: `${out}/${nombre}-${n}.png` }) } catch (e) { fallas.push(`${nombre} · ${n}: no se pudo (${e.message.split('\n')[0]})`) }
+    try { await prepara(); await espera(ms); for (const x of new Set([...await revisar(p), ...(op.hasTouch ? await zonas(p) : [])])) fallas.push(`${nombre} · ${n}: ${x}`); await p.screenshot({ path: `${out}/${nombre}-${n}.png` }) } catch (e) { fallas.push(`${nombre} · ${n}: no se pudo (${e.message.split('\n')[0]})`) }
   }
   const FINAL = { colapsos: 52, masa: 8.4e6, masaTotal: 6.2e7, tRecord: 3e9, orbitas: orb(1, 1.59, 2.52), cometa: 90, neb: 7.5, nebulosa: { condensacion: 3, brillo: 2 }, vacio: { cifras: 4, rad: 2.3e5, radTotal: 9e6, record: 44, mejoras: { fuerza: 6, redondeo: 5 } } }
 

@@ -545,7 +545,7 @@
       display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 1rem;
     }
     /* Arriba a la derecha, debajo de los íconos y antes de la región de la pila: lejos de la manija de la hoja y del marco. */
-    .zoom { top: calc(var(--margen) + 2.5rem); bottom: auto; right: var(--margen); width: 6.5rem; z-index: 3; }
+    .zoom { top: calc(var(--margen) + 2.75rem); bottom: auto; right: var(--margen); width: 6.5rem; z-index: 3; }
     .sismo :global(canvas) { height: 2rem; }
     .chico { flex-direction: column; align-items: end; margin: 0; font-size: 0.75rem; }
     .der {

@@ -84,6 +84,11 @@
     .lado { gap: 0.2rem; }
     .rotulo { font-size: 0.6875rem; margin-right: 0; }
     .boca svg { display: none; }
-    .boca { min-height: 1.6rem; padding-inline: 0.35rem; }
+    /* 44 px para el dedo: una franja transparente arriba y abajo (--z); la placa se ve igual y no come alto. */
+    .conexiones { position: relative; z-index: 1; margin-block: -0.575rem; }
+    .boca {
+      --z: 0.575rem; min-height: 2.75rem; padding-inline: 0.35rem; border: 0 solid transparent; border-block-width: var(--z); background-clip: padding-box;
+      clip-path: polygon(0.4rem 0, 100% 0, 100% calc(100% - var(--z) - 0.4rem), calc(100% - 0.4rem) calc(100% - var(--z)), calc(100% - 0.4rem) 100%, 0 100%, 0 calc(var(--z) + 0.4rem), 0.4rem var(--z));
+    }
   }
 </style>
