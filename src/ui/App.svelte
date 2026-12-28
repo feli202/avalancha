@@ -530,7 +530,7 @@
   /* También tablet en vertical: con las columnas a los costados la pila quedaría debajo de la tienda. */
   @media (orientation: portrait) and (max-width: 1100px) {
     .juego.juego { --barra: 0px; }
-    .juego { --margen: 1rem; --col: auto; --pila-radio-max: 100vw; --pila-arriba: 7rem; --pila-abajo: calc(45dvh + 3.5rem); --fondo-abajo: 45dvh; --hoja: 88dvh; }
+    .juego { --margen: 1rem; --col: auto; --pila-radio-max: 100vw; --pila-arriba: max(7rem, calc(var(--margen) + var(--izq-alto, 0px) - 3rem)); /* con los renglones del Motor la pila baja: Calentar no la pisa */ --pila-abajo: calc(45dvh + 3.5rem); --fondo-abajo: 45dvh; --hoja: 88dvh; }
     .izq { right: var(--margen); }
     /* Debajo del bloque de números (Energía, por segundo, Densidad, Cristales, Defecto), con lugar para el ∞ y margen. */
     .camino { top: max(calc(var(--pila-arriba) + 1.5rem), calc(var(--margen) + var(--izq-alto) + 2.5rem)); bottom: calc(var(--pila-abajo) + 1.5rem); }

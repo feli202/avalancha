@@ -167,23 +167,23 @@
 
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
-  /* Notificación: la tarjeta en miniatura entra por la esquina y se va sola. */
-  .avisos { position: fixed; right: 1.5rem; bottom: 1.5rem; z-index: 7; display: grid; gap: 0.5rem; pointer-events: none; }
+  /* Notificación: la tarjeta en miniatura entra desde abajo, al centro (a los costados taparía la tienda), y se va sola. */
+  .avisos { position: fixed; left: 50%; bottom: 1.5rem; translate: -50% 0; width: min(24rem, calc(100% - 2rem)); z-index: 7; display: grid; gap: 0.5rem; pointer-events: none; }
   /* Una línea de texto con la mini pila al lado, como los avisos. */
   .aviso {
-    display: flex; align-items: center; justify-content: flex-end; gap: 0.75rem; text-align: right;
-    padding: 0.4rem 0.6rem 0.4rem 0.9rem; background: var(--fondo);
+    display: flex; align-items: center; gap: 0.75rem;
+    padding: 0.4rem 0.9rem 0.4rem 0.6rem; border-left: 2px solid var(--ambar); background: var(--fondo);
     animation: notificar 5s calc(var(--i) * 0.15s) cubic-bezier(0.2, 0.8, 0.2, 1) both;
   }
-  .mini { flex: none; order: 2; width: 4.5rem; height: 3rem; }
+  .mini { flex: none; width: 4.5rem; height: 3rem; }
   .mini.brasa { display: grid; place-items: center; }
   .aviso p { margin: 0; }
   .aviso .rotulo { font-size: 0.75rem; color: var(--ambar); }
   .aviso .nombre { font-size: 0.9375rem; font-weight: 600; }
   @keyframes notificar {
-    0% { opacity: 0; transform: translateX(120%); }
+    0% { opacity: 0; transform: translateY(1rem); }
     8%, 85% { opacity: 1; transform: none; }
-    100% { opacity: 0; transform: translateX(120%); }
+    100% { opacity: 0; transform: translateY(1rem); }
   }
   :global(.quieto) .aviso { animation-name: fundir-aviso; }
   @keyframes fundir-aviso { 0%, 100% { opacity: 0; } 8%, 85% { opacity: 1; } }
@@ -201,6 +201,10 @@
     .barrita { flex: 1; }
     .grilla { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.625rem; padding: 0.25rem 1rem 2rem; }
     .premio { font-size: 0.6875rem; }
-    .avisos { right: 1rem; top: 9rem; bottom: auto; }
+    .avisos { top: 9rem; bottom: auto; gap: 0.25rem; }
+    /* Tres juntos no llegan a la tienda: lo que da cada uno se lee en Logros. */
+    .aviso { padding-block: 0.2rem; }
+    .aviso .premio { display: none; }
+    .mini { width: 3rem; height: 2rem; }
   }
 </style>

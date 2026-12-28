@@ -10,6 +10,7 @@ const [donde = 'local', out = 'capturas/pulido/despues', solo = 'pc,celu,chico',
 mkdirSync(out, { recursive: true })
 const vite = donde === 'local' && await (await (await import('vite')).createServer({ server: { host: '127.0.0.1', port: 5200 }, logLevel: 'error' })).listen()
 const url = vite ? vite.resolvedUrls.local[0].replace(/\/$/, '') : donde
+await fetch(`${url}/src/main.ts`) // en frío el primer pedido puede tardar un minuto: que no lo pague la primera captura
 const lee = (f) => readFileSync(f, 'utf8'), espera = (ms) => new Promise((r) => setTimeout(r, ms)), fallas = new Set()
 const TEXTO = { real: lee('docs/capa3/partidas/mi_partida_fin_capa2.txt'), media: lee('tests/fixtures/mitad_capa2.json'), infinito: lee('tests/fixtures/guardado_capa1_infinito.json') }
 const celu = (width, height) => ({ viewport: { width, height }, deviceScaleFactor: 2, isMobile: true, hasTouch: true })

@@ -101,7 +101,7 @@
     .barra { flex-wrap: wrap; gap: 0.25rem 0.75rem; min-height: 0; padding: 0.5rem 1rem; }
     h2 { margin: 0; font-size: 1.5rem; }
     .cabecera { order: 3; flex-basis: 100%; }
-    .pestanas { order: 3; flex-basis: 100%; flex-wrap: wrap; gap: 0 1rem; }
-    .pestanas button { min-width: 2.75rem; justify-content: center; }
+    .pestanas { order: 3; flex-basis: 100%; gap: 0.5rem; }
+    .pestanas button { min-width: 2.75rem; justify-content: center; font-size: min(0.875rem, 3.6vw); }
   }
 </style>

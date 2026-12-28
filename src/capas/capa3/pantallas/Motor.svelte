@@ -644,6 +644,7 @@
   .fuego canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
   /* El calor que se escapa de la piedra: un halo que respira despacio (cambia en segundos, nunca titila). */
   .halo {
+    pointer-events: none; /* se asoma sobre Calentar / Enfriar */
     inset: -12%; border-radius: 50%;
     background: radial-gradient(circle, color-mix(in srgb, var(--medio) 45%, transparent) calc(var(--a) * 40%), transparent 62%);
     opacity: calc(0.35 + var(--t) * 0.5); animation: respira 7s ease-in-out infinite alternate; will-change: opacity;
