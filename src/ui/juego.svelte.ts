@@ -503,6 +503,7 @@ function rodar(c: typeof juego.cinematica, ms: number, cobrar: () => void, cobra
   juego.cineMs = ms
   juego.cineSaltable = !!juego.vistos[`cine_${c}`] || !!YA_VISTA[c]?.(juego.s)
   juego.vistos = { ...juego.vistos, [`cine_${c}`]: true }
+  juego.aviso = null // el de antes ya se leyó; los que lleguen durante la cinemática salen al terminar (App.svelte)
   juego.cinematica = c
   terminar = fin
   const aCobrar = setTimeout(una, cobraEn), aFin = setTimeout(fin, ms)

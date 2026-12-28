@@ -170,7 +170,7 @@
   </header>
 
 
-  {#if juego.aviso}
+  {#if juego.aviso && !juego.cinematica}
     {#key juego.aviso.id}<p class="aviso" role="status">{juego.aviso.texto}</p>{/key}
   {/if}
 
