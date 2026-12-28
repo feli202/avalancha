@@ -529,6 +529,8 @@ export const es = {
     cerrar: 'Cerrar',
   },
   ausencia: {
+    /** Lo que creció además de la Energía: el nombre de cada fila. */
+    filas: { compresiones: 'Compresiones', estrato: (k: number) => `Estrato ${k}`, escarcha: 'Escarcha' },
     calculando: 'Calculando lo que pasó mientras no estabas…',
     titulo: 'Mientras no estabas',
     /** "Estuviste 1 día fuera · cuenta como 12 min de juego" (offline.ts: tope y eficiencia de balance/config_capa1.json). */
@@ -855,6 +857,8 @@ export const es = {
   opciones: {
     creditos: [['Hecho por', 'feli202'], ['Inspirado en', 'Antimatter Dimensions y Revolution Idle'], ['IA', 'Código y texto: asistidos por IA · Gráficos, recursos y música: hechos por nosotros'], ['Espectros', 'NIST Atomic Spectra Database, doi:10.18434/T4W30F'], ['Estrellas', 'Wikidata, CC0 1.0']] as [string, string][],
     pestanas: { aspecto: 'Aspecto', juego: 'Juego', partida: 'Partida', teclado: 'Teclado', creditos: 'Créditos' } as Record<string, string>,
+    /** Los títulos de las secciones de Juego y Partida. */
+    secciones: { general: 'General', sonido: 'Sonido', comodidad: 'Accesibilidad', rendimiento: 'Rendimiento', teclado: 'Teclado', privacidad: 'Privacidad', partida: 'Partida', respaldos: 'Respaldos', ayuda: 'Ayuda', peligro: 'Empezar de cero' },
     /** "3 / 9" desbloqueados de un tipo de cosmético. */
     cuantos: (n: number, total: number) => `${n} / ${total}`,
     bloqueadoPor: (logro: string) => `Logro: ${logro}`,
@@ -950,6 +954,8 @@ Qué pasó: (contalo acá)`,
     importarMal: 'Ese texto no es una partida válida.',
     noSeEscribio: 'No se pudo escribir en el almacenamiento del navegador. Tu partida sigue como estaba.',
     importarConfirma: (desc: string) => `Esto reemplaza tu partida actual por la importada (${desc}).`,
+    /** Hasta dónde llegó una partida: "Cristalización, 12 h de juego". */
+    enCapa: (capa: string, tiempo: string) => `${capa}, ${tiempo} de juego`,
     descPartida: (compresiones: number, tiempo: string) =>
       `${compresiones === 1 ? '1 compresión' : `${compresiones.toLocaleString('es-AR')} compresiones`}, ${tiempo} de juego`,
     reemplazar: 'Reemplazar mi partida',

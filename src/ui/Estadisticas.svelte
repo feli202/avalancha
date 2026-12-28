@@ -3,7 +3,7 @@
   // Todos los gráficos son SVG o divs dibujados acá, con la paleta del juego.
   import Decimal from 'break_infinity.js'
   import { CFG1, produccion } from '../core'
-    import { txt } from '../strings'
+  import { txt } from '../strings'
   import { FUENTES_V, desglose, desgloseV } from './desglose'
   import { formato, formatoMult } from './formato'
   import { historial, juego } from './juego.svelte'
@@ -20,13 +20,12 @@
   /** Color de cada factor: los cuatro colores del juego y, para el resto, tonos que no se confunden con ellos. */
   const COLOR: Record<string, string> = {
     caudal: '#6ea8ff', derrumbes: '#a3a8c8', ambar: 'var(--ambar)', coral: 'var(--coral)', jade: 'var(--jade)',
-    violeta: 'var(--violeta)', anillos: '#e8e9f3', cascada: '#3cc8e8', mutaciones: '#ff7ad9', presion: 'var(--hielo)', densidad: '#ffe36e', gravedad: '#fff1d6',
+    violeta: 'var(--violeta)', anillos: '#e8e9f3', cascada: '#3cc8e8', mutaciones: '#ff7ad9', presion: 'var(--hielo)', densidad: '#ffe36e', escarcha: '#eaf8ff', gravedad: '#fff1d6',
   }
   // I10: solo los factores de lo que ya apareció (los ocultos valen ×1, la suma no cambia).
   const VISTO: Record<string, string> = { ...Object.fromEntries(CFG1.colores.map((c, i) => [c.id, `color${i}`])), anillos: 'anillos', cascada: 'cascada', mutaciones: 'mutaciones' }
   const visible = (id: string) => (id === 'densidad' ? juego.s.compresiones > 0 : !VISTO[id] || !!juego.vistos[VISTO[id]])
   const factores = $derived(desglose(s).filter((f) => visible(f.id)))
-  const positivo = $derived(factores.reduce((a, f) => a + Math.max(0, f.log), 0) || 1)
   let resaltado = $state<string | null>(null)
   let abiertos = $state<Record<string, boolean>>({})
   const cifra = (k: string) => ({ titulo: txt.estadisticas[k as 'record'], que: txt.guia.cifra[k] })
@@ -40,8 +39,6 @@
   }
   const fuentes = $derived(desgloseV(s))
   const logV = $derived(fuentes.reduce((a, f) => a + f.log, 0))
-  const positivoV = $derived(fuentes.reduce((a, f) => a + Math.max(0, f.log), 0) || 1)
-  const pct = (log: number) => (log > 0 ? `${Math.round((log / positivoV) * 100)} %` : '—')
   const v = txt.estadisticas.valorV
 
   // ---------- historial (se relee una vez por segundo) ----------
@@ -101,12 +98,11 @@
               {#each factores as f (f.id)}
                 <li class:resaltado={resaltado === f.id} use:ayuda={() => ({
                   titulo: txt.estadisticas.factores[f.id], que: txt.guia.factor[f.id] ?? txt.guia.factor.color,
-                  ahora: txt.guia.aporta(mult(f.log), Math.round((Math.max(0, f.log) / positivo) * 100)) })} onpointerenter={() => (resaltado = f.id)} onpointerleave={() => (resaltado = null)}>
+                  ahora: mult(f.log) })} onpointerenter={() => (resaltado = f.id)} onpointerleave={() => (resaltado = null)}>
                   <button class="fila" aria-expanded={!!abiertos[f.id]} aria-label={txt.estadisticas.expandir(txt.estadisticas.factores[f.id])}
                     onclick={() => (abiertos[f.id] = !abiertos[f.id])}>
                     <span class="punto" style:background={COLOR[f.id]}></span>
                     <span class="nombre">{txt.estadisticas.factores[f.id]}</span>
-                    <span class="parte num">{Math.round((Math.max(0, f.log) / positivo) * 100)} %</span>
                     <span class="valor num">{mult(f.log)}</span>
                     <svg class="flecha" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 2l3 3-3 3" /></svg>
                   </button>
@@ -145,7 +141,6 @@
                 <div class="fila quieta">
                   <span class="punto" style:background={COLOR_V[id]}></span>
                   <span class="nombre">{v.fuentes[id]}</span>
-                  <span class="parte num">{pct(f.log)}</span>
                   <span class="valor num">{f.log < 0 ? '−' : '+'}{n(Math.abs(f.log))}</span>
                 </div>
                 {#if f.partes && f.log > 0}
@@ -266,13 +261,12 @@
   .factores > li { border-top: 1px solid var(--borde); transition: background 0.2s; }
   .factores > li.resaltado { background: rgb(255 255 255 / 0.035); }
   .fila {
-    display: grid; grid-template-columns: 0.625rem 1fr auto 9rem 0.75rem; align-items: center; gap: 0.875rem; width: 100%;
+    display: grid; grid-template-columns: 0.625rem 1fr 9rem 0.75rem; align-items: center; gap: 0.875rem; width: 100%;
     min-height: 3rem; padding: 0 0.5rem; border: 0; background: none; color: var(--tinta); font: inherit; font-size: 1rem;
     text-align: left; cursor: var(--mano, pointer);
   }
   .punto { width: 0.625rem; height: 0.625rem; border-radius: 50%; }
   .nombre { font-weight: 600; }
-  .parte { font-size: 0.8125rem; color: var(--apagado); }
   .valor { text-align: right; }
   .flecha { fill: none; stroke: var(--apagado); stroke-width: 1.5; stroke-linecap: round; transition: transform 0.2s; }
   .fila[aria-expanded='true'] .flecha { transform: rotate(90deg); }
@@ -285,7 +279,7 @@
   .barra-v { display: flex; gap: 2px; height: 1.75rem; padding: 0.375rem; }
   .barra-v .segmento { min-width: 2px; min-height: 0; }
   .fuentes > li { border-top-color: var(--hielo-linea, var(--borde)); }
-  .fila.quieta { cursor: var(--flecha, default); grid-template-columns: 0.625rem 1fr auto 9rem; min-height: 2.5rem; }
+  .fila.quieta { cursor: var(--flecha, default); grid-template-columns: 0.625rem 1fr 9rem; min-height: 2.5rem; }
   .fuentes .nula { opacity: 0.45; }
 
   /* Corridas */
@@ -327,9 +321,7 @@
     .contenido { padding: 0.25rem 1rem 2rem; }
     .desglose { grid-template-columns: 1.5rem 1fr; gap: 1rem; }
     .fila { grid-template-columns: 0.5rem 1fr auto 0.75rem; gap: 0.625rem; font-size: 0.9375rem; }
-    .fila .parte { display: none; }
-    .fila.quieta { grid-template-columns: 0.5rem 1fr auto auto; min-height: 2.25rem; }
-    .fila.quieta .parte { display: inline; }
+    .fila.quieta { grid-template-columns: 0.5rem 1fr auto; min-height: 2.25rem; }
     .tabla { font-size: 0.8125rem; }
     .tabla td, .tabla th { padding-left: 0.375rem; padding-right: 0.375rem; }
     .tabla .ancha { width: auto; }

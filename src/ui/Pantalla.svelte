@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Pantalla completa con fondo propio (Logros, Estadísticas): barra con pestañas, un extra a la derecha y la cruz.
+  // Pantalla completa con fondo propio (Logros, Estadísticas): barra con el título, las pestañas, un extra a la derecha y la cruz.
   // La pila se aleja detrás (App.svelte); Esc cierra (Paneles.svelte).
   import type { Snippet } from 'svelte'
   import { txt } from '../strings'
@@ -12,6 +12,8 @@
   } = $props()
 
   const enfocar = (el: HTMLElement, si: boolean) => void (si && el.focus())
+  /** Sin pestañas propias, el foco entra al diálogo. */
+  const conPestanas = () => !cabecera && pestanas.length > 0
   // Flechas entre pestañas (patrón de ARIA), salteando las bloqueadas.
   function flechas(e: KeyboardEvent) {
     const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
@@ -24,9 +26,10 @@
   }
 </script>
 
-<div class="pantalla" class:quieto={quieto()} role="dialog" aria-modal="true" aria-label={titulo}>
+<div class="pantalla" class:quieto={quieto()} role="dialog" aria-modal="true" aria-label={titulo} tabindex="-1" use:enfocar={!conPestanas()}>
   <header class="barra">
-    {#if cabecera}<div class="cabecera">{@render cabecera()}</div>{:else}
+    <h2>{titulo}</h2>
+    {#if cabecera}<div class="cabecera">{@render cabecera()}</div>{:else if pestanas.length}
     <div class="pestanas" role="tablist" aria-label={titulo} tabindex="-1" onkeydown={flechas}>
       {#each pestanas as p, i (p.id)}
         <button
@@ -70,8 +73,10 @@
 
   .barra {
     flex: none; z-index: 1; display: flex; align-items: center; gap: 1.5rem;
-    padding: 1.25rem 2rem; background: linear-gradient(var(--fondo) 70%, transparent);
+    min-height: 5.5rem; box-sizing: border-box; padding: 0.75rem 2rem; background: linear-gradient(var(--fondo) 70%, transparent);
   }
+  .pantalla:focus { outline: none; }
+  h2 { flex: none; margin: 0 0.75rem 0 0; font-size: 1.75rem; font-weight: 300; letter-spacing: -0.02em; }
   .cabecera { flex: 1; min-width: 0; }
   /* Pestañas como las de la tienda: texto, la elegida con una línea de 1 px debajo. */
   .pestanas { display: flex; gap: 1.5rem; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; }
@@ -80,6 +85,7 @@
     border: 0; border-bottom: 1px solid transparent; background: none; color: var(--apagado);
     font: inherit; font-size: 1rem; font-weight: 600; cursor: var(--mano, pointer); transition: color 0.15s;
   }
+  .pestanas button:focus-visible { outline-offset: -2px; } /* adentro: la fila recorta lo que sobresale */
   .pestanas button:hover { color: var(--tenue); }
   .pestanas button[aria-selected='true'] { color: var(--tinta); border-bottom-color: var(--tinta); }
   .pestanas button[aria-disabled='true'] { color: var(--apagado); opacity: 0.6; cursor: not-allowed; }
@@ -93,9 +99,10 @@
   .cerrar:hover { color: var(--tinta); }
 
   @media (max-width: 767px) {
-    .barra { flex-wrap: wrap; gap: 0.75rem 1rem; padding: 0.75rem 1rem; }
+    .barra { flex-wrap: wrap; gap: 0.25rem 0.75rem; min-height: 0; padding: 0.5rem 1rem; }
+    h2 { margin: 0; font-size: 1.5rem; }
     .cabecera { order: 3; flex-basis: 100%; }
-    .pestanas { order: 3; flex-basis: 100%; flex-wrap: wrap; gap: 0 1.25rem; }
+    .pestanas { order: 3; flex-basis: 100%; flex-wrap: wrap; gap: 0 1.125rem; }
     .pestanas button { min-width: 2.75rem; justify-content: center; }
   }
 </style>

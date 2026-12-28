@@ -483,6 +483,8 @@ export const en: typeof es = {
     cerrar: 'Close',
   },
   ausencia: {
+    /** Lo que creció además de la Energía: el nombre de cada fila. */
+    filas: { compresiones: 'Compressions', estrato: (k: number) => `Stratum ${k}`, escarcha: 'Frost' },
     calculando: 'Working out what happened while you were away…',
     titulo: 'While you were away',
     fuera: (seg: number) => {
@@ -784,6 +786,8 @@ export const en: typeof es = {
   opciones: {
     creditos: [['Made by', 'feli202'], ['Inspired by', 'Antimatter Dimensions and Revolution Idle'], ['AI', 'Code and text: AI-assisted · Graphics, assets and music: made by us'], ['Spectra', 'NIST Atomic Spectra Database, doi:10.18434/T4W30F'], ['Stars', 'Wikidata, CC0 1.0']] as [string, string][],
     pestanas: { aspecto: 'Appearance', juego: 'Game', partida: 'Save', teclado: 'Controls', creditos: 'Credits' },
+    /** Los títulos de las secciones de Juego y Partida. */
+    secciones: { general: 'General', sonido: 'Sound', comodidad: 'Accessibility', rendimiento: 'Performance', teclado: 'Keyboard', privacidad: 'Privacy', partida: 'Save', respaldos: 'Backups', ayuda: 'Help', peligro: 'Start over' },
     cuantos: (n: number, total: number) => `${n} / ${total}`,
     bloqueadoPor: (logro: string) => `Achievement: ${logro}`,
     enUso: 'Equipped',
@@ -874,6 +878,8 @@ What happened: (tell us here)`,
     importarMal: "That text isn't a valid save.",
     noSeEscribio: "Couldn't write to the browser's storage. Your game is unchanged.",
     importarConfirma: (desc: string) => `This replaces your current game with the imported one (${desc}).`,
+    /** Hasta dónde llegó una partida: "Cristalización, 12 h de juego". */
+    enCapa: (capa: string, tiempo: string) => `${capa}, ${tiempo} played`,
     descPartida: (compresiones: number, tiempo: string) =>
       `${n0(compresiones)} ${s(compresiones, 'compression', 'compressions')}, ${tiempo} played`,
     reemplazar: 'Replace my game',
