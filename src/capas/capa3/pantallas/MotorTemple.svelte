@@ -61,7 +61,7 @@
   .ciclos { font-size: 0.8125rem; color: var(--ce-7, #b9a597); }
   .banda { position: relative; height: 0.4rem; margin: 0.2rem 0 0.3rem; background: linear-gradient(90deg, var(--paja), var(--bronce) 45%, var(--violeta) 75%, var(--azul)); opacity: 0.9; }
   /* Lo que falta templar queda en acero sin revenir: oscuro. */
-  .banda::after { content: ''; position: absolute; inset: 0 0 0 calc(var(--p) * 100%); background: #1c1714; box-shadow: inset 0 0 0 1px var(--ce-2, #2e2520); }
+  .banda::after { content: ''; position: absolute; inset: 0 0 0 calc(var(--p) * 100%); background: var(--ce-1, #1c1714); box-shadow: inset 0 0 0 1px var(--ce-2, #2e2520); }
   .banda b { position: absolute; z-index: 1; top: -0.25rem; bottom: -0.25rem; left: calc(var(--p) * 100%); width: 1px; background: var(--ce-3, #5a4a40); }
   .banda b.paso { background: var(--ce-10, #fff3e0); }
   .da { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.1rem; font-size: 0.8125rem; color: var(--ce-9, #e9d6c8); }

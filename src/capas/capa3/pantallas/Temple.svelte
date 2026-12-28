@@ -62,7 +62,7 @@
         <span class="valle" style:--p={pos(f.valle)} aria-hidden="true"></span>
       </div>
       <!-- El Temple, los ciclos y el próximo umbral están en la sección Temple del Motor (MotorTemple.svelte). -->
-      <p class="num"><span class="eq">{tt.eq(k(teq))}</span> · <span class="nota">
+      <p class="num"><span class="eq">{tt.eq(k(teq))}</span><span class="nota"> · 
         {#if !puede}{tt.sinEscarcha(txt.fuego.nombres.frio)}
         {:else if f.alto}{tt.cierra(n2(PT.bajo), n2(templeCiclo(f.pico, PT.bajo * teq, ecoTempleX(s))))}
         {:else}{tt.abre(n2(PT.alto))}{/if}

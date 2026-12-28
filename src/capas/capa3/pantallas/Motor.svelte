@@ -29,7 +29,6 @@
   import MotorTemple from './MotorTemple.svelte'
   import MotorBifurcaciones from './MotorBifurcaciones.svelte'
   import Temple from './Temple.svelte'
-  import PiezaOptica from './PiezaOptica.svelte'
 
   const m = txt.fuego.motor
   const TP = CFG3.temperatura
@@ -531,7 +530,7 @@
       {#each SECTORES as k, i}{#if ab[i]}
         <li style:--c={COLOR[k]}>
           <svg viewBox="-8 -8 16 16" aria-hidden="true"><path d={ICONOS[k]} /></svg>
-          <span class="nombre">{sector(k)}{#if conLupa && s.fuego.lupa === k}<span class="con-lupa" title={o.nombres.lupa}><PiezaOptica p="lupa" /></span>{/if}</span>
+          <span class="nombre">{sector(k)}{#if conLupa && s.fuego.lupa === k}<span class="con-lupa" title={o.nombres.lupa}><svg viewBox="-8 -8 16 16" aria-hidden="true"><path d={ICONOS.lupa} /></svg></span>{/if}</span>
           <span class="ctl">
             <button class="gema fuego paso" aria-label={m.menos(sector(k))} disabled={rep[i] <= 0} onclick={() => pasoPct(i, -5)}>−</button>
             <label><input class="num" type="number" min="0" max="100" step="1" value={pct(rep[i])} aria-label={m.parte(sector(k))}
@@ -737,7 +736,7 @@
   .lupa:hover .vidrio, .lupa:focus-visible .vidrio, .lupa.llevando .vidrio { stroke: var(--ce-9, #ffd59a); }
   .lupa:focus-visible .toque { stroke: var(--ce-9, #ffd9b0); stroke-width: 0.8; stroke-dasharray: 2 2; }
   .con-lupa { display: inline-flex; vertical-align: -0.3rem; margin-left: 0.3rem; }
-  .con-lupa :global(.pieza) { width: 1.1rem; height: 1.1rem; }
+  .con-lupa svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.3; }
   .manija.activa { cursor: grabbing; }
   .toque { fill: transparent; }
   .perilla { fill: #1a1411; stroke: var(--ce-9, #ffd9b0); stroke-width: 1.1; }

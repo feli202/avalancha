@@ -74,7 +74,7 @@
   li:last-child::before, li:last-child::after { display: none; }
   .peldano {
     display: grid; place-items: center; width: 2.75rem; height: 1.8rem; font-size: 0.8125rem; font-weight: 600;
-    color: var(--ce-4, #6f625a); background: #120e0c; border: 1px solid var(--ce-2, #3b302a); clip-path: polygon(10% 0, 90% 0, 100% 50%, 90% 100%, 10% 100%, 0 50%);
+    color: var(--ce-4, #6f625a); background: var(--ce-1, #120e0c); border: 1px solid var(--ce-2, #3b302a); clip-path: polygon(10% 0, 90% 0, 100% 50%, 90% 100%, 10% 100%, 0 50%);
   }
   .que { font-size: 0.875rem; line-height: 1.35; color: var(--ce-5, #8c7d73); }
   .que small { display: block; font-size: 0.75rem; color: var(--ce-4, #6f625a); }

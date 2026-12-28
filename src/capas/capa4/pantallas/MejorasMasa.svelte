@@ -59,7 +59,7 @@
   .sola label { display: flex; align-items: center; gap: 0.6rem; min-height: 2rem; color: var(--c4-tinta); cursor: var(--mano, pointer); }
   @media (orientation: portrait) and (max-width: 1100px) {
     ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.4rem; }
-    .gema { padding: 0.45rem 0.7rem; grid-template-columns: 1fr; gap: 0; }
+    .gema { --b: 0.5rem; padding: 0.45rem 0.8rem; grid-template-columns: 1fr; gap: 0; }
     b { font-size: 0.875rem; font-weight: 400; white-space: nowrap; letter-spacing: -0.01em; }
     small { font-size: 0.8125rem; white-space: nowrap; }
     .sola, li:only-child { grid-column: 1 / -1; }
