@@ -4,24 +4,28 @@ Componentes: `src/ui/App.svelte`, `Tienda.svelte`, `Pila.svelte`, `Sismografo.sv
 
 ## Revelado progresivo (`revelado` en config)
 
+Hasta el primer toque solo está la pila (al que mira sin tocar se le abre todo a los `primer_toque_s`, 12 s). Después, de a una cosa cada `uno_cada_s` (2,5 s), en este orden:
+
 | Cuándo | Aparece |
 | --- | --- |
-| Inicio | Pila, Energía, pista "Tocá la pila" |
-| Primer derrumbe | Derrumbes por grano |
-| 5 de Energía | Tienda con Caudal |
-| 8 de Energía | Ámbar |
-| 1e4 / 1e9 / 1e16 | Coral / Jade / Violeta (animación de su color recorriendo la pila) |
+| Título (partida nueva) | Los granos caen a la vista de a uno (8 por segundo) y la pila se arma derrumbándose |
+| Inicio | Pila, Energía, pista "Tocá la pila" pegada al borde, hasta el primer toque |
+| Primer toque | Avalancha con destello, sonido, "+N derrumbes" y la Energía que salta; sismógrafo |
+| 5 de Energía | Tienda con Caudal; después, el ícono de Logros y el primer aviso de logro |
+| Primer Caudal (o 40 de Energía) | Ámbar |
+| 1e4 / 1e9 / 1e18 | Coral / Jade / Violeta (animación de su color recorriendo la pila) |
 | Primer anillo | Indicador de anillos |
-| 1e7 por primera vez | Barra de Compresión (bloqueada, meta 1e10) |
-| 1e7 por primera vez | Pestañas Cascada y Mutaciones con candado y su requisito ("Se abre con 2 compresiones (llevás N)") |
-| Compresión 2 | Cascada (sin candado; en cada corrida vuelve el candado si hay menos de 2) |
+| 1e7 por primera vez | Barra de Compresión (bloqueada, meta 1e9) |
+| Compresión 2 | Cascada (en cada corrida vuelve el candado si hay menos de 2) |
 | Mutaciones disponibles | Mutaciones (ídem, con 5 compresiones y 1e120 de Energía) |
 
-Cada aparición: una frase de una línea, sin modales.
+Por minuto de juego (`revelado.minutos`), en los huecos que deja la economía: 0:48 Ayuda · 2:12 Zoom · 3:36 Estadísticas · 6:12 modos ×10 y Máx · 7:30 Comprar todo · 8:42 camino al Infinito · 11:12 foto · 12:36 Aspecto (señala Ajustes) · 14:06 Cascada con candado y su requisito.
+
+Cada aparición es una guía de una sola idea al lado de lo nuevo (`txt.guia.indicador`), o una frase arriba si no tiene guía; nunca las dos. `vistos.arranque` marca las partidas que empezaron con este orden: en las de antes, `vistosAlCargar` da todo por visto, sin guías.
 
 ## Inicio
 
-El título sale siempre ("Continuar" con partida), sobre la pila quieta y lejos; la economía y el offline esperan. Al tocar Jugar la cámara se acerca, cae el primer grano y la interfaz aparece en orden. "Mientras no estabas" se muestra después de entrar.
+El título sale siempre ("Continuar" con partida), sobre la pila lejos; la economía y el offline esperan. Al tocar Jugar la cámara se acerca y la interfaz aparece en orden. "Mientras no estabas" se muestra después de entrar.
 
 ## Distribución
 

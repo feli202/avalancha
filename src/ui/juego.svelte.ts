@@ -233,19 +233,33 @@ export const esGuiaCapa3 = (k: string) => k in GUIAS_C3
 /** Guías de la Capa 2 que no se llaman como su pantalla. */
 const PANTALLA_GUIA: Record<string, string> = { c2_anillo3: 'red', c2_pulido: 'relicario', c2_defectos2: 'defectos' }
 
+/** Las herramientas que aparecen por minuto de juego en el arranque (`revelado.minutos`). */
+const POR_MINUTO = Object.keys(CFG1.revelado.minutos)
+/** Lo del arranque: aparece de a una cosa cada `uno_cada_s`. */
+const DE_A_UNA = ['derrumbes', 'tienda', 'logros', 'color0', 'anillos', ...POR_MINUTO]
+/** Lo que ya vio quien llegó a un Infinito. */
+const ARENA = ['derrumbes', 'tienda', 'anillos', 'compresion', 'cascada', 'mutaciones', ...CFG1.colores.map((_, i) => `color${i}`)]
+let ultimoPaso = -Infinity // s de juego en que apareció la última
+
 /** SPEC 5: cuándo aparece cada parte. */
 function condiciones(s: State): Record<string, boolean> {
-  const e = s.maxEnergia
+  const e = s.maxEnergia, R = CFG1.revelado
+  // Hasta el primer toque solo está la pila; el que mira sin tocar no se queda afuera.
+  const toco = !!juego.vistos.punado || s.tiempoTotal >= R.primer_toque_s || s.compresiones > 0
   const c: Record<string, boolean> = {
-    derrumbes: primerDerrumbe(s),
-    tienda: e.gte(CFG1.revelado.tienda),
-    color0: e.gte(CFG1.revelado.ambar),
+    derrumbes: toco && primerDerrumbe(s),
+    tienda: toco && e.gte(R.tienda),
+    logros: toco && e.gte(R.tienda),
+    color0: toco && e.gte(R.ambar) && (s.caudal > 0 || e.gte(R.ambar_solo)),
     anillos: anillos(s.granos) > 0 || s.compresiones > 0,
-    compresion: e.log10() >= CFG1.revelado.compresion_log10,
+    compresion: e.log10() >= R.compresion_log10,
     cascada: s.compresiones >= CFG1.cascada.compresiones_para_desbloquear,
     mutaciones: mutacionesDisponibles(s),
     cristales_s: hitoCristales(s), // Capa 3: hito de Temperatura
   }
+  for (const k of POR_MINUTO) c[k] = s.tiempoTotal >= R.minutos[k] * 60
+  c.camino &&= !!juego.vistos.compresion
+  c.cascada_cerrada &&= !!juego.vistos.compresion && !juego.vistos.cascada && !c.cascada
   for (let i = 1; i < CFG1.colores.length; i++) c[`color${i}`] = s.coloresDesbloqueados > i
   for (const k of Object.keys(CFG1.autocompradores)) c[`auto_${k}`] = autoDisponible(s, k)
   // Correcciones, bloque 12: las guías de la Capa 2 salen la primera vez que se mira cada pantalla (así llegan de a una).
@@ -288,6 +302,15 @@ export function yaVisto(s: State, vistos: Record<string, boolean>): Record<strin
   const c = condiciones(s)
   const r = { ...vistos, ...Object.fromEntries(Object.keys(c).filter((k) => c[k] && !esGuiaCapa3(k)).map((k) => [k, true])), guias: true }
   return Object.keys(r).some(esAuto) ? { ...r, auto: true } : r
+}
+
+/** Los `vistos` de una partida al cargarla. Las de antes del arranque escalonado (sin `vistos.arranque`) ya tenían todas las
+ * herramientas a la vista desde la tienda: se dan por vistas, sin guías ni la pista del primer toque. Con un Infinito, la Arena entera. */
+export function vistosAlCargar(s: State, vistos: Record<string, boolean>): Record<string, boolean> {
+  const v = vistos.guias ? vistos : yaVisto(s, vistos)
+  if (v.arranque) return v
+  const ya = [...(v.tienda || s.infinitos > 0 ? ['punado', 'logros', ...POR_MINUTO] : []), ...(s.infinitos > 0 ? ARENA : [])]
+  return { ...v, arranque: true, ...Object.fromEntries(ya.map((k) => [k, true])) }
 }
 
 let avisos = 0
@@ -347,13 +370,16 @@ export function revelar(s: State) {
   // Capa 3: en cola, de a una, y se anotan al cerrarse (vista()): si salen varias juntas no se pierde ninguna.
   const c2 = todos.filter((k) => esGuiaCapa3(k) && !juego.guias.includes(k))
   if (c2.length) juego.guias = [...juego.guias, ...c2]
-  const nuevos = todos.filter((k) => !esGuiaCapa3(k))
+  const paso = s.tiempoTotal - ultimoPaso >= CFG1.revelado.uno_cada_s || s.tiempoTotal < ultimoPaso ? todos.find((k) => DE_A_UNA.includes(k)) : undefined
+  if (paso) ultimoPaso = s.tiempoTotal
+  const nuevos = todos.filter((k) => !esGuiaCapa3(k) && (k === paso || !DE_A_UNA.includes(k)))
   if (!nuevos.length) return
   // La guía de los autocompradores es una sola para todos (`vistos.auto`): con el primero que llega, y nunca más.
   const primerAuto = juego.vistos.auto ? undefined : nuevos.find(esAuto)
   juego.vistos = { ...juego.vistos, ...Object.fromEntries(nuevos.map((k) => [k, true])), ...(primerAuto && { auto: true }) }
-  // Los autocompradores que llegan juntos van en una sola frase; si aparecen muchas cosas juntas (saltos de debug), las últimas dos.
-  const autos = nuevos.filter((k) => k.startsWith('auto_') && !(k in txt.revelado)).map((k) => nombreAuto(k.slice(5)))
+  // Una idea, una vez: lo que tiene guía no lleva además su frase. Los autocompradores que llegan juntos van en una sola frase; si
+  // aparecen muchas cosas juntas (saltos de debug), las últimas dos.
+  const autos = primerAuto ? [] : nuevos.filter(esAuto).map((k) => nombreAuto(k.slice(5)))
   const frases = nuevos.filter((k) => k in txt.revelado).map((k) => txt.revelado[k])
   if (autos.length) frases.push(txt.autocompradores(autos))
   const guias = nuevos.filter((k) => k in txt.guia.indicador || k === primerAuto)
@@ -394,6 +420,7 @@ function llover() {
   finLluvia = setTimeout(() => (juego.lluvia = null), (CFG1.secretos.arena.lluvia_s as number) * 1000)
 }
 function revisarLogros(s: State) {
+  if (!juego.vistos.logros) return // en el arranque esperan su turno
   const nuevos = nuevosLogros(s, juego.record, juego.logros, true)
   if (!nuevos.length) return
   juego.logros = { ...juego.logros, ...Object.fromEntries(nuevos.map((k) => [k, true])) }
@@ -590,8 +617,8 @@ export function comprarFuegoYa(id: string) {
 /** Lo que dura la palabra de una liberación (Palabra.svelte). */
 export const PALABRA_MS = 2800
 
-/** La pista "Tocá la pila": hasta el primer Puñado (las partidas de antes no lo anotaban: con la tienda ya visible, tampoco). */
-export const invitaTocar = () => !juego.vistos.punado && !juego.vistos.tienda
+/** La pista "Tocá la pila": hasta el primer Puñado, aunque ya haya aparecido la tienda. */
+export const invitaTocar = () => !juego.vistos.punado
 
 /** Hay un cartel o panel encima de todo (también de la barra de capas). */
 export const hayCartel = (): boolean => juego.titulo || juego.panel !== null || juego.ausencia !== null || juego.guardadoRoto || juego.otraPestana || hayEleccion() || !!juego.resumenFundicion
@@ -696,7 +723,7 @@ export function arrancar() {
     juego.s = p.estado
     topada = !!p.tope
     // CORRECCIONES 4: un guardado de antes da por vistas las guías de lo que ya tiene (una sola vez).
-    juego.vistos = p.vistos.guias ? p.vistos : yaVisto(p.estado, p.vistos)
+    juego.vistos = vistosAlCargar(p.estado, p.vistos)
     juego.record = p.record
     juego.logros = p.logros
     juego.zoom = p.zoom ?? 0
@@ -715,7 +742,7 @@ export function arrancar() {
   // Sin partida o sin tiempo jugado (recién borrada, o se recargó en el título): partida nueva, que arranca al entrar.
   const nueva = !p || p === 'corrupto' || p.estado.tiempoTotal === 0
   juego.hayPartida = !nueva
-  if (!p || p === 'corrupto') juego.vistos = { guias: true } // partida nueva: nada que migrar
+  if (!p || p === 'corrupto') juego.vistos = { guias: true, arranque: true } // partida nueva: nada que migrar
   if (p !== 'corrupto') juego.titulo = true
   previo = juego.ver = juego.s
   tomarCandado()

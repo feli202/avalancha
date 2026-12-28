@@ -22,6 +22,10 @@ import { SKIN_DEFECTO } from '../render/lienzo'
   const ANILLO_SEP = 8 // px CSS entre la pila y el anillo de Compresión
   const LEJOS = 0.5 // cámara de la pantalla de título
   const ACERCAR_MS = 1400 // al entrar, la cámara se acerca; el primer grano del Caudal cae a 1 s
+  const CAIDA_MS = 450 // lo que tarda en caer un grano a la vista (animación caida del CSS)
+  const LLUVIA_MS = 125 // uno cada tanto: 8 por segundo derrumban el centro 2 veces por segundo (menos de 3 destellos)
+  const EN_TITULO = 20 // granos que caen con el título puesto; el resto, a la vista, apenas se va
+  const SUMAR_MS = 200 // los derrumbes del primer toque llegan en varias tandas del worker: se muestran juntos
   const IMPLOSION_MS = 900 // lo que dura la animación implotar del CSS
   const QUIETA_MS = 60_000 // modo ahorro: sin toques por este lapso, la pila deja de animarse (se sigue ganando igual)
   const FPS_TAPADA = 4 // con Cristalización o Automatización encima: solo se siguen los cambios (compresiones, anillos)
@@ -83,6 +87,8 @@ import { SKIN_DEFECTO } from '../render/lienzo'
     compresion?: { r: number; densidad: string; ligera?: boolean }
     /** La primera avalancha después del primer toque: un destello que sale de la pila. */
     chispa?: { r: number }
+    /** Los derrumbes del primer toque, arriba de la pila. */
+    primer?: { r: number; texto: string }
   }
   /** Durante la implosión la pila de pantalla se queda con los granos de antes de comprimir; al terminar, se vacía. */
   let implotando = $state(false)
@@ -99,6 +105,27 @@ import { SKIN_DEFECTO } from '../render/lienzo'
   let siguiente = 0
   const efecto = (e: Omit<Efecto, 'id'>) => (efectos = [...efectos.slice(-3), { ...e, id: siguiente++ }])
   const quitar = (id: number) => (efectos = efectos.filter((e) => e.id !== id))
+
+  /** El arranque de una partida nueva: la pila no aparece hecha. Los granos caen a la vista de a uno, desde el título, y se van
+   * derrumbando. Con los granos iniciales queda al borde de una avalancha y espera ahí: la dispara el primer toque (o el primer
+   * Caudal, o el primer anillo). Solo se ve: la economía tiene los suyos. */
+  let cayendo = $state.raw<{ t: number; px: number }[]>([]) // los que están en el aire: ms en que tocan la pila y lado en px CSS
+  let llegada = !juego.hayPartida && juego.titulo && !quieto() ? { puestos: 0, proximo: 0 } : null
+  function puestos(ahora: number, granos: number, camara: number) {
+    if (!llegada) return granos
+    if (juego.vistos.punado || quieto() || juego.s.caudal > 0 || anillos(granos) > 0) {
+      llegada = null // de golpe: el primer toque es una avalancha con todo lo que faltaba caer
+      cayendo = []
+      return granos
+    }
+    const enAire = cayendo.filter((g) => g.t > ahora)
+    if (enAire.length < cayendo.length) { llegada.puestos += cayendo.length - enAire.length; cayendo = enAire }
+    if (ahora >= llegada.proximo && llegada.puestos + cayendo.length < (juego.titulo ? EN_TITULO : CFG1.granos_iniciales)) {
+      llegada.proximo = ahora + LLUVIA_MS
+      cayendo = [...cayendo, { t: ahora + CAIDA_MS, px: zoomActual() * camara }]
+    }
+    return llegada.puestos
+  }
 
   function soltar() {
     vigia.clic(Date.now()) // Esto no es un clicker: cuentan todos, también los que el tope del Puñado no deja pasar
@@ -155,30 +182,38 @@ import { SKIN_DEFECTO } from '../render/lienzo'
     sinWebGL = pila.sinWebGL
     // Los granos iniciales derrumban al montar, antes del primer toque: esos no cuentan.
     let primera = invitaTocar()
+    let delToque = 0 // derrumbes del primer toque; -1 cuando ya se mostraron
+    if (!primera) delToque = -1
     pila.alMedir = (m) => (juego.medidas = m)
     // Durante la cinemática del Infinito: nada de textos, sonidos ni récords nuevos.
     const fin = () => juego.cinematica
     pila.alAvalancha = (n) => {
-      if (fin()) return
+      if (fin() || delToque >= 0) return // la del primer toque tiene su propio número
       efecto({ texto: txt.avalancha(n) })
       sonido.avalancha(n)
       juego.s = golpeCalor(juego.s) // Capa 3: una avalancha gigante da un golpe de calor (sin Fundiciones no hace nada)
     }
     // I9: el récord (y sus logros) es la avalancha de un grano solo; las tandas suman muchas y no cuentan.
     pila.alMuestra = (n) => {
-      if (fin()) return
+      if (fin() || llegada) return
       muestraAvalancha(historial, n)
       vigia.avalancha(n)
       if (n > juego.record) juego.record = n
     }
     pila.alTamano = (n) => {
       if (fin()) return
-      if (primera && juego.vistos.punado) {
+      if (llegada) return // todavía nadie tocó: ni suena ni se anota
+      if (primera && juego.vistos.punado && n > 0) {
         primera = false
         juego.primera = true
         sonido.hito('milestone')
         efecto({ chispa: { r: Math.max(pila.radioCss, 48) } })
+        setTimeout(() => {
+          efecto({ primer: { r: pila.bordeCss, texto: txt.primerToque(delToque) } })
+          delToque = -1
+        }, SUMAR_MS)
       }
+      if (!primera && delToque >= 0) delToque += n
       sismo.push(n)
       sonido.derrumbe(n)
       contarAvalancha(historial, n)
@@ -316,7 +351,7 @@ import { SKIN_DEFECTO } from '../render/lienzo'
       else {
         // juego.nivelColores: nivel simulado desde el panel de debug (0 = el real)
         s.colores.forEach((nivel, i) => (brillos[ALTURA_DE_COLOR[i]] = brillo(multColor(i, juego.nivelColores || nivel).log10())))
-        pila.cuadro(ahora, granosExtra + s.granos, juego.titulo || juego.cinematica ? 0 : caudal(s), brillos)
+        pila.cuadro(ahora, granosExtra + puestos(ahora, s.granos, pila.zoom), juego.titulo || juego.cinematica ? 0 : caudal(s), brillos)
         granosAntes = granosExtra + s.granos
       }
       juego.escalaK = pila.escalaK
@@ -447,9 +482,11 @@ import { SKIN_DEFECTO } from '../render/lienzo'
       </div>
     {/if}
     {#if invitaTocar() && !juego.titulo}
-      <!-- La pista "Tocá la pila": dos ondas que salen del centro, hasta el primer toque. -->
+      <!-- La pista: dos ondas que salen del centro y el texto pegado al borde de la pila, hasta el primer toque. -->
       <div class="toque"></div><div class="toque segunda"></div>
+      <p class="invita" style:--g="{juego.zoomMin}px">{txt.pista}</p>
     {/if}
+    {#each cayendo as g (g.t)}<i class="grano-cae" style:--g="{g.px}px"></i>{/each}
     {#if seguidas > 1}
       <!-- Compresiones seguidas: cuántas lleva la ráfaga. Cambia el número, nada se reinicia. -->
       <p class="seguidas">{txt.compresionesSeguidas(formato(seguidas))}</p>
@@ -461,6 +498,8 @@ import { SKIN_DEFECTO } from '../render/lienzo'
         <p class="flota densidad" class:ligera={e.compresion.ligera} onanimationend={() => quitar(e.id)}>{txt.densidadNueva(e.compresion.densidad)}</p>
       {:else if e.chispa}
         <div class="chispa" style:--r="{e.chispa.r}px" onanimationend={() => quitar(e.id)}></div>
+      {:else if e.primer}
+        <p class="flota primer" style:--r="{e.primer.r}px" onanimationend={() => quitar(e.id)}>{e.primer.texto}</p>
       {:else if e.ola}
         <div class="ola" class:oscura={e.ola.oscura} style:--r="{e.ola.r}px" style:--c={e.ola.color} onanimationend={() => quitar(e.id)}></div>
       {:else}
@@ -516,6 +555,9 @@ import { SKIN_DEFECTO } from '../render/lienzo'
     position: absolute; translate: -50% -50%; font-size: 1.5rem; font-weight: 600; text-shadow: 0 0 0.6rem #07080f;
     animation: subir 1.6s ease-out forwards; will-change: transform, opacity;
   }
+  /* El primer toque: el número salta más grande que cualquier otro y se queda un momento. */
+  .flota.primer { top: calc(-1 * var(--r) - 2rem); font-size: 2.25rem; color: var(--ambar); animation: primer 1.8s ease-out forwards; }
+  @keyframes primer { 0% { transform: scale(0.5); opacity: 0; } 12% { transform: scale(1.15); opacity: 1; } 22%, 60% { transform: none; opacity: 1; } 100% { transform: translateY(-2rem); opacity: 0; } }
   .anillo {
     position: absolute; width: calc(2 * var(--r)); height: calc(2 * var(--r)); translate: -50% -50%;
     border: 1.5px solid var(--c); border-radius: 50%; box-shadow: 0 0 0.5rem var(--c);
@@ -537,6 +579,15 @@ import { SKIN_DEFECTO } from '../render/lienzo'
     border: 1.5px solid rgb(232 233 243 / 0.55); animation: toque 2.4s ease-out infinite;
   }
   .toque.segunda { animation-delay: 1.2s; }
+  .invita {
+    position: absolute; left: 0; top: calc(var(--rp) + 1.5 * var(--g) + 1rem); translate: -50% 0; font-size: 1.375rem; font-weight: 600; color: var(--tinta);
+    text-shadow: 0 0 0.6rem #07080f; animation: desvanecer 0.8s 1.2s ease-out reverse backwards;
+  }
+  .grano-cae {
+    position: absolute; width: var(--g); height: var(--g); translate: -50% -50%; background: var(--ambar);
+    animation: caida 0.45s cubic-bezier(0.5, 0, 0.9, 0.6) both;
+  }
+  @keyframes caida { from { transform: translateY(-42vh); opacity: 0; } 25% { opacity: 1; } to { transform: none; opacity: 1; } }
   .chispa {
     position: absolute; width: calc(6 * var(--r)); height: calc(6 * var(--r)); translate: -50% -50%; border-radius: 50%;
     background: radial-gradient(circle, color-mix(in srgb, var(--ce-10, #fff0d2) 95%, transparent) 0, color-mix(in srgb, var(--br-8, #ffb547) 45%, transparent) 18%, transparent 55%);

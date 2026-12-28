@@ -37,8 +37,9 @@
   "_automatizacion": "Bloque 10: los autocompradores compran cada intervalo_s (el mínimo; el jugador lo puede alargar). sim_capa1.py compra en cada paso.",
   "automatizacion": { "intervalo_s": 1 },
 
-  "_revelado": "SPEC 5: cuándo aparece cada parte de la interfaz (máxima Energía alcanzada). No afecta el balance.",
-  "revelado": { "tienda": 5, "ambar": 8, "compresion_log10": 7 },
+  "_revelado": "SPEC 5: cuándo aparece cada parte de la interfaz (máxima Energía alcanzada). No afecta el balance. Hasta el primer toque (o primer_toque_s) solo está la pila; después, de a una cada uno_cada_s. Ámbar espera al primer Caudal (o a ambar_solo de Energía). minutos: minuto de juego en que aparece cada herramienta, en los huecos que mide sim_capa1.py --arranque.",
+  "revelado": { "tienda": 5, "ambar": 8, "ambar_solo": 40, "compresion_log10": 7, "primer_toque_s": 12, "uno_cada_s": 2.5,
+                "minutos": { "ayuda": 0.8, "zoom": 2.2, "estadisticas": 3.6, "modos": 6.2, "todo": 7.5, "camino": 8.7, "foto": 11.2, "aspecto": 12.6, "cascada_cerrada": 14.1 } },
 
   "punado": { "granos": 5, "max_por_segundo": 8 },
 

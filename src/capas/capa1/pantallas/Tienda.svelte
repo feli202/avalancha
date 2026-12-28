@@ -23,7 +23,7 @@
     ...CFG1.colores.map((_, i): ItemId => `color${i}`).filter((id) => juego.vistos[id]),
   ])
   // Cascada y Mutaciones aparecen solo después de haberse abierto una vez; en una corrida nueva vuelven a verse apagadas hasta reabrirse.
-  const pestanas = $derived(['tienda', 'cascada', 'mutaciones'].filter((p) => p === 'tienda' || juego.vistos[p]))
+  const pestanas = $derived(['tienda', 'cascada', 'mutaciones'].filter((p) => p === 'tienda' || juego.vistos[p] || (p === 'cascada' && juego.vistos.cascada_cerrada)))
   const abierta = (p: string) =>
     p === 'tienda' || (p === 'cascada' ? juego.ver.compresiones >= CFG1.cascada.compresiones_para_desbloquear : mutacionesDisponibles(juego.ver))
   let pestana = $state('tienda')
@@ -99,19 +99,19 @@
 {#if pestanas.length > 1}
   <div class="pestanas" role="tablist">
     {#each pestanas as p (p)}
-      <button role="tab" class="aparece" data-guia={p === 'cascada' ? 'cascada c3_liberaciones' : p} aria-selected={pestana === p} class:cerrada={!abierta(p)} aria-label={abierta(p) ? undefined : `${txt.pestanas[p]} · ${txt.bloqueada}`} onclick={() => (pestana = p)}>{#if iconoDe(p) && p !== 'tienda'}<span class="ico"><IconoTipo tipo={iconoDe(p)!.tipo} /></span>{/if}{txt.pestanas[p]}</button>
+      <button role="tab" class="aparece" data-guia={p === 'cascada' ? 'cascada cascada_cerrada c3_liberaciones' : p} aria-selected={pestana === p} class:cerrada={!abierta(p)} aria-label={abierta(p) ? undefined : `${txt.pestanas[p]} · ${txt.bloqueada}`} onclick={() => (pestana = p)}>{#if iconoDe(p) && p !== 'tienda'}<span class="ico"><IconoTipo tipo={iconoDe(p)!.tipo} /></span>{/if}{txt.pestanas[p]}</button>
     {/each}
   </div>
 {/if}
 
 <div class="cabeza">
-  {#if enTienda}
-    <div class="modos" role="radiogroup" aria-label={txt.modo}>
+  {#if enTienda && juego.vistos.modos}
+    <div class="modos" data-guia="modos" role="radiogroup" aria-label={txt.modo}>
       {#each Object.keys(txt.modos) as Modo[] as m}
         <button role="radio" aria-checked={modo === m} onclick={() => (modo = m)}>{txt.modos[m]}</button>
       {/each}
     </div>
-  {:else}
+  {:else if !enTienda}
     <p class="explica">{txt.explicacion[pestana]}{#if cerrada}<span class="requisito">{pestana === 'cascada' ? txt.requisito.cascada(CFG1.cascada.compresiones_para_desbloquear, juego.ver.compresiones) : txt.requisito.mutaciones(CFG1.mutaciones.compresiones_para_desbloquear, juego.ver.compresiones, formato(Decimal.pow10(CFG1.mutaciones.energia_para_desbloquear_log10)))}</span>{/if}</p>
   {/if}
 </div>
@@ -144,8 +144,8 @@
   {/each}
 </ul>
 
-{#if enTienda}
-  <button class="todo" onclick={todo} aria-keyshortcuts="M">
+{#if enTienda && juego.vistos.todo}
+  <button class="todo" data-guia="todo" onclick={todo} aria-keyshortcuts="M">
     {txt.comprarTodo} <kbd>{txt.teclaComprarTodo}</kbd>
   </button>
 {/if}
