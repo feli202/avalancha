@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Capa 4 (beta): la Expansión (docs/capa4/endgame.md y arte.md). La pila sobre una regla que mide lo que rinde cada celda: las que ya estaban,
+  // Capa 4: la Expansión (docs/capa4/endgame.md y arte.md). La pila sobre una regla que mide lo que rinde cada celda: las que ya estaban,
   // entero; las que aparecen, cada vez más lejos, más rojas y más apagadas, como en la Arena (render/lienzo.ts, u_rojo).
   import { untrack } from 'svelte'
   import '../../../ui/hielo.css'

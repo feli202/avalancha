@@ -187,7 +187,7 @@
   }
 
   const ACENTO: Record<string, string> = { pila: 'var(--ambar)', cristalizacion: 'var(--hielo)', fuego: '#ff8a3d', vacio: '#fff1e6' }
-  const beta = true // desde la 2.0 la Capa 3 es pública
+  const beta = true // la Capa 3 y la 4 son públicas; queda para la próxima
   const capas = $derived(capasAyuda(juego.s, beta))
   let capaElegida = $state<string>(recuerdo.capa)
   const capa = $derived<CapaAyuda>(capas.find((c) => c === capaElegida) ?? capas[0])

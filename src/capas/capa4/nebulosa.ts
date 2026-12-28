@@ -1,4 +1,4 @@
-// Capa 4 (beta): la Nebulosa (Boro) y el Telescopio (Silicio), docs/capa4/nebulosa_constelacion.md. Las fórmulas son polvo, fuentes
+// Capa 4: la Nebulosa (Boro) y el Telescopio (Silicio), docs/capa4/nebulosa_constelacion.md. Las fórmulas son polvo, fuentes
 // (nebulosa) y comprar4 de balance/sim_capa4.py. Lo que calienta la Nebulosa está en core/gravedad.ts (canal T).
 import Decimal from 'break_infinity.js'
 import { estelarX, tieneElemento } from '../../core/elementos'

@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Capa 4 (beta): el Vacío y la medición de π (docs/capa4/vacio_pi.md y arte.md). Una sola escena con dos caras. Afuera: la geometría de tu
+  // Capa 4: el Vacío y la medición de π (docs/capa4/vacio_pi.md y arte.md). Una sola escena con dos caras. Afuera: la geometría de tu
   // arena, los decimales logrados, los Radianes y la puerta. Adentro: negro, la pila diminuta creciendo, π y la salida; nada más.
   import '../../../ui/hielo.css'
   import '../render/vacio.css'

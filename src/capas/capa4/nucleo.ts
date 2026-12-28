@@ -1,4 +1,4 @@
-// Capa 4 (beta): el Núcleo (docs/capa4/tabla_periodica.md). El Horno fusiona el último elemento en el siguiente; las reglas son las de
+// Capa 4: el Núcleo (docs/capa4/tabla_periodica.md). El Horno fusiona el último elemento en el siguiente; las reglas son las de
 // fundir_nucleo y ganar de balance/sim_capa4.py. Lo que da cada elemento está en core/elementos.ts.
 import { ELEMENTOS, conElementos, efectoElemento } from '../../core/elementos'
 import { canal } from '../../core/gravedad'

@@ -281,7 +281,7 @@
 
   // Beta: la ficha de un sector cerrado, con lo que falta para abrirlo. Al pasar el mouse por su ícono, al tocarlo (otro toque
   // afuera, Escape o girar la pantalla la cierran) o con el foco del teclado.
-  const beta = true // desde la 2.0 la Capa 3 es pública
+  const beta = true // la Capa 3 y la 4 son públicas; queda para la próxima
   const sector = (k: Sector) => nombrePiel(k, m.sectores[k])
   const COLOR = $derived(coloresSector(beta, enCielo()))
   let ficha = $state<{ k: Sector; el: Element } | null>(null)

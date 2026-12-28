@@ -1,4 +1,4 @@
-// Capa 4 (beta): la Criticalidad (docs/capa4/endgame.md), igual que avanzar_gigantes de balance/sim_capa4.py: las avalanchas gigantes que caen
+// Capa 4: la Criticalidad (docs/capa4/endgame.md), igual que avanzar_gigantes de balance/sim_capa4.py: las avalanchas gigantes que caen
 // en la vuelta (Masa solar) o adentro del Vacío (Radianes, el doble), el papel del Sismógrafo y los antigranos que dejan.
 import { espera, ritmoGigantes, tamano } from '../../core/criticalidad'
 import { tieneElemento } from '../../core/elementos'

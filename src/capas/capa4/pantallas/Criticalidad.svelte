@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Capa 4 (beta): la Criticalidad (docs/capa4/endgame.md y arte.md). Un solo instrumento con una sola escala, la del tamaño: a la izquierda, el
+  // Capa 4: la Criticalidad (docs/capa4/endgame.md y arte.md). Un solo instrumento con una sola escala, la del tamaño: a la izquierda, el
   // papel del Sismógrafo corriendo; a la derecha, cuántas van de cada tamaño. La ley de potencia sigue derecho hasta la zona de las gigantes.
   import { untrack } from 'svelte'
   import type { Attachment } from 'svelte/attachments'

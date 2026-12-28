@@ -1,4 +1,4 @@
-// Capa 4 (beta): el nivel estelar de la Constelación (Carbono), docs/capa4/nebulosa_constelacion.md. Igual que `estelar` de
+// Capa 4: el nivel estelar de la Constelación (Carbono), docs/capa4/nebulosa_constelacion.md. Igual que `estelar` de
 // balance/sim_capa4.py. Lo que suma cada nodo a la estrella está en core/gravedad.ts; Horizonte de sucesos, en capa2/infinito.ts.
 import { tieneElemento } from '../../core/elementos'
 import type { State } from '../../core/state'

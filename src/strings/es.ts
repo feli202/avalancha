@@ -181,7 +181,7 @@ export const es = {
     fundicionApenas: 'Funde apenas llegás a 1e308 Cristales totales (fuera de un Defecto).',
     fundicionMejora: 'Con Fusión del Infinito puede esperar a multiplicar tus Brasas totales.',
     fundicionNota: (x: string) => `Funde cuando tus Brasas totales quedarían ×${x}.`,
-    // Capa 4 (beta): el Colapso automático del Cromo
+    // Capa 4: el Colapso automático del Cromo
     colapso: { llegar: 'Apenas llegás', multiplicar: 'Multiplicar mi Masa solar' } as Record<string, string>,
     masaX: 'Masa solar ×',
     orbitasNota: 'Encadena los planetas en resonancia 2:1. Cada cambio de órbita cuesta Masa solar.',
@@ -696,7 +696,7 @@ export const es = {
       v_max: ['bono', (v) => `Tope del premio por vuelta rápida: +${v}`],
       teq_K: ['bono', (v) => `Temperatura de equilibrio +${v} K`],
       cristales_arranque: ['bono', (v) => `Cada vuelta arranca con ${v} Cristales (con el hito de Fundición)`],
-      // Capa 4 (beta)
+      // Capa 4
       'canal.masa': ['multiplicador', (v) => `Masa solar de cada Colapso ×${v}`],
       'canal.bras': ['multiplicador', (v) => `Brasas al fundir ×${v}`],
       'canal.vid': ['multiplicador', (v) => `Vidrio por segundo ×${v}`],
@@ -769,7 +769,7 @@ export const es = {
       e1000: ['e1000', (n) => `Llegar a 1e${n.replace(/\D/g, '')} Cristales.`],
       relampagoFuego: ['Relámpago', (n) => `Fundir en una vuelta de menos de ${n} minutos.`],
       ignicion: ['Ignición', (n) => `Llegar a ${n} K.`],
-      // Capa 4 (beta)
+      // Capa 4
       primeraLuz: ['Primera luz', () => 'Encender la estrella.'],
       primerColapso: ['Primer Colapso', () => 'Colapsar la estrella por primera vez.'],
       muchosColapsos: [(n) => `${n} Colapsos`, (n) => `Colapsar ${n} veces.`],
@@ -1855,7 +1855,7 @@ Qué pasó: (contalo acá)`,
     volver: 'Volver',
     volverConfirma: 'Tu partida beta queda en los respaldos de arriba, así que podés volver a ella.',
   },
-  // Capa 4 (beta): la entrada y el Colapso
+  // Capa 4: la entrada y el Colapso
   vacio: {
     entrar: 'Encender la estrella',
     entrarQue: 'El plasma se puede encoger hasta ser una estrella. Su Gravedad empuja todo lo que ya conocés.',

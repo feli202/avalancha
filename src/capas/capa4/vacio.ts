@@ -1,4 +1,4 @@
-// Capa 4 (beta): el Vacío y la medición de π (docs/capa4/vacio_pi.md), igual que fuerza_vacio, paso_vacio y entrar_vacio de balance/sim_capa4.py.
+// Capa 4: el Vacío y la medición de π (docs/capa4/vacio_pi.md), igual que fuerza_vacio, paso_vacio y entrar_vacio de balance/sim_capa4.py.
 // Lo que da afuera (la geometría y los Radianes) está en core/gravedad.ts. Que no se pueda romper depende de cuatro reglas, todas acá o en
 // tick.ts: afuera no corre nada mientras estás adentro, los Radianes pagan solo la diferencia con tu récord, lo comprado adentro se pierde al
 // salir, y cerrar el juego adentro es salir.

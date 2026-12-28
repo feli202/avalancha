@@ -1,4 +1,4 @@
-// Capa 4 (beta): lo que mueve a los planetas (docs/capa4/planetas.md), igual que vel, acomodar y ganar de balance/sim_capa4.py. Lo que dan,
+// Capa 4: lo que mueve a los planetas (docs/capa4/planetas.md), igual que vel, acomodar y ganar de balance/sim_capa4.py. Lo que dan,
 // sus niveles y las resonancias están en core/planetas.ts.
 import { PLANETAS, esPlaneta, hayCometa, nivelPlaneta, periodoOrbita, planetas, resonancias, resonanciaX } from '../../core/planetas'
 import { estelarX } from '../../core/elementos'

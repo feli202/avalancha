@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Capa 4 (beta): el sistema de planetas (docs/capa4/planetas.md y arte.md), una lámina vista desde el norte. Las órbitas van a escala y los
+  // Capa 4: el sistema de planetas (docs/capa4/planetas.md y arte.md), una lámina vista desde el norte. Las órbitas van a escala y los
   // planetas giran con su período de verdad (Kepler). La vista previa punteada muestra dónde quedaría la órbita y con quién entra en
   // resonancia; la marca de cada resonancia está donde esos dos planetas se alinean siempre.
   import '../../../ui/hielo.css'

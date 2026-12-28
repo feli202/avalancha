@@ -1,4 +1,4 @@
-// Capa 4 (beta): la Materia oscura (docs/capa4/endgame.md), igual que juntar_oscura de balance/sim_capa4.py, y la curva de rotación con la que se
+// Capa 4: la Materia oscura (docs/capa4/endgame.md), igual que juntar_oscura de balance/sim_capa4.py, y la curva de rotación con la que se
 // la busca. Está en nubes, de a una: el Telescopio junta la que tiene adelante, y vaciada, la siguiente está en otro lado.
 import { hayOscura, lugarOscuro, aciertoOscuro, materiaOscura } from '../../core/universo'
 import { estelarX } from '../../core/elementos'

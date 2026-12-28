@@ -1,4 +1,4 @@
-// Capa 4 (beta): la Antiarena (docs/capa4/endgame.md), igual que implosionar, rebobinar y bot_anti de balance/sim_capa4.py. Los antigranos los
+// Capa 4: la Antiarena (docs/capa4/endgame.md), igual que implosionar, rebobinar y bot_anti de balance/sim_capa4.py. Los antigranos los
 // dejan las gigantes (criticalidad.ts) y vuelven algunos de cada implosión, siempre menos de los que cuesta: ninguna cadena se paga sola.
 import { ritmoGigantes } from '../../core/criticalidad'
 import { tieneElemento } from '../../core/elementos'

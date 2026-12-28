@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Capa 4 (beta): la Materia oscura (docs/capa4/endgame.md y arte.md). No se ve ni se cuenta: se deduce. El gráfico es una curva de rotación, a
+  // Capa 4: la Materia oscura (docs/capa4/endgame.md y arte.md). No se ve ni se cuenta: se deduce. El gráfico es una curva de rotación, a
   // qué velocidad gira cada cosa según su distancia. Con la estrella sola, la velocidad cae (Kepler); donde las mediciones saltan hay masa que no
   // se ve, y ahí se apunta el Telescopio.
   import { untrack } from 'svelte'

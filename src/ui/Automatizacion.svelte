@@ -36,7 +36,7 @@
     colapso: '#fff1e6', orbitas: '#fff1e6', vacio: '#fff1e6', suelta: '#fff1e6', papel: '#fff1e6', antiarena: '#fff1e6', seguimiento: '#fff1e6', nebulosa: '#fff1e6', elementos: '#fff1e6', // la estrella
   }
 
-  const beta = true // desde la 2.0 la Capa 3 es pública
+  const beta = true // la Capa 3 y la 4 son públicas; queda para la próxima
   // "Configurar" de la nota de la primera reliquia automática: abre en la pestaña de la Cristalización.
   if (juego.irReliquia) ajustes.pestanaAutomat = 'cristalizacion'
   const pestanas = $derived(pestanasDeCapas(s, beta))

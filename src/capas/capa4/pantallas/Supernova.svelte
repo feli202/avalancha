@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Capa 4 (beta): el Hierro (docs/capa4/supernova.md). Con `cine`, la cinemática: el Núcleo se apaga, la estrella se cae hacia adentro, un
+  // Capa 4: el Hierro (docs/capa4/supernova.md). Con `cine`, la cinemática: el Núcleo se apaga, la estrella se cae hacia adentro, un
   // segundo de nada, una sola explosión blanca, los 26 elementos despedidos con su espectro y el agujero negro; al final, corte a negro.
   // Con "Reducir destellos" es un fundido, sin blanco y con todo quieto. Sin `cine`, el agujero solo: el fondo de la pantalla del final.
   import { untrack } from 'svelte'

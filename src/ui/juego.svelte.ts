@@ -569,7 +569,7 @@ function ignicionYa() {
   })
 }
 
-/** Capa 4 (beta): la entrada y el Colapso. Las dibuja la pantalla del Colapso (capas/capa4/pantallas/Colapso.svelte). */
+/** Capa 4: la entrada y el Colapso. Las dibuja la pantalla del Colapso (capas/capa4/pantallas/Colapso.svelte). */
 export const VACIO_MS = 7000
 export const COLAPSO_MS = 3600
 /** Con "Reducir movimiento": un fundido. */

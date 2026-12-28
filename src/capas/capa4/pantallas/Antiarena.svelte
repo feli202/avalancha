@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Capa 4 (beta): la Antiarena (docs/capa4/endgame.md y arte.md). Tu pila, y alrededor los antigranos que tenés: un anillo completo es una
+  // Capa 4: la Antiarena (docs/capa4/endgame.md y arte.md). Tu pila, y alrededor los antigranos que tenés: un anillo completo es una
   // implosión. Al implosionar, una onda oscura se cierra sobre la estrella y el derrumbe corre al revés: el centro queda vacío y se vuelve a llenar.
   import { untrack } from 'svelte'
   import '../../../ui/hielo.css'

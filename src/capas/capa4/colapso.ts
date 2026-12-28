@@ -1,4 +1,4 @@
-// Capa 4 (beta): la entrada y el Colapso (docs/capa4/colapso.md). Las fórmulas son T_req y masa_colapso de balance/sim_capa4.py; lo que
+// Capa 4: la entrada y el Colapso (docs/capa4/colapso.md). Las fórmulas son T_req y masa_colapso de balance/sim_capa4.py; lo que
 // potencia la Gravedad está en core/gravedad.ts. Puro: la marca de beta la mira la interfaz (sin entrar, nada de esto corre).
 import { conElementos, conservaElemento } from '../../core/elementos'
 import { canal } from '../../core/gravedad'

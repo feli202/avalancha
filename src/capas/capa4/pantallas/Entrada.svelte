@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Capa 4 (beta): la entrada, en la pantalla que queda después de la Ignición. Dice qué se reinicia y qué queda antes de aceptar;
+  // Capa 4: la entrada, en la pantalla que queda después de la Ignición. Dice qué se reinicia y qué queda antes de aceptar;
   // al aceptar se guarda una copia de la partida, y la cinemática y la estrella son de Colapso.svelte.
   import Decimal from 'break_infinity.js'
   import { CFG3, canalCon } from '../../../core'

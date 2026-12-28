@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Capa 4 (beta): la tabla periódica (docs/capa4/tabla_periodica.md y arte.md). Los huecos de la tabla real son la composición: arriba, la
+  // Capa 4: la tabla periódica (docs/capa4/tabla_periodica.md y arte.md). Los huecos de la tabla real son la composición: arriba, la
   // ficha del elemento elegido y las familias; abajo, el Núcleo. En vertical la tabla se acuesta (grupos en filas) y entra igual.
   // Arrastrar la gira; con la rueda o un pellizco se acerca, y de cerca arrastrar la mueve.
   import '../../../ui/hielo.css'

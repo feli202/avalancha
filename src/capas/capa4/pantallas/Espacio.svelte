@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Capa 4 (beta): el espacio-tiempo (docs/capa4/espacio_tiempo.md y arte.md). La pila en el fondo de la tela, que se hunde con cada pulso, y
+  // Capa 4: el espacio-tiempo (docs/capa4/espacio_tiempo.md y arte.md). La pila en el fondo de la tela, que se hunde con cada pulso, y
   // alrededor el ciclo entero del Pozo como un reloj: el tramo encendido es lo que dura el pulso y crece con las mejoras hasta cerrarse.
   import '../../../ui/hielo.css'
   import '../render/vacio.css'

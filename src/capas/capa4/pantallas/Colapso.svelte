@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Capa 4 (beta): la pantalla del Colapso (docs/capa4/colapso.md y arte.md). La estrella hunde el espacio y desde el pozo sale una línea a
+  // Capa 4: la pantalla del Colapso (docs/capa4/colapso.md y arte.md). La estrella hunde el espacio y desde el pozo sale una línea a
   // cada sistema que potencia la Gravedad; al tocarla, su desglose. Abajo, la Temperatura del Núcleo contra lo que pide cada Colapso.
   // También dibuja las dos cinemáticas de la capa: la entrada (el plasma se encoge hasta ser la estrella) y el Colapso.
   import Decimal from 'break_infinity.js'

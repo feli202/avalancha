@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Capa 4 (beta): la ficha de la Nebulosa, adentro de la pantalla que era la Escarcha: Polvo, lo que calienta el Núcleo, las mejoras
+  // Capa 4: la ficha de la Nebulosa, adentro de la pantalla que era la Escarcha: Polvo, lo que calienta el Núcleo, las mejoras
   // de la Escarcha evolucionadas y el Telescopio. Todo se paga con Vidrio. Las reglas están en capas/capa4/nebulosa.ts.
   import {
     MEJORAS_NEBULOSA, PIEZAS_TELESCOPIO, comprarNebulosa, costoNebulosaLog10, fuentesCanal, hayTelescopio, nebulosaProximamente, nivelNebulosa, polvo,

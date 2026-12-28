@@ -1,4 +1,4 @@
-// Capa 4 (beta): lo que mueve al espacio-tiempo (docs/capa4/espacio_tiempo.md), igual que tick y comprar4 de balance/sim_capa4.py: el reloj del
+// Capa 4: lo que mueve al espacio-tiempo (docs/capa4/espacio_tiempo.md), igual que tick y comprar4 de balance/sim_capa4.py: el reloj del
 // Pozo, el tiempo que se guarda y las mejoras con Masa solar. Lo que da y las cuentas del pulso, en core/espacio.ts; la suelta, en vacio.ts.
 import { hayPozo, hayTiempo, nivelEspacio, pozoSiempre, pulsoPozo, segundosActivos, techoTiempo } from '../../core/espacio'
 import { tieneElemento } from '../../core/elementos'
