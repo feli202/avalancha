@@ -18,7 +18,7 @@ def _load(name):
     alt = os.path.join(HERE, 'config_capa1_snapshot.json') if name == 'config_capa1.json' else None  # copia con la que se calibro
     for p in (os.path.join(HERE, name), os.path.join(HERE, '..', '..', 'avalancha-capa1', 'balance', name), alt):
         if p is None: continue
-        if os.path.exists(p): return json.load(open(p))
+        if os.path.exists(p): return json.load(open(p, encoding='utf-8'))
     raise FileNotFoundError(name)
 L1 = _load('config_capa1.json')
 L2 = _load('config_capa2.json')
