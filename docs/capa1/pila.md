@@ -18,7 +18,7 @@ La economía usa la fórmula (ver [economia.md](economia.md)), no la pila visual
 - Grilla `Uint8Array` de 513×513 con sumidero fuera del círculo inscrito (pila llena redonda). Capacidad medida: **463.250 granos**.
 - Mientras G ≤ capacidad, la pila de pantalla es **exactamente** la real: cada cuadro se manda al worker `floor(G)` menos lo ya mandado (Caudal y Puñados suman a G).
 - Al perder el primer grano por el sumidero pasa a estado crítico estacionario: `min(F, 3000)` granos/s, avalanchas para siempre.
-- Etiqueta de escala "1 grano = 10^k granos", `k = floor(log10(G / capacidad))`, aparece con k ≥ 1; cada salto hace una animación corta de alejamiento.
+- Etiqueta de escala "1 grano = 10^k granos", `k = floor(log10(G / capacidad))`, aparece con k ≥ 1; cada salto hace una animación corta de alejamiento (no con "Reducir destellos", que viene puesto: el salto de brillo y el dibujo fino que barre la pantalla daban hasta 6 destellos por segundo).
 - Avalanchas repartidas entre cuadros: el worker trabaja un tiempo acotado por pedido y sigue en el siguiente (nunca congela). Pila decorativa (llena, k ≥ 1): 4 ms por pedido, 20 pedidos/s como mucho (con ahorro: 5 pedidos de 3 ms y quieta tras 1 min sin toques). Ver [../general/rendimiento.md](../general/rendimiento.md).
 - La primera corrida arranca con G = 39 (`granos_iniciales`): el primer Puñado dispara una avalancha de ~20 derrumbes.
 

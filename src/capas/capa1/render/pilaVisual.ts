@@ -14,6 +14,7 @@ import { celdasLlena } from '../../../render/miniPilas'
 export const RITMO_MAX = 3000
 const ENTERO_DESDE = 3 // px reales por celda desde los que se redondea a un entero
 const FUNDIDO_S = 0.2 // fundido al saltar a una foto
+const FUNDIDO_POZO_S = 0.8 // el Pozo se hunde y vuelve fundiendo: estirar la pila de a poco hace titilar el dibujo fino (WCAG 2.3.1)
 /** Tamaño máximo de una celda, en px CSS (para que el primer grano no ocupe la pantalla). Es también el zoom máximo. */
 export const PX_MAX = 28
 /** SPEC 6.2: una avalancha es "grande" si supera esta cantidad de veces el promedio. */
@@ -131,6 +132,7 @@ export class PilaVisual {
   /** Llegó una foto: el próximo cuadro guarda lo que se veía antes de subirla, para fundir. */
   private fundir = false
   private fundidoDesde = -1
+  private fundidoDura = FUNDIDO_S
   /** El worker no pudo cargar las fotos: la pila sigue soltando granos, sin saltar. */
   private sinFotos = false
 
@@ -311,9 +313,9 @@ export class PilaVisual {
   /** Capa 4, el Pozo gravitatorio: cuánto está hundido el centro, 0..1. */
   set pozo(x: number) {
     if (x === this.pozoX) return
-    this.pozoX = x
-    this.lz.pozo = [x, this.radio + 1]
-    this.redibujar = true
+    this.pozoX = x // dibujar() se lo pasa al lienzo después de guardar lo que se veía
+    this.fundir = true
+    this.fundidoDura = FUNDIDO_POZO_S
   }
   private pozoX = 0
 
@@ -367,7 +369,7 @@ export class PilaVisual {
     celdasLlena(g).then((c) => { if (g === this.geo) { this.lz.fondoPila(c); this.redibujar = true } }, () => {}) // sin las fotos (sin red): Noche
   }
 
-  /** SPEC 6.8 "Reducir destellos": apaga destellos de derrumbe, mica y el alejamiento de cámara. */
+  /** SPEC 6.8 "Reducir movimiento": apaga destellos de derrumbe, mica y el alejamiento de cámara. */
   set destellos(reducir: boolean) {
     this.destello = reducir ? 0 : 1
     this.lz.destello = this.destello
@@ -382,7 +384,8 @@ export class PilaVisual {
     this.redibujar = true
   }
 
-  /** "Reducir destellos" de Ajustes: las celdas se funden más lento y el destello de derrumbe es más tenue; sin estela de brasas. */
+  /** "Reducir destellos" de Ajustes: las celdas se funden más lento y el destello de derrumbe es más tenue; sin estela de brasas ni alejamiento de cámara
+   * (salta el brillo y el dibujo fino barre la pantalla: hasta 6 destellos por segundo). */
   set calma(si: boolean) {
     this.conEstela = !si
     this.tau = si ? FUNDIDO_CELDA_CALMA_S : FUNDIDO_CELDA_S
@@ -462,7 +465,7 @@ export class PilaVisual {
       this.pendientes = Math.min(this.pendientes + Math.min(caudal, RITMO_MAX) * real * this.ritmo, RITMO_MAX)
       const k = Math.max(0, Math.floor(Math.log10(granos / this.capacidad)))
       // Con una foto recién cargada el salto no es de escala sino de la pila entera: ya lo cubre el fundido.
-      if (k > this.escalaK && this.destello && !this.fundir && this.fundidoDesde < 0) this.alejarDesde = ahora
+      if (k > this.escalaK && this.destello && this.conEstela && !this.fundir && this.fundidoDesde < 0) this.alejarDesde = ahora
       this.escalaK = k
     }
     this.pedir()
@@ -538,6 +541,7 @@ export class PilaVisual {
       this.guardarAlturas(r.alturas)
       this.avTamano = this.avGranos = 0
       this.fundir = this.sucio = true
+      this.fundidoDura = FUNDIDO_S
       this.escala = 0 // encuadre de golpe: el fundido ya se ve con la escala nueva
     } else if (r.gen === this.gen) {
       this.pendientes -= r.hechos
@@ -631,11 +635,11 @@ export class PilaVisual {
     }
     let f = 0
     if (this.fundidoDesde >= 0) {
-      f = 1 - (this.ahora - this.fundidoDesde) / FUNDIDO_S
+      f = 1 - (this.ahora - this.fundidoDesde) / this.fundidoDura
       if (f <= 0) (this.fundidoDesde = -1), (f = 0)
     }
     this.ultimosBrillos = brillos
-    if (this.pozoX) lz.pozo = [this.pozoX, this.radio + 1]
+    lz.pozo = [this.pozoX, this.radio + 1]
     lz.pintar(px, brillos, f, this.ahora, this.dpr, this.focoDe(px), suave)
   }
 

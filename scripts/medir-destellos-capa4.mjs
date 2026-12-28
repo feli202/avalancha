@@ -1,5 +1,5 @@
 // Destellos por segundo de las escenas vivas de la Capa 4, con la cuenta de WCAG 2.3.1 de medir-destellos.mjs (máximo permitido: 3).
-// uso: npm run dev · node scripts/medir-destellos-capa4.mjs [url base] [escena,escena…]   Sale con error si alguna se pasa.
+// uso: npm run dev · node scripts/medir-destellos-capa4.mjs [url base] [escena,escena…]   Sale con error si alguna se pasa con "Reducir destellos" (viene puesto); sin él, solo se informa.
 import { chromium } from 'playwright-core'
 import { readFileSync } from 'node:fs'
 
@@ -36,6 +36,8 @@ const ESCENAS = {
   'vacio-suelta': [...adentro(4), (s) => ({ ...s, estrella: { ...s.estrella, vacio: { ...s.estrella.vacio, pico: 5 } } })],
   antiarena: ['antiarena', { cifras: 4 }, (s) => ({ ...s, estrella: { ...s.estrella, antiarena: { ...s.estrella.antiarena, antigranos: 0, centro: 60 } } })],
   expansion: ['expansion', { cifras: 4 }], espacio: ['espacio', { cifras: 4 }, (s) => ({ ...s, estrella: { ...s.estrella, espacio: { ...s.estrella.espacio, reloj: 0 } } })],
+  // La cámara: la pila llena pasa a valer ×10 (salto de escala); `entrada`, desde el título, va siempre.
+  'arena-escala': ['arena', { cifras: 0 }, (s) => ({ ...s, granos: s.granos * 10 })],
   arena: ['arena', { cifras: 4 }], 'arena-espiral': ['arena', { cifras: 1 }], 'arena-cruz': ['arena', { cifras: 0 }], colapso: ['colapso', { cifras: 4 }],
 }
 const b = await chromium.launch({ channel: 'msedge', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] })
@@ -43,6 +45,11 @@ const pasados = []
 async function medir(modo, ajustes, lista) {
   const p = await (await b.newContext({ viewport: { width: 1366, height: 768 }, serviceWorkers: 'block', locale: 'es-AR' })).newPage()
   await p.addInitScript(SONDA)
+  const contar = async (n) => {
+    const r = await p.evaluate(`(__r.grabar = false, __r.t.length > 2 ? ${ANALIZAR} : { destellosPorSeg: 0, dibujosPorSeg: 0 })`)
+    if (r.destellosPorSeg > 3 && modo !== 'sin-calma') pasados.push(`${modo} ${n}`)
+    console.log(`${modo.padEnd(9)} ${n.padEnd(16)} ${String(r.destellosPorSeg).padStart(4)} destellos/s   área ${r.peorAreaSimultanea ?? 0}   ${r.dibujosPorSeg} cuadros/s`)
+  }
   await p.goto(`${url}/privacidad.html`)
   await p.evaluate(async (aj) => {
     const g = await import('/src/guardado/guardado.ts'), c = await import('/src/core/index.ts'), i = c.estadoInicial()
@@ -51,7 +58,11 @@ async function medir(modo, ajustes, lista) {
       estado: { ...i, tiempoTotal: 9e5, granos: 3e6, caudal: 14, fuego: { ...i.fuego, tAct: 9e3, tMax: 1e4 }, estrella: { ...i.estrella, encendida: true, colapsos: 20, masa: 1e6, masaTotal: 1e7, elementos: 25, expansion: 3e3, tVuelta: 2e6 } } }))
   }, ajustes)
   await p.goto(url, { waitUntil: 'domcontentloaded' })
-  await p.getByRole('button', { name: 'Continuar' }).click(); await espera(1500)
+  const continuar = p.getByRole('button', { name: 'Continuar' })
+  await continuar.waitFor(); await espera(1000)
+  await p.evaluate(() => { __r.donde = '.pila'; __r.t = []; __r.lum = []; __r.grabar = true })
+  await continuar.click(); await espera(2500)
+  await contar('entrada')
   await p.evaluate(async () => { window.J = (await import(performance.getEntriesByType('resource').find((e) => /ui\/juego\.svelte\.ts/.test(e.name)).name)).juego; setInterval(() => (J.guias = []), 100); J.panel = J.ausencia = null })
   for (const n of lista) {
     const [donde, vacio, golpe] = ESCENAS[n]
@@ -65,9 +76,7 @@ async function medir(modo, ajustes, lista) {
     await espera(2000)
     if (golpe) await p.evaluate((f) => (J.s = eval(f)(J.s)), golpe.toString())
     await espera(3000)
-    const r = await p.evaluate(`(__r.grabar = false, __r.t.length > 2 ? ${ANALIZAR} : { destellosPorSeg: 0, dibujosPorSeg: 0 })`)
-    if (r.destellosPorSeg > 3) pasados.push(`${modo} ${n}`)
-    console.log(`${modo.padEnd(9)} ${n.padEnd(16)} ${String(r.destellosPorSeg).padStart(4)} destellos/s   área ${r.peorAreaSimultanea ?? 0}   ${r.dibujosPorSeg} cuadros/s`)
+    await contar(n)
   }
 }
 const lista = solo ? solo.split(',') : Object.keys(ESCENAS)

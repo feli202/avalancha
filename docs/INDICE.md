@@ -55,7 +55,7 @@ Leé solo el archivo del sistema que vas a tocar. Lo vigente HOY. Numeración: C
 - [capa3/pulido/motor.md](capa3/pulido/motor.md) — el Motor como página de la capa: secciones en PC y celular.
 - [capa3/pulido/ritmo.md](capa3/pulido/ritmo.md) — tabla de ritmo nueva y reglas del simulador (bots de control).
 
-## Capa 4 · Vacío (spec de diseño, todo detrás de la beta; leer solo el archivo del sistema que tocás)
+## Capa 4 · Vacío (pública desde la 3.0; los docs que dicen "beta" cuentan cómo se hizo; leer solo el archivo del sistema que tocás)
 - [capa4/mapa.md](capa4/mapa.md) — resumen y decisiones, y cómo se entrelazan los recursos (fuentes y gastos).
 - [capa4/arte.md](capa4/arte.md) — dirección de arte (leer antes de cualquier pantalla de la capa): reglas, paleta, tipografía, fuentes de datos y lámina de prueba.
 - [capa4/colapso.md](capa4/colapso.md) — entrada, Gravedad, Colapso con requisito creciente y Masa solar; cómo quedó en el juego (prompt 4).

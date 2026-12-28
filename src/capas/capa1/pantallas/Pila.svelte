@@ -175,7 +175,6 @@ import { SKIN_DEFECTO } from '../render/lienzo'
   }
 
   const LUZ = 80 // celdas por segundo que recorre una avalancha con la Velocidad de la luz sin mejorar; sube lo mismo que lo que calienta (solo se ve)
-  const hundido = new Tween(0) // el Pozo gravitatorio: cuánto está hundido el centro (0..1)
   const frio = new Tween(0) // Enfriar: la pila escarchada (0..1)
   onMount(() => {
     const pila = new PilaVisual(canvas)
@@ -250,8 +249,7 @@ import { SKIN_DEFECTO } from '../render/lienzo'
       frio.set(enfriando(juego.s) ? 0.35 + 0.65 * hondo : 0, { duration: quieto() ? 0 : 1500 })
     })
     $effect(() => void (pila.frio = Math.round(100 * frio.current) / 100))
-    $effect(() => void hundido.set(pozoActivo(juego.s) ? 1 : 0, { duration: quieto() ? 0 : 1400 }))
-    $effect(() => void (pila.pozo = Math.round(100 * hundido.current) / 100))
+    $effect(() => void (pila.pozo = pozoActivo(juego.s) ? 1 : 0))
     // La Expansión: la grilla arranca en una parte de su máximo y crece hasta él, así nunca pesa más que la de siempre.
     const MAXIMO = CFG4.expansion.radio_max
     $effect(() => void (pila.grilla = hayExpansion(juego.s) ? estira(juego.s) / MAXIMO : 0))

@@ -1,5 +1,31 @@
 # Avalancha — novedades
 
+## 2026-12-28 · versión 3.0: la Capa 4
+
+**Español**
+
+- **La Capa 4 está abierta para todos.** El plasma se encoge hasta ser una estrella: Colapsos, una tabla periódica con 26 elementos, planetas, un Vacío donde medís π y un final con el Hierro. Se entra después de la Ignición. Entrar guarda una copia de tu partida.
+- **Los logros dan recompensas** en las cuatro capas, y algunos costos cambiaron para acompañarlas.
+- **Otro primer minuto:** los granos caen a la vista desde que abrís el juego, el primer toque desata una avalancha con su número y cada herramienta aparece cuando te sirve.
+- **Menús nuevos:** Ajustes por secciones, títulos en cada pantalla, y al volver ves lo que creció mientras no estabas.
+- **Las cinemáticas se pueden saltar** después de la primera vez.
+- **Más claro:** un solo nombre para cada cosa, textos más cortos y explicaciones al pasar por encima de los números.
+- **Más cuidado con la vista:** con "Reducir destellos" (viene puesto), la cámara ya no salta con cada cambio de escala.
+- **En el celular** todo entra en pantallas chicas, y nada se dibuja cuando no se ve.
+- **Tu partida, más segura:** respaldos con nombre y fecha, y una partida dañada nunca pisa a la buena.
+
+**English**
+
+- **Layer 4 is open to everyone.** The plasma shrinks into a star: Collapses, a periodic table with 26 elements, planets, a Void where you measure π and an ending with Iron. You enter after Ignition. Entering keeps a copy of your save.
+- **Achievements give rewards** in all four layers, and some costs changed to match.
+- **A new first minute:** grains fall in plain sight as soon as you open the game, your first tap sets off an avalanche with its number, and each tool shows up when it is useful.
+- **New menus:** Settings in sections, a title on every screen, and when you come back you see what grew while you were away.
+- **Cutscenes can be skipped** after the first time.
+- **Clearer:** one name for each thing, shorter texts and explanations when you hover over the numbers.
+- **Easier on the eyes:** with "Reduce flashes" (on by default), the camera no longer jumps when the scale changes.
+- **On phones** everything fits on small screens, and nothing is drawn while you can't see it.
+- **Your save is safer:** backups with a name and date, and a damaged save never overwrites the good one.
+
 ## 2026-11-25 · Escarcha con Punto de ruptura
 
 **Español**

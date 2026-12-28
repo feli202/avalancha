@@ -36,7 +36,9 @@
   const deFuego = (k: string) => CAPAS[2].logros.includes(k) || SECRETOS_C3.includes(k)
 
   // Notificación: las tarjetas en miniatura de lo último conseguido (hasta 3), se van solas.
-  const avisar = $derived(ajustes.aviso_logros && juego.logro && juego.panel === null && !juego.ausencia && !juego.guardadoRoto && !juego.cinematica ? juego.logro : null)
+  /** Las tarjetas de llegada a una capa: ahí los avisos esperan a que se salga. */
+  const portada = $derived(juego.capa === 'capa5' || (!juego.s.estrella.encendida && (juego.capa === 'capa3' || juego.capa === 'capa4')))
+  const avisar = $derived(ajustes.aviso_logros && juego.logro && juego.panel === null && !juego.ausencia && !juego.guardadoRoto && !juego.cinematica && !portada ? juego.logro : null)
   // Visto una vez (o mirando los logros), no vuelve a salir al cerrar otro panel.
   $effect(() => { if (juego.panel === 'logros') juego.logro = null })
 </script>
