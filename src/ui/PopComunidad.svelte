@@ -1,11 +1,12 @@
 <script lang="ts">
-  // La tarjeta de comunidad: a la hora y a las dos horas de juego activo (pestaña visible, fuera del título), dos veces por
-  // partida y nunca más (avisoComunidad.ts, en el guardado). No tapa el juego ni toma el foco: el juego y las teclas siguen.
+  // La tarjeta de comunidad: a la hora y a las dos horas de juego activo (pestaña visible, fuera del título), y a las tres
+  // la de las donaciones; una vez cada una y nunca más (avisoComunidad.ts, en el guardado). No tapa el juego ni toma el foco: el juego y las teclas siguen.
   // Nunca encima de un pop-up de reliquias, de una cinemática o de otro cartel: espera a que se cierren.
   import { onDestroy } from 'svelte'
   import { instalar } from '../instalar.svelte'
   import { txt } from '../strings'
-  import { VECES, contar, mostrado, toca } from './avisoComunidad'
+  import { VECES, contar, esApoyo, mostrado, toca } from './avisoComunidad'
+  import { apoyo } from './donaciones.svelte'
   import Comunidad from './Comunidad.svelte'
   import { hayCartel, juego } from './juego.svelte'
 
@@ -13,12 +14,13 @@
   const reloj = setInterval(() => {
     if (document.hidden || juego.titulo || juego.comunidad.vistas.length >= VECES) return
     juego.comunidad = contar(juego.comunidad)
-    if (toca(juego.comunidad) && !abierta && !hayCartel() && !juego.cinematica && !instalar.abierta && juego.calculo === null) {
+    if (toca(juego.comunidad) && !abierta && !hayCartel() && !juego.cinematica && !instalar.abierta && !apoyo.abierta && juego.calculo === null) {
       juego.comunidad = mostrado(juego.comunidad) // cuenta al salir: recargar con la tarjeta abierta no la repite
       abierta = true
     }
   }, 1000)
   onDestroy(() => clearInterval(reloj))
+  const pide = $derived(esApoyo(juego.comunidad))
   const cerrar = () => (abierta = false)
 </script>
 
@@ -30,11 +32,11 @@
     <div class="cabeza">
       <img class="pila" src="{import.meta.env.BASE_URL}iconos/icono-192.png" alt="" width="48" height="48" />
       <div>
-        <h2 id="comunidad-titulo">{txt.comunidad.titulo}</h2>
-        <p>{txt.comunidad.texto}</p>
+        <h2 id="comunidad-titulo">{pide ? txt.apoyo.aviso : txt.comunidad.titulo}</h2>
+        <p>{pide ? txt.apoyo.avisoTexto : txt.comunidad.texto}</p>
       </div>
     </div>
-    <Comunidad onclick={cerrar} />
+    {#if pide}<button class="gema base" onclick={() => { cerrar(); apoyo.abierta = true }}>{txt.apoyo.ver}</button>{:else}<Comunidad onclick={cerrar} />{/if}
   </aside>
 {/if}
 
@@ -52,6 +54,7 @@
   p { margin: 0; font-size: 0.875rem; line-height: 1.4; color: var(--tenue); text-wrap: pretty; }
   .tarjeta :global(.comunidad) { flex-wrap: nowrap; gap: 0.5rem; }
   .tarjeta :global(.comunidad .link) { flex: 1; justify-content: center; }
+  .gema { min-height: 2.75rem; font: inherit; font-weight: 600; cursor: var(--mano, pointer); }
   .cerrar {
     position: absolute; top: 0.25rem; right: 0.25rem; width: 2.75rem; height: 2.75rem; display: grid; place-items: center;
     border: 0; background: none; color: var(--tenue); cursor: var(--mano, pointer);

@@ -44,9 +44,16 @@ CAPAS.forEach((k, i) => {
     <div style="position:absolute;inset:0;border-left:8px solid ${k.c};background:linear-gradient(90deg,${k.c}1f,#0000 45%)"></div>
     <div style="position:absolute;left:64px;top:50%;translate:0 -50%;text-shadow:0 0 24px #05060c"><div class="rot" style="font-size:25px;color:${k.c}">Layer ${i + 1}</div><div class="nombre" style="font-size:92px;margin:14px 0 24px">${k.n}</div><div style="font-size:32px;line-height:1.35;color:#c9d0e2">${k.t}</div></div>`]
 })
-for (const [n, texto, c] of [['discord', 'Join the Discord', '#8fb0ff'], ['fullscreen', 'Play in full window', '#ffb547'], ['devlog', 'See what’s new in 3.0', '#ff8a3d']])
+for (const [n, texto, c] of [['discord', 'Join the Discord', '#8fb0ff'], ['fullscreen', 'Play in full window', '#ffb547'], ['devlog', 'See what’s new in 3.0', '#ff8a3d'], ['support', 'Support the game', '#ffb547']])
   PIEZAS[`button-${n}-560x120`] = [560, 120, `<div style="position:absolute;inset:0;background:${c};clip-path:polygon(22px 0,calc(100% - 22px) 0,100% 50%,calc(100% - 22px) 100%,22px 100%,0 50%)"></div>
     <div style="position:absolute;inset:3px;background:linear-gradient(180deg,#1b2033,#0c0f1a);clip-path:polygon(21px 0,calc(100% - 21px) 0,100% 50%,calc(100% - 21px) 100%,21px 100%,0 50%);display:grid;place-items:center;font-weight:700;font-size:38px;color:${c}"><span>${texto}</span></div>`, true]
+
+// Las metas de donación: las mismas de src/ui/Apoyo.svelte, con su pila de 1 a 4 pisos.
+const pila = (n, c) => `<svg viewBox="0 0 28 16" style="width:210px;fill:${c};filter:drop-shadow(0 0 18px ${c}88)">${Array.from({ length: n }, (_, f) => Array.from({ length: 2 * f + 1 }, (_, i) => `<rect x="${(3 - f + i) * 4 + 0.25}" y="${(4 - n + f) * 4 + 0.25}" width="3.5" height="3.5"/>`)).flat().join('')}</svg>`
+PIEZAS['goals-1740x1040'] = [1740, 1040, `<div style="position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;gap:24px">${[['$25', 'Android', 'Release it on Google Play', '#ffb547'], ['$100', 'Steam', 'Open its page, with wishlists', '#9fe3f5'], ['$250', 'iOS', 'The App Store, first year covered', '#ff8a3d'], ['$1,000', 'Layer 5', 'Free for everyone', '#8fb0ff']].map(([m, n, t, c], i) => `<div style="position:relative;border-left:8px solid ${c};background:radial-gradient(circle at 85% 15%,${c}2e,#0000 60%),linear-gradient(180deg,#141a2b,#0a0d17);padding:46px 48px"><div style="position:absolute;right:46px;top:46px">${pila(i + 1, c)}</div><div class="nombre" style="font-size:112px;color:${c}">${m}</div><div class="nombre" style="font-size:88px;margin-top:92px">${n}</div><div style="font-size:42px;margin-top:22px;color:#c9d0e2">${t}</div></div>`).join('')}</div>`]
+
+// El de donar, relleno: es el que más tiene que verse.
+PIEZAS['button-support-560x120'][2] = `<div style="position:absolute;inset:0;background:#ffb547;clip-path:polygon(22px 0,calc(100% - 22px) 0,100% 50%,calc(100% - 22px) 100%,22px 100%,0 50%);display:grid;place-items:center;font-weight:700;font-size:42px;color:#14100a"><span>Support the game</span></div>`
 
 const b = await chromium.launch({ channel: 'msedge' }), p = await b.newPage()
 for (const [n, [w, h, html, limpio]] of Object.entries(PIEZAS)) {

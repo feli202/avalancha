@@ -485,6 +485,19 @@ export const en: typeof es = {
     titulo: 'Thanks for playing!',
     texto: 'Join the Discord and follow us on itch.io: it helps us a ton to keep making the game.',
     cerrar: 'Close',
+    apoyar: 'Support',
+  },
+  apoyo: {
+    aviso: 'Thanks for all these hours of sand',
+    avisoTexto: 'Avalancha is free and made by one person. If you like it, you can help it reach Steam, Android and iOS.',
+    ver: 'See the goals',
+    titulo: 'Help Avalancha grow',
+    texto: 'I’m a one-person studio. With your support I want to bring the game to Steam, Android and iOS, keep improving it, and hire designers to give it art of its own: today, everything you see is drawn with code.',
+    metas: [['Android', 'On Google Play'], ['Steam', 'Store page and wishlists'], ['iOS', 'First year on the App Store'], ['Layer 5', 'Free for everyone']],
+    monto: (usd: number) => `$${usd.toLocaleString('en-US')}`,
+    donar: 'Donate on itch.io',
+    nota: 'You choose how much. The game stays free and complete for everyone. If you already donated: thank you, truly.',
+    seguir: 'Keep playing',
   },
   ausencia: {
     /** Lo que creció además de la Energía: el nombre de cada fila. */

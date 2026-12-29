@@ -78,9 +78,9 @@
     "semantic_hash": ""
   },
   "package.json": {
-    "mtime": 1798506127.9319584,
-    "seen": 1798506352.237066,
-    "ast_hash": "d12648f6de98ea5a8a46a4f11b394558",
+    "mtime": 1798564691.0863788,
+    "seen": 1798565191.7668586,
+    "ast_hash": "379a4809e14b17b653fbf48fdba9a434",
     "semantic_hash": ""
   },
   "refactor/comprobar.sh": {
@@ -300,9 +300,9 @@
     "semantic_hash": ""
   },
   "src/comunidad.ts": {
-    "mtime": 1797878933.8008304,
-    "seen": 1797879589.421184,
-    "ast_hash": "8d47aa769f43d697d620a91330da3c42",
+    "mtime": 1798565090.6184497,
+    "seen": 1798565191.7678547,
+    "ast_hash": "d263952df4c4fe692f52df9084ac5fcf",
     "semantic_hash": ""
   },
   "src/core/index.ts": {
@@ -408,15 +408,15 @@
     "semantic_hash": ""
   },
   "src/strings/en.ts": {
-    "mtime": 1798506127.9197555,
-    "seen": 1798506352.238057,
-    "ast_hash": "d15b649a4e5b494cb22aed7e83d979bf",
+    "mtime": 1798564951.623386,
+    "seen": 1798565191.7678547,
+    "ast_hash": "6ef07f005d8ccb83661f9750a1812ac3",
     "semantic_hash": ""
   },
   "src/strings/es.ts": {
-    "mtime": 1798506127.912737,
-    "seen": 1798506352.238057,
-    "ast_hash": "5db9dc6bde3608e5f162745c2011f481",
+    "mtime": 1798564951.612808,
+    "seen": 1798565191.7678547,
+    "ast_hash": "96f0182862a9b1a482b34af8340cc0ff",
     "semantic_hash": ""
   },
   "src/strings/index.ts": {
@@ -426,171 +426,171 @@
     "semantic_hash": ""
   },
   "src/ui/App.svelte": {
-    "mtime": 1798504329.5789948,
-    "seen": 1798506352.238057,
-    "ast_hash": "38a19b4f595984053ab82a907a45ce5d",
+    "mtime": 1798564830.9453616,
+    "seen": 1798565191.7678547,
+    "ast_hash": "7b93859caef402068f1dfa3925d5d9c7",
     "semantic_hash": ""
   },
   "src/ui/Automatizacion.svelte": {
-    "mtime": 1798504329.580036,
-    "seen": 1798506352.238057,
-    "ast_hash": "5e0674a46a31a90ca9764d9770bf9dda",
+    "mtime": 1798564830.9867086,
+    "seen": 1798565191.7678547,
+    "ast_hash": "3659dbe2728cc628fd542ad0f4eef9ca",
     "semantic_hash": ""
   },
   "src/ui/AvisoVersion.svelte": {
-    "mtime": 1796240293.3542051,
-    "seen": 1797875884.921231,
-    "ast_hash": "4457fdca9638769a1c37d918c72271de",
+    "mtime": 1798564831.029161,
+    "seen": 1798565191.7678547,
+    "ast_hash": "68b0f706b6e1d51c60d41a3838359be0",
     "semantic_hash": ""
   },
   "src/ui/Ayuda.svelte": {
-    "mtime": 1798504329.5820336,
-    "seen": 1798506352.238057,
-    "ast_hash": "022af6d3e14186a3d078f468182f4943",
+    "mtime": 1798564831.0719922,
+    "seen": 1798565191.7678547,
+    "ast_hash": "8723ab848044fe97dabf905bc7777dc5",
     "semantic_hash": ""
   },
   "src/ui/Beta.svelte": {
-    "mtime": 1798504329.5830352,
-    "seen": 1798506352.238057,
-    "ast_hash": "a1a77eb4625733a4c0af86b503a2aae6",
+    "mtime": 1798564831.1329882,
+    "seen": 1798565191.7678547,
+    "ast_hash": "b0090aa691c5466f41ffe6ea43dec0c2",
     "semantic_hash": ""
   },
   "src/ui/Capas.svelte": {
-    "mtime": 1798506127.9245105,
-    "seen": 1798506352.238057,
-    "ast_hash": "7833cbae0de5337c2c71f4f7e07332ef",
+    "mtime": 1798564831.171729,
+    "seen": 1798565191.7678547,
+    "ast_hash": "1ec1c5bd58ff240bfc324a6ffc601584",
     "semantic_hash": ""
   },
   "src/ui/ComoFunciona.svelte": {
-    "mtime": 1798504329.58911,
-    "seen": 1798506352.238057,
-    "ast_hash": "04f85013a5afda6211ddcc815dbcafd7",
+    "mtime": 1798564831.2453506,
+    "seen": 1798565191.7678547,
+    "ast_hash": "833593d922e08d2e5d458211cae39bc0",
     "semantic_hash": ""
   },
   "src/ui/Comunidad.svelte": {
-    "mtime": 1798504329.5909798,
-    "seen": 1798506352.238057,
-    "ast_hash": "d75dd20a6290f565f1cb71bca17928e6",
+    "mtime": 1798564831.3012486,
+    "seen": 1798565191.7678547,
+    "ast_hash": "5aabebaf3dc1039d372d5f8e1acadde8",
     "semantic_hash": ""
   },
   "src/ui/Conexiones.svelte": {
-    "mtime": 1798504329.5919952,
-    "seen": 1798506352.238057,
-    "ast_hash": "4b7144f5e78a6387d41205e077c354de",
+    "mtime": 1798564831.3353648,
+    "seen": 1798565191.7678547,
+    "ast_hash": "24d5161725d085e75ea4342b34eef970",
     "semantic_hash": ""
   },
   "src/ui/Debug.svelte": {
-    "mtime": 1798504329.5939944,
-    "seen": 1798506352.238057,
-    "ast_hash": "861df5d7627bf0cf97cea5eef62c1726",
+    "mtime": 1798564831.369423,
+    "seen": 1798565191.7678547,
+    "ast_hash": "11e7b165dcd612f3dd79860c6a0f1f3a",
     "semantic_hash": ""
   },
   "src/ui/Estadisticas.svelte": {
-    "mtime": 1798504329.5959966,
-    "seen": 1798506352.238057,
-    "ast_hash": "fd9e4aee164fa8312c34581eba510621",
+    "mtime": 1798564831.4156003,
+    "seen": 1798565191.7678547,
+    "ast_hash": "2895f77bc294722463cfff6436166225",
     "semantic_hash": ""
   },
   "src/ui/Histograma.svelte": {
-    "mtime": 1798504329.5979943,
-    "seen": 1798506352.238057,
-    "ast_hash": "0aba4834e0ce1fe4c97db0936d1169e2",
+    "mtime": 1798564831.4910982,
+    "seen": 1798565191.7678547,
+    "ast_hash": "03dc28e29dde48b878ec8bbe0ef94083",
     "semantic_hash": ""
   },
   "src/ui/IconoCapa.svelte": {
-    "mtime": 1798504329.599003,
-    "seen": 1798506352.238057,
-    "ast_hash": "ffe4695778a00cb89056bc00d8d48f9d",
+    "mtime": 1798564831.5329292,
+    "seen": 1798565191.7678547,
+    "ast_hash": "feda308af4b38093cdea404f945453f3",
     "semantic_hash": ""
   },
   "src/ui/IconoTipo.svelte": {
-    "mtime": 1798504329.60019,
-    "seen": 1798506352.238057,
-    "ast_hash": "2f5e87a6d51f9c6bfb1c738c7c75d275",
+    "mtime": 1798564831.577225,
+    "seen": 1798565191.7678547,
+    "ast_hash": "65bd8c290c95891630d68f6ae7c6e323",
     "semantic_hash": ""
   },
   "src/ui/Instalar.svelte": {
-    "mtime": 1798506127.9300268,
-    "seen": 1798506352.238057,
-    "ast_hash": "5e1c835939454192deb9757b9bb8f0c8",
+    "mtime": 1798564831.6089306,
+    "seen": 1798565191.7678547,
+    "ast_hash": "50125b93ca783922e4589dbea45b6856",
     "semantic_hash": ""
   },
   "src/ui/Logros.svelte": {
-    "mtime": 1798504329.6018329,
-    "seen": 1798506352.238057,
-    "ast_hash": "3ace870212b5f7b1f882319adf963d44",
+    "mtime": 1798564831.6529415,
+    "seen": 1798565191.7678547,
+    "ast_hash": "69965fa55f90efe4a48de7a7573bc890",
     "semantic_hash": ""
   },
   "src/ui/MiniPila.svelte": {
-    "mtime": 1797878933.8540976,
-    "seen": 1797879589.421184,
-    "ast_hash": "e096dc97c2ff9b4f98a92d92bd71235d",
+    "mtime": 1798564831.6854331,
+    "seen": 1798565191.7678547,
+    "ast_hash": "c1ff97a557b7483a6403d22950fd0642",
     "semantic_hash": ""
   },
   "src/ui/Nevada.svelte": {
-    "mtime": 1797878933.8566215,
-    "seen": 1797879589.421184,
-    "ast_hash": "fcfacb7137dd9852fd25109b0d37786a",
+    "mtime": 1798564831.7706609,
+    "seen": 1798565191.7678547,
+    "ast_hash": "aaf2cff8f11c181fd9c97f2991232729",
     "semantic_hash": ""
   },
   "src/ui/Opciones.svelte": {
-    "mtime": 1798504329.6076949,
-    "seen": 1798506352.238057,
-    "ast_hash": "c6e14d74bfb57366a4131f1069464fa0",
+    "mtime": 1798564831.9094357,
+    "seen": 1798565191.7678547,
+    "ast_hash": "139243218b59397cf748b7656cf7f521",
     "semantic_hash": ""
   },
   "src/ui/Palabra.svelte": {
-    "mtime": 1798504329.6092267,
-    "seen": 1798506352.238057,
-    "ast_hash": "60182fb675120bcc6edd46ae347e5a00",
+    "mtime": 1798564831.9568002,
+    "seen": 1798565191.7678547,
+    "ast_hash": "b141ea8f8d851f0540db1fb78295ad54",
     "semantic_hash": ""
   },
   "src/ui/Paneles.svelte": {
-    "mtime": 1798504329.6112716,
-    "seen": 1798506352.238057,
-    "ast_hash": "45751f8d8137085a31d1ab3f7acbf662",
+    "mtime": 1798564831.99568,
+    "seen": 1798565191.7678547,
+    "ast_hash": "f520c2ad4ede4c35ffa83bf688158651",
     "semantic_hash": ""
   },
   "src/ui/Pantalla.svelte": {
-    "mtime": 1798504329.6122656,
-    "seen": 1798506352.238057,
-    "ast_hash": "69443a51a0c47583edc56c6276aa6931",
+    "mtime": 1798564832.045455,
+    "seen": 1798565191.7678547,
+    "ast_hash": "0e892fd029cdd2447cfa33021a1c5ab2",
     "semantic_hash": ""
   },
   "src/ui/PaseItch.svelte": {
-    "mtime": 1796240293.3662045,
-    "seen": 1797875884.921231,
-    "ast_hash": "04bb6124c26f4ed28d7fa150b72ca17c",
+    "mtime": 1798564832.084781,
+    "seen": 1798565191.7678547,
+    "ast_hash": "324ecefa712390795751b557da70da38",
     "semantic_hash": ""
   },
   "src/ui/PestanasCapa.svelte": {
-    "mtime": 1798504329.6142678,
-    "seen": 1798506352.238057,
-    "ast_hash": "3f00b523a8fbc62982013524a528f0c3",
+    "mtime": 1798564832.1422975,
+    "seen": 1798565191.7678547,
+    "ast_hash": "41bdbff7bf04a815090db5e0d9217fae",
     "semantic_hash": ""
   },
   "src/ui/PopComunidad.svelte": {
-    "mtime": 1796240293.3674371,
-    "seen": 1797875884.921231,
-    "ast_hash": "4f29505023d4268b05d59cd6d4adc8d5",
+    "mtime": 1798564832.188969,
+    "seen": 1798565191.7678547,
+    "ast_hash": "2f619f51e9b722b299d2e0a441fec164",
     "semantic_hash": ""
   },
   "src/ui/Sismografo.svelte": {
-    "mtime": 1798504329.615274,
-    "seen": 1798506352.238057,
-    "ast_hash": "f32f561d0a23a0909cad48fbff1d0314",
+    "mtime": 1798564832.2235694,
+    "seen": 1798565191.7678547,
+    "ast_hash": "ecb3553e2c05bdd5d6a5e6c069af81c0",
     "semantic_hash": ""
   },
   "src/ui/Titulo.svelte": {
-    "mtime": 1798504329.6172724,
-    "seen": 1798506352.238057,
-    "ast_hash": "5028361d190824eca8a37d94cf914511",
+    "mtime": 1798564832.2674527,
+    "seen": 1798565191.7678547,
+    "ast_hash": "cba41d2f30282ef945a1ff2ef9554c1a",
     "semantic_hash": ""
   },
   "src/ui/TraerPartida.svelte": {
-    "mtime": 1796240293.3704379,
-    "seen": 1797875884.921231,
-    "ast_hash": "10f345346d94d8509c28ccb8f933e021",
+    "mtime": 1798564832.3030238,
+    "seen": 1798565191.7678547,
+    "ast_hash": "367f2792b17ef661b05765a235ea7443",
     "semantic_hash": ""
   },
   "src/ui/ajustes.svelte.ts": {
@@ -606,9 +606,9 @@
     "semantic_hash": ""
   },
   "src/ui/avisoComunidad.ts": {
-    "mtime": 1796239749.7176325,
-    "seen": 1797875884.921231,
-    "ast_hash": "45c8060d91a95a7561e88d3b069840d9",
+    "mtime": 1798564657.520746,
+    "seen": 1798565191.7688315,
+    "ast_hash": "e534d4c3e2e0b188d5a03cd227a9cf28",
     "semantic_hash": ""
   },
   "src/ui/ayudaCapas.ts": {
@@ -798,9 +798,9 @@
     "semantic_hash": ""
   },
   "tests/avisoComunidad.test.ts": {
-    "mtime": 1796239749.7376626,
-    "seen": 1797875884.921231,
-    "ast_hash": "85da0539797d18d7e72dba64b4af4803",
+    "mtime": 1798564691.0207944,
+    "seen": 1798565191.7688315,
+    "ast_hash": "a5bc080028ebdf90ba1db0053bd9ba46",
     "semantic_hash": ""
   },
   "tests/ayuda.test.ts": {
@@ -1242,9 +1242,9 @@
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1798506127.9374175,
-    "seen": 1798506352.239569,
-    "ast_hash": "ec9f2a7647259c36bab3b30df9279be6",
+    "mtime": 1798564691.083388,
+    "seen": 1798565191.7688315,
+    "ast_hash": "6b3ffd690b6ef0f1cfea327d74e5dfa8",
     "semantic_hash": ""
   },
   "CLAUDE.md": {
@@ -1260,9 +1260,9 @@
     "semantic_hash": ""
   },
   "PROGRESO.md": {
-    "mtime": 1798504324.2393253,
-    "seen": 1798506352.239569,
-    "ast_hash": "4c9700903a68fea34f1b7f50a8d870ad",
+    "mtime": 1798506596.9590795,
+    "seen": 1798565191.7688315,
+    "ast_hash": "354a8e97deba8549e213fd49344fecea",
     "semantic_hash": ""
   },
   "README.md": {
@@ -1278,9 +1278,9 @@
     "semantic_hash": ""
   },
   "docs/capa1/interfaz.md": {
-    "mtime": 1798504328.663124,
-    "seen": 1798506352.239569,
-    "ast_hash": "487aff05955ff511e902b9220855da45",
+    "mtime": 1798564691.0399954,
+    "seen": 1798565191.7688315,
+    "ast_hash": "7a6ddd655417c1dd7519d6f70f15e164",
     "semantic_hash": ""
   },
   "docs/general/arquitectura.md": {
@@ -1290,9 +1290,9 @@
     "semantic_hash": ""
   },
   "docs/general/distribucion.md": {
-    "mtime": 1797878933.6057737,
-    "seen": 1797879589.4221942,
-    "ast_hash": "b190180bf5a0b8a3189803499dc67c42",
+    "mtime": 1798564691.0644596,
+    "seen": 1798565191.7698572,
+    "ast_hash": "31d6d3f4294a85b0d1635fe263e2e94f",
     "semantic_hash": ""
   },
   "docs/general/estilo.md": {
@@ -2586,21 +2586,21 @@
     "semantic_hash": ""
   },
   "src/ui/EstrellaPiel.svelte": {
-    "mtime": 1798504329.5969937,
-    "seen": 1798506352.238057,
-    "ast_hash": "1763253f8dd6909d4cf416c522ef99a0",
+    "mtime": 1798564831.4565737,
+    "seen": 1798565191.7678547,
+    "ast_hash": "dfa78de6e4839ff57fbd905f05bc0eff",
     "semantic_hash": ""
   },
   "src/ui/Nebulosa.svelte": {
-    "mtime": 1798504329.6043458,
-    "seen": 1798506352.238057,
-    "ast_hash": "fb64d6209cdfb9c06e8443dcb95362c9",
+    "mtime": 1798564831.7268538,
+    "seen": 1798565191.7678547,
+    "ast_hash": "511899e6994b23c815b9e48ca144f1d7",
     "semantic_hash": ""
   },
   "src/ui/NubePiel.svelte": {
-    "mtime": 1798504329.6043458,
-    "seen": 1798506352.238057,
-    "ast_hash": "f4c5f1f311307c707c6d96b2d33361dd",
+    "mtime": 1798564831.8457105,
+    "seen": 1798565191.7678547,
+    "ast_hash": "44e47deaad7fd4aa31baaff5d0f964c2",
     "semantic_hash": ""
   },
   "src/ui/cielo.svelte.ts": {
@@ -2988,15 +2988,15 @@
     "semantic_hash": ""
   },
   "src/ui/Cinematica.svelte": {
-    "mtime": 1798504329.586031,
-    "seen": 1798506352.238057,
-    "ast_hash": "6b1b633bc0da366ab84b86ec96b722df",
+    "mtime": 1798564831.2111564,
+    "seen": 1798565191.7678547,
+    "ast_hash": "1790b752c7d9740adaeaac2e1ea3a4c7",
     "semantic_hash": ""
   },
   "src/ui/Numero.svelte": {
-    "mtime": 1798504329.6043458,
-    "seen": 1798506352.238057,
-    "ast_hash": "9098ad649f8436d0c40d3ec01cebaad7",
+    "mtime": 1798564831.8733964,
+    "seen": 1798565191.7678547,
+    "ast_hash": "5305aa163fbbadd92be320f378572c44",
     "semantic_hash": ""
   },
   "src/ui/gesto.ts": {
@@ -3054,15 +3054,27 @@
     "semantic_hash": ""
   },
   "scripts/graficos-itch.mjs": {
-    "mtime": 1798504329.3992155,
-    "seen": 1798506352.237066,
-    "ast_hash": "9dd5a5f3f66f4d231b1567c595b55ff1",
+    "mtime": 1798565026.564502,
+    "seen": 1798565191.7668586,
+    "ast_hash": "fd4f25f9e800b503826de93059de1b84",
+    "semantic_hash": ""
+  },
+  "src/ui/Apoyo.svelte": {
+    "mtime": 1798564951.6281843,
+    "seen": 1798565191.7678547,
+    "ast_hash": "80258898c9232c310c64c4922c143980",
+    "semantic_hash": ""
+  },
+  "src/ui/donaciones.svelte.ts": {
+    "mtime": 1798564657.1911213,
+    "seen": 1798565191.7688315,
+    "ast_hash": "32c9ea4efe176e23c25489f4d2e658ca",
     "semantic_hash": ""
   },
   "package-lock.json": {
-    "mtime": 1798506127.935139,
-    "seen": 1798506352.239569,
-    "ast_hash": "69b703538a02f2b5f4942b2e8c9eee76",
+    "mtime": 1798564691.0893843,
+    "seen": 1798565191.7698572,
+    "ast_hash": "2fccad90083d59a357865eabe5f6f067",
     "semantic_hash": ""
   }
 }

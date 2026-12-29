@@ -1,5 +1,15 @@
 # Avalancha — novedades
 
+## 2026-12-29 · versión 3.0.2
+
+**Español**
+
+- Podés apoyar el juego: hay cuatro metas (Android, Steam, iOS y una Capa 5 gratis para todos) en Créditos y en la pantalla del final. El aviso sale una sola vez, después de tres horas de juego.
+
+**English**
+
+- You can support the game: there are four goals (Android, Steam, iOS and a Layer 5, free for everyone) in Credits and on the ending screen. The prompt shows only once, after three hours of play.
+
 ## 2026-12-28 · versión 3.0.1
 
 **Español**

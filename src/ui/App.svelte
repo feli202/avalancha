@@ -25,6 +25,7 @@
   import { calorArena } from './conexiones'
   import AvisoVersion from './AvisoVersion.svelte'
   import Instalar from './Instalar.svelte'
+  import Apoyo from './Apoyo.svelte'
   import PopComunidad from './PopComunidad.svelte'
   import PaseItch from './PaseItch.svelte'
   import TraerPartida from './TraerPartida.svelte'
@@ -286,6 +287,7 @@
 <AvisoVersion />
 <Instalar />
 <PopComunidad />
+<Apoyo />
 <PaseItch />
 <TraerPartida />
 

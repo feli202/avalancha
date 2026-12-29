@@ -531,6 +531,19 @@ export const es = {
     titulo: '¡Gracias por jugar!',
     texto: 'Sumate al Discord y seguinos en itch.io: nos ayuda muchísimo a seguir haciendo el juego.',
     cerrar: 'Cerrar',
+    apoyar: 'Apoyar',
+  },
+  apoyo: {
+    aviso: 'Gracias por tantas horas de arena',
+    avisoTexto: 'Avalancha es gratis y lo hace una sola persona. Si te gusta, podés ayudar a que llegue a Steam, Android y iOS.',
+    ver: 'Ver las metas',
+    titulo: 'Ayudá a que Avalancha crezca',
+    texto: 'Soy un estudio de una sola persona. Con tu apoyo quiero llevar el juego a Steam, Android y iOS, seguir mejorándolo y contratar diseñadores que le hagan arte propio: hoy todo lo que ves está dibujado con código.',
+    metas: [['Android', 'En Google Play'], ['Steam', 'Página y lista de deseados'], ['iOS', 'El primer año en el App Store'], ['Capa 5', 'Gratis para todos']],
+    monto: (usd: number) => `US$ ${usd.toLocaleString('es-AR')}`,
+    donar: 'Donar en itch.io',
+    nota: 'Vos elegís cuánto. El juego sigue gratis y completo para todos. Si ya donaste: gracias, de verdad.',
+    seguir: 'Seguir jugando',
   },
   ausencia: {
     /** Lo que creció además de la Energía: el nombre de cada fila. */

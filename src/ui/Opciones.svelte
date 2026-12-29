@@ -456,7 +456,7 @@
         {#if noSeEscribio}<p class="nota mal" role="alert">{txt.opciones.noSeEscribio}</p>{/if}
 
       {:else}
-        <div class="comunidad-creditos"><Comunidad /></div>
+        <div class="comunidad-creditos"><Comunidad apoyar /></div>
         <dl class="creditos">
           {#each txt.opciones.creditos as [rotulo, texto]}<div><dt>{rotulo}</dt><dd>{texto}</dd></div>{/each}
           <div><dt>{txt.opciones.privacidad}</dt><dd><a href="{import.meta.env.BASE_URL}privacidad.html" target="_blank" rel="noopener">{txt.opciones.privacidadLink}</a></dd></div>

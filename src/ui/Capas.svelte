@@ -80,7 +80,7 @@
     <dl class="num">{#each filasResumen(s, juego.record, capaFin) as [rot, val]}<div><dt>{rot}</dt><dd>{val}</dd></div>{/each}</dl>
   </div>
   <button class="gema" disabled={!resumen} onclick={descargar}>{txt.resumen.descargar}</button>
-  <Comunidad />
+  <Comunidad apoyar />
 {/snippet}
 
 <!-- Un cristal de hielo: prisma hexagonal con caras de distinta luz y un destello frío. -->
