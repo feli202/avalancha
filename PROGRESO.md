@@ -25,6 +25,8 @@ Diseño en `docs/capa4/` (mapa en `docs/INDICE.md`). Un prompt por conversación
 
 ## Estado (2026-12-24)
 
+**2026-12-29, publicada la 3.0.2:** build de `fa34b3e` en `main` (`bc33979`) y en itch.io. Metas de donación (US$ 25 Android, 100 Steam, 250 iOS, 1000 Capa 5): `Apoyo.svelte`, con aviso único a las 3 h, botón en Créditos y El final, y sección en la página de itch.
+
 **2026-12-28, publicada la 3.0.1:** build de `a67485b` en `main` (`afa96f9`) y en itch.io, con la página nueva y el devlog 3.0. Después de la Supernova dice "El final" (ya no se anuncia otra capa) y el aviso de instalar en celular espera a la primera Compresión. Las capturas nuevas no van al repo (`.gitignore`).
 
 **2026-12-28, versión 3.0 (en `master`, con OK de Feli):** tests lentos sin fallos nuevos (Capa 2 20/20; Capa 3, 2 conocidos; Capa 4, 1 conocido). Kit de itch en `release/3.0/`.
