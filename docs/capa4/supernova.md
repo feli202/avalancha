@@ -11,7 +11,7 @@
 - **El final** es `supernova(s)` en `src/capas/capa4/nucleo.ts` (los 26 elementos). El Hierro nunca se compra solo, ni con el automático de elementos: lo decide el jugador.
 - **Cinemática** (`pantallas/Supernova.svelte`, `render/supernova.ts`, tiempos en `SUPERNOVA` de `juego.svelte.ts`): el Núcleo se enfría, la estrella cae de golpe, un segundo de silencio, **una sola** explosión blanca y salen los 26 elementos con su espectro real de NIST. El agujero negro no se dibuja: se ve por los granos que giran alrededor (Kepler) y por cómo dobla la luz. Corte a negro: “Capa 5 · próximamente”. Con “Reducir destellos”, un fundido sin blanco y con todo quieto.
 - **Resumen** (`src/ui/resumen.ts`): tiempo, Colapsos, elementos, decimales de π, mayor avalancha y foto de la estrella. Se descarga como imagen y tiene los links a Discord e itch.io.
-- **Capa 5 en la barra:** una silueta con “próximamente”, sin nada detrás.
+- **El final en la barra:** la silueta del agujero negro, con "El final" y un gracias (desde la 3.0.1 no se anuncia otra capa).
 - **Probarlo:** Debug → “Capa 4: hasta el Manganeso” y comprar el Hierro en Elementos. Capturas: `scripts/capturas-supernova.mjs` → `capturas/capa4_supernova/`. Test: `tests/capa4_logros.test.ts`.
 
 ### Estética del vacío
@@ -28,4 +28,4 @@ Las reglas vigentes están en [arte.md](arte.md), que manda sobre esta lista.
 
 - En la realidad, los elementos más pesados que el hierro solo nacen en supernovas y en choques de estrellas de neutrones. **La Capa 5 continúa la tabla periódica más allá del hierro.**
 - El agujero negro del final apunta a la singularidad y al tiempo como tema de la Capa 5.
-- En la Capa 4 solo se insinúa: silueta en la barra lateral, nada de mecánicas nuevas.
+- La 3.0 es la versión final: la silueta de la barra dice "El final" y no se insinúa otra capa.

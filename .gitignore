@@ -45,3 +45,9 @@ capturas/pulido/
 # capturas crudas del kit de itch (se rehacen con scripts/capturas-pulido.mjs)
 release/3.0/crudas/
 release/3.0/gifs/first-minute-720.gif
+
+# capturas: quedan en disco, no van al repo
+capturas/
+marketing/itch/capa4/
+release/3.0/screenshots/
+release/3.0/gifs/

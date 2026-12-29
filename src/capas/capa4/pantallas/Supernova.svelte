@@ -56,7 +56,7 @@
       {#if W}{#each PLACAS as e (e.sim)}<span class="placa-el" style:--x="{e.x * (W / 2 - 30)}px" style:--y="{e.y * (H / 2 - 24)}px"><b>{e.sim}</b><canvas {@attach placa(e.sim)}></canvas></span>{/each}{/if}
       {#if !calma}<div class="blanco"></div>{/if}
     </div>
-    <div class="corte" bind:this={corte}><p>{txt.capas.capa5}</p><p class="chico">{txt.capas.proximamente}</p></div>
+    <div class="corte" bind:this={corte}><p>{txt.capas.capa5}</p><p class="chico">{txt.capas.gracias}</p></div>
   </div>
 {:else}
   <div class="fondo" aria-hidden="true" bind:clientWidth={W} bind:clientHeight={H}><canvas {@attach pintar}></canvas></div>

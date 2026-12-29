@@ -1,18 +1,18 @@
 <script lang="ts">
   // Tarjeta "Instalá Avalancha como app" (src/instalar.svelte.ts). Se ofrece sola una vez por dispositivo, después de la
-  // pantalla de título (al jugador nuevo, cuando ya tocó la pila y no hay guía en pantalla: no tapa la intro), y se abre desde Ajustes → Partida.
+  // pantalla de título (al jugador nuevo, después de la primera Compresión y sin guía en pantalla: no tapa el arranque), y se abre desde Ajustes → Partida.
   import { onDestroy } from 'svelte'
   import { exportar } from '../guardado/guardado'
   import { codificarPase, urlConPase } from '../guardado/pase'
   import { URL_APP, enApp, esMovil, instalar, marcarOfrecida, pedirInstalacion, plataforma, recienTraida, yaOfrecida } from '../instalar.svelte'
   import { txt } from '../strings'
-  import { guardarYa, hayCartel, invitaTocar, juego, partidaActual } from './juego.svelte'
+  import { guardarYa, hayCartel, juego, partidaActual } from './juego.svelte'
 
   const t = txt.instalar
   const traida = recienTraida()
   // Ofrecerla sola: con la partida de itch.io recién cargada, o la primera vez en este dispositivo.
   const ofrecer = esMovil() && !enApp() && (traida || (!yaOfrecida() && !juego.vistos.instalar))
-  const lista = $derived(ofrecer && !juego.titulo && !juego.cinematica && juego.calculo === null && !hayCartel() && !juego.guias.length && (juego.hayPartida || !invitaTocar()))
+  const lista = $derived(ofrecer && !juego.titulo && !juego.cinematica && juego.calculo === null && !hayCartel() && !juego.guias.length && (traida || juego.s.compresiones > 0 || juego.s.infinitos > 0))
   let ofrecida = false
   $effect(() => {
     if (!lista || ofrecida) return

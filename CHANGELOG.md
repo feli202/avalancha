@@ -1,5 +1,17 @@
 # Avalancha — novedades
 
+## 2026-12-28 · versión 3.0.1
+
+**Español**
+
+- La pantalla después de la Supernova ahora dice **El final** y te da las gracias: la 3.0 es la versión final.
+- En el celular, el aviso para instalar el juego espera a tu primera Compresión.
+
+**English**
+
+- The screen after the Supernova now says **The end** and thanks you: 3.0 is the final version.
+- On phones, the prompt to install the game waits for your first Compression.
+
 ## 2026-12-28 · versión 3.0: la Capa 4
 
 **Español**

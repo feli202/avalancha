@@ -116,7 +116,7 @@ export const en: typeof es = {
   infinito: '∞',
 
   // Layer 2: Crystallization
-  capas: { barra: 'Layers', arena: 'Sand', cristalizacion: 'Crystal­lization', automatizacion: 'Auto­mation', capa3: 'Smelting', motor: 'Engine', capa4: 'Void', capa5: 'To be continued', finCapa4: 'Iron gives no energy: the star had nothing to hold it up. What is left lets nothing out, not even light.', proximamente: 'The next layer is on its way.', finCapa2: 'You gathered 1e308 Crystals. Beneath the ice, something burns.',
+  capas: { barra: 'Layers', arena: 'Sand', cristalizacion: 'Crystal­lization', automatizacion: 'Auto­mation', capa3: 'Smelting', motor: 'Engine', capa4: 'Void', capa5: 'The end', finCapa4: 'Iron gives no energy: the star had nothing to hold it up. What is left lets nothing out, not even light.', gracias: 'Thanks for playing. Your pile is still here: come back anytime.', finCapa2: 'You gathered 1e308 Crystals. Beneath the ice, something burns.',
     finCapa3: (k: string) => `You reached ${k}. The sand became plasma, and its edge, a circle.` },
   automat: {
     titulo: 'Automation',

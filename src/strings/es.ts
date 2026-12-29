@@ -133,7 +133,7 @@ export const es = {
   infinito: '∞',
 
   // Capa 2: Cristalización (SPEC_CAPA1 §11)
-  capas: { barra: 'Capas', arena: 'Arena', cristalizacion: 'Crista­lización', automatizacion: 'Automati­zación', capa3: 'Fun­dición', motor: 'Motor', capa4: 'Vacío', capa5: 'Continuará', finCapa4: 'El Hierro no da energía: la estrella no tuvo con qué sostenerse. Lo que queda no deja salir ni la luz.', proximamente: 'La próxima capa está en camino.', finCapa2: 'Juntaste 1e308 Cristales. Debajo del hielo, algo arde.',
+  capas: { barra: 'Capas', arena: 'Arena', cristalizacion: 'Crista­lización', automatizacion: 'Automati­zación', capa3: 'Fun­dición', motor: 'Motor', capa4: 'Vacío', capa5: 'El final', finCapa4: 'El Hierro no da energía: la estrella no tuvo con qué sostenerse. Lo que queda no deja salir ni la luz.', gracias: 'Gracias por jugar. Tu pila sigue acá: podés volver cuando quieras.', finCapa2: 'Juntaste 1e308 Cristales. Debajo del hielo, algo arde.',
     finCapa3: (k: string) => `Llegaste a ${k}. La arena se volvió plasma, y su borde, un círculo.` }, // guion blando: en la barra angosta del móvil corta ahí
   // Correcciones Capa 2, bloque 10: el panel de Automatización
   automat: {

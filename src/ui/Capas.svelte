@@ -169,7 +169,7 @@
         <div class="cierre">
           <h1>{txt.capas.capa5}</h1>
           <p class="lema">{txt.capas.finCapa4}</p>
-          <p>{txt.capas.proximamente}</p>
+          <p>{txt.capas.gracias}</p>
           <Beta />
           {@render cierre()}
         </div>
@@ -222,7 +222,7 @@
         </button>
       {/if}
       {#if juego.vistos.capa5}
-        <!-- La Capa 5 como silueta: la sombra del agujero negro con su anillo de luz. -->
+        <!-- El final: la sombra del agujero negro con su anillo de luz. -->
         <button class="capa5" aria-current={juego.capa === 'capa5' ? 'page' : undefined} onclick={() => (juego.capa = 'capa5')}>
           <svg viewBox="-12 -12 24 24" aria-hidden="true">
             <ellipse rx="11" ry="2.6" fill="none" stroke="var(--c)" stroke-width="1.1" opacity="0.6" />
