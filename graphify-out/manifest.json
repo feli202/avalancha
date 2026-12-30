@@ -18,8 +18,8 @@
     "semantic_hash": ""
   },
   "balance/config_capa1.json": {
-    "mtime": 1798647139.1006804,
-    "seen": 1798647299.0256577,
+    "mtime": 1798651212.356068,
+    "seen": 1798652722.355019,
     "ast_hash": "de677c99d9466c6c0425d0b53a907745",
     "semantic_hash": ""
   },
@@ -66,8 +66,8 @@
     "semantic_hash": ""
   },
   "balance/sim_capa1.py": {
-    "mtime": 1798645257.4671946,
-    "seen": 1798645562.5557475,
+    "mtime": 1798651212.3586733,
+    "seen": 1798652722.355019,
     "ast_hash": "323e6cbccfff56dd369cbfcf904cef73",
     "semantic_hash": ""
   },
@@ -78,8 +78,8 @@
     "semantic_hash": ""
   },
   "package.json": {
-    "mtime": 1798649971.519058,
-    "seen": 1798650022.3603392,
+    "mtime": 1798651212.4416463,
+    "seen": 1798652722.355019,
     "ast_hash": "6b9616ebee75de946cf51e72bc4cc987",
     "semantic_hash": ""
   },
@@ -312,8 +312,8 @@
     "semantic_hash": ""
   },
   "src/core/state.ts": {
-    "mtime": 1798645257.4691968,
-    "seen": 1798645562.5567474,
+    "mtime": 1798651212.473102,
+    "seen": 1798652722.355019,
     "ast_hash": "2994358ea7a585c160cc5dd8ebd8c888",
     "semantic_hash": ""
   },
@@ -396,8 +396,8 @@
     "semantic_hash": ""
   },
   "src/render/paletas.ts": {
-    "mtime": 1798649228.860629,
-    "seen": 1798649499.6170921,
+    "mtime": 1798651212.475584,
+    "seen": 1798652722.355019,
     "ast_hash": "be5a9dea2bb430d9479b13bd4ffb37fb",
     "semantic_hash": ""
   },
@@ -408,14 +408,14 @@
     "semantic_hash": ""
   },
   "src/strings/en.ts": {
-    "mtime": 1798649228.8760698,
-    "seen": 1798649499.6170921,
+    "mtime": 1798651212.4796538,
+    "seen": 1798652722.355019,
     "ast_hash": "e4bf12d9502d40db3c225e0008501ca5",
     "semantic_hash": ""
   },
   "src/strings/es.ts": {
-    "mtime": 1798649228.8699472,
-    "seen": 1798649499.6170921,
+    "mtime": 1798651212.484818,
+    "seen": 1798652722.355019,
     "ast_hash": "458118410b8c9fc2207ac2b4493a0ce0",
     "semantic_hash": ""
   },
@@ -462,8 +462,8 @@
     "semantic_hash": ""
   },
   "src/ui/ComoFunciona.svelte": {
-    "mtime": 1798646663.7622492,
-    "seen": 1798646785.2352097,
+    "mtime": 1798651212.4868388,
+    "seen": 1798652722.355019,
     "ast_hash": "b94139a36436f14e6f26f8e1451eab53",
     "semantic_hash": ""
   },
@@ -666,8 +666,8 @@
     "semantic_hash": ""
   },
   "src/ui/formato.ts": {
-    "mtime": 1798649228.863378,
-    "seen": 1798649499.6186013,
+    "mtime": 1798651212.4868388,
+    "seen": 1798652722.356552,
     "ast_hash": "a04b7d4c9c02ecccb9532fb18b2972ca",
     "semantic_hash": ""
   },
@@ -714,8 +714,8 @@
     "semantic_hash": ""
   },
   "src/ui/logros.ts": {
-    "mtime": 1798645257.4836009,
-    "seen": 1798645562.5567474,
+    "mtime": 1798651212.491601,
+    "seen": 1798652722.356552,
     "ast_hash": "c2e5d77c743a94aefffa67e3b9c0eb92",
     "semantic_hash": ""
   },
@@ -810,14 +810,14 @@
     "semantic_hash": ""
   },
   "tests/balance.test.ts": {
-    "mtime": 1798647139.1088428,
-    "seen": 1798647299.0281837,
+    "mtime": 1798651212.4962277,
+    "seen": 1798652722.356552,
     "ast_hash": "d2ed8f13f0f6766bafe1ee9678274f2b",
     "semantic_hash": ""
   },
   "tests/balance_capa2.test.ts": {
-    "mtime": 1798647682.829631,
-    "seen": 1798648786.9733279,
+    "mtime": 1798651212.5015264,
+    "seen": 1798652722.356552,
     "ast_hash": "993b3a826f784d436254e4ab958b3dd3",
     "semantic_hash": ""
   },
@@ -858,8 +858,8 @@
     "semantic_hash": ""
   },
   "tests/cristales.test.ts": {
-    "mtime": 1798645407.0592904,
-    "seen": 1798645562.5567474,
+    "mtime": 1798651212.5015264,
+    "seen": 1798652722.356552,
     "ast_hash": "7d0685108c9caeeefcae1944abc21443",
     "semantic_hash": ""
   },
@@ -900,8 +900,8 @@
     "semantic_hash": ""
   },
   "tests/escalado.test.ts": {
-    "mtime": 1798645407.061271,
-    "seen": 1798645562.5567474,
+    "mtime": 1798651212.5054278,
+    "seen": 1798652722.356552,
     "ast_hash": "f3454aa0dd788e24870a4c7c6f7ecc69",
     "semantic_hash": ""
   },
@@ -972,14 +972,14 @@
     "semantic_hash": ""
   },
   "tests/formato.test.ts": {
-    "mtime": 1798649228.8643851,
-    "seen": 1798649499.6186013,
+    "mtime": 1798651212.5094914,
+    "seen": 1798652722.356552,
     "ast_hash": "0fe3ddd8368f47ec21abe8b88b9cbd61",
     "semantic_hash": ""
   },
   "tests/formulas.test.ts": {
-    "mtime": 1798647138.3806672,
-    "seen": 1798647299.029179,
+    "mtime": 1798651212.5115247,
+    "seen": 1798652722.356552,
     "ast_hash": "4ac1d1155a1cf45eb7235103c59f0c5f",
     "semantic_hash": ""
   },
@@ -1218,8 +1218,8 @@
     "semantic_hash": ""
   },
   ".claude/skills/balance/SKILL.md": {
-    "mtime": 1798647682.8316467,
-    "seen": 1798648786.9733279,
+    "mtime": 1798651212.3450406,
+    "seen": 1798652722.356552,
     "ast_hash": "d0eeed64e918a37a6c347c30f3027892",
     "semantic_hash": ""
   },
@@ -1242,8 +1242,8 @@
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1798649971.9719446,
-    "seen": 1798650022.3644278,
+    "mtime": 1798651212.3470557,
+    "seen": 1798652722.356552,
     "ast_hash": "6ec6af31867360c4d374212e0f79585e",
     "semantic_hash": ""
   },
@@ -1260,9 +1260,9 @@
     "semantic_hash": ""
   },
   "PROGRESO.md": {
-    "mtime": 1798650466.3450873,
-    "seen": 1798650479.6815712,
-    "ast_hash": "ef6a8599b70e4f9c5573431243af0de5",
+    "mtime": 1798652706.6748686,
+    "seen": 1798652722.356552,
+    "ast_hash": "0c4aa3a7556f5e3ea9a0697ca1fe59a8",
     "semantic_hash": ""
   },
   "README.md": {
@@ -1278,8 +1278,8 @@
     "semantic_hash": ""
   },
   "docs/capa1/interfaz.md": {
-    "mtime": 1798647138.2747872,
-    "seen": 1798647299.029179,
+    "mtime": 1798651212.3665018,
+    "seen": 1798652722.356552,
     "ast_hash": "cbb3e38577c3be967cd947109e059cf3",
     "semantic_hash": ""
   },
@@ -1296,8 +1296,8 @@
     "semantic_hash": ""
   },
   "docs/general/estilo.md": {
-    "mtime": 1798649228.8808753,
-    "seen": 1798649499.6196158,
+    "mtime": 1798651212.3785098,
+    "seen": 1798652722.356552,
     "ast_hash": "ac85872ab51768eb4634a6f9fcb36e7a",
     "semantic_hash": ""
   },
@@ -1518,8 +1518,8 @@
     "semantic_hash": ""
   },
   "src/capas/capa1/config.ts": {
-    "mtime": 1798645257.4681988,
-    "seen": 1798645562.5557475,
+    "mtime": 1798651212.4608,
+    "seen": 1798652722.355019,
     "ast_hash": "cc0dea54ed2a36c5e15d64138da1fcba",
     "semantic_hash": ""
   },
@@ -1530,8 +1530,8 @@
     "semantic_hash": ""
   },
   "src/capas/capa1/pantallas/Pila.svelte": {
-    "mtime": 1798645257.6434722,
-    "seen": 1798645562.5557475,
+    "mtime": 1798651212.4638777,
+    "seen": 1798652722.355019,
     "ast_hash": "36e74f8f70918a759e444152f52cbf20",
     "semantic_hash": ""
   },
@@ -1548,8 +1548,8 @@
     "semantic_hash": ""
   },
   "src/capas/capa1/render/lienzo.ts": {
-    "mtime": 1798649228.860629,
-    "seen": 1798649499.6170921,
+    "mtime": 1798651212.4669485,
+    "seen": 1798652722.355019,
     "ast_hash": "7e4f6c727c1e3700d8f6d702bc31ba72",
     "semantic_hash": ""
   },
@@ -1572,8 +1572,8 @@
     "semantic_hash": ""
   },
   "src/capas/capa1/render/pilaVisual.ts": {
-    "mtime": 1798649228.8586218,
-    "seen": 1798649499.6170921,
+    "mtime": 1798651212.4684858,
+    "seen": 1798652722.355019,
     "ast_hash": "6ef9a6311b5251178664f1eb7a12c614",
     "semantic_hash": ""
   },
@@ -1818,8 +1818,8 @@
     "semantic_hash": ""
   },
   "src/core/reinicios.ts": {
-    "mtime": 1798645257.4815807,
-    "seen": 1798645562.5567474,
+    "mtime": 1798651212.4715545,
+    "seen": 1798652722.355019,
     "ast_hash": "9808f56d02177c1ebe7ab11e06a0ab93",
     "semantic_hash": ""
   },
@@ -1902,8 +1902,8 @@
     "semantic_hash": ""
   },
   "tests/fixtures/capa3_liberaciones.json": {
-    "mtime": 1798647138.37656,
-    "seen": 1798647299.029179,
+    "mtime": 1798651212.5074813,
+    "seen": 1798652722.356552,
     "ast_hash": "ed09578b303dcac612b9d25ae100df7e",
     "semantic_hash": ""
   },
@@ -1974,20 +1974,20 @@
     "semantic_hash": ""
   },
   "docs/capa1/compresion.md": {
-    "mtime": 1798647139.1052785,
-    "seen": 1798647299.029179,
+    "mtime": 1798651212.3618028,
+    "seen": 1798652722.356552,
     "ast_hash": "7145aa3c9756469eddb519b016b50099",
     "semantic_hash": ""
   },
   "docs/capa1/economia.md": {
-    "mtime": 1798649228.878353,
-    "seen": 1798649499.6186013,
+    "mtime": 1798651212.3618028,
+    "seen": 1798652722.356552,
     "ast_hash": "b67cc8efc0ade64a278944d8217c05d4",
     "semantic_hash": ""
   },
   "docs/capa1/pila.md": {
-    "mtime": 1798645268.1073873,
-    "seen": 1798645562.5567474,
+    "mtime": 1798651212.36755,
+    "seen": 1798652722.356552,
     "ast_hash": "15b1033c3ea27dc3b1445ca8f6fd6eff",
     "semantic_hash": ""
   },
@@ -1998,8 +1998,8 @@
     "semantic_hash": ""
   },
   "docs/capa2/bucle_y_balance.md": {
-    "mtime": 1798647682.8271015,
-    "seen": 1798648786.9733279,
+    "mtime": 1798651212.3690822,
+    "seen": 1798652722.356552,
     "ast_hash": "66105544d2ad7e916290fbe288f7e5fe",
     "semantic_hash": ""
   },
@@ -2166,9 +2166,9 @@
     "semantic_hash": ""
   },
   "docs/capa3/pulido/ritmo.md": {
-    "mtime": 1798647782.8971002,
-    "seen": 1798648786.9733279,
-    "ast_hash": "09c9a98a226a4679cb20b743edd825b3",
+    "mtime": 1798651212.3742146,
+    "seen": 1798652722.356552,
+    "ast_hash": "52bd22d00ada5d0c45be3365a4b0bdb8",
     "semantic_hash": ""
   },
   "docs/capa3/red_fuego.md": {
@@ -2238,8 +2238,8 @@
     "semantic_hash": ""
   },
   "docs/capa4/ritmo.md": {
-    "mtime": 1798648690.6654716,
-    "seen": 1798648786.9733279,
+    "mtime": 1798651212.3742146,
+    "seen": 1798652722.356552,
     "ast_hash": "384ce0d261831df4ff532f32befc1374",
     "semantic_hash": ""
   },
@@ -3018,8 +3018,8 @@
     "semantic_hash": ""
   },
   "tests/arranque.test.ts": {
-    "mtime": 1798645407.0641384,
-    "seen": 1798645562.5567474,
+    "mtime": 1798651212.4954772,
+    "seen": 1798652722.356552,
     "ast_hash": "354a1f561b88a1a23d88a809ffb1f6a5",
     "semantic_hash": ""
   },
@@ -3072,14 +3072,14 @@
     "semantic_hash": ""
   },
   "tests/ayuda_ficha.test.ts": {
-    "mtime": 1798649228.9779017,
-    "seen": 1798649499.6186013,
-    "ast_hash": "4e501acb2b9be46f5e89253c8e240657",
+    "mtime": 1798651212.4962277,
+    "seen": 1798652722.356552,
+    "ast_hash": "820519fa5d3c4fa5fe93046533ac6179",
     "semantic_hash": ""
   },
   "package-lock.json": {
-    "mtime": 1798649971.5231037,
-    "seen": 1798650022.3644278,
+    "mtime": 1798651212.4391215,
+    "seen": 1798652722.356552,
     "ast_hash": "eb8506db00b1257f3636677a3f48e858",
     "semantic_hash": ""
   }
