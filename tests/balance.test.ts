@@ -6,7 +6,7 @@ import {
 } from '../src/core'
 import { conLogros } from './bot'
 
-interface Partida { infinito: number; compresiones: number[]; primeraMutacion: number; corridas: number[] }
+interface Partida { infinito: number; compresiones: number[]; primeraMutacion: number; corridas: number[]; /** el rato más largo sin compras de cada corrida, en s */ huecos: number[] }
 
 /** Port de play() de sim_capa1.py. Tiempos en minutos. El "humano" revisa cada `revisaCada` segundos y compra
  *  lo de mejor retorno; los autocompradores y la Compresión automática los hace tick(). */
@@ -16,10 +16,18 @@ function jugar(revisaCada: number, tmax = 30 * 3600): Partida {
   let proxima = 0
   let primeraMutacion = Infinity
   const comps: number[] = []
+  const huecos = [0]
+  let compro = 0, niveles = ''
+  /** Anota las compras (también las de los autocompradores): cambian los niveles. */
+  const mirar = () => {
+    huecos[comps.length] = Math.max(huecos[comps.length] ?? 0, t - compro)
+    const ahora = [comps.length, s.caudal, s.cascada, ...s.colores, ...Object.values(s.mutaciones)].join()
+    if (ahora !== niveles) { niveles = ahora; compro = t }
+  }
   const fin = (infinito: number): Partida => {
     const bordes = [0, ...comps, infinito]
     return {
-      infinito: infinito / 60,
+      infinito: infinito / 60, huecos,
       primeraMutacion: primeraMutacion / 60,
       compresiones: comps.map((c) => c / 60),
       corridas: bordes.slice(1).map((b, i) => (b - bordes[i]) / 60),
@@ -32,6 +40,7 @@ function jugar(revisaCada: number, tmax = 30 * 3600): Partida {
     t += dt
     if (enInfinito(s)) return fin(t)
     if (s.compresiones > antes) comps.push(t)
+    mirar()
     if (t < proxima) continue
     proxima = t + revisaCada
     s = conLogros(s, s.compresiones ? CFG1.logros.avalancha : 0) // como sim_capa1.py: Avalancha de 1.000, por conseguida en la Compresión 1
@@ -55,6 +64,7 @@ function jugar(revisaCada: number, tmax = 30 * 3600): Partida {
       s = comprimir(s)
       comps.push(t)
     }
+    mirar()
   }
   return fin(Infinity)
 }
@@ -66,7 +76,7 @@ describe('balance: jugador atento (revisa cada 15 s, con autocompradores)', () =
     const f = (x: number) => x.toFixed(1)
     console.log(
       `revisa cada 15 s: Infinito a los ${f(p.infinito)} min | ${p.compresiones.length} compresiones | ` +
-        `primera Mutación ${f(p.primeraMutacion)} min | corridas [${p.corridas.map(f).join(', ')}]`,
+        `primera Mutación ${f(p.primeraMutacion)} min | corridas [${p.corridas.map(f).join(', ')}] | huecos (s) [${p.huecos.map((x) => x.toFixed(0)).join(', ')}]`,
     )
   })
 
@@ -76,6 +86,8 @@ describe('balance: jugador atento (revisa cada 15 s, con autocompradores)', () =
   })
   // Reddit, 2026-12-30: "la primera tarda 3 min y la segunda 15".
   it('la segunda corrida no pasa del doble de la primera', () => expect(p.corridas[1]).toBeLessThanOrEqual(2 * p.corridas[0]))
+  // Reddit: "el final de la 3.ª se hace lento". Con los umbrales pegados a la pared había 210 s sin nada que comprar.
+  it('en las primeras cuatro corridas, nunca más de 2,5 min sin comprar', () => expect(Math.max(...p.huecos.slice(0, 4))).toBeLessThanOrEqual(150))
   it('17 compresiones en total', () => expect(p.compresiones.length).toBe(17))
   it('primera Mutación entre 90 y 110 min', () => {
     expect(p.primeraMutacion).toBeGreaterThanOrEqual(90)

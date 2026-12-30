@@ -95,25 +95,29 @@ Clic/toque sobre la pila o barra espaciadora: 5 granos (suman a G), máximo 8 po
 
 | Jugador | Primer Infinito | Compresiones |
 | --- | --- | --- |
-| Muy activo (5 s) | 3 h 07 min | 17 |
-| **Atento (15 s), referencia** | **3 h 12 min** | 17 |
-| Cada minuto | 3 h 40 min | 17 |
-| Casi idle (5 min) | 6 h 05 min | 17 |
+| Muy activo (5 s) | 2 h 46 min | 17 |
+| **Atento (15 s), referencia** | **2 h 52 min** | 17 |
+| Cada minuto | 3 h 16 min | 17 |
+| Casi idle (5 min) | 5 h 30 min | 17 |
 
-Línea de tiempo (`--timeline`): 0:20 Caudal y Ámbar · 1:25 Coral · 4:30 Jade · 5:05 Compresión 1 · 17 Violeta · 21 C2 (Cascada, auto Caudal) · 35 C3 · 52 C4 · 73 C6 (Compresión automática) · 116 C10, y enseguida 1e120 → Mutaciones · 192 C17 e **Infinito**. Primera corrida de 5 min; después corridas de 14–16 min bajando a ~8; ninguna > 17 min.
+Línea de tiempo (`--timeline`): 0:30 Caudal · 0:45 Ámbar · 2:15 Coral · 5:03 Jade · 5:35 Compresión 1 · 9 Cascada · 16 C2 (auto Caudal) · 22 Violeta · 27 C3 · 37 C4 · 58 C6 (Compresión automática) · 96 C10, y enseguida 1e120 → Mutaciones · 172 C17 e **Infinito**. Primera corrida de 5 min y medio; después corridas de 8 a 13 min.
+
+**Primeras compresiones (Reddit, 2026-12-30: "la segunda tarda 15 min", "el final de la 3.ª se hace lento")**: la segunda corrida bajó de 16 a 10 min (umbral 1e26 → 1e17), el primer sistema nuevo, la Cascada, se compra a los 9 min (antes 47) y el rato más largo sin comprar en las primeras cuatro corridas bajó de 210 a 140 s (umbral 3 de 1e37 a 1e35, y el 4 lejos de la pared, ver [compresion.md](compresion.md)). Ninguna corrida puede bajar de 8 min: dispararía el logro Corrida relámpago, que divide los umbrales 11 a 17, y el Infinito caería a 2 h 20.
 
 **Los logros dan recompensas** (`config_capa1.json → recompensas`, tabla en [interfaz.md](interfaz.md)): el simulador los gana cuando se cumplen (`P.logros()`), todos menos Compresión sin Ámbar, que es a propósito. Para que el ritmo no se mueva subieron el Caudal, Violeta, la Cascada, las Mutaciones y los umbrales de Compresión.
 
-**Arranque (galaxy.click, 2026-11-29: "el arranque es lento")**: la primera Compresión bajó de 1e17 a 1e10 (16:05 → 5:20; hoy 1e9) y la barra aparece en 1e7 (antes 1e12). Las corridas 2 a 18 no cambian (misma Densidad y mismos umbrales; los colores desbloqueados no adelantan nada porque su primer nivel cuesta lo mismo que su desbloqueo): el Infinito llega 11 min antes solo por la primera corrida. `python balance/sim_capa1.py --arranque [min]` muestra cada compra, desbloqueo y logro visible de los primeros minutos y el hueco más largo sin nada nuevo. Entre la Compresión 1 y Violeta la economía deja huecos de 5 min; los llenan herramientas que ya existían y ahora aparecen escalonadas (`revelado.minutos`, 2026-12-27, sin efecto en el balance): hasta Violeta (16:58) el hueco más largo es de 1,6 min (antes 5,7). El Segundo embudo y la Resonancia, que llenaban ese hueco, se probaron (build de de0ebe8) y se sacaron el 2026-11-29: no convencieron. La migración borra sus campos de las partidas guardadas.
+**Arranque (galaxy.click, 2026-11-29: "el arranque es lento"; tiempos de entonces)**: la primera Compresión bajó de 1e17 a 1e10 (16:05 → 5:20; hoy 1e9) y la barra aparece en 1e7 (antes 1e12). Las corridas 2 a 18 no cambian (misma Densidad y mismos umbrales; los colores desbloqueados no adelantan nada porque su primer nivel cuesta lo mismo que su desbloqueo): el Infinito llega 11 min antes solo por la primera corrida. `python balance/sim_capa1.py --arranque [min]` muestra cada compra, desbloqueo y logro visible de los primeros minutos y el hueco más largo sin nada nuevo. Entre la Compresión 1 y Violeta la economía deja huecos de 5 min; los llenan herramientas que ya existían y ahora aparecen escalonadas (`revelado.minutos`, 2026-12-27, sin efecto en el balance): hasta Violeta (16:58) el hueco más largo es de 1,6 min (antes 5,7). El Segundo embudo y la Resonancia, que llenaban ese hueco, se probaron (build de de0ebe8) y se sacaron el 2026-11-29: no convencieron. La migración borra sus campos de las partidas guardadas.
 
 ## Test de balance (`tests/balance.test.ts`, núcleo real, jugador de 15 s)
 
 | Medida | Rango |
 | --- | --- |
 | Primera Compresión | 4–7 min |
+| Segunda corrida | hasta el doble de la primera |
+| Sin comprar, corridas 1 a 4 | hasta 2,5 min |
 | Compresiones totales | 17 |
-| Primera Mutación | 110–130 min |
-| Infinito | 185–215 min |
+| Primera Mutación | 90–110 min |
+| Infinito | 160–190 min |
 | Ninguna corrida | > 17 min |
 
 Decisiones del núcleo: estado inmutable (cada acción devuelve un estado nuevo, o el mismo si no se puede); `Decimal` para Energía/producción/costos/V, `number` para G y niveles; Euler explícito como `sim_capa1.py`; ítems con id de texto (`caudal`, `color0..3`, `cascada`, `mut_*`).

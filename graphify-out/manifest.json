@@ -18,9 +18,9 @@
     "semantic_hash": ""
   },
   "balance/config_capa1.json": {
-    "mtime": 1798646328.3106863,
-    "seen": 1798646785.2332022,
-    "ast_hash": "8fd4b5c12ca76bdafa7059b825a59acc",
+    "mtime": 1798647139.1006804,
+    "seen": 1798647299.0256577,
+    "ast_hash": "de677c99d9466c6c0425d0b53a907745",
     "semantic_hash": ""
   },
   "balance/config_capa2.json": {
@@ -408,14 +408,14 @@
     "semantic_hash": ""
   },
   "src/strings/en.ts": {
-    "mtime": 1798646328.309165,
-    "seen": 1798646785.2342014,
+    "mtime": 1798647138.3614776,
+    "seen": 1798647299.0281837,
     "ast_hash": "a5b271e269bc6d30243be3edb1908372",
     "semantic_hash": ""
   },
   "src/strings/es.ts": {
-    "mtime": 1798646328.2411876,
-    "seen": 1798646785.2342014,
+    "mtime": 1798647138.3680966,
+    "seen": 1798647299.0281837,
     "ast_hash": "7b8a11a36023cd6bde7ce5d05446c084",
     "semantic_hash": ""
   },
@@ -810,9 +810,9 @@
     "semantic_hash": ""
   },
   "tests/balance.test.ts": {
-    "mtime": 1798646328.3127387,
-    "seen": 1798646785.2352097,
-    "ast_hash": "08c5f59237daff911010aadae9d38dee",
+    "mtime": 1798647139.1088428,
+    "seen": 1798647299.0281837,
+    "ast_hash": "d2ed8f13f0f6766bafe1ee9678274f2b",
     "semantic_hash": ""
   },
   "tests/balance_capa2.test.ts": {
@@ -978,9 +978,9 @@
     "semantic_hash": ""
   },
   "tests/formulas.test.ts": {
-    "mtime": 1798646308.9467292,
-    "seen": 1798646785.2352097,
-    "ast_hash": "41f8f5255eaf51acd68b551e75c4ba2e",
+    "mtime": 1798647138.3806672,
+    "seen": 1798647299.029179,
+    "ast_hash": "4ac1d1155a1cf45eb7235103c59f0c5f",
     "semantic_hash": ""
   },
   "tests/fotos.test.ts": {
@@ -1218,9 +1218,9 @@
     "semantic_hash": ""
   },
   ".claude/skills/balance/SKILL.md": {
-    "mtime": 1798504324.230646,
-    "seen": 1798506352.239569,
-    "ast_hash": "490632fd68cab4ff10597b2a27201644",
+    "mtime": 1798647200.805632,
+    "seen": 1798647299.029179,
+    "ast_hash": "3ff76ea20c3d6ec7c2d4a81987c871da",
     "semantic_hash": ""
   },
   ".claude/skills/publicar-pages/SKILL.md": {
@@ -1278,8 +1278,8 @@
     "semantic_hash": ""
   },
   "docs/capa1/interfaz.md": {
-    "mtime": 1798646308.944705,
-    "seen": 1798646785.2362065,
+    "mtime": 1798647138.2747872,
+    "seen": 1798647299.029179,
     "ast_hash": "cbb3e38577c3be967cd947109e059cf3",
     "semantic_hash": ""
   },
@@ -1902,8 +1902,8 @@
     "semantic_hash": ""
   },
   "tests/fixtures/capa3_liberaciones.json": {
-    "mtime": 1798646407.7331407,
-    "seen": 1798646785.2352097,
+    "mtime": 1798647138.37656,
+    "seen": 1798647299.029179,
     "ast_hash": "ed09578b303dcac612b9d25ae100df7e",
     "semantic_hash": ""
   },
@@ -1974,15 +1974,15 @@
     "semantic_hash": ""
   },
   "docs/capa1/compresion.md": {
-    "mtime": 1798646308.941484,
-    "seen": 1798646785.2362065,
-    "ast_hash": "bbc7d05c2a0eefccb240bcd14326676a",
+    "mtime": 1798647139.1052785,
+    "seen": 1798647299.029179,
+    "ast_hash": "7145aa3c9756469eddb519b016b50099",
     "semantic_hash": ""
   },
   "docs/capa1/economia.md": {
-    "mtime": 1798646308.9425378,
-    "seen": 1798646785.2362065,
-    "ast_hash": "79664cc58bb65944f0beb30e0ec78100",
+    "mtime": 1798647200.8036342,
+    "seen": 1798647299.029179,
+    "ast_hash": "f9f2eddf100dd6453f58776752dcade8",
     "semantic_hash": ""
   },
   "docs/capa1/pila.md": {
@@ -3072,9 +3072,9 @@
     "semantic_hash": ""
   },
   "tests/ayuda_ficha.test.ts": {
-    "mtime": 1798646713.9841866,
-    "seen": 1798646785.2352097,
-    "ast_hash": "481e782903a1d79981af30057c5f5b54",
+    "mtime": 1798647138.0146255,
+    "seen": 1798647299.0281837,
+    "ast_hash": "8af8fd6b836770f07a5b12b3722ede00",
     "semantic_hash": ""
   },
   "package-lock.json": {

@@ -11,11 +11,11 @@ Al alcanzar el umbral del siguiente nivel se puede comprimir.
 
 ```
 D = 1 + 0,12 × compresiones          (+ Compactación, Compactación II, Frontera en la Capa 2)
-umbrales (log10 E) = 9, 17, 37, 46, 56, 65, 79, 90, 101, 111, 144, 167, 192, 228, 249, 281, 300
+umbrales (log10 E) = 9, 17, 35, 46, 56, 65, 79, 90, 101, 111, 144, 167, 192, 228, 249, 281, 300
                      (de la 11 en adelante, ÷1e3 con el logro Corrida relámpago)
 ```
 
-Con 17 compresiones D = 3,04; después no hay más umbrales y la corrida llega sola al Infinito. Umbrales fijos: comprimir temprano o tarde no rompe el balance.
+Con 17 compresiones D = 3,04; después no hay más umbrales y la corrida llega sola al Infinito. Cada corrida tiene una "pared": un orden de Energía desde el que casi no se crece hasta comprimir. El umbral va antes de la pared; pegado a ella, el final se arrastra sin nada que comprar (Reddit, 2026-12-30: la corrida 4 pasaba 3,5 min así). Umbrales fijos: comprimir temprano o tarde no rompe el balance.
 
 Compresión automática desde la Compresión 6 (al llegar al umbral o esperando X s, ver [../capa2/automatizacion.md](../capa2/automatizacion.md)).
 
