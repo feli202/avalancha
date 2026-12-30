@@ -32,14 +32,14 @@ costo = 10^(1 + 0,6·nivel + 0,09·nivel²)
 
 ## Colores
 
-El color más raro en la pila es el más caro y el más fuerte.
+Cuantos menos granos tiene su celda, más caro y más fuerte es el color: la tienda baja 3, 2, 1, 0 (desde el 2026-12-30; antes Jade era 0 y Violeta 1, y confundía). El % de celdas es solo dibujo, no entra en la economía.
 
 | Color | Altura | % celdas | Mult./nivel | c0 | g | s | Aparece en |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Ámbar | 3 | 59 % | ×1,25 | 1 | 0,35 | 0,04 | inicio (8 de Energía) |
 | Coral | 2 | 22 % | ×1,5 | 4 | 0,50 | 0,08 | 1e4 |
-| Jade | 0 | 14 % | ×2 | 9 | 0,70 | 0,15 | 1e9 |
-| Violeta | 1 | 5 % | ×3 | 18 | 1,00 | 0,25 | 1e18 |
+| Jade | 1 | 5 % | ×2 | 9 | 0,70 | 0,15 | 1e9 |
+| Violeta | 0 | 14 % | ×3 | 18 | 1,00 | 0,25 | 1e18 |
 
 ```
 costo = 10^(c0 + g·nivel + s·nivel²/2)

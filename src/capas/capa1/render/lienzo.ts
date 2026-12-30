@@ -33,7 +33,7 @@ float hash(vec2 p) { vec3 q = fract(p.xyx * 0.1031); q += dot(q, q.yzx + 33.33);
 
 // Pasada 1, a la resolución de la grilla (513×513). Colores lineales guardados como sqrt(c/4): entran en RGBA8 con margen hasta 4.
 // o: color de la arena (lo que ilumina la luz) y en alfa la altura (0 = afuera, (h + 1) / 4 adentro).
-// luz: lo que la celda emite (luz propia que crece con el nivel, el violeta y los destellos). Se suma tal cual a la
+// luz: lo que la celda emite (luz propia que crece con el nivel, la de 1 grano y los destellos). Se suma tal cual a la
 // celda y sus mipmaps son el bloom; va aparte porque el promedio de los 4 colores vecinos es casi gris y lavaba la pila.
 const FRAG_CELDAS = COMUN + UBICAR + `
 layout(location = 0) out vec4 o;
@@ -63,7 +63,7 @@ void nueva(ivec2 c) {
   vec3 col = u_color[h];
   // Luz propia: crece con el nivel del color hasta que la arena parece iluminada desde adentro.
   vec3 em = u_color[h] * (0.4 * b * b + PROPIA[h]) * vida;
-  // Violeta, el más raro: el más luminoso, con un brillo que late despacio.
+  // 1 grano, la celda más rara (~5 %): la más luminosa, con un brillo que late despacio.
   if (h == 1) em += u_color[1] * (0.12 + 0.3 * b) * (0.8 + 0.2 * sin(u_ahora * 1.3 + r * 6.283));
   // Destello de derrumbe (SPEC 6.2): aditivo, intenso y del color de la celda. u_efecto cambia su forma (paletas.ts, EFECTOS).
   // Estelas largas: Estela (2), Espejo (12) y Horizonte (13); Lupa (10), un poco más larga.

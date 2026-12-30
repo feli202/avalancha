@@ -4,22 +4,22 @@ import { CFG1 } from '../capas/capa1/config'
 
 /**
  * Colores de la arena por altura, distintos de los de la interfaz: el brillo va al revés de la frecuencia, así se leen
- * las formas del mandala. Ámbar (3 granos, ~59 % de las celdas) es arena al atardecer, sin luz propia; Coral, intermedio; Jade y sobre todo
- * Violeta (el más raro) brillan.
+ * las formas del mandala. Ámbar (3 granos, ~59 % de las celdas) es arena al atardecer, sin luz propia; Coral, intermedio; Violeta (vacías, ~14 %) y
+ * sobre todo Jade (1 grano, ~5 %) brillan.
  */
 // Jade y Violeta un poco menos saturados y brillantes (galaxy.click, WCAG 2.3.1: menos salto de luz entre alturas).
-export const COLORES_PILA = [0x4ac1a1, 0xad9ada, 0xa4574f, 0x8a5320]
+export const COLORES_PILA = [0xad9ada, 0x4ac1a1, 0xa4574f, 0x8a5320]
 /**
- * SPEC 6.8, paleta para daltonismo (tonos de Okabe-Ito): azul, bermellón, amarillo y rosa pálido, que además se
- * separan por brillo en el mismo orden que la normal (Ámbar oscuro, Violeta el más claro). Los de la interfaz, en index.html.
+ * SPEC 6.8, paleta para daltonismo (tonos de Okabe-Ito): azul, bermellón, amarillo y rosa pálido (Ámbar a Violeta), que además se
+ * separan por brillo en el mismo orden que la normal (Ámbar oscuro, Jade el más claro). Los de la interfaz, en index.html.
  */
-export const COLORES_DALTONISMO = [0xf0e442, 0xf6c6e6, 0xd55e00, 0x1f5c99]
+export const COLORES_DALTONISMO = [0xf6c6e6, 0xf0e442, 0xd55e00, 0x1f5c99]
 
 /** Paletas que dan los logros. Mismo orden de brillo que la normal (altura 3 la más oscura, 1 la más clara), salvo Negativo. */
 export const PALETAS: Record<string, number[]> = {
   arena: COLORES_PILA,
   brasa: [0xffb02e, 0xfff0b0, 0xc8341c, 0x5a1408],
-  aurora: [0x40ffb0, 0xd09cff, 0x2f7f9f, 0x1d2a5c],
+  aurora: [0xd09cff, 0x40ffb0, 0x2f7f9f, 0x1d2a5c],
   glaciar: [0x7fe3ff, 0xe8f8ff, 0x3a6fa8, 0x14304f],
   ceniza: [0xc8c8c8, 0xffffff, 0x6e6e72, 0x2e2e33],
   musgo: [0xb8e05a, 0xf0ffc0, 0x4f7a3a, 0x24391c],

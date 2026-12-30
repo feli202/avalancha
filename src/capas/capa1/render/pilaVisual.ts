@@ -46,10 +46,10 @@ const ONDA_CADA_S = 1.6
 const FUERZA_ONDA = 3
 const FUERZA_ONDA_CALMA = 2
 
-/** Altura de celda de cada color, en el orden de CFG1.colores (Ámbar, Coral, Jade, Violeta). */
-export const ALTURA_DE_COLOR = [3, 2, 0, 1]
+/** Altura de celda de cada color, en el orden de CFG1.colores (Ámbar, Coral, Jade, Violeta): la tienda baja 3, 2, 1, 0 granos. */
+export const ALTURA_DE_COLOR = [3, 2, 1, 0]
 /** Color CSS de cada altura de celda (SPEC 6.1; las variables cambian con la paleta para daltonismo). */
-export const COLOR_CSS = ['var(--jade)', 'var(--violeta)', 'var(--coral)', 'var(--ambar)']
+export const COLOR_CSS = ['var(--violeta)', 'var(--jade)', 'var(--coral)', 'var(--ambar)']
 
 /** SPEC 6.2: brillo 0..1 a partir del log10 del multiplicador del color, saturando suave. */
 export const brillo = (log10Mult: number) => log10Mult / (log10Mult + 4)

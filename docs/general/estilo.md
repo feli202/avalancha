@@ -12,7 +12,7 @@
 
 - Fondo azul noche casi negro `#07080F` con viñeteado suave.
 - Colores de interfaz: Ámbar `#FFB547`, Coral `#FF6B6B`, Jade `#2DD4A7`, Violeta `#9B7BFF`.
-- En la pila el brillo va al revés de la frecuencia: Ámbar (3 granos, ~59 %) arena al atardecer `#8A5320` sin luz propia, Coral `#A4574F`, Jade `#4AC1A1` y Violeta `#AD9ADA` con luz propia (antes `#3FE0B4` y `#C2A8FF`; bajados para los ojos). Paletas alternativas (logros, daltonismo) en `src/render/paletas.ts`.
+- En la pila el brillo va al revés de la frecuencia: Ámbar (3 granos, ~59 %) arena al atardecer `#8A5320` sin luz propia, Coral `#A4574F`, Violeta `#AD9ADA` (vacías, ~14 %) y Jade `#4AC1A1` (1 grano, ~5 %, el que más brilla) con luz propia (antes `#3FE0B4` y `#C2A8FF`; bajados para los ojos). Paletas alternativas (logros, daltonismo) en `src/render/paletas.ts`.
 - Arena seca: grano de 3 px CSS contrastado con granos sueltos de 7 px más claros (`lienzo.ts`).
 - Tipografía Space Grotesk (`@fontsource/space-grotesk`), cifras tabulares.
 - Arena: una sola familia de controles (la de la tienda: pestañas de texto con línea, sin tarjetas, píldoras ni vidrio). Capa 2: placas de hielo y gemas de hielo; Capa 3: placas y gemas de fuego (`.placa.fuego`, `.gema.fuego`) ([../capa2/interfaz.md](../capa2/interfaz.md)).

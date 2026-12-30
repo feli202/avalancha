@@ -13,8 +13,8 @@ const LETRAS = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc'
 const ARENA_TIERRA = 7.5e18
 /** "Una banda": desde qué log10 va cada texto de txt.formato.banda (el primero, el Infinito). */
 const BANDA = [CFG1.infinito_log10, 60, 20, 9, 4, 1, -1e9, -Infinity]
-/** Jade = 0, Violeta = 1, Coral = 2, Ámbar = 3: los cuadraditos de la pila. */
-const CUADROS = ['🟩', '🟪', '🟥', '🟧']
+/** Violeta = 0, Jade = 1, Coral = 2, Ámbar = 3: los cuadraditos de la pila. */
+const CUADROS = ['🟪', '🟩', '🟥', '🟧']
 
 const dec = (s: string) => s.replace('.', txt.decimal)
 /** log10 exacto también pasado 1e308 (Decimal guarda mantisa y exponente). */

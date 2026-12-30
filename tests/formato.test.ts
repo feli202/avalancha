@@ -102,7 +102,7 @@ describe('v1.0, bloque 4: todas las notaciones', async () => {
     expect(f(1e308, 'palabras')).toBe('1,00e308') // más allá de los nombres
   })
   it('pila: el exponente en base 4 con los cuadraditos (308 = 10310)', () => {
-    expect(f(1e308, 'pila')).toBe('1,00e🟪🟩🟧🟪🟩')
+    expect(f(1e308, 'pila')).toBe('1,00e🟩🟪🟧🟩🟪')
   })
   it('arena de la Tierra', () => {
     expect(f(7.5e18 * 1.3e289, 'arena')).toBe('×1,30e289 Tierras de arena')

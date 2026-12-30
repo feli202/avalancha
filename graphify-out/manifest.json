@@ -396,9 +396,9 @@
     "semantic_hash": ""
   },
   "src/render/paletas.ts": {
-    "mtime": 1798504329.567722,
-    "seen": 1798506352.238057,
-    "ast_hash": "ac7be3d3757a63ea6ab90af85e7a645c",
+    "mtime": 1798649228.860629,
+    "seen": 1798649499.6170921,
+    "ast_hash": "be5a9dea2bb430d9479b13bd4ffb37fb",
     "semantic_hash": ""
   },
   "src/render/styles/cristal.ts": {
@@ -408,15 +408,15 @@
     "semantic_hash": ""
   },
   "src/strings/en.ts": {
-    "mtime": 1798647138.3614776,
-    "seen": 1798647299.0281837,
-    "ast_hash": "a5b271e269bc6d30243be3edb1908372",
+    "mtime": 1798649228.8760698,
+    "seen": 1798649499.6170921,
+    "ast_hash": "e4bf12d9502d40db3c225e0008501ca5",
     "semantic_hash": ""
   },
   "src/strings/es.ts": {
-    "mtime": 1798647138.3680966,
-    "seen": 1798647299.0281837,
-    "ast_hash": "7b8a11a36023cd6bde7ce5d05446c084",
+    "mtime": 1798649228.8699472,
+    "seen": 1798649499.6170921,
+    "ast_hash": "458118410b8c9fc2207ac2b4493a0ce0",
     "semantic_hash": ""
   },
   "src/strings/index.ts": {
@@ -666,9 +666,9 @@
     "semantic_hash": ""
   },
   "src/ui/formato.ts": {
-    "mtime": 1797878933.8741515,
-    "seen": 1797879589.4221942,
-    "ast_hash": "807b197475b53072e14ae7848b2dbf18",
+    "mtime": 1798649228.863378,
+    "seen": 1798649499.6186013,
+    "ast_hash": "a04b7d4c9c02ecccb9532fb18b2972ca",
     "semantic_hash": ""
   },
   "src/ui/foto.svelte.ts": {
@@ -972,9 +972,9 @@
     "semantic_hash": ""
   },
   "tests/formato.test.ts": {
-    "mtime": 1797878933.9472435,
-    "seen": 1797879589.4221942,
-    "ast_hash": "71a4c1602e18989997b30f3c13926ac6",
+    "mtime": 1798649228.8643851,
+    "seen": 1798649499.6186013,
+    "ast_hash": "0fe3ddd8368f47ec21abe8b88b9cbd61",
     "semantic_hash": ""
   },
   "tests/formulas.test.ts": {
@@ -1260,9 +1260,9 @@
     "semantic_hash": ""
   },
   "PROGRESO.md": {
-    "mtime": 1798648690.6695945,
-    "seen": 1798648786.9733279,
-    "ast_hash": "2626868425e58c7fb5e4746be085943f",
+    "mtime": 1798649228.8834777,
+    "seen": 1798649499.6186013,
+    "ast_hash": "401765905e53c3d3e25cf4f0f4fc9523",
     "semantic_hash": ""
   },
   "README.md": {
@@ -1296,9 +1296,9 @@
     "semantic_hash": ""
   },
   "docs/general/estilo.md": {
-    "mtime": 1797878933.6067708,
-    "seen": 1797879589.4221942,
-    "ast_hash": "385c4ace7e4261baa9043cb3cbdebcf0",
+    "mtime": 1798649228.8808753,
+    "seen": 1798649499.6196158,
+    "ast_hash": "ac85872ab51768eb4634a6f9fcb36e7a",
     "semantic_hash": ""
   },
   "docs/general/guardado.md": {
@@ -1548,9 +1548,9 @@
     "semantic_hash": ""
   },
   "src/capas/capa1/render/lienzo.ts": {
-    "mtime": 1798504329.4306424,
-    "seen": 1798506352.238057,
-    "ast_hash": "5aefc601ae667965da0e20850e2c7313",
+    "mtime": 1798649228.860629,
+    "seen": 1798649499.6170921,
+    "ast_hash": "7e4f6c727c1e3700d8f6d702bc31ba72",
     "semantic_hash": ""
   },
   "src/capas/capa1/render/marcos.ts": {
@@ -1572,9 +1572,9 @@
     "semantic_hash": ""
   },
   "src/capas/capa1/render/pilaVisual.ts": {
-    "mtime": 1798504329.4346404,
-    "seen": 1798506352.238057,
-    "ast_hash": "3f58ee9fab503796b8041b6dc639a1f4",
+    "mtime": 1798649228.8586218,
+    "seen": 1798649499.6170921,
+    "ast_hash": "6ef9a6311b5251178664f1eb7a12c614",
     "semantic_hash": ""
   },
   "src/capas/capa1/shop.ts": {
@@ -1980,9 +1980,9 @@
     "semantic_hash": ""
   },
   "docs/capa1/economia.md": {
-    "mtime": 1798647200.8036342,
-    "seen": 1798647299.029179,
-    "ast_hash": "f9f2eddf100dd6453f58776752dcade8",
+    "mtime": 1798649228.878353,
+    "seen": 1798649499.6186013,
+    "ast_hash": "b67cc8efc0ade64a278944d8217c05d4",
     "semantic_hash": ""
   },
   "docs/capa1/pila.md": {
@@ -3072,9 +3072,9 @@
     "semantic_hash": ""
   },
   "tests/ayuda_ficha.test.ts": {
-    "mtime": 1798647138.0146255,
-    "seen": 1798647299.0281837,
-    "ast_hash": "8af8fd6b836770f07a5b12b3722ede00",
+    "mtime": 1798649228.9779017,
+    "seen": 1798649499.6186013,
+    "ast_hash": "4e501acb2b9be46f5e89253c8e240657",
     "semantic_hash": ""
   },
   "package-lock.json": {
