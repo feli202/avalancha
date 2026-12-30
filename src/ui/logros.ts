@@ -6,7 +6,7 @@ import { txt } from '../strings'
 
 const L = CFG1.logros
 
-/** Todos los granos caen al centro: el 4.º derrumba. Con granos_iniciales = 39 (≡ 3 mod 4), el primero que se suelta. */
+/** Todos los granos caen al centro: el 4.º derrumba. */
 export const primerDerrumbe = (s: State) => (s.granosTotales >= 1 && s.granos >= 4) || s.compresiones > 0
 
 export const LOGROS: Record<string, (s: State, record: number) => boolean> = {

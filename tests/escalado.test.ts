@@ -152,7 +152,7 @@ describe('pasada la Ignición: valores enormes de fuego', () => {
 describe('los 25 nodos de fuego funcionan', () => {
   // Cada uno: un estado de prueba y lo que cambia al encenderlo.
   const base = conFuego({
-    ...i0, red: { ...i0.red, eco: 4, inercia: 4, presion: 2, estratos: 1, capilaridad: 2, engarces: 4 }, compresiones: 17, cristalesTotales: Decimal.pow10(700),
+    ...i0, granos: 39, red: { ...i0.red, eco: 4, inercia: 4, presion: 2, estratos: 1, capilaridad: 2, engarces: 4 }, compresiones: 17, cristalesTotales: Decimal.pow10(700),
     estratos: { ...i0.estratos, abiertos: 8, s: Array.from({ length: 8 }, (_, k) => 600 + (7 - k) * 2) }, escarcha: { ...i0.escarcha, abierta: true, logX: 500 },
     defectos: { ...i0.defectos, completos: ['vacancia'] },
   }, { brasasTotales: 3000, vuelta: 3600, cargas: [5, 3, 0, 0, 2, 0, 0, 0], horno: { ...i0.fuego.horno, crisol: 2 } })

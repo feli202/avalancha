@@ -8,9 +8,9 @@ Hasta el primer toque solo está la pila (al que mira sin tocar se le abre todo 
 
 | Cuándo | Aparece |
 | --- | --- |
-| Título (partida nueva) | Los granos caen a la vista de a uno (8 por segundo) y la pila se arma derrumbándose, arriba del nombre; en escritorio baja al centro al entrar |
+| Título (partida nueva) | La grilla vacía: el primer clic se ve sobre nada |
 | Inicio | Pila, Energía, pista "Tocá la pila" pegada al borde, hasta el primer toque |
-| Primer toque | Avalancha con destello, sonido, "+N derrumbes" y la Energía que salta; sismógrafo |
+| Primer toque | El primer derrumbe, con destello, sonido y "+N derrumbes"; sismógrafo |
 | 5 de Energía | Tienda con Caudal; después, el ícono de Logros y el primer aviso de logro |
 | Primer Caudal (o 40 de Energía) | Ámbar |
 | 1e4 / 1e9 / 1e18 | Coral / Jade / Violeta (animación de su color recorriendo la pila) |

@@ -22,9 +22,6 @@ import { SKIN_DEFECTO } from '../render/lienzo'
   const ANILLO_SEP = 8 // px CSS entre la pila y el anillo de Compresión
   const LEJOS = 0.5 // cámara de la pantalla de título
   const ACERCAR_MS = 1400 // al entrar, la cámara se acerca; el primer grano del Caudal cae a 1 s
-  const CAIDA_MS = 450 // lo que tarda en caer un grano a la vista (animación caida del CSS)
-  const LLUVIA_MS = 125 // uno cada tanto: 8 por segundo derrumban el centro 2 veces por segundo (menos de 3 destellos)
-  const EN_TITULO = 20 // granos que caen con el título puesto; el resto, a la vista, apenas se va
   const SUMAR_MS = 200 // los derrumbes del primer toque llegan en varias tandas del worker: se muestran juntos
   const IMPLOSION_MS = 900 // lo que dura la animación implotar del CSS
   const QUIETA_MS = 60_000 // modo ahorro: sin toques por este lapso, la pila deja de animarse (se sigue ganando igual)
@@ -106,27 +103,6 @@ import { SKIN_DEFECTO } from '../render/lienzo'
   const efecto = (e: Omit<Efecto, 'id'>) => (efectos = [...efectos.slice(-3), { ...e, id: siguiente++ }])
   const quitar = (id: number) => (efectos = efectos.filter((e) => e.id !== id))
 
-  /** El arranque de una partida nueva: la pila no aparece hecha. Los granos caen a la vista de a uno, desde el título, y se van
-   * derrumbando. Con los granos iniciales queda al borde de una avalancha y espera ahí: la dispara el primer toque (o el primer
-   * Caudal, o el primer anillo). Solo se ve: la economía tiene los suyos. */
-  let cayendo = $state.raw<{ t: number; px: number }[]>([]) // los que están en el aire: ms en que tocan la pila y lado en px CSS
-  let llegada = !juego.hayPartida && juego.titulo && !quieto() ? { puestos: 0, proximo: 0 } : null
-  function puestos(ahora: number, granos: number, camara: number) {
-    if (!llegada) return granos
-    if (juego.vistos.punado || quieto() || juego.s.caudal > 0 || anillos(granos) > 0) {
-      llegada = null // de golpe: el primer toque es una avalancha con todo lo que faltaba caer
-      cayendo = []
-      return granos
-    }
-    const enAire = cayendo.filter((g) => g.t > ahora)
-    if (enAire.length < cayendo.length) { llegada.puestos += cayendo.length - enAire.length; cayendo = enAire }
-    if (ahora >= llegada.proximo && llegada.puestos + cayendo.length < (juego.titulo ? EN_TITULO : CFG1.granos_iniciales)) {
-      llegada.proximo = ahora + LLUVIA_MS
-      cayendo = [...cayendo, { t: ahora + CAIDA_MS, px: zoomActual() * camara }]
-    }
-    return llegada.puestos
-  }
-
   /** Lo que dio cada Puñado, junto al dedo: "por segundo" cuenta solo el Caudal, y al principio tocar rinde más. */
   let toques = $state.raw<{ id: number; x: number; y: number; texto: string }[]>([])
   let toqueId = 0
@@ -185,7 +161,7 @@ import { SKIN_DEFECTO } from '../render/lienzo'
   onMount(() => {
     const pila = new PilaVisual(canvas)
     sinWebGL = pila.sinWebGL
-    // Los granos iniciales derrumban al montar, antes del primer toque: esos no cuentan.
+    // Los granos del Caudal también derrumban antes del primer toque: esos no cuentan.
     let primera = invitaTocar()
     let delToque = 0 // derrumbes del primer toque; -1 cuando ya se mostraron
     if (!primera) delToque = -1
@@ -200,14 +176,13 @@ import { SKIN_DEFECTO } from '../render/lienzo'
     }
     // I9: el récord (y sus logros) es la avalancha de un grano solo; las tandas suman muchas y no cuentan.
     pila.alMuestra = (n) => {
-      if (fin() || llegada) return
+      if (fin()) return
       muestraAvalancha(historial, n)
       vigia.avalancha(n)
       if (n > juego.record) juego.record = n
     }
     pila.alTamano = (n) => {
       if (fin()) return
-      if (llegada) return // todavía nadie tocó: ni suena ni se anota
       if (primera && juego.vistos.punado && n > 0) {
         primera = false
         juego.primera = true
@@ -357,7 +332,7 @@ import { SKIN_DEFECTO } from '../render/lienzo'
       else {
         // juego.nivelColores: nivel simulado desde el panel de debug (0 = el real)
         s.colores.forEach((nivel, i) => (brillos[ALTURA_DE_COLOR[i]] = brillo(multColor(i, juego.nivelColores || nivel).log10())))
-        pila.cuadro(ahora, granosExtra + puestos(ahora, s.granos, pila.zoom), juego.titulo || juego.cinematica ? 0 : caudal(s), brillos)
+        pila.cuadro(ahora, granosExtra + s.granos, juego.titulo || juego.cinematica ? 0 : caudal(s), brillos)
         granosAntes = granosExtra + s.granos
       }
       juego.escalaK = pila.escalaK
@@ -409,7 +384,7 @@ import { SKIN_DEFECTO } from '../render/lienzo'
 
 <svelte:window onkeydown={tecla} />
 
-<div class="pila" style:--rp="{juego.radioPila}px" class:arriba={juego.titulo && !juego.hayPartida && !quieto()} class:implota={implotando} class:cristaliza={juego.cinematica === 'infinito'} class:funde={juego.cinematica === 'fundicion'} class:plasma={juego.cinematica === 'ignicion'} class:quieto={quieto()}>
+<div class="pila" style:--rp="{juego.radioPila}px" class:implota={implotando} class:cristaliza={juego.cinematica === 'infinito'} class:funde={juego.cinematica === 'fundicion'} class:plasma={juego.cinematica === 'ignicion'} class:quieto={quieto()}>
   <canvas bind:this={canvas} onpointerdown={bajar} onpointermove={mover} onpointerup={levantar} onpointercancel={levantar} aria-label={txt.pila}></canvas>
   <div class="tope" bind:clientWidth={radioMax}></div>
   {#if sinWebGL}<p class="sin-webgl" role="alert">{txt.sinWebGL}</p>{/if}
@@ -493,7 +468,6 @@ import { SKIN_DEFECTO } from '../render/lienzo'
       <div class="toque"></div><div class="toque segunda"></div>
       <p class="invita" style:--g="{juego.zoomMin}px">{txt.pista}</p>
     {/if}
-    {#each cayendo as g (g.t)}<i class="grano-cae" style:--g="{g.px}px"></i>{/each}
     {#if seguidas > 1}
       <!-- Compresiones seguidas: cuántas lleva la ráfaga. Cambia el número, nada se reinicia. -->
       <p class="seguidas">{txt.compresionesSeguidas(formato(seguidas))}</p>
@@ -529,14 +503,6 @@ import { SKIN_DEFECTO } from '../render/lienzo'
      sigue debajo de la Energía y del sismógrafo y se difumina en el borde (lienzo.ts); la pila queda centrada en su región. */
   .pila { --ext-a: var(--pila-arriba, 0px); --ext-b: calc(var(--pila-abajo, 0px) - var(--fondo-abajo, var(--pila-abajo, 0px))); --cy: calc(50% + (var(--ext-a) - var(--ext-b)) / 2); }
   .pila > canvas { position: absolute; top: calc(-1 * var(--ext-a)); left: 0; width: 100%; height: calc(100% + var(--ext-a) + var(--ext-b)); /* un canvas no se estira con top y bottom */ transform-origin: 50% var(--cy); touch-action: none; image-rendering: pixelated; } /* none: el pellizco es el zoom de la pila, no el de la página */
-  /* Escritorio, título de una partida nueva: la pila se arma arriba del nombre, no detrás, y al entrar baja al centro con la cámara
-     (ACERCAR_MS). El canvas se estira lo que sube, así el fondo nunca muestra su borde. */
-  @media (orientation: landscape), (min-width: 1101px) {
-    .pila > canvas { transition: translate 1.4s cubic-bezier(0.33, 1, 0.68, 1), height 0s 1.4s; }
-    .efectos { transition: translate 1.4s cubic-bezier(0.33, 1, 0.68, 1); }
-    .arriba > canvas, .arriba > .efectos { translate: 0 -30vh; transition: none; }
-    .arriba > canvas { height: calc(100% + 30vh); }
-  }
   p { margin: 0; font-variant-numeric: tabular-nums; pointer-events: none; white-space: nowrap; }
   .caja-marco { position: absolute; inset: 0; overflow: hidden; pointer-events: none; transition: opacity 0.6s; }
   .caja-marco.oculto { opacity: 0; }
@@ -604,11 +570,6 @@ import { SKIN_DEFECTO } from '../render/lienzo'
     position: absolute; left: 0; top: calc(var(--rp) + 1.5 * var(--g) + 1rem); translate: -50% 0; font-size: 1.375rem; font-weight: 600; color: var(--tinta);
     text-shadow: 0 0 0.6rem #07080f; animation: desvanecer 0.8s 1.2s ease-out reverse backwards;
   }
-  .grano-cae {
-    position: absolute; width: var(--g); height: var(--g); translate: -50% -50%; background: var(--ambar);
-    animation: caida 0.45s cubic-bezier(0.5, 0, 0.9, 0.6) both;
-  }
-  @keyframes caida { from { transform: translateY(-42vh); opacity: 0; } 25% { opacity: 1; } to { transform: none; opacity: 1; } }
   .chispa {
     position: absolute; width: calc(6 * var(--r)); height: calc(6 * var(--r)); translate: -50% -50%; border-radius: 50%;
     background: radial-gradient(circle, color-mix(in srgb, var(--ce-10, #fff0d2) 95%, transparent) 0, color-mix(in srgb, var(--br-8, #ffb547) 45%, transparent) 18%, transparent 55%);

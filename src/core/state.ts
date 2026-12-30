@@ -164,7 +164,7 @@ const ceros = () => Array<number>(CFG2.estratos.cantidad).fill(0)
 
 export const estadoInicial =(): State => ({
   energia: new Decimal(0),
-  granos: CFG1.granos_iniciales,
+  granos: 0,
   caudal: 0,
   colores: CFG1.colores.map(() => 0),
   cascada: 0,

@@ -47,7 +47,7 @@ class State:
         s.tier = 0; s.mut = {k: 0 for k in ('caudal', 'colores', 'expansion', 'cascada')}
         s.max_ever = -math.inf; s.unlocked_colors = 1
         s.tiene = set(); s.b = bonos(())  # logros conseguidos y lo que dan
-        s.reset_run(); s.G = float(CFG['granos_iniciales'])  # solo la primera corrida
+        s.reset_run()
     def reset_run(s):
         s.E = -math.inf; s.G = 0.0; s.Lf = 0; s.Lc = [0, 0, 0, 0]; s.Lk = 0; s.run_t = 0.0
 

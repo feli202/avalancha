@@ -36,7 +36,7 @@ export const conservadas = (tipo: Prestigio): Clave[] => {
 /** Lo que ningún reinicio toca. */
 export const permanentes = (): Clave[] => (Object.keys(REINICIOS) as Prestigio[]).map(conservadas).reduce((a, b) => a.filter((k) => b.includes(k)))
 
-/** El estado después de `tipo`: lo conservado sale de `s`, lo demás del estado inicial (con `granos` en 0: `granos_iniciales` es solo de la primera corrida). */
+/** El estado después de `tipo`: lo conservado sale de `s`, lo demás del estado inicial. */
 export function reiniciar(tipo: Prestigio, s: State): State {
   const base: State = { ...estadoInicial(), granos: 0 }
   for (const k of conservadas(tipo)) (base as any)[k] = s[k]

@@ -26,7 +26,7 @@ describe('Cristales al hacer Infinito (§4)', () => {
 
 describe('Romper el Infinito', () => {
   // Una Arena que produce mucho más que 1e308 por segundo.
-  const FUERTE = { caudal: 60, colores: [600, 600, 600, 600], compresiones: 17, cascada: 20 }
+  const FUERTE = { granos: 39, caudal: 60, colores: [600, 600, 600, 600], compresiones: 17, cascada: 20 }
   const arena = (red: Record<string, number>) => con(red, 300, FUERTE)
   it('sin Ruptura la Energía se frena en 1e308 y la economía se congela', () => {
     let s = arena({})
@@ -47,7 +47,7 @@ describe('Infinito automático en el óptimo', () => {
   // El ritmo 10^lc / t deja de subir cuando (P/E) × t × k ≤ Q. Con la Energía creciendo rápido (P/E alto) y mucho tiempo
   // encima, los Cristales todavía crecen más rápido que el tiempo: conviene esperar. Igual que sim_capa2.py, si al pasar
   // 1e308 el ritmo ya baja, el óptimo es enseguida.
-  const FUERTE = { caudal: 60, colores: [600, 600, 600, 600], compresiones: 17, cascada: 20 }
+  const FUERTE = { granos: 39, caudal: 60, colores: [600, 600, 600, 600], compresiones: 17, cascada: 20 }
   const lp = produccion(con({}, 0, FUERTE)).log10()
   const s = (t: number) => con({ ruptura: 1 }, lp + 1, { tiempoInfinito: t, ...FUERTE }) // P/E = 0,1 por segundo
   it('marca el óptimo según el tiempo de Infinito', () => {

@@ -1,6 +1,6 @@
 // El arranque: hasta el primer toque solo está la pila; después, de a una cosa. Y las partidas de antes no ven nada de nuevo.
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { CFG1, estadoInicial, tick, type State } from '../src/core'
+import { CFG1, estadoInicial, punado, tick, type State } from '../src/core'
 import { deserializar, importar } from '../src/guardado/guardado'
 import { en } from '../src/strings/en'
 import { es } from '../src/strings/es'
@@ -20,7 +20,7 @@ function jugar(hasta: number, tocaEn = Infinity, compraEn = Infinity) {
   const cuando: [string, number][] = []
   while (s.tiempoTotal < hasta) {
     s = tick(s, 0.1)
-    if (s.tiempoTotal >= tocaEn && invitaTocar()) juego.vistos = { ...juego.vistos, punado: true }
+    if (s.tiempoTotal >= tocaEn && invitaTocar()) { s = punado(s); juego.vistos = { ...juego.vistos, punado: true } }
     if (s.tiempoTotal >= compraEn) s = { ...s, caudal: 1 }
     const antes = juego.vistos
     revelar(s)

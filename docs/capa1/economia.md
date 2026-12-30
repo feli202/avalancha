@@ -21,7 +21,7 @@ Energía/s = F × (0,035 × G) × V^D
 ```
 
 - `F` = granos/s (Caudal). `0,035 × G` = derrumbes por grano. `V` = producto de multiplicadores (colores, anillos, Cascada, Mutaciones). `D` = Densidad (ver [compresion.md](compresion.md)), solo sobre V.
-- G crece F por segundo. Primera corrida con G = 39; las siguientes vacías. Granos y Caudal con tope `GRANOS_MAX` = 1e300 (`formulas.ts`).
+- G crece F por segundo. Toda corrida arranca vacía (G = 0), también la primera. Granos y Caudal con tope `GRANOS_MAX` = 1e300 (`formulas.ts`).
 
 ## Caudal
 

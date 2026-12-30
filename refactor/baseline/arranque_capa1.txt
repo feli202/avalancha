@@ -1,191 +1,129 @@
-  0:15  primera compra: caudal
-  0:15  primera compra: color0
-  0:20  anillo 1
-  0:30  compra caudal
-  0:34  logro granos
+  0:30  primera compra: caudal
+  0:45  primera compra: color0
   0:45  compra color0
-  0:45  compra color0
-  0:45  compra color0
+  0:47  anillo 1
+  0:48  aparece: ayuda
   1:00  compra caudal
+  1:03  logro granos
   1:15  compra color0
   1:15  compra color0
-  1:23  desbloquea color coral
   1:30  compra caudal
-  1:45  primera compra: color1
+  1:30  compra color0
   1:45  compra color0
-  1:45  compra color0
+  1:51  desbloquea color coral
   2:00  compra caudal
-  2:15  compra color1
-  2:15  compra color1
+  2:12  aparece: zoom
+  2:15  primera compra: color1
+  2:15  compra color0
   2:15  compra color0
   2:30  compra caudal
   2:46  compra color1
+  2:46  compra color1
   2:46  compra color0
-  2:52  aparece la barra de Compresion
-  3:01  compra color1
+  3:01  compra caudal
+  3:16  compra color1
   3:16  compra color0
-  3:16  compra color0
-  3:46  compra caudal
-  4:02  compra color1
-  4:02  compra color1
-  4:17  compra color0
-  4:28  desbloquea color jade
-  4:32  primera compra: color2
-  4:47  compra color1
+  3:23  aparece la barra de Compresion
+  3:31  compra color1
+  3:36  aparece: estadisticas
+  3:46  compra color0
+  3:46  compra color0
+  4:17  compra caudal
+  4:32  compra color1
+  4:32  compra color1
   4:47  compra color0
-  5:03  Compresion #1 (1e9) -> Densidad 1.12, corrida de 5.1 min
-  5:03  logro avalancha
-  5:03  logro compresion
-  5:06  compra caudal
-  5:17  compra caudal
+  4:58  desbloquea color jade
+  5:03  primera compra: color2
+  5:18  compra color1
   5:18  compra color0
-  5:18  compra color0
-  5:33  compra color0
-  5:33  compra color0
-  5:37  compra caudal
+  5:33  Compresion #1 (1e9) -> Densidad 1.12, corrida de 5.6 min
+  5:33  logro avalancha
+  5:33  logro compresion
+  5:36  compra caudal
+  5:47  compra caudal
   5:48  compra color0
   5:48  compra color0
-  5:59  compra caudal
-  6:19  compra color1
-  6:19  compra color0
-  6:19  compra color0
-  6:26  compra caudal
-  6:34  compra color1
-  6:34  compra color1
-  6:44  compra caudal
-  6:49  compra color0
+  6:03  compra color0
+  6:03  compra color0
+  6:07  compra caudal
+  6:12  aparece: modos
+  6:18  compra color0
+  6:18  compra color0
+  6:29  compra caudal
   6:49  compra color1
-  7:04  compra color0
+  6:49  compra color0
+  6:49  compra color0
+  6:56  compra caudal
   7:04  compra color1
+  7:04  compra color1
+  7:14  compra caudal
   7:19  compra color0
-  7:19  compra color0
-  7:35  compra caudal
-  7:50  compra color1
-  7:50  compra color1
-  8:05  compra color0
-  8:20  compra color2
+  7:19  compra color1
+  7:30  aparece: todo
+  7:34  compra color0
+  7:34  compra color1
+  7:49  compra color0
+  7:49  compra color0
+  8:05  compra caudal
+  8:20  compra color1
   8:20  compra color1
   8:35  compra color0
-  8:45  compra caudal
-  9:05  compra color2
+  8:42  aparece: camino
+  8:50  compra color2
+  8:50  compra color1
   9:05  compra color0
+  9:14  compra caudal
   9:35  compra color2
-  9:50  compra color1
-  9:50  compra color0
- 10:00  anillo 10
- 10:00  logro anillo
- 10:11  compra caudal
- 10:21  compra color2
- 10:36  compra color1
- 10:36  compra color0
- 10:51  compra color2
- 11:06  compra color1
- 11:06  compra color0
- 11:28  compra caudal
- 11:51  compra color2
- 11:51  compra color1
- 12:06  compra color0
- 12:21  compra color0
- 13:34  compra caudal
- 14:06  compra color2
- 14:21  compra color1
- 14:36  compra color0
- 15:06  compra color1
- 15:36  compra color0
- 15:41  logro: hasta el borde (pila llena)
- 15:41  logro llena
- 16:58  desbloquea color violeta
- 16:58  compra caudal
- 17:36  primera compra: color3
- 17:37  logro: los cuatro colores
- 17:37  logro colores
- 17:51  compra color3
- 17:51  compra color2
- 17:51  compra color0
- 18:06  compra color3
- 18:06  compra color2
- 18:21  compra color1
- 18:21  compra color3
- 18:35  compra caudal
- 18:36  compra color0
- 18:51  compra color0
- 18:51  compra color2
- 18:51  compra color1
- 18:52  logro: primer hito x4
- 18:52  logro hito
- 19:06  compra color3
- 19:06  compra color1
- 19:06  compra color0
- 19:08  compra caudal
- 19:36  compra color3
- 19:36  compra color2
- 19:51  compra color1
- 19:51  compra color0
- 19:51  compra color0
- 20:28  compra caudal
- 20:51  compra color2
- 21:06  compra color1
- 21:06  compra color0
- 21:06  Compresion #2 (1e26) -> Densidad 1.24, corrida de 16.1 min
- 21:06  compra caudal
- 21:07  compra caudal
- 21:11  compra caudal
- 21:21  compra color0
- 21:21  compra color0
- 21:21  compra color0
- 21:21  compra color0
- 21:22  compra caudal
- 21:30  compra caudal
- 21:36  compra color0
- 21:36  compra color0
- 21:36  compra color1
- 21:36  compra color0
- 21:36  compra color0
- 21:39  compra caudal
- 21:51  compra color1
- 21:51  compra color1
- 21:51  compra color0
- 21:51  compra color1
- 21:57  compra caudal
- 22:06  compra color0
- 22:06  compra color1
- 22:06  compra color0
- 22:06  compra color0
- 22:21  compra color1
- 22:21  compra color1
- 22:21  compra color0
- 22:26  compra caudal
- 22:36  compra color2
- 22:36  compra color1
- 22:36  compra color0
- 22:51  compra color2
- 22:51  compra color0
- 22:55  compra caudal
- 23:06  compra color2
- 23:06  compra color1
- 23:06  compra color0
- 23:21  compra color2
- 23:21  compra color1
- 23:21  compra color0
- 23:25  compra caudal
- 23:36  compra color2
- 23:36  compra color1
- 23:36  compra color0
- 23:51  compra color2
- 23:51  compra color1
- 23:51  compra color0
- 23:54  compra caudal
- 24:06  compra color0
- 24:21  compra color3
- 24:21  compra color2
- 24:27  compra caudal
- 24:36  compra color1
- 24:36  compra color0
- 24:36  compra color3
- 24:36  compra color1
- 24:36  compra color0
- 24:51  compra color2
- 24:51  compra color0
- 24:51  compra color3
- 24:57  compra caudal
-hueco mas largo sin nada nuevo: 5.7 min · primera Compresion: 5.1 min
+  9:35  compra color0
+ 10:05  compra color2
+ 10:20  compra color1
+ 10:20  compra color0
+ 10:30  anillo 10
+ 10:30  logro anillo
+ 10:41  compra caudal
+ 10:50  compra color2
+ 11:05  compra color1
+ 11:05  compra color0
+ 11:12  aparece: foto
+ 11:20  compra color2
+ 11:35  compra color1
+ 11:35  compra color0
+ 11:58  compra caudal
+ 12:20  compra color2
+ 12:20  compra color1
+ 12:35  compra color0
+ 12:36  aparece: aspecto
+ 12:50  compra color0
+ 14:04  compra caudal
+ 14:06  aparece: cascada_cerrada
+ 14:35  compra color2
+ 14:50  compra color1
+ 15:05  compra color0
+ 15:35  compra color1
+ 16:05  compra color0
+ 16:11  logro: hasta el borde (pila llena)
+ 16:11  logro llena
+ 17:28  desbloquea color violeta
+ 17:28  compra caudal
+ 18:05  primera compra: color3
+ 18:06  logro: los cuatro colores
+ 18:06  logro colores
+ 18:20  compra color3
+ 18:20  compra color2
+ 18:20  compra color0
+ 18:35  compra color3
+ 18:35  compra color2
+ 18:50  compra color1
+ 18:50  compra color3
+ 19:04  compra caudal
+ 19:05  compra color0
+ 19:20  compra color0
+ 19:20  compra color2
+ 19:20  compra color1
+ 19:21  logro: primer hito x4
+ 19:21  logro hito
+ 19:35  compra color3
+ 19:35  compra color1
+ 19:35  compra color0
+ 19:37  compra caudal
+hueco mas largo sin nada nuevo: 2.1 min · primera Compresion: 5.6 min
