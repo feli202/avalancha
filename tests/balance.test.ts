@@ -74,6 +74,8 @@ describe('balance: jugador atento (revisa cada 15 s, con autocompradores)', () =
     expect(p.compresiones[0]).toBeGreaterThanOrEqual(4)
     expect(p.compresiones[0]).toBeLessThanOrEqual(7)
   })
+  // Reddit, 2026-12-30: "la primera tarda 3 min y la segunda 15".
+  it('la segunda corrida no pasa del doble de la primera', () => expect(p.corridas[1]).toBeLessThanOrEqual(2 * p.corridas[0]))
   it('17 compresiones en total', () => expect(p.compresiones.length).toBe(17))
   it('primera Mutación entre 110 y 130 min', () => {
     expect(p.primeraMutacion).toBeGreaterThanOrEqual(110)

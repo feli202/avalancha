@@ -103,27 +103,49 @@
  16:05  compra color0
  16:11  logro: hasta el borde (pila llena)
  16:11  logro llena
- 17:28  desbloquea color violeta
- 17:28  compra caudal
- 18:05  primera compra: color3
- 18:06  logro: los cuatro colores
- 18:06  logro colores
- 18:20  compra color3
- 18:20  compra color2
+ 16:20  Compresion #2 (1e17) -> Densidad 1.24, corrida de 10.8 min
+ 16:22  compra caudal
+ 16:30  compra caudal
+ 16:35  compra color0
+ 16:35  compra color0
+ 16:35  compra color0
+ 16:44  compra caudal
+ 16:50  compra color0
+ 16:50  compra color0
+ 17:01  compra caudal
+ 17:05  compra color0
+ 17:20  compra color1
+ 17:20  compra color0
+ 17:20  compra color0
+ 17:22  compra caudal
+ 17:35  compra color1
+ 17:35  compra color1
+ 17:35  compra color0
+ 17:37  compra caudal
+ 17:50  compra color1
+ 17:50  compra color0
+ 17:50  compra color1
+ 18:05  compra color0
+ 18:05  compra color0
+ 18:08  compra caudal
+ 18:20  compra color1
+ 18:20  compra color1
  18:20  compra color0
- 18:35  compra color3
  18:35  compra color2
- 18:50  compra color1
- 18:50  compra color3
- 19:04  compra caudal
+ 18:35  compra color1
+ 18:44  compra caudal
+ 18:50  compra color0
+ 18:50  compra color2
  19:05  compra color0
- 19:20  compra color0
- 19:20  compra color2
+ 19:05  compra color2
  19:20  compra color1
- 19:21  logro: primer hito x4
- 19:21  logro hito
- 19:35  compra color3
+ 19:20  compra color0
+ 19:24  compra caudal
+ 19:35  compra color2
  19:35  compra color1
  19:35  compra color0
- 19:37  compra caudal
-hueco mas largo sin nada nuevo: 2.1 min · primera Compresion: 5.6 min
+ 19:50  compra color2
+ 19:50  compra color1
+ 19:50  compra color0
+ 19:57  compra caudal
+hueco mas largo sin nada nuevo: 3.7 min · primera Compresion: 5.6 min

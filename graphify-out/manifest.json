@@ -18,9 +18,9 @@
     "semantic_hash": ""
   },
   "balance/config_capa1.json": {
-    "mtime": 1798645257.4651918,
-    "seen": 1798645562.5557475,
-    "ast_hash": "7c3088e6494d982ee97987929472932b",
+    "mtime": 1798646148.4809084,
+    "seen": 1798646307.0361152,
+    "ast_hash": "7011eb754c3b70805e89a94a19854456",
     "semantic_hash": ""
   },
   "balance/config_capa2.json": {
@@ -810,9 +810,9 @@
     "semantic_hash": ""
   },
   "tests/balance.test.ts": {
-    "mtime": 1798504329.6502306,
-    "seen": 1798506352.239057,
-    "ast_hash": "144ce3aff8b9d1bf0f9b5300e03006d7",
+    "mtime": 1798646188.849477,
+    "seen": 1798646307.0371127,
+    "ast_hash": "76165a8f96672651e643bf0af885f669",
     "semantic_hash": ""
   },
   "tests/balance_capa2.test.ts": {
@@ -978,9 +978,9 @@
     "semantic_hash": ""
   },
   "tests/formulas.test.ts": {
-    "mtime": 1798645407.0632615,
-    "seen": 1798645562.5567474,
-    "ast_hash": "7d3b95a55a2c533f262c77a6ec5c6154",
+    "mtime": 1798646265.6092312,
+    "seen": 1798646307.0371127,
+    "ast_hash": "95997c473698003b823677d3e6c68da7",
     "semantic_hash": ""
   },
   "tests/fotos.test.ts": {
@@ -1974,9 +1974,9 @@
     "semantic_hash": ""
   },
   "docs/capa1/compresion.md": {
-    "mtime": 1798504328.6601005,
-    "seen": 1798506352.239569,
-    "ast_hash": "52a8ed828b8891c543f55d24a391f07f",
+    "mtime": 1798646148.482921,
+    "seen": 1798646307.0371127,
+    "ast_hash": "4840316e90d1f1a8cb52835c7975cc79",
     "semantic_hash": ""
   },
   "docs/capa1/economia.md": {

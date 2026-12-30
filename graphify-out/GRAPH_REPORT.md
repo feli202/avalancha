@@ -1,7 +1,7 @@
 # Graph Report - Avalancha  (2026-12-30)
 
 ## Corpus Check
-- 490 files · ~555,537 words
+- 490 files · ~555,564 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 8 file(s) not represented in the graph (top: .bin 5, (none) 3)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `97b4c217`
+- Built from commit: `e1314d0e`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -214,23 +214,23 @@
 10. `formatoMult()` - 71 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `Fase 2 del pulido: simulador (2026-11-29, calibrado; cerrado 2026-11-30)` --references--> `play_arena()`  [INFERRED]
-  PROGRESO.md → balance/sim_capa2.py
-- `Fase 10: test de balance de punta a punta (tabla final)` --references--> `puedeAbrir()`  [INFERRED]
-  PROGRESO.md → src/capas/capa2/estratos.ts
-- `Puñado` --references--> `punado()`  [INFERRED]
-  docs/capa1/economia.md → src/core/tick.ts
-- `Debug (solo `import.meta.env.DEV`)` --references--> `rodar()`  [INFERRED]
-  docs/capa1/interfaz.md → src/ui/juego.svelte.ts
 - `Reglas generales` --references--> `puedeComprimir()`  [INFERRED]
   docs/capa2/defectos.md → src/capas/capa1/compress.ts
+- `Fase 10: test de balance de punta a punta (tabla final)` --references--> `puedeAbrir()`  [INFERRED]
+  PROGRESO.md → src/capas/capa2/estratos.ts
+- `Qué es` --references--> `finCapa2()`  [INFERRED]
+  docs/capa2/bucle_y_balance.md → src/capas/capa2/infinito.ts
+- `Fase 11 (auditoría)` --references--> `densidadFuego()`  [INFERRED]
+  docs/capa3/temperatura_motor.md → src/capas/capa3/fuego.ts
+- `Cómo se abren` --references--> `redConFuego()`  [INFERRED]
+  docs/capa3/pulido/bifurcaciones.md → src/capas/capa3/fuego.ts
 
 ## Import Cycles
+- 2-file cycle: `src/ui/ajustes.svelte.ts -> src/ui/sonido.ts -> src/ui/ajustes.svelte.ts`
+- 2-file cycle: `src/ui/juego.svelte.ts -> src/ui/resumen.ts -> src/ui/juego.svelte.ts`
 - 2-file cycle: `src/capas/capa1/formulas.ts -> src/capas/capa3/fuego.ts -> src/capas/capa1/formulas.ts`
 - 2-file cycle: `src/capas/capa1/formulas.ts -> src/core/gravedad.ts -> src/capas/capa1/formulas.ts`
 - 2-file cycle: `src/capas/capa2/estratos.ts -> src/capas/capa3/fuego.ts -> src/capas/capa2/estratos.ts`
-- 2-file cycle: `src/ui/ajustes.svelte.ts -> src/ui/sonido.ts -> src/ui/ajustes.svelte.ts`
-- 2-file cycle: `src/ui/juego.svelte.ts -> src/ui/resumen.ts -> src/ui/juego.svelte.ts`
 - 3-file cycle: `src/capas/capa1/formulas.ts -> src/capas/capa3/fuego.ts -> src/core/gravedad.ts -> src/capas/capa1/formulas.ts`
 - 3-file cycle: `src/capas/capa1/formulas.ts -> src/capas/capa2/estratos.ts -> src/capas/capa3/fuego.ts -> src/capas/capa1/formulas.ts`
 - 3-file cycle: `src/capas/capa1/formulas.ts -> src/capas/capa2/relicario.ts -> src/capas/capa3/fuego.ts -> src/capas/capa1/formulas.ts`
@@ -947,16 +947,16 @@ Nodes (22): En el juego (fase 7, 2026-12-01, rama `julian/bifurcaciones`), lado(
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `vitest` connect `core/index.ts` to `pantallas/Vacio.svelte`, `Espacio.svelte`, `capa2/defectos.ts`, `logros.ts`, `CFG4`, `resumen.ts`, `Automatizacion.svelte`, `estratosLienzo.ts`, `Debug.svelte`, `Planetas.svelte`, `strings/index.ts`, `sonido.ts`, `grillas.ts`, `Opciones.svelte`, `capa3/fuego.ts`, `pase.ts`, `estrella.ts`, `snapshots.mjs`, `motorFuego.ts`, `package.json`, `fotos.ts`, `reinicios.ts`, `ref_node_child_process`, `capa4_criticalidad.test.ts`, `ComoFunciona.svelte`, `botones_capa.test.ts`, `rafaga.test.ts`, `seleccion.test.ts`, `PilaGeo`, `Capas.svelte`, `linea_base.test.ts`, `color.ts`, `PopComunidad.svelte`, `formato`, `recompensas.test.ts`, `tick`, `sectores.ts`?**
-  _High betweenness centrality (0.096) - this node is a cross-community bridge._
+  _High betweenness centrality (0.093) - this node is a cross-community bridge._
 - **Are the 3 inferred relationships involving `estadoInicial()` (e.g. with `2. Deuda conocida (por gravedad)` and `Versiones y migraciones (refactor-escalable)`) actually correct?**
   _`estadoInicial()` has 3 INFERRED edges - model-reasoned connections that need verification._
 - **Should `sim_capa4.py` be split into smaller, more focused modules?**
   _Cohesion score 0.03880317905563347 - nodes in this community are weakly interconnected._
-- **Why does `Cómo quedó el Escalado (fase 9, solo en la beta)` connect `capa3/fuego.ts` to `sim_capa3.py`, `Escarcha.svelte`, `Escalado e Ignición`, `formato`, `recompensas.test.ts`, `tick`?**
-  _High betweenness centrality (0.048) - this node is a cross-community bridge._
+- **Why does `playwright-core` connect `ref_node_fs` to `capturas-cinematicas.mjs`, `package.json`, `ref_node_child_process`, `capturas-itch-capa4.mjs`, `capturas-colapso.mjs`, `capturas-pulido.mjs`, `graficos-itch.mjs`, `medir-rendimiento.mjs`, `capturas-capa2.mjs`, `capturas-2.0.mjs`?**
+  _High betweenness centrality (0.062) - this node is a cross-community bridge._
 - **Are the 5 inferred relationships involving `deserializar()` (e.g. with `2. Deuda conocida (por gravedad)` and `Versiones y migraciones (refactor-escalable)`) actually correct?**
   _`deserializar()` has 5 INFERRED edges - model-reasoned connections that need verification._
 - **Should `pantallas/Vacio.svelte` be split into smaller, more focused modules?**
   _Cohesion score 0.04012204424103737 - nodes in this community are weakly interconnected._
 - **Why does `break_infinity.js` connect `core/index.ts` to `pantallas/Vacio.svelte`, `Espacio.svelte`, `capa2/defectos.ts`, `CFG4`, `pantallas/Colapso.svelte`, `clips.ts`, `Automatizacion.svelte`, `Escarcha.svelte`, `Estadisticas.svelte`, `Planetas.svelte`, `strings/index.ts`, `Opciones.svelte`, `capa3/fuego.ts`, `Tienda.svelte`, `Defectos.svelte`, `Estratos.svelte`, `nebulosa.ts`, `Paneles.svelte`, `pase.ts`, `package.json`, `Numero.svelte`, `capa4_criticalidad.test.ts`, `ComoFunciona.svelte`, `MotorFlujo.svelte`, `rafaga.test.ts`, `linea_base.test.ts`, `formato`, `recompensas.test.ts`, `tick`?**
-  _High betweenness centrality (0.044) - this node is a cross-community bridge._
+  _High betweenness centrality (0.053) - this node is a cross-community bridge._

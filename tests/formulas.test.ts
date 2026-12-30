@@ -195,7 +195,7 @@ describe('Compresión', () => {
   it('umbrales fijos; después de la 17 no hay más', () => {
     expect(puedeComprimir(con({ energia: new Decimal('9.9e8') }))).toBe(false)
     expect(puedeComprimir(con({ energia: new Decimal('1e9') }))).toBe(true)
-    expect(puedeComprimir(con({ energia: new Decimal('1e25'), compresiones: 1 }))).toBe(false)
+    expect(puedeComprimir(con({ energia: new Decimal('1e16'), compresiones: 1 }))).toBe(false)
     expect(puedeComprimir(con({ energia: new Decimal('1e300'), compresiones: 17 }))).toBe(false)
   })
   it('reinicia la corrida y conserva lo permanente (SPEC 4.7)', () => {
