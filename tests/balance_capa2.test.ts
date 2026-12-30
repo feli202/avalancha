@@ -102,7 +102,7 @@ export function jugar1(revisa = 15, tmax = 17 * H, hasta: 'fin11' | 'fin' = 'fin
 
 // SPEC_CAPA1 §2 (revisa cada 15 s), en horas.
 const TABLA: [string, number][] = [
-  ['segundo', 0.38], ['memoria', 1.18], ['romper', 0.38], ['estratos', 0.61], ['vacancia', 1.29],
+  ['segundo', 0.36], ['memoria', 1.15], ['romper', 0.36], ['estratos', 0.58], ['vacancia', 1.26], // 2026-12-30: remedidos, la Capa 1 es más corta
   ['dislocacion', 4.03], ['macla', 4.69], ['impureza', 5.81], ['fin11', 7.25],
   ['fatiga', 10.40], ['frontera', 12.66], ['inclusion', 13.33], ['vidrio', 13.94], ['fin', 14.94],
 ]

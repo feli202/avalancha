@@ -25,6 +25,12 @@ Diseño en `docs/capa4/` (mapa en `docs/INDICE.md`). Un prompt por conversación
 
 ## Estado (2026-12-24)
 
+**2026-12-30, correcciones de la Capa 1 de Reddit (rama `felipe/capa1-reddit`, un commit por punto, sin push, esperando el OK de Feli):**
+- La partida nueva arranca con la grilla vacía. Ayuda → Colores vuelve a abrirse (`tests/ayuda_ficha.test.ts`).
+- Umbrales 2 y 3 en 1e17 y 1e35 (eran 1e26 y 1e37). La Cascada se abre con la 1.ª Compresión y su primer nivel cuesta 1e9 (`c0` 9, `g` 9,5); los umbrales 5, 6 y 8 se corrieron para que ninguna corrida baje de 8 min.
+- Simulador, 15 s: 2.ª corrida 16 → 10 min, Cascada comprada 47 → 9 min, hueco más largo de las corridas 1 a 4 210 → 140 s, primer Infinito 3 h 12 → 2 h 52. Capa 2 y Capa 3 casi iguales (fin 14,14 h, Ignición 10:03). Capa 4: Supernova 18:31, pero 19/20 y un hueco de 45 min; el control está al filo y no se recalibró (`docs/capa4/ritmo.md`); falta `test:capa4`.
+- **Pendiente, decide Feli:** unificar colores y cantidad de granos. Propuesta: cruzar Jade y Violeta (Ámbar 3, Coral 2, Jade 1, Violeta 0). No se tocó nada.
+
 **2026-12-29, publicada la 3.0.2:** build de `fa34b3e` en `main` (`bc33979`) y en itch.io. Metas de donación (US$ 25 Android, 100 Steam, 250 iOS, 1000 Capa 5): `Apoyo.svelte`, con aviso único a las 3 h, botón en Créditos y El final, y sección en la página de itch.
 
 **2026-12-28, publicada la 3.0.1:** build de `a67485b` en `main` (`afa96f9`) y en itch.io, con la página nueva y el devlog 3.0. Después de la Supernova dice "El final" (ya no se anuncia otra capa) y el aviso de instalar en celular espera a la primera Compresión. Las capturas nuevas no van al repo (`.gitignore`).

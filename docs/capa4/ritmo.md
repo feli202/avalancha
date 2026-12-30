@@ -57,6 +57,7 @@ En negrita, lo que queda fuera o al límite. **Los 20 hitos entran en los dos** 
 
 - **Lo que falla en el juego:** dos huecos de 44 min en la primera hora y media (0:03 a 0:47 y 0:47 a 1:31), antes de cualquier cosa de esta recalibración; ya estaban. De ahí en adelante, 38 min como mucho.
 - **El simulador y el juego difieren hasta 30 min al final** (Escandio y Supernova): un cambio chico en el orden de las compras los mueve eso o más.
+- **2026-12-30, con la Cascada de la Capa 1 más barata al principio** (solo simulador, falta `npm run test:capa4`): Supernova 18:31, 19/20 (la vuelta 5 cae a las 5:55, 5 min antes del margen) y un hueco de 45 min desde las 13:39. El control está al filo: sobre los números viejos, subir el costo de la Cascada un orden da 43 min y pasar su `g` de 6 a 6,1 da 47. Sin recalibrar.
 - **Bots en el juego:** sin Vacío ×1,42 y sin acomodar órbitas ×1,53 (mínimo ×1,4); bucle, acumular e implosionar más de ×1,05 (cortan a las 19 h sin llegar).
 - **La partida:** 61 Colapsos y 6 cifras de π en el simulador; 57 y 7 en el juego.
 

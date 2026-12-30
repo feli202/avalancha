@@ -37,22 +37,24 @@ Estadísticas (estilo AD): desglose de log10 V por fuente (`desglose.ts`).
 
 | Hito | 15 s | 60 s | 5 min |
 |---|---|---|---|
-| Segundo Infinito | 0,38 h | 0,57 h | 1,50 h |
-| Romper el Infinito | 0,38 h | 0,57 h | 1,50 h |
-| Estratos (primero abierto) | 0,61 h | 1,00 h | 2,83 h |
-| Memoria completa | 1,18 h | 1,82 h | 5,09 h |
-| Vacancia | 1,29 h | 1,92 h | 5,17 h |
-| Dislocación | 4,68 h | 5,30 h | 8,48 h |
-| Macla | 4,70 h | 5,31 h | 8,50 h |
-| Impureza | 6,41 h | 7,02 h | 10,18 h |
-| **Fin 1.1** | **7,37 h** | 7,99 h | 11,14 h |
-| Fatiga | 11,01 h | 11,47 h | 14,63 h |
-| Frontera | 13,87 h | 14,43 h | 17,76 h |
-| Inclusión | 13,87 h | 14,43 h | 17,76 h |
-| Vidrio | 13,87 h | 14,43 h | 17,86 h |
-| **Fin de la capa** | **14,16 h** | 14,71 h | 17,90 h |
+| Segundo Infinito | 0,36 h | 0,55 h | 1,50 h |
+| Romper el Infinito | 0,36 h | 0,55 h | 1,50 h |
+| Estratos (primero abierto) | 0,58 h | 0,97 h | 3,00 h |
+| Memoria completa | 1,15 h | 1,75 h | 5,25 h |
+| Vacancia | 1,26 h | 1,86 h | 5,33 h |
+| Dislocación | 4,65 h | 5,24 h | 8,65 h |
+| Macla | 4,66 h | 5,25 h | 8,66 h |
+| Impureza | 6,37 h | 6,95 h | 10,34 h |
+| **Fin 1.1** | **7,34 h** | 7,93 h | 11,31 h |
+| Fatiga | 10,98 h | 11,41 h | 14,80 h |
+| Frontera | 13,85 h | 14,37 h | 17,93 h |
+| Inclusión | 13,85 h | 14,37 h | 17,93 h |
+| Vidrio | 13,85 h | 14,37 h | 18,03 h |
+| **Fin de la capa** | **14,14 h** | 14,65 h | 18,07 h |
 
-**2026-12-23, con las recompensas de los logros** (tabla de arriba): 34 rupturas a 15 s, hueco máximo entre compras 31,5 min (80 min a los 5 min); el núcleo real da 10,85 / 13,32 / 13,32 / 13,32 / 13,62 h de Fatiga al fin. El arranque es más rápido a propósito (decisión de Feli: Cristales ×2 y el anillo 2 ÷10 no dejan estirarlo sin romper el resto) y Frontera, Inclusión y Vidrio caen casi juntos: con la Escarcha y Defectos II los logros los abren en cadena.
+**2026-12-30, con las primeras Compresiones más cortas** (tabla de arriba): los hitos de 15 s se adelantan entre 1 y 3 min; el hueco sigue en 31,5 min y los 5 min tardan ~10 min más (hueco 90 min).
+
+**2026-12-23, con las recompensas de los logros**: 34 rupturas a 15 s, hueco máximo entre compras 31,5 min (80 min a los 5 min); el núcleo real da 10,85 / 13,32 / 13,32 / 13,32 / 13,62 h de Fatiga al fin. El arranque es más rápido a propósito (decisión de Feli: Cristales ×2 y el anillo 2 ÷10 no dejan estirarlo sin romper el resto) y Frontera, Inclusión y Vidrio caen casi juntos: con la Escarcha y Defectos II los logros los abren en cadena.
 
 Medida anterior, con la Escarcha con Punto de ruptura recalibrada (2026-11-25, [escarcha.md](escarcha.md)): 42 rupturas (39 a 60 s, 37 a 5 min), hueco máximo entre compras 30,2 min (< 40; el de 5 min tiene 100 min, sin test); el núcleo real da 9,86 / 12,98 / 13,27 / 13,86 / 14,01 h. Ganar un Defecto cuenta como compra. 2026-11-28: Defectos nv2/nv3 bajados a 1e14/1e19; la columna de 15 s es la nueva (hueco 31,0 min), las de 60 s y 5 min son de antes (sin volver a medir); el núcleo real (`test:capa2`) termina la capa a 13,74 h. 2026-11-30: Engarces nueva (2/3/3/3 engarces; nv3 dos reliquias a elegir, nv4 una de cada tipo): la columna de 15 s es la nueva; una de cada tipo reparte las reliquias y la capa tarda ~14 min más.
 

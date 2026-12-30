@@ -816,9 +816,9 @@
     "semantic_hash": ""
   },
   "tests/balance_capa2.test.ts": {
-    "mtime": 1798504329.6511946,
-    "seen": 1798506352.239057,
-    "ast_hash": "61423720533c4a244735436b4de2aa93",
+    "mtime": 1798647682.829631,
+    "seen": 1798648786.9733279,
+    "ast_hash": "993b3a826f784d436254e4ab958b3dd3",
     "semantic_hash": ""
   },
   "tests/beta.test.ts": {
@@ -1218,9 +1218,9 @@
     "semantic_hash": ""
   },
   ".claude/skills/balance/SKILL.md": {
-    "mtime": 1798647200.805632,
-    "seen": 1798647299.029179,
-    "ast_hash": "3ff76ea20c3d6ec7c2d4a81987c871da",
+    "mtime": 1798647682.8316467,
+    "seen": 1798648786.9733279,
+    "ast_hash": "d0eeed64e918a37a6c347c30f3027892",
     "semantic_hash": ""
   },
   ".claude/skills/publicar-pages/SKILL.md": {
@@ -1260,9 +1260,9 @@
     "semantic_hash": ""
   },
   "PROGRESO.md": {
-    "mtime": 1798565446.90309,
-    "seen": 1798645562.5567474,
-    "ast_hash": "16895daf6583c313a1160fc14df4fe77",
+    "mtime": 1798648690.6695945,
+    "seen": 1798648786.9733279,
+    "ast_hash": "2626868425e58c7fb5e4746be085943f",
     "semantic_hash": ""
   },
   "README.md": {
@@ -1998,9 +1998,9 @@
     "semantic_hash": ""
   },
   "docs/capa2/bucle_y_balance.md": {
-    "mtime": 1798504328.667135,
-    "seen": 1798506352.239569,
-    "ast_hash": "9f4b7bf815263fb9bee12778a1fdc7f3",
+    "mtime": 1798647682.8271015,
+    "seen": 1798648786.9733279,
+    "ast_hash": "66105544d2ad7e916290fbe288f7e5fe",
     "semantic_hash": ""
   },
   "docs/capa2/cristales.md": {
@@ -2166,9 +2166,9 @@
     "semantic_hash": ""
   },
   "docs/capa3/pulido/ritmo.md": {
-    "mtime": 1798504328.6770158,
-    "seen": 1798506352.239569,
-    "ast_hash": "a201ea970eebd9616196980a8ded54c4",
+    "mtime": 1798647782.8971002,
+    "seen": 1798648786.9733279,
+    "ast_hash": "09c9a98a226a4679cb20b743edd825b3",
     "semantic_hash": ""
   },
   "docs/capa3/red_fuego.md": {
@@ -2238,9 +2238,9 @@
     "semantic_hash": ""
   },
   "docs/capa4/ritmo.md": {
-    "mtime": 1798504328.6892903,
-    "seen": 1798506352.239569,
-    "ast_hash": "42c49f443cf47a9ed48d4860436a6aa2",
+    "mtime": 1798648690.6654716,
+    "seen": 1798648786.9733279,
+    "ast_hash": "384ce0d261831df4ff532f32befc1374",
     "semantic_hash": ""
   },
   "docs/capa4/supernova.md": {
