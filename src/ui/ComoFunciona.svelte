@@ -65,11 +65,12 @@
       ]),
       ...CFG1.colores.map((col, i) => {
         const n = s.colores[i], hitos = Math.floor(n / H.cada), hm = hitoColor(s) // Vacancia sube el hito
+        const de = (f: Formula): Formula => ({ ...f, r: `${txt.colores[i]} · ${f.r}` }) // la ficha Colores junta los cuatro: cada fila dice de cuál es
         return sec(`color${i}`, !!v[`color${i}`], COLOR_CSS[ALTURA_DE_COLOR[i]], [
           { r: g.rotulo.mult, g: `${d(col.mult_por_nivel)}^${V.nivel} × ${hm}^⌊${V.nivel} / ${H.cada}⌋`,
             v: `= ${d(col.mult_por_nivel)}^${n} × ${hm}^${hitos} = ×${formatoMult(multColor(i, n, hm))}` },
           curva({ ...col, s: col.s * colorSX(s) }, n, costo(s, `color${i}`), bono(s, `div.color${i}`)),
-        ])
+        ].map(de))
       }),
       sec('anillos', !!v.anillos, '#e8e9f3', [
         { r: g.rotulo.anillos, g: `G ≥ ${A.granos_primer_anillo} ? ⌊log₂(G / ${A.granos_primer_anillo})⌋ + 1 : 0`, v: `G = ${G} → ${a}` },
@@ -226,7 +227,7 @@
 
 <script lang="ts" module>
   // Lo elegido sobrevive a cerrar la pantalla (no va al guardado).
-  const recuerdo = { capa: 'pila', elegida: {} as Record<string, string> }
+  export const recuerdo = { capa: 'pila', elegida: {} as Record<string, string> }
 </script>
 
 {#snippet candado()}
@@ -284,7 +285,7 @@
                   <summary>{g.curiosos}</summary>
                   {#if formulas.length}
                     <dl>
-                      {#each formulas as x (x.r)}
+                      {#each formulas as x}
                         <dt>{x.r}</dt>
                         <dd><code>{x.g}</code>{#if x.v}<code class="valor num">{x.v}</code>{/if}</dd>
                       {/each}
