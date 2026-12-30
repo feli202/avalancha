@@ -78,9 +78,9 @@
     "semantic_hash": ""
   },
   "package.json": {
-    "mtime": 1798564691.0863788,
-    "seen": 1798565191.7668586,
-    "ast_hash": "379a4809e14b17b653fbf48fdba9a434",
+    "mtime": 1798649971.519058,
+    "seen": 1798650022.3603392,
+    "ast_hash": "6b9616ebee75de946cf51e72bc4cc987",
     "semantic_hash": ""
   },
   "refactor/comprobar.sh": {
@@ -1242,9 +1242,9 @@
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1798564691.083388,
-    "seen": 1798565191.7688315,
-    "ast_hash": "6b3ffd690b6ef0f1cfea327d74e5dfa8",
+    "mtime": 1798649971.9719446,
+    "seen": 1798650022.3644278,
+    "ast_hash": "6ec6af31867360c4d374212e0f79585e",
     "semantic_hash": ""
   },
   "CLAUDE.md": {
@@ -3078,9 +3078,9 @@
     "semantic_hash": ""
   },
   "package-lock.json": {
-    "mtime": 1798564691.0893843,
-    "seen": 1798565191.7698572,
-    "ast_hash": "2fccad90083d59a357865eabe5f6f067",
+    "mtime": 1798649971.5231037,
+    "seen": 1798650022.3644278,
+    "ast_hash": "eb8506db00b1257f3636677a3f48e858",
     "semantic_hash": ""
   }
 }

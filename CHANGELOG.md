@@ -1,5 +1,23 @@
 # Avalancha — novedades
 
+## 2026-12-30 · versión 3.0.3
+
+**Español**
+
+- **Primeras compresiones más cortas:** la 2.ª pide 1e17 (antes 1e26) y la 3.ª, 1e35 (antes 1e37). El primer Infinito llega unos 20 minutos antes.
+- **La Cascada se abre con la 1.ª Compresión** y ya la podés comprar: su primer nivel cuesta 1e9.
+- **Colores en orden:** Ámbar 3 granos, Coral 2, Jade 1 y Violeta las celdas vacías, igual que en la tienda. Cambia el dibujo de la pila, no los costos.
+- La partida nueva empieza con la grilla vacía, así se ve tu primer toque.
+- La página Colores de la Ayuda vuelve a abrirse.
+
+**English**
+
+- **Shorter early Compressions:** the 2nd needs 1e17 (was 1e26) and the 3rd needs 1e35 (was 1e37). Your first Infinity comes about 20 minutes sooner.
+- **Cascade opens with your 1st Compression** and you can buy it right away: its first level costs 1e9.
+- **Colors in order:** Amber is 3 grains, Coral 2, Jade 1 and Violet the empty cells, just like the shop. The pile looks different; costs don't change.
+- New games start on an empty grid, so you can see your first tap.
+- The Colors page in Help opens again.
+
 ## 2026-12-29 · versión 3.0.2
 
 **Español**
