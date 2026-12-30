@@ -94,7 +94,7 @@ export const en: typeof es = {
 
   bloqueada: 'Locked',
   requisito: {
-    cascada: (n: number, hay: number) => `Unlocks at ${n} compressions (you have ${hay}).`,
+    cascada: (n: number, hay: number) => `Unlocks at ${n} ${n === 1 ? 'compression' : 'compressions'} (you have ${hay}).`,
     mutaciones: (n: number, hay: number, e: string) => `Unlock at ${n} compressions (you have ${hay}) and reaching ${e} Energy.`,
   },
   pestanas: { tienda: 'Shop', cascada: 'Cascade', mutaciones: 'Mutations' },
@@ -979,7 +979,7 @@ What happened: (tell us here)`,
       },
       cascada: {
         titulo: 'Cascade',
-        req: (n) => `Do ${n.cascComp} Compressions`,
+        req: (n) => `Do ${n.cascComp} ${n.cascComp === '1' ? 'Compression' : 'Compressions'}`,
         que: () => 'A multiplier that rewards big piles.',
         como: () => 'It multiplies by the grains in the pile, more than proportionally. Each level raises its strength c.',
         numeros: (n) => [`Strength: c +${n.cascC} per level`, `Up to ${n.cascMax} levels`, `×G^(${n.cascEG}·c) / 10^(${n.cascEP}·c)`],

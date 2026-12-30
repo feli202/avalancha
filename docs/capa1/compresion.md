@@ -11,7 +11,7 @@ Al alcanzar el umbral del siguiente nivel se puede comprimir.
 
 ```
 D = 1 + 0,12 × compresiones          (+ Compactación, Compactación II, Frontera en la Capa 2)
-umbrales (log10 E) = 9, 17, 37, 46, 54, 63, 79, 89, 101, 111, 144, 167, 192, 228, 249, 281, 300
+umbrales (log10 E) = 9, 17, 37, 46, 56, 65, 79, 90, 101, 111, 144, 167, 192, 228, 249, 281, 300
                      (de la 11 en adelante, ÷1e3 con el logro Corrida relámpago)
 ```
 

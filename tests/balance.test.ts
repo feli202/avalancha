@@ -77,13 +77,13 @@ describe('balance: jugador atento (revisa cada 15 s, con autocompradores)', () =
   // Reddit, 2026-12-30: "la primera tarda 3 min y la segunda 15".
   it('la segunda corrida no pasa del doble de la primera', () => expect(p.corridas[1]).toBeLessThanOrEqual(2 * p.corridas[0]))
   it('17 compresiones en total', () => expect(p.compresiones.length).toBe(17))
-  it('primera Mutación entre 110 y 130 min', () => {
-    expect(p.primeraMutacion).toBeGreaterThanOrEqual(110)
-    expect(p.primeraMutacion).toBeLessThanOrEqual(130)
+  it('primera Mutación entre 90 y 110 min', () => {
+    expect(p.primeraMutacion).toBeGreaterThanOrEqual(90)
+    expect(p.primeraMutacion).toBeLessThanOrEqual(110)
   })
-  it('Infinito entre 185 y 215 min', () => {
-    expect(p.infinito).toBeGreaterThanOrEqual(185)
-    expect(p.infinito).toBeLessThanOrEqual(215)
+  it('Infinito entre 160 y 190 min', () => {
+    expect(p.infinito).toBeGreaterThanOrEqual(160)
+    expect(p.infinito).toBeLessThanOrEqual(190)
   })
   it('ninguna corrida de más de 17 min', () => expect(Math.max(...p.corridas)).toBeLessThanOrEqual(17))
   it('Infinito a ±5 % del objetivo de config_capa1.json', () => {

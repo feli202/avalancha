@@ -16,7 +16,7 @@ Hasta el primer toque solo está la pila (al que mira sin tocar se le abre todo 
 | 1e4 / 1e9 / 1e18 | Coral / Jade / Violeta (animación de su color recorriendo la pila) |
 | Primer anillo | Indicador de anillos |
 | 1e7 por primera vez | Barra de Compresión (bloqueada, meta 1e9) |
-| Compresión 2 | Cascada (en cada corrida vuelve el candado si hay menos de 2) |
+| Compresión 1 | Cascada (tras un Infinito vuelve el candado hasta comprimir) |
 | Mutaciones disponibles | Mutaciones (ídem, con 5 compresiones y 1e120 de Energía) |
 
 Por minuto de juego (`revelado.minutos`), en los huecos que deja la economía: 0:48 Ayuda · 2:12 Zoom · 3:36 Estadísticas · 6:12 modos ×10 y Máx · 7:30 Comprar todo · 8:42 camino al Infinito · 11:12 foto · 12:36 Aspecto (señala Ajustes) · 14:06 Cascada con candado y su requisito.

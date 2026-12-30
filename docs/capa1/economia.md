@@ -55,12 +55,14 @@ anillos = G ≥ 64 ? floor(log2(G / 64)) + 1 : 0
 mult. = (1,10 + 0,02 × mutación Expansión)^anillos           (base ×1,12 con Dislocación)
 ```
 
-## Cascada (desde la Compresión 2)
+## Cascada (desde la Compresión 1)
+
+Es el primer sistema nuevo. Al abrirse, su primer nivel cuesta lo que pidió esa Compresión (1e9), así ya se puede comprar; el 10.º cuesta 1e95 (antes de los logros). Hasta el 2026-12-30 se abría en la 2.ª y el primer nivel, a 1e45, recién se alcanzaba dos Compresiones después (Reddit). `tests/formulas.test.ts` fija la regla.
 
 ```
 c = 0,04 × nivel + (nivel ≥ 1 ? 0,03 × mutación Cascada : 0)   (+ reliquias Cascada, + Impureza)
 mult. = G^(0,478·c) / 10^(0,131·c)   (mínimo ×1)
-costo = 10^(45 + 6·nivel), nivel máximo 10 (+5/10/15/20 con Cascada+)
+costo = 10^(9 + 9,5·nivel), nivel máximo 10 (+5/10/15/20 con Cascada+)
 ```
 
 ## Mutaciones (5 compresiones y haber llegado a 1e120)

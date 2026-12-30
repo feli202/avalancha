@@ -2,7 +2,7 @@
 import Decimal from 'break_infinity.js'
 import { describe, expect, it } from 'vitest'
 import {
-  CFG2, INFINITO, infinito, anillos, aplicar, autocomprar, cascadaC, caudal, comprar, comprarMax, comprimir, costoCascada,
+  CFG1, CFG2, INFINITO, infinito, anillos, aplicar, autocomprar, cascadaC, caudal, comprar, comprarMax, comprimir, costoCascada,
   costoCaudal, costoColor, costoMutacion, densidad, disponibles, estadoInicial, multAnillos, multCascada,
   multColor, produccion, puedeComprimir, punado, tick, valor, type State,
 } from '../src/core'
@@ -32,9 +32,11 @@ describe('costos', () => {
     expect(masAlla(con({ mutaciones: { caudal: 0, colores: 8, expansion: 0, cascada: 0 } }), 'mut_colores')).toBe(true)
     expect(costoCaudal(40).log10()).toBe(Math.floor(1 + 0.6 * 40 + 0.09 * 1600 + 0.5)) // 169: por debajo, sin extra
   })
-  it('Cascada: 10^(45 + 6n)', () => {
-    cerca(costoCascada(0), 1e45)
-    cerca(costoCascada(3), 1e63)
+  it('Cascada: 10^(9 + 9,5n); al desbloquearse ya se puede comprar', () => {
+    cerca(costoCascada(0), 1e9)
+    cerca(costoCascada(3), 1e38)
+    const { c0, compresiones_para_desbloquear: n } = CFG1.cascada
+    expect(c0).toBeLessThanOrEqual(CFG1.compresion.umbrales_log10[n - 1])
   })
   it('Mutaciones (SPEC 4.6)', () => {
     cerca(costoMutacion('caudal', 0), 1e123)

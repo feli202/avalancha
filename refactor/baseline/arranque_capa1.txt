@@ -72,75 +72,75 @@
   8:50  compra color2
   8:50  compra color1
   9:05  compra color0
+  9:05  primera compra: cascada
   9:14  compra caudal
   9:35  compra color2
   9:35  compra color0
- 10:05  compra color2
- 10:20  compra color1
- 10:20  compra color0
- 10:30  anillo 10
- 10:30  logro anillo
- 10:41  compra caudal
+  9:50  compra color2
+ 10:05  compra color1
+ 10:05  compra color0
+ 10:27  compra caudal
+ 10:28  anillo 10
+ 10:28  logro anillo
  10:50  compra color2
- 11:05  compra color1
- 11:05  compra color0
+ 10:50  compra color1
+ 10:50  compra color0
+ 11:05  compra color2
  11:12  aparece: foto
- 11:20  compra color2
- 11:35  compra color1
- 11:35  compra color0
- 11:58  compra caudal
- 12:20  compra color2
- 12:20  compra color1
- 12:35  compra color0
+ 11:20  compra color1
+ 11:20  compra color0
+ 11:40  compra caudal
+ 11:50  compra color2
+ 12:05  compra color1
+ 12:05  compra color0
+ 12:20  compra color0
  12:36  aparece: aspecto
- 12:50  compra color0
- 14:04  compra caudal
+ 13:29  compra caudal
+ 14:05  compra color2
  14:06  aparece: cascada_cerrada
- 14:35  compra color2
- 14:50  compra color1
- 15:05  compra color0
- 15:35  compra color1
+ 14:20  compra color1
+ 14:20  compra color0
+ 15:05  compra color1
+ 15:20  compra color0
+ 15:35  Compresion #2 (1e17) -> Densidad 1.24, corrida de 10.0 min
+ 15:38  compra caudal
+ 15:48  compra caudal
+ 15:50  compra color0
+ 15:50  compra color0
  16:05  compra color0
- 16:11  logro: hasta el borde (pila llena)
- 16:11  logro llena
- 16:20  Compresion #2 (1e17) -> Densidad 1.24, corrida de 10.8 min
- 16:22  compra caudal
- 16:30  compra caudal
+ 16:05  compra color0
+ 16:07  compra caudal
+ 16:20  compra color0
+ 16:20  compra color0
+ 16:26  compra caudal
+ 16:35  compra color1
  16:35  compra color0
- 16:35  compra color0
- 16:35  compra color0
- 16:44  compra caudal
+ 16:46  compra caudal
  16:50  compra color0
- 16:50  compra color0
- 17:01  compra caudal
+ 17:05  compra color1
+ 17:05  compra color1
  17:05  compra color0
+ 17:07  compra caudal
  17:20  compra color1
  17:20  compra color0
- 17:20  compra color0
- 17:22  compra caudal
- 17:35  compra color1
  17:35  compra color1
  17:35  compra color0
- 17:37  compra caudal
+ 17:35  compra color0
+ 17:45  compra caudal
  17:50  compra color1
- 17:50  compra color0
- 17:50  compra color1
+ 18:05  compra color1
  18:05  compra color0
- 18:05  compra color0
- 18:08  compra caudal
+ 18:20  compra color2
  18:20  compra color1
- 18:20  compra color1
- 18:20  compra color0
- 18:35  compra color2
- 18:35  compra color1
- 18:44  compra caudal
- 18:50  compra color0
+ 18:31  compra caudal
+ 18:35  compra color0
+ 18:35  compra cascada
  18:50  compra color2
- 19:05  compra color0
+ 18:50  compra color0
  19:05  compra color2
- 19:20  compra color1
+ 19:05  compra color1
+ 19:16  compra caudal
  19:20  compra color0
- 19:24  compra caudal
  19:35  compra color2
  19:35  compra color1
  19:35  compra color0
@@ -148,4 +148,4 @@
  19:50  compra color1
  19:50  compra color0
  19:57  compra caudal
-hueco mas largo sin nada nuevo: 3.7 min · primera Compresion: 5.6 min
+hueco mas largo sin nada nuevo: 4.4 min · primera Compresion: 5.6 min

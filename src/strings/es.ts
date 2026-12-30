@@ -110,7 +110,7 @@ export const es = {
   // Pestañas (SPEC 6.4)
   bloqueada: 'Bloqueada',
   requisito: {
-    cascada: (n: number, hay: number) => `Se abre con ${n} compresiones (llevás ${hay}).`,
+    cascada: (n: number, hay: number) => `Se abre con ${n} ${n === 1 ? 'compresión' : 'compresiones'} (llevás ${hay}).`,
     mutaciones: (n: number, hay: number, e: string) => `Se abren con ${n} compresiones (llevás ${hay}) y llegar a ${e} de Energía.`,
   },
   pestanas: { tienda: 'Tienda', cascada: 'Cascada', mutaciones: 'Mutaciones' } as Record<string, string>,
@@ -1058,7 +1058,7 @@ Qué pasó: (contalo acá)`,
       },
       cascada: {
         titulo: 'Cascada',
-        req: (n) => `Hacé ${n.cascComp} Compresiones`,
+        req: (n) => `Hacé ${n.cascComp} ${n.cascComp === '1' ? 'Compresión' : 'Compresiones'}`,
         que: () => 'Un multiplicador que premia las pilas grandes.',
         como: () => 'Cuantos más granos tiene la pila, más multiplica. Cada nivel sube su fuerza c.',
         numeros: (n) => [`Fuerza: c +${n.cascC} por nivel`, `Hasta ${n.cascMax} niveles`, `×G^(${n.cascEG}·c) / 10^(${n.cascEP}·c)`],

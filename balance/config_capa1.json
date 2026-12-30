@@ -15,11 +15,11 @@
 
   "anillos": { "granos_primer_anillo": 64, "mult_por_anillo": 1.10 },
 
-  "cascada": { "compresiones_para_desbloquear": 2, "c0": 45, "g": 6, "c_por_nivel": 0.04, "nivel_max": 10,
+  "cascada": { "compresiones_para_desbloquear": 1, "c0": 9, "g": 9.5, "c_por_nivel": 0.04, "nivel_max": 10,
                "exp_G": 0.478, "exp_penal": 0.131 },
 
   "compresion": {
-    "umbrales_log10": [9, 17, 37, 46, 54, 63, 79, 89, 101, 111, 144, 167, 192, 228, 249, 281, 300],
+    "umbrales_log10": [9, 17, 37, 46, 56, 65, 79, 90, 101, 111, 144, 167, 192, 228, 249, 281, 300],
     "densidad_por_nivel": 0.12
   },
 
@@ -111,5 +111,5 @@
   "_precios": "SPEC 4.11: todo precio es 1eN (exponente redondeado al entero más cercano). Mejoras de la Arena: el primer nivel cuyo exponente normal pasa de softcap_desde_log10 es n_1e308; cada nivel por encima suma 1 al exponente (x10).",
   "softcap_desde_log10": 308,
 
-  "objetivo_minutos": { "jugador_activo_revisa_cada_15s": 197, "revisa_cada_60s": 227, "revisa_cada_5min": 376 }
+  "objetivo_minutos": { "jugador_activo_revisa_cada_15s": 180, "revisa_cada_60s": 205, "revisa_cada_5min": 340 }
 }
